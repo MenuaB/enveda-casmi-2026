@@ -24,6 +24,17 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Evidence: locally observed Git errors and directory inventory; this is a locally measured administrative fact, not scientific evidence.
 - Falsifier: discovery of an intended enclosing Git worktree before the first commit; none was present at initialization.
 
+## D002 — acquire the current full official training release, not a local row slice
+
+- Date: 2026-09-16T15:14:00Z
+- Status: implemented; transfer in progress, no data-derived result examined
+- Decision: download the full current `train.parquet` after authenticated file listing confirmed 3,033,286,496 bytes, along with the two small interface files first.
+- Rationale: the full official artifact is below the 20 GiB competition-transfer cap and disk headroom is ample. A local prefix/column sample would reduce processing only after the same monolithic transfer and therefore would not be a valid acquisition shortcut.
+- Alternatives: use the dummy test or a local sample as validation; rejected because the host says the test is unlabeled interface data and the protocol prohibits treating a row sample as a reduced download.
+- Consequences: full SHA-256, footer, schema, and correction-status audit are pending download completion. The active Kaggle transfer is resumable without force-overwrite.
+- Evidence: authenticated Kaggle CLI listing and host/staff source records in `docs/SOURCE_LOG.md`; no local train rows have been read.
+- Falsifier: transfer failure, release size change, or insufficient headroom; then follow the documented official/fallback order and label lost scope.
+
 ## Entry template
 
 - ID and UTC:
@@ -35,3 +46,14 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences:
 - What would reverse the decision:
 - Confirmation already examined? If yes, label subsequent analysis exploratory:
+
+## D003 — enforce private Weka project storage for all large data
+
+- Date: 2026-09-16T15:54:34Z
+- Status: implemented administrative/data-governance setup; no scientific result examined
+- Decision: store raw, staged, and processed experiment data only at `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001`, reached through the repository `data` symlink and enforced by the stage runner.
+- Rationale: explicit user direction requires large data under the user’s Weka area and a distinct project directory. The target is private (`0700`) and separate from the repository path.
+- Alternatives: retaining the interrupted 1.63 GB transfer locally or committing a user-specific symlink; rejected. The staging directory was moved unchanged, then the user-specific link was ignored while a tracked validator and setup command preserve the policy.
+- Consequences: every stage now fails before work if `data` does not resolve exactly to the configured target. Manifests will record external absolute data paths and hashes; no raw or row-level files are committed.
+- Evidence: locally measured mount layout, ownership/mode, link target, and checked storage tests; no data content interpretation.
+- Falsifier: an explicit user-approved storage change after a safe migration and updated configuration.

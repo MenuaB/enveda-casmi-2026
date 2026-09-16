@@ -5,9 +5,7 @@ private/
 
 # Downloaded, derived, row-level, and model artifacts are recorded by manifest
 # rather than committed to this lightweight experiment repository.
-data/downloads/
-data/raw/
-data/processed/
+/data
 external/
 runs/
 checkpoints/

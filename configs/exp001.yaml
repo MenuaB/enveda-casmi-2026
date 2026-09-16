@@ -28,6 +28,8 @@ data:
   query_grouping: within_source_acquisition_or_documented_pseudogroup
   max_query_views: 16
   proxy_data_allowed_for_pipeline_only: true
+  storage_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001
+  enforce_weka_project_storage: true
 cohorts:
   smoke_from_development: 64
   broad_development_target: 256

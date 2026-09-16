@@ -147,6 +147,7 @@ class StageRun:
         self.directory = self.root / "runs" / token
         self.started_monotonic = time.monotonic()
         self._terminal = False
+        self.seed: int | None = None
 
     def _record(self, event: str, **extra: Any) -> dict[str, Any]:
         record: dict[str, Any] = {
@@ -161,7 +162,7 @@ class StageRun:
             "split_manifest_sha256": manifest_hash(self.split_manifest),
             "normalizer_version": self.normalizer_version,
             "asset_manifest_sha256": manifest_hash(self.asset_manifest),
-            "seed": None,
+            "seed": self.seed,
             "command": self.command,
             "cohort": self.cohort,
             "regime": self.regime,
@@ -181,7 +182,8 @@ class StageRun:
 
     def start(self, seed: int) -> None:
         self.directory.mkdir(parents=True, exist_ok=False)
-        record = self._record("started", seed=seed)
+        self.seed = seed
+        record = self._record("started")
         atomic_json(self.directory / "run_started.json", record)
         append_jsonl(self.root / "manifests" / "experiment_ledger.jsonl", record)
 

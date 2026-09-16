@@ -110,7 +110,7 @@ def _validate_smiles_input(smiles: object) -> str:
     return value
 
 
-@lru_cache(maxsize=250_000)
+@lru_cache(maxsize=500_000)
 def _normalize_cached(smiles: str) -> NormalizedIdentity:
     chem, rd_base, rd_mol_standardize = _rdkit_modules()
     molecule = chem.MolFromSmiles(smiles)
@@ -172,7 +172,7 @@ class NormalizationCache:
     exposing hit/miss accounting to the streaming data layer.
     """
 
-    def __init__(self, *, max_entries: int = 250_000, require_official_version: bool = False):
+    def __init__(self, *, max_entries: int = 500_000, require_official_version: bool = False):
         if max_entries <= 0:
             raise ValueError("max_entries must be positive.")
         self.max_entries = max_entries

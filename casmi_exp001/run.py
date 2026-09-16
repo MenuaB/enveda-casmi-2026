@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import load_config
+from .storage import validate_configured_data_storage
 from .util import (
     StageRun,
     atomic_json,
@@ -147,6 +148,7 @@ def main() -> int:
     root = project_root()
     config_path = (root / args.config).resolve() if not args.config.is_absolute() else args.config.resolve()
     config = load_config(config_path)
+    validate_configured_data_storage(config, root)
     if args.workers is not None:
         if not 1 <= args.workers <= config["resources"]["max_cpu_workers"]:
             raise SystemExit("--workers must be between 1 and configured max_cpu_workers")

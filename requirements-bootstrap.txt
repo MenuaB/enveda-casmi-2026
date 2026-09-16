@@ -5,7 +5,7 @@ pyarrow
 numpy
 pandas
 scipy
-rdkit
+rdkit==2026.3.3
 PyYAML
 matplotlib
 psutil
