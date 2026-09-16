@@ -15,6 +15,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from casmi_exp001.audit import (
+    AUDIT_VALIDATION_ALGORITHM_VERSION,
+    REQUIRED_AUDIT_ARTIFACTS,
     AuditIntegrityError,
     _audit_key,
     _choose_query_group,
@@ -24,6 +26,8 @@ from casmi_exp001.audit import (
     _require_usable_normalization_map,
     _split_key,
     _verify_normalizer_readiness,
+    build_splits,
+    require_validated_audit,
     validate_audit_output,
 )
 from casmi_exp001.data import resolve_columns
@@ -122,6 +126,24 @@ class AuditSplitHelperTest(unittest.TestCase):
             self.assertEqual(split_key, _split_key(audit, config_path))
             self.assertNotEqual(split_key, _split_key({**audit, "audit_key": "different"}, config_path))
 
+    def test_split_stops_at_the_validation_gate_before_creating_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch(
+                "casmi_exp001.audit.require_validated_audit",
+                side_effect=AuditIntegrityError("fixture validation blocked"),
+            ) as guarded:
+                with self.assertRaisesRegex(AuditIntegrityError, "fixture validation blocked"):
+                    build_splits(
+                        root=root,
+                        config={},
+                        config_path=root / "exp001.yaml",
+                        run=SimpleNamespace(run_id="fixture-run"),
+                        cohort="all",
+                        regime="not-applicable",
+                    )
+            guarded.assert_called_once_with(root)
+
 
 class AuditIntegrityGuardTest(unittest.TestCase):
     _IDENTITY = "ABCDEFGHIJKLMN"
@@ -184,6 +206,89 @@ class AuditIntegrityGuardTest(unittest.TestCase):
 
     def test_audit_validate_stage_is_routable(self) -> None:
         self.assertEqual(STAGE_TARGETS["audit_validate"], "casmi_exp001.audit:validate_audit_output")
+
+
+class ValidatedAuditConsumptionGateTest(unittest.TestCase):
+    def _write_pinned_validation(self, root: Path) -> tuple[dict[str, object], dict[str, object], Path, Path]:
+        audit_key = "fixture-audit"
+        training_sha256 = "a" * 64
+        artifacts_dir = root / "data" / "processed"
+        artifacts_dir.mkdir(parents=True)
+        paths: dict[str, str] = {}
+        hashes: dict[str, str] = {}
+        for name in REQUIRED_AUDIT_ARTIFACTS:
+            path = artifacts_dir / f"{name}.fixture"
+            path.write_text(f"{name} fixture\n", encoding="utf-8")
+            paths[name] = str(path.relative_to(root))
+            hashes[name] = sha256_file(path)
+        audit: dict[str, object] = {
+            "audit_key": audit_key,
+            "training_sha256": training_sha256,
+            "paths": paths,
+            "artifact_sha256": hashes,
+        }
+        manifests = root / "manifests"
+        immutable_audit = manifests / "audits" / f"audit-{audit_key}.json"
+        immutable_audit.parent.mkdir(parents=True)
+        encoded_audit = json.dumps(audit, sort_keys=True)
+        immutable_audit.write_text(encoded_audit, encoding="utf-8")
+        (manifests / "audit_manifest.json").write_text(encoded_audit, encoding="utf-8")
+
+        validation_key = "fixture-validation"
+        validation: dict[str, object] = {
+            "validation_key": validation_key,
+            "algorithm_version": AUDIT_VALIDATION_ALGORITHM_VERSION,
+            "validation_status": "passed",
+            "audit_key": audit_key,
+            "audit_manifest": str(immutable_audit.relative_to(root)),
+            "audit_manifest_sha256": sha256_file(immutable_audit),
+            "training_sha256": training_sha256,
+            "audit_artifact_sha256": hashes,
+        }
+        immutable_validation = (
+            manifests / "audit_validations" / f"audit-validation-{audit_key}-{validation_key}.json"
+        )
+        immutable_validation.parent.mkdir(parents=True)
+        encoded_validation = json.dumps(validation, sort_keys=True)
+        immutable_validation.write_text(encoded_validation, encoding="utf-8")
+        pointer_validation = manifests / "audit_validation_manifest.json"
+        pointer_validation.write_text(encoded_validation, encoding="utf-8")
+        return audit, validation, immutable_validation, pointer_validation
+
+    def test_gate_accepts_only_a_pinned_passing_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            audit, validation, immutable_validation, pointer_validation = self._write_pinned_validation(root)
+            self.assertEqual(require_validated_audit(root), audit)
+
+            validation["validation_status"] = "failed"
+            encoded = json.dumps(validation, sort_keys=True)
+            immutable_validation.write_text(encoded, encoding="utf-8")
+            pointer_validation.write_text(encoded, encoding="utf-8")
+            with self.assertRaisesRegex(AuditIntegrityError, "did not pass"):
+                require_validated_audit(root)
+
+    def test_gate_rejects_validation_artifact_hash_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _, validation, immutable_validation, pointer_validation = self._write_pinned_validation(root)
+            validation_hashes = dict(validation["audit_artifact_sha256"])
+            validation_hashes["row_metadata"] = "0" * 64
+            validation["audit_artifact_sha256"] = validation_hashes
+            encoded = json.dumps(validation, sort_keys=True)
+            immutable_validation.write_text(encoded, encoding="utf-8")
+            pointer_validation.write_text(encoded, encoding="utf-8")
+            with self.assertRaisesRegex(AuditIntegrityError, "artifact hash mismatch for row_metadata"):
+                require_validated_audit(root)
+
+    def test_gate_rejects_an_unpinned_validation_pointer(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _, validation, _, pointer_validation = self._write_pinned_validation(root)
+            validation["validation_status"] = "failed"
+            pointer_validation.write_text(json.dumps(validation, sort_keys=True), encoding="utf-8")
+            with self.assertRaisesRegex(AuditIntegrityError, "pointer does not exactly match"):
+                require_validated_audit(root)
 
 
 try:

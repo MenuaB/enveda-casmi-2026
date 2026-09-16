@@ -36,6 +36,13 @@ AUDIT_VALIDATION_ALGORITHM_VERSION = "audit-artifact-integrity-and-identity-alig
 SPLIT_ALGORITHM_VERSION = "usable-content-dedup-energy-diverse-v2"
 MISSING_SOURCE = "__missing_source__"
 NORMALIZATION_MAP_COMPATIBILITY_VERSION = "raw-smiles-to-official-identity-v1"
+REQUIRED_AUDIT_ARTIFACTS = (
+    "structure_identity_map",
+    "row_metadata",
+    "identity_index",
+    "p0_source_snapshot",
+    "label_quarantine",
+)
 
 
 class AuditIntegrityError(RuntimeError):
@@ -1002,6 +1009,89 @@ def _audit_artifact_path(root: Path, audit: dict[str, Any], name: str) -> tuple[
     return path, actual
 
 
+def _immutable_filename_component(value: object, *, field: str) -> str:
+    """Reject path-bearing values before deriving an immutable manifest path."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or value in {".", ".."}
+        or Path(value).name != value
+    ):
+        raise AuditIntegrityError(f"Audit validation has an invalid {field!r} value.")
+    return value
+
+
+def require_validated_audit(root: Path) -> dict[str, Any]:
+    """Return the immutable audit only when its passing validation is still pinned.
+
+    Split, baseline, and multiview stages use this small gate immediately before
+    loading audit artifacts. It rejects a mutable pointer unless it exactly
+    matches both the expected immutable audit and an immutable, passing
+    validation record whose manifest and scorer-relevant artifact hashes still
+    match the on-disk audit assets.
+    """
+    audit_pointer_path = root / "manifests" / "audit_manifest.json"
+    pointer = read_json(audit_pointer_path)
+    if not isinstance(pointer, dict):
+        raise AuditIntegrityError("Missing audit manifest; run audit and audit_validate first.")
+    audit_key = _immutable_filename_component(pointer.get("audit_key"), field="audit_key")
+    immutable_audit = root / "manifests" / "audits" / f"audit-{audit_key}.json"
+    if not immutable_audit.is_file():
+        raise AuditIntegrityError(f"Immutable audit manifest is absent: {immutable_audit}")
+    audit = read_json(immutable_audit)
+    if not isinstance(audit, dict) or audit != pointer:
+        raise AuditIntegrityError("Mutable audit pointer does not exactly match its immutable audit manifest.")
+    audit_manifest_sha256 = sha256_file(immutable_audit)
+
+    validation_pointer_path = root / "manifests" / "audit_validation_manifest.json"
+    validation_pointer = read_json(validation_pointer_path)
+    if not isinstance(validation_pointer, dict):
+        raise AuditIntegrityError("Missing audit validation manifest; run audit_validate before downstream stages.")
+    validation_key = _immutable_filename_component(
+        validation_pointer.get("validation_key"), field="validation_key"
+    )
+    immutable_validation = (
+        root / "manifests" / "audit_validations" / f"audit-validation-{audit_key}-{validation_key}.json"
+    )
+    if not immutable_validation.is_file():
+        raise AuditIntegrityError(f"Immutable audit validation is absent: {immutable_validation}")
+    validation = read_json(immutable_validation)
+    if not isinstance(validation, dict) or validation != validation_pointer:
+        raise AuditIntegrityError(
+            "Mutable audit-validation pointer does not exactly match its immutable validation manifest."
+        )
+    if validation.get("validation_key") != validation_key:
+        raise AuditIntegrityError("Immutable audit validation key does not match its pinned filename.")
+    if validation.get("validation_status") != "passed":
+        raise AuditIntegrityError("Immutable audit validation did not pass.")
+    if validation.get("algorithm_version") != AUDIT_VALIDATION_ALGORITHM_VERSION:
+        raise AuditIntegrityError("Immutable audit validation uses an unsupported algorithm version.")
+    if validation.get("audit_key") != audit_key:
+        raise AuditIntegrityError("Audit-validation key does not match the current immutable audit.")
+    if validation.get("audit_manifest_sha256") != audit_manifest_sha256:
+        raise AuditIntegrityError("Audit-validation manifest hash does not match the current immutable audit.")
+    validation_audit_path = validation.get("audit_manifest")
+    if (
+        not isinstance(validation_audit_path, str)
+        or _path(root, validation_audit_path).resolve() != immutable_audit.resolve()
+    ):
+        raise AuditIntegrityError("Audit-validation manifest path is not pinned to the current immutable audit.")
+    if validation.get("training_sha256") != audit.get("training_sha256"):
+        raise AuditIntegrityError("Audit-validation training hash does not match the current immutable audit.")
+
+    validation_hashes = validation.get("audit_artifact_sha256")
+    if not isinstance(validation_hashes, dict):
+        raise AuditIntegrityError("Audit validation has no scorer-relevant artifact hashes.")
+    for name in REQUIRED_AUDIT_ARTIFACTS:
+        _, actual = _audit_artifact_path(root, audit, name)
+        if validation_hashes.get(name) != actual:
+            raise AuditIntegrityError(
+                "Audit-validation artifact hash mismatch for "
+                f"{name}: validation {validation_hashes.get(name)!r}, actual {actual!r}."
+            )
+    return audit
+
+
 def _metadata_integrity_summary(row_metadata_path: Path) -> dict[str, int]:
     """Check that emitted labels remain scoreable and at least one spectrum is usable."""
     import pyarrow.parquet as pq
@@ -1126,13 +1216,7 @@ def validate_audit_output(
 
     artifact_hashes: dict[str, str] = {}
     artifact_paths: dict[str, Path] = {}
-    for name in (
-        "structure_identity_map",
-        "row_metadata",
-        "identity_index",
-        "p0_source_snapshot",
-        "label_quarantine",
-    ):
+    for name in REQUIRED_AUDIT_ARTIFACTS:
         artifact_paths[name], artifact_hashes[name] = _audit_artifact_path(root, audit, name)
     structure_map = _load_normalization_map(artifact_paths["structure_identity_map"])
     normalization_map_summary = _normalization_map_summary(structure_map)
@@ -1396,9 +1480,7 @@ def build_splits(
     """Freeze disjoint identity cohorts and R1/R2/R3 exclusion artifacts."""
     import pyarrow as pa
 
-    audit = read_json(root / "manifests" / "audit_manifest.json")
-    if not isinstance(audit, dict):
-        raise RuntimeError("Missing corrected audit manifest; run audit first")
+    audit = require_validated_audit(root)
     split_key = _split_key(audit, config_path)
     processed = root / "data" / "processed"
     destination = processed / f"split-{str(audit['training_sha256'])[:16]}-{split_key}"

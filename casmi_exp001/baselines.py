@@ -30,6 +30,7 @@ from typing import Any
 import numpy as np
 
 from .adducts import AdductError, neutral_mass_from_precursor_mz
+from .audit import AuditIntegrityError, require_validated_audit
 from .data import extract_peaks, resolve_columns, training_path
 from .evaluation import (
     QueryScore,
@@ -1589,10 +1590,11 @@ def _candidate_caps(cohort: str) -> tuple[int, ...]:
 
 
 def _stage_inputs(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-    audit = read_json(root / "manifests" / "audit_manifest.json")
+    try:
+        audit = require_validated_audit(root)
+    except AuditIntegrityError as exc:
+        raise BaselineInputError(str(exc)) from exc
     splits = read_json(root / "manifests" / "splits_manifest.json")
-    if not isinstance(audit, dict):
-        raise BaselineInputError("Missing audit manifest; run the audit stage first.")
     if not isinstance(splits, dict):
         raise BaselineInputError("Missing splits manifest; run the split stage first.")
     return audit, splits

@@ -13,6 +13,7 @@ from unittest import mock
 from pathlib import Path
 
 from casmi_exp001.adducts import precursor_mz_from_neutral_mass
+from casmi_exp001.audit import AuditIntegrityError
 from casmi_exp001.baselines import (
     BaselineInputError,
     Candidate,
@@ -31,6 +32,7 @@ from casmi_exp001.baselines import (
     _query_positions,
     _r2_reference_mask,
     _reference_mask,
+    _stage_inputs,
     build_sparse_index_from_records,
     entropy_retrieve,
 )
@@ -235,6 +237,33 @@ class SparseIndexAuditProvenanceTest(unittest.TestCase):
             metadata.write_bytes(b"changed metadata")
             with self.assertRaisesRegex(BaselineInputError, "hash differs"):
                 _audit_index_provenance(root, audit)
+
+
+class BaselineStageInputGateTest(unittest.TestCase):
+    def test_baseline_and_multiview_share_the_validated_audit_loader(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifests = root / "manifests"
+            manifests.mkdir()
+            (manifests / "splits_manifest.json").write_text('{"split": "fixture"}\n', encoding="utf-8")
+            expected_audit = {"audit_key": "fixture-audit"}
+            with mock.patch(
+                "casmi_exp001.baselines.require_validated_audit", return_value=expected_audit
+            ) as guarded:
+                audit, splits = _stage_inputs(root)
+            guarded.assert_called_once_with(root)
+            self.assertEqual(audit, expected_audit)
+            self.assertEqual(splits, {"split": "fixture"})
+
+    def test_invalid_audit_validation_stops_shared_stage_input_loader(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with mock.patch(
+                "casmi_exp001.baselines.require_validated_audit",
+                side_effect=AuditIntegrityError("validation fixture failed"),
+            ):
+                with self.assertRaisesRegex(BaselineInputError, "validation fixture failed"):
+                    _stage_inputs(root)
 
 
 class FixedUniverseFusionTest(unittest.TestCase):

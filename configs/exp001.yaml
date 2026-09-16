@@ -102,4 +102,4 @@ execution:
   public_upload: false
   use_existing_credentials_only: true
   status_update_max_active_minutes: 60
-  stage_order: [acquire, audit, split, baseline, multiview, compatibility, report]
+  stage_order: [acquire, audit, audit_validate, split, baseline, multiview, compatibility, report]
