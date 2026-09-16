@@ -13,7 +13,7 @@ from typing import Any, Iterable, Mapping
 from .util import atomic_text, git_head, read_json, sha256_file, utc_now
 
 
-REPORT_VERSION = "exp001-report-v1"
+REPORT_VERSION = "exp001-report-v2"
 NOT_RUN = "not run"
 NOT_REPORTED = "not reported"
 
@@ -26,11 +26,14 @@ TABLE_PATHS = {
     "exclusion_audit": "tables/exclusion_audit.csv",
     "baselines": "tables/baselines.csv",
     "paired_comparisons": "tables/paired_comparisons.csv",
+    "candidate_failures": "tables/candidate_failure_accounting.csv",
+    "multiview": "tables/multiview.csv",
     "model_support": "tables/model_support.csv",
 }
 MANIFEST_PATHS = {
     "data": "manifests/data_manifest.json",
     "audit": "manifests/audit_manifest.json",
+    "audit_validation": "manifests/audit_validation_manifest.json",
     "splits": "manifests/splits_manifest.json",
     "assets": "manifests/asset_manifest.json",
     "preflight": "manifests/preflight.json",
@@ -60,6 +63,13 @@ class Metric:
     @property
     def measured(self) -> bool:
         return self.state == "measured" and self.value is not None
+
+
+@dataclass(frozen=True)
+class AuditValidationGate:
+    status: str
+    passed: bool
+    summary: str
 
 
 class Findings:
@@ -184,6 +194,11 @@ def _text(row: Mapping[str, str], *aliases: str, default: str = NOT_REPORTED) ->
     return value.strip() if value and value.strip() else default
 
 
+def _optional_text(row: Mapping[str, str], *aliases: str) -> str | None:
+    _, value = _field(row, *aliases)
+    return value.strip() if value and value.strip() else None
+
+
 _NON_MEASURED = {
     "notrun": NOT_RUN,
     "notreported": NOT_REPORTED,
@@ -294,24 +309,52 @@ def _check_baseline(row: Mapping[str, Any], findings: Findings) -> None:
             findings.add(f"{context}: MRR@25 differs from shortlist coverage × conditional MRR ({row['mrr'].value:.4f} vs {expected:.4f}); verify shared denominator.")
 
 
+_MULTIVIEW_METHOD_IDS = frozenset({"V0", "V1", "V2", "V3", "V4", "V5", "O1"})
+
+
+def _split_comparison_label(label: str) -> tuple[str, str] | None:
+    """Return treatment, control for the compact `treatment-control` table form."""
+    match = re.fullmatch(r"\s*([A-Za-z][A-Za-z0-9_]*)\s*-\s*([A-Za-z][A-Za-z0-9_]*)\s*", label)
+    return (match.group(1), match.group(2)) if match else None
+
+
+def _pair_names(row: Mapping[str, str]) -> tuple[str, str, str]:
+    baseline = _optional_text(row, "baseline_method", "method_baseline", "baseline", "control")
+    comparison = _optional_text(row, "comparison_method", "method_comparison", "treatment")
+    label = _optional_text(row, "comparison", "comparison_label", "pair", "label")
+    parsed = _split_comparison_label(label) if label is not None else None
+    if comparison is None and parsed is not None:
+        comparison = parsed[0]
+    if baseline is None and parsed is not None:
+        baseline = parsed[1]
+    if comparison is None and label is not None:
+        comparison = label
+    baseline = baseline or NOT_REPORTED
+    comparison = comparison or NOT_REPORTED
+    return baseline, comparison, label or f"{comparison}-{baseline}"
+
+
 def _pairs(table: Table, findings: Findings) -> list[dict[str, Any]]:
     if not table.present:
         return []
     records: list[dict[str, Any]] = []
     for row_number, row in enumerate(table.rows, start=2):
         context = f"`{_artifact_path(table.path)}` row {row_number}"
+        baseline, comparison, pair_label = _pair_names(row)
         record = {
             "row": row_number,
-            "baseline": _text(row, "baseline_method", "method_baseline", "baseline", "control"),
-            "comparison": _text(row, "comparison_method", "method_comparison", "comparison", "treatment"),
+            "baseline": baseline,
+            "comparison": comparison,
+            "pair_label": pair_label,
             "cohort": _text(row, "cohort", "cohort_name"),
             "regime": _text(row, "regime", "evaluation_regime"),
-            "n": _metric(row, "n", "n_molecules", "n_identities", "n_pairs", context=context, findings=findings, count=True),
+            "n": _metric(row, "n", "n_molecules", "n_identities", "n_pairs", "n_common_eligible", context=context, findings=findings, count=True),
             "delta": _metric(row, "delta_mrr_at_25", "delta_mrr", "mrr_delta", "delta", context=context, findings=findings, bounds=(-1, 1)),
             "low": _metric(row, "ci_low", "ci95_low", "confidence_interval_low", "lower", context=context, findings=findings, bounds=(-1, 1)),
             "high": _metric(row, "ci_high", "ci95_high", "confidence_interval_high", "upper", context=context, findings=findings, bounds=(-1, 1)),
             "improved": _metric(row, "n_improved", "improved", "corrected", "n_corrected", context=context, findings=findings, count=True),
             "worsened": _metric(row, "n_worsened", "worsened", "incorrect", "n_incorrect", context=context, findings=findings, count=True),
+            "status": _text(row, "status", "run_status", "execution_status", default="measured"),
         }
         if record["low"].measured and record["delta"].measured and record["high"].measured and not record["low"].value <= record["delta"].value <= record["high"].value:
             findings.add(f"{context}: paired delta is not inside its reported confidence interval.")
@@ -320,8 +363,86 @@ def _pairs(table: Table, findings: Findings) -> list[dict[str, Any]]:
 
 
 def _is_multiview(pair: Mapping[str, Any]) -> bool:
-    text = f"{pair['baseline']} {pair['comparison']}".lower()
-    return any(word in text for word in ("view", "fusion", "mean", "max", "union", "energy", "merged", "singleton"))
+    identifiers = {
+        str(pair.get(name, "")).strip().upper()
+        for name in ("baseline", "comparison")
+    }
+    if identifiers.intersection(_MULTIVIEW_METHOD_IDS):
+        return True
+    text = " ".join(str(pair.get(name, "")) for name in ("baseline", "comparison", "pair_label")).lower()
+    return any(word in text for word in ("view", "fusion", "mean", "max", "union", "energy", "merged", "singleton", "oracle"))
+
+
+def _multiview_rows(table: Table, findings: Findings) -> list[dict[str, Any]]:
+    if not table.present:
+        return []
+    records: list[dict[str, Any]] = []
+    for row_number, row in enumerate(table.rows, start=2):
+        context = f"`{_artifact_path(table.path)}` row {row_number}"
+        records.append(
+            {
+                "row": row_number,
+                "method": _text(row, "baseline_id", "method_id", "method", "name"),
+                "cohort": _text(row, "cohort", "cohort_name"),
+                "regime": _text(row, "regime", "evaluation_regime"),
+                "cap": _text(row, "candidate_cap", "cap"),
+                "view_budget": _text(row, "view_budget", "views", "budget"),
+                "n": _metric(row, "n", "n_molecules", "n_identities", context=context, findings=findings, count=True),
+                "eligible": _metric(row, "n_common_eligible", "common_eligible", context=context, findings=findings, count=True),
+                "fallback": _metric(row, "n_fallback_to_V0", "fallback_to_v0", context=context, findings=findings, count=True),
+                "mrr": _metric(row, "mrr_at_25", "mrr_25", "mrr", context=context, findings=findings, bounds=(0, 1)),
+                "hit1": _metric(row, "hit_at_1", "hit1", context=context, findings=findings, bounds=(0, 1)),
+                "fixed_universe": _text(row, "candidate_universe_fixed", "fixed_candidate_universe"),
+                "calibration": _text(row, "calibration_evaluation_status", "score_calibration"),
+                "notes": _text(row, "notes", "note"),
+            }
+        )
+    return records
+
+
+def _failure_stage_columns(table: Table) -> list[tuple[str, str]]:
+    columns: list[tuple[str, str]] = []
+    for column in table.headers:
+        match = re.match(r"^(.*?)(?:[_\s-]*)failure(?:[_\s-]*)stage$", column, flags=re.IGNORECASE)
+        if match is not None:
+            method = match.group(1).strip(" _-") or "unspecified"
+            columns.append((column, method))
+    return columns
+
+
+def _candidate_failure_summary(table: Table, findings: Findings) -> list[dict[str, Any]]:
+    if not table.present:
+        return []
+    stage_columns = _failure_stage_columns(table)
+    if not stage_columns:
+        findings.add(f"`{_artifact_path(table.path)}` has no `*_failure_stage` columns; failure attribution was not rendered.")
+        return []
+    totals: dict[tuple[str, str, str, str, str], int] = {}
+    counts: dict[tuple[str, str, str, str, str, str], int] = {}
+    for row in table.rows:
+        run_id = _text(row, "producing_run_id", "run_id", default=NOT_REPORTED)
+        cohort = _text(row, "cohort", "cohort_name")
+        regime = _text(row, "regime", "evaluation_regime")
+        cap = _text(row, "candidate_cap", "cap")
+        for column, method in stage_columns:
+            group = (run_id, cohort, regime, cap, method)
+            totals[group] = totals.get(group, 0) + 1
+            stage = row.get(column, "").strip() or NOT_REPORTED
+            key = (*group, stage)
+            counts[key] = counts.get(key, 0) + 1
+    return [
+        {
+            "run_id": key[0],
+            "cohort": key[1],
+            "regime": key[2],
+            "cap": key[3],
+            "method": key[4],
+            "stage": key[5],
+            "n": count,
+            "denominator": totals[key[:5]],
+        }
+        for key, count in counts.items()
+    ]
 
 
 def _checkpoint(root: Path, stage: str, findings: Findings) -> str | None:
@@ -356,9 +477,14 @@ def _stages(root: Path, tables: Mapping[str, Table], manifests: Mapping[str, Any
     outputs = {
         "acquire": manifests["data"] is not None,
         "audit": manifests["audit"] is not None or tables["data_inventory"].present,
+        "audit_validate": manifests["audit_validation"] is not None,
         "split": manifests["splits"] is not None or tables["split_counts"].present,
         "baseline": tables["baselines"].present and bool(tables["baselines"].rows),
-        "multiview": tables["paired_comparisons"].present and bool(tables["paired_comparisons"].rows),
+        "multiview": (
+            tables["multiview"].present and bool(tables["multiview"].rows)
+        ) or (
+            tables["paired_comparisons"].present and bool(tables["paired_comparisons"].rows)
+        ),
         "compatibility": manifests["assets"] is not None or tables["model_support"].present,
     }
     latest: dict[str, dict[str, Any]] = {}
@@ -444,9 +570,21 @@ def _config(config: Mapping[str, Any], *keys: str, default: Any) -> Any:
     return value
 
 
-def _decision(rows: list[dict[str, Any]], pairs: list[dict[str, Any]], statuses: Mapping[str, str], config: Mapping[str, Any]) -> tuple[str, str, str, str, list[tuple[str, str]]]:
+def _decision(
+    rows: list[dict[str, Any]],
+    pairs: list[dict[str, Any]],
+    statuses: Mapping[str, str],
+    config: Mapping[str, Any],
+    audit_gate: AuditValidationGate,
+) -> tuple[str, str, str, str, list[tuple[str, str]]]:
     primary = _primary(rows)
-    integrity = any(any(token in statuses[stage] for token in ("blocked", "failed", "artifacts changed")) for stage in ("acquire", "audit", "split"))
+    integrity = (
+        any(
+            any(token in statuses[stage] for token in ("blocked", "failed", "artifacts changed"))
+            for stage in ("acquire", "audit", "audit_validate", "split")
+        )
+        or not audit_gate.passed
+    )
     min_n = int(_config(config, "decision_screening", "min_multiview_confirmation_identities", default=100))
     min_delta = float(_config(config, "decision_screening", "multiview_mrr_gain_absolute", default=0.02))
     multiview = next((pair for pair in pairs if _is_multiview(pair) and pair["cohort"].lower() == "confirmation" and pair["n"].measured and pair["n"].value >= min_n and pair["delta"].measured and pair["delta"].value >= min_delta and pair["low"].measured and pair["low"].value > 0), None)
@@ -457,12 +595,12 @@ def _decision(rows: list[dict[str, Any]], pairs: list[dict[str, Any]], statuses:
         ("H1 ranking", "screening condition met; hard-candidate attribution still required" if ranker else "inconclusive"),
         ("H2 multiview", "supported by preregistered paired confirmation screen" if multiview else "inconclusive"),
         ("H3 coverage", "inconclusive; no validated expansion/common-answer comparison found"),
-        ("H4 pipeline", "operationally prioritized: acquisition/audit/split is blocked, failed, or stale" if integrity else "inconclusive"),
+        ("H4 pipeline", "operationally prioritized: acquisition, audit, audit-artifact validation, or split is blocked, failed, stale, or not passed" if integrity else "inconclusive"),
     ]
     if integrity or primary is None:
         return (
-            "The locally measured record is not yet sufficient to choose among candidate coverage, hard-candidate ranking, or multiview modeling. Complete or repair the data/evaluation path and run the fixed 64-molecule smoke baseline; no generator or ranker result is implied.",
-            "No data-derived bottleneck premise is supported. Missing or invalid acquisition, audit, split, or baseline evidence is an operational finding, not evidence that H4 explains hidden-test performance.",
+            "The locally measured record is not yet sufficient to choose among candidate coverage, hard-candidate ranking, or multiview modeling. Complete or repair the data/evaluation path, including the audit-artifact validation gate, and run the fixed 64-molecule smoke baseline; no generator or ranker result is implied.",
+            "No data-derived bottleneck premise is supported. Missing or invalid acquisition, audit, audit-artifact validation, split, or baseline evidence is an operational finding, not evidence that H4 explains hidden-test performance.",
             "Hypothesis: a manifest-pinned labeled 64-identity development cohort can pass identity, grouping, exact-match, and R2 exclusion checks. Controls: mass-only and spectral-entropy retrieval plus the documented analogue fallback. Endpoint: full/mass/shortlist coverage, molecule-level MRR@25, and failure-stage counts. Stop before broadening until integrity checks pass and runtime is recorded.",
             "A complete validated smoke table with clear coverage/ranking or multiview evidence would replace this pipeline-first premise.", states)
     if multiview:
@@ -490,8 +628,70 @@ def _source_statement(root: Path) -> str:
     except (OSError, UnicodeDecodeError):
         text = ""
     if "Score is molecule-level MRR@25" in text:
-        return "`docs/SOURCE_LOG.md` records an **official specification** retrieved on the run date: molecule-level MRR@25 using tautomer canonicalization and connectivity InChIKey14 matching. No executable official scorer is recorded as downloaded, so local duplicate/malformed-submission behavior remains a local implementation limitation."
-    return "No current official scoring statement was found in `docs/SOURCE_LOG.md`; official-scoring fidelity is **untested by this report stage**."
+        return "`docs/SOURCE_LOG.md` records an **official specification** retrieved on the run date: molecule-level MRR@25 using tautomer canonicalization and connectivity InChIKey14 matching. No executable official scorer is recorded as downloaded. The audit-artifact validation gate is separate and does not establish official scorer fidelity."
+    return "No current official scoring statement was found in `docs/SOURCE_LOG.md`; official-scoring fidelity is **untested by this report stage**. The audit-artifact validation gate is separate and does not establish scorer fidelity."
+
+
+def _manifest_count(value: Any) -> str:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return f"{value:,}"
+    return NOT_REPORTED
+
+
+def _audit_validation_gate(
+    root: Path, manifest: Any | None, findings: Findings
+) -> AuditValidationGate:
+    path = root / MANIFEST_PATHS["audit_validation"]
+    if manifest is None:
+        status = "invalid" if path.is_file() else NOT_RUN
+        if status == "invalid":
+            findings.add(f"`{_artifact_path(path)}` is present but could not be read as a validation manifest.")
+        return AuditValidationGate(
+            status=status,
+            passed=False,
+            summary=(
+                f"**Audit-artifact validation gate: {status}.** Audit-derived evidence is not eligible for an interpretive claim until a readable manifest records `validation_status: passed`. This is an artifact-integrity gate, not official scorer fidelity."
+            ),
+        )
+    if not isinstance(manifest, dict):
+        findings.add(f"`{_artifact_path(path)}` is not a JSON object and cannot satisfy the audit-artifact validation gate.")
+        return AuditValidationGate(
+            status="invalid",
+            passed=False,
+            summary="**Audit-artifact validation gate: invalid.** The saved record is not a JSON object. This gate is distinct from official scorer fidelity.",
+        )
+    raw_status = manifest.get("validation_status")
+    status = str(raw_status).strip() if raw_status is not None else NOT_REPORTED
+    passed = _key(status) == "passed"
+    if not passed and status == NOT_REPORTED:
+        findings.add(f"`{_artifact_path(path)}` has no `validation_status`; it cannot satisfy the audit-artifact validation gate.")
+    audit_key = _cell(manifest.get("audit_key") or NOT_REPORTED)
+    validation_key = _cell(manifest.get("validation_key") or NOT_REPORTED)
+    alignment = manifest.get("identity_alignment_compatibility")
+    alignment_text = NOT_REPORTED
+    if isinstance(alignment, dict):
+        alignment_status = _cell(alignment.get("status") or NOT_REPORTED)
+        matches = _manifest_count(alignment.get("official_identity_matches"))
+        mismatches = _manifest_count(alignment.get("official_identity_mismatches"))
+        alignment_text = f"{alignment_status} ({matches} auxiliary-field matches; {mismatches} auxiliary-field mismatches)"
+    metadata = manifest.get("row_metadata_integrity")
+    usable = _manifest_count(metadata.get("usable_labeled_rows")) if isinstance(metadata, dict) else NOT_REPORTED
+    detail = (
+        f"Recorded audit key `{audit_key}`, validation key `{validation_key}`, usable labeled rows {usable}, and auxiliary release-identity alignment `{alignment_text}`. "
+        "The auxiliary field is audit-only and does not replace the documented scorer identity. "
+        "This gate verifies locally saved audit-artifact/release consistency; it does **not** compare with an executable official scorer, validate submission behavior, or establish official scorer fidelity."
+    )
+    if passed:
+        return AuditValidationGate(
+            status=status,
+            passed=True,
+            summary=f"**Audit-artifact validation gate: passed.** {detail}",
+        )
+    return AuditValidationGate(
+        status=status,
+        passed=False,
+        summary=f"**Audit-artifact validation gate: {_cell(status)}.** Audit-derived evidence is not eligible for an interpretive claim until `validation_status: passed` is recorded. {detail}",
+    )
 
 
 def _manifests(root: Path, values: Mapping[str, Any | None]) -> str:
@@ -525,7 +725,7 @@ def _model_hits(table: Table, findings: Findings) -> tuple[str, str]:
 
 def _commands(root: Path, statuses: Mapping[str, str]) -> str:
     entries = []
-    for stage in ("acquire", "audit", "split", "baseline", "multiview", "compatibility", "report"):
+    for stage in ("acquire", "audit", "audit_validate", "split", "baseline", "multiview", "compatibility", "report"):
         cohort = " --cohort smoke --regime R1" if stage == "baseline" else " --cohort development --regime R2" if stage == "multiview" else ""
         resume = " --resume" if "completed (verified" in statuses.get(stage, "") else ""
         entries.append(f"# {stage}: {statuses.get(stage, NOT_RUN)}\npython -m casmi_exp001.run --stage {stage} --config configs/exp001.yaml{cohort}{resume}")
@@ -541,8 +741,13 @@ def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run:
     ledger = _read_ledger(root, findings)
     baselines = _baselines(tables["baselines"], findings)
     pairs = _pairs(tables["paired_comparisons"], findings)
+    multiview_rows = _multiview_rows(tables["multiview"], findings)
+    failure_summary = _candidate_failure_summary(tables["candidate_failures"], findings)
+    audit_gate = _audit_validation_gate(root, manifests["audit_validation"], findings)
     statuses = _stages(root, tables, manifests, ledger, findings)
-    verdict, premise, next_experiment, falsifier, hypotheses = _decision(baselines, pairs, statuses, config)
+    verdict, premise, next_experiment, falsifier, hypotheses = _decision(
+        baselines, pairs, statuses, config, audit_gate
+    )
     primary = _primary(baselines)
     generator_hits, model_status = _model_hits(tables["model_support"], findings)
     resources, blockers = _resources(ledger)
@@ -572,7 +777,9 @@ def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run:
     validation = "\n".join(f"- {item}" for item in findings.items) if findings.items else "- All rendered numeric values were read directly from aggregate CSV fields; no validation inconsistency was detected."
     baseline_matrix = _md(("Method", "Cohort", "Regime", "Pool", "N molecules", "Full / mass / shortlist coverage", "MRR@25", "Hit@1 / Hit@25", "Seconds/molecule", "Failures", "Status"), ((row["method"], row["cohort"], row["regime"], row["pool"], _show(row["n"], count=True), f"{_show(row['full'])} / {_show(row['mass'])} / {_show(row['shortlist'])}", _show(row["mrr"]), f"{_show(row['hit1'])} / {_show(row['hit25'])}", _show(row["seconds"]), _show(row["failures"], count=True), row["status"]) for row in baselines)) if baselines else "No baseline aggregate rows were found: **not run**."
     pair_matrix = _md(("Baseline", "Comparison", "Cohort", "Regime", "N", "Δ MRR@25", "95% interval", "Improved / worsened"), ((row["baseline"], row["comparison"], row["cohort"], row["regime"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}", f"{_show(row['improved'], count=True)} / {_show(row['worsened'], count=True)}") for row in pairs)) if pairs else "No paired aggregate rows were found: **not run**."
-    multiview_matrix = _md(("Baseline", "Comparison", "Cohort", "Regime", "N", "Δ MRR@25", "95% interval"), ((row["baseline"], row["comparison"], row["cohort"], row["regime"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}") for row in pairs if _is_multiview(row))) if any(_is_multiview(row) for row in pairs) else "No eligible paired multiview aggregate rows were found: **not run**."
+    multiview_pair_matrix = _md(("Baseline", "Comparison", "Pair label", "Cohort", "Regime", "N common eligible", "Δ MRR@25", "95% interval"), ((row["baseline"], row["comparison"], row["pair_label"], row["cohort"], row["regime"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}") for row in pairs if _is_multiview(row))) if any(_is_multiview(row) for row in pairs) else "No eligible paired multiview aggregate rows were found: **not run**."
+    multiview_aggregate_matrix = _md(("Method", "Cohort", "Regime", "Cap", "View budget", "N", "Common eligible", "V0 fallbacks", "MRR@25", "Hit@1", "Fixed universe", "Calibration status", "Notes"), ((row["method"], row["cohort"], row["regime"], row["cap"], row["view_budget"], _show(row["n"], count=True), _show(row["eligible"], count=True), _show(row["fallback"], count=True), _show(row["mrr"]), _show(row["hit1"]), row["fixed_universe"], row["calibration"], _short(row["notes"], 120)) for row in multiview_rows)) if multiview_rows else "`tables/multiview.csv`: **not run**."
+    failure_matrix = _md(("Run", "Cohort", "Regime", "Cap", "Method", "Failure stage", "N / denominator"), ((_short(row["run_id"], 40), row["cohort"], row["regime"], row["cap"], row["method"], row["stage"], f"{row['n']} / {row['denominator']}") for row in failure_summary)) if failure_summary else ("`tables/candidate_failure_accounting.csv`: **not run**." if not tables["candidate_failures"].present else "`tables/candidate_failure_accounting.csv` is present but has no renderable failure-stage rows.")
     coverage_matrix = _md(("Method", "Cohort", "Regime", "Full coverage", "Mass coverage", "Shortlist coverage", "Conditional MRR@25", "MRR@25"), ((row["method"], row["cohort"], row["regime"], _show(row["full"]), _show(row["mass"]), _show(row["shortlist"]), _show(row["conditional_mrr"]), _show(row["mrr"])) for row in baselines)) if baselines else "No candidate-coverage aggregate rows: **not run**."
     decision = f'''# CASMI Experiment 001 — Decision Memo
 
@@ -594,6 +801,10 @@ Confidence and scope: limited to manifest/table evidence available at render tim
 {stages}
 
 Data version, query identities, reference-index size, candidate sources, official-scorer fidelity, and baseline fidelity are asserted only where their producing artifact exists.
+
+## Audit-artifact validation gate
+
+{audit_gate.summary}
 
 ## Five protocol decision numbers
 
@@ -665,6 +876,10 @@ Measured zero is preserved as `0.0000`. An absent experiment is **not run**; a m
 
 {_source_statement(root)}
 
+### Audit-artifact validation gate
+
+{audit_gate.summary}
+
 ### Resource and run ledger
 
 {resources}
@@ -691,7 +906,7 @@ No schema, correction-status, row-count, or chemistry conclusion is inferred fro
 
 ## Evaluation contract
 
-The planned unit is molecule identity and the planned endpoint is MRR@25, but only a recorded table/checkpoint establishes execution fidelity for a cohort.
+The planned unit is molecule identity and the planned endpoint is MRR@25, but only a recorded table/checkpoint establishes execution fidelity for a cohort. A passed audit-artifact validation gate is required before interpreting audit-derived candidates or splits; it verifies local artifact/release consistency, not official scorer fidelity.
 
 ### Locally measured frozen cohort counts
 
@@ -721,15 +936,23 @@ All values below are rendered directly from `tables/baselines.csv`; none is copi
 
 ### Failure-stage evidence
 
-{_preview(tables["exclusion_audit"], (("Cohort", ("cohort", "split")), ("Regime", ("regime",)), ("Asset / pool", ("asset", "pool", "candidate_pool")), ("Query identities", ("n_query_identities", "n_identities", "n")), ("Overlaps", ("overlaps", "n_overlaps", "identity_overlap")), ("Status", ("status", "passed", "result"))))}
+This is a direct aggregation of saved per-query `*_failure_stage` fields in `tables/candidate_failure_accounting.csv`, separated by producing run, cohort, regime, cap, and method. Repeated runs are not silently pooled.
+
+{failure_matrix}
 
 Absent aggregate failure attribution means **not run**, not zero failures.
 
 ## Multiview evidence
 
-{multiview_matrix}
+### Per-method aggregate results
 
-Eligibility denominators, fixed candidate universe, calibration choice, and oracle headroom are not inferred from an empty paired table.
+{multiview_aggregate_matrix}
+
+### Paired V0 comparisons
+
+{multiview_pair_matrix}
+
+`O1` is an answer-aware oracle diagnostic, not a deployable method. Eligibility denominators, fixed candidate universe, calibration choice, and oracle headroom are rendered only from saved `tables/multiview.csv` and `tables/paired_comparisons.csv` fields; they are not inferred from an empty paired table.
 
 ## Generative compatibility and results
 
@@ -786,4 +1009,16 @@ Validation scope: baseline and paired fields used in this report were parsed as 
     full_path = report_dir / "EXP001_FULL_REPORT.md"
     atomic_text(decision_path, decision)
     atomic_text(full_path, full)
-    return {"artifacts": [str(decision_path), str(full_path)], "summary": {"renderer": REPORT_VERSION, "baseline_rows": len(baselines), "paired_rows": len(pairs), "validation_findings": len(findings.items), "verdict": verdict}}
+    return {
+        "artifacts": [str(decision_path), str(full_path)],
+        "summary": {
+            "renderer": REPORT_VERSION,
+            "baseline_rows": len(baselines),
+            "paired_rows": len(pairs),
+            "multiview_rows": len(multiview_rows),
+            "candidate_failure_summary_rows": len(failure_summary),
+            "audit_validation_status": audit_gate.status,
+            "validation_findings": len(findings.items),
+            "verdict": verdict,
+        },
+    }
