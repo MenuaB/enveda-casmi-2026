@@ -1,0 +1,401 @@
+[
+  [
+    1,
+    "Enveda CASMI 2026 competition overview and evaluation",
+    "Kaggle and Enveda. Live competition documentation, accessed 16 September 2026.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/overview"
+  ],
+  [
+    2,
+    "Enveda CASMI 2026 data description",
+    "Kaggle and Enveda. Dataset schema and source breakdown, accessed 16 September 2026.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data"
+  ],
+  [
+    3,
+    "Enveda CASMI 2026 rules",
+    "Kaggle and Enveda. Submission and participation requirements, accessed 16 September 2026.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/rules"
+  ],
+  [
+    4,
+    "Mass Spectrometry Learning Center",
+    "Thermo Fisher Scientific. Introductory educational resource.",
+    "https://www.thermofisher.com/us/en/home/industrial/mass-spectrometry/mass-spectrometry-learning-center.html"
+  ],
+  [
+    5,
+    "MassSpecGym A benchmark for the discovery and identification of molecules",
+    "Bushuiev and colleagues. NeurIPS Datasets and Benchmarks, 2024. Foundational benchmark paper.",
+    "https://arxiv.org/abs/2410.23326",
+    "https://github.com/pluskal-lab/MassSpecGym"
+  ],
+  [
+    6,
+    "MassSpecGym in the Wild Uncovering and Correcting Evaluation Pitfalls in AI Driven Molecule Discovery",
+    "Liu, Bushuiev, Lightheart and colleagues. June 2026 preprint. Evaluation audit, including checkpoint, formula and candidate-representation issues.",
+    "https://arxiv.org/abs/2606.19624"
+  ],
+  [
+    7,
+    "MassSpecGym dataset release and documentation",
+    "Pluskal Lab. Hugging Face dataset card and versioned files. Inspect release manifests before reproducing an experiment.",
+    "https://huggingface.co/datasets/roman-bushuiev/MassSpecGym"
+  ],
+  [
+    8,
+    "MassSpecGym issue 71 and author discussion",
+    "Public issue thread, September 2026. Collision-energy imputation concern and clarification; quantitative impact unresolved at access.",
+    "https://github.com/pluskal-lab/MassSpecGym/issues/71"
+  ],
+  [
+    9,
+    "Annotating metabolite mass spectra with domain inspired chemical formula transformers",
+    "Goldman and colleagues. Nature Machine Intelligence, 2023. MIST.",
+    "https://www.nature.com/articles/s42256-023-00708-3"
+  ],
+  [
+    10,
+    "MIST implementation",
+    "Goldman and contributors. Public code repository; pin an implementation and checkpoint.",
+    "https://github.com/samgoldman97/mist"
+  ],
+  [
+    11,
+    "MIST CF Chemical Formula Inference from Tandem Mass Spectra",
+    "Goldman and colleagues. Journal of Chemical Information and Modeling, 2024. Formula prediction and official implementation.",
+    "https://doi.org/10.1021/acs.jcim.3c01082",
+    "https://github.com/samgoldman97/mist-cf"
+  ],
+  [
+    12,
+    "Self supervised learning of molecular representations from millions of tandem mass spectra using DreaMS",
+    "Bushuiev and colleagues. Nature Biotechnology, published online May 2025. Spectral foundation model.",
+    "https://www.nature.com/articles/s41587-025-02663-3"
+  ],
+  [
+    13,
+    "DreaMS implementation",
+    "Pluskal Lab. Public code and model resources.",
+    "https://github.com/pluskal-lab/DreaMS"
+  ],
+  [
+    14,
+    "Searching molecular structure databases with tandem mass spectra using CSI FingerID",
+    "Dührkop and colleagues. Proceedings of the National Academy of Sciences, 2015.",
+    "https://doi.org/10.1073/pnas.1509788112"
+  ],
+  [
+    15,
+    "SIRIUS software and service information",
+    "Bright Giant. Current deployment and service descriptions; check offline availability for the specific component.",
+    "https://bright-giant.com/"
+  ],
+  [
+    16,
+    "MSNovelist De novo structure generation from mass spectra",
+    "Stravs and colleagues. Nature Methods, 2022.",
+    "https://www.nature.com/articles/s41592-022-01486-3",
+    "https://github.com/meowcat/MSNovelist"
+  ],
+  [
+    17,
+    "DiffMS Diffusion Generation of Molecules Conditioned on Mass Spectra",
+    "Bohde and colleagues. ICML, 2025.",
+    "https://arxiv.org/abs/2502.09571"
+  ],
+  [
+    18,
+    "DiffMS implementation",
+    "Coley Group. Public reproduction code and model resources.",
+    "https://github.com/coleygroup/DiffMS"
+  ],
+  [
+    19,
+    "FRIGID Scaling Diffusion Based Molecular Generation from Mass Spectra at Training and Inference Time",
+    "Bohde and colleagues. April 2026 preprint. SAFE diffusion and forward-model-guided refinement; formula-unknown experiments included.",
+    "https://arxiv.org/abs/2604.16648"
+  ],
+  [
+    20,
+    "FRIGID implementation",
+    "Coley Group. Benchmark and inference-time refinement scripts, configurations and checkpoint links.",
+    "https://github.com/coleygroup/FRIGID"
+  ],
+  [
+    21,
+    "MS GPT Rethinking MS MS De Novo Structure Elucidation as Spectrum Induced Posterior Querying of a Molecule Language Model",
+    "Zhao and colleagues. July 2026 preprint. Known-formula main evaluations.",
+    "https://arxiv.org/abs/2607.23607"
+  ],
+  [
+    22,
+    "MS GPT implementation",
+    "Official public repository. Posterior-cache, calibration and reproduction workflows.",
+    "https://github.com/VIKI623/MS-GPT"
+  ],
+  [
+    23,
+    "De Novo Molecular Structure Elucidation from Tandem Mass Spectra without a Ground Truth Formula",
+    "Che, Du and Xu. July 2026 preprint. MARLIN. Formula-free design; treat reproduction status separately from abstract claims.",
+    "https://arxiv.org/abs/2607.04774"
+  ],
+  [
+    24,
+    "MS BART model paper and implementation",
+    "Han and colleagues. NeurIPS, 2025. Denoising and fingerprint-conditioned molecular generation.",
+    "https://arxiv.org/abs/2510.20615",
+    "https://github.com/OpenDFM/MS-BART"
+  ],
+  [
+    25,
+    "FOAM model paper",
+    "Manjrekar and colleagues. February 2026 preprint. Forward-model-driven formula-constrained molecular optimization.",
+    "https://arxiv.org/abs/2602.07709"
+  ],
+  [
+    26,
+    "GLACIER Rethinking Mass Spectrum Prediction as an Object Detection Problem",
+    "Rui-Xi Wang, Runzhong Wang and Connor Coley. June 2026 preprint. Read candidate-set definitions alongside retrieval percentages.",
+    "https://arxiv.org/abs/2606.29161"
+  ],
+  [
+    27,
+    "Neural spectral prediction for structure elucidation with tandem mass spectrometry",
+    "Runzhong Wang and colleagues. 2025 preprint. ICEBERG 2.0.",
+    "https://www.biorxiv.org/content/10.1101/2025.05.28.656653v1"
+  ],
+  [
+    28,
+    "Mass Spectrum Predictors implementation collection",
+    "Coley Group. ICEBERG, GLACIER and related forward models. Repository updates include July 2026 releases.",
+    "https://github.com/coleygroup/ms-pred"
+  ],
+  [
+    29,
+    "JESTR Joint Embedding Space Technique for Ranking candidate molecules",
+    "Kalia and colleagues. Bioinformatics, 2025; preprint released 2024. Spectrum–molecule retrieval.",
+    "https://arxiv.org/abs/2411.14464"
+  ],
+  [
+    30,
+    "Spec2Vec Improved mass spectral similarity scoring through learning of structural relationships",
+    "Huber and colleagues. PLOS Computational Biology, 2021.",
+    "https://doi.org/10.1371/journal.pcbi.1008724"
+  ],
+  [
+    31,
+    "MassGenie A Transformer Based Deep Learning Method for Identifying Small Molecules from Their Mass Spectra",
+    "Shrivastava and colleagues. Biomolecules, 2021. Synthetic spectral supervision.",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8699281/"
+  ],
+  [
+    32,
+    "MS2Mol spectrum to structure modeling",
+    "Butler and colleagues. ChemRxiv, 2023. Enveda work on de novo small-molecule identification.",
+    "https://chemrxiv.org/doi/10.26434/chemrxiv-2023-vsmpx"
+  ],
+  [
+    33,
+    "MetGenX molecular structure elucidation study",
+    "Nature Communications, April 2026. Structure-informed generation and experimental applications; setting-specific results.",
+    "https://www.nature.com/articles/s41467-026-72149-6"
+  ],
+  [
+    34,
+    "FlowMS model paper",
+    "Nie and Gao. March 2026 preprint. Discrete flow for formula-constrained molecular graphs.",
+    "https://arxiv.org/abs/2603.18397"
+  ],
+  [
+    35,
+    "MSFlow De novo molecular structure elucidation from mass spectra via flow matching",
+    "Mqawass, Le, Theis and Clevert. 2026 preprint. Discrete SAFE-token flow conditioned on predicted continuous descriptors.",
+    "https://arxiv.org/abs/2602.19912",
+    "https://github.com/ghaith-mq/MSFlow"
+  ],
+  [
+    36,
+    "MADGEN model paper",
+    "Wang and colleagues. 2025 preprint. Scaffold retrieval and conditioned generation.",
+    "https://arxiv.org/abs/2501.01950"
+  ],
+  [
+    37,
+    "CoReGen model paper",
+    "May 2026 preprint. Robust molecular generation with uncertain spectral fingerprints.",
+    "https://arxiv.org/abs/2605.12980"
+  ],
+  [
+    38,
+    "MBGen Many body graph diffusion for molecular generation from mass spectra",
+    "Sun and colleagues. AAAI 2026 proceedings; earlier arXiv version also available.",
+    "https://ojs.aaai.org/index.php/AAAI/article/view/37074/41036",
+    "https://arxiv.org/abs/2602.01643"
+  ],
+  [
+    39,
+    "Enveda180 data and implementation",
+    "Enveda. High-throughput open LC-MS/MS and ion-mobility library; repository links paper and data.",
+    "https://github.com/enveda/enveda-180"
+  ],
+  [
+    40,
+    "MSnLib multistage mass spectrometry library",
+    "Nature Methods, 2025. Multistage fragmentation resource.",
+    "https://www.nature.com/articles/s41592-025-02813-0",
+    "https://zenodo.org/records/16984129"
+  ],
+  [
+    41,
+    "PubChem",
+    "US National Center for Biotechnology Information. Molecular structure database.",
+    "https://pubchem.ncbi.nlm.nih.gov/"
+  ],
+  [
+    42,
+    "COCONUT",
+    "Collection of Open Natural Products. Structure search, downloads and documentation.",
+    "https://coconut.naturalproducts.net/"
+  ],
+  [
+    43,
+    "GNPS",
+    "Global Natural Products Social Molecular Networking. Public spectral libraries and analysis infrastructure.",
+    "https://gnps.ucsd.edu/"
+  ],
+  [
+    44,
+    "MassBank",
+    "Public mass spectral reference library.",
+    "https://massbank.eu/MassBank/"
+  ],
+  [
+    45,
+    "MassBank of North America",
+    "MoNA. Public spectral resource hosted by the Fiehn laboratory.",
+    "https://mona.fiehnlab.ucdavis.edu/"
+  ],
+  [
+    46,
+    "An Introduction to the What Why and How of Mass Spectrometry",
+    "YouTube introductory video. Start with measurement intuition, then read the tandem-MS material in reference 4.",
+    "https://www.youtube.com/watch?v=cqQ7znSn9rQ"
+  ],
+  [
+    47,
+    "DiGress Discrete Denoising diffusion for graph generation",
+    "Vignac and colleagues. ICLR 2023. Foundational categorical graph diffusion.",
+    "https://arxiv.org/abs/2209.14734"
+  ],
+  [
+    48,
+    "Flow Matching for Generative Modeling",
+    "Lipman and colleagues. ICLR 2023. Continuous flow matching foundations.",
+    "https://arxiv.org/abs/2210.02747"
+  ],
+  [
+    49,
+    "Discrete Flow Matching",
+    "Gat and colleagues. NeurIPS 2024. Generative probability paths for discrete states.",
+    "https://arxiv.org/abs/2407.15595"
+  ],
+  [
+    50,
+    "Spec2Mol implementation and paper resources",
+    "Litsa, Chenthamarakshan, Das and Kavraki. Communications Chemistry, 2023. Repository documents four-spectrum input across polarity and energy.",
+    "https://github.com/KavrakiLab/Spec2Mol"
+  ],
+  [
+    51,
+    "Learning from All Views A Multiview Contrastive Framework for Metabolite Annotation",
+    "Yan Zhou Chen and Soha Hassoun. Analytical Chemistry, 2026. MVP. Primary metadata and abstract located; full publisher text not accessible in this review.",
+    "https://doi.org/10.1021/acs.analchem.5c05675"
+  ],
+  [
+    52,
+    "MSFlow implementation and checkpoint instructions",
+    "Official repository. Encoder and decoder weight links and inference workflow located; execution not verified.",
+    "https://github.com/ghaith-mq/MSFlow"
+  ],
+  [
+    53,
+    "MolSpecFlow Mass Constrained Hybrid Flow Matching for Joint Molecular Spectral Analysis",
+    "Wang and colleagues. January 2026 bioRxiv preprint. Abstract-level coverage; full evaluation and runnable assets not verified.",
+    "https://www.biorxiv.org/content/10.64898/2026.01.28.702438v1"
+  ],
+  [
+    54,
+    "DiffSpectra Molecular Structure Elucidation from Spectra using Diffusion Models",
+    "2025 preprint. Multimodal spectroscopy and joint graph and geometry generation; different input modalities from CASMI MS/MS.",
+    "https://arxiv.org/abs/2507.06853"
+  ],
+  [
+    55,
+    "Flow Matching Guide and Code",
+    "Lipman and colleagues. December 2024. Tutorial and implementation resources.",
+    "https://arxiv.org/abs/2412.06264",
+    "https://github.com/facebookresearch/flow_matching"
+  ],
+  [
+    56,
+    "An Introduction to Flow Matching and Diffusion Models",
+    "MIT educational course and lecture material. Mathematical learning resource.",
+    "https://diffusion.csail.mit.edu/"
+  ],
+  [
+    57,
+    "Please re download training data",
+    "Kaggle staff inversion. September 2026 discussion announcing corrected water-loss adducts. Read 16 September 2026.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741471"
+  ],
+  [
+    58,
+    "A complete statistical tour of the data and host clarification",
+    "José Freitas discussion, with David Healey host reply. Public leaderboard uses a hidden split, not the downloadable dummy file.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741404"
+  ],
+  [
+    59,
+    "Using 250 natural product examples as cross validation",
+    "Participant discussion. Overlap concerns are useful; quoted hidden-class proportions are not organizer-confirmed.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741597"
+  ],
+  [
+    60,
+    "CASMI 2026 A Complete Statistical Tour",
+    "José Freitas. Public notebook version 3; rendered schema, code and outputs reviewed. Contains an incorrect leaderboard interpretation corrected by the host in reference 58. Not rerun for this report.",
+    "https://www.kaggle.com/code/josefreitasalvesneto/casmi-2026-a-complete-statistical-tour"
+  ],
+  [
+    61,
+    "10 things the CASMI 2026 data told me",
+    "starkhushi. Public EDA discussion distinguishing visible dummy data from hidden-test specifications. Participant findings, not an independent audit.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741423",
+    "https://www.kaggle.com/code/starkhushi/casmi-2026-eda-library-search"
+  ],
+  [
+    62,
+    "Analog Propagation CASMI 2026 baseline",
+    "prvsiyan. Public notebook; displayed best score 0.266, version 6, at access. Code and reported comparisons reviewed, not rerun.",
+    "https://www.kaggle.com/code/prvsiyan/analog-propagation-casmi-2026-baseline"
+  ],
+  [
+    63,
+    "CASMI denovo tutorial notebook",
+    "inversion. Pinned public notebook, version 9 at access. Educational generation pipeline; displayed public score 0.000 is not a verdict on pretrained generators.",
+    "https://www.kaggle.com/code/inversion/casmi-denovo-tutorial-notebook/notebook"
+  ],
+  [
+    64,
+    "How to get started and official Discord",
+    "Ashley Oldacre, Kaggle staff. Forum announcement links Discord and states that hosts do not monitor competition Discord channels. Discord messages themselves were not reviewed.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/740671"
+  ],
+  [
+    65,
+    "COCONUT dataset for competition notebooks",
+    "Priyanshu Sinha. Public discussion linking a September 2026 COCONUT snapshot for Kaggle use.",
+    "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741607"
+  ]
+]

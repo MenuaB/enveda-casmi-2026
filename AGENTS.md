@@ -1,0 +1,58 @@
+# Autonomous research execution instructions
+
+## Mission and precedence
+
+Complete the narrow experiment in `EXPERIMENT_001.md` and produce decision evidence. Follow user instructions and applicable higher-level repository policies. Never replace existing `AGENTS.md` content to evade its requirements. When integrating this pack into an existing repo, preserve existing instructions and place these project-specific rules at the appropriate scope.
+
+Treat context documents as hypotheses and background, not authoritative observations of the downloaded data. Current official competition definitions and executable checks take precedence over stale descriptions; document discrepancies. This pack does not authorize the entire 15-day pilot.
+
+## Autonomy
+
+- Proceed through reversible implementation, isolated dependency installation, authorized downloads, local experiments, documentation, and local Git commits without requesting routine approvals.
+- Choose sensible engineering defaults; record the choice, rationale, and consequences in `docs/DECISIONS.md`. A resource shortfall is usually a reason to downscale transparently.
+- Use available credentials only for the intended data/code/model sources. Never print credential values, dump environment variables, capture signed URLs in tracked logs, or commit credential files.
+- Account enrollment, accepting new legal terms, purchasing resources, public uploads, competition submissions, messages to others, deleting unrelated files, and changing machine-wide settings are outside this run. If such an action becomes essential, finish independent work and state the exact dependency. Existing valid account access needs no repeat confirmation.
+- Local commits are required. A remote push is not required and should occur only if the user has supplied an authorized destination/workflow. Local Git is not a backup against server loss; state whether a remote backup exists.
+- Do not create additional agent workers merely because the server has spare GPUs. Any orchestration must follow the active agent platform's permissions. One agent can complete this handoff.
+
+## Git workflow
+
+1. Inspect current directory, `git status`, branch, and applicable instructions. If no repo exists in this project or a parent, initialize locally. If the directory belongs to a larger repo, use an isolated subdirectory or worktree as appropriate; do not initialize a nested repo accidentally.
+2. Create a unique branch such as `exp/001-data-baseline-YYYYMMDD`. Do not reset, stash, overwrite, or commit another person's changes automatically. Stage your files explicitly.
+3. Use existing Git identity. If absent, set a clearly identified local automation identity (for example `CASMI research agent <casmi-agent@localhost>`), never a forged user identity; note this choice. Do not modify global Git configuration.
+4. Commit the protocol/configuration before examining predictive outcomes. Commit preprocessing and scoring fixes before scored runs. Run from clean committed code whenever practical; otherwise save the exact diff and its hash.
+5. Suggested milestones: `exp001: pin protocol and environment`; `data: record release and schema`; `eval: validate identity and split exclusions`; `baseline: add retrieval and analogue diagnostics`; `analysis: measure multiview and candidate bottlenecks`; `report: record decision and reproduction commands`.
+6. Each result references the code commit used to produce it. The commit adding a result is generally later than the execution commit; store both roles correctly. Do not edit a historical run's code SHA to match the latest HEAD.
+7. Review staged file names/sizes and scan for credentials before committing. Track scripts, dependency locks, configuration, hashes/manifests, compact aggregate tables, selected aggregate figures, and documentation. Ignore raw data, data-derived row-level caches, full predictions, credentials, large model files, and downloaded third-party repositories. Record these artifacts by hash and stable local path instead.
+8. Keep third-party code and licenses identifiable. Prefer isolated pinned clones plus a patch file and adapter code over silently copying a notebook into an original module. Record all intentional deviations from a published baseline.
+
+## Reproducible execution
+
+- Use a project-local environment; record Python, package versions, OS, GPU/driver, allocated CPU/RAM, and external commit/checkpoint versions. No `sudo` installs.
+- Treat the supplied requirements as a bootstrap, not a reproducibility lock. Resolve once, record a platform-specific lock or freeze, and use it for subsequent runs. Keep model-specific environments separate when requirements conflict.
+- Implement an executable stage runner, e.g. `python -m casmi_exp001.run --stage audit --config configs/exp001.yaml`, with `acquire`, `audit`, `split`, `baseline`, `multiview`, `compatibility`, and `report` stages. This interface is a requested implementation, not included working code.
+- Each stage accepts existing verified outputs, validates their manifest/config/code dependencies, and resumes only compatible work. Never silently reuse a cache built against an earlier training release or normalization convention.
+- Every run gets a unique directory under `runs/`, structured configuration, start/end timestamps, status, logs, seed, input hashes, output hashes, predictions where relevant, wall time and resource measurements. Write atomically and preserve partial outputs separately.
+- Reserve compute using the server's existing scheduler when present. Use allocated CPUs and GPUs only. Avoid all-pairs spectrum matching; profile indexed search on 64 queries, estimate scale-up, then increase the cohort.
+- Start with at most 8 CPU workers, cap numerical-library threads, and respect `configs/exp001.yaml`. If less hardware is allocated, lower limits. Do not kill other jobs or reserve all visible H100s.
+- Retry transient failures at most three times with bounded backoff. Timebox scientific-package installation failures to two hours per model. Save the error, attempted fixes and fallback; proceed with independent work.
+- Long jobs must have persisted logs and checkpoint/resume support. Use the server scheduler or an existing persistent session facility. Record job IDs. Before ending a turn with a job still running, record its monitoring command and expected outputs; do not call the experiment complete while it is running.
+
+## Documentation and scientific discipline
+
+- Update `docs/STATUS.md` after every stage, major failure, scope change, and at least every 60 minutes of active work. It must contain the current stage, latest commit, running jobs, budget remaining, blockers, and the exact next command.
+- Append decisions and run records; never erase a negative result to present a cleaner story. Mark superseded or invalidated outputs and explain why.
+- Never use labels, answer formulas, structures, source-derived answer flags, or held-out candidate memberships to choose deployable predictions. Label access is allowed only for splitting, training where authorized, post-hoc scoring, and explicitly labelled oracle diagnostics.
+- Keep development and confirmation outputs separate. Debug examples used for manual inspection belong to development, not the untouched confirmation cohort.
+- Report molecule counts, spectra counts, eligibility/exclusion denominators, missing results and unsupported cases. Do not report only the supported subset as overall performance.
+- Report uncertain or limited results honestly. Without data, produce a blocked audit and tested scaffolding, not a synthetic scientific conclusion. Synthetic fixtures may test arithmetic or interfaces but are never scientific evidence.
+
+## Required tests before accuracy claims
+
+Focus tests on consequential scientific risks: official-compatible normalization/scoring; adduct conversion and round trips; exclusion of all held-out identities from every relevant spectral asset; deterministic group sampling; candidate deduplication; zero-credit missing predictions; reproducible metric aggregation; candidate-absent regime invariants. Include a deliberate overlap fixture to prove the leakage checks fail when they should. Do not expand testing merely to chase coverage.
+
+## Completion and handoff
+
+Complete the protocol's required core or state exactly which essential stage is blocked. Optional generator failure does not block an otherwise useful baseline audit. A final decision can legitimately be “insufficient evidence; acquire X or resolve Y first.”
+
+Before final response: rerun required integrity checks, verify report values against saved aggregate tables, finish/cancel your own jobs appropriately, update status and the run ledger, review staged content, and commit. Provide local paths, commit hash, resource totals, and commands for reproducing or resuming the results. Do not claim a checkpoint was executed when you only located its URL.

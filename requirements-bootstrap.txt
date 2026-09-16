@@ -1,0 +1,13 @@
+# Starting environment only: resolve and lock exact versions on the server.
+# Python 3.11+; separate model-specific environments when necessary.
+kaggle
+pyarrow
+numpy
+pandas
+scipy
+rdkit
+PyYAML
+matplotlib
+psutil
+pytest
+python-docx

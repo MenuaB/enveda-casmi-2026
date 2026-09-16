@@ -1,0 +1,23 @@
+# Project-local environments and private credentials.
+.venv/
+.venv-*/
+private/
+
+# Downloaded, derived, row-level, and model artifacts are recorded by manifest
+# rather than committed to this lightweight experiment repository.
+data/downloads/
+data/raw/
+data/processed/
+external/
+runs/
+checkpoints/
+models/
+*.parquet
+*.arrow
+*.feather
+
+# Interpreter and test caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/

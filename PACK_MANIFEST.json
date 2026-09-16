@@ -1,0 +1,101 @@
+{
+  "prepared_utc_date": "2026-09-16",
+  "artifact_type": "unexecuted_experiment_handoff",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 512,
+      "sha256": "7c0d16ae25540fa474478e63dc0d1a4267902b9e40196a90cae2e75fe03f95cf"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 8952,
+      "sha256": "3ee561143c8325ebd85988a0495ddfdae251aacd114fdc88ea4a226644d478e4"
+    },
+    {
+      "path": "EXPERIMENT_001.md",
+      "bytes": 35144,
+      "sha256": "cc3838d3d4ec5d6efbc87c102fc5ec2a7551d0c5d53321538c51bcdf6b3bedf6"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4285,
+      "sha256": "da45f57b7c8d8edf5dcf63c12cb5a79de7995850702fdd596d137cfbf82fd125"
+    },
+    {
+      "path": "START_AGENT.md",
+      "bytes": 3516,
+      "sha256": "a0b0d99c26db4cf2ba6532917cbda20e53707d157757a702643047d04f4c6968"
+    },
+    {
+      "path": "configs/exp001.yaml",
+      "bytes": 3733,
+      "sha256": "fd2510a3d5ad862cbbbe603034495739d9ac2897e8b09f51d66e77d301f5eafb"
+    },
+    {
+      "path": "context/CASMI_2026_AI_Literature_Review.docx",
+      "bytes": 76068,
+      "sha256": "212c9cfc2c291635965dc37634619e6a3d458ca86afa84b3c1a86c86c129a15e"
+    },
+    {
+      "path": "context/CASMI_2026_Pilot_Project.docx",
+      "bytes": 58775,
+      "sha256": "82d62c8caf1df8b1512c566daa58bfdd821ba299d1d0515005671364aa8aa6fb"
+    },
+    {
+      "path": "context/source_index.json",
+      "bytes": 15794,
+      "sha256": "80e0cd9440b8af08ced0575e99d76e3b795529a2014146fa449d4f1a528523b3"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "bytes": 1218,
+      "sha256": "6c97b3eaa3361f65d76047dbfc9b4f0e4f20ae2137b3261103a446dc5cdb083d"
+    },
+    {
+      "path": "docs/HANDOFF_VALIDATION.md",
+      "bytes": 1107,
+      "sha256": "f4f745bcdedd931bae6471b8086ea3ab380293ef07fda93b8bee43882281b1e3"
+    },
+    {
+      "path": "docs/REPORT_TEMPLATE.md",
+      "bytes": 3874,
+      "sha256": "fe7bfe69274dd8040479df576a278f8c64d3ea123254049f17e67a00ae8a7691"
+    },
+    {
+      "path": "docs/RUN_RECORD_SCHEMA.md",
+      "bytes": 3539,
+      "sha256": "d4971c3585298a2c3745dd467ccb8e413b513b59033f6038718f10e88fbe1c2f"
+    },
+    {
+      "path": "docs/SOURCE_LOG.md",
+      "bytes": 1727,
+      "sha256": "791f6e7c147fc2cee02e937e48383e0e99f745ebf497009839df2d00fea265e1"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "bytes": 1421,
+      "sha256": "508a94adccc07c30083d0ed3c74a5f222c512eb95b0c7d8753efe821c80228a2"
+    },
+    {
+      "path": "requirements-bootstrap.txt",
+      "bytes": 229,
+      "sha256": "078e336611b75d341a6d651baea0264d8a9ba36ef6f29916bc55c7de1e0fe574"
+    },
+    {
+      "path": "scripts/inspect_parquet.py",
+      "bytes": 4128,
+      "sha256": "a089c3dfb7ec583e12b746bc0129aeb376b33ed9e20e98fe0bf5054c8cf86db1"
+    },
+    {
+      "path": "scripts/preflight.py",
+      "bytes": 3125,
+      "sha256": "8fa336a8d7f92ed7426a8fa1b0b9bcbceee02919c3915a424295d1dc8fae417b"
+    },
+    {
+      "path": "tests/test_inspection_tools.py",
+      "bytes": 2678,
+      "sha256": "472df7dde30bccf6af3d7ac03d77ee80f37a9475d08f19ccf5c76b01357b78b9"
+    }
+  ]
+}

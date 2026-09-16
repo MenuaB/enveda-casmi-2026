@@ -1,0 +1,102 @@
+# Protocol defaults, not measured optima. Log changes before confirmation.
+experiment_id: casmi-exp001
+protocol_version: '1.0'
+seed: 20260916
+competition: enveda-CASMI26-molecule-id-mass-spectra
+mode: diagnose_before_training
+resources:
+  max_cpu_workers: 8
+  max_ram_gib: 48
+  max_gpus: 1
+  max_gpu_hours_total: 12
+  max_gpu_hours_per_generator: 4
+  max_incremental_disk_gib: 100
+  min_free_disk_gib: 15
+  max_competition_download_gib: 20
+  max_optional_asset_download_gib: 20
+  max_dependency_debug_hours_per_generator: 2
+  max_analogue_integration_hours: 4
+  max_transient_retries: 3
+data:
+  prefer_full_official_release: true
+  verify_water_loss_correction_status: true
+  raw_immutable: true
+  arrow_batch_rows: 8192
+  identity_rule: resolve_from_current_official_scorer
+  sample_unit: scored_molecule_identity
+  preserve_all_metadata_for_index: true
+  query_grouping: within_source_acquisition_or_documented_pseudogroup
+  max_query_views: 16
+  proxy_data_allowed_for_pipeline_only: true
+cohorts:
+  smoke_from_development: 64
+  broad_development_target: 256
+  broad_confirmation_target: 512
+  bridge_np_development_fraction: 0.5
+  bridge_np_exclusive_of_broad_cohorts: true
+  min_multiview_target_per_broad_cohort: 100
+  calibrator_train_identity_cap: 20000
+  full_reference_index_if_feasible: true
+regimes:
+  required: [R1_reference_allowed, R2_exact_spectra_excluded]
+  conditional: [R3_candidate_absent_simulation]
+  exclude_development_and_confirmation_identities_from_R2_assets: true
+  audit_pretraining_exposure: true
+candidates:
+  pools: [reference_source_structures, reference_source_union_coconut]
+  query_source_contributes_structures_to_pool: false
+  preserve_other_source_structure_membership_before_R2_spectral_exclusion: true
+  report_coconut_only_membership: true
+  full_label_pool_is_answer_complete_diagnostic_only: true
+  shortlist_primary: 200
+  shortlist_sensitivity: 1000
+  true_formula_filter_for_deployable_retrieval: false
+  inject_missing_answers: false
+  source_blind_primary_scoring: true
+baselines:
+  required: [mass_only, spectral_entropy, analogue_propagation_or_documented_fallback]
+  optional: [modified_cosine]
+preprocessing:
+  respect_native_model_preprocessing: true
+  intensity_floor_percent_screen: [0.0, 0.1]
+  optional_intensity_floor_percent: 1.0
+  peak_cap_screen: [128, 256]
+  mass_tolerance: fit_by_precision_and_ion_on_development_then_freeze
+multiview:
+  candidate_pool_fixed_for_primary_comparison: true
+  view_counts: [1, 2, 4, all]
+  methods: [quality_single, mean_score, max_score, singleton_energy, merged_energy, union]
+  oracle_best_view_diagnostic: true
+generation:
+  enable_if_core_on_track_and_budget_remains: true
+  models: [FRIGID, MSFlow]
+  development_identity_cap: 32
+  raw_proposals_total_per_identity_per_model: 64
+  ground_truth_formula_main_run: false
+  true_formula_oracle_separate_diagnostic_only: true
+  train_new_models: false
+evaluation:
+  primary: MRR@25
+  hit_k: [1, 5, 10, 25]
+  unit: molecule_identity
+  missing_prediction_credit: 0
+  bootstrap_resamples: 2000
+  bootstrap_unit: molecule_identity
+  confidence_interval: 0.95
+  untouched_confirmation: true
+  unknown_hidden_class_mix: true
+decision_screening:
+  candidate_survival_fraction_for_ranker: 0.70
+  conditional_hit1_below_for_ranker: 0.50
+  candidate_coverage_gain_absolute: 0.05
+  multiview_mrr_gain_absolute: 0.02
+  min_multiview_confirmation_identities: 100
+  require_paired_interval_above_zero_for_multiview_claim: true
+execution:
+  local_git_commits: true
+  remote_push: false
+  leaderboard_submission: false
+  public_upload: false
+  use_existing_credentials_only: true
+  status_update_max_active_minutes: 60
+  stage_order: [acquire, audit, split, baseline, multiview, compatibility, report]

@@ -1,0 +1,17 @@
+You are the research engineer responsible for completing CASMI experiment 001 in this project directory. Implement and run the experiment; do not stop after proposing another plan.
+
+Read the applicable repository instructions, then `AGENTS.md`, `EXPERIMENT_001.md`, and `configs/exp001.yaml`. Read the two context documents for scientific background. The narrow experiment protocol controls this run's scope; the wider pilot describes possible later work. Verify actual files, current official scoring, and data releases rather than treating any document's assertions as measured facts.
+
+Your goal is to obtain evidence that tells us what to build next: better candidate coverage, better ranking of hard structural alternatives, better use of multiple spectra, or repairs to the data/evaluation pipeline. A negative or inconclusive result is useful. Do not manufacture evidence for the suggested ranker or generator.
+
+You may autonomously initialize a local Git repository if needed, create a working branch, install packages in an isolated environment, use already-configured credentials to download authorized data, write analysis and baseline code, run within the supplied resource caps, fix routine failures, and create local commits and documentation. Inspect existing changes first and preserve them. Do not wait for my confirmation after each stage or routine implementation choice.
+
+Start with server preflight, source/file inventory, and a timestamped execution plan in `docs/STATUS.md`. Download the refreshed official data if it fits the budget. Use the protocol's documented fallback if it does not. Never mistake a local row sample for a reduced network download. Never substitute the dummy test for a labeled validation set.
+
+Build and verify identity normalization, grouping, exact-match scoring, and exclusion rules before interpreting accuracy. Run a 64-molecule smoke profile before scaling. Implement reference-present and reference-removed evaluations, candidate coverage and pruning accounting, the minimum baseline matrix, and the multiview ablation. Audit diffusion/flow asset compatibility; run small pretrained inference only if dependencies, inputs, and remaining budget allow it. Do not begin the larger pilot's model training.
+
+Keep `docs/STATUS.md` current, append the experiment ledger for every run, and commit code plus concise results at meaningful milestones. Implement a local stage runner with resume/checkpoint support and record its exact commands. Use scripts for computations and Markdown for decisions; notebooks may illustrate results but cannot be the only implementation. Preserve unsuccessful runs and explain what changed.
+
+If credentials or rule acceptance are missing, record exactly what is needed, continue all independent work, and leave resumable commands. Do not ask me to choose ordinary defaults. Ask only when an essential unresolved dependency or authorization would change the feasible task after you have finished the unblocked work. Stay within existing access controls and configured compute limits.
+
+Finish by writing `reports/EXP001_DECISION.md` and `reports/EXP001_FULL_REPORT.md`, updating all provenance and status files, and making a final local commit. Return: actual scope completed; key numbers with denominators and uncertainty; the most defensible initial premise; one next experiment; total resource use; blockers; commit hash; and exact reproduction commands. Clearly distinguish measured, author-reported, inferred, and untested statements.
