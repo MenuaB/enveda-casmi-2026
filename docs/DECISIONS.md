@@ -154,3 +154,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: predeclared development diagnostics remain possible; only V1/V2 may be selected; O1 remains answer-aware diagnostic; V3–V5 remain development-only diagnostics. No training, GPU, or download is introduced.
 - What would reverse the decision: missing/conflicting immutable metadata, fewer than 100 compatible development or confirmation groups, filter/exclusion assertion failure, or a protocol-authorized cross-ion calibration design.
 - Confirmation already examined? No; development multiview is next.
+
+## D012 — development multiview does not support a deployable fusion gain; freeze V1 mechanically for confirmation
+
+- Date: 2026-09-16T18:38:17Z
+- Code commit / related run IDs: multiview guard `bb1ecfd`; development multiview `multiview-20260916T183006Z-df9e3074`; selection manifest `manifests/multiview_selection.json`.
+- Decision and status: implemented and independently validated. Do not claim a multiview improvement from development. Freeze V1, selected deterministically over V2 within the predeclared R2/cap-200/all-compatible-view domain, then evaluate only V1−V0 once on confirmation.
+- Observation (with table/path, denominator, uncertainty): the immutable filter retained 991 / 1,629 views and 152 / 256 compatible fusion-eligible identities. For R2/cap-200/all views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). V3 is negative on its 100 eligible identities; V4/V5 have 28/23 eligible identities and are development-only diagnostics. O1 is +0.0505 (+0.0269 to +0.0782; n=152) but answer-aware and nondeployable.
+- Alternatives considered: select O1, cherry-pick a later apparent positive setting, stop without confirmation, or run all methods on confirmation. Rejected: O1 uses the answer; confirmation is not a selection set; the predeclared rule requires one frozen deployable comparison even when its development effect is not positive.
+- Why this option: it preserves an honest negative development result, keeps the confirmation question narrow, and allows a definitive falsification of simple compatible-view mean fusion without model training.
+- Scope, budget and comparability consequences: confirmation will use only R2, cap 200, all compatible views, V0 and V1, matching audit/split/config/filter/calibration hashes. The candidate universe remains fixed. No claim extends to cross-ion spectra, acquisitions, generators, or official executable scoring.
+- What would reverse the decision: selection/artifact hash mismatch, fewer than 100 compatible confirmation identities, output invariant failure, or a confirmation artifact produced with any method/budget outside the pinned manifest.
+- Confirmation already examined? No; the single frozen comparison is next.

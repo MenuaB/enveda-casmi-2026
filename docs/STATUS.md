@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — multiview safeguards tested; development ablation is next**.
+Status: **in progress — development multiview validated; report safeguards and frozen confirmation are next**.
 
-- Last updated UTC: 2026-09-16T18:28:54Z
-- Current stage: commit the tested multiview ion-compatibility and frozen-selection safeguards, then run the required frozen development R2 ablation.
-- Latest committed milestone: `f789d89 baseline: record development matrix`; tested multiview safeguards are pending their implementation commit.
+- Last updated UTC: 2026-09-16T18:38:17Z
+- Current stage: commit independently validated development multiview evidence, harden append-only report provenance, then run the frozen confirmation baseline and only the selected V1-versus-V0 R2 fusion comparison.
+- Latest committed milestone: `bb1ecfd multiview: enforce compatible frozen fusion`; development multiview outputs are pending their evidence commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation and no active transfer. Development baseline `baseline-20260916T180648Z-9af9fa5c` completed in 441.50 s with parent peak RSS 3.18 GiB, reusing the validated full sparse index cached on private Weka.
-- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. The required ion-compatible-view and frozen-selection guards are implemented and test-validated; development multiview is next. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: commit multiview safeguards, then run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort development --regime R2 --config configs/exp001.yaml --workers 8`.
+- Running job IDs: no Slurm allocation and no active transfer. Development multiview `multiview-20260916T183006Z-df9e3074` completed in 491.34 s with parent peak RSS 3.38 GiB, reusing the validated full sparse index cached on private Weka.
+- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview is complete and selected V1 mechanically for confirmation; report provenance safeguards are pending before confirmation execution. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Next command: commit development multiview evidence, harden report provenance/selection eligibility, then run confirmation B0/B1/B2 and `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort confirmation --regime R2 --config configs/exp001.yaml --workers 8`.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -33,6 +33,15 @@ Status: **in progress — multiview safeguards tested; development ablation is n
 - A JSONL filter artifact plus manifest is written and hashed for every multiview run. It records immutable metadata hash, primary ion state, input/retained rows, and exclusion reason. Retained rows are independently asserted to be inside the frozen R1 content-exclusion asset; the calibration context includes the development filter hash.
 - Development evaluates the predeclared diagnostics, then writes one immutable `manifests/multiview_selection.json` chosen only within R2/cap-200/all-compatible-view V1/V2 by paired development delta and deterministic tie-break. Confirmation requires that manifest, matching audit/split/config/filter/calibration hashes, and runs only V0 plus the selected deployable method.
 - Synthetic regression coverage passed for mixed polarity/adduct filtering, V0-only missing-anchor behavior, content-hash mismatch failure, R1-superset assertion, immutable selection, and full suite (80 passed, 10 subtests). No multiview accuracy value has been opened yet.
+
+
+## Development multiview update (2026-09-16T18:38:17Z)
+
+- Development multiview `multiview-20260916T183006Z-df9e3074` ran R2 on all 256 frozen development identities, caps 200/1000, predeclared view budgets, and V0–V5/O1 diagnostics. It completed in 491.34 seconds with 3.38 GiB parent peak RSS and no GPU, reusing the validated Weka index.
+- The immutable filter artifact contains 1,629 input views, 991 exact primary-polarity/adduct retained views, and 152 / 256 ion-compatible fusion-eligible identities; 104 identities remain V0-only. The retained compatible groups exceed the configured 100-group target, but are source-by-identity pseudo-groups rather than acquisitions.
+- Independent validation passed all filter record/hash counts, retained-primary and content-exclusion assertions, 56 aggregate rows, 48 paired rows, fixed-candidate-universe flags, calibration status, and linkage of the selected pair to the immutable selection manifest.
+- At R2/cap-200/all-compatible views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). O1−V0 is +0.0505 (+0.0269 to +0.0782) but is answer-aware and nondeployable. No deployable multiview gain is supported on development.
+- The deterministic predeclared rule nevertheless freezes V1 (the larger V1/V2 development delta) for exactly one confirmation V1−V0 comparison. This is a selection protocol action, not evidence of V1 benefit.
 
 
 ## Execution update (2026-09-16T15:54:34Z)

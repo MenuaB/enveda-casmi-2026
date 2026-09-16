@@ -1,0 +1,41 @@
+{
+  "audit_manifest_sha256": "796215258de12eafc22258c22c7a34bd497ffa54ac1241f8f01f0e438007065e",
+  "calibration_context_sha256": "1a621b14b2e344210485c40dd475bb274f2d592eb0c016edf490f2f16b092765",
+  "calibration_manifest": "manifests/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.json",
+  "calibration_manifest_sha256": "915ceba4a8579e7d5fed09c6677f776aa2e793d3f21540500e3d30edb7c315f3",
+  "config_sha256": "0d796c9342d57076f729d68ee8d79639e2095bef3c42d4a63beb3ac58924a642",
+  "created_utc": "2026-09-16T18:38:17.186728+00:00",
+  "development_run_id": "multiview-20260916T183006Z-df9e3074",
+  "development_view_filter_manifest": "runs/multiview-20260916T183006Z-df9e3074/multiview_view_filter-development.json",
+  "development_view_filter_manifest_sha256": "90fec77a99428c3045a277ca94fa6d33fd4df84663ff5d82d1b8f682fab79b1c",
+  "development_view_filter_records": "runs/multiview-20260916T183006Z-df9e3074/multiview_view_filter-development.jsonl",
+  "development_view_filter_records_sha256": "7a70efa0bca68593f54c130784b699c052d7b1a29d2eb73b0dab45988bdde168",
+  "selected": {
+    "baseline": "V0",
+    "candidate_cap": 200,
+    "ci95_high": 0.008499299266157802,
+    "ci95_low": -0.03377460578529658,
+    "comparison": "V1-V0",
+    "method": "V1",
+    "mrr_delta": -0.01057394725157883,
+    "n_common_eligible": 152,
+    "regime": "R2",
+    "view_budget": "all"
+  },
+  "selection_domain": {
+    "candidate_cap": 200,
+    "deployable_methods": [
+      "V1",
+      "V2"
+    ],
+    "min_common_eligible": 100,
+    "regime": "R2",
+    "tie_break": "larger development paired MRR@25 delta, then configured method order",
+    "view_budget": "all"
+  },
+  "selection_rule": "Development-only outcome selection within the prespecified V1/V2 R2/cap-200/all-view domain; confirmation may evaluate only this selected pair.",
+  "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+  "status": "frozen_development_selection_not_confirmation_evidence",
+  "version": "exp001-deployable-fusion-selection-v1",
+  "view_filter_version": "primary-exact-polarity-adduct-v1"
+}

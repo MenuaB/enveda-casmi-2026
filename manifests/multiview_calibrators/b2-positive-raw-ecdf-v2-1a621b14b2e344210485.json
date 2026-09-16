@@ -1,0 +1,31 @@
+{
+  "context": {
+    "audit_manifest_sha256": "796215258de12eafc22258c22c7a34bd497ffa54ac1241f8f01f0e438007065e",
+    "candidate_cap": 200,
+    "candidate_pool": "P0_reference_source_structures",
+    "development_view_filter_sha256": "7a70efa0bca68593f54c130784b699c052d7b1a29d2eb73b0dab45988bdde168",
+    "missing_score_policy": "Absent or nonpositive candidate scores remain absent; calibration never adds candidates.",
+    "raw_score_parameters": {
+      "fingerprint_bits": 2048,
+      "index_version": "sparse-binned-jsd-v2",
+      "neighbor_limit": 20
+    },
+    "raw_score_source": "nearest_neighbor_fingerprint_propagation_fallback",
+    "regime": "R2",
+    "score_kind": "development_positive_raw_b2_empirical_cdf",
+    "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+    "version": "b2-positive-raw-ecdf-v2",
+    "view_filter_version": "primary-exact-polarity-adduct-v1"
+  },
+  "created_utc": "2026-09-16T18:34:16.494037+00:00",
+  "fit_cohort": "development",
+  "fit_is_label_free": true,
+  "knot_asset": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.npz",
+  "knot_asset_sha256": "7773e85e301cc87abcfd9310bdd7d0660b04f64f7c737c9d53cc7ee4158144d9",
+  "positive_score_policy": "Positive raw scores use the frozen empirical-CDF rank; scores below the observed minimum retain one-count support. Absent/nonpositive scores remain absent.",
+  "raw_score_count": 187902,
+  "raw_score_digest": "9b1d94d0b0bf458151bf504057df2d978bc8bae7973827917824f96073ec3153",
+  "raw_score_max": 0.8846601711801932,
+  "raw_score_min": 0.0009568873085954645,
+  "version": "b2-positive-raw-ecdf-v2"
+}
