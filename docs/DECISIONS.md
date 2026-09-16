@@ -68,3 +68,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Consequences: data-derived results must name this hash, exact RDKit 2026.03.3 normalizer pin, and no claim may treat the dummy test as labeled data.
 - Evidence: `manifests/data_manifest.json`, `manifests/schema_train.json`, and acquisition ledger run `acquire-20260916T155800Z-f8a06069`; locally measured.
 - Falsifier: a documented corruption/schema mismatch or later official release change requiring a new acquisition record.
+
+## D005 — cancel pre-score audit and repair identity/provenance/view integrity
+
+- Date: 2026-09-16T16:18:14Z
+- Code commit / related run IDs: pre-repair audit `audit-20260916T160016Z-ea1c553c`; ledger recovery `c193832`.
+- Decision and status: implemented cancellation; corrected replacement audit pending execution.
+- Observation: the run was stopped before scoring after 90,112 rows and no accuracy metric was produced. Its 5,386,811-byte partial metadata artifact is preserved under the private Weka cancellation archive, SHA-256 `b34617da99e01d32a1a6bf1af409a9014cefaf56b59e3fd9b54634748b974bee`. A deterministic local 64-row identity spot check found 11/64 release `inchikey14` values differ from the locally pinned tautomer-canonicalize/InChIKey14 implementation.
+- Alternatives considered: treat the release identity field as the score identity, keep the partial index, or score before verifying P0/view exclusions; rejected.
+- Why this option: the official evaluation wording, not an auxiliary release column, controls the local score identity. Candidate source membership and exact-content view eligibility must be immutable before coverage or ranking claims.
+- Scope, budget and comparability consequences: the partial artifact is retained but excluded; the replacement recomputes official identities, preserves source-specific P0 rows, records canonical and raw adducts separately, and builds pseudo-groups only where acquisition IDs are absent. No GPU or extra download budget was consumed.
+- What would reverse the decision: a shipped/equivalent official scorer that demonstrates different normalization behavior; then the replacement identity layer must be re-pinned and all derived artifacts regenerated.
+- Confirmation already examined? No; no metric or confirmation output has been opened.

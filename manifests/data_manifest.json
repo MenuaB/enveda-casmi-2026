@@ -1,32 +1,103 @@
 {
-  "created_utc": "2026-09-16T15:58:12.310331+00:00",
+  "created_utc": "2026-09-16T16:34:54.121458+00:00",
   "data_mode": "full_official_release",
   "experiment_id": "casmi-exp001",
+  "listing": {
+    "csv": "manifests/kaggle_listings/listing-9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de.csv",
+    "current_csv": "manifests/kaggle_files.csv",
+    "header": [
+      "name",
+      "size",
+      "creationDate"
+    ],
+    "rows": [
+      {
+        "bytes": 43619,
+        "creation_date": "2026-09-15 14:32:27.860000",
+        "name": "sample_submission.csv",
+        "row": {
+          "creationDate": "2026-09-15 14:32:27.860000",
+          "name": "sample_submission.csv",
+          "size": "43619"
+        }
+      },
+      {
+        "bytes": 4848729,
+        "creation_date": "2026-09-15 14:32:31.106000",
+        "name": "test.parquet",
+        "row": {
+          "creationDate": "2026-09-15 14:32:31.106000",
+          "name": "test.parquet",
+          "size": "4848729"
+        }
+      },
+      {
+        "bytes": 3033286496,
+        "creation_date": "2026-09-15 14:33:35.886000",
+        "name": "train.parquet",
+        "row": {
+          "creationDate": "2026-09-15 14:33:35.886000",
+          "name": "train.parquet",
+          "size": "3033286496"
+        }
+      }
+    ],
+    "sha256": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de"
+  },
   "notes": [
     "The downloadable test.parquet is retained only for interface/schema inspection.",
     "No dummy-test row may be used as labeled validation or accuracy evidence.",
     "Full-network transfer occurred before any local row selection.",
+    "Every promoted object matched exact name and byte count from the captured listing.",
     "A release listing and file hash cannot prove semantic correction status."
   ],
   "records": [
     {
+      "acquisition_method": "revalidated_existing_immutable_release",
       "bytes": 43619,
       "correction_status": "not-applicable",
-      "download_utc": "2026-09-16T15:58:02.524518+00:00",
+      "download_utc": "2026-09-16T16:34:47.684628+00:00",
       "license_or_access": "competition access; verify rules separately",
+      "listed_bytes": 43619,
+      "listed_name": "sample_submission.csv",
+      "listing_row": {
+        "bytes": 43619,
+        "creation_date": "2026-09-15 14:32:27.860000",
+        "name": "sample_submission.csv",
+        "row": {
+          "creationDate": "2026-09-15 14:32:27.860000",
+          "name": "sample_submission.csv",
+          "size": "43619"
+        }
+      },
+      "listing_sha256": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de",
       "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-34c45718efeb03b9/sample_submission.csv",
       "role": "submission_interface_only",
       "scope": "full",
       "sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
       "source": "kaggle competition enveda-CASMI26-molecule-id-mass-spectra file sample_submission.csv",
       "source_url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data",
-      "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv"
+      "upstream_version": "listing_sha256=9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de; creationDate=2026-09-15 14:32:27.860000"
     },
     {
+      "acquisition_method": "revalidated_existing_immutable_release",
       "bytes": 4848729,
       "correction_status": "not-applicable",
-      "download_utc": "2026-09-16T15:58:02.540636+00:00",
+      "download_utc": "2026-09-16T16:34:47.705302+00:00",
       "license_or_access": "competition access; verify rules separately",
+      "listed_bytes": 4848729,
+      "listed_name": "test.parquet",
+      "listing_row": {
+        "bytes": 4848729,
+        "creation_date": "2026-09-15 14:32:31.106000",
+        "name": "test.parquet",
+        "row": {
+          "creationDate": "2026-09-15 14:32:31.106000",
+          "name": "test.parquet",
+          "size": "4848729"
+        }
+      },
+      "listing_sha256": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de",
       "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-2fa29c4aa06e93b4/test.parquet",
       "role": "dummy_test_interface_only",
       "rows": 1213,
@@ -50,13 +121,27 @@
       "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
       "source": "kaggle competition enveda-CASMI26-molecule-id-mass-spectra file test.parquet",
       "source_url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data",
-      "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv"
+      "upstream_version": "listing_sha256=9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de; creationDate=2026-09-15 14:32:31.106000"
     },
     {
+      "acquisition_method": "revalidated_existing_immutable_release",
       "bytes": 3033286496,
       "correction_status": "current file listing; water-loss correction announced upstream but content not independently proven",
-      "download_utc": "2026-09-16T15:58:07.404354+00:00",
+      "download_utc": "2026-09-16T16:34:51.621584+00:00",
       "license_or_access": "competition access; verify rules separately",
+      "listed_bytes": 3033286496,
+      "listed_name": "train.parquet",
+      "listing_row": {
+        "bytes": 3033286496,
+        "creation_date": "2026-09-15 14:33:35.886000",
+        "name": "train.parquet",
+        "row": {
+          "creationDate": "2026-09-15 14:33:35.886000",
+          "name": "train.parquet",
+          "size": "3033286496"
+        }
+      },
+      "listing_sha256": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de",
       "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-9423f90ec08b941a/train.parquet",
       "role": "official_labeled_training",
       "rows": 2539608,
@@ -86,7 +171,7 @@
       "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
       "source": "kaggle competition enveda-CASMI26-molecule-id-mass-spectra file train.parquet",
       "source_url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data",
-      "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv"
+      "upstream_version": "listing_sha256=9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de; creationDate=2026-09-15 14:33:35.886000"
     }
   ]
 }

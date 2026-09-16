@@ -1,22 +1,24 @@
 {
   "artifact_hashes": {
-    "manifests/data_manifest.json": "c375222618fe60f27ad49a1f5510a93a767bba3b0095f0975f88dd68026fb2f4",
+    "manifests/data_manifest.json": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
     "manifests/kaggle_files.csv": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de",
-    "manifests/schema_test.json": "cfbcf24c2fa8356213fff55feaa0e8f93abb3391f89516b806065328c6f05a0a",
-    "manifests/schema_train.json": "a5662363acd06662b1f9cc446f6b6c92a0b50c09ac2db94a8b40e8c7ff9246d3"
+    "manifests/kaggle_listings/listing-9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de.csv": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de",
+    "manifests/schema_test.json": "08c39a5ea2b1b538d7ded2947abef403049892e75d8020ede29725bc6bb039be",
+    "manifests/schema_train.json": "a4bc956395005360a1867f543c15115b02e87b6162efbed4cb067ed4554098bc"
   },
-  "code_commit": "0f2176c27edde4dbbac93662d605d5f8d4af1c2b",
+  "code_commit": "82ccbc752877dcd35ab128bd2389365ea1e60cb4",
   "cohort": "all",
-  "completed_utc": "2026-09-16T15:58:12.314813+00:00",
-  "config_sha256": "7ff541e2c1cb6f46a12af5866d7a58755967242c60b2d8ea24a092d5d9c33ebe",
-  "data_manifest_sha256": "c375222618fe60f27ad49a1f5510a93a767bba3b0095f0975f88dd68026fb2f4",
+  "completed_utc": "2026-09-16T16:34:54.127403+00:00",
+  "config_sha256": "7e08aae106f74d8d7bd37f8b7b7e06b4df6fd2eb7ee9da469ebf5e680713a8f0",
+  "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
   "regime": "not-applicable",
-  "run_id": "acquire-20260916T155800Z-f8a06069",
+  "run_id": "acquire-20260916T163445Z-2677b6f9",
   "split_manifest_sha256": null,
   "stage": "acquire",
   "status": "completed",
   "summary": {
     "data_mode": "full_official_release",
+    "listing_sha256": "9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de",
     "records": [
       {
         "bytes": 43619,

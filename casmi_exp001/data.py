@@ -43,6 +43,7 @@ class ColumnMap:
     smiles: str
     source: str | None
     adduct: str | None
+    adduct_original: str | None
     precursor_mz: str | None
     mz: str | None
     intensity: str | None
@@ -51,6 +52,8 @@ class ColumnMap:
     polarity: str | None
     acquisition: str | None
     formula: str | None
+    provided_identity: str | None
+    instrument: str | None
     identifier: str | None
 
     def as_dict(self) -> dict[str, str | None]:
@@ -60,6 +63,7 @@ class ColumnMap:
                 "smiles",
                 "source",
                 "adduct",
+                "adduct_original",
                 "precursor_mz",
                 "mz",
                 "intensity",
@@ -68,6 +72,7 @@ class ColumnMap:
                 "polarity",
                 "acquisition",
                 "formula",
+                "instrument",
                 "identifier",
             )
         }
@@ -100,26 +105,99 @@ def resolve_columns(schema: Any) -> ColumnMap:
     return ColumnMap(
         smiles=smiles,
         source=_first_available(lookup, ("ingest_lib", "source", "library", "dataset", "origin")),
-        adduct=_first_available(lookup, ("adduct_orig", "adduct", "ion_adduct", "precursor_type")),
+        # Current train has both fields. Canonical `adduct` is required for all
+        # mass/filter/hash logic; `adduct_orig` is provenance only.
+        adduct=_first_available(lookup, ("adduct", "ion_adduct", "precursor_type", "adduct_orig")),
+        adduct_original=_first_available(lookup, ("adduct_orig", "adduct_raw")),
         precursor_mz=_first_available(
             lookup, ("precursor_mz", "precursor_mz_value", "precursor", "parent_mz")
         ),
         mz=_first_available(lookup, ("ms2_mzs", "mz", "mzs", "peak_mz", "fragment_mz", "masses")),
         intensity=_first_available(
-            lookup, ("ms2_normalized_intensities", "intensity", "intensities", "peak_intensity", "fragment_intensity", "abundance")
+            lookup,
+            (
+                "ms2_normalized_intensities",
+                "intensity",
+                "intensities",
+                "peak_intensity",
+                "fragment_intensity",
+                "abundance",
+            ),
         ),
         peaks=peaks,
         collision_energy=_first_available(
-            lookup, ("collision_energy_ev", "collision_energy", "collision_energies", "ce", "energy", "nce")
+            lookup,
+            ("collision_energy_ev", "collision_energy", "collision_energies", "ce", "energy", "nce"),
         ),
         polarity=_first_available(lookup, ("ionization_mode", "polarity", "ion_mode", "mode")),
         acquisition=_first_available(
             lookup, ("acquisition_id", "sample_id", "group_id", "molecule_id", "compound_id")
         ),
         formula=_first_available(lookup, ("molecular_formula", "formula", "formulae")),
+        provided_identity=_first_available(lookup, ("inchikey14",)),
+        instrument=_first_available(lookup, ("instrument_type", "instrument", "instrument_name")),
         identifier=_first_available(lookup, ("spectrum_id", "row_id", "id", "uuid")),
     )
 
+
+def _field_type(schema: Any, field: str) -> Any:
+    position = schema.get_field_index(field)
+    if position < 0:
+        raise ValueError(f"Schema has no resolved field {field!r}")
+    return schema.field(position).type
+
+
+def _is_string_type(value: Any) -> bool:
+    import pyarrow as pa
+
+    return pa.types.is_string(value) or pa.types.is_large_string(value)
+
+
+def _is_numeric_list_type(value: Any) -> bool:
+    import pyarrow as pa
+
+    if not (pa.types.is_list(value) or pa.types.is_large_list(value)):
+        return False
+    child = value.value_type
+    return pa.types.is_integer(child) or pa.types.is_floating(child)
+
+
+def validate_train_schema_contract(schema: Any, columns: ColumnMap) -> None:
+    """Reject incompatible labeled input rather than silently dropping semantics."""
+    required = (
+        "smiles",
+        "source",
+        "adduct",
+        "precursor_mz",
+        "mz",
+        "intensity",
+        "polarity",
+        "collision_energy",
+    )
+    missing = [name for name in required if getattr(columns, name) is None]
+    if missing:
+        raise ValueError(
+            "Current train schema lacks required semantic fields: "
+            + ", ".join(missing)
+            + f"; observed fields: {list(schema.names)}"
+        )
+    for semantic in ("smiles", "source", "adduct", "polarity"):
+        field = getattr(columns, semantic)
+        assert field is not None
+        if not _is_string_type(_field_type(schema, field)):
+            raise ValueError(f"Resolved {semantic} field {field!r} must be string-like")
+    precursor = columns.precursor_mz
+    assert precursor is not None
+    import pyarrow as pa
+
+    precursor_type = _field_type(schema, precursor)
+    if not (pa.types.is_integer(precursor_type) or pa.types.is_floating(precursor_type)):
+        raise ValueError(f"Resolved precursor field {precursor!r} must be numeric")
+    for semantic in ("mz", "intensity", "collision_energy"):
+        field = getattr(columns, semantic)
+        assert field is not None
+        if not _is_numeric_list_type(_field_type(schema, field)):
+            raise ValueError(f"Resolved {semantic} field {field!r} must be a numeric list")
 
 def parquet_schema_fingerprint(path: Path) -> tuple[Any, str, int]:
     import pyarrow.parquet as pq

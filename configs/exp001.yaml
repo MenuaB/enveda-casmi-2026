@@ -22,6 +22,7 @@ data:
   verify_water_loss_correction_status: true
   raw_immutable: true
   arrow_batch_rows: 8192
+  normalizer_alignment_per_source: 64
   identity_rule: resolve_from_current_official_scorer
   sample_unit: scored_molecule_identity
   preserve_all_metadata_for_index: true
