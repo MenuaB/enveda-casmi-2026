@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — core confirmation evidence independently validated; final reporting and reproducibility checks remain**.
+Status: **in progress — report-only checkpoint/denominator repair validated; final rerender and reproducibility checks remain**.
 
-- Last updated UTC: 2026-09-16T19:36:38Z
-- Current stage: commit the independently validated selected confirmation multiview result, document why conditional R3 is not run without a runnable generator, render final reports, verify reproduction, and make the final local commit.
-- Latest committed milestone: `662b989 baseline: record validated confirmation matrix`; the independently validated selected confirmation multiview evidence and report decision guard are ready for their local milestone commit.
+- Last updated UTC: 2026-09-16T19:41:15Z
+- Current stage: commit the report-only checkpoint/denominator repair, rerender final reports from the preserved evidence, verify their values and reproduction, and make the final local commit.
+- Latest committed milestone: `92bc59c multiview: record validated confirmation ablation`; report-only checkpoint/denominator repair is ready for its local milestone commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
 - Running job IDs: no Slurm allocation, active transfer, baseline, multiview, or validation process. Confirmation multiview `multiview-20260916T190439Z-17df04b1` completed in 427.77 s with parent peak RSS 3.38 GiB, reusing the validated full sparse index cached on private Weka.
 - Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview selected V1 mechanically; both confirmation baseline and the only allowed V1−V0 multiview comparison passed independent accounting. No deployable fusion gain is supported. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: after this milestone commit, run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage report --config configs/exp001.yaml --workers 8`; the final report must label R3/generator recovery **not run** because no compatible pretrained inference path was available.
+- Next command: after this repair commit, rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage report --config configs/exp001.yaml --workers 8`; the final report must label R3/generator recovery **not run** because no compatible pretrained inference path was available.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -42,6 +42,14 @@ Status: **in progress — core confirmation evidence independently validated; fi
 - Independent validation passed all filter record/hash counts, retained-primary and content-exclusion assertions, 56 aggregate rows, 48 paired rows, fixed-candidate-universe flags, calibration status, and linkage of the selected pair to the immutable selection manifest.
 - At R2/cap-200/all-compatible views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). O1−V0 is +0.0505 (+0.0269 to +0.0782) but is answer-aware and nondeployable. No deployable multiview gain is supported on development.
 - The deterministic predeclared rule nevertheless freezes V1 (the larger V1/V2 development delta) for exactly one confirmation V1−V0 comparison. This is a selection protocol action, not evidence of V1 benefit.
+
+
+## Report rendering repair (2026-09-16T19:41:15Z)
+
+- The first render `report-20260916T193707Z-433262db` is preserved in the terminal ledger but is not the final report: it falsely treated expected advancement of derived audit/append-only aggregate tables as an audit integrity failure, and displayed the selected multiview denominator as not reported because a blank legacy `n_molecules` field preceded populated `n_common_eligible`.
+- Root cause is report-only checkpoint/CSV parsing, not a change to any Weka audit asset, split, candidate, score, bootstrap, or confirmation output. The immutable audit artifacts still match the passed audit-validation manifest; the baseline paired table advanced only because the later multiview stage appended its distinct rows.
+- Repair: the renderer now checks all checkpoint artifacts but transparently labels configured derived/append-only table advancement without promoting it to H4, while substantive immutable mismatches still block interpretation. Metric parsing now selects the first populated declared alias. Focused tests cover both cases plus the coverage-decision condition.
+- The erroneous first report is retained as an unsuccessful rendering attempt; final reports will be rerendered from unchanged saved evidence after this repair commit.
 
 
 ## Confirmation multiview update (2026-09-16T19:36:38Z)

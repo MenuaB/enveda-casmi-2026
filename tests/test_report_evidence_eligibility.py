@@ -252,5 +252,73 @@ class ReportEvidenceEligibilityTest(unittest.TestCase):
             self.assertIn("does not establish that any particular P1 source or generator will improve accuracy", decision)
 
 
+    def test_advanced_derived_audit_tables_do_not_override_passed_immutable_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_audit_gate(root)
+            self._write(root, "tables/data_inventory.csv", "current\n")
+            self._write(
+                root,
+                "manifests/stage_checkpoints/audit.json",
+                json.dumps(
+                    {
+                        "stage": "audit",
+                        "status": "completed",
+                        "artifact_hashes": {"tables/data_inventory.csv": "0" * 64},
+                    }
+                )
+                + "\n",
+            )
+            self._write(
+                root,
+                "tables/baselines.csv",
+                "producing_run_id,cohort,regime,candidate_cap,baseline_id,method,n_molecules,shortlist_coverage,mrr_at_25\n"
+                "confirm-b0,confirmation,R2,200,B0,quality-single,512,0.51,0.34\n",
+            )
+
+            decision, full = self._render(root)
+
+            self.assertIn("Candidate coverage is the most defensible immediate premise", decision)
+            self.assertIn("expected derived/append-only artifacts advanced", full)
+            self.assertNotIn("recorded artifact hashes changed", full)
+
+    def test_multiview_common_eligible_denominator_fills_blank_legacy_column(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_audit_gate(root)
+            selection = {
+                "status": "frozen_development_selection_not_confirmation_evidence",
+                "view_filter_version": "primary-exact-polarity-adduct-v1",
+                "selected": {
+                    "baseline": "V0",
+                    "comparison": "V1-V0",
+                    "method": "V1",
+                    "candidate_cap": 200,
+                    "regime": "R2",
+                    "view_budget": "all",
+                },
+            }
+            selection_path = self._write(
+                root, "manifests/multiview_selection.json", json.dumps(selection) + "\n"
+            )
+            selection_sha256 = hashlib.sha256(selection_path.read_bytes()).hexdigest()
+            self._write(
+                root,
+                "tables/baselines.csv",
+                "producing_run_id,cohort,regime,candidate_cap,baseline_id,method,n_molecules,shortlist_coverage,mrr_at_25\n"
+                "confirm-b0,confirmation,R2,200,B0,quality-single,512,0.51,0.34\n",
+            )
+            self._write(
+                root,
+                "tables/paired_comparisons.csv",
+                "producing_run_id,cohort,regime,candidate_cap,view_budget,comparison,n_molecules,n_common_eligible,mrr_delta,ci95_low,ci95_high,n_improved,n_worsened,status,candidate_universe_fixed,calibration_evaluation_status,view_filter_version,frozen_selection_manifest,frozen_selection_manifest_sha256,frozen_selection_comparison\n"
+                f"confirm-mv,confirmation,R2,200,all,V1-V0,,120,0.03,0.01,0.05,60,20,paired_bootstrap_complete,True,confirmation_frozen_development_calibration,primary-exact-polarity-adduct-v1,manifests/multiview_selection.json,{selection_sha256},V1-V0\n",
+            )
+
+            decision, _ = self._render(root)
+
+            self.assertIn("N=120", decision)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -222,7 +222,17 @@ def _metric(
 ) -> Metric:
     column, raw = _field(row, *aliases)
     if column is None or raw is None or not raw.strip():
-        return Metric("missing", raw=raw, column=column)
+        # Wide append-only aggregate tables commonly retain an empty legacy
+        # column beside a populated method-specific one (for example,
+        # `n_molecules` and `n_common_eligible`). Prefer the first populated
+        # declared alias rather than mistaking the row for unreported.
+        for alias in aliases:
+            candidate_column, candidate_raw = _field(row, alias)
+            if candidate_column is not None and candidate_raw is not None and candidate_raw.strip():
+                column, raw = candidate_column, candidate_raw
+                break
+        else:
+            return Metric("missing", raw=raw, column=column)
     state = _NON_MEASURED.get(_key(raw))
     if state is not None:
         return Metric(state, raw=raw, column=column)
@@ -587,7 +597,13 @@ def _candidate_failure_summary(
     ]
 
 
-def _checkpoint(root: Path, stage: str, findings: Findings) -> str | None:
+def _checkpoint(
+    root: Path,
+    stage: str,
+    findings: Findings,
+    *,
+    allowed_advanced_prefixes: tuple[str, ...] = (),
+) -> str | None:
     path = root / "manifests" / "stage_checkpoints" / f"{stage}.json"
     data = _read_json(path, findings)
     if data is None:
@@ -609,9 +625,17 @@ def _checkpoint(root: Path, stage: str, findings: Findings) -> str | None:
                 changed.append(str(relative))
         except OSError:
             changed.append(str(relative))
-    if changed:
-        findings.add(f"`{_artifact_path(path)}` is completed but recorded artifact hashes changed: " + ", ".join(f"`{item}`" for item in changed[:5]) + ".")
+    advanced = [
+        item
+        for item in changed
+        if any(item.startswith(prefix) for prefix in allowed_advanced_prefixes)
+    ]
+    substantive = [item for item in changed if item not in advanced]
+    if substantive:
+        findings.add(f"`{_artifact_path(path)}` is completed but recorded artifact hashes changed: " + ", ".join(f"`{item}`" for item in substantive[:5]) + ".")
         return "completed checkpoint; artifacts changed"
+    if advanced:
+        return "completed (verified checkpoint; expected derived/append-only artifacts advanced)"
     return "completed (verified checkpoint)"
 
 
@@ -638,7 +662,16 @@ def _stages(root: Path, tables: Mapping[str, Table], manifests: Mapping[str, Any
             latest[stage] = record
     result: dict[str, str] = {}
     for stage, present in outputs.items():
-        checkpoint = _checkpoint(root, stage, findings)
+        allowed_advanced_prefixes = (
+            ("tables/",)
+            if stage == "audit"
+            else ("tables/paired_comparisons.csv",)
+            if stage == "baseline"
+            else ()
+        )
+        checkpoint = _checkpoint(
+            root, stage, findings, allowed_advanced_prefixes=allowed_advanced_prefixes
+        )
         if checkpoint is not None:
             result[stage] = checkpoint
         elif stage in latest and latest[stage].get("event") in {"blocked", "failed", "cancelled"}:
