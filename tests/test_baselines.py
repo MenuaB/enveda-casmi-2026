@@ -184,17 +184,17 @@ class SparseRetrievalExclusionTest(unittest.TestCase):
 
 @unittest.skipIf(pa is None or pq is None, "pyarrow not installed")
 class P0SnapshotCatalogTest(unittest.TestCase):
-    def test_snapshot_preferred_normalized_smiles_and_missing_source_provenance(self) -> None:
+    def test_snapshot_uses_canonical_tautomer_smiles_and_tracks_source_variants(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             snapshot = root / "p0-source.parquet"
             pq.write_table(
                 pa.Table.from_pylist(
                     [
-                        {"identity": ID_A, "source": SOURCE_QUERY, "normalized_smiles": "CCO", "neutral_mass": 46.0419, "formula": "C2H6O", "source_rows": 3},
-                        {"identity": ID_A, "source": SOURCE_REFERENCE, "normalized_smiles": "CCO", "neutral_mass": 46.0419, "formula": "C2H6O", "source_rows": 4},
-                        {"identity": ID_B, "source": "__missing_source__", "normalized_smiles": "CC", "neutral_mass": 30.0469, "formula": "C2H6", "source_rows": 1},
-                        {"identity": ID_C, "source": SOURCE_REFERENCE, "normalized_smiles": "CCC", "neutral_mass": 44.0626, "formula": "C3H8", "source_rows": 2},
+                        {"identity": ID_A, "source": SOURCE_QUERY, "normalized_smiles": "C(C)O", "canonical_tautomer_smiles": "CCO", "neutral_mass": 46.0419, "formula": "C2H6O", "source_rows": 3},
+                        {"identity": ID_A, "source": SOURCE_REFERENCE, "normalized_smiles": "CCO", "canonical_tautomer_smiles": "CCO", "neutral_mass": 46.0419, "formula": "C2H6O", "source_rows": 4},
+                        {"identity": ID_B, "source": "__missing_source__", "normalized_smiles": "CC", "canonical_tautomer_smiles": "CC", "neutral_mass": 30.0469, "formula": "C2H6", "source_rows": 1},
+                        {"identity": ID_C, "source": SOURCE_REFERENCE, "normalized_smiles": "CCC", "canonical_tautomer_smiles": "CCC", "neutral_mass": 44.0626, "formula": "C3H8", "source_rows": 2},
                     ]
                 ),
                 snapshot,
@@ -205,6 +205,13 @@ class P0SnapshotCatalogTest(unittest.TestCase):
             self.assertEqual(catalog.provenance["candidate_asset_kind"], "p0_source_snapshot")
             self.assertTrue(catalog.provenance["candidate_snapshot_pre_r2"])
             self.assertEqual(catalog.provenance["candidate_missing_source_memberships"], 1)
+            self.assertEqual(catalog.provenance["candidate_normalized_smiles_conflict_identities"], 1)
+            self.assertEqual(
+                catalog.provenance[
+                    "candidate_canonical_tautomer_smiles_conflict_identities"
+                ],
+                0,
+            )
             selected = catalog.select(
                 query_identity=ID_A,
                 query_source=SOURCE_QUERY,
@@ -214,6 +221,30 @@ class P0SnapshotCatalogTest(unittest.TestCase):
                 regime="R1",
             )
             self.assertEqual(selected.full_pool_ids, frozenset({ID_A, ID_C}))
+
+
+    def test_snapshot_with_conflicting_canonical_tautomers_has_no_b2_structure(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            snapshot = root / "p0-source.parquet"
+            pq.write_table(
+                pa.Table.from_pylist(
+                    [
+                        {"identity": ID_A, "source": SOURCE_QUERY, "normalized_smiles": "CCO", "canonical_tautomer_smiles": "CCO", "neutral_mass": 46.0419, "source_rows": 1},
+                        {"identity": ID_A, "source": SOURCE_REFERENCE, "normalized_smiles": "CCO", "canonical_tautomer_smiles": "C(C)O", "neutral_mass": 46.0419, "source_rows": 1},
+                    ]
+                ),
+                snapshot,
+                compression="zstd",
+            )
+            catalog = _load_candidate_catalog(root, {"p0_source_snapshot": snapshot.name})
+            self.assertIsNone(catalog.by_identity[ID_A].canonical_smiles)
+            self.assertEqual(
+                catalog.provenance[
+                    "candidate_canonical_tautomer_smiles_conflict_identities"
+                ],
+                1,
+            )
 
 
 class SparseIndexAuditProvenanceTest(unittest.TestCase):

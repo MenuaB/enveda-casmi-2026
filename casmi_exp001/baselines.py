@@ -931,7 +931,14 @@ def _snapshot_candidate_catalog(root: Path, path: Path) -> CandidateCatalog:
 
     import pyarrow.parquet as pq
 
-    required = {"identity", "source", "normalized_smiles", "neutral_mass", "source_rows"}
+    required = {
+        "identity",
+        "source",
+        "normalized_smiles",
+        "canonical_tautomer_smiles",
+        "neutral_mass",
+        "source_rows",
+    }
     parquet = pq.ParquetFile(path)
     missing = sorted(required - set(parquet.schema_arrow.names))
     if missing:
@@ -954,7 +961,12 @@ def _snapshot_candidate_catalog(root: Path, path: Path) -> CandidateCatalog:
                 declared_rows += int(declared)
             state = states.setdefault(
                 identity,
-                {"sources": set(), "masses": set(), "smiles": set()},
+                {
+                    "sources": set(),
+                    "masses": set(),
+                    "normalized_smiles": set(),
+                    "canonical_tautomer_smiles": set(),
+                },
             )
             state["sources"].add(source)
             mass = _finite_float(row.get("neutral_mass"))
@@ -962,24 +974,40 @@ def _snapshot_candidate_catalog(root: Path, path: Path) -> CandidateCatalog:
                 state["masses"].add(mass)
             normalized_smiles = row.get("normalized_smiles")
             if normalized_smiles:
-                state["smiles"].add(str(normalized_smiles))
+                state["normalized_smiles"].add(str(normalized_smiles))
+            canonical_tautomer_smiles = row.get("canonical_tautomer_smiles")
+            if canonical_tautomer_smiles:
+                state["canonical_tautomer_smiles"].add(str(canonical_tautomer_smiles))
     candidates: list[Candidate] = []
     mass_conflicts = 0
-    smiles_conflicts = 0
+    normalized_smiles_conflicts = 0
+    canonical_tautomer_smiles_conflicts = 0
     for identity, state in sorted(states.items()):
         masses = sorted(state["masses"])
-        smiles = sorted(state["smiles"])
+        normalized_smiles = sorted(state["normalized_smiles"])
+        canonical_tautomer_smiles = sorted(state["canonical_tautomer_smiles"])
         if len(masses) > 1:
             mass_conflicts += 1
-        if len(smiles) > 1:
-            smiles_conflicts += 1
+        if len(normalized_smiles) > 1:
+            normalized_smiles_conflicts += 1
+        if len(canonical_tautomer_smiles) > 1:
+            canonical_tautomer_smiles_conflicts += 1
         candidates.append(
             Candidate(
                 identity=identity,
                 # Do not arbitrarily choose a source-specific structure or
                 # mass if the purportedly immutable identity snapshot conflicts.
                 neutral_mass=masses[0] if len(masses) == 1 else None,
-                canonical_smiles=smiles[0] if len(smiles) == 1 else None,
+                # Source-normalized SMILES can legitimately vary within a
+                # documented score identity. B2 needs the audited canonical
+                # tautomer representation, while retaining source membership
+                # for P0/R1 leakage control. Do not choose arbitrarily if
+                # the canonical representation itself conflicts.
+                canonical_smiles=(
+                    canonical_tautomer_smiles[0]
+                    if len(canonical_tautomer_smiles) == 1
+                    else None
+                ),
                 sources=tuple(sorted(state["sources"])),
             )
         )
@@ -993,7 +1021,10 @@ def _snapshot_candidate_catalog(root: Path, path: Path) -> CandidateCatalog:
             "candidate_source_rows_declared": declared_rows,
             "candidate_missing_source_memberships": missing_source_memberships,
             "candidate_mass_conflict_identities": mass_conflicts,
-            "candidate_normalized_smiles_conflict_identities": smiles_conflicts,
+            "candidate_normalized_smiles_conflict_identities": normalized_smiles_conflicts,
+            "candidate_canonical_tautomer_smiles_conflict_identities": (
+                canonical_tautomer_smiles_conflicts
+            ),
             "p0_source_policy": "retain membership only when source differs from query_source and is not __missing_source__",
         },
     )

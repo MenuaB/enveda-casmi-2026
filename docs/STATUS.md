@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — preserve smoke evidence; repair P0 fallback representation and rerun smoke**.
+Status: **in progress — canonical P0 fallback repair tested; rerun frozen smoke before scale-up**.
 
-- Last updated UTC: 2026-09-16T17:52:44Z
-- Current stage: commit preserved smoke results with their B2 limitation, repair canonical P0 representation selection, then rerun smoke before development.
-- Latest working commit: `e6c42aa split: freeze and validate held-out cohorts`; initial smoke output is ready for a preservation milestone commit.
+- Last updated UTC: 2026-09-16T18:00:33Z
+- Current stage: commit the tested canonical P0 representation repair, then rerun the frozen smoke cohort before development-scale evaluation.
+- Latest committed milestone: `fb13126 baseline: preserve smoke matrix and limitation`; the tested B2 representation repair is pending its own commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
 - Running job IDs: no Slurm allocation and no active transfer. Smoke baseline `baseline-20260916T173856Z-b28b8db8` completed in 539.15 s with parent peak RSS 8.87 GiB; its full sparse index is cached on private Weka for reuse.
-- Blockers: no authorization blocker. The scorer-compatibility caveat remains. In addition, the B2 fallback used raw source-specific snapshot SMILES and suppressed 2,759 identity representations despite a canonical tautomer field being available; B2 smoke values are preserved but excluded from scale-up interpretation pending repair.
-- Next command: recompile/test the canonical P0 representation repair, commit it, then rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort smoke --config configs/exp001.yaml --workers 8`.
+- Blockers: no authorization blocker. The scorer-compatibility caveat remains. In addition, the first B2 fallback used raw source-specific snapshot SMILES and suppressed 2,759 identity representations despite a canonical tautomer field being available. The repair now uses the canonical tautomer field, retains raw-field conflict diagnostics, and passed 77 tests; the first B2 values remain preserved but excluded pending the rerun.
+- Next command: commit the canonical P0 representation repair, then rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort smoke --config configs/exp001.yaml --workers 8`.
 
 ## Execution update (2026-09-16T15:54:34Z)
 
