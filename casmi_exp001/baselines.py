@@ -39,7 +39,7 @@ from .evaluation import (
     paired_bootstrap_mrr_difference,
     score_ranked_identities,
 )
-from .util import atomic_json, read_json, safe_relpath, sha256_text, utc_now
+from .util import atomic_json, read_json, safe_relpath, sha256_file, sha256_text, utc_now
 
 
 INDEX_VERSION = "sparse-binned-jsd-v2"
@@ -366,9 +366,40 @@ class _IndexPaths:
     manifest: Path
 
 
-def _index_key(training_sha256: str) -> str:
+def _audit_index_provenance(root: Path, audit: Mapping[str, Any]) -> tuple[str, str, str]:
+    """Return the immutable audit inputs that define a spectral-index cache."""
+
+    training_sha256 = str(audit.get("training_sha256") or "")
+    audit_key = str(audit.get("audit_key") or "")
+    metadata_path_value = audit.get("row_metadata")
+    artifacts = audit.get("artifact_sha256")
+    metadata_sha256 = (
+        audit.get("row_metadata_sha256")
+        if isinstance(audit.get("row_metadata_sha256"), str)
+        else artifacts.get("row_metadata") if isinstance(artifacts, Mapping) else None
+    )
+    if not training_sha256 or not audit_key:
+        raise BaselineInputError("Audit manifest lacks training_sha256 or audit_key.")
+    if not isinstance(metadata_path_value, str) or not metadata_path_value:
+        raise BaselineInputError("Audit manifest has no row_metadata path.")
+    if not isinstance(metadata_sha256, str) or len(metadata_sha256) != 64:
+        raise BaselineInputError("Audit manifest has no valid row_metadata SHA-256.")
+    metadata_path = root / metadata_path_value
+    if not metadata_path.is_file():
+        raise BaselineInputError(f"Audited row metadata is missing: {metadata_path}")
+    actual_metadata_sha256 = sha256_file(metadata_path)
+    if actual_metadata_sha256 != metadata_sha256:
+        raise BaselineInputError(
+            "Audited row metadata hash differs from the immutable audit manifest; rerun audit before baselines."
+        )
+    return training_sha256, audit_key, metadata_sha256
+
+
+def _index_key(training_sha256: str, audit_key: str, row_metadata_sha256: str) -> str:
     payload = {
         "training_sha256": training_sha256,
+        "audit_key": audit_key,
+        "row_metadata_sha256": row_metadata_sha256,
         "index_version": INDEX_VERSION,
         "bin_width_da": SPECTRUM_BIN_WIDTH_DA,
         "max_mz": SPECTRUM_MAX_MZ,
@@ -377,8 +408,10 @@ def _index_key(training_sha256: str) -> str:
     return sha256_text(json.dumps(payload, sort_keys=True))[:16]
 
 
-def _index_paths(root: Path, training_sha256: str) -> _IndexPaths:
-    key = _index_key(training_sha256)
+def _index_paths(
+    root: Path, training_sha256: str, audit_key: str, row_metadata_sha256: str
+) -> _IndexPaths:
+    key = _index_key(training_sha256, audit_key, row_metadata_sha256)
     directory = root / "data" / "processed"
     return _IndexPaths(
         matrix=directory / f"spectral_index_csr-{key}.npz",
@@ -485,13 +518,18 @@ def _stream_audited_spectra(root: Path, audit: Mapping[str, Any]) -> Iterable[Sp
             )
 
 
-def _build_sparse_index_cache(root: Path, audit: Mapping[str, Any], paths: _IndexPaths) -> SparseSpectralIndex:
+def _build_sparse_index_cache(
+    root: Path,
+    audit: Mapping[str, Any],
+    paths: _IndexPaths,
+    *,
+    training_sha256: str,
+    audit_key: str,
+    row_metadata_sha256: str,
+) -> SparseSpectralIndex:
     """Stream raw spectra into disk-backed sparse blocks, never an all-pairs matrix."""
 
     sparse = _sparse_module()
-    training_sha256 = str(audit.get("training_sha256") or "")
-    if not training_sha256:
-        raise BaselineInputError("Audit manifest has no training_sha256.")
     paths.matrix.parent.mkdir(parents=True, exist_ok=True)
     build_directory = paths.matrix.parent / f".spectral-index-{uuid.uuid4().hex}"
     build_directory.mkdir(parents=True, exist_ok=False)
@@ -592,6 +630,8 @@ def _build_sparse_index_cache(root: Path, audit: Mapping[str, Any], paths: _Inde
                 "created_utc": utc_now(),
                 "index_version": INDEX_VERSION,
                 "training_sha256": training_sha256,
+                "audit_key": audit_key,
+                "row_metadata_sha256": row_metadata_sha256,
                 "bin_width_da": SPECTRUM_BIN_WIDTH_DA,
                 "max_fragment_mz": SPECTRUM_MAX_MZ,
                 "peak_cap": INDEX_PEAK_CAP,
@@ -656,20 +696,27 @@ def load_or_build_sparse_index(
 ) -> tuple[SparseSpectralIndex, list[Path], str]:
     """Reuse a release-keyed sparse cache or build it from audited raw data."""
 
-    training_sha256 = str(audit.get("training_sha256") or "")
-    if not training_sha256:
-        raise BaselineInputError("Audit manifest has no training_sha256.")
-    paths = _index_paths(root, training_sha256)
+    training_sha256, audit_key, row_metadata_sha256 = _audit_index_provenance(root, audit)
+    paths = _index_paths(root, training_sha256, audit_key, row_metadata_sha256)
     manifest = read_json(paths.manifest)
     cache_files = (paths.matrix, paths.csc, paths.metadata, paths.vocabulary)
     if (
         isinstance(manifest, dict)
         and manifest.get("training_sha256") == training_sha256
+        and manifest.get("audit_key") == audit_key
+        and manifest.get("row_metadata_sha256") == row_metadata_sha256
         and manifest.get("index_version") == INDEX_VERSION
         and all(path.is_file() for path in cache_files)
     ):
         return _load_sparse_index(paths), [*cache_files, paths.manifest], "reused"
-    index = _build_sparse_index_cache(root, audit, paths)
+    index = _build_sparse_index_cache(
+        root,
+        audit,
+        paths,
+        training_sha256=training_sha256,
+        audit_key=audit_key,
+        row_metadata_sha256=row_metadata_sha256,
+    )
     return index, [*cache_files, paths.manifest], "built"
 
 

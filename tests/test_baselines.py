@@ -6,6 +6,7 @@ competition release and cannot establish baseline accuracy.
 
 from __future__ import annotations
 
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,9 @@ from casmi_exp001.baselines import (
     SpectrumRecord,
     _assert_r2_exclusions,
     _b1_rank,
+    _audit_index_provenance,
     _fuse_candidate_scores,
+    _index_key,
     _load_candidate_catalog,
     _query_positions,
     _r2_reference_mask,
@@ -201,6 +204,34 @@ class P0SnapshotCatalogTest(unittest.TestCase):
                 regime="R1",
             )
             self.assertEqual(selected.full_pool_ids, frozenset({ID_A, ID_C}))
+
+
+class SparseIndexAuditProvenanceTest(unittest.TestCase):
+    def test_index_key_and_validation_bind_the_immutable_audit_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = root / "row_metadata.parquet"
+            metadata.write_bytes(b"first audited metadata")
+            metadata_sha256 = hashlib.sha256(metadata.read_bytes()).hexdigest()
+            audit = {
+                "training_sha256": "a" * 64,
+                "audit_key": "audit-one",
+                "row_metadata": metadata.name,
+                "artifact_sha256": {"row_metadata": metadata_sha256},
+            }
+            provenance = _audit_index_provenance(root, audit)
+            self.assertEqual(provenance, ("a" * 64, "audit-one", metadata_sha256))
+            self.assertNotEqual(
+                _index_key(*provenance),
+                _index_key("a" * 64, "audit-two", metadata_sha256),
+            )
+            self.assertNotEqual(
+                _index_key(*provenance),
+                _index_key("a" * 64, "audit-one", "b" * 64),
+            )
+            metadata.write_bytes(b"changed metadata")
+            with self.assertRaisesRegex(BaselineInputError, "hash differs"):
+                _audit_index_provenance(root, audit)
 
 
 class FixedUniverseFusionTest(unittest.TestCase):
