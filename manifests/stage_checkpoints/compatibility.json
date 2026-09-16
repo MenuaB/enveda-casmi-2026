@@ -1,0 +1,28 @@
+{
+  "artifact_hashes": {
+    "manifests/asset_manifest.json": "772d249f961cca56d3a9af8a1ef3ac3f6e8c87541f198fc65ab9135eb19f3b08",
+    "tables/model_support.csv": "69d4a701a9113953ec07b1077e369992c70b91d6782c2e5d3c6596bc1bcf7f97"
+  },
+  "code_commit": "1a64ab12e078bd5453a3c8b5752088ffe199527f",
+  "cohort": "all",
+  "completed_utc": "2026-09-16T15:35:28.305842+00:00",
+  "config_sha256": "fd2510a3d5ad862cbbbe603034495739d9ac2897e8b09f51d66e77d301f5eafb",
+  "data_manifest_sha256": null,
+  "regime": "not-applicable",
+  "run_id": "compatibility-20260916T153525Z-119faffd",
+  "split_manifest_sha256": null,
+  "stage": "compatibility",
+  "status": "completed",
+  "summary": {
+    "blockers": [
+      "clean raw-spectrum path",
+      "deployable non-oracle formula path",
+      "allocated GPU"
+    ],
+    "decision": "compatibility_only",
+    "models": {
+      "FRIGID": "compatibility_only",
+      "MSFlow": "compatibility_only"
+    }
+  }
+}

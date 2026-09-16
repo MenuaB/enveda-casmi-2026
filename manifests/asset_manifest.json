@@ -1,0 +1,452 @@
+{
+  "audit_mode": "metadata_only_no_download_no_model_execution",
+  "created_utc": "2026-09-16T15:35:28.299766+00:00",
+  "decision": {
+    "blockers": [
+      "clean raw-spectrum path",
+      "deployable non-oracle formula path",
+      "allocated GPU"
+    ],
+    "next_requirements": [
+      "Pin a release commit and checkpoint hashes after reading their licenses.",
+      "Verify raw-spectrum/adduct/energy preprocessing against each pinned interface.",
+      "Use a non-oracle formula source where a model requires one.",
+      "Run only under an explicitly allocated GPU before considering the 32-molecule smoke profile."
+    ],
+    "statement": "No FRIGID or MSFlow inference was attempted. Compatibility-only is the defensible result while one or more required input/allocation gates are absent.",
+    "status": "compatibility_only"
+  },
+  "input_readiness": {
+    "allocated_gpu": {
+      "basis": "No scheduler-backed GPU visibility mask is present; configured GPU caps are not allocations.",
+      "evidence_category": "locally-observed",
+      "value": {
+        "allocated_gpu": false,
+        "gpu_visibility_present": {
+          "CUDA_VISIBLE_DEVICES": false,
+          "NVIDIA_VISIBLE_DEVICES": false
+        },
+        "preflight_gpu_available": false,
+        "scheduler_job_present": {
+          "LSB_JOBID": false,
+          "PBS_JOBID": false,
+          "SLURM_JOB_ID": false
+        },
+        "status": "no_allocated_gpu_observed"
+      }
+    },
+    "deployable_formula": {
+      "basis": "No explicit local non-oracle formula-predictor manifest was found; a paper claim is not a deployable path.",
+      "evidence_category": "locally-observed",
+      "value": {
+        "configured_formula_predictor": null,
+        "deployable_formula_path": false,
+        "status": "not_configured"
+      }
+    },
+    "raw_spectra": {
+      "basis": "No readable manifests/data_manifest.json was available.",
+      "evidence_category": "locally-observed",
+      "value": {
+        "clean_raw_spectrum_path": false,
+        "path": null,
+        "status": "missing_data_manifest"
+      }
+    }
+  },
+  "local_dependency_environment": {
+    "detail": "Package metadata was inspected without importing a model or its code.",
+    "evidence_category": "locally-observed",
+    "packages": {
+      "numpy": {
+        "installed": true,
+        "version": "2.5.3"
+      },
+      "pandas": {
+        "installed": true,
+        "version": "3.0.5"
+      },
+      "pyarrow": {
+        "installed": true,
+        "version": "25.0.1"
+      },
+      "rdkit": {
+        "installed": true,
+        "version": "2026.3.3"
+      },
+      "torch": {
+        "installed": false,
+        "version": null
+      }
+    },
+    "python": "3.13.12"
+  },
+  "models": [
+    {
+      "checkpoint": {
+        "author_reported": {
+          "basis": "Supplied literature/pilot snapshot; no checkpoint was downloaded or loaded here.",
+          "evidence_category": "author-reported",
+          "value": "The supplied review describes separate spectrum-encoder, molecular-generator, and forward-model checkpoints; exact release files and hashes were not verified."
+        },
+        "local_status": {
+          "detail": "No expected local checkpoint file was found.",
+          "evidence_category": "locally-observed",
+          "files": [],
+          "scanned_directories": [],
+          "status": "not_locally_present"
+        }
+      },
+      "commit": {
+        "basis": "Observed via git ls-remote HEAD; no repository was cloned.",
+        "evidence_category": "locally-observed",
+        "value": "d242a2c06d671e0fb6fbc1a5b31f0e19e24b456d"
+      },
+      "compatibility": {
+        "blockers": [
+          "no clean raw-spectrum path",
+          "no deployable non-oracle formula path",
+          "no allocated GPU",
+          "no locally verified checkpoint"
+        ],
+        "reason": "This metadata-only stage did not execute a model. Inference remains outside scope until each blocker is independently resolved and assets are pinned.",
+        "status": "compatibility_only"
+      },
+      "dependencies": {
+        "local_environment": {
+          "detail": "Package metadata was inspected without importing a model or its code.",
+          "evidence_category": "locally-observed",
+          "packages": {
+            "numpy": {
+              "installed": true,
+              "version": "2.5.3"
+            },
+            "pandas": {
+              "installed": true,
+              "version": "3.0.5"
+            },
+            "pyarrow": {
+              "installed": true,
+              "version": "25.0.1"
+            },
+            "rdkit": {
+              "installed": true,
+              "version": "2026.3.3"
+            },
+            "torch": {
+              "installed": false,
+              "version": null
+            }
+          },
+          "python": "3.13.12"
+        },
+        "model_claim": {
+          "basis": "Supplied literature/pilot snapshot.",
+          "evidence_category": "author-reported",
+          "value": "The reported pipeline includes spectrum encoding, molecular generation, and a forward model; exact dependency versions and offline requirements are unverified."
+        }
+      },
+      "energy": {
+        "basis": "No released preprocessing was inspected.",
+        "evidence_category": "untested",
+        "value": "Current handling of collision energy and merged-energy rows is not established."
+      },
+      "exposure": {
+        "basis": "No checkpoint card or training corpus was audited.",
+        "evidence_category": "untested",
+        "value": "Training/pretraining provenance and possible competition-data exposure are unknown."
+      },
+      "formula": {
+        "local_deployable_path": {
+          "basis": "No explicit local non-oracle formula-predictor manifest was found; a paper claim is not a deployable path.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "configured_formula_predictor": null,
+            "deployable_formula_path": false,
+            "status": "not_configured"
+          }
+        },
+        "model_claim": {
+          "basis": "Supplied literature/pilot snapshot.",
+          "evidence_category": "author-reported",
+          "value": "The supplied review describes known-formula and predicted-top-five-formula experiments; it does not verify a current deployable formula-prediction path here."
+        }
+      },
+      "input_readiness": {
+        "allocated_gpu": {
+          "basis": "No scheduler-backed GPU visibility mask is present; configured GPU caps are not allocations.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "allocated_gpu": false,
+            "gpu_visibility_present": {
+              "CUDA_VISIBLE_DEVICES": false,
+              "NVIDIA_VISIBLE_DEVICES": false
+            },
+            "preflight_gpu_available": false,
+            "scheduler_job_present": {
+              "LSB_JOBID": false,
+              "PBS_JOBID": false,
+              "SLURM_JOB_ID": false
+            },
+            "status": "no_allocated_gpu_observed"
+          }
+        },
+        "deployable_formula": {
+          "basis": "No explicit local non-oracle formula-predictor manifest was found; a paper claim is not a deployable path.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "configured_formula_predictor": null,
+            "deployable_formula_path": false,
+            "status": "not_configured"
+          }
+        },
+        "raw_spectra": {
+          "basis": "No readable manifests/data_manifest.json was available.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "clean_raw_spectrum_path": false,
+            "path": null,
+            "status": "missing_data_manifest"
+          }
+        }
+      },
+      "interface": {
+        "basis": "Supplied literature/pilot snapshot; current command-line input schema remains untested.",
+        "evidence_category": "author-reported",
+        "value": "Formula- and fingerprint-conditioned masked diffusion over SAFE molecular sequences, with forward-spectrum-guided iterative refinement."
+      },
+      "ion": {
+        "basis": "No released preprocessing was inspected.",
+        "evidence_category": "untested",
+        "value": "Competition-adduct coverage is not established by the supplied snapshot."
+      },
+      "license": {
+        "basis": "No local or remote license file was inspected.",
+        "evidence_category": "untested",
+        "value": "Repository and checkpoint license terms have not been read in this audit."
+      },
+      "model": "FRIGID",
+      "repository": {
+        "local_checkout": {
+          "commit": null,
+          "detail": "No expected local model checkout was present under external/, models/, or checkpoints/.",
+          "evidence_category": "locally-observed",
+          "origin": null,
+          "path": null,
+          "status": "no_local_clone"
+        },
+        "remote_probe": {
+          "command": [
+            "git",
+            "ls-remote",
+            "--exit-code",
+            "https://github.com/coleygroup/FRIGID.git",
+            "HEAD"
+          ],
+          "commit": "d242a2c06d671e0fb6fbc1a5b31f0e19e24b456d",
+          "detail": "Observed by metadata-only git ls-remote; no repository was cloned.",
+          "evidence_category": "locally-observed",
+          "ref": "HEAD",
+          "status": "pinned_remote_head"
+        },
+        "url": {
+          "basis": "Repository link supplied by context/source_index.json citation 20.",
+          "evidence_category": "author-reported",
+          "value": "https://github.com/coleygroup/FRIGID.git"
+        }
+      },
+      "vocabulary": {
+        "basis": "Supplied literature/pilot snapshot; exact released vocabulary was not inspected.",
+        "evidence_category": "author-reported",
+        "value": "SAFE is the reported molecular representation; exact element, token, and length limits are not established."
+      }
+    },
+    {
+      "checkpoint": {
+        "author_reported": {
+          "basis": "Supplied literature/pilot snapshot; no checkpoint was downloaded or loaded here.",
+          "evidence_category": "author-reported",
+          "value": "The supplied review says the repository links encoder and decoder weights; no weight file, version, hash, or compatibility was locally verified."
+        },
+        "local_status": {
+          "detail": "No expected local checkpoint file was found.",
+          "evidence_category": "locally-observed",
+          "files": [],
+          "scanned_directories": [],
+          "status": "not_locally_present"
+        }
+      },
+      "commit": {
+        "basis": "Observed via git ls-remote HEAD; no repository was cloned.",
+        "evidence_category": "locally-observed",
+        "value": "457eb641975fee31ec6982a25306fdfcfbefc8e9"
+      },
+      "compatibility": {
+        "blockers": [
+          "no clean raw-spectrum path",
+          "no deployable non-oracle formula path",
+          "no allocated GPU",
+          "no locally verified checkpoint"
+        ],
+        "reason": "This metadata-only stage did not execute a model. Inference remains outside scope until each blocker is independently resolved and assets are pinned.",
+        "status": "compatibility_only"
+      },
+      "dependencies": {
+        "local_environment": {
+          "detail": "Package metadata was inspected without importing a model or its code.",
+          "evidence_category": "locally-observed",
+          "packages": {
+            "numpy": {
+              "installed": true,
+              "version": "2.5.3"
+            },
+            "pandas": {
+              "installed": true,
+              "version": "3.0.5"
+            },
+            "pyarrow": {
+              "installed": true,
+              "version": "25.0.1"
+            },
+            "rdkit": {
+              "installed": true,
+              "version": "2026.3.3"
+            },
+            "torch": {
+              "installed": false,
+              "version": null
+            }
+          },
+          "python": "3.13.12"
+        },
+        "model_claim": {
+          "basis": "Supplied literature/pilot snapshot.",
+          "evidence_category": "author-reported",
+          "value": "The reported system depends on a spectrum-to-descriptor path plus encoder/decoder assets; exact dependency versions and offline requirements are unverified."
+        }
+      },
+      "energy": {
+        "basis": "No released preprocessing was inspected.",
+        "evidence_category": "untested",
+        "value": "Current handling of collision energy and merged-energy rows is not established."
+      },
+      "exposure": {
+        "basis": "No checkpoint card or training corpus was audited.",
+        "evidence_category": "untested",
+        "value": "Training/pretraining provenance and possible competition-data exposure are unknown."
+      },
+      "formula": {
+        "local_deployable_path": {
+          "basis": "No explicit local non-oracle formula-predictor manifest was found; a paper claim is not a deployable path.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "configured_formula_predictor": null,
+            "deployable_formula_path": false,
+            "status": "not_configured"
+          }
+        },
+        "model_claim": {
+          "basis": "Supplied literature/pilot snapshot.",
+          "evidence_category": "author-reported",
+          "value": "Formula-informed preprocessing is noted in the supplied review, but its current formula requirement and deployable formula-free behavior are unverified."
+        }
+      },
+      "input_readiness": {
+        "allocated_gpu": {
+          "basis": "No scheduler-backed GPU visibility mask is present; configured GPU caps are not allocations.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "allocated_gpu": false,
+            "gpu_visibility_present": {
+              "CUDA_VISIBLE_DEVICES": false,
+              "NVIDIA_VISIBLE_DEVICES": false
+            },
+            "preflight_gpu_available": false,
+            "scheduler_job_present": {
+              "LSB_JOBID": false,
+              "PBS_JOBID": false,
+              "SLURM_JOB_ID": false
+            },
+            "status": "no_allocated_gpu_observed"
+          }
+        },
+        "deployable_formula": {
+          "basis": "No explicit local non-oracle formula-predictor manifest was found; a paper claim is not a deployable path.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "configured_formula_predictor": null,
+            "deployable_formula_path": false,
+            "status": "not_configured"
+          }
+        },
+        "raw_spectra": {
+          "basis": "No readable manifests/data_manifest.json was available.",
+          "evidence_category": "locally-observed",
+          "value": {
+            "clean_raw_spectrum_path": false,
+            "path": null,
+            "status": "missing_data_manifest"
+          }
+        }
+      },
+      "interface": {
+        "basis": "Supplied literature/pilot snapshot; current command-line input schema remains untested.",
+        "evidence_category": "author-reported",
+        "value": "Discrete flow over SAFE tokens conditioned on continuous CDDD molecular descriptors predicted from spectra."
+      },
+      "ion": {
+        "basis": "No released preprocessing was inspected.",
+        "evidence_category": "untested",
+        "value": "Competition-adduct coverage is not established by the supplied snapshot."
+      },
+      "license": {
+        "basis": "No local or remote license file was inspected.",
+        "evidence_category": "untested",
+        "value": "Repository and checkpoint license terms have not been read in this audit."
+      },
+      "model": "MSFlow",
+      "repository": {
+        "local_checkout": {
+          "commit": null,
+          "detail": "No expected local model checkout was present under external/, models/, or checkpoints/.",
+          "evidence_category": "locally-observed",
+          "origin": null,
+          "path": null,
+          "status": "no_local_clone"
+        },
+        "remote_probe": {
+          "command": [
+            "git",
+            "ls-remote",
+            "--exit-code",
+            "https://github.com/ghaith-mq/MSFlow.git",
+            "HEAD"
+          ],
+          "commit": "457eb641975fee31ec6982a25306fdfcfbefc8e9",
+          "detail": "Observed by metadata-only git ls-remote; no repository was cloned.",
+          "evidence_category": "locally-observed",
+          "ref": "HEAD",
+          "status": "pinned_remote_head"
+        },
+        "url": {
+          "basis": "Repository link supplied by context/source_index.json citation 35.",
+          "evidence_category": "author-reported",
+          "value": "https://github.com/ghaith-mq/MSFlow.git"
+        }
+      },
+      "vocabulary": {
+        "basis": "Supplied literature/pilot snapshot; exact released vocabulary was not inspected.",
+        "evidence_category": "author-reported",
+        "value": "SAFE is the reported molecular representation; exact element, token, and length limits are not established."
+      }
+    }
+  ],
+  "network_policy": {
+    "checkpoint_downloads": false,
+    "model_execution": false,
+    "offline_override": "CASMI_EXP001_COMPATIBILITY_OFFLINE",
+    "only_optional_operation": "git ls-remote --exit-code <public-repository> HEAD",
+    "repository_clones": false
+  },
+  "schema_version": 1
+}
