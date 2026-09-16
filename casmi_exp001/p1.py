@@ -17,7 +17,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from .adducts import AdductError, neutral_mass_from_precursor_mz
+from .adducts import AdductError, neutral_mass_from_precursor_mz, precursor_mz_from_neutral_mass
 from .baselines import (
     BaselineInputError,
     Candidate,
@@ -264,7 +264,7 @@ def _metrics(catalog: CandidateCatalog, query: Any, mass: float | None, status: 
     result["answer_in_mass_window"] = any(candidate.identity == query.identity for candidate in window)
     # CandidateCatalog.select expects precursor/adduct; neutral mass fed with [M+H]+ round-trips exactly.
     for cap in caps:
-        selection = catalog.select(query_identity=query.identity, query_source=query.query_source, precursor_mz=mass + 1.007276466621, adduct="[M+H]+", cap=cap, regime="R2")
+        selection = catalog.select(query_identity=query.identity, query_source=query.query_source, precursor_mz=precursor_mz_from_neutral_mass(mass, "[M+H]+"), adduct="[M+H]+", cap=cap, regime="R2")
         result[f"answer_in_nearest_{cap}"] = query.identity in selection.shortlist_ids
     return result
 
