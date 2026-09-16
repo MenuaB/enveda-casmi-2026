@@ -1,6 +1,13 @@
 # Experiment 001 execution status
 
-Status: **complete — final reports, provenance, and fresh-process reproduction validated; final local handoff commit is this update**.
+Status: **active — post-handoff asset acquisition and parity extension authorized; no submission or new model training started**.
+
+## Authorized extension plan (2026-09-17T00:00:00Z)
+
+- Scope change: user authorized public downloads, cloned repositories, public checkpoints, and executable-scorer/parity work needed to finish unresolved Exp001 acquisition/reproduction gaps.
+- Boundaries retained: do not submit to Kaggle until a trained reranker and its required training work are complete; do not start a new trained model in this diagnostic extension; keep all downloaded data/checkpoints under the private project-specific Weka storage root.
+- Planned order: (1) capture current official file/rule/evaluation facts; (2) obtain and pin the public analogue baseline source plus dependency/license facts; (3) search for and validate any executable official scorer; (4) obtain an eligible pinned P1 structural asset only if its size/license fit the project limits, then run P0/P1 accounting; (5) re-audit released generator repositories/checkpoints and run only bounded inference when an executable compatible path exists; (6) update reports, ledger, and commits.
+- Current blockers carried forward: no shipped official scorer, no P1 asset, and no runnable generator path. These are targets for acquisition/verification, not resolved facts.
 
 - Last updated UTC: 2026-09-16T19:50:58Z
 - Current stage: final local handoff commit. All in-scope data acquisition, audit, R1/R2 baseline, selected multiview, compatibility audit, report rendering, and reproducibility checks are complete; R3/generator recovery remains intentionally not run and explicitly documented.
