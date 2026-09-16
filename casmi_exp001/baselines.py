@@ -2521,6 +2521,26 @@ def _view_filter_columns(root: Path, filter_info: Mapping[str, Any]) -> dict[str
     }
 
 
+def _frozen_selection_columns(
+    root: Path, selection: Mapping[str, Any] | None
+) -> dict[str, Any]:
+    """Attach immutable confirmation-selection provenance to emitted metrics."""
+
+    if selection is None:
+        return {}
+    selected = selection.get("selected")
+    if not isinstance(selected, Mapping) or not isinstance(selected.get("comparison"), str):
+        raise BaselineInputError("Frozen multiview selection has no selected comparison.")
+    path = _selection_manifest_path(root)
+    if not path.is_file():
+        raise BaselineInputError("Frozen multiview selection manifest is unavailable.")
+    return {
+        "frozen_selection_manifest": safe_relpath(path, root),
+        "frozen_selection_manifest_sha256": sha256_file(path),
+        "frozen_selection_comparison": selected["comparison"],
+    }
+
+
 def _configured_multiview_methods(config: Mapping[str, Any]) -> tuple[str, ...]:
     aliases = {
         "quality_single": "V0",
@@ -2810,6 +2830,7 @@ def run_multiview(
     calibration_statuses: list[str] = []
     calibrations: dict[tuple[str, int], _ScoreCalibration] = {}
     filter_columns = _view_filter_columns(root, filter_info)
+    selection_columns = _frozen_selection_columns(root, selection)
     filter_record_by_identity = {str(row["identity"]): row for row in filter_records}
 
     for selected_regime in requested_regimes:
@@ -3050,6 +3071,7 @@ def run_multiview(
                         )
                     )
                     row.update(filter_columns)
+                    row.update(selection_columns)
                     table_rows.append(row)
                 for method in (value for value in methods if value != "V0"):
                     row = _paired_multiview_row(
@@ -3074,6 +3096,7 @@ def run_multiview(
                         )
                     )
                     row.update(filter_columns)
+                    row.update(selection_columns)
                     row["candidate_universe_fixed"] = True
                     row["source_blind_scoring"] = True
                     comparison_rows.append(row)

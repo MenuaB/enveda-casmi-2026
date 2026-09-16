@@ -1,0 +1,66 @@
+{
+  "entries": [
+    {
+      "candidate_cap": 200,
+      "cohort": "smoke",
+      "identifier": "B2",
+      "kind": "baseline",
+      "producing_run_id": "baseline-20260916T173856Z-b28b8db8",
+      "reason": "superseded: B2 used raw source-specific normalized SMILES instead of immutable canonical tautomer SMILES; repaired run preserves the same frozen cohort and excludes only 119 truly canonical-conflicting identities.",
+      "regime": "R1",
+      "replacement_run_id": "baseline-20260916T180203Z-d2e5f054"
+    },
+    {
+      "candidate_cap": 200,
+      "cohort": "smoke",
+      "identifier": "B2-B0",
+      "kind": "pair",
+      "producing_run_id": "baseline-20260916T173856Z-b28b8db8",
+      "reason": "superseded because it contains the raw-SMILES B2 fallback result; the repaired smoke run supplies the replacement pair.",
+      "regime": "R1",
+      "replacement_run_id": "baseline-20260916T180203Z-d2e5f054"
+    },
+    {
+      "candidate_cap": 200,
+      "cohort": "smoke",
+      "identifier": "B2-B1",
+      "kind": "pair",
+      "producing_run_id": "baseline-20260916T173856Z-b28b8db8",
+      "reason": "superseded because it contains the raw-SMILES B2 fallback result; the repaired smoke run supplies the replacement pair.",
+      "regime": "R1",
+      "replacement_run_id": "baseline-20260916T180203Z-d2e5f054"
+    },
+    {
+      "candidate_cap": 200,
+      "cohort": "smoke",
+      "identifier": "B2",
+      "kind": "baseline",
+      "producing_run_id": "baseline-20260916T173856Z-b28b8db8",
+      "reason": "superseded: B2 used raw source-specific normalized SMILES instead of immutable canonical tautomer SMILES; repaired run preserves the same frozen cohort and excludes only 119 truly canonical-conflicting identities.",
+      "regime": "R2",
+      "replacement_run_id": "baseline-20260916T180203Z-d2e5f054"
+    },
+    {
+      "candidate_cap": 200,
+      "cohort": "smoke",
+      "identifier": "B2-B0",
+      "kind": "pair",
+      "producing_run_id": "baseline-20260916T173856Z-b28b8db8",
+      "reason": "superseded because it contains the raw-SMILES B2 fallback result; the repaired smoke run supplies the replacement pair.",
+      "regime": "R2",
+      "replacement_run_id": "baseline-20260916T180203Z-d2e5f054"
+    },
+    {
+      "candidate_cap": 200,
+      "cohort": "smoke",
+      "identifier": "B2-B1",
+      "kind": "pair",
+      "producing_run_id": "baseline-20260916T173856Z-b28b8db8",
+      "reason": "superseded because it contains the raw-SMILES B2 fallback result; the repaired smoke run supplies the replacement pair.",
+      "regime": "R2",
+      "replacement_run_id": "baseline-20260916T180203Z-d2e5f054"
+    }
+  ],
+  "policy": "Preserve every run in append-only tables; mark only known-invalid B2 rows/pairs as superseded and never pool them into decision metrics.",
+  "version": "exp001-result-supersession-v1"
+}

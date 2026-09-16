@@ -13,7 +13,7 @@ from typing import Any, Iterable, Mapping
 from .util import atomic_text, git_head, read_json, sha256_file, utc_now
 
 
-REPORT_VERSION = "exp001-report-v2"
+REPORT_VERSION = "exp001-report-v3"
 NOT_RUN = "not run"
 NOT_REPORTED = "not reported"
 
@@ -37,6 +37,8 @@ MANIFEST_PATHS = {
     "splits": "manifests/splits_manifest.json",
     "assets": "manifests/asset_manifest.json",
     "preflight": "manifests/preflight.json",
+    "multiview_selection": "manifests/multiview_selection.json",
+    "result_supersessions": "manifests/result_supersessions.json",
 }
 
 
@@ -254,23 +256,124 @@ def _show(metric: Metric, *, count: bool = False) -> str:
     return metric.state
 
 
-def _baselines(table: Table, findings: Findings) -> list[dict[str, Any]]:
+def _truthy(value: Any) -> bool:
+    return str(value).strip().lower() in {"1", "true", "yes", "y"}
+
+
+def _supersession_key(
+    kind: str, run_id: str, identifier: str, cohort: str, regime: str, cap: str
+) -> tuple[str, str, str, str, str, str]:
+    return (
+        kind,
+        run_id.strip(),
+        identifier.strip(),
+        cohort.strip().lower(),
+        regime.strip().upper(),
+        cap.strip(),
+    )
+
+
+def _supersession_index(value: Any | None, findings: Findings) -> dict[tuple[str, str, str, str, str, str], dict[str, str]]:
+    """Read an append-only registry; absent provenance is not silently treated as a replacement."""
+
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        findings.add("`manifests/result_supersessions.json` is not a JSON object and was ignored.")
+        return {}
+    entries = value.get("entries")
+    if not isinstance(entries, list):
+        findings.add("`manifests/result_supersessions.json` has no list-valued `entries` field and was ignored.")
+        return {}
+    result: dict[tuple[str, str, str, str, str, str], dict[str, str]] = {}
+    for number, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict):
+            findings.add(f"`manifests/result_supersessions.json` entry {number} is not an object and was ignored.")
+            continue
+        fields = {
+            name: _cell(entry.get(name))
+            for name in ("kind", "producing_run_id", "identifier", "cohort", "regime", "candidate_cap", "reason", "replacement_run_id")
+        }
+        if any(not fields[name] for name in ("kind", "producing_run_id", "identifier", "cohort", "regime", "candidate_cap", "reason")):
+            findings.add(f"`manifests/result_supersessions.json` entry {number} lacks a required supersession field and was ignored.")
+            continue
+        key = _supersession_key(
+            fields["kind"],
+            fields["producing_run_id"],
+            fields["identifier"],
+            fields["cohort"],
+            fields["regime"],
+            fields["candidate_cap"],
+        )
+        if key in result:
+            findings.add(f"`manifests/result_supersessions.json` has duplicate key at entry {number}; first entry remains authoritative.")
+            continue
+        result[key] = {
+            "reason": fields["reason"],
+            "replacement_run_id": fields["replacement_run_id"],
+        }
+    return result
+
+
+def _supersession(
+    index: Mapping[tuple[str, str, str, str, str, str], Mapping[str, str]],
+    *,
+    kind: str,
+    run_id: str,
+    identifier: str,
+    cohort: str,
+    regime: str,
+    cap: str,
+) -> Mapping[str, str] | None:
+    return index.get(_supersession_key(kind, run_id, identifier, cohort, regime, cap))
+
+
+def _baselines(
+    table: Table,
+    findings: Findings,
+    supersessions: Mapping[tuple[str, str, str, str, str, str], Mapping[str, str]] | None = None,
+) -> list[dict[str, Any]]:
     if not table.present:
         return []
     records: list[dict[str, Any]] = []
+    registry = supersessions or {}
     for row_number, row in enumerate(table.rows, start=2):
         context = f"`{_artifact_path(table.path)}` row {row_number}"
-        status = _NON_MEASURED.get(_key(_text(row, "status", "run_status", "execution_status", default="measured")), _text(row, "status", "run_status", "execution_status", default="measured"))
+        execution_status = _NON_MEASURED.get(
+            _key(_text(row, "status", "run_status", "execution_status", default="measured")),
+            _text(row, "status", "run_status", "execution_status", default="measured"),
+        )
+        run_id = _text(row, "producing_run_id", "run_id")
+        cohort = _text(row, "cohort", "cohort_name")
+        regime = _text(row, "regime", "evaluation_regime")
+        cap = _text(row, "candidate_cap", "cap")
+        baseline_id = _text(row, "baseline_id", "method_id", "method", "baseline", "name")
+        supersession = _supersession(
+            registry,
+            kind="baseline",
+            run_id=run_id,
+            identifier=baseline_id,
+            cohort=cohort,
+            regime=regime,
+            cap=cap,
+        )
         record = {
             "row": row_number,
+            "run_id": run_id,
+            "cap": cap,
+            "baseline_id": baseline_id,
             "method": _text(row, "method", "baseline", "name"),
-            "cohort": _text(row, "cohort", "cohort_name"),
-            "regime": _text(row, "regime", "evaluation_regime"),
+            "cohort": cohort,
+            "regime": regime,
             "pool": _text(row, "pool", "candidate_pool", "candidate_source"),
-            "status": status,
+            "status": "superseded" if supersession is not None else execution_status,
+            "execution_status": execution_status,
+            "superseded": supersession is not None,
+            "supersession_reason": supersession.get("reason") if supersession is not None else None,
+            "replacement_run_id": supersession.get("replacement_run_id") if supersession is not None else None,
             "n": _metric(row, "n", "n_molecules", "n_identities", "n_identities_scored", "n_queries", context=context, findings=findings, count=True),
             "full": _metric(row, "full_pool_coverage", "full_coverage", "coverage_full_pool", "coverage_full", context=context, findings=findings, bounds=(0, 1)),
-            "mass": _metric(row, "mass_filter_coverage", "mass_coverage", "post_mass_coverage", "coverage_post_mass", context=context, findings=findings, bounds=(0, 1)),
+            "mass": _metric(row, "mass_eligible_coverage", "mass_filter_coverage", "mass_coverage", "post_mass_coverage", "coverage_post_mass", context=context, findings=findings, bounds=(0, 1)),
             "shortlist": _metric(row, "shortlist_coverage", "post_shortlist_coverage", "coverage_post_shortlist", "shortlist_recall", "shortlist_recall_200", context=context, findings=findings, bounds=(0, 1)),
             "mrr": _metric(row, "mrr_at_25", "mrr_25", "mrr", context=context, findings=findings, bounds=(0, 1)),
             "conditional_mrr": _metric(row, "conditional_mrr_at_25", "conditional_mrr_25", "conditional_mrr", context=context, findings=findings, bounds=(0, 1)),
@@ -334,27 +437,57 @@ def _pair_names(row: Mapping[str, str]) -> tuple[str, str, str]:
     return baseline, comparison, label or f"{comparison}-{baseline}"
 
 
-def _pairs(table: Table, findings: Findings) -> list[dict[str, Any]]:
+def _pairs(
+    table: Table,
+    findings: Findings,
+    supersessions: Mapping[tuple[str, str, str, str, str, str], Mapping[str, str]] | None = None,
+) -> list[dict[str, Any]]:
     if not table.present:
         return []
     records: list[dict[str, Any]] = []
+    registry = supersessions or {}
     for row_number, row in enumerate(table.rows, start=2):
         context = f"`{_artifact_path(table.path)}` row {row_number}"
         baseline, comparison, pair_label = _pair_names(row)
+        run_id = _text(row, "producing_run_id", "run_id")
+        cohort = _text(row, "cohort", "cohort_name")
+        regime = _text(row, "regime", "evaluation_regime")
+        cap = _text(row, "candidate_cap", "cap")
+        supersession = _supersession(
+            registry,
+            kind="pair",
+            run_id=run_id,
+            identifier=pair_label,
+            cohort=cohort,
+            regime=regime,
+            cap=cap,
+        )
         record = {
             "row": row_number,
+            "run_id": run_id,
+            "cap": cap,
+            "view_budget": _text(row, "view_budget", "views", "budget"),
             "baseline": baseline,
             "comparison": comparison,
             "pair_label": pair_label,
-            "cohort": _text(row, "cohort", "cohort_name"),
-            "regime": _text(row, "regime", "evaluation_regime"),
+            "cohort": cohort,
+            "regime": regime,
             "n": _metric(row, "n", "n_molecules", "n_identities", "n_pairs", "n_common_eligible", context=context, findings=findings, count=True),
             "delta": _metric(row, "delta_mrr_at_25", "delta_mrr", "mrr_delta", "delta", context=context, findings=findings, bounds=(-1, 1)),
             "low": _metric(row, "ci_low", "ci95_low", "confidence_interval_low", "lower", context=context, findings=findings, bounds=(-1, 1)),
             "high": _metric(row, "ci_high", "ci95_high", "confidence_interval_high", "upper", context=context, findings=findings, bounds=(-1, 1)),
             "improved": _metric(row, "n_improved", "improved", "corrected", "n_corrected", context=context, findings=findings, count=True),
             "worsened": _metric(row, "n_worsened", "worsened", "incorrect", "n_incorrect", context=context, findings=findings, count=True),
-            "status": _text(row, "status", "run_status", "execution_status", default="measured"),
+            "status": "superseded" if supersession is not None else _text(row, "status", "run_status", "execution_status", default="measured"),
+            "superseded": supersession is not None,
+            "supersession_reason": supersession.get("reason") if supersession is not None else None,
+            "replacement_run_id": supersession.get("replacement_run_id") if supersession is not None else None,
+            "fixed_universe": _text(row, "candidate_universe_fixed", "fixed_candidate_universe"),
+            "calibration": _text(row, "calibration_evaluation_status", "score_calibration"),
+            "view_filter_version": _text(row, "view_filter_version"),
+            "frozen_selection_manifest": _text(row, "frozen_selection_manifest"),
+            "frozen_selection_manifest_sha256": _text(row, "frozen_selection_manifest_sha256"),
+            "frozen_selection_comparison": _text(row, "frozen_selection_comparison"),
         }
         if record["low"].measured and record["delta"].measured and record["high"].measured and not record["low"].value <= record["delta"].value <= record["high"].value:
             findings.add(f"{context}: paired delta is not inside its reported confidence interval.")
@@ -382,6 +515,7 @@ def _multiview_rows(table: Table, findings: Findings) -> list[dict[str, Any]]:
         records.append(
             {
                 "row": row_number,
+                "run_id": _text(row, "producing_run_id", "run_id"),
                 "method": _text(row, "baseline_id", "method_id", "method", "name"),
                 "cohort": _text(row, "cohort", "cohort_name"),
                 "regime": _text(row, "regime", "evaluation_regime"),
@@ -394,6 +528,8 @@ def _multiview_rows(table: Table, findings: Findings) -> list[dict[str, Any]]:
                 "hit1": _metric(row, "hit_at_1", "hit1", context=context, findings=findings, bounds=(0, 1)),
                 "fixed_universe": _text(row, "candidate_universe_fixed", "fixed_candidate_universe"),
                 "calibration": _text(row, "calibration_evaluation_status", "score_calibration"),
+                "frozen_selection_manifest": _text(row, "frozen_selection_manifest"),
+                "frozen_selection_manifest_sha256": _text(row, "frozen_selection_manifest_sha256"),
                 "notes": _text(row, "notes", "note"),
             }
         )
@@ -410,7 +546,9 @@ def _failure_stage_columns(table: Table) -> list[tuple[str, str]]:
     return columns
 
 
-def _candidate_failure_summary(table: Table, findings: Findings) -> list[dict[str, Any]]:
+def _candidate_failure_summary(
+    table: Table, findings: Findings, evaluation_cohorts: Mapping[str, str] | None = None
+) -> list[dict[str, Any]]:
     if not table.present:
         return []
     stage_columns = _failure_stage_columns(table)
@@ -419,14 +557,17 @@ def _candidate_failure_summary(table: Table, findings: Findings) -> list[dict[st
         return []
     totals: dict[tuple[str, str, str, str, str], int] = {}
     counts: dict[tuple[str, str, str, str, str, str], int] = {}
+    parents: dict[tuple[str, str, str, str, str], str] = {}
     for row in table.rows:
         run_id = _text(row, "producing_run_id", "run_id", default=NOT_REPORTED)
-        cohort = _text(row, "cohort", "cohort_name")
+        parent_cohort = _text(row, "cohort", "cohort_name")
+        cohort = (evaluation_cohorts or {}).get(run_id, parent_cohort)
         regime = _text(row, "regime", "evaluation_regime")
         cap = _text(row, "candidate_cap", "cap")
         for column, method in stage_columns:
             group = (run_id, cohort, regime, cap, method)
             totals[group] = totals.get(group, 0) + 1
+            parents[group] = parent_cohort
             stage = row.get(column, "").strip() or NOT_REPORTED
             key = (*group, stage)
             counts[key] = counts.get(key, 0) + 1
@@ -434,6 +575,7 @@ def _candidate_failure_summary(table: Table, findings: Findings) -> list[dict[st
         {
             "run_id": key[0],
             "cohort": key[1],
+            "parent_cohort": parents[key[:5]],
             "regime": key[2],
             "cap": key[3],
             "method": key[4],
@@ -553,7 +695,11 @@ def _preview(table: Table, columns: Iterable[tuple[str, tuple[str, ...]]], limit
 
 
 def _primary(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
-    usable = [row for row in rows if row["status"] not in {NOT_RUN, "blocked", "failed"}]
+    usable = [
+        row
+        for row in rows
+        if not row["superseded"] and row["status"] not in {NOT_RUN, "blocked", "failed"}
+    ]
     for cohort in ("confirmation", "development", "smoke"):
         for row in usable:
             if row["regime"].upper() == "R2" and row["cohort"].lower() == cohort:
@@ -570,12 +716,112 @@ def _config(config: Mapping[str, Any], *keys: str, default: Any) -> Any:
     return value
 
 
+def _selected_confirmation_multiview_pair(
+    pairs: list[dict[str, Any]],
+    selection: Any | None,
+    selection_sha256: str | None,
+) -> dict[str, Any] | None:
+    """Return only the manifest-selected, fully pinned confirmation comparison."""
+
+    if not isinstance(selection, dict) or not selection_sha256:
+        return None
+    selected = selection.get("selected")
+    if not isinstance(selected, dict):
+        return None
+    if selection.get("status") != "frozen_development_selection_not_confirmation_evidence":
+        return None
+    required = {
+        "baseline": str(selected.get("baseline", "")),
+        "comparison": str(selected.get("method", "")),
+        "pair_label": str(selected.get("comparison", "")),
+        "regime": str(selected.get("regime", "")).upper(),
+        "cap": str(selected.get("candidate_cap", "")),
+        "view_budget": str(selected.get("view_budget", "")),
+        "view_filter_version": str(selection.get("view_filter_version", "")),
+    }
+    if any(not value or value == NOT_REPORTED for value in required.values()):
+        return None
+    expected_path = MANIFEST_PATHS["multiview_selection"]
+    for pair in pairs:
+        if pair.get("superseded") or not _is_multiview(pair):
+            continue
+        if pair["cohort"].lower() != "confirmation":
+            continue
+        if _key(pair["status"]) != "pairedbootstrapcomplete":
+            continue
+        if not _truthy(pair["fixed_universe"]):
+            continue
+        if pair["calibration"] != "confirmation_frozen_development_calibration":
+            continue
+        if pair["frozen_selection_manifest"] != expected_path:
+            continue
+        if pair.get("frozen_selection_manifest_sha256") != selection_sha256:
+            continue
+        if pair.get("frozen_selection_comparison") != required["pair_label"]:
+            continue
+        if any(
+            str(pair[field]).upper() != value.upper()
+            for field, value in required.items()
+        ):
+            continue
+        return pair
+    return None
+
+
+def _frozen_selection_summary(selection: Any | None, selection_sha256: str | None) -> str:
+    if selection is None:
+        return "`manifests/multiview_selection.json`: **not run**; no confirmation multiview result is eligible for a decision."
+    if not isinstance(selection, dict) or not isinstance(selection.get("selected"), dict):
+        return "`manifests/multiview_selection.json` is invalid; no confirmation multiview result is eligible for a decision."
+    selected = selection["selected"]
+    return (
+        "[Locally measured] Development-only selection froze "
+        f"`{_cell(selected.get('comparison') or NOT_REPORTED)}` at "
+        f"{_cell(selected.get('regime') or NOT_REPORTED)}/cap "
+        f"{_cell(selected.get('candidate_cap') or NOT_REPORTED)}/"
+        f"{_cell(selected.get('view_budget') or NOT_REPORTED)} views; "
+        f"selection status `{_cell(selection.get('status') or NOT_REPORTED)}`; "
+        f"manifest SHA-256 `{(selection_sha256 or NOT_REPORTED)[:12]}…`. "
+        "Only a paired confirmation row that repeats this exact manifest, selected pair, regime, cap, view budget, compatibility-filter version, fixed candidate universe, and frozen-development calibration can inform H2."
+    )
+
+
+def _execution_inventory(
+    baselines: list[dict[str, Any]], multiview_rows: list[dict[str, Any]]
+) -> str:
+    """Show observed cohort-specific runs so a generic checkpoint cannot imply confirmation."""
+
+    rows: list[tuple[str, str, str]] = []
+    for stage, values in (("baseline", baselines), ("multiview", multiview_rows)):
+        observed: dict[str, list[str]] = {}
+        for value in values:
+            cohort = str(value.get("cohort", NOT_REPORTED)).lower()
+            descriptor = "/".join(
+                part
+                for part in (
+                    str(value.get("run_id", NOT_REPORTED)),
+                    str(value.get("regime", NOT_REPORTED)),
+                    str(value.get("cap", NOT_REPORTED)),
+                )
+                if part
+            )
+            observed.setdefault(cohort, []).append(descriptor)
+        for cohort in ("smoke", "development", "confirmation"):
+            descriptors = sorted(set(observed.pop(cohort, [])))
+            rows.append((stage, cohort, "; ".join(descriptors) if descriptors else NOT_RUN))
+        for cohort, descriptors in sorted(observed.items()):
+            rows.append((stage, cohort, "; ".join(sorted(set(descriptors)))))
+    return _md(("Stage", "Evaluation cohort", "Observed producing run / regime / cap"), rows)
+
+
 def _decision(
     rows: list[dict[str, Any]],
     pairs: list[dict[str, Any]],
     statuses: Mapping[str, str],
     config: Mapping[str, Any],
     audit_gate: AuditValidationGate,
+    selection: Any | None,
+    selection_sha256: str | None,
 ) -> tuple[str, str, str, str, list[tuple[str, str]]]:
     primary = _primary(rows)
     integrity = (
@@ -587,13 +833,24 @@ def _decision(
     )
     min_n = int(_config(config, "decision_screening", "min_multiview_confirmation_identities", default=100))
     min_delta = float(_config(config, "decision_screening", "multiview_mrr_gain_absolute", default=0.02))
-    multiview = next((pair for pair in pairs if _is_multiview(pair) and pair["cohort"].lower() == "confirmation" and pair["n"].measured and pair["n"].value >= min_n and pair["delta"].measured and pair["delta"].value >= min_delta and pair["low"].measured and pair["low"].value > 0), None)
+    selected_pair = _selected_confirmation_multiview_pair(pairs, selection, selection_sha256)
+    multiview = (
+        selected_pair
+        if selected_pair is not None
+        and selected_pair["n"].measured
+        and selected_pair["n"].value >= min_n
+        and selected_pair["delta"].measured
+        and selected_pair["delta"].value >= min_delta
+        and selected_pair["low"].measured
+        and selected_pair["low"].value > 0
+        else None
+    )
     coverage = float(_config(config, "decision_screening", "candidate_survival_fraction_for_ranker", default=0.70))
     hit1 = float(_config(config, "decision_screening", "conditional_hit1_below_for_ranker", default=0.50))
-    ranker = next((row for row in rows if row["regime"].upper() == "R2" and row["shortlist"].measured and row["shortlist"].value >= coverage and row["conditional_hit1"].measured and row["conditional_hit1"].value < hit1), None)
+    ranker = next((row for row in rows if not row["superseded"] and row["regime"].upper() == "R2" and row["shortlist"].measured and row["shortlist"].value >= coverage and row["conditional_hit1"].measured and row["conditional_hit1"].value < hit1), None)
     states = [
         ("H1 ranking", "screening condition met; hard-candidate attribution still required" if ranker else "inconclusive"),
-        ("H2 multiview", "supported by preregistered paired confirmation screen" if multiview else "inconclusive"),
+        ("H2 multiview", "supported by manifest-selected paired confirmation screen" if multiview else "inconclusive"),
         ("H3 coverage", "inconclusive; no validated expansion/common-answer comparison found"),
         ("H4 pipeline", "operationally prioritized: acquisition, audit, audit-artifact validation, or split is blocked, failed, stale, or not passed" if integrity else "inconclusive"),
     ]
@@ -605,8 +862,8 @@ def _decision(
             "A complete validated smoke table with clear coverage/ranking or multiview evidence would replace this pipeline-first premise.", states)
     if multiview:
         return (
-            f"Simple multiview fusion met the recorded confirmation screen ({multiview['comparison']} minus {multiview['baseline']}: ΔMRR@25 {_show(multiview['delta'])}, 95% interval {_show(multiview['low'])} to {_show(multiview['high'])}, N={_show(multiview['n'], count=True)}). Preserve simple fusion as the control; a learned aggregator is the next narrowly justified intervention.",
-            "[Locally measured] The saved paired confirmation result clears the preregistered multiview screen. [Inference] This supports testing learned view weighting, not a hidden-score or set-model claim.",
+            f"Simple multiview fusion met the manifest-selected confirmation screen ({multiview['comparison']} minus {multiview['baseline']}: ΔMRR@25 {_show(multiview['delta'])}, 95% interval {_show(multiview['low'])} to {_show(multiview['high'])}, N={_show(multiview['n'], count=True)}). Preserve simple fusion as the control; a learned aggregator is the next narrowly justified intervention.",
+            "[Locally measured] The exact manifest-selected paired confirmation result clears the preregistered multiview screen. [Inference] This supports testing learned view weighting, not a hidden-score or set-model claim.",
             "Hypothesis: a small learned view-quality/aggregation model improves ranking beyond quality-single, mean, and max fusion on the same frozen eligible confirmation cohort. Control: fixed candidate universe and winning simple fusion. Endpoint: paired MRR@25 with 2,000 molecule-level bootstrap resamples. Stop if the paired interval does not clear zero or eligibility falls below the configured denominator.",
             "No paired gain over the fixed simple-fusion control, or a gain confined to an unfrozen/development subset, rejects the learned-aggregation premise.", states)
     if ranker:
@@ -619,8 +876,7 @@ def _decision(
         "Baseline aggregate rows exist, but the recorded tables do not satisfy a complete preregistered screen for ranking, multiview, or generation. The most defensible premise remains inconclusive; extend the fixed evidence matrix rather than choose a new model family.",
         "[Locally measured] The report has baseline values, but comparison/denominator fields needed for a protocol decision are missing or below their screen. [Inference] Complete candidate-pruning and paired-comparison accounting before an architecture claim.",
         "Hypothesis: baseline failures can be reproducibly assigned to full-pool absence, mass-filter loss, shortlist loss, or rank-below-25. Use the next frozen protocol cohort with B0/B1 in R1 and R2. Endpoint: stage-level coverage, conditional MRR, paired deltas, and denominators. Stop modeling selection until one preregistered gate is fully evaluable.",
-        "A valid candidate-expansion, hard-ranker, or confirmation multiview comparison clearing its stated gate supersedes this inconclusive premise.", states)
-
+        "A valid candidate-expansion, hard-ranker, or manifest-selected confirmation multiview comparison clearing its stated gate supersedes this inconclusive premise.", states)
 
 def _source_statement(root: Path) -> str:
     try:
@@ -739,14 +995,31 @@ def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run:
     tables = {name: _read_table(name, root / relative, findings) for name, relative in TABLE_PATHS.items()}
     manifests = {name: _read_json(root / relative, findings) for name, relative in MANIFEST_PATHS.items()}
     ledger = _read_ledger(root, findings)
-    baselines = _baselines(tables["baselines"], findings)
-    pairs = _pairs(tables["paired_comparisons"], findings)
+    supersessions = _supersession_index(manifests["result_supersessions"], findings)
+    baselines = _baselines(tables["baselines"], findings, supersessions)
+    pairs = _pairs(tables["paired_comparisons"], findings, supersessions)
     multiview_rows = _multiview_rows(tables["multiview"], findings)
-    failure_summary = _candidate_failure_summary(tables["candidate_failures"], findings)
+    evaluation_cohorts: dict[str, str] = {}
+    for baseline in baselines:
+        known = evaluation_cohorts.get(baseline["run_id"])
+        if known is None:
+            evaluation_cohorts[baseline["run_id"]] = baseline["cohort"]
+        elif known != baseline["cohort"]:
+            findings.add(f"`tables/baselines.csv` assigns producing run `{baseline['run_id']}` to multiple evaluation cohorts; failure rows retain their saved cohort.")
+    failure_summary = _candidate_failure_summary(
+        tables["candidate_failures"], findings, evaluation_cohorts
+    )
     audit_gate = _audit_validation_gate(root, manifests["audit_validation"], findings)
     statuses = _stages(root, tables, manifests, ledger, findings)
+    selection_sha256 = None
+    selection_path = root / MANIFEST_PATHS["multiview_selection"]
+    if manifests["multiview_selection"] is not None and selection_path.is_file():
+        try:
+            selection_sha256 = sha256_file(selection_path)
+        except OSError:
+            findings.add("`manifests/multiview_selection.json` could not be hashed; confirmation multiview evidence is ineligible for a decision.")
     verdict, premise, next_experiment, falsifier, hypotheses = _decision(
-        baselines, pairs, statuses, config, audit_gate
+        baselines, pairs, statuses, config, audit_gate, manifests["multiview_selection"], selection_sha256
     )
     primary = _primary(baselines)
     generator_hits, model_status = _model_hits(tables["model_support"], findings)
@@ -764,9 +1037,11 @@ def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run:
         mrr = _show(primary["mrr"])
         conditional = _show(primary["conditional_hit1"])
         baseline_source = f"`tables/baselines.csv` row {primary['row']} ({primary['method']}, {primary['cohort']}, {primary['regime']})."
-    multiview = next((pair for pair in pairs if _is_multiview(pair)), None)
-    multi_value = f"Δ {_show(multiview['delta'])}; 95% interval {_show(multiview['low'])} to {_show(multiview['high'])}; N={_show(multiview['n'], count=True)}" if multiview else NOT_RUN
-    multi_source = f"`tables/paired_comparisons.csv` row {multiview['row']}." if multiview else "No multiview paired aggregate row."
+    selected_multiview = _selected_confirmation_multiview_pair(
+        pairs, manifests["multiview_selection"], selection_sha256
+    )
+    multi_value = f"Δ {_show(selected_multiview['delta'])}; 95% interval {_show(selected_multiview['low'])} to {_show(selected_multiview['high'])}; N={_show(selected_multiview['n'], count=True)}" if selected_multiview else NOT_RUN
+    multi_source = f"`tables/paired_comparisons.csv` row {selected_multiview['row']} (manifest-selected confirmation pair)." if selected_multiview else "No manifest-selected, fully pinned confirmation multiview paired aggregate row."
     numbers = _md(("Quantity", "Value", "Source / limitation"), (
         ("Candidate coverage (full / shortlist)", coverage, baseline_source),
         ("R2 MRR@25", mrr, baseline_source if primary and primary["regime"].upper() == "R2" else "No R2 baseline row selected."),
@@ -775,12 +1050,19 @@ def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run:
         ("Generator incremental exact hits", generator_hits, "`tables/model_support.csv` when an executed result is recorded."),
     ))
     validation = "\n".join(f"- {item}" for item in findings.items) if findings.items else "- All rendered numeric values were read directly from aggregate CSV fields; no validation inconsistency was detected."
-    baseline_matrix = _md(("Method", "Cohort", "Regime", "Pool", "N molecules", "Full / mass / shortlist coverage", "MRR@25", "Hit@1 / Hit@25", "Seconds/molecule", "Failures", "Status"), ((row["method"], row["cohort"], row["regime"], row["pool"], _show(row["n"], count=True), f"{_show(row['full'])} / {_show(row['mass'])} / {_show(row['shortlist'])}", _show(row["mrr"]), f"{_show(row['hit1'])} / {_show(row['hit25'])}", _show(row["seconds"]), _show(row["failures"], count=True), row["status"]) for row in baselines)) if baselines else "No baseline aggregate rows were found: **not run**."
-    pair_matrix = _md(("Baseline", "Comparison", "Cohort", "Regime", "N", "Δ MRR@25", "95% interval", "Improved / worsened"), ((row["baseline"], row["comparison"], row["cohort"], row["regime"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}", f"{_show(row['improved'], count=True)} / {_show(row['worsened'], count=True)}") for row in pairs)) if pairs else "No paired aggregate rows were found: **not run**."
-    multiview_pair_matrix = _md(("Baseline", "Comparison", "Pair label", "Cohort", "Regime", "N common eligible", "Δ MRR@25", "95% interval"), ((row["baseline"], row["comparison"], row["pair_label"], row["cohort"], row["regime"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}") for row in pairs if _is_multiview(row))) if any(_is_multiview(row) for row in pairs) else "No eligible paired multiview aggregate rows were found: **not run**."
-    multiview_aggregate_matrix = _md(("Method", "Cohort", "Regime", "Cap", "View budget", "N", "Common eligible", "V0 fallbacks", "MRR@25", "Hit@1", "Fixed universe", "Calibration status", "Notes"), ((row["method"], row["cohort"], row["regime"], row["cap"], row["view_budget"], _show(row["n"], count=True), _show(row["eligible"], count=True), _show(row["fallback"], count=True), _show(row["mrr"]), _show(row["hit1"]), row["fixed_universe"], row["calibration"], _short(row["notes"], 120)) for row in multiview_rows)) if multiview_rows else "`tables/multiview.csv`: **not run**."
-    failure_matrix = _md(("Run", "Cohort", "Regime", "Cap", "Method", "Failure stage", "N / denominator"), ((_short(row["run_id"], 40), row["cohort"], row["regime"], row["cap"], row["method"], row["stage"], f"{row['n']} / {row['denominator']}") for row in failure_summary)) if failure_summary else ("`tables/candidate_failure_accounting.csv`: **not run**." if not tables["candidate_failures"].present else "`tables/candidate_failure_accounting.csv` is present but has no renderable failure-stage rows.")
-    coverage_matrix = _md(("Method", "Cohort", "Regime", "Full coverage", "Mass coverage", "Shortlist coverage", "Conditional MRR@25", "MRR@25"), ((row["method"], row["cohort"], row["regime"], _show(row["full"]), _show(row["mass"]), _show(row["shortlist"]), _show(row["conditional_mrr"]), _show(row["mrr"])) for row in baselines)) if baselines else "No candidate-coverage aggregate rows: **not run**."
+    def provenance(row: Mapping[str, Any]) -> str:
+        if row.get("superseded"):
+            return f"superseded; replacement `{row.get('replacement_run_id') or NOT_REPORTED}`; {_short(row.get('supersession_reason') or NOT_REPORTED, 110)}"
+        return str(row.get("status", NOT_REPORTED))
+
+    baseline_matrix = _md(("Method", "Cohort", "Regime", "Pool", "Run", "Cap", "N molecules", "Full / mass / shortlist coverage", "MRR@25", "Hit@1 / Hit@25", "Seconds/molecule", "Failures", "Evidence status"), ((row["method"], row["cohort"], row["regime"], row["pool"], _short(row["run_id"], 40), row["cap"], _show(row["n"], count=True), f"{_show(row['full'])} / {_show(row['mass'])} / {_show(row['shortlist'])}", _show(row["mrr"]), f"{_show(row['hit1'])} / {_show(row['hit25'])}", _show(row["seconds"]), _show(row["failures"], count=True), provenance(row)) for row in baselines)) if baselines else "No baseline aggregate rows were found: **not run**."
+    pair_matrix = _md(("Baseline", "Comparison", "Cohort", "Regime", "Run", "Cap", "View budget", "N", "Δ MRR@25", "95% interval", "Improved / worsened", "Evidence status"), ((row["baseline"], row["comparison"], row["cohort"], row["regime"], _short(row["run_id"], 40), row["cap"], row["view_budget"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}", f"{_show(row['improved'], count=True)} / {_show(row['worsened'], count=True)}", provenance(row)) for row in pairs)) if pairs else "No paired aggregate rows were found: **not run**."
+    multiview_pair_matrix = _md(("Baseline", "Comparison", "Pair label", "Cohort", "Regime", "N common eligible", "Δ MRR@25", "95% interval", "Run", "Cap", "View budget", "Fixed universe", "Calibration status", "Selection manifest", "Evidence status"), ((row["baseline"], row["comparison"], row["pair_label"], row["cohort"], row["regime"], _show(row["n"], count=True), _show(row["delta"]), f"{_show(row['low'])} to {_show(row['high'])}", _short(row["run_id"], 40), row["cap"], row["view_budget"], row["fixed_universe"], row["calibration"], row["frozen_selection_manifest"], provenance(row)) for row in pairs if _is_multiview(row))) if any(_is_multiview(row) for row in pairs) else "No eligible paired multiview aggregate rows were found: **not run**."
+    multiview_aggregate_matrix = _md(("Method", "Cohort", "Regime", "Cap", "View budget", "N", "Common eligible", "V0 fallbacks", "MRR@25", "Hit@1", "Fixed universe", "Calibration status", "Run", "Selection manifest", "Notes"), ((row["method"], row["cohort"], row["regime"], row["cap"], row["view_budget"], _show(row["n"], count=True), _show(row["eligible"], count=True), _show(row["fallback"], count=True), _show(row["mrr"]), _show(row["hit1"]), row["fixed_universe"], row["calibration"], _short(row["run_id"], 40), row["frozen_selection_manifest"], _short(row["notes"], 120)) for row in multiview_rows)) if multiview_rows else "`tables/multiview.csv`: **not run**."
+    failure_matrix = _md(("Run", "Evaluation / parent cohort", "Regime", "Cap", "Method", "Failure stage", "N / denominator"), ((_short(row["run_id"], 40), row["cohort"] if row["cohort"] == row["parent_cohort"] else f"{row['cohort']} / {row['parent_cohort']}", row["regime"], row["cap"], row["method"], row["stage"], f"{row['n']} / {row['denominator']}") for row in failure_summary)) if failure_summary else ("`tables/candidate_failure_accounting.csv`: **not run**." if not tables["candidate_failures"].present else "`tables/candidate_failure_accounting.csv` is present but has no renderable failure-stage rows.")
+    coverage_matrix = _md(("Method", "Cohort", "Regime", "Run", "Cap", "Full coverage", "Mass coverage", "Shortlist coverage", "Conditional MRR@25", "MRR@25", "Evidence status"), ((row["method"], row["cohort"], row["regime"], _short(row["run_id"], 40), row["cap"], _show(row["full"]), _show(row["mass"]), _show(row["shortlist"]), _show(row["conditional_mrr"]), _show(row["mrr"]), provenance(row)) for row in baselines)) if baselines else "No candidate-coverage aggregate rows: **not run**."
+    execution_inventory = _execution_inventory(baselines, multiview_rows)
+    selection_summary = _frozen_selection_summary(manifests["multiview_selection"], selection_sha256)
     decision = f'''# CASMI Experiment 001 — Decision Memo
 
 Generated UTC: {now}
@@ -799,6 +1081,10 @@ Confidence and scope: limited to manifest/table evidence available at render tim
 ## Actual evidence
 
 {stages}
+
+### Cohort-specific execution inventory
+
+{execution_inventory}
 
 Data version, query identities, reference-index size, candidate sources, official-scorer fidelity, and baseline fidelity are asserted only where their producing artifact exists.
 
@@ -872,6 +1158,10 @@ Measured zero is preserved as `0.0000`. An absent experiment is **not run**; a m
 
 {stages}
 
+### Cohort-specific execution inventory
+
+{execution_inventory}
+
 ### Official scoring record, not locally recomputed by this report stage
 
 {_source_statement(root)}
@@ -920,7 +1210,7 @@ The report does not assert R2/R3 exclusion passed without a saved audit/checkpoi
 
 ## Baseline matrix
 
-All values below are rendered directly from `tables/baselines.csv`; none is copied from a narrative or derived from a target threshold.
+All values below are **documented-rule local evaluations** rendered directly from `tables/baselines.csv`; none is copied from a narrative or derived from a target threshold. Audit-artifact validation does not establish executable official scorer fidelity.
 
 {baseline_matrix}
 
@@ -943,6 +1233,10 @@ This is a direct aggregation of saved per-query `*_failure_stage` fields in `tab
 Absent aggregate failure attribution means **not run**, not zero failures.
 
 ## Multiview evidence
+
+### Frozen development selection contract
+
+{selection_summary}
 
 ### Per-method aggregate results
 

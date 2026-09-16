@@ -30,6 +30,7 @@ from casmi_exp001.baselines import (
     _calibration_paths,
     _filter_ion_compatible_multiview_queries,
     _freeze_multiview_selection,
+    _frozen_selection_columns,
     _fuse_candidate_scores,
     _load_frozen_multiview_selection,
     _aggregate_baseline_row,
@@ -471,6 +472,24 @@ class FrozenMultiviewSelectionTest(unittest.TestCase):
                     {("R2", 200): calibration},
                     filter_info,
                 )
+
+
+    def test_confirmation_selection_columns_are_hashed_and_relative(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest = root / "manifests" / "multiview_selection.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text('{"selected":{"comparison":"V1-V0"}}\n', encoding="utf-8")
+
+            self.assertEqual(_frozen_selection_columns(root, None), {})
+            columns = _frozen_selection_columns(root, {"selected": {"comparison": "V1-V0"}})
+
+            self.assertEqual(columns["frozen_selection_manifest"], "manifests/multiview_selection.json")
+            self.assertEqual(
+                columns["frozen_selection_manifest_sha256"],
+                hashlib.sha256(manifest.read_bytes()).hexdigest(),
+            )
+            self.assertEqual(columns["frozen_selection_comparison"], "V1-V0")
 
 
 class CandidateCoverageRankingAccountingTest(unittest.TestCase):

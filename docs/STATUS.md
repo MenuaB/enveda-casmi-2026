@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — development multiview validated; report safeguards and frozen confirmation are next**.
+Status: **in progress — report/selection safeguards validated; frozen confirmation baselines are next**.
 
-- Last updated UTC: 2026-09-16T18:38:17Z
-- Current stage: commit independently validated development multiview evidence, harden append-only report provenance, then run the frozen confirmation baseline and only the selected V1-versus-V0 R2 fusion comparison.
-- Latest committed milestone: `bb1ecfd multiview: enforce compatible frozen fusion`; development multiview outputs are pending their evidence commit.
+- Last updated UTC: 2026-09-16T18:52:14Z
+- Current stage: run the frozen confirmation baseline (R1/R2) and then exactly the selected V1-versus-V0 R2 fusion comparison; do not open any other confirmation multiview setting.
+- Latest committed milestone: `40b427c multiview: record compatible development ablation`; report/selection safeguards are complete and ready for their local milestone commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
 - Running job IDs: no Slurm allocation and no active transfer. Development multiview `multiview-20260916T183006Z-df9e3074` completed in 491.34 s with parent peak RSS 3.38 GiB, reusing the validated full sparse index cached on private Weka.
-- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview is complete and selected V1 mechanically for confirmation; report provenance safeguards are pending before confirmation execution. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: commit development multiview evidence, harden report provenance/selection eligibility, then run confirmation B0/B1/B2 and `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort confirmation --regime R2 --config configs/exp001.yaml --workers 8`.
+- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview is complete and selected V1 mechanically for confirmation; report provenance safeguards are now test-validated and complete before confirmation execution. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Next command: after this milestone commit, run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort confirmation --config configs/exp001.yaml --workers 8`; only after independent accounting, run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort confirmation --regime R2 --config configs/exp001.yaml --workers 8`.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -42,6 +42,14 @@ Status: **in progress — development multiview validated; report safeguards and
 - Independent validation passed all filter record/hash counts, retained-primary and content-exclusion assertions, 56 aggregate rows, 48 paired rows, fixed-candidate-universe flags, calibration status, and linkage of the selected pair to the immutable selection manifest.
 - At R2/cap-200/all-compatible views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). O1−V0 is +0.0505 (+0.0269 to +0.0782) but is answer-aware and nondeployable. No deployable multiview gain is supported on development.
 - The deterministic predeclared rule nevertheless freezes V1 (the larger V1/V2 development delta) for exactly one confirmation V1−V0 comparison. This is a selection protocol action, not evidence of V1 benefit.
+
+
+## Reporting and confirmation-provenance update (2026-09-16T18:52:14Z)
+
+- The append-only `manifests/result_supersessions.json` now marks only the known-invalid raw-SMILES B2 smoke aggregate/pair rows as superseded. The original artifacts remain in tables and the replacement repaired run is named; superseded rows cannot become a report primary or decision input.
+- Confirmation multiview rows now carry the frozen selection-manifest relative path, SHA-256, and selected pair label. The report accepts an H2 candidate only when it is the exact V1−V0 confirmation pair named by the immutable selection, has fixed candidate universe, matching ion-filter version, matching manifest hash, `paired_bootstrap_complete`, and `confirmation_frozen_development_calibration`. O1, V2, malformed, development, or unpinned rows are ineligible even if positive.
+- The report renders producing run/cap/status columns, an explicit cohort-specific run inventory, and smoke failure rows as `smoke / development` when the immutable baseline aggregate identifies smoke as the evaluation cohort and the stored per-query row records its parent split. All baseline/multiview metrics are visibly labelled documented-rule local evaluations.
+- Focused regression suite passed: 26 tests (report, evidence-eligibility, and baseline-selection provenance). This is a reporting/provenance milestone, not a new accuracy measurement.
 
 
 ## Execution update (2026-09-16T15:54:34Z)

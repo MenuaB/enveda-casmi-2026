@@ -166,3 +166,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: confirmation will use only R2, cap 200, all compatible views, V0 and V1, matching audit/split/config/filter/calibration hashes. The candidate universe remains fixed. No claim extends to cross-ion spectra, acquisitions, generators, or official executable scoring.
 - What would reverse the decision: selection/artifact hash mismatch, fewer than 100 compatible confirmation identities, output invariant failure, or a confirmation artifact produced with any method/budget outside the pinned manifest.
 - Confirmation already examined? No; the single frozen comparison is next.
+
+## D013 — retain superseded B2 evidence and gate multiview interpretation on the exact frozen confirmation pair
+
+- Date: 2026-09-16T18:52:14Z
+- Code commit / related run IDs: pending report/selection-provenance commit; replacement smoke `baseline-20260916T180203Z-d2e5f054`; frozen selection `manifests/multiview_selection.json`.
+- Decision and status: implemented and regression-tested before confirmation. Preserve all original rows, mark only raw-SMILES B2 smoke aggregates/pairs superseded in an append-only registry, and require confirmation multiview metrics to carry and match the frozen selection manifest/path/hash/pair before they can affect H2.
+- Observation (with table/path, denominator, uncertainty): the original B2 smoke rows were already repaired without altering B0/B1, P0, identities, or exclusions. The report regression suite covers an old high B2 row versus its repaired replacement, positive O1/V2 rows preceding V1, and smoke failure rows whose stored parent cohort is development. It passed 26 focused tests. These are code/report-integrity observations; they are not new CASMI accuracy measurements.
+- Alternatives considered: delete the bad row, pool it with repaired evidence, let the first/strongest confirmation multiview row control H2, or infer smoke from the stored per-query cohort. Rejected: deletion destroys provenance; pooling biases an aggregate; O1/unselected settings turn confirmation into selection; and the parent split is not the evaluation cohort.
+- Why this option: it preserves unsuccessful evidence, prevents answer-aware or selection-leaking confirmation claims, and makes denominators/runs visible enough to distinguish smoke, development, and confirmation.
+- Scope, budget and comparability consequences: all confirmation fusion output must be exactly R2/cap-200/all-compatible-view V0/V1 with fixed candidates, frozen-development calibration, and the hashed selection manifest. No metric has been opened from confirmation; no training, GPU, or additional download occurs.
+- What would reverse the decision: a protocol-authorized replacement selection rule, a selection/audit/split/config hash mismatch, or a failed output/accounting invariant. Any such change requires a new manifest and does not retrofit the current confirmation test.
+- Confirmation already examined? No; confirmation baseline and the single selected fusion comparison remain unrun.
