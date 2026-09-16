@@ -1,0 +1,2129 @@
+"""Sparse CPU-only retrieval baselines for CASMI experiment 001.
+
+The implementation deliberately separates three things that are often
+conflated in molecular-identification baselines: source-aware structural pool
+membership, spectral-reference eligibility, and ranked prediction.  It is a
+diagnostic baseline, not a reproduction of the public analogue-propagation
+notebook and not a learned model.
+
+``B1`` uses a sparse inverted-bin screen followed by exact Jensen-Shannon
+reranking only within that screen.  It is therefore explicitly an indexed
+approximation, never a dense all-pairs entropy search.  ``B2`` transfers the
+spectral evidence of those neighbours through Morgan-fingerprint similarity;
+its output is named ``nearest_neighbor_fingerprint_propagation_fallback``.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import shutil
+import uuid
+from bisect import bisect_left
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .adducts import AdductError, neutral_mass_from_precursor_mz
+from .data import extract_peaks, resolve_columns, training_path
+from .evaluation import (
+    QueryScore,
+    aggregate_molecule_scores,
+    assert_r3_candidate_absence,
+    decompose_mrr_by_candidate_survival,
+    paired_bootstrap_mrr_difference,
+    score_ranked_identities,
+)
+from .util import atomic_json, read_json, safe_relpath, sha256_text, utc_now
+
+
+INDEX_VERSION = "sparse-binned-jsd-v2"
+SPECTRUM_BIN_WIDTH_DA = 0.1
+SPECTRUM_MAX_MZ = 2_000.0
+SPECTRUM_FEATURE_COUNT = int(SPECTRUM_MAX_MZ / SPECTRUM_BIN_WIDTH_DA) + 1
+INDEX_PEAK_CAP = 256
+MAX_POSTINGS_PER_QUERY = 250_000
+MAX_POSTING_FRACTION = 0.05
+B1_SCREEN_LIMIT = 2_000
+B2_NEIGHBOR_LIMIT = 20
+FINGERPRINT_BITS = 2_048
+PRIMARY_CANDIDATE_CAP = 200
+DEVELOPMENT_SENSITIVITY_CAP = 1_000
+P1_STATUS = "not_run_no_pinned_coconut_asset"
+
+
+class BaselineInputError(RuntimeError):
+    """Required audit/split inputs are absent or internally inconsistent."""
+
+
+@dataclass(frozen=True)
+class SpectrumRecord:
+    """One audited spectrum before sparse vectorization."""
+
+    row_index: int
+    identity: str
+    source: str
+    content_hash: str | None
+    precursor_mz: float | None
+    adduct: str | None
+    is_merged_energy: bool
+    mzs: Sequence[float] | None
+    intensities: Sequence[float] | None
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """A scored structure from the source-aware P0 universe."""
+
+    identity: str
+    neutral_mass: float | None
+    canonical_smiles: str | None
+    sources: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class CandidateSelection:
+    """Per-query P0 accounting, before any spectral or fingerprint score."""
+
+    query_identity: str
+    query_source: str
+    regime: str
+    cap: int
+    candidates: tuple[Candidate, ...]
+    full_pool_ids: frozenset[str]
+    mass_eligible_ids: frozenset[str]
+    full_answer_present: bool
+    mass_answer_present: bool
+    shortlist_answer_present: bool
+    full_pool_size: int
+    mass_eligible_size: int
+    inferred_neutral_mass: float | None
+    mass_supported: bool
+    mass_status: str
+
+    @property
+    def shortlist_ids(self) -> frozenset[str]:
+        return frozenset(candidate.identity for candidate in self.candidates)
+
+
+@dataclass(frozen=True)
+class QueryView:
+    row_index: int
+    view_rank: int
+    quality: float | None
+    is_merged_energy: bool
+
+
+@dataclass(frozen=True)
+class QuerySpec:
+    identity: str
+    query_source: str
+    cohort: str
+    views: tuple[QueryView, ...]
+
+
+@dataclass(frozen=True)
+class RetrievalHit:
+    identity: str
+    score: float
+    row_position: int
+
+
+@dataclass
+class SparseSpectralIndex:
+    """Sparse spectral vectors plus compact factorized reference metadata."""
+
+    csr: Any
+    csc: Any
+    row_indices: np.ndarray
+    identity_codes: np.ndarray
+    source_codes: np.ndarray
+    content_codes: np.ndarray
+    precursor_mz: np.ndarray
+    adduct_codes: np.ndarray
+    merged_flags: np.ndarray
+    identity_values: tuple[str, ...]
+    source_values: tuple[str, ...]
+    content_values: tuple[str, ...]
+    adduct_values: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        n_rows = int(self.csr.shape[0])
+        arrays = (
+            self.row_indices,
+            self.identity_codes,
+            self.source_codes,
+            self.content_codes,
+            self.precursor_mz,
+            self.adduct_codes,
+            self.merged_flags,
+        )
+        if any(len(value) != n_rows for value in arrays):
+            raise BaselineInputError("Sparse index metadata length does not match its matrix rows.")
+        if tuple(self.csr.shape) != tuple(self.csc.shape):
+            raise BaselineInputError("Sparse CSR and CSC shapes differ.")
+        if len(self.row_indices) > 1 and np.any(self.row_indices[1:] <= self.row_indices[:-1]):
+            raise BaselineInputError("Sparse index row_index values must be strictly increasing.")
+        self.identity_to_code = {value: index for index, value in enumerate(self.identity_values)}
+        self.source_to_code = {value: index for index, value in enumerate(self.source_values)}
+        self.adduct_to_code = {value: index for index, value in enumerate(self.adduct_values)}
+        self._source_masks: dict[int, np.ndarray] = {}
+        self._content_order: np.ndarray | None = None
+        self._sorted_content_codes: np.ndarray | None = None
+
+    def position_for_row(self, row_index: int) -> int | None:
+        position = int(np.searchsorted(self.row_indices, row_index))
+        if position < len(self.row_indices) and int(self.row_indices[position]) == int(row_index):
+            return position
+        return None
+
+    def identity_for_position(self, position: int) -> str:
+        return self.identity_values[int(self.identity_codes[position])]
+
+    def source_for_position(self, position: int) -> str:
+        return self.source_values[int(self.source_codes[position])]
+
+    def adduct_for_position(self, position: int) -> str | None:
+        code = int(self.adduct_codes[position])
+        return self.adduct_values[code] if code >= 0 else None
+
+    def allowed_outside_source(self, query_source: str) -> np.ndarray:
+        code = self.source_to_code.get(query_source)
+        if code is None:
+            return np.ones(len(self.row_indices), dtype=bool)
+        cached = self._source_masks.get(code)
+        if cached is None:
+            cached = self.source_codes != code
+            self._source_masks[code] = cached
+        return cached.copy()
+
+    def remove_content_codes(self, mask: np.ndarray, content_codes: Iterable[int]) -> None:
+        selected = sorted({int(code) for code in content_codes if int(code) >= 0})
+        if not selected:
+            return
+        if self._content_order is None or self._sorted_content_codes is None:
+            self._content_order = np.argsort(self.content_codes, kind="stable")
+            self._sorted_content_codes = self.content_codes[self._content_order]
+        for code in selected:
+            left = int(np.searchsorted(self._sorted_content_codes, code, side="left"))
+            right = int(np.searchsorted(self._sorted_content_codes, code, side="right"))
+            if left != right:
+                mask[self._content_order[left:right]] = False
+
+
+@dataclass(frozen=True)
+class _SourcePool:
+    candidates: tuple[Candidate, ...]
+    identities: frozenset[str]
+    stable_candidates: tuple[Candidate, ...]
+    mass_candidates: tuple[Candidate, ...]
+    mass_identities: frozenset[str]
+    masses: tuple[float, ...]
+
+
+def _sparse_module() -> Any:
+    try:
+        import scipy.sparse as sparse
+    except ImportError as exc:  # pragma: no cover - dependency guard
+        raise BaselineInputError("scipy is required for sparse retrieval baselines.") from exc
+    return sparse
+
+
+def _finite_float(value: object) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return None
+    return numeric if math.isfinite(numeric) else None
+
+
+def _spectrum_vector(
+    mzs: Sequence[float] | None, intensities: Sequence[float] | None
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Convert one raw peak list to a normalized, binned sparse probability vector."""
+
+    if mzs is None or intensities is None or len(mzs) != len(intensities) or not mzs:
+        return None
+    mz = np.asarray(mzs, dtype=np.float64)
+    intensity = np.asarray(intensities, dtype=np.float64)
+    valid = (
+        np.isfinite(mz)
+        & np.isfinite(intensity)
+        & (mz > 0)
+        & (mz <= SPECTRUM_MAX_MZ)
+        & (intensity > 0)
+    )
+    if not np.any(valid):
+        return None
+    mz = mz[valid]
+    intensity = intensity[valid]
+    if len(mz) > INDEX_PEAK_CAP:
+        keep = np.argsort(-intensity, kind="stable")[:INDEX_PEAK_CAP]
+        mz, intensity = mz[keep], intensity[keep]
+    bins = np.floor(mz / SPECTRUM_BIN_WIDTH_DA).astype(np.int32)
+    bins = np.clip(bins, 0, SPECTRUM_FEATURE_COUNT - 1)
+    unique, inverse = np.unique(bins, return_inverse=True)
+    values = np.zeros(len(unique), dtype=np.float64)
+    np.add.at(values, inverse, intensity)
+    total = float(values.sum())
+    if total <= 0 or not math.isfinite(total):
+        return None
+    return unique.astype(np.int32, copy=False), (values / total).astype(np.float32, copy=False)
+
+
+def _matrix_from_vectors(vectors: Sequence[tuple[np.ndarray, np.ndarray]]) -> Any:
+    sparse = _sparse_module()
+    if not vectors:
+        return sparse.csr_matrix((0, SPECTRUM_FEATURE_COUNT), dtype=np.float32)
+    rows = np.concatenate(
+        [np.full(len(indices), row, dtype=np.int32) for row, (indices, _) in enumerate(vectors)]
+    )
+    columns = np.concatenate([indices for indices, _ in vectors]).astype(np.int32, copy=False)
+    values = np.concatenate([values for _, values in vectors]).astype(np.float32, copy=False)
+    return sparse.csr_matrix(
+        (values, (rows, columns)), shape=(len(vectors), SPECTRUM_FEATURE_COUNT), dtype=np.float32
+    )
+
+
+def _encode(value: str | None, mapping: dict[str, int], values: list[str]) -> int:
+    if value is None:
+        return -1
+    code = mapping.get(value)
+    if code is None:
+        code = len(values)
+        mapping[value] = code
+        values.append(value)
+    return code
+
+
+def build_sparse_index_from_records(records: Iterable[SpectrumRecord]) -> SparseSpectralIndex:
+    """Build a small in-memory index for fixtures and local component tests.
+
+    Production runs use :func:`load_or_build_sparse_index`, which streams
+    batches into disk-backed sparse blocks instead of materializing all peaks.
+    """
+
+    identity_map: dict[str, int] = {}
+    source_map: dict[str, int] = {}
+    content_map: dict[str, int] = {}
+    adduct_map: dict[str, int] = {}
+    identity_values: list[str] = []
+    source_values: list[str] = []
+    content_values: list[str] = []
+    adduct_values: list[str] = []
+    vectors: list[tuple[np.ndarray, np.ndarray]] = []
+    row_indices: list[int] = []
+    identity_codes: list[int] = []
+    source_codes: list[int] = []
+    content_codes: list[int] = []
+    precursor_mz: list[float] = []
+    adduct_codes: list[int] = []
+    merged_flags: list[bool] = []
+    for record in sorted(records, key=lambda value: value.row_index):
+        vector = _spectrum_vector(record.mzs, record.intensities)
+        if vector is None:
+            continue
+        vectors.append(vector)
+        row_indices.append(int(record.row_index))
+        identity_codes.append(_encode(record.identity, identity_map, identity_values))
+        source_codes.append(_encode(record.source, source_map, source_values))
+        content_codes.append(_encode(record.content_hash, content_map, content_values))
+        precursor_mz.append(
+            _finite_float(record.precursor_mz) if _finite_float(record.precursor_mz) is not None else np.nan
+        )
+        adduct_codes.append(_encode(record.adduct, adduct_map, adduct_values))
+        merged_flags.append(bool(record.is_merged_energy))
+    matrix = _matrix_from_vectors(vectors)
+    return SparseSpectralIndex(
+        csr=matrix,
+        csc=matrix.tocsc(),
+        row_indices=np.asarray(row_indices, dtype=np.uint64),
+        identity_codes=np.asarray(identity_codes, dtype=np.int32),
+        source_codes=np.asarray(source_codes, dtype=np.int32),
+        content_codes=np.asarray(content_codes, dtype=np.int32),
+        precursor_mz=np.asarray(precursor_mz, dtype=np.float64),
+        adduct_codes=np.asarray(adduct_codes, dtype=np.int32),
+        merged_flags=np.asarray(merged_flags, dtype=bool),
+        identity_values=tuple(identity_values),
+        source_values=tuple(source_values),
+        content_values=tuple(content_values),
+        adduct_values=tuple(adduct_values),
+    )
+
+@dataclass(frozen=True)
+class _IndexPaths:
+    matrix: Path
+    csc: Path
+    metadata: Path
+    vocabulary: Path
+    manifest: Path
+
+
+def _index_key(training_sha256: str) -> str:
+    payload = {
+        "training_sha256": training_sha256,
+        "index_version": INDEX_VERSION,
+        "bin_width_da": SPECTRUM_BIN_WIDTH_DA,
+        "max_mz": SPECTRUM_MAX_MZ,
+        "peak_cap": INDEX_PEAK_CAP,
+    }
+    return sha256_text(json.dumps(payload, sort_keys=True))[:16]
+
+
+def _index_paths(root: Path, training_sha256: str) -> _IndexPaths:
+    key = _index_key(training_sha256)
+    directory = root / "data" / "processed"
+    return _IndexPaths(
+        matrix=directory / f"spectral_index_csr-{key}.npz",
+        csc=directory / f"spectral_index_csc-{key}.npz",
+        metadata=directory / f"spectral_index_metadata-{key}.npz",
+        vocabulary=directory / f"spectral_index_vocabulary-{key}.json",
+        manifest=directory / f"spectral_index_manifest-{key}.json",
+    )
+
+
+def _save_sparse_atomic(path: Path, matrix: Any) -> None:
+    sparse = _sparse_module()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.stem}-{uuid.uuid4().hex}.npz")
+    sparse.save_npz(temporary, matrix, compressed=True)
+    temporary.replace(path)
+
+
+def _save_arrays_atomic(path: Path, **arrays: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.stem}-{uuid.uuid4().hex}.npz")
+    np.savez_compressed(temporary, **arrays)
+    temporary.replace(path)
+
+
+def _metadata_rows(path: Path) -> Iterable[dict[str, Any]]:
+    import pyarrow.parquet as pq
+
+    required = {"row_index", "identity", "source", "content_hash", "precursor_mz", "adduct"}
+    parquet = pq.ParquetFile(path)
+    available = set(parquet.schema_arrow.names)
+    missing = sorted(required - available)
+    if missing:
+        raise BaselineInputError(f"Audited row metadata lacks required fields: {missing}")
+    fields = sorted(required)
+    if "usable" in available:
+        fields.append("usable")
+    elif "quality" in available:
+        fields.append("quality")
+    else:
+        raise BaselineInputError("Audited row metadata lacks usable or legacy quality eligibility.")
+    if "energy_class" in available:
+        fields.append("energy_class")
+    elif "is_merged_energy" in available:
+        fields.append("is_merged_energy")
+    for batch in parquet.iter_batches(batch_size=65_536, columns=fields):
+        yield from batch.to_pylist()
+
+
+def _stream_audited_spectra(root: Path, audit: Mapping[str, Any]) -> Iterable[SpectrumRecord]:
+    """Align raw peak arrays with audited metadata in monotone row-index order."""
+
+    import pyarrow.parquet as pq
+
+    metadata_value = audit.get("row_metadata")
+    if not isinstance(metadata_value, str):
+        raise BaselineInputError("Audit manifest has no row_metadata path.")
+    metadata_path = root / metadata_value
+    if not metadata_path.is_file():
+        raise BaselineInputError(f"Audited row metadata is missing: {metadata_path}")
+    raw_path = training_path(root)
+    raw = pq.ParquetFile(raw_path)
+    columns = resolve_columns(raw.schema_arrow)
+    raw_fields = sorted(
+        {field for field in (columns.mz, columns.intensity, columns.peaks) if field is not None}
+    )
+    metadata_iterator = iter(_metadata_rows(metadata_path))
+    current = next(metadata_iterator, None)
+    absolute_index = 0
+    for batch in raw.iter_batches(batch_size=8_192, columns=raw_fields):
+        for local_index in range(batch.num_rows):
+            while current is not None and int(current["row_index"]) < absolute_index:
+                current = next(metadata_iterator, None)
+            if current is None or int(current["row_index"]) != absolute_index:
+                absolute_index += 1
+                continue
+            metadata = current
+            current = next(metadata_iterator, None)
+            absolute_index += 1
+            if "usable" in metadata:
+                if not bool(metadata.get("usable")):
+                    continue
+            else:
+                quality = _finite_float(metadata.get("quality"))
+                if quality is None or quality <= 0:
+                    continue
+            energy_class = str(metadata.get("energy_class") or "").strip().lower()
+            is_merged_energy = (
+                energy_class == "merged"
+                if energy_class
+                else bool(metadata.get("is_merged_energy"))
+            )
+            mzs, intensities = extract_peaks(batch, columns, local_index)
+            yield SpectrumRecord(
+                row_index=int(metadata["row_index"]),
+                identity=str(metadata["identity"]),
+                source=_source_value(metadata.get("source")),
+                content_hash=(str(metadata["content_hash"]) if metadata.get("content_hash") else None),
+                precursor_mz=_finite_float(metadata.get("precursor_mz")),
+                adduct=(str(metadata["adduct"]) if metadata.get("adduct") else None),
+                is_merged_energy=is_merged_energy,
+                mzs=mzs,
+                intensities=intensities,
+            )
+
+
+def _build_sparse_index_cache(root: Path, audit: Mapping[str, Any], paths: _IndexPaths) -> SparseSpectralIndex:
+    """Stream raw spectra into disk-backed sparse blocks, never an all-pairs matrix."""
+
+    sparse = _sparse_module()
+    training_sha256 = str(audit.get("training_sha256") or "")
+    if not training_sha256:
+        raise BaselineInputError("Audit manifest has no training_sha256.")
+    paths.matrix.parent.mkdir(parents=True, exist_ok=True)
+    build_directory = paths.matrix.parent / f".spectral-index-{uuid.uuid4().hex}"
+    build_directory.mkdir(parents=True, exist_ok=False)
+    block_paths: list[Path] = []
+    identity_map: dict[str, int] = {}
+    source_map: dict[str, int] = {}
+    content_map: dict[str, int] = {}
+    adduct_map: dict[str, int] = {}
+    identity_values: list[str] = []
+    source_values: list[str] = []
+    content_values: list[str] = []
+    adduct_values: list[str] = []
+    metadata_parts: dict[str, list[np.ndarray]] = defaultdict(list)
+    vectors: list[tuple[np.ndarray, np.ndarray]] = []
+    records: list[SpectrumRecord] = []
+
+    def flush_block() -> None:
+        if not vectors:
+            return
+        block_path = build_directory / f"block-{len(block_paths):06d}.npz"
+        sparse.save_npz(block_path, _matrix_from_vectors(vectors), compressed=True)
+        block_paths.append(block_path)
+        metadata_parts["row_indices"].append(
+            np.asarray([record.row_index for record in records], dtype=np.uint64)
+        )
+        metadata_parts["identity_codes"].append(
+            np.asarray(
+                [_encode(record.identity, identity_map, identity_values) for record in records],
+                dtype=np.int32,
+            )
+        )
+        metadata_parts["source_codes"].append(
+            np.asarray(
+                [_encode(record.source, source_map, source_values) for record in records], dtype=np.int32
+            )
+        )
+        metadata_parts["content_codes"].append(
+            np.asarray(
+                [_encode(record.content_hash, content_map, content_values) for record in records],
+                dtype=np.int32,
+            )
+        )
+        metadata_parts["precursor_mz"].append(
+            np.asarray(
+                [
+                    record.precursor_mz
+                    if record.precursor_mz is not None
+                    else np.nan
+                    for record in records
+                ],
+                dtype=np.float64,
+            )
+        )
+        metadata_parts["adduct_codes"].append(
+            np.asarray(
+                [_encode(record.adduct, adduct_map, adduct_values) for record in records], dtype=np.int32
+            )
+        )
+        metadata_parts["merged_flags"].append(
+            np.asarray([record.is_merged_energy for record in records], dtype=bool)
+        )
+        vectors.clear()
+        records.clear()
+
+    try:
+        for record in _stream_audited_spectra(root, audit):
+            vector = _spectrum_vector(record.mzs, record.intensities)
+            if vector is None:
+                continue
+            vectors.append(vector)
+            records.append(record)
+            if len(vectors) >= 8_192:
+                flush_block()
+        flush_block()
+        if not block_paths:
+            raise BaselineInputError("No valid audited spectra could be vectorized for retrieval.")
+        matrix = sparse.vstack([sparse.load_npz(path) for path in block_paths], format="csr")
+        csc = matrix.tocsc()
+        metadata = {
+            name: np.concatenate(parts) if parts else np.asarray([], dtype=np.float64)
+            for name, parts in metadata_parts.items()
+        }
+        _save_sparse_atomic(paths.matrix, matrix)
+        _save_sparse_atomic(paths.csc, csc)
+        _save_arrays_atomic(paths.metadata, **metadata)
+        atomic_json(
+            paths.vocabulary,
+            {
+                "identity_values": identity_values,
+                "source_values": source_values,
+                "content_values": content_values,
+                "adduct_values": adduct_values,
+            },
+        )
+        atomic_json(
+            paths.manifest,
+            {
+                "created_utc": utc_now(),
+                "index_version": INDEX_VERSION,
+                "training_sha256": training_sha256,
+                "bin_width_da": SPECTRUM_BIN_WIDTH_DA,
+                "max_fragment_mz": SPECTRUM_MAX_MZ,
+                "peak_cap": INDEX_PEAK_CAP,
+                "feature_count": SPECTRUM_FEATURE_COUNT,
+                "n_spectra": int(matrix.shape[0]),
+                "row_metadata": str(audit.get("row_metadata") or ""),
+                "usable_row_policy": "metadata.usable when present; legacy quality > 0 otherwise",
+                "energy_class_policy": "metadata.energy_class == merged when present; legacy is_merged_energy otherwise",
+                "cpu_workers_used": 1,
+                "construction": "sequential raw/metadata stream -> sparse CSR/CSC cache; no dense pairwise matrix",
+                "paths": {
+                    "matrix": safe_relpath(paths.matrix, root),
+                    "csc": safe_relpath(paths.csc, root),
+                    "metadata": safe_relpath(paths.metadata, root),
+                    "vocabulary": safe_relpath(paths.vocabulary, root),
+                },
+            },
+        )
+    finally:
+        if build_directory.exists():
+            shutil.rmtree(build_directory)
+    return _load_sparse_index(paths)
+
+
+def _load_sparse_index(paths: _IndexPaths) -> SparseSpectralIndex:
+    sparse = _sparse_module()
+    vocabulary = read_json(paths.vocabulary)
+    if not isinstance(vocabulary, dict):
+        raise BaselineInputError(f"Sparse-index vocabulary is unreadable: {paths.vocabulary}")
+    with np.load(paths.metadata, allow_pickle=False) as values:
+        metadata = {name: values[name].copy() for name in values.files}
+    required = {
+        "row_indices",
+        "identity_codes",
+        "source_codes",
+        "content_codes",
+        "precursor_mz",
+        "adduct_codes",
+        "merged_flags",
+    }
+    if required - set(metadata):
+        raise BaselineInputError("Sparse-index metadata is incomplete.")
+    return SparseSpectralIndex(
+        csr=sparse.load_npz(paths.matrix).tocsr(),
+        csc=sparse.load_npz(paths.csc).tocsc(),
+        row_indices=metadata["row_indices"],
+        identity_codes=metadata["identity_codes"],
+        source_codes=metadata["source_codes"],
+        content_codes=metadata["content_codes"],
+        precursor_mz=metadata["precursor_mz"],
+        adduct_codes=metadata["adduct_codes"],
+        merged_flags=metadata["merged_flags"],
+        identity_values=tuple(vocabulary.get("identity_values", [])),
+        source_values=tuple(vocabulary.get("source_values", [])),
+        content_values=tuple(vocabulary.get("content_values", [])),
+        adduct_values=tuple(vocabulary.get("adduct_values", [])),
+    )
+
+
+def load_or_build_sparse_index(
+    root: Path, audit: Mapping[str, Any]
+) -> tuple[SparseSpectralIndex, list[Path], str]:
+    """Reuse a release-keyed sparse cache or build it from audited raw data."""
+
+    training_sha256 = str(audit.get("training_sha256") or "")
+    if not training_sha256:
+        raise BaselineInputError("Audit manifest has no training_sha256.")
+    paths = _index_paths(root, training_sha256)
+    manifest = read_json(paths.manifest)
+    cache_files = (paths.matrix, paths.csc, paths.metadata, paths.vocabulary)
+    if (
+        isinstance(manifest, dict)
+        and manifest.get("training_sha256") == training_sha256
+        and manifest.get("index_version") == INDEX_VERSION
+        and all(path.is_file() for path in cache_files)
+    ):
+        return _load_sparse_index(paths), [*cache_files, paths.manifest], "reused"
+    index = _build_sparse_index_cache(root, audit, paths)
+    return index, [*cache_files, paths.manifest], "built"
+
+
+class CandidateCatalog:
+    """P0 structure pools indexed by the held-out query source."""
+
+    def __init__(
+        self,
+        candidates: Iterable[Candidate],
+        *,
+        provenance: Mapping[str, Any] | None = None,
+    ) -> None:
+        self.by_identity: dict[str, Candidate] = {}
+        for candidate in candidates:
+            if candidate.identity in self.by_identity:
+                raise BaselineInputError(f"Duplicate candidate identity {candidate.identity!r}.")
+            self.by_identity[candidate.identity] = candidate
+        if not self.by_identity:
+            raise BaselineInputError("Identity index contains no candidate structures.")
+        self._pools: dict[str, _SourcePool] = {}
+        self.provenance = dict(provenance or {})
+
+    def _pool(self, query_source: str) -> _SourcePool:
+        cached = self._pools.get(query_source)
+        if cached is not None:
+            return cached
+        # Retain identities independently present in any other source, even if
+        # they also occur in the held-out query source.
+        candidates = tuple(
+            candidate
+            for candidate in self.by_identity.values()
+            if any(
+                source not in {query_source, "__missing_source__"}
+                for source in candidate.sources
+            )
+        )
+        stable = tuple(sorted(candidates, key=lambda candidate: candidate.identity))
+        mass_candidates = tuple(
+            sorted(
+                (
+                    candidate
+                    for candidate in candidates
+                    if candidate.neutral_mass is not None and candidate.neutral_mass > 0
+                ),
+                key=lambda candidate: (float(candidate.neutral_mass), candidate.identity),
+            )
+        )
+        cached = _SourcePool(
+            candidates=candidates,
+            identities=frozenset(candidate.identity for candidate in candidates),
+            stable_candidates=stable,
+            mass_candidates=mass_candidates,
+            mass_identities=frozenset(candidate.identity for candidate in mass_candidates),
+            masses=tuple(float(candidate.neutral_mass) for candidate in mass_candidates),
+        )
+        self._pools[query_source] = cached
+        return cached
+
+    def select(
+        self,
+        *,
+        query_identity: str,
+        query_source: str,
+        precursor_mz: float | None,
+        adduct: str | None,
+        cap: int,
+        regime: str,
+    ) -> CandidateSelection:
+        if cap <= 0:
+            raise BaselineInputError("Candidate cap must be positive.")
+        pool = self._pool(query_source)
+        excluded = query_identity if regime == "R3" else None
+        full_pool_ids = pool.identities - {query_identity} if excluded is not None else pool.identities
+        mass_candidates = (
+            pool.mass_candidates if excluded is None
+            else tuple(candidate for candidate in pool.mass_candidates if candidate.identity != excluded)
+        )
+        mass_eligible_ids = (
+            pool.mass_identities
+            if excluded is None
+            else frozenset(candidate.identity for candidate in mass_candidates)
+        )
+        mass_values = (
+            pool.masses
+            if excluded is None
+            else tuple(float(candidate.neutral_mass) for candidate in mass_candidates)
+        )
+        inferred_mass: float | None = None
+        mass_status = "unsupported_missing_precursor_or_adduct"
+        if precursor_mz is not None and adduct:
+            try:
+                inferred_mass = neutral_mass_from_precursor_mz(precursor_mz, adduct)
+                mass_status = "supported"
+            except (AdductError, ValueError, TypeError):
+                mass_status = "unsupported_adduct_or_precursor"
+        effective_mass_ids = mass_eligible_ids if inferred_mass is not None else full_pool_ids
+        if inferred_mass is not None:
+            candidates = _nearest_mass_candidates(
+                mass_candidates, inferred_mass, cap, masses=mass_values
+            )
+        else:
+            candidates = tuple(
+                candidate
+                for candidate in pool.stable_candidates
+                if excluded is None or candidate.identity != excluded
+            )[:cap]
+        selection = CandidateSelection(
+            query_identity=query_identity,
+            query_source=query_source,
+            regime=regime,
+            cap=cap,
+            candidates=candidates,
+            full_pool_ids=frozenset(full_pool_ids),
+            mass_eligible_ids=frozenset(effective_mass_ids),
+            full_answer_present=query_identity in full_pool_ids,
+            mass_answer_present=query_identity in effective_mass_ids,
+            shortlist_answer_present=query_identity in {candidate.identity for candidate in candidates},
+            full_pool_size=len(full_pool_ids),
+            mass_eligible_size=len(effective_mass_ids),
+            inferred_neutral_mass=inferred_mass,
+            mass_supported=inferred_mass is not None,
+            mass_status=mass_status,
+        )
+        if regime == "R3":
+            # Membership is derived from the actual P0 set before ranking. The
+            # witness avoids copying a potentially very large pool solely to
+            # repeat the core invariant check.
+            assert_r3_candidate_absence(
+                [query_identity], [query_identity] if query_identity in full_pool_ids else []
+            )
+        return selection
+
+
+def _nearest_mass_candidates(
+    candidates: Sequence[Candidate],
+    query_mass: float,
+    cap: int,
+    *,
+    masses: Sequence[float] | None = None,
+) -> tuple[Candidate, ...]:
+    if not candidates:
+        return ()
+    mass_values = masses if masses is not None else tuple(float(candidate.neutral_mass) for candidate in candidates)
+    right = bisect_left(mass_values, query_mass)
+    left = right - 1
+    selected: list[Candidate] = []
+    while len(selected) < cap and (left >= 0 or right < len(candidates)):
+        left_candidate = candidates[left] if left >= 0 else None
+        right_candidate = candidates[right] if right < len(candidates) else None
+        if left_candidate is None:
+            chosen = right_candidate
+            right += 1
+        elif right_candidate is None:
+            chosen = left_candidate
+            left -= 1
+        else:
+            left_key = (abs(float(left_candidate.neutral_mass) - query_mass), left_candidate.identity)
+            right_key = (abs(float(right_candidate.neutral_mass) - query_mass), right_candidate.identity)
+            if left_key <= right_key:
+                chosen = left_candidate
+                left -= 1
+            else:
+                chosen = right_candidate
+                right += 1
+        if chosen is not None:
+            selected.append(chosen)
+    return tuple(selected)
+
+
+def _candidate_asset(root: Path, audit: Mapping[str, Any]) -> tuple[Path, str]:
+    """Choose immutable source membership over the legacy identity-only index."""
+
+    snapshot = audit.get("p0_source_snapshot")
+    if isinstance(snapshot, str):
+        path = root / snapshot
+        if not path.is_file():
+            raise BaselineInputError(f"P0 source snapshot is missing: {path}")
+        return path, "p0_source_snapshot"
+    legacy = audit.get("identity_index")
+    if not isinstance(legacy, str):
+        raise BaselineInputError(
+            "Audit manifest has neither p0_source_snapshot nor legacy identity_index."
+        )
+    path = root / legacy
+    if not path.is_file():
+        raise BaselineInputError(f"Legacy identity index is missing: {path}")
+    return path, "legacy_identity_index_compatibility"
+
+
+def _source_value(value: object) -> str:
+    if value is None:
+        return "__missing_source__"
+    source = str(value).strip()
+    return source or "__missing_source__"
+
+
+def _snapshot_candidate_catalog(root: Path, path: Path) -> CandidateCatalog:
+    """Aggregate immutable `(identity, source)` P0 rows without applying R2."""
+
+    import pyarrow.parquet as pq
+
+    required = {"identity", "source", "normalized_smiles", "neutral_mass", "source_rows"}
+    parquet = pq.ParquetFile(path)
+    missing = sorted(required - set(parquet.schema_arrow.names))
+    if missing:
+        raise BaselineInputError(f"P0 source snapshot lacks required fields: {missing}")
+    states: dict[str, dict[str, Any]] = {}
+    missing_source_memberships = 0
+    source_memberships = 0
+    declared_rows = 0
+    for batch in parquet.iter_batches(batch_size=65_536, columns=sorted(required)):
+        for row in batch.to_pylist():
+            identity = str(row.get("identity") or "").strip()
+            if not identity:
+                raise BaselineInputError("P0 source snapshot contains an empty identity.")
+            source = _source_value(row.get("source"))
+            if source == "__missing_source__":
+                missing_source_memberships += 1
+            source_memberships += 1
+            declared = _finite_float(row.get("source_rows"))
+            if declared is not None and declared > 0:
+                declared_rows += int(declared)
+            state = states.setdefault(
+                identity,
+                {"sources": set(), "masses": set(), "smiles": set()},
+            )
+            state["sources"].add(source)
+            mass = _finite_float(row.get("neutral_mass"))
+            if mass is not None and mass > 0:
+                state["masses"].add(mass)
+            normalized_smiles = row.get("normalized_smiles")
+            if normalized_smiles:
+                state["smiles"].add(str(normalized_smiles))
+    candidates: list[Candidate] = []
+    mass_conflicts = 0
+    smiles_conflicts = 0
+    for identity, state in sorted(states.items()):
+        masses = sorted(state["masses"])
+        smiles = sorted(state["smiles"])
+        if len(masses) > 1:
+            mass_conflicts += 1
+        if len(smiles) > 1:
+            smiles_conflicts += 1
+        candidates.append(
+            Candidate(
+                identity=identity,
+                # Do not arbitrarily choose a source-specific structure or
+                # mass if the purportedly immutable identity snapshot conflicts.
+                neutral_mass=masses[0] if len(masses) == 1 else None,
+                canonical_smiles=smiles[0] if len(smiles) == 1 else None,
+                sources=tuple(sorted(state["sources"])),
+            )
+        )
+    return CandidateCatalog(
+        candidates,
+        provenance={
+            "candidate_asset": safe_relpath(path, root),
+            "candidate_asset_kind": "p0_source_snapshot",
+            "candidate_snapshot_pre_r2": True,
+            "candidate_source_memberships": source_memberships,
+            "candidate_source_rows_declared": declared_rows,
+            "candidate_missing_source_memberships": missing_source_memberships,
+            "candidate_mass_conflict_identities": mass_conflicts,
+            "candidate_normalized_smiles_conflict_identities": smiles_conflicts,
+            "p0_source_policy": "retain membership only when source differs from query_source and is not __missing_source__",
+        },
+    )
+
+
+def _legacy_candidate_catalog(root: Path, path: Path) -> CandidateCatalog:
+    """Compatibility fallback only; it cannot reconstruct source-row provenance."""
+
+    import pyarrow.parquet as pq
+
+    required = {"identity", "neutral_mass", "canonical_tautomer_smiles", "sources_json"}
+    table = pq.read_table(path, columns=sorted(required))
+    candidates: list[Candidate] = []
+    for row in table.to_pylist():
+        try:
+            sources_raw = json.loads(row["sources_json"])
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise BaselineInputError("Legacy identity index has invalid sources_json.") from exc
+        sources = tuple(sorted(_source_value(source) for source in sources_raw if source is not None))
+        if not sources:
+            continue
+        candidates.append(
+            Candidate(
+                identity=str(row["identity"]),
+                neutral_mass=_finite_float(row.get("neutral_mass")),
+                canonical_smiles=(
+                    str(row["canonical_tautomer_smiles"])
+                    if row.get("canonical_tautomer_smiles")
+                    else None
+                ),
+                sources=sources,
+            )
+        )
+    return CandidateCatalog(
+        candidates,
+        provenance={
+            "candidate_asset": safe_relpath(path, root),
+            "candidate_asset_kind": "legacy_identity_index_compatibility",
+            "candidate_snapshot_pre_r2": False,
+            "p0_source_policy": "compatibility fallback; sources_json membership excluding query_source and __missing_source__",
+        },
+    )
+
+
+def _load_candidate_catalog(root: Path, audit: Mapping[str, Any]) -> CandidateCatalog:
+    path, kind = _candidate_asset(root, audit)
+    if kind == "p0_source_snapshot":
+        return _snapshot_candidate_catalog(root, path)
+    return _legacy_candidate_catalog(root, path)
+
+
+def _read_r2_exclusions(root: Path, splits: Mapping[str, Any]) -> frozenset[str]:
+    import pyarrow.parquet as pq
+
+    value = splits.get("r2_exclusions_path")
+    if not isinstance(value, str):
+        raise BaselineInputError("Split manifest has no r2_exclusions_path.")
+    path = root / value
+    if not path.is_file():
+        raise BaselineInputError(f"R2 exclusion file is missing: {path}")
+    values = pq.read_table(path, columns=["identity"])["identity"].to_pylist()
+    return frozenset(str(identity) for identity in values)
+
+
+def _cohort_matches(row: Mapping[str, Any], cohort: str) -> bool:
+    if cohort == "smoke":
+        return bool(row.get("is_smoke"))
+    if cohort == "bridge":
+        return str(row.get("cohort", "")).startswith("bridge_")
+    return str(row.get("cohort")) == cohort
+
+
+def _load_queries(root: Path, splits: Mapping[str, Any], cohort: str) -> tuple[QuerySpec, ...]:
+    import pyarrow.parquet as pq
+
+    assignment_value = splits.get("row_assignment_path")
+    spectra_value = splits.get("query_spectra_path")
+    if not isinstance(assignment_value, str) or not isinstance(spectra_value, str):
+        raise BaselineInputError("Split manifest lacks query assignment paths.")
+    assignments = pq.read_table(root / assignment_value).to_pylist()
+    spectra = pq.read_table(root / spectra_value).to_pylist()
+    selected = {
+        str(row["identity"]): row for row in assignments if _cohort_matches(row, cohort)
+    }
+    if not selected:
+        raise BaselineInputError(f"No frozen query identities found for cohort {cohort!r}.")
+    views_by_identity: dict[str, list[QueryView]] = defaultdict(list)
+    for row in spectra:
+        identity = str(row["identity"])
+        if identity not in selected:
+            continue
+        energy_class = str(row.get("energy_class") or "").strip().lower()
+        views_by_identity[identity].append(
+            QueryView(
+                row_index=int(row["row_index"]),
+                view_rank=int(row.get("view_rank") or 0),
+                quality=_finite_float(row.get("quality")),
+                is_merged_energy=(
+                    energy_class == "merged"
+                    if energy_class
+                    else bool(row.get("is_merged_energy"))
+                ),
+            )
+        )
+    queries = []
+    for identity, row in sorted(selected.items()):
+        views = tuple(sorted(views_by_identity.get(identity, []), key=lambda value: value.view_rank))
+        if not views:
+            raise BaselineInputError(f"Frozen query {identity} has no selected spectra.")
+        query_source = _source_value(row.get("query_source"))
+        if query_source == "__missing_source__":
+            raise BaselineInputError(f"Frozen query {identity} has no usable query_source.")
+        queries.append(
+            QuerySpec(
+                identity=identity,
+                query_source=query_source,
+                cohort=str(row["cohort"]),
+                views=views,
+            )
+        )
+    return tuple(queries)
+
+
+def _r2_reference_mask(index: SparseSpectralIndex, excluded_identities: frozenset[str]) -> np.ndarray:
+    codes = [index.identity_to_code[value] for value in excluded_identities if value in index.identity_to_code]
+    if not codes:
+        return np.ones(len(index.row_indices), dtype=bool)
+    return ~np.isin(index.identity_codes, np.asarray(codes, dtype=np.int32))
+
+
+def _assert_r2_exclusions(
+    index: SparseSpectralIndex,
+    excluded_identities: frozenset[str],
+    queries: Sequence[QuerySpec],
+    regimes: Sequence[str],
+) -> None:
+    """Fail closed if a requested R2/R3 query can still have exact references."""
+
+    codes = [
+        index.identity_to_code[value]
+        for value in excluded_identities
+        if value in index.identity_to_code
+    ]
+    if codes and np.any(
+        _r2_reference_mask(index, excluded_identities)
+        & np.isin(index.identity_codes, np.asarray(codes, dtype=np.int32))
+    ):
+        raise BaselineInputError("R2 spectral exclusion mask failed its identity-level invariant.")
+    if any(regime in {"R2", "R3"} for regime in regimes):
+        missing = sorted(query.identity for query in queries if query.identity not in excluded_identities)
+        if missing:
+            preview = ", ".join(missing[:5])
+            raise BaselineInputError(
+                "Requested R2/R3 queries are not present in the frozen R2 exclusion set: " + preview
+            )
+
+
+def _query_positions(index: SparseSpectralIndex, query: QuerySpec) -> tuple[int | None, ...]:
+    return tuple(index.position_for_row(view.row_index) for view in query.views)
+
+
+def _query_content_codes(index: SparseSpectralIndex, positions: Iterable[int | None]) -> tuple[int, ...]:
+    return tuple(
+        int(index.content_codes[position])
+        for position in positions
+        if position is not None and int(index.content_codes[position]) >= 0
+    )
+
+
+def _reference_mask(
+    index: SparseSpectralIndex,
+    query: QuerySpec,
+    positions: Iterable[int | None],
+    regime: str,
+    r2_mask: np.ndarray,
+) -> np.ndarray:
+    """Mask held-out source rows and exact query-content copies before retrieval."""
+
+    mask = index.allowed_outside_source(query.query_source)
+    index.remove_content_codes(mask, _query_content_codes(index, positions))
+    if regime in {"R2", "R3"}:
+        mask &= r2_mask
+    return mask
+
+
+def _sparse_jsd_similarity(
+    left_indices: np.ndarray,
+    left_values: np.ndarray,
+    right_indices: np.ndarray,
+    right_values: np.ndarray,
+) -> float:
+    """Exact Jensen-Shannon similarity on two normalized sparse vectors."""
+
+    left = right = 0
+    divergence = 0.0
+    while left < len(left_indices) or right < len(right_indices):
+        if right >= len(right_indices) or (
+            left < len(left_indices) and left_indices[left] < right_indices[right]
+        ):
+            p, q = float(left_values[left]), 0.0
+            left += 1
+        elif left >= len(left_indices) or right_indices[right] < left_indices[left]:
+            p, q = 0.0, float(right_values[right])
+            right += 1
+        else:
+            p, q = float(left_values[left]), float(right_values[right])
+            left += 1
+            right += 1
+        midpoint = 0.5 * (p + q)
+        if p > 0:
+            divergence += 0.5 * p * math.log(p / midpoint)
+        if q > 0:
+            divergence += 0.5 * q * math.log(q / midpoint)
+    return max(0.0, 1.0 - divergence / math.log(2.0))
+
+
+def _screen_reference_rows(
+    index: SparseSpectralIndex,
+    query_position: int,
+    allowed_mask: np.ndarray,
+    *,
+    candidate_identity_codes: frozenset[int] | None = None,
+    screen_limit: int = B1_SCREEN_LIMIT,
+) -> tuple[tuple[int, ...], int]:
+    """Use sparse postings as a bounded screen before exact JSD reranking."""
+
+    query_vector = index.csr.getrow(query_position)
+    if query_vector.nnz == 0:
+        return (), 0
+    feature_order = sorted(
+        zip(query_vector.indices.tolist(), query_vector.data.tolist()), key=lambda item: (-item[1], item[0])
+    )
+    posting_budget = MAX_POSTINGS_PER_QUERY
+    used_postings = 0
+    maximum_posting = max(64, int(index.csr.shape[0] * MAX_POSTING_FRACTION))
+    accumulators: dict[int, float] = {}
+    for feature, query_value in feature_order:
+        start, stop = int(index.csc.indptr[feature]), int(index.csc.indptr[feature + 1])
+        posting_count = stop - start
+        if posting_count == 0 or posting_count > maximum_posting:
+            continue
+        if used_postings + posting_count > posting_budget:
+            continue
+        rows = index.csc.indices[start:stop]
+        values = index.csc.data[start:stop]
+        used_postings += posting_count
+        for row_position, value in zip(rows.tolist(), values.tolist(), strict=True):
+            if not allowed_mask[row_position]:
+                continue
+            if (
+                candidate_identity_codes is not None
+                and int(index.identity_codes[row_position]) not in candidate_identity_codes
+            ):
+                continue
+            accumulators[row_position] = accumulators.get(row_position, 0.0) + float(query_value) * float(value)
+    screened = sorted(
+        accumulators,
+        key=lambda position: (-accumulators[position], int(index.row_indices[position])),
+    )[:screen_limit]
+    return tuple(screened), used_postings
+
+
+def entropy_retrieve(
+    index: SparseSpectralIndex,
+    query_position: int | None,
+    allowed_mask: np.ndarray,
+    *,
+    candidate_identities: frozenset[str] | None = None,
+    screen_limit: int = B1_SCREEN_LIMIT,
+) -> tuple[tuple[RetrievalHit, ...], int]:
+    """Indexed sparse-screen/exact-JSD-rerank retrieval, grouped by identity."""
+
+    if query_position is None:
+        return (), 0
+    candidate_codes = (
+        frozenset(
+            index.identity_to_code[value]
+            for value in candidate_identities
+            if value in index.identity_to_code
+        )
+        if candidate_identities is not None
+        else None
+    )
+    screened, postings_used = _screen_reference_rows(
+        index,
+        query_position,
+        allowed_mask,
+        candidate_identity_codes=candidate_codes,
+        screen_limit=screen_limit,
+    )
+    query_vector = index.csr.getrow(query_position)
+    best: dict[str, RetrievalHit] = {}
+    for row_position in screened:
+        reference = index.csr.getrow(row_position)
+        similarity = _sparse_jsd_similarity(
+            query_vector.indices,
+            query_vector.data,
+            reference.indices,
+            reference.data,
+        )
+        identity = index.identity_for_position(row_position)
+        candidate = RetrievalHit(identity=identity, score=similarity, row_position=row_position)
+        prior = best.get(identity)
+        if prior is None or (candidate.score, -int(index.row_indices[row_position])) > (
+            prior.score,
+            -int(index.row_indices[prior.row_position]),
+        ):
+            best[identity] = candidate
+    ranked = tuple(sorted(best.values(), key=lambda hit: (-hit.score, hit.identity, hit.row_position)))
+    return ranked, postings_used
+
+
+class _FingerprintCache:
+    """Lazy RDKit fingerprints; invalid candidate structures remain unscored."""
+
+    def __init__(self) -> None:
+        self._values: dict[str, Any | None] = {}
+        self._generator: Any | None = None
+
+    def fingerprint(self, candidate: Candidate | None) -> Any | None:
+        if candidate is None or not candidate.canonical_smiles:
+            return None
+        if candidate.identity in self._values:
+            return self._values[candidate.identity]
+        try:
+            from rdkit import Chem
+            from rdkit.Chem import rdFingerprintGenerator
+
+            if self._generator is None:
+                self._generator = rdFingerprintGenerator.GetMorganGenerator(
+                    radius=2, fpSize=FINGERPRINT_BITS
+                )
+            molecule = Chem.MolFromSmiles(candidate.canonical_smiles)
+            value = self._generator.GetFingerprint(molecule) if molecule is not None else None
+        except Exception:
+            value = None
+        self._values[candidate.identity] = value
+        return value
+
+
+def nearest_neighbor_fingerprint_scores(
+    index: SparseSpectralIndex,
+    query_position: int | None,
+    allowed_mask: np.ndarray,
+    selection: CandidateSelection,
+    catalog: CandidateCatalog,
+    fingerprints: _FingerprintCache,
+) -> tuple[dict[str, float], int]:
+    """Transfer sparse entropy-neighbour evidence to P0 candidates by fingerprints."""
+
+    hits, postings_used = entropy_retrieve(index, query_position, allowed_mask)
+    neighbours = tuple(hit for hit in hits if hit.score > 0)[:B2_NEIGHBOR_LIMIT]
+    if not neighbours:
+        return {}, postings_used
+    try:
+        from rdkit import DataStructs
+    except ImportError:
+        return {}, postings_used
+    neighbor_fingerprints = []
+    for hit in neighbours:
+        fingerprint = fingerprints.fingerprint(catalog.by_identity.get(hit.identity))
+        if fingerprint is not None:
+            neighbor_fingerprints.append((hit, fingerprint))
+    if not neighbor_fingerprints:
+        return {}, postings_used
+    normalizer = sum(hit.score for hit, _ in neighbor_fingerprints)
+    if normalizer <= 0:
+        return {}, postings_used
+    scores: dict[str, float] = {}
+    for candidate in selection.candidates:
+        fingerprint = fingerprints.fingerprint(candidate)
+        if fingerprint is None:
+            continue
+        score = sum(
+            hit.score * float(DataStructs.TanimotoSimilarity(fingerprint, neighbour_fingerprint))
+            for hit, neighbour_fingerprint in neighbor_fingerprints
+        ) / normalizer
+        if score > 0:
+            scores[candidate.identity] = score
+    return scores, postings_used
+
+
+def _rank_score_map(scores: Mapping[str, float]) -> tuple[str, ...]:
+    return tuple(
+        identity
+        for identity, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+        if score > 0
+    )
+
+
+def _primary_position(index: SparseSpectralIndex, query: QuerySpec) -> int | None:
+    positions = _query_positions(index, query)
+    return positions[0] if positions else None
+
+
+def _candidate_selection_for_query(
+    catalog: CandidateCatalog,
+    index: SparseSpectralIndex,
+    query: QuerySpec,
+    regime: str,
+    cap: int,
+) -> tuple[CandidateSelection, int | None]:
+    position = _primary_position(index, query)
+    precursor = _finite_float(index.precursor_mz[position]) if position is not None else None
+    adduct = index.adduct_for_position(position) if position is not None else None
+    return (
+        catalog.select(
+            query_identity=query.identity,
+            query_source=query.query_source,
+            precursor_mz=precursor,
+            adduct=adduct,
+            cap=cap,
+            regime=regime,
+        ),
+        position,
+    )
+
+
+def _b0_rank(selection: CandidateSelection) -> tuple[str, ...]:
+    """Mass-only B0 has no score when the query ion cannot be converted."""
+
+    if not selection.mass_supported or selection.inferred_neutral_mass is None:
+        return ()
+    ordered = sorted(
+        selection.candidates,
+        key=lambda candidate: (
+            abs(float(candidate.neutral_mass) - selection.inferred_neutral_mass)
+            if candidate.neutral_mass is not None
+            else math.inf,
+            candidate.identity,
+        ),
+    )
+    return tuple(candidate.identity for candidate in ordered)
+
+
+def _b1_rank(
+    index: SparseSpectralIndex,
+    query_position: int | None,
+    allowed_mask: np.ndarray,
+    selection: CandidateSelection,
+    regime: str,
+) -> tuple[tuple[str, ...], int, str]:
+    if query_position is None:
+        return (), 0, "missing_or_invalid_query_spectrum"
+    if regime in {"R2", "R3"}:
+        # Query identities are in the R2 spectral exclusion set.  An exact
+        # library hit is therefore zero by construction, not a retrieval test.
+        return (), 0, "r2_exact_library_zero_by_construction"
+    hits, postings = entropy_retrieve(
+        index,
+        query_position,
+        allowed_mask,
+        candidate_identities=selection.shortlist_ids,
+    )
+    return tuple(hit.identity for hit in hits), postings, "indexed_jsd_screen_rerank"
+
+
+    if method_status.startswith("unsupported_") or method_status == "missing_or_invalid_query_spectrum":
+        return method_status
+def _selection_failure(selection: CandidateSelection, score: QueryScore, method_status: str) -> str:
+    if method_status == "r2_exact_library_zero_by_construction":
+        return method_status
+    if not selection.full_answer_present:
+        return "answer_absent_full_P0"
+    if selection.mass_supported and not selection.mass_answer_present:
+        return "answer_lost_before_mass_shortlist"
+    if not selection.shortlist_answer_present:
+        return "answer_lost_at_candidate_cap"
+    if score.answer_rank is None:
+        return "answer_present_but_not_ranked_top25"
+    return "answer_ranked_top25"
+
+
+def _candidate_accounting_row(
+    *,
+    run_id: str,
+    query: QuerySpec,
+    selection: CandidateSelection,
+) -> dict[str, Any]:
+    return {
+        "producing_run_id": run_id,
+        "query_id": query.identity,
+        "query_source": query.query_source,
+        "cohort": query.cohort,
+        "regime": selection.regime,
+        "candidate_pool": "P0_reference_source_structures",
+        "candidate_cap": selection.cap,
+        "full_pool_candidates": selection.full_pool_size,
+        "mass_eligible_candidates": selection.mass_eligible_size,
+        "shortlist_candidates": len(selection.candidates),
+        "answer_in_full_pool": selection.full_answer_present,
+        "answer_after_mass_filter": selection.mass_answer_present,
+        "answer_after_shortlist": selection.shortlist_answer_present,
+        "mass_supported": selection.mass_supported,
+        "mass_status": selection.mass_status,
+        "p1_coconut_status": P1_STATUS,
+    }
+
+
+def _aggregate_baseline_row(
+    *,
+    run_id: str,
+    cohort: str,
+    regime: str,
+    cap: int,
+    baseline_id: str,
+    method: str,
+    scores: Sequence[QueryScore],
+    selections: Mapping[str, CandidateSelection],
+    notes: str,
+) -> dict[str, Any]:
+    metrics = aggregate_molecule_scores(scores)
+    survived = {query_id: selection.shortlist_answer_present for query_id, selection in selections.items()}
+    decomposition = decompose_mrr_by_candidate_survival(scores, survived)
+    return {
+        "producing_run_id": run_id,
+        "cohort": cohort,
+        "regime": regime,
+        "candidate_cap": cap,
+        "baseline_id": baseline_id,
+        "method": method,
+        "candidate_pool": "P0_reference_source_structures",
+        "p1_coconut_status": P1_STATUS,
+        "n_molecules": metrics.n_molecules,
+        "mrr_at_25": metrics.mrr_at_25,
+        "hit_at_1": metrics.hit_at[1],
+        "hit_at_5": metrics.hit_at[5],
+        "hit_at_10": metrics.hit_at[10],
+        "hit_at_25": metrics.hit_at[25],
+        "n_missing_predictions": metrics.n_missing_predictions,
+        "n_invalid_prediction_slots": metrics.n_invalid_prediction_slots,
+        "full_pool_coverage": sum(value.full_answer_present for value in selections.values())
+        / len(selections),
+        "mass_eligible_coverage": sum(value.mass_answer_present for value in selections.values())
+        / len(selections),
+        "shortlist_coverage": decomposition.coverage,
+        "conditional_mrr_at_25": decomposition.conditional_mrr_at_25,
+        "coverage_times_conditional_mrr": (
+            decomposition.coverage * decomposition.conditional_mrr_at_25
+            if decomposition.conditional_mrr_at_25 is not None
+            else None
+        ),
+        "notes": notes,
+    }
+
+
+def _write_csv(path: Path, rows: Sequence[Mapping[str, Any]], default_fields: Sequence[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = list(default_fields)
+    for row in rows:
+        for field in row:
+            if field not in fields:
+                fields.append(field)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    with temporary.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    temporary.replace(path)
+
+
+def _append_csv(path: Path, rows: Sequence[Mapping[str, Any]], default_fields: Sequence[str]) -> None:
+    """Retain independently produced cohort/run rows in a shared evidence table."""
+
+    existing: list[dict[str, str]] = []
+    if path.is_file():
+        with path.open("r", encoding="utf-8", newline="") as stream:
+            existing = [dict(row) for row in csv.DictReader(stream)]
+    _write_csv(path, [*existing, *rows], default_fields)
+
+
+def _write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    with temporary.open("w", encoding="utf-8") as stream:
+        for row in rows:
+            stream.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+    temporary.replace(path)
+
+
+def _requested_regimes(regime: str) -> tuple[str, ...]:
+    if regime == "not-applicable":
+        return ("R1", "R2")
+    if regime not in {"R1", "R2", "R3"}:
+        raise BaselineInputError(f"Unsupported regime {regime!r}.")
+    return (regime,)
+
+
+def _candidate_caps(cohort: str) -> tuple[int, ...]:
+    return (
+        (PRIMARY_CANDIDATE_CAP, DEVELOPMENT_SENSITIVITY_CAP)
+        if cohort == "development"
+        else (PRIMARY_CANDIDATE_CAP,)
+    )
+
+
+def _stage_inputs(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    audit = read_json(root / "manifests" / "audit_manifest.json")
+    splits = read_json(root / "manifests" / "splits_manifest.json")
+    if not isinstance(audit, dict):
+        raise BaselineInputError("Missing audit manifest; run the audit stage first.")
+    if not isinstance(splits, dict):
+        raise BaselineInputError("Missing splits manifest; run the split stage first.")
+    return audit, splits
+
+
+def run_baselines(
+    *,
+    root: Path,
+    config: dict[str, Any],
+    config_path: Path,
+    run: Any,
+    cohort: str,
+    regime: str,
+) -> dict[str, Any]:
+    """Run B0/B1/B2 on a frozen molecule cohort without dense all-pairs search."""
+
+    del config_path  # The stage runner has already recorded this provenance.
+    audit, splits = _stage_inputs(root)
+    index, cache_artifacts, cache_status = load_or_build_sparse_index(root, audit)
+    catalog = _load_candidate_catalog(root, audit)
+    queries = _load_queries(root, splits, cohort)
+    r2_exclusions = _read_r2_exclusions(root, splits)
+    r2_mask = _r2_reference_mask(index, r2_exclusions)
+    requested_regimes = _requested_regimes(regime)
+    _assert_r2_exclusions(index, r2_exclusions, queries, requested_regimes)
+
+    table_rows: list[dict[str, Any]] = []
+    failure_rows: list[dict[str, Any]] = []
+    comparison_rows: list[dict[str, Any]] = []
+    b2_artifact_rows: list[dict[str, Any]] = []
+    fingerprints = _FingerprintCache()
+    bootstrap_resamples = int(config.get("evaluation", {}).get("bootstrap_resamples", 2_000))
+    bootstrap_seed = int(config.get("seed", 20_260_916))
+
+    for selected_regime in requested_regimes:
+        for cap in _candidate_caps(cohort):
+            selections: dict[str, CandidateSelection] = {}
+            score_sets: dict[str, list[QueryScore]] = {"B0": [], "B1": [], "B2": []}
+            score_maps: dict[str, dict[str, float]] = {"B0": {}, "B1": {}, "B2": {}}
+            for query in queries:
+                selection, primary_position = _candidate_selection_for_query(
+                    catalog, index, query, selected_regime, cap
+                )
+                selections[query.identity] = selection
+                all_positions = _query_positions(index, query)
+                allowed_mask = _reference_mask(
+                    index, query, all_positions, selected_regime, r2_mask
+                )
+
+                b0 = score_ranked_identities(query.identity, query.identity, _b0_rank(selection))
+                b1_rank, b1_postings, b1_status = _b1_rank(
+                    index, primary_position, allowed_mask, selection, selected_regime
+                )
+                b1 = score_ranked_identities(query.identity, query.identity, b1_rank)
+                if primary_position is None:
+                    b2_scores, b2_postings, b2_status = {}, 0, "missing_or_invalid_query_spectrum"
+                else:
+                    b2_scores, b2_postings = nearest_neighbor_fingerprint_scores(
+                        index,
+                        primary_position,
+                        allowed_mask,
+                        selection,
+                        catalog,
+                        fingerprints,
+                    )
+                    b2_status = "nearest_neighbor_fingerprint_propagation_fallback"
+                    if not b2_scores:
+                        b2_status += "_no_positive_candidate_score"
+                b2_rank = _rank_score_map(b2_scores)
+                b2 = score_ranked_identities(query.identity, query.identity, b2_rank)
+                for baseline, score in (("B0", b0), ("B1", b1), ("B2", b2)):
+                    score_sets[baseline].append(score)
+                    score_maps[baseline][query.identity] = score.reciprocal_rank
+
+                failure = _candidate_accounting_row(run_id=run.run_id, query=query, selection=selection)
+                failure.update(
+                    {
+                        "primary_query_row_index": query.views[0].row_index,
+                        "primary_spectrum_in_sparse_index": primary_position is not None,
+                        "B0_answer_rank": b0.answer_rank,
+                        "B0_failure_stage": _selection_failure(selection, b0, selection.mass_status),
+                        "B1_answer_rank": b1.answer_rank,
+                        "B1_failure_stage": _selection_failure(selection, b1, b1_status),
+                        "B1_postings_screened": b1_postings,
+                        "B1_status": b1_status,
+                        "B2_answer_rank": b2.answer_rank,
+                        "B2_failure_stage": _selection_failure(selection, b2, b2_status),
+                        "B2_postings_screened": b2_postings,
+                        "B2_status": b2_status,
+                    }
+                )
+                failure_rows.append(failure)
+                b2_artifact_rows.append(
+                    {
+                        "producing_run_id": run.run_id,
+                        "query_id": query.identity,
+                        "query_source": query.query_source,
+                        "cohort": cohort,
+                        "regime": selected_regime,
+                        "candidate_cap": cap,
+                        "method": "nearest_neighbor_fingerprint_propagation_fallback",
+                        "source_blind_scoring": True,
+                        "primary_query_row_index": query.views[0].row_index,
+                        "postings_screened": b2_postings,
+                        "candidate_scores_top25": [
+                            {"identity": identity, "score": score}
+                            for identity, score in sorted(
+                                b2_scores.items(), key=lambda item: (-item[1], item[0])
+                            )[:25]
+                        ],
+                    }
+                )
+
+            table_rows.extend(
+                [
+                    _aggregate_baseline_row(
+                        run_id=run.run_id,
+                        cohort=cohort,
+                        regime=selected_regime,
+                        cap=cap,
+                        baseline_id="B0",
+                        method="neutral_mass_absolute_distance_deterministic",
+                        scores=score_sets["B0"],
+                        selections=selections,
+                        notes="Uses only precursor m/z and listed ion arithmetic; no formula feature.",
+                    ),
+                    _aggregate_baseline_row(
+                        run_id=run.run_id,
+                        cohort=cohort,
+                        regime=selected_regime,
+                        cap=cap,
+                        baseline_id="B1",
+                        method="indexed_entropy_jsd_retrieval_approximation",
+                        scores=score_sets["B1"],
+                        selections=selections,
+                        notes=(
+                            "Sparse posting-list screen followed by exact JSD rerank; R2 exact-library "
+                            "scores are zero by construction."
+                        ),
+                    ),
+                    _aggregate_baseline_row(
+                        run_id=run.run_id,
+                        cohort=cohort,
+                        regime=selected_regime,
+                        cap=cap,
+                        baseline_id="B2",
+                        method="nearest_neighbor_fingerprint_propagation_fallback",
+                        scores=score_sets["B2"],
+                        selections=selections,
+                        notes=(
+                            "Fallback only; not a reproduction or a claim about the public analogue-propagation ranker."
+                        ),
+                    ),
+                ]
+            )
+            for baseline_name, comparison_name in (("B0", "B1"), ("B0", "B2"), ("B1", "B2")):
+                bootstrap = paired_bootstrap_mrr_difference(
+                    score_maps[baseline_name],
+                    score_maps[comparison_name],
+                    n_resamples=bootstrap_resamples,
+                    seed=bootstrap_seed,
+                )
+                comparison_rows.append(
+                    {
+                        "producing_run_id": run.run_id,
+                        "cohort": cohort,
+                        "regime": selected_regime,
+                        "candidate_cap": cap,
+                        "comparison": f"{comparison_name}-{baseline_name}",
+                        "n_molecules": bootstrap.n_molecules,
+                        "mrr_delta": bootstrap.observed_delta,
+                        "ci95_low": bootstrap.ci_low,
+                        "ci95_high": bootstrap.ci_high,
+                        "n_improved": bootstrap.n_improved,
+                        "n_worsened": bootstrap.n_worsened,
+                        "n_tied": bootstrap.n_tied,
+                        "bootstrap_resamples": bootstrap.n_resamples,
+                        "bootstrap_seed": bootstrap.seed,
+                    }
+                )
+
+    baseline_path = root / "tables" / "baselines.csv"
+    failure_path = root / "tables" / "candidate_failure_accounting.csv"
+    comparison_path = root / "tables" / "paired_comparisons.csv"
+    b2_path = run.directory / f"b2_scores-{cohort}-{regime}.jsonl"
+    _append_csv(
+        baseline_path,
+        table_rows,
+        ["producing_run_id", "cohort", "regime", "candidate_cap", "baseline_id", "mrr_at_25"],
+    )
+    _append_csv(
+        failure_path,
+        failure_rows,
+        ["producing_run_id", "query_id", "cohort", "regime", "candidate_cap"],
+    )
+    _append_csv(
+        comparison_path,
+        comparison_rows,
+        ["producing_run_id", "cohort", "regime", "candidate_cap", "comparison", "mrr_delta"],
+    )
+    _write_jsonl(b2_path, b2_artifact_rows)
+    index_manifest = next((path for path in cache_artifacts if "manifest" in path.name), None)
+    return {
+        "artifacts": [
+            str(path)
+            for path in (baseline_path, failure_path, comparison_path, b2_path, index_manifest)
+            if path is not None
+        ],
+        "metrics_path": str(baseline_path),
+        "n_identities_attempted": len(queries),
+        "n_identities_scored": len(queries),
+        "summary": {
+            "cohort": cohort,
+            "regimes": list(requested_regimes),
+            "candidate_caps": list(_candidate_caps(cohort)),
+            "queries": len(queries),
+            "sparse_index_cache": cache_status,
+            "candidate_catalog": catalog.provenance,
+            "p1_coconut": P1_STATUS,
+            "cpu_workers_used": 1,
+        },
+    }
+
+
+@dataclass(frozen=True)
+class _ViewScore:
+    view: QueryView
+    position: int | None
+    scores: dict[str, float]
+    postings_screened: int
+
+
+def _fuse_candidate_scores(
+    scores_by_view: Sequence[Mapping[str, float]], *, mode: str
+) -> dict[str, float]:
+    if not scores_by_view:
+        return {}
+    identities = set().union(*(scores.keys() for scores in scores_by_view))
+    if mode == "mean":
+        divisor = len(scores_by_view)
+        return {
+            identity: sum(scores.get(identity, 0.0) for scores in scores_by_view) / divisor
+            for identity in identities
+            if sum(scores.get(identity, 0.0) for scores in scores_by_view) > 0
+        }
+    if mode == "max":
+        return {
+            identity: max(scores.get(identity, 0.0) for scores in scores_by_view)
+            for identity in identities
+            if max(scores.get(identity, 0.0) for scores in scores_by_view) > 0
+        }
+    raise BaselineInputError(f"Unsupported fusion mode {mode!r}.")
+
+
+def _score_from_candidate_scores(query: QuerySpec, scores: Mapping[str, float]) -> QueryScore:
+    return score_ranked_identities(query.identity, query.identity, _rank_score_map(scores))
+
+
+def _view_budget_label(value: int | None) -> str:
+    return "all" if value is None else str(value)
+
+
+def _paired_multiview_row(
+    *,
+    run_id: str,
+    cohort: str,
+    regime: str,
+    cap: int,
+    view_budget: str,
+    method: str,
+    v0_scores: Mapping[str, float],
+    method_scores: Mapping[str, float],
+    eligible: Mapping[str, bool],
+    n_resamples: int,
+    seed: int,
+) -> dict[str, Any]:
+    common = sorted(query_id for query_id, value in eligible.items() if value)
+    base = {
+        "producing_run_id": run_id,
+        "cohort": cohort,
+        "regime": regime,
+        "candidate_cap": cap,
+        "view_budget": view_budget,
+        "comparison": f"{method}-V0",
+        "n_full_cohort": len(v0_scores),
+        "n_common_eligible": len(common),
+        "bootstrap_resamples": n_resamples,
+        "bootstrap_seed": seed,
+    }
+    if not common:
+        return {**base, "status": "no_common_eligible_queries"}
+    bootstrap = paired_bootstrap_mrr_difference(
+        {query_id: v0_scores[query_id] for query_id in common},
+        {query_id: method_scores[query_id] for query_id in common},
+        n_resamples=n_resamples,
+        seed=seed,
+    )
+    return {
+        **base,
+        "status": "paired_bootstrap_complete",
+        "mrr_delta": bootstrap.observed_delta,
+        "ci95_low": bootstrap.ci_low,
+        "ci95_high": bootstrap.ci_high,
+        "n_improved": bootstrap.n_improved,
+        "n_worsened": bootstrap.n_worsened,
+        "n_tied": bootstrap.n_tied,
+    }
+
+
+def _multiview_row(
+    *,
+    run_id: str,
+    cohort: str,
+    regime: str,
+    cap: int,
+    view_budget: str,
+    method: str,
+    scores: Sequence[QueryScore],
+    selections: Mapping[str, CandidateSelection],
+    eligible: Mapping[str, bool],
+    fallbacks: Mapping[str, bool],
+    notes: str,
+) -> dict[str, Any]:
+    row = _aggregate_baseline_row(
+        run_id=run_id,
+        cohort=cohort,
+        regime=regime,
+        cap=cap,
+        baseline_id=method,
+        method="nearest_neighbor_fingerprint_propagation_fallback",
+        scores=scores,
+        selections=selections,
+        notes=notes,
+    )
+    row.update(
+        {
+            "view_budget": view_budget,
+            "n_common_eligible": sum(eligible.values()),
+            "n_fallback_to_V0": sum(fallbacks.values()),
+            "candidate_universe_fixed": True,
+            "source_blind_scoring": True,
+        }
+    )
+    return row
+
+
+def run_multiview(
+    *,
+    root: Path,
+    config: dict[str, Any],
+    config_path: Path,
+    run: Any,
+    cohort: str,
+    regime: str,
+) -> dict[str, Any]:
+    """Compare fixed-universe B2 score fusion across frozen within-source views."""
+
+    del config_path
+    audit, splits = _stage_inputs(root)
+    index, cache_artifacts, cache_status = load_or_build_sparse_index(root, audit)
+    catalog = _load_candidate_catalog(root, audit)
+    queries = _load_queries(root, splits, cohort)
+    r2_exclusions = _read_r2_exclusions(root, splits)
+    r2_mask = _r2_reference_mask(index, r2_exclusions)
+    requested_regimes = _requested_regimes(regime)
+    _assert_r2_exclusions(index, r2_exclusions, queries, requested_regimes)
+    fingerprints = _FingerprintCache()
+    n_resamples = int(config.get("evaluation", {}).get("bootstrap_resamples", 2_000))
+    seed = int(config.get("seed", 20_260_916))
+    table_rows: list[dict[str, Any]] = []
+    comparison_rows: list[dict[str, Any]] = []
+    b2_artifact_rows: list[dict[str, Any]] = []
+
+    for selected_regime in requested_regimes:
+        for cap in _candidate_caps(cohort):
+            cached_views: dict[str, tuple[CandidateSelection, tuple[_ViewScore, ...]]] = {}
+            for query in queries:
+                selection, _ = _candidate_selection_for_query(
+                    catalog, index, query, selected_regime, cap
+                )
+                positions = _query_positions(index, query)
+                allowed_mask = _reference_mask(index, query, positions, selected_regime, r2_mask)
+                view_scores: list[_ViewScore] = []
+                for view, position in zip(query.views, positions, strict=True):
+                    if position is None:
+                        scores, postings = {}, 0
+                    else:
+                        scores, postings = nearest_neighbor_fingerprint_scores(
+                            index,
+                            position,
+                            allowed_mask,
+                            selection,
+                            catalog,
+                            fingerprints,
+                        )
+                    view_scores.append(
+                        _ViewScore(
+                            view=view,
+                            position=position,
+                            scores=scores,
+                            postings_screened=postings,
+                        )
+                    )
+                cached_views[query.identity] = (selection, tuple(view_scores))
+                b2_artifact_rows.append(
+                    {
+                        "producing_run_id": run.run_id,
+                        "query_id": query.identity,
+                        "query_source": query.query_source,
+                        "cohort": cohort,
+                        "regime": selected_regime,
+                        "candidate_cap": cap,
+                        "method": "nearest_neighbor_fingerprint_propagation_fallback",
+                        "source_blind_scoring": True,
+                        "views": [
+                            {
+                                "row_index": result.view.row_index,
+                                "view_rank": result.view.view_rank,
+                                "is_merged_energy": result.view.is_merged_energy,
+                                "spectrum_supported": result.position is not None,
+                                "postings_screened": result.postings_screened,
+                                "candidate_scores_top25": [
+                                    {"identity": identity, "score": score}
+                                    for identity, score in sorted(
+                                        result.scores.items(), key=lambda item: (-item[1], item[0])
+                                    )[:25]
+                                ],
+                            }
+                            for result in view_scores
+                        ],
+                    }
+                )
+
+            for budget in (1, 2, 4, None):
+                view_budget = _view_budget_label(budget)
+                method_scores: dict[str, list[QueryScore]] = {
+                    method: [] for method in ("V0", "V1", "V2", "V3", "V4", "V5", "O1")
+                }
+                reciprocal_ranks: dict[str, dict[str, float]] = {
+                    method: {} for method in method_scores
+                }
+                eligibility: dict[str, dict[str, bool]] = {
+                    method: {} for method in method_scores
+                }
+                fallbacks: dict[str, dict[str, bool]] = {
+                    method: {} for method in method_scores
+                }
+                selections: dict[str, CandidateSelection] = {}
+                for query in queries:
+                    selection, all_views = cached_views[query.identity]
+                    selections[query.identity] = selection
+                    considered = all_views if budget is None else all_views[:budget]
+                    primary = all_views[0] if all_views else None
+                    v0_map = primary.scores if primary is not None and primary.position is not None else {}
+                    available = [result for result in considered if result.position is not None]
+                    singleton = [result for result in available if not result.view.is_merged_energy]
+                    merged = [result for result in available if result.view.is_merged_energy]
+                    method_maps: dict[str, Mapping[str, float]] = {"V0": v0_map}
+                    method_eligible = {
+                        "V0": primary is not None and primary.position is not None,
+                        "V1": len(available) >= 2,
+                        "V2": len(available) >= 2,
+                        "V3": bool(singleton),
+                        "V4": bool(merged),
+                        "V5": bool(singleton) and bool(merged),
+                    }
+                    method_maps["V1"] = (
+                        _fuse_candidate_scores([result.scores for result in available], mode="mean")
+                        if method_eligible["V1"]
+                        else v0_map
+                    )
+                    method_maps["V2"] = (
+                        _fuse_candidate_scores([result.scores for result in available], mode="max")
+                        if method_eligible["V2"]
+                        else v0_map
+                    )
+                    method_maps["V3"] = (
+                        _fuse_candidate_scores([result.scores for result in singleton], mode="mean")
+                        if method_eligible["V3"]
+                        else v0_map
+                    )
+                    method_maps["V4"] = (
+                        _fuse_candidate_scores([result.scores for result in merged], mode="mean")
+                        if method_eligible["V4"]
+                        else v0_map
+                    )
+                    method_maps["V5"] = (
+                        _fuse_candidate_scores([result.scores for result in available], mode="mean")
+                        if method_eligible["V5"]
+                        else v0_map
+                    )
+                    for method in ("V0", "V1", "V2", "V3", "V4", "V5"):
+                        score = _score_from_candidate_scores(query, method_maps[method])
+                        method_scores[method].append(score)
+                        reciprocal_ranks[method][query.identity] = score.reciprocal_rank
+                        eligibility[method][query.identity] = method_eligible[method]
+                        fallbacks[method][query.identity] = method != "V0" and not method_eligible[method]
+
+                    view_query_scores = [
+                        _score_from_candidate_scores(query, result.scores) for result in available
+                    ]
+                    if view_query_scores:
+                        oracle = max(
+                            view_query_scores,
+                            key=lambda score: (score.reciprocal_rank, -score.answer_rank if score.answer_rank else 0),
+                        )
+                    else:
+                        oracle = method_scores["V0"][-1]
+                    method_scores["O1"].append(oracle)
+                    reciprocal_ranks["O1"][query.identity] = oracle.reciprocal_rank
+                    eligibility["O1"][query.identity] = len(available) >= 2
+                    fallbacks["O1"][query.identity] = len(available) < 2
+
+                notes = {
+                    "V0": "Fixed label-free quality-selected primary view.",
+                    "V1": "Mean of comparable per-candidate B2 scores across available views; V0 fallback outside common multiview subset.",
+                    "V2": "Maximum per-candidate B2 score across available views; V0 fallback outside common multiview subset.",
+                    "V3": "Singleton-energy rows with fixed mean fusion; V0 fallback when absent.",
+                    "V4": "Merged-energy rows with fixed mean fusion; V0 fallback when absent.",
+                    "V5": "Union of singleton and merged rows with fixed mean fusion; V0 fallback unless both are present.",
+                    "O1": "Oracle best individual-view reciprocal rank after seeing the answer; diagnostic only, never deployable.",
+                }
+                for method, scores in method_scores.items():
+                    table_rows.append(
+                        _multiview_row(
+                            run_id=run.run_id,
+                            cohort=cohort,
+                            regime=selected_regime,
+                            cap=cap,
+                            view_budget=view_budget,
+                            method=method,
+                            scores=scores,
+                            selections=selections,
+                            eligible=eligibility[method],
+                            fallbacks=fallbacks[method],
+                            notes=notes[method],
+                        )
+                    )
+                for method in ("V1", "V2", "V3", "V4", "V5", "O1"):
+                    comparison_rows.append(
+                        _paired_multiview_row(
+                            run_id=run.run_id,
+                            cohort=cohort,
+                            regime=selected_regime,
+                            cap=cap,
+                            view_budget=view_budget,
+                            method=method,
+                            v0_scores=reciprocal_ranks["V0"],
+                            method_scores=reciprocal_ranks[method],
+                            eligible=eligibility[method],
+                            n_resamples=n_resamples,
+                            seed=seed,
+                        )
+                    )
+
+    multiview_path = root / "tables" / "multiview.csv"
+    comparison_path = root / "tables" / "paired_comparisons.csv"
+    b2_path = run.directory / f"b2_multiview_scores-{cohort}-{regime}.jsonl"
+    _append_csv(
+        multiview_path,
+        table_rows,
+        ["producing_run_id", "cohort", "regime", "candidate_cap", "view_budget", "baseline_id"],
+    )
+    _append_csv(
+        comparison_path,
+        comparison_rows,
+        ["producing_run_id", "cohort", "regime", "candidate_cap", "view_budget", "comparison"],
+    )
+    _write_jsonl(b2_path, b2_artifact_rows)
+    index_manifest = next((path for path in cache_artifacts if "manifest" in path.name), None)
+    return {
+        "artifacts": [
+            str(path)
+            for path in (multiview_path, comparison_path, b2_path, index_manifest)
+            if path is not None
+        ],
+        "metrics_path": str(multiview_path),
+        "n_identities_attempted": len(queries),
+        "n_identities_scored": len(queries),
+        "summary": {
+            "cohort": cohort,
+            "regimes": list(requested_regimes),
+            "candidate_caps": list(_candidate_caps(cohort)),
+            "queries": len(queries),
+            "sparse_index_cache": cache_status,
+            "candidate_catalog": catalog.provenance,
+            "methods": ["V0", "V1", "V2", "V3", "V4", "V5", "O1"],
+            "view_budgets": ["1", "2", "4", "all"],
+            "bootstrap_resamples": n_resamples,
+            "cpu_workers_used": 1,
+        },
+    }
