@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — report/selection safeguards validated; frozen confirmation baselines are next**.
+Status: **in progress — confirmation baseline independently validated; frozen selected fusion comparison is next**.
 
-- Last updated UTC: 2026-09-16T18:52:14Z
-- Current stage: run the frozen confirmation baseline (R1/R2) and then exactly the selected V1-versus-V0 R2 fusion comparison; do not open any other confirmation multiview setting.
-- Latest committed milestone: `40b427c multiview: record compatible development ablation`; report/selection safeguards are complete and ready for their local milestone commit.
+- Last updated UTC: 2026-09-16T19:04:12Z
+- Current stage: commit the independently validated confirmation baseline, then run exactly the frozen V1-versus-V0 R2/cap-200/all-compatible-view fusion comparison; do not open any other confirmation multiview setting.
+- Latest committed milestone: `92acff0 report: gate confirmation evidence and preserve supersessions`; the confirmation baseline evidence is ready for its local milestone commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation and no active transfer. Development multiview `multiview-20260916T183006Z-df9e3074` completed in 491.34 s with parent peak RSS 3.38 GiB, reusing the validated full sparse index cached on private Weka.
-- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview is complete and selected V1 mechanically for confirmation; report provenance safeguards are now test-validated and complete before confirmation execution. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: after this milestone commit, run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort confirmation --config configs/exp001.yaml --workers 8`; only after independent accounting, run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort confirmation --regime R2 --config configs/exp001.yaml --workers 8`.
+- Running job IDs: no Slurm allocation, active transfer, or baseline process. Confirmation baseline `baseline-20260916T185319Z-3d0b005e` completed in 364.09 s with parent peak RSS 3.21 GiB, reusing the validated full sparse index cached on private Weka.
+- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview selected V1 mechanically; the confirmation baseline passed independent accounting, and the remaining frozen multiview comparison is V1−V0 only. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Next command: after this milestone commit, run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort confirmation --regime R2 --config configs/exp001.yaml --workers 8`; it is constrained to the immutable selection V1−V0 and must be independently validated before interpretation.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -42,6 +42,16 @@ Status: **in progress — report/selection safeguards validated; frozen confirma
 - Independent validation passed all filter record/hash counts, retained-primary and content-exclusion assertions, 56 aggregate rows, 48 paired rows, fixed-candidate-universe flags, calibration status, and linkage of the selected pair to the immutable selection manifest.
 - At R2/cap-200/all-compatible views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). O1−V0 is +0.0505 (+0.0269 to +0.0782) but is answer-aware and nondeployable. No deployable multiview gain is supported on development.
 - The deterministic predeclared rule nevertheless freezes V1 (the larger V1/V2 development delta) for exactly one confirmation V1−V0 comparison. This is a selection protocol action, not evidence of V1 benefit.
+
+
+## Confirmation baseline update (2026-09-16T19:04:12Z)
+
+- Held-out baseline `baseline-20260916T185319Z-3d0b005e` scored all 512 frozen confirmation identities in R1/R2 at cap 200 using commit `92acff0`, the validated full Weka sparse index, and no GPU. It completed in 364.09 s with parent peak RSS 3.21 GiB.
+- Independent read-only validation passed terminal/checkpoint hashes, frozen confirmation identities/sources, R2 exclusion membership, six aggregate rows, 1,024 per-query failure rows, six paired comparisons, 1,024 B2 JSONL records, all reciprocal-rank/coverage decompositions, and every 2,000-resample paired bootstrap result.
+- Measured documented-rule local P0 answer coverage is 294 / 512 full and mass eligible (57.42%), and 261 / 512 after the cap-200 shortlist (50.98%), in both R1/R2. P1 remains unrun because no pinned COCONUT asset exists.
+- Measured R1 MRR@25 is B0 0.3394, B1 0.4396, B2 0.2655. B1−B0 is +0.1002 (95% bootstrap interval +0.0671 to +0.1313; n=512). This is an R1 retrieval comparison, not evidence that the constructed-zero R2 B1 path is a deployable ranker.
+- Measured R2 MRR@25 is B0 0.3394, B1 0.0000 by construction, B2 0.0864. B2−B0 is −0.2530 (-0.2936 to -0.2158; n=512). The P0 survival deficit is a candidate-coverage finding, but no P1/common-answer expansion exists yet to establish an expansion effect.
+- These are documented-rule local evaluations, not executable-official-scorer results. The unresolved 71,341 / 2,539,608 auxiliary identity disagreement and source-by-identity pseudo-group limitation remain active.
 
 
 ## Reporting and confirmation-provenance update (2026-09-16T18:52:14Z)
@@ -79,7 +89,7 @@ Status: **in progress — report/selection safeguards validated; frozen confirma
 - [x] Build identity index and audit sources/ions/energy
 - [x] Independently validate immutable audit artifacts and documented-rule identity readiness
 - [x] Enforce validation pointer/hash gate; construct and independently read back frozen cohorts and R1/R2 exclusions
-- [ ] Run baseline smoke profile, then required diagnostics
+- [x] Run baseline smoke profile and frozen R1/R2 development/confirmation diagnostics
 - [ ] Run controlled multiview comparisons
 - [x] Audit model compatibility; optional inference remains gated and unrun
 - [ ] Freeze selected comparison; evaluate confirmation once
