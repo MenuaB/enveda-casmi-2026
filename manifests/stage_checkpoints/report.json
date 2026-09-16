@@ -1,0 +1,26 @@
+{
+  "artifact_hashes": {
+    "reports/EXP001_DECISION.md": "6b0c4d8ad772f386a0bee567be59ade9a14777611815a41564b0414eb56e2d9c",
+    "reports/EXP001_FULL_REPORT.md": "08686dff22ed8c1eeee8913ac11e7bf60d8193fd363bc0f7bf6aacf136ddc144"
+  },
+  "code_commit": "fd5d54c31bc06cfbbd5992b1ee8eff990e470cad",
+  "cohort": "all",
+  "completed_utc": "2026-09-16T19:49:19.881374+00:00",
+  "config_sha256": "0d796c9342d57076f729d68ee8d79639e2095bef3c42d4a63beb3ac58924a642",
+  "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
+  "regime": "not-applicable",
+  "run_id": "report-20260916T194918Z-7922463a",
+  "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+  "stage": "report",
+  "status": "completed",
+  "summary": {
+    "audit_validation_status": "passed",
+    "baseline_rows": 36,
+    "candidate_failure_summary_rows": 117,
+    "multiview_rows": 58,
+    "paired_rows": 85,
+    "renderer": "exp001-report-v4",
+    "validation_findings": 0,
+    "verdict": "Candidate coverage is the most defensible immediate premise: the R2 B0 control retains 0.5098 of the frozen `confirmation` cohort after the P0 shortlist (N=512). This is below the configured 0.7000 survival screen; the saved multiview/ranking evidence does not establish a deployable alternative."
+  }
+}

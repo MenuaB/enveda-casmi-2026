@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — final smoke reproduction validated; final report rerender and commit remain**.
+Status: **complete — final reports, provenance, and fresh-process reproduction validated; final local handoff commit is this update**.
 
-- Last updated UTC: 2026-09-16T19:48:53Z
-- Current stage: commit the post-multiview append-only checkpoint-status refinement and smoke reproduction record, rerender final reports, verify them, then make the final local commit.
-- Latest committed milestone: `96c6606 report: record commands and conditional R3 scope`; the final smoke reproduction and post-multiview checkpoint-status refinement are ready for their local milestone commit.
+- Last updated UTC: 2026-09-16T19:50:58Z
+- Current stage: final local handoff commit. All in-scope data acquisition, audit, R1/R2 baseline, selected multiview, compatibility audit, report rendering, and reproducibility checks are complete; R3/generator recovery remains intentionally not run and explicitly documented.
+- Latest committed milestone: `fd5d54c repro: verify fresh frozen smoke result`; final report artifacts and this completion update are staged for the final local handoff commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
 - Running job IDs: no Slurm allocation, active transfer, baseline, multiview, report, or validation process. Fresh smoke reproduction `baseline-20260916T194505Z-f3c2a357` completed in 54.31 s with parent peak RSS 3.23 GiB, reusing the validated full sparse index cached on private Weka.
 - Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview selected V1 mechanically; both confirmation baseline and the only allowed V1−V0 multiview comparison passed independent accounting. No deployable fusion gain is supported. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: after this milestone commit, rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage report --config configs/exp001.yaml --workers 8`, verify zero rendering findings and final artifact hashes, then commit the handoff.
+- Reproduction commands: exact saved executable/arguments for every stage are in `reports/EXP001_DECISION.md` and `reports/EXP001_FULL_REPORT.md`; CPU-heavy scored runs used `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8` and `--workers 8`.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -42,6 +42,15 @@ Status: **in progress — final smoke reproduction validated; final report reren
 - Independent validation passed all filter record/hash counts, retained-primary and content-exclusion assertions, 56 aggregate rows, 48 paired rows, fixed-candidate-universe flags, calibration status, and linkage of the selected pair to the immutable selection manifest.
 - At R2/cap-200/all-compatible views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). O1−V0 is +0.0505 (+0.0269 to +0.0782) but is answer-aware and nondeployable. No deployable multiview gain is supported on development.
 - The deterministic predeclared rule nevertheless freezes V1 (the larger V1/V2 development delta) for exactly one confirmation V1−V0 comparison. This is a selection protocol action, not evidence of V1 benefit.
+
+
+## Final report and handoff update (2026-09-16T19:50:58Z)
+
+- Final render `report-20260916T194918Z-7922463a` completed with **zero report validation findings**. It renders 36 baseline aggregate rows, 85 paired rows, 58 multiview aggregate rows, and 117 failure-summary rows without pooling superseded evidence.
+- Final report terminal hashes verify current artifacts: `reports/EXP001_DECISION.md` SHA-256 `6b0c4d8ad772f386a0bee567be59ade9a14777611815a41564b0414eb56e2d9c`; `reports/EXP001_FULL_REPORT.md` SHA-256 `08686dff22ed8c1eeee8913ac11e7bf60d8193fd363bc0f7bf6aacf136ddc144`; report checkpoint SHA-256 `94d7998db45edef1e86c93c3fdbebaae9a1ea5835352c36d117dab5d1ead08a8`.
+- Final full-suite validation: 88 tests passed and 10 subtests passed. The data symlink resolves exactly to `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001`; `du -shL data` is 4.5 GiB and the Weka filesystem retains about 38 TiB free. No regular project file larger than 100 MiB exists outside the Weka data link.
+- Ledger-recorded terminal stage use totals 4,978.15 s across 20 unique runs (0 GPU-hours; maximum recorded process RSS 8.87 GiB). The independent multiview raw-input replay added 428.94 s of read-only CPU verification outside that stage ledger; its earlier dropped-stdout attempt is preserved as a validation retry, not a scientific run.
+- Final outcome: candidate coverage is the most defensible initial premise from P0-only evidence; a pinned P1/common-answer comparison is the one next experiment. P1, executable official scorer fidelity, runnable pretrained generator inference, and R3 generator recovery remain explicitly untested/blocked as documented in the reports.
 
 
 ## Final smoke reproduction update (2026-09-16T19:48:53Z)
@@ -118,8 +127,8 @@ Status: **in progress — final smoke reproduction validated; final report reren
 - [x] Run controlled development multiview and the one frozen confirmation comparison
 - [x] Audit model compatibility; optional inference remains gated and unrun
 - [x] Freeze selected comparison; evaluate confirmation once
-- [ ] Write decision/full reports; verify values and reproducibility
-- [ ] Commit final handoff and record remaining work
+- [x] Write decision/full reports; verify values and reproducibility
+- [x] Commit final handoff and record remaining work
 
 ## Resume note
 
