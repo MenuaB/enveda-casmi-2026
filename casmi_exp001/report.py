@@ -13,7 +13,7 @@ from typing import Any, Iterable, Mapping
 from .util import atomic_text, git_head, read_json, sha256_file, utc_now
 
 
-REPORT_VERSION = "exp001-report-v3"
+REPORT_VERSION = "exp001-report-v4"
 NOT_RUN = "not run"
 NOT_REPORTED = "not reported"
 
@@ -1043,13 +1043,61 @@ def _model_hits(table: Table, findings: Findings) -> tuple[str, str]:
     return "; ".join(hits) if hits else NOT_RUN, "\n".join(statuses)
 
 
-def _commands(root: Path, statuses: Mapping[str, str]) -> str:
+def _recorded_stage_command(
+    root: Path,
+    ledger: Iterable[Mapping[str, Any]],
+    *,
+    stage: str,
+    cohort: str | None = None,
+    regime: str | None = None,
+) -> str | None:
+    candidates = [
+        row
+        for row in ledger
+        if row.get("event") == "completed"
+        and row.get("stage") == stage
+        and (cohort is None or row.get("cohort") == cohort)
+        and (regime is None or row.get("regime") == regime)
+        and isinstance(row.get("run_id"), str)
+    ]
+    for row in sorted(candidates, key=lambda item: str(item.get("timestamp_utc", "")), reverse=True):
+        terminal = root / "runs" / str(row["run_id"]) / "run_terminal.json"
+        data = _read_json(terminal, Findings())
+        if isinstance(data, dict) and isinstance(data.get("command"), str):
+            return data["command"]
+    return None
+
+
+def _commands(root: Path, statuses: Mapping[str, str], ledger: Iterable[Mapping[str, Any]]) -> str:
+    """Render actual recorded commands, falling back only when a terminal file is absent."""
+
+    specifications = (
+        ("acquire (current full release revalidation)", "acquire", None, None, "--stage acquire --config configs/exp001.yaml --workers 1 --force"),
+        ("audit", "audit", None, None, "--stage audit --config configs/exp001.yaml --workers 8"),
+        ("audit validation", "audit_validate", None, None, "--stage audit_validate --config configs/exp001.yaml --cohort all --regime not-applicable --workers 8"),
+        ("split", "split", None, None, "--stage split --config configs/exp001.yaml --workers 8"),
+        ("repaired smoke baseline", "baseline", "smoke", None, "--stage baseline --cohort smoke --config configs/exp001.yaml --workers 8"),
+        ("development baseline", "baseline", "development", None, "--stage baseline --cohort development --config configs/exp001.yaml --workers 8"),
+        ("confirmation baseline", "baseline", "confirmation", None, "--stage baseline --cohort confirmation --config configs/exp001.yaml --workers 8"),
+        ("development multiview", "multiview", "development", "R2", "--stage multiview --cohort development --regime R2 --config configs/exp001.yaml --workers 8"),
+        ("confirmation multiview", "multiview", "confirmation", "R2", "--stage multiview --cohort confirmation --regime R2 --config configs/exp001.yaml --workers 8"),
+        ("compatibility", "compatibility", None, None, "--stage compatibility --config configs/exp001.yaml --workers 1"),
+        ("report", "report", None, None, "--stage report --config configs/exp001.yaml --workers 8"),
+    )
+    executable = ".venv/bin/python -m casmi_exp001.run"
     entries = []
-    for stage in ("acquire", "audit", "audit_validate", "split", "baseline", "multiview", "compatibility", "report"):
-        cohort = " --cohort smoke --regime R1" if stage == "baseline" else " --cohort development --regime R2" if stage == "multiview" else ""
-        resume = " --resume" if "completed (verified" in statuses.get(stage, "") else ""
-        entries.append(f"# {stage}: {statuses.get(stage, NOT_RUN)}\npython -m casmi_exp001.run --stage {stage} --config configs/exp001.yaml{cohort}{resume}")
-    return f"Run from the repository root using the recorded environment. These are resume/reproduction commands, not a claim every stage executed:\n\n```bash\n" + "\n\n".join(entries) + "\n```"
+    for label, stage, cohort, regime, fallback in specifications:
+        command = _recorded_stage_command(
+            root, ledger, stage=stage, cohort=cohort, regime=regime
+        )
+        if command is None:
+            command = f"{executable} {fallback}"
+        entries.append(f"# {label}: {statuses.get(stage, NOT_RUN)}\n{command}")
+    return (
+        "Run from the repository root. The executable and arguments below are copied from saved terminal records when available; CPU-heavy scored stages were launched with `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8` in the parent shell. `--resume` is optional only when the recorded code/config/input hashes still match.\n\n```bash\n"
+        + "\n\n".join(entries)
+        + "\n```"
+    )
 
 
 def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run: Any, cohort: str, regime: str) -> dict[str, Any]:
@@ -1127,6 +1175,12 @@ def write_reports(*, root: Path, config: dict[str, Any], config_path: Path, run:
     coverage_matrix = _md(("Method", "Cohort", "Regime", "Run", "Cap", "Full coverage", "Mass coverage", "Shortlist coverage", "Conditional MRR@25", "MRR@25", "Evidence status"), ((row["method"], row["cohort"], row["regime"], _short(row["run_id"], 40), row["cap"], _show(row["full"]), _show(row["mass"]), _show(row["shortlist"]), _show(row["conditional_mrr"]), _show(row["mrr"]), provenance(row)) for row in baselines)) if baselines else "No candidate-coverage aggregate rows: **not run**."
     execution_inventory = _execution_inventory(baselines, multiview_rows)
     selection_summary = _frozen_selection_summary(manifests["multiview_selection"], selection_sha256)
+    r3_rows = [row for row in baselines if row["regime"].upper() == "R3"]
+    r3_statement = (
+        "R3 aggregate rows are present; interpret them only with the paired generator-recovery artifact."
+        if r3_rows
+        else "**Not run.** R3 deliberately removes candidates to test generator recovery. No compatible pretrained generator/input/checkpoint path was runnable within this experiment’s cap, so a retrieval-only forced-zero R3 run would not add generation evidence and was not substituted."
+    )
     decision = f'''# CASMI Experiment 001 — Decision Memo
 
 Generated UTC: {now}
@@ -1174,6 +1228,7 @@ Evidence category: **locally measured evidence plus explicitly marked inference*
 - No diffusion-versus-flow conclusion follows: compatibility metadata is not model inference.
 - An author-reported notebook or context claim remains author-reported until reproduced locally.
 - A missing stage is not a measured zero, and an integrity fixture is not a labeled-validation result.
+- Conditional R3 generator recovery: {r3_statement}
 
 ## Next experiment
 
@@ -1191,7 +1246,7 @@ Evidence category: **locally measured evidence plus explicitly marked inference*
 - Resource record: {resources}
 - Blockers from terminal ledger events: {"; ".join(blockers) if blockers else NOT_REPORTED}.
 
-{_commands(root, {**statuses, "report": "running at render time"})}
+{_commands(root, {**statuses, "report": "running at render time"}, ledger)}
 
 Detailed evidence and numeric validation: [EXP001_FULL_REPORT.md](EXP001_FULL_REPORT.md).
 '''
@@ -1324,6 +1379,10 @@ Absent aggregate failure attribution means **not run**, not zero failures.
 
 Author-reported interface/checkpoint claims remain author-reported. Compatibility-only is not pretrained inference; missing incremental hits are **not run**, not zero.
 
+### Conditional R3 candidate-absence recovery
+
+{r3_statement}
+
 ## Conclusions and limitations
 
 {verdict}
@@ -1354,7 +1413,7 @@ The main uncertainty is the first missing or unvalidated item in the stage table
 - Manifest paths: {", ".join(f"`{_artifact_path(path)}`" for path in MANIFEST_PATHS.values())}, plus `manifests/experiment_ledger.jsonl`.
 - Total resource record: {resources}
 
-{_commands(root, {**statuses, "report": "running at render time"})}
+{_commands(root, {**statuses, "report": "running at render time"}, ledger)}
 
 ## Report validation audit
 
