@@ -14,7 +14,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator
 
 
 def utc_now() -> str:
@@ -76,7 +76,7 @@ def git_head(root: Path) -> str | None:
 
 def git_diff_hash(root: Path) -> str | None:
     try:
-        diff = subprocess.check_output(["git", "diff", "--binary"], cwd=root)
+        diff = subprocess.check_output(["git", "diff", "--binary"], cwd=root, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.CalledProcessError):
         return None
     return sha256_bytes(diff) if diff else None
@@ -101,6 +101,147 @@ def append_jsonl(path: Path, record: dict[str, Any]) -> None:
     finally:
         os.close(descriptor)
 
+TERMINAL_EVENTS = frozenset({"completed", "failed", "blocked", "cancelled"})
+
+
+def artifact_hashes(root: Path, paths: Iterable[Path] | None) -> dict[str, str]:
+    """Hash existing supplied artifacts using stable project-relative keys."""
+    return {
+        safe_relpath(path, root): sha256_file(path)
+        for path in (paths or [])
+        if path.is_file()
+    }
+
+
+def _find_ledger_record(
+    ledger_path: Path, run_id: str, events: set[str] | frozenset[str]
+) -> dict[str, Any] | None:
+    if not ledger_path.is_file():
+        return None
+    with ledger_path.open(encoding="utf-8") as stream:
+        for line in stream:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                # A partially written historic line must not prevent recovery.
+                continue
+            if (
+                isinstance(record, dict)
+                and record.get("run_id") == run_id
+                and record.get("event") in events
+            ):
+                return record
+    return None
+
+
+def _elapsed_from_timestamp(started_timestamp: object, terminal_timestamp: str) -> float | None:
+    if not isinstance(started_timestamp, str):
+        return None
+    try:
+        started = dt.datetime.fromisoformat(started_timestamp.replace("Z", "+00:00"))
+        terminal = dt.datetime.fromisoformat(terminal_timestamp.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if started.tzinfo is None or terminal.tzinfo is None:
+        return None
+    return max(0.0, (terminal - started).total_seconds())
+
+
+def _write_json_if_absent(path: Path, value: dict[str, Any]) -> bool:
+    """Create a sidecar exactly once; return False if it is already present."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+    except FileExistsError:
+        return False
+    complete = False
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, indent=2, sort_keys=True, default=str)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        complete = True
+    finally:
+        if not complete:
+            path.unlink(missing_ok=True)
+    return True
+
+
+def reconcile_orphaned_stage_run(
+    root: Path,
+    run_id: str,
+    *,
+    status: str = "cancelled",
+    artifact_paths: Iterable[Path] | None = None,
+    error_summary: str | None = None,
+) -> dict[str, Any]:
+    """Close an orphaned start record without replacing its original provenance."""
+    if status not in {"cancelled", "failed"}:
+        raise ValueError("Recovered runs may only be marked cancelled or failed")
+    if not run_id or Path(run_id).name != run_id or run_id in {".", ".."}:
+        raise ValueError(f"Unsafe run_id: {run_id!r}")
+
+    root = root.resolve()
+    run_directory = root / "runs" / run_id
+    started_path = run_directory / "run_started.json"
+    terminal_path = run_directory / "run_terminal.json"
+    ledger_path = root / "manifests" / "experiment_ledger.jsonl"
+    started = read_json(started_path)
+    if not isinstance(started, dict):
+        raise ValueError(f"Missing or invalid start record: {started_path}")
+    if started.get("run_id") != run_id or started.get("event") != "started":
+        raise ValueError(f"Start record does not describe started run {run_id!r}")
+
+    existing_terminal = read_json(terminal_path)
+    wrote_terminal = False
+    if existing_terminal is not None:
+        if not isinstance(existing_terminal, dict) or existing_terminal.get("run_id") != run_id:
+            raise ValueError(f"Invalid terminal record: {terminal_path}")
+        if existing_terminal.get("event") not in TERMINAL_EVENTS:
+            raise ValueError(f"Terminal record is not terminal: {terminal_path}")
+        terminal = existing_terminal
+    else:
+        prior_terminal = _find_ledger_record(ledger_path, run_id, TERMINAL_EVENTS)
+        if prior_terminal is not None:
+            terminal = prior_terminal
+            _write_json_if_absent(terminal_path, terminal)
+        else:
+            original_artifacts = started.get("artifact_hashes", {})
+            if not isinstance(original_artifacts, dict):
+                raise ValueError("Start record has non-object artifact_hashes")
+            terminal_timestamp = utc_now()
+            terminal = dict(started)
+            terminal.update(
+                {
+                    "event": status,
+                    "timestamp_utc": terminal_timestamp,
+                    "started_timestamp_utc": started.get("timestamp_utc"),
+                    "elapsed_seconds": _elapsed_from_timestamp(
+                        started.get("timestamp_utc"), terminal_timestamp
+                    ),
+                    "artifact_hashes": {
+                        **original_artifacts,
+                        **artifact_hashes(root, artifact_paths),
+                    },
+                    "error_summary": error_summary
+                    or "Recovered orphaned started run after interruption or process exit.",
+                    "recovery_source": safe_relpath(started_path, root),
+                }
+            )
+            wrote_terminal = _write_json_if_absent(terminal_path, terminal)
+            if not wrote_terminal:
+                winner = read_json(terminal_path)
+                if not isinstance(winner, dict):
+                    raise ValueError(f"Invalid concurrent terminal record: {terminal_path}")
+                terminal = winner
+
+    # Restore a missing started entry after a crash between sidecar and ledger writes.
+    if _find_ledger_record(ledger_path, run_id, {"started"}) is None:
+        append_jsonl(ledger_path, started)
+    if wrote_terminal or _find_ledger_record(ledger_path, run_id, TERMINAL_EVENTS) is None:
+        append_jsonl(ledger_path, terminal)
+    return terminal
 
 def resource_snapshot() -> dict[str, Any]:
     snapshot: dict[str, Any] = {
@@ -229,5 +370,9 @@ def managed_stage(run: StageRun, seed: int) -> Iterator[StageRun]:
     run.start(seed)
     try:
         yield run
+    except KeyboardInterrupt:
+        run.finish("cancelled", error_summary="KeyboardInterrupt")
+        raise
     except Exception as exc:
         run.finish("failed", error_summary=f"{type(exc).__name__}: {exc}")
+        raise
