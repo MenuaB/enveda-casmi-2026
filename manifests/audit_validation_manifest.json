@@ -1,0 +1,77 @@
+{
+  "algorithm_version": "audit-artifact-integrity-and-identity-alignment-v1",
+  "audit_artifact_sha256": {
+    "identity_index": "11f3ffd79c419725fb51fb5dedbd1d46e94260acbc317e3c4f739a29b366285e",
+    "label_quarantine": "5be0e3f1d1a0d3c33154728b4ade64095ae8a8a48a12c08ffbc6fa79c80e8720",
+    "p0_source_snapshot": "13d71ce126767081218692691cc48437be0bc4109af15dc971d29f21f1052534",
+    "row_metadata": "4d905b494976fe89182f944bcaaf8e966369dcebcab1ebe36d255e407e251bbb",
+    "structure_identity_map": "592d667dc2a5291a1129fcbbd8e3cc0607bba9ed929b32c0ba8a22e29a364d65"
+  },
+  "audit_key": "e3ea00987d0c19b9",
+  "audit_manifest": "manifests/audits/audit-e3ea00987d0c19b9.json",
+  "audit_manifest_sha256": "796215258de12eafc22258c22c7a34bd497ffa54ac1241f8f01f0e438007065e",
+  "created_utc": "2026-09-16T17:09:09.081767+00:00",
+  "identity_alignment_compatibility": {
+    "agreement_fraction_among_valid_provided": 0.9719086567690761,
+    "interpretation": "Auxiliary release identities are audit-only and never redefine the documented scorer identity.",
+    "missing_or_invalid_provided_identity_rows": 0,
+    "official_identity_matches": 2468267,
+    "official_identity_mismatches": 71341,
+    "population": "validly normalized labeled rows only; malformed structures are quarantined",
+    "provided_identity_rows": 2539608,
+    "provided_identity_valid_format_rows": 2539608,
+    "status": "incompatible_auxiliary_identity_mismatch",
+    "valid_labeled_rows": 2539608
+  },
+  "label_quarantine_rows": 0,
+  "normalization_map_summary": {
+    "compatibility_version": "raw-smiles-to-official-identity-v1",
+    "error_categories": {},
+    "quarantined_structure_strings": 0,
+    "scored_identity_structure_strings": 277566,
+    "unique_input_structure_strings": 277566
+  },
+  "normalizer_readiness": {
+    "sentinel_identity_format_valid": true,
+    "status": "known_good_inchi_sentinel_passed"
+  },
+  "notes": [
+    "This validator reused the immutable structure-to-identity map and did not recompute molecular identities.",
+    "It streamed only release identity/source columns; no spectra were reprocessed.",
+    "The release auxiliary identity is audit evidence only and never changes the documented scorer identity."
+  ],
+  "producing_run_id": "audit_validate-20260916T170844Z-76b13d7c",
+  "release_provenance": {
+    "data_manifest": "manifests/data_manifest.json",
+    "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
+    "provided_identity_field": "inchikey14",
+    "resolved_columns": {
+      "acquisition": null,
+      "adduct": "adduct",
+      "adduct_original": "adduct_orig",
+      "collision_energy": "collision_energy_ev",
+      "formula": "molecular_formula",
+      "identifier": null,
+      "instrument": "instrument_type",
+      "intensity": "ms2_normalized_intensities",
+      "mz": "ms2_mzs",
+      "peaks": null,
+      "polarity": "ionization_mode",
+      "precursor_mz": "precursor_mz",
+      "provided_identity": "inchikey14",
+      "smiles": "normalized_smiles",
+      "source": "ingest_lib"
+    },
+    "schema_arrow_sha256": "ad38ad9ef31e85c18654c5b4d545c80a13d408e7808ab2dea95aa8436b2c6392",
+    "schema_manifest_sha256": "a4bc956395005360a1867f543c15115b02e87b6162efbed4cb067ed4554098bc",
+    "training_bytes": 3033286496,
+    "training_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-9423f90ec08b941a/train.parquet"
+  },
+  "row_metadata_integrity": {
+    "usable_labeled_rows": 2539608,
+    "valid_labeled_rows": 2539608
+  },
+  "training_sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+  "validation_key": "47fb467601a4d5bb",
+  "validation_status": "passed"
+}

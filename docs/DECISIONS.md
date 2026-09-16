@@ -80,3 +80,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: the partial artifact is retained but excluded; the replacement recomputes official identities, preserves source-specific P0 rows, records canonical and raw adducts separately, and builds pseudo-groups only where acquisition IDs are absent. No GPU or extra download budget was consumed.
 - What would reverse the decision: a shipped/equivalent official scorer that demonstrates different normalization behavior; then the replacement identity layer must be re-pinned and all derived artifacts regenerated.
 - Confirmation already examined? No; no metric or confirmation output has been opened.
+
+## D006 — retain documented-rule score identity but flag unverified scorer compatibility
+
+- Date: 2026-09-16T17:14:15Z
+- Code commit / related run IDs: corrected audit `audit-20260916T164313Z-4bffd754`; independent validation `audit_validate-20260916T170844Z-76b13d7c`; audit key `e3ea00987d0c19b9`.
+- Decision and status: implemented for all local experiment artifacts; downstream stages must consume the independently validated audit pointer and must not substitute the release auxiliary identity field.
+- Observation (with table/path, denominator, uncertainty): the corrected audit scanned 2,539,608 / 2,539,608 valid labelled and usable rows and created 274,195 local score identities under the documented RDKit 2026.03.3 rule. Independent validation found valid-format release `inchikey14` values on every row, with 2,468,267 matches and 71,341 mismatches (2.8091%; 97.1909% agreement) against that local rule. There is no executable official scorer in the authenticated current file listing, so exact public-score compatibility remains unverified.
+- Alternatives considered: redefine evaluation identity to release `inchikey14`, ignore the mismatch, or stop all local evaluation. Rejected: the published scorer wording controls the intended local rule; suppressing the mismatch would overstate confidence; and protocol requires evidence-producing baselines with caveats.
+- Why this option: it preserves the official documented rule, makes the compatibility risk quantitative and visible, and allows candidate/ranking/multiview diagnostics while preventing their presentation as executable-scorer-verified leaderboard estimates.
+- Scope, budget and comparability consequences: all subsequent results are labelled “documented-rule local evaluation.” The source-by-identity pseudo-groups are exploratory because acquisition IDs are absent. Audit artifacts are immutable private-Weka outputs and validation records their hashes before split/baseline stages run.
+- What would reverse the decision: obtain an official executable scorer or authoritative identity implementation that resolves the 71,341-row discrepancy; then rebuild audit, splits, exclusion sets, and every affected metric.
+- Confirmation already examined? No; no baseline metric or confirmation output has been opened.

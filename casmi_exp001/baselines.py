@@ -129,6 +129,7 @@ class QueryView:
     view_rank: int
     quality: float | None
     is_merged_energy: bool
+    energy_class: str = "singleton"
 
 
 @dataclass(frozen=True)
@@ -1085,16 +1086,15 @@ def _load_queries(root: Path, splits: Mapping[str, Any], cohort: str) -> tuple[Q
         if identity not in selected:
             continue
         energy_class = str(row.get("energy_class") or "").strip().lower()
+        if not energy_class:
+            energy_class = "merged" if bool(row.get("is_merged_energy")) else "singleton"
         views_by_identity[identity].append(
             QueryView(
                 row_index=int(row["row_index"]),
                 view_rank=int(row.get("view_rank") or 0),
                 quality=_finite_float(row.get("quality")),
-                is_merged_energy=(
-                    energy_class == "merged"
-                    if energy_class
-                    else bool(row.get("is_merged_energy"))
-                ),
+                is_merged_energy=energy_class == "merged",
+                energy_class=energy_class,
             )
         )
     queries = []
@@ -1450,9 +1450,9 @@ def _b1_rank(
     return tuple(hit.identity for hit in hits), postings, "indexed_jsd_screen_rerank"
 
 
+def _selection_failure(selection: CandidateSelection, score: QueryScore, method_status: str) -> str:
     if method_status.startswith("unsupported_") or method_status == "missing_or_invalid_query_spectrum":
         return method_status
-def _selection_failure(selection: CandidateSelection, score: QueryScore, method_status: str) -> str:
     if method_status == "r2_exact_library_zero_by_construction":
         return method_status
     if not selection.full_answer_present:
@@ -1507,6 +1507,15 @@ def _aggregate_baseline_row(
     metrics = aggregate_molecule_scores(scores)
     survived = {query_id: selection.shortlist_answer_present for query_id, selection in selections.items()}
     decomposition = decompose_mrr_by_candidate_survival(scores, survived)
+    surviving_scores = [score for score in scores if survived[score.query_id]]
+    conditional_hits = {
+        rank: (
+            sum(score.hit_at(rank) for score in surviving_scores) / len(surviving_scores)
+            if surviving_scores
+            else None
+        )
+        for rank in (1, 5, 10, 25)
+    }
     return {
         "producing_run_id": run_id,
         "cohort": cohort,
@@ -1530,6 +1539,11 @@ def _aggregate_baseline_row(
         / len(selections),
         "shortlist_coverage": decomposition.coverage,
         "conditional_mrr_at_25": decomposition.conditional_mrr_at_25,
+        "shortlist_survivor_count": decomposition.n_survived,
+        "conditional_hit_at_1": conditional_hits[1],
+        "conditional_hit_at_5": conditional_hits[5],
+        "conditional_hit_at_10": conditional_hits[10],
+        "conditional_hit_at_25": conditional_hits[25],
         "coverage_times_conditional_mrr": (
             decomposition.coverage * decomposition.conditional_mrr_at_25
             if decomposition.conditional_mrr_at_25 is not None
@@ -1548,7 +1562,12 @@ def _write_csv(path: Path, rows: Sequence[Mapping[str, Any]], default_fields: Se
                 fields.append(field)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     with temporary.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=fields,
+            extrasaction="ignore",
+            lineterminator="\n",
+        )
         writer.writeheader()
         writer.writerows(rows)
     temporary.replace(path)
@@ -2286,6 +2305,7 @@ def run_multiview(
                                 "row_index": result.view.row_index,
                                 "view_rank": result.view.view_rank,
                                 "is_merged_energy": result.view.is_merged_energy,
+                                "energy_class": result.view.energy_class,
                                 "spectrum_supported": result.position is not None,
                                 "postings_screened": result.postings_screened,
                                 "candidate_scores_top25": [
@@ -2342,8 +2362,8 @@ def run_multiview(
                     primary = all_views[0] if all_views else None
                     v0_map = primary.scores if primary is not None and primary.position is not None else {}
                     available = [result for result in considered if result.position is not None]
-                    singleton = [result for result in available if not result.view.is_merged_energy]
-                    merged = [result for result in available if result.view.is_merged_energy]
+                    singleton = [result for result in available if result.view.energy_class == "singleton"]
+                    merged = [result for result in available if result.view.energy_class == "merged"]
                     calibrated_by_result = {
                         id(result): calibration.transform(result.scores) for result in available
                     }

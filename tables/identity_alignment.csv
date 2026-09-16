@@ -1,0 +1,12 @@
+producing_run_id,audit_key,source,provided_identity_rows,provided_identity_valid_format_rows,official_identity_matches,official_identity_mismatches,missing_or_invalid_provided_identity_rows
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,drug_plus,0,0,0,0,2545
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,enveda-180,0,0,0,0,1153785
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,enveda-np-examples,0,0,0,0,1184
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,gnps,0,0,0,0,220849
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,masaryk,0,0,0,0,652
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,massbank,0,0,0,0,101727
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,mona,0,0,0,0,92416
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,msdial,0,0,0,0,40765
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,pluskal_ms2,0,0,0,0,527581
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,riken,0,0,0,0,347171
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,spectraverse,0,0,0,0,50933

@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — integrity repair, then corrected full-release audit**.
+Status: **in progress — audit provenance committed and validation gate ready; fixed split next**.
 
-- Last updated UTC: 2026-09-16T16:34:32Z
-- Current stage: repaired identity/source-provenance/multiview audit; acquisition provenance revalidated.
-- Latest working commit: `82ccbc7 baseline: add indexed retrieval diagnostics`; corrected audit and schema changes are staged for the next milestone commit.
+- Last updated UTC: 2026-09-16T17:28:58Z
+- Current stage: commit corrected audit outputs and tested metric accounting, then construct the fixed held-out split through the validation gate.
+- Latest working commits: `9505536 audit: gate downstream stages on validated audit`; `f1257f2 report: render validation and multiview evidence`.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation and no active transfer; hardened revalidation run `acquire-20260916T163445Z-2677b6f9` completed in 8.55 seconds.
-- Blockers: no authorization blocker. The release auxiliary `inchikey14` disagreed with locally computed documented scorer identities in 11 of a deterministic 64-row spot check, so the repaired audit computes score identities directly and records the discrepancy; no accuracy has been interpreted.
-- Next command: `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage audit --config configs/exp001.yaml --workers 8` after the integrity milestone commit.
+- Running job IDs: no Slurm allocation and no active transfer. Corrected audit `audit-20260916T164313Z-4bffd754` completed in 1,442.03 s; independent audit validation `audit_validate-20260916T170844Z-76b13d7c` completed in 24.22 s.
+- Blockers: no authorization blocker. The validation found 71,341 / 2,539,608 (2.8091%) valid release `inchikey14` values disagree with the locally pinned implementation of the documented scorer rule. The downloadable release has no executable official scorer, so all forthcoming local metrics remain documented-rule evaluations, not executable-scorer-verified scores.
+- Next command: `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage split --config configs/exp001.yaml --workers 8` after this provenance milestone commit.
 
 ## Execution update (2026-09-16T15:54:34Z)
 
@@ -36,8 +36,9 @@ Status: **in progress — integrity repair, then corrected full-release audit**.
 - [x] Commit protocol, configuration and environment choice
 - [x] Verify credential presence/access and list current official files
 - [x] Acquire/hash/validate full official data on private Weka
-- [ ] Build identity index and audit sources/ions/energy
-- [ ] Validate scorer, exclusions and frozen cohorts
+- [x] Build identity index and audit sources/ions/energy
+- [x] Independently validate immutable audit artifacts and documented-rule identity readiness
+- [ ] Enforce validation pointer/hash gate, then construct frozen cohorts and exclusion assertions
 - [ ] Run baseline smoke profile, then required diagnostics
 - [ ] Run controlled multiview comparisons
 - [x] Audit model compatibility; optional inference remains gated and unrun
@@ -55,3 +56,10 @@ Update with the exact environment activation, working directory, stage command, 
 - Cancellation reason: review found three consequential gaps—canonical `adduct` vs raw `adduct_orig` handling, source-specific P0 candidate provenance, and usable/content-deduplicated energy-diverse view selection. The ledger has a terminal `cancelled` record with the archived artifact hash.
 - A deterministic 64-row local check found 11 disagreements between the release `inchikey14` field and the locally pinned implementation of the published tautomer-canonicalize/InChIKey14 wording. This is a data/scorer-alignment observation, not an accuracy result. The corrected audit therefore computes score identities directly, reports field agreement, and does not let the auxiliary release field redefine scoring.
 - Hardened acquisition revalidation (`acquire-20260916T163445Z-2677b6f9`) reused the current immutable Weka files only after exact listing-byte, parquet, and SHA-256 checks. It transferred no new data and recorded listing SHA-256 `9d4108014f677ae9a6f7080c2eb308df8e245e5defc9160f1059dad4b9b145de`.
+
+## Corrected audit and validation update (2026-09-16T17:14:15Z)
+
+- Corrected full audit `audit-20260916T164313Z-4bffd754` scanned all 2,539,608 rows in 1,442.03 seconds (parent peak RSS 4.40 GiB; no GPU). It found 2,539,608 valid labelled and usable spectra, 277,566 distinct raw SMILES strings, and 274,195 documented-rule local score identities. Its immutable audit key is `e3ea00987d0c19b9`; the audit manifest SHA-256 is `796215258de12eafc22258c22c7a34bd497ffa54ac1241f8f01f0e438007065e`.
+- The release contains no acquisition identifier. The experiment therefore uses source-by-identity pseudo-groups for exploratory grouping only and must not claim observed within-acquisition multiview performance. All held-out split and candidate membership operations remain identity/source explicit.
+- Independent validation `audit_validate-20260916T170844Z-76b13d7c` passed artifact, source-map, schema, zero-quarantine, and score-identity readiness checks. Validation key `47fb467601a4d5bb`; pointer/manifest SHA-256 `1e4646570b268a5af5faccdecdd0c4254582406c91756675201048cd0895c3f2`.
+- The validation’s auxiliary-field audit covers every row: `inchikey14` is valid-format for 2,539,608 / 2,539,608 rows, matches 2,468,267 and mismatches 71,341 (97.1909% agreement). It does not redefine the documented score identity. This establishes a material, unresolved compatibility risk because no executable official scorer was included in the verified release listing.

@@ -1,0 +1,7 @@
+producing_run_id,audit_key,kind,name,rows
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,flag,duplicate_mz,682
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,peak_count_bin,1-10,507711
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,peak_count_bin,11-50,864292
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,peak_count_bin,129-256,295457
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,peak_count_bin,257+,445590
+audit-20260916T164313Z-4bffd754,e3ea00987d0c19b9,peak_count_bin,51-128,426558

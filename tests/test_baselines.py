@@ -18,6 +18,7 @@ from casmi_exp001.baselines import (
     BaselineInputError,
     Candidate,
     CandidateCatalog,
+    CandidateSelection,
     QuerySpec,
     QueryView,
     SpectrumRecord,
@@ -26,6 +27,8 @@ from casmi_exp001.baselines import (
     _audit_index_provenance,
     _calibration_paths,
     _fuse_candidate_scores,
+    _aggregate_baseline_row,
+    _selection_failure,
     _resolve_score_calibration,
     _index_key,
     _load_candidate_catalog,
@@ -36,6 +39,8 @@ from casmi_exp001.baselines import (
     build_sparse_index_from_records,
     entropy_retrieve,
 )
+
+from casmi_exp001.evaluation import score_ranked_identities
 
 try:
     import pyarrow as pa
@@ -265,6 +270,60 @@ class BaselineStageInputGateTest(unittest.TestCase):
                 with self.assertRaisesRegex(BaselineInputError, "validation fixture failed"):
                     _stage_inputs(root)
 
+
+class CandidateCoverageRankingAccountingTest(unittest.TestCase):
+    def _selection(self, identity: str, *, survived: bool) -> CandidateSelection:
+        candidates = (Candidate(identity, 100.0, "CC", (SOURCE_REFERENCE,)),) if survived else ()
+        return CandidateSelection(
+            query_identity=identity,
+            query_source=SOURCE_QUERY,
+            regime="R2",
+            cap=200,
+            candidates=candidates,
+            full_pool_ids=frozenset({identity}) if survived else frozenset(),
+            mass_eligible_ids=frozenset({identity}) if survived else frozenset(),
+            full_answer_present=survived,
+            mass_answer_present=survived,
+            shortlist_answer_present=survived,
+            full_pool_size=1 if survived else 0,
+            mass_eligible_size=1 if survived else 0,
+            inferred_neutral_mass=100.0 if survived else None,
+            mass_supported=survived,
+            mass_status="supported" if survived else "unsupported_adduct_or_precursor",
+        )
+
+    def test_conditional_hit_metrics_use_shortlist_survivors_only(self) -> None:
+        scores = (
+            score_ranked_identities(ID_A, ID_A, (ID_A,)),
+            score_ranked_identities(ID_B, ID_B, ()),
+        )
+        row = _aggregate_baseline_row(
+            run_id="fixture",
+            cohort="smoke",
+            regime="R2",
+            cap=200,
+            baseline_id="B2",
+            method="fixture",
+            scores=scores,
+            selections={ID_A: self._selection(ID_A, survived=True), ID_B: self._selection(ID_B, survived=False)},
+            notes="fixture",
+        )
+        self.assertEqual(row["n_molecules"], 2)
+        self.assertEqual(row["shortlist_survivor_count"], 1)
+        self.assertEqual(row["shortlist_coverage"], 0.5)
+        self.assertEqual(row["hit_at_1"], 0.5)
+        self.assertEqual(row["conditional_hit_at_1"], 1.0)
+        self.assertEqual(row["conditional_hit_at_25"], 1.0)
+        self.assertEqual(row["conditional_mrr_at_25"], 1.0)
+        self.assertEqual(row["coverage_times_conditional_mrr"], row["mrr_at_25"])
+
+    def test_unsupported_input_precedes_candidate_pool_failure_attribution(self) -> None:
+        selection = self._selection(ID_A, survived=False)
+        score = score_ranked_identities(ID_A, ID_A, ())
+        self.assertEqual(
+            _selection_failure(selection, score, "unsupported_adduct_or_precursor"),
+            "unsupported_adduct_or_precursor",
+        )
 
 class FixedUniverseFusionTest(unittest.TestCase):
     def test_zero_for_missing_view_candidate_is_deterministic(self) -> None:
