@@ -1,0 +1,35 @@
+{
+  "timestamp_utc": "2026-09-16T15:03:55.709466+00:00",
+  "python": "3.13.12 | packaged by conda-forge | (main, Feb  5 2026, 05:53:46) [GCC 14.3.0]",
+  "platform": "Linux-6.8.0-101-generic-x86_64-with-glibc2.39",
+  "logical_cpus_visible": 96,
+  "physical_ram_gib_visible": 376.57004165649414,
+  "disk_total_gib": 372529.0298461914,
+  "disk_free_gib": 39420.20529174805,
+  "credential_presence_only": {
+    "KAGGLE_API_TOKEN": false,
+    "legacy_env_pair": false,
+    "legacy_file": false,
+    "access_token_file": true
+  },
+  "scheduler_env_presence_only": {
+    "SLURM_JOB_ID": false,
+    "PBS_JOBID": false,
+    "LSB_JOBID": false,
+    "CUDA_VISIBLE_DEVICES": false
+  },
+  "git_head": {
+    "available": true,
+    "returncode": 0,
+    "stdout": "490d8a59cadf068e3d5d9fb8b8784e33afd578ff"
+  },
+  "gpu_inventory": {
+    "available": false
+  },
+  "notes": [
+    "Visible resources are not authorization or a scheduler allocation.",
+    "Credential presence does not establish validity or competition enrollment.",
+    "OAuth credentials may exist even if these presence checks are false.",
+    "The agent must inspect current Git changes separately before editing."
+  ]
+}
