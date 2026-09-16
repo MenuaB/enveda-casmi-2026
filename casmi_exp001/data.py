@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import hashlib
+import io
 import json
 import math
 import os
@@ -16,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import uuid
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,7 +26,7 @@ from typing import Any, Iterable, Iterator
 import numpy as np
 
 from .normalization import NormalizationCache, normalize_smiles
-from .util import atomic_json, atomic_text, safe_relpath, sha256_file, utc_now
+from .util import atomic_json, atomic_text, read_json, safe_relpath, sha256_file, utc_now
 
 
 COMPETITION_FILE_ROLES = {
@@ -161,56 +163,355 @@ def _run_checked(command: list[str], cwd: Path, log_path: Path) -> str:
     return result.stdout
 
 
+@dataclass(frozen=True)
+class KaggleListingFile:
+    """One exact file record from the authenticated Kaggle CSV listing."""
+
+    filename: str
+    byte_count: int
+    creation_date: str | None
+    row: dict[str, str]
+
+    def manifest_row(self) -> dict[str, Any]:
+        return {
+            "name": self.filename,
+            "bytes": self.byte_count,
+            "creation_date": self.creation_date,
+            "row": dict(self.row),
+        }
+
+
+@dataclass(frozen=True)
+class KaggleListing:
+    """Parsed listing plus a hash of the exact captured CSV content."""
+
+    sha256: str
+    header: tuple[str, ...]
+    files: dict[str, KaggleListingFile]
+
+
+def parse_kaggle_listing(listing: str) -> KaggleListing:
+    """Parse the Kaggle CLI CSV listing and reject ambiguous rows.
+
+    The result deliberately does not infer file presence from a substring.  A
+    later stage can therefore bind a staged object to the exact name and byte
+    count advertised by the authenticated listing captured for that run.
+    """
+    reader = csv.DictReader(io.StringIO(listing, newline=""))
+    if reader.fieldnames is None:
+        raise ValueError("Kaggle file listing has no CSV header")
+    raw_header = tuple(reader.fieldnames)
+    header = tuple(field.strip() for field in raw_header)
+    if raw_header != header:
+        raise ValueError(f"Kaggle file listing has whitespace in header: {reader.fieldnames}")
+    if any(not field for field in header):
+        raise ValueError(f"Kaggle file listing has an empty header field: {reader.fieldnames}")
+    by_folded_name: dict[str, str] = {}
+    for field in header:
+        folded = field.casefold()
+        if folded in by_folded_name:
+            raise ValueError(f"Kaggle file listing repeats header {field!r}")
+        by_folded_name[folded] = field
+    try:
+        name_field = by_folded_name["name"]
+        size_field = by_folded_name["size"]
+    except KeyError as exc:
+        raise ValueError(
+            "Kaggle file listing must contain exact name and size columns; "
+            f"observed: {list(reader.fieldnames)}"
+        ) from exc
+    creation_field = by_folded_name.get("creationdate")
+
+    files: dict[str, KaggleListingFile] = {}
+    for line_number, raw_row in enumerate(reader, start=2):
+        if raw_row.get(None):
+            raise ValueError(f"Kaggle file listing has extra columns on line {line_number}")
+        row = {
+            field: ("" if raw_row.get(field) is None else str(raw_row[field]).strip())
+            for field in header
+        }
+        if not any(row.values()):
+            continue
+        filename = row[name_field]
+        size_text = row[size_field]
+        if not filename:
+            raise ValueError(f"Kaggle file listing has an empty name on line {line_number}")
+        if filename in {".", ".."} or "/" in filename or "\\" in filename:
+            raise ValueError(f"Kaggle file listing has unsafe file name {filename!r}")
+        if not re.fullmatch(r"[0-9]+", size_text):
+            raise ValueError(
+                f"Kaggle file listing has non-integer size {size_text!r} for {filename!r}"
+            )
+        byte_count = int(size_text)
+        if byte_count <= 0:
+            raise ValueError(f"Kaggle file listing has non-positive size for {filename!r}")
+        if filename in files:
+            raise ValueError(f"Kaggle file listing repeats file name {filename!r}")
+        creation_date = row[creation_field] if creation_field and row[creation_field] else None
+        files[filename] = KaggleListingFile(
+            filename=filename,
+            byte_count=byte_count,
+            creation_date=creation_date,
+            row=row,
+        )
+    if not files:
+        raise ValueError("Kaggle file listing has no file rows")
+    return KaggleListing(
+        sha256=hashlib.sha256(listing.encode("utf-8")).hexdigest(),
+        header=header,
+        files=files,
+    )
+
+
+def _required_listing_files(listing: KaggleListing) -> dict[str, KaggleListingFile]:
+    missing = [filename for filename in COMPETITION_FILE_ROLES if filename not in listing.files]
+    if missing:
+        raise RuntimeError(
+            "Current listing lacks expected official interface/training files: " + ", ".join(missing)
+        )
+    return {filename: listing.files[filename] for filename in COMPETITION_FILE_ROLES}
+
+
+def _persist_listing_provenance(root: Path, listing_text: str, listing: KaggleListing) -> list[Path]:
+    """Retain the exact captured listing under a content-addressed filename."""
+    listing_directory = root / "manifests" / "kaggle_listings"
+    immutable = listing_directory / f"listing-{listing.sha256}.csv"
+    if immutable.exists():
+        if immutable.read_text(encoding="utf-8") != listing_text:
+            raise RuntimeError(f"Listing hash collision or altered immutable listing: {immutable}")
+    else:
+        atomic_text(immutable, listing_text)
+    # Preserve the historical pointer used by existing provenance while making
+    # its content-addressed counterpart the immutable source of truth.
+    current = root / "manifests" / "kaggle_files.csv"
+    atomic_text(current, listing_text)
+    return [immutable, current]
+
+
 def _safe_staging_directory(root: Path) -> Path:
     timestamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    destination = root / "data" / "downloads" / f"staging_{timestamp}"
-    destination.mkdir(parents=True, exist_ok=False)
+    downloads = root / "data" / "downloads"
+    downloads.mkdir(parents=True, exist_ok=True)
+    destination = downloads / f"staging_{timestamp}_{uuid.uuid4().hex[:8]}"
+    destination.mkdir(parents=False, exist_ok=False)
     return destination
 
 
-def _complete_staged_file(root: Path, filename: str) -> Path | None:
-    candidates = sorted((root / "data" / "downloads").glob(f"staging_*/{filename}"))
-    for candidate in reversed(candidates):
-        partial = candidate.with_suffix(candidate.suffix + ".kaggle-partial")
-        if candidate.is_file() and candidate.stat().st_size > 0 and not partial.exists():
-            return candidate
+def _staging_sidecar(staging: Path) -> Path:
+    return staging / ".casmi-acquisition-listing.json"
+
+
+def _partial_marker(path: Path) -> Path:
+    return path.with_name(path.name + ".kaggle-partial")
+
+
+def _write_staging_sidecar(staging: Path, competition: str, listing: KaggleListing) -> None:
+    atomic_json(
+        _staging_sidecar(staging),
+        {
+            "schema_version": 1,
+            "competition": competition,
+            "listing_sha256": listing.sha256,
+            "listing_header": list(listing.header),
+            "listing_files": {
+                filename: record.manifest_row()
+                for filename, record in sorted(listing.files.items())
+            },
+        },
+    )
+
+
+def _staging_matches_listing(
+    staging: Path,
+    competition: str,
+    listing: KaggleListing,
+    expected: KaggleListingFile,
+) -> bool:
+    try:
+        payload = read_json(_staging_sidecar(staging))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("schema_version") != 1:
+        return False
+    if payload.get("competition") != competition or payload.get("listing_sha256") != listing.sha256:
+        return False
+    records = payload.get("listing_files")
+    if not isinstance(records, dict):
+        return False
+    record = records.get(expected.filename)
+    if not isinstance(record, dict):
+        return False
+    return (
+        record.get("name") == expected.filename
+        and record.get("bytes") == expected.byte_count
+        and record.get("creation_date") == expected.creation_date
+    )
+
+
+def _validate_parquet_magic(path: Path) -> None:
+    size = path.stat().st_size
+    if size < 8:
+        raise ValueError(f"Parquet file is too small for header/footer validation: {path}")
+    with path.open("rb") as stream:
+        header = stream.read(4)
+        stream.seek(-4, os.SEEK_END)
+        footer = stream.read(4)
+    if header != b"PAR1" or footer != b"PAR1":
+        raise ValueError(f"Parquet file lacks required PAR1 header/footer: {path}")
+
+
+def _validate_expected_file(
+    path: Path,
+    expected: KaggleListingFile,
+    *,
+    require_no_partial_marker: bool,
+) -> None:
+    """Validate a file before it can be reused or promoted as an official object."""
+    if path.name != expected.filename:
+        raise ValueError(f"Expected exact listed name {expected.filename!r}; got {path.name!r}")
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Expected regular file for {expected.filename!r}: {path}")
+    actual_bytes = path.stat().st_size
+    if actual_bytes != expected.byte_count:
+        raise ValueError(
+            f"Expected {expected.byte_count} bytes for {expected.filename!r}; got {actual_bytes}"
+        )
+    if require_no_partial_marker and _partial_marker(path).exists():
+        raise ValueError(f"Download remains marked partial for {expected.filename!r}: {path}")
+    if path.suffix.lower() == ".parquet":
+        _validate_parquet_magic(path)
+
+
+def _complete_staged_file(
+    root: Path,
+    competition: str,
+    listing: KaggleListing,
+    expected: KaggleListingFile,
+) -> Path | None:
+    """Return only a staging object cryptographically tied to this exact listing."""
+    downloads = root / "data" / "downloads"
+    if not downloads.is_dir():
+        return None
+    candidates = sorted(path for path in downloads.glob("staging_*") if path.is_dir())
+    for staging in reversed(candidates):
+        if not _staging_matches_listing(staging, competition, listing, expected):
+            continue
+        candidate = staging / expected.filename
+        try:
+            _validate_expected_file(candidate, expected, require_no_partial_marker=True)
+        except ValueError:
+            # Historical and failed downloads stay preserved but are never
+            # silently reused as current official material.
+            continue
+        return candidate
     return None
 
 
 def _ensure_competition_file(
-    root: Path, filename: str, listing: str, log_dir: Path
+    root: Path,
+    competition: str,
+    listing: KaggleListing,
+    expected: KaggleListingFile,
+    log_dir: Path,
 ) -> Path:
-    existing = _complete_staged_file(root, filename)
-    if existing:
+    existing = _complete_staged_file(root, competition, listing, expected)
+    if existing is not None:
         return existing
     staging = _safe_staging_directory(root)
+    _write_staging_sidecar(staging, competition, listing)
+    destination = staging / expected.filename
+    marker = _partial_marker(destination)
+    marker.touch(exist_ok=False)
     command = _kaggle_command(root) + [
         "competitions",
         "download",
-        "enveda-CASMI26-molecule-id-mass-spectra",
+        competition,
         "-f",
-        filename,
+        expected.filename,
         "-p",
         str(staging),
     ]
-    _run_checked(command, root, log_dir / f"download_{filename}.log")
-    expected = staging / filename
-    if not expected.is_file():
-        files = sorted(path.name for path in staging.iterdir())
-        raise RuntimeError(f"Expected {filename} after download; observed staging files: {files}")
-    return expected
+    _run_checked(command, root, log_dir / f"download_{expected.filename}.log")
+    # Keep the marker in place on every validation failure so a later run will
+    # not mistake the failed object for a reusable download.
+    _validate_expected_file(destination, expected, require_no_partial_marker=False)
+    marker.unlink()
+    _validate_expected_file(destination, expected, require_no_partial_marker=True)
+    return destination
 
 
-def _promote_immutable(root: Path, staged: Path, filename: str, digest: str) -> Path:
+def _promote_immutable(
+    root: Path,
+    staged: Path,
+    expected: KaggleListingFile,
+) -> tuple[Path, str]:
+    """Promote only a complete listing-matched staging object into raw storage."""
+    _validate_expected_file(staged, expected, require_no_partial_marker=True)
+    digest = sha256_file(staged)
     release = root / "data" / "raw" / f"release-{digest[:16]}"
     release.mkdir(parents=True, exist_ok=True)
-    destination = release / filename
+    destination = release / expected.filename
     if destination.exists():
+        _validate_expected_file(destination, expected, require_no_partial_marker=False)
         if sha256_file(destination) != digest:
             raise RuntimeError(f"Immutable release collision at {destination}")
-        return destination
+        return destination, digest
     shutil.move(str(staged), str(destination))
-    return destination
+    _validate_expected_file(destination, expected, require_no_partial_marker=False)
+    return destination, digest
+
+
+def _manifest_raw_path(root: Path, raw_path: object) -> Path | None:
+    if not isinstance(raw_path, str) or not raw_path:
+        return None
+    path = Path(raw_path)
+    if not path.is_absolute():
+        path = root / path
+    try:
+        path.resolve().relative_to((root / "data" / "raw").resolve())
+    except ValueError:
+        return None
+    return path
+
+
+def _revalidate_pinned_release(
+    root: Path,
+    role: str,
+    expected: KaggleListingFile,
+) -> tuple[Path, str] | None:
+    """Reuse a pinned raw object only after listing, location, and hash checks."""
+    try:
+        manifest = read_json(root / "manifests" / "data_manifest.json")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(manifest, dict):
+        return None
+    for record in manifest.get("records", []):
+        if not isinstance(record, dict) or record.get("role") != role:
+            continue
+        if record.get("bytes") != expected.byte_count:
+            # The current listing differs; a fresh object is needed rather than
+            # treating an old pinned release as the latest upstream version.
+            continue
+        path = _manifest_raw_path(root, record.get("path"))
+        if path is None or path.name != expected.filename:
+            continue
+        expected_digest = record.get("sha256")
+        if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+            continue
+        try:
+            _validate_expected_file(path, expected, require_no_partial_marker=False)
+        except ValueError as exc:
+            raise RuntimeError(f"Pinned immutable release failed revalidation: {path}") from exc
+        actual_digest = sha256_file(path)
+        if actual_digest != expected_digest:
+            raise RuntimeError(f"Pinned immutable release hash mismatch: {path}")
+        if path.parent.name != f"release-{actual_digest[:16]}":
+            raise RuntimeError(f"Pinned immutable release directory is inconsistent: {path}")
+        return path, actual_digest
+    return None
 
 
 def _inspect_parquet(root: Path, path: Path, role: str) -> Path:
@@ -239,7 +540,7 @@ def acquire_data(
     """Pin the fresh official release and explicitly label non-training files."""
     log_dir = run.directory / "logs"
     kaggle = _kaggle_command(root)
-    listing = _run_checked(
+    listing_text = _run_checked(
         kaggle
         + [
             "competitions",
@@ -252,30 +553,41 @@ def acquire_data(
         root,
         log_dir / "kaggle_files.log",
     )
-    # The listing has no credential material; retain it as compact source provenance.
-    listing_path = root / "manifests" / "kaggle_files.csv"
-    atomic_text(listing_path, listing)
-    missing = [name for name in COMPETITION_FILE_ROLES if name not in listing]
-    if missing:
-        raise RuntimeError(
-            "Current listing lacks expected official interface/training files: " + ", ".join(missing)
-        )
+    listing = parse_kaggle_listing(listing_text)
+    expected_files = _required_listing_files(listing)
+    listing_artifacts = _persist_listing_provenance(root, listing_text, listing)
 
     records: list[dict[str, Any]] = []
-    artifacts: list[Path] = [listing_path]
+    artifacts: list[Path] = list(listing_artifacts)
     for filename, role in COMPETITION_FILE_ROLES.items():
-        staged = _ensure_competition_file(root, filename, listing, log_dir)
-        digest = sha256_file(staged)
-        raw = _promote_immutable(root, staged, filename, digest)
+        expected = expected_files[filename]
+        prior = _revalidate_pinned_release(root, role, expected)
+        if prior is None:
+            staged = _ensure_competition_file(
+                root, config["competition"], listing, expected, log_dir
+            )
+            raw, digest = _promote_immutable(root, staged, expected)
+            acquisition_method = "downloaded_and_promoted_after_listing_validation"
+        else:
+            raw, digest = prior
+            acquisition_method = "revalidated_existing_immutable_release"
+        _validate_expected_file(raw, expected, require_no_partial_marker=False)
         record: dict[str, Any] = {
             "path": safe_relpath(raw, root),
             "source": f"kaggle competition {config['competition']} file {filename}",
             "source_url": f"https://www.kaggle.com/competitions/{config['competition']}/data",
             "download_utc": utc_now(),
-            "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv",
+            "upstream_version": (
+                f"listing_sha256={listing.sha256}; creationDate={expected.creation_date or 'not-provided'}"
+            ),
+            "listing_sha256": listing.sha256,
+            "listing_row": expected.manifest_row(),
+            "listed_name": expected.filename,
+            "listed_bytes": expected.byte_count,
             "bytes": raw.stat().st_size,
             "sha256": digest,
             "role": role,
+            "acquisition_method": acquisition_method,
             "license_or_access": "competition access; verify rules separately",
             "scope": "full",
             "correction_status": (
@@ -302,11 +614,19 @@ def acquire_data(
         "experiment_id": config["experiment_id"],
         "created_utc": utc_now(),
         "data_mode": "full_official_release",
+        "listing": {
+            "sha256": listing.sha256,
+            "csv": safe_relpath(listing_artifacts[0], root),
+            "current_csv": safe_relpath(listing_artifacts[1], root),
+            "header": list(listing.header),
+            "rows": [record.manifest_row() for _, record in sorted(listing.files.items())],
+        },
         "records": records,
         "notes": [
             "The downloadable test.parquet is retained only for interface/schema inspection.",
             "No dummy-test row may be used as labeled validation or accuracy evidence.",
             "Full-network transfer occurred before any local row selection.",
+            "Every promoted object matched exact name and byte count from the captured listing.",
             "A release listing and file hash cannot prove semantic correction status.",
         ],
     }
@@ -319,10 +639,10 @@ def acquire_data(
         "n_identities_scored": None,
         "summary": {
             "data_mode": "full_official_release",
+            "listing_sha256": listing.sha256,
             "records": [{"role": r["role"], "bytes": r["bytes"]} for r in records],
         },
     }
-
 
 def _train_record(root: Path) -> dict[str, Any]:
     from .util import read_json
