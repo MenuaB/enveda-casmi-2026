@@ -104,3 +104,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: R1 may retain independently measured other-source spectra; R2 removes every selected identity from spectral assets; R3 additionally removes its candidate identity. Candidate structures are source-aware P0 membership and never answer-injected. Every result remains a documented-rule local evaluation.
 - What would reverse the decision: a corrected audit identity layer, changed release hash, or discovered violation of split artifact hashes/disjointness; then rebuild and revalidate the split before reuse.
 - Confirmation already examined? No; confirmation baseline or multiview metrics remain unopened.
+
+## D008 — smoke confirms exclusions; B2 representation repair is required before scale-up
+
+- Date: 2026-09-16T17:49:14Z
+- Code commit / related run IDs: smoke baseline `baseline-20260916T173856Z-b28b8db8`, split input `e6c42aa`, index audit key `e3ea00987d0c19b9`.
+- Decision and status: preserve this smoke run; repair and rerun the B2 fallback before development; do not select an H1–H4 premise or open confirmation.
+- Observation (with table/path, denominator, uncertainty): P0 contains 16 / 64 answers before/after mass filter/after cap. R1 local MRR@25 is B0 0.0938, B1 0.1731, B2 fallback 0.1105; R2 B0 0.0938, B1 0 by construction, B2 0.0336. The R1 B1−B0 paired bootstrap delta is +0.0793 (95% interval +0.0028, +0.1592; n=64). The catalog reports 2,759 source-raw-SMILES conflicts but only 119 canonical-tautomer conflicts; because B2 wrongly used the raw field and suppressed all 2,759 representations, its smoke metrics are not scale-up evidence. B0/B1/P0 coverage and exclusion checks remain valid. Every value uses the documented local rule and remains unverified against an executable official scorer.
+- Alternatives considered: scale the affected B2 result, choose a raw source representation arbitrarily, or treat B2 as the public analogue reproduction. Rejected: the immutable P0 snapshot provides canonical tautomer representations; only genuinely ambiguous canonical identities should remain unsupported; B2 deliberately has lower-fidelity fallback status.
+- Why this option: smoke establishes full-release indexing, R1/R2 masks, P0 accounting, score decomposition, and artifact persistence within the cap, while exposing a precise fallback-only representation defect before development.
+- Scope, budget and comparability consequences: the cache holds all audited spectra but no new labels are fitted. P1 remains unavailable, B1 R2 is explicitly non-evidence, and the source-by-identity grouping caveat remains active. The first smoke B2 run stays in the ledger/tables and will be labelled superseded for B2 interpretation rather than deleted.
+- What would reverse the decision: any failed output invariant, index/audit mismatch, resource cap violation, or a newly pinned P1 asset requiring a separately recorded same-cohort comparison.
+- Confirmation already examined? No; repaired smoke is next.

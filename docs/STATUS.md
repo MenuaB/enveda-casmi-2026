@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — frozen cohorts and R1/R2 exclusions verified; smoke baseline next**.
+Status: **in progress — preserve smoke evidence; repair P0 fallback representation and rerun smoke**.
 
-- Last updated UTC: 2026-09-16T17:35:45Z
-- Current stage: commit split artifacts and independent exclusion assertions, then run the required 64-identity R1/R2 smoke profile.
-- Latest working commit: `3b48843 audit: pin validated full-release evidence`; split output is ready for the next milestone commit.
+- Last updated UTC: 2026-09-16T17:52:44Z
+- Current stage: commit preserved smoke results with their B2 limitation, repair canonical P0 representation selection, then rerun smoke before development.
+- Latest working commit: `e6c42aa split: freeze and validate held-out cohorts`; initial smoke output is ready for a preservation milestone commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation and no active transfer. Split `split-20260916T173420Z-ad38cbd0` completed in 26.3 s after revalidating the immutable audit pointer and five audit artifact hashes.
-- Blockers: no authorization blocker. The validation found 71,341 / 2,539,608 (2.8091%) valid release `inchikey14` values disagree with the locally pinned implementation of the documented scorer rule. The downloadable release has no executable official scorer, so all forthcoming local metrics remain documented-rule evaluations, not executable-scorer-verified scores.
-- Next command: `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort smoke --config configs/exp001.yaml --workers 8` after the split milestone commit.
+- Running job IDs: no Slurm allocation and no active transfer. Smoke baseline `baseline-20260916T173856Z-b28b8db8` completed in 539.15 s with parent peak RSS 8.87 GiB; its full sparse index is cached on private Weka for reuse.
+- Blockers: no authorization blocker. The scorer-compatibility caveat remains. In addition, the B2 fallback used raw source-specific snapshot SMILES and suppressed 2,759 identity representations despite a canonical tautomer field being available; B2 smoke values are preserved but excluded from scale-up interpretation pending repair.
+- Next command: recompile/test the canonical P0 representation repair, commit it, then rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort smoke --config configs/exp001.yaml --workers 8`.
 
 ## Execution update (2026-09-16T15:54:34Z)
 
@@ -71,3 +71,11 @@ Update with the exact environment activation, working directory, stage command, 
 - An independent readback assertion passed: all 1,018 selected identities occur exactly once in the assignment and exactly once in the R2 identity exclusion set; all 8,422 selected query-spectrum `(identity, source, content)` tuples occur in the R1 exact-content exclusion asset.
 - Development has 181 and confirmation 356 retained multiview pseudo-groups, exceeding the configured 100-group target in both. These are source-by-identity pseudo-groups, not observed acquisitions.
 - The split Parquet artifacts (about 0.5 MiB total) are private Weka outputs under `data/processed/split-9423f90ec08b941a-e790f2b004793e78/`; no score has yet been interpreted.
+
+## Smoke baseline update (2026-09-16T17:49:14Z)
+
+- Smoke run `baseline-20260916T173856Z-b28b8db8` evaluated all 64 frozen smoke identities under R1 and R2, with B0/B1/B2 at candidate cap 200. It completed in 539.15 s with 8.87 GiB parent peak RSS and no GPU; the reuse-ready sparse index contains all 2,539,608 audited spectra and is pinned to audit key `e3ea00987d0c19b9`.
+- Measured P0 answer membership is 16 / 64 (25.0%) before filtering, after mass eligibility, and after the 200-candidate shortlist in both regimes. P1/COCONUT was not run because no pinned eligible asset is present; therefore this is P0-only coverage evidence, not a conclusion about broader chemical coverage.
+- Documented-rule local MRR@25: R1 B0 0.0938, B1 0.1731, B2 fallback 0.1105; R2 B0 0.0938, B1 0.0000 by construction, B2 fallback 0.0336. The R1 B1−B0 paired delta is +0.0793 (95% bootstrap interval +0.0028 to +0.1592; 64 identities); smoke intervals are screening-only.
+- Independent output checks passed for all six baseline rows and 128 per-query failure records: MRR equals shortlist coverage times conditional MRR, unreachable ranks are absent, all 64 R2 B1 rows are explicitly zero-by-construction, and index training/audit provenance matches the immutable audit.
+- No research decision is made from this 64-identity smoke profile. B2 is a named nearest-neighbor fingerprint-propagation fallback, not a reproduction of the public analogue ranker; all figures remain subject to the unresolved 2.8091% auxiliary identity mismatch.
