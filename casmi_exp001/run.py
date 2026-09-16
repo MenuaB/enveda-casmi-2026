@@ -38,6 +38,7 @@ from .util import (
 STAGE_TARGETS = {
     "acquire": "casmi_exp001.data:acquire_data",
     "audit": "casmi_exp001.audit:audit_data",
+    "audit_validate": "casmi_exp001.audit:validate_audit_output",
     "split": "casmi_exp001.audit:build_splits",
     "baseline": "casmi_exp001.baselines:run_baselines",
     "multiview": "casmi_exp001.baselines:run_multiview",

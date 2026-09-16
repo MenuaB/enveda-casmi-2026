@@ -32,8 +32,14 @@ from .util import atomic_json, config_hash, read_json, safe_relpath, sha256_file
 
 
 AUDIT_ALGORITHM_VERSION = "official-identity-source-snapshot-v2"
+AUDIT_VALIDATION_ALGORITHM_VERSION = "audit-artifact-integrity-and-identity-alignment-v1"
 SPLIT_ALGORITHM_VERSION = "usable-content-dedup-energy-diverse-v2"
 MISSING_SOURCE = "__missing_source__"
+NORMALIZATION_MAP_COMPATIBILITY_VERSION = "raw-smiles-to-official-identity-v1"
+
+
+class AuditIntegrityError(RuntimeError):
+    """The release or scored-identity environment is not safe to evaluate."""
 
 
 def _path(root: Path, value: str) -> Path:
@@ -93,6 +99,151 @@ def _normalise_structure_map(unique_smiles: list[str], workers: int) -> dict[str
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as executor:
         results = executor.map(_normalise_unique_smiles_worker, unique_smiles, chunksize=chunk)
         return {row["normalized_smiles"]: row for row in results}
+
+
+def _verify_normalizer_readiness() -> dict[str, object]:
+    """Fail before a release scan if the official InChI path is unavailable.
+
+    Individual malformed release structures are still returned by workers as
+    quarantine records. A known-good sentinel distinguishes those rows from a
+    broken normalizer or missing InChI backend, which must never be converted
+    into an all-row quarantine result.
+    """
+    require_official_rdkit_version()
+    try:
+        sentinel = normalize_smiles("CCO", require_official_version=True)
+    except NormalizationError as exc:
+        raise AuditIntegrityError(
+            "Official normalizer/InChI backend failed the known-good CCO sentinel; "
+            "refusing to treat a systemic normalization failure as row quarantine."
+        ) from exc
+    if not is_scored_identity(sentinel.inchikey14) or not sentinel.canonical_tautomer_smiles:
+        raise AuditIntegrityError(
+            "Official normalizer returned an invalid identity for the known-good CCO sentinel."
+        )
+    return {
+        "status": "known_good_inchi_sentinel_passed",
+        "sentinel_identity_format_valid": True,
+    }
+
+
+def _normalization_error_category(error: object) -> str:
+    """Return a stable, non-row-specific category for a quarantined structure."""
+    message = str(error).lower()
+    if "could not parse smiles" in message or "smiles must" in message:
+        return "malformed_structure"
+    if "could not canonicalize tautomer" in message:
+        return "tautomer_canonicalization_failure"
+    if "could not generate an inchikey" in message:
+        return "inchi_generation_failure"
+    return "other_normalization_failure"
+
+
+def _normalization_map_summary(structure_map: dict[str, dict[str, Any]]) -> dict[str, object]:
+    """Summarize map health without retaining per-row exception text in manifests."""
+    error_categories: Counter[str] = Counter()
+    successful = 0
+    for row in structure_map.values():
+        error = row.get("normalization_error")
+        if error is not None:
+            error_categories[_normalization_error_category(error)] += 1
+            continue
+        if is_scored_identity(row.get("identity")) and isinstance(row.get("canonical_tautomer_smiles"), str):
+            if str(row["canonical_tautomer_smiles"]).strip():
+                successful += 1
+                continue
+        error_categories["invalid_normalizer_output"] += 1
+    return {
+        "compatibility_version": NORMALIZATION_MAP_COMPATIBILITY_VERSION,
+        "unique_input_structure_strings": len(structure_map),
+        "scored_identity_structure_strings": successful,
+        "quarantined_structure_strings": sum(error_categories.values()),
+        "error_categories": dict(sorted(error_categories.items())),
+    }
+
+
+def _require_usable_normalization_map(summary: dict[str, object]) -> None:
+    """Reject an empty or systematically unusable normalization result."""
+    unique = int(summary["unique_input_structure_strings"])
+    successful = int(summary["scored_identity_structure_strings"])
+    if unique <= 0:
+        raise AuditIntegrityError(
+            "Release contains no non-empty structure strings; no scored labels can be constructed."
+        )
+    if successful <= 0:
+        raise AuditIntegrityError(
+            "No release structure produced a scored identity after official normalization; "
+            f"error categories: {summary['error_categories']}."
+        )
+
+
+def _load_normalization_map(path: Path) -> dict[str, dict[str, Any]]:
+    """Read a completed map checkpoint and reject malformed checkpoint content."""
+    import pyarrow.parquet as pq
+
+    required = {
+        "normalized_smiles",
+        "identity",
+        "canonical_tautomer_smiles",
+        "normalization_error",
+    }
+    table = pq.read_table(path)
+    missing = required.difference(table.column_names)
+    if missing:
+        raise AuditIntegrityError(
+            f"Normalization-map checkpoint is missing required fields {sorted(missing)}: {path}"
+        )
+    result: dict[str, dict[str, Any]] = {}
+    for row in table.select(sorted(required)).to_pylist():
+        raw_smiles = row["normalized_smiles"]
+        if not isinstance(raw_smiles, str) or not raw_smiles:
+            raise AuditIntegrityError(f"Normalization-map checkpoint has an invalid raw structure key: {path}")
+        if raw_smiles in result:
+            raise AuditIntegrityError(f"Normalization-map checkpoint has duplicate raw structure keys: {path}")
+        error = row["normalization_error"]
+        if error is None:
+            if not is_scored_identity(row["identity"]):
+                raise AuditIntegrityError(f"Normalization-map checkpoint has an invalid scored identity: {path}")
+            canonical = row["canonical_tautomer_smiles"]
+            if not isinstance(canonical, str) or not canonical.strip():
+                raise AuditIntegrityError(f"Normalization-map checkpoint has an invalid canonical tautomer: {path}")
+        elif not isinstance(error, str) or not error.strip():
+            raise AuditIntegrityError(f"Normalization-map checkpoint has an invalid error record: {path}")
+        result[raw_smiles] = row
+    return result
+
+
+def _identity_alignment_compatibility(
+    source_alignment: dict[str, Counter[str]], *, valid_labeled_rows: int
+) -> dict[str, object]:
+    """State whether the auxiliary release identity agrees with the scorer identity."""
+    provided = sum(counts["provided"] for counts in source_alignment.values())
+    valid_format = sum(counts["valid_format"] for counts in source_alignment.values())
+    matches = sum(counts["match"] for counts in source_alignment.values())
+    mismatches = sum(counts["mismatch"] for counts in source_alignment.values())
+    missing_or_invalid = sum(counts["missing_or_invalid"] for counts in source_alignment.values())
+    if valid_format == 0:
+        status = "unassessable_no_valid_auxiliary_identity"
+    elif mismatches:
+        status = "incompatible_auxiliary_identity_mismatch"
+    else:
+        status = "compatible_all_valid_auxiliary_identities_match"
+    return {
+        "status": status,
+        "population": "validly normalized labeled rows only; malformed structures are quarantined",
+        "valid_labeled_rows": valid_labeled_rows,
+        "provided_identity_rows": provided,
+        "provided_identity_valid_format_rows": valid_format,
+        "official_identity_matches": matches,
+        "official_identity_mismatches": mismatches,
+        "missing_or_invalid_provided_identity_rows": missing_or_invalid,
+        "agreement_fraction_among_valid_provided": matches / valid_format if valid_format else None,
+        "interpretation": (
+            "Auxiliary release identities agree with the computed official identity for every valid provided value."
+            if status == "compatible_all_valid_auxiliary_identities_match"
+            else "Auxiliary release identities are audit-only and never redefine the documented scorer identity."
+        ),
+    }
 
 
 def _parquet_write(path: Path, rows: list[dict[str, Any]], schema: Any) -> None:
@@ -346,7 +497,7 @@ def audit_data(
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    require_official_rdkit_version()
+    _verify_normalizer_readiness()
     record = data_layer._train_record(root)
     data_hash = str(record["sha256"])
     path = data_layer.training_path(root)
@@ -378,10 +529,7 @@ def audit_data(
     # Partial scan directories remain preserved and are never overwritten.
     structure_map_path = processed / f"structure-identity-map-{data_hash[:16]}-{audit_key}.parquet"
     if structure_map_path.is_file():
-        structure_map = {
-            str(row["normalized_smiles"]): row
-            for row in pq.read_table(structure_map_path).to_pylist()
-        }
+        structure_map = _load_normalization_map(structure_map_path)
         map_checkpoint_status = "reused_immutable_normalization_map"
     else:
         unique_smiles = _collect_unique_smiles(parquet, columns.smiles, batch_rows)
@@ -391,6 +539,8 @@ def audit_data(
         map_temporary.replace(structure_map_path)
         map_checkpoint_status = "built_immutable_normalization_map"
     unique_structure_count = len(structure_map)
+    normalization_map_summary = _normalization_map_summary(structure_map)
+    _require_usable_normalization_map(normalization_map_summary)
     atomic_json(
         work / "progress.json",
         {
@@ -661,6 +811,33 @@ def audit_data(
         writer.close()
         quarantine_writer.close()
 
+    usable_rows = sum(stats["usable_rows"] for stats in source_stats.values())
+    if valid_rows <= 0 or not identity_state:
+        atomic_json(
+            work / "progress.json",
+            {
+                "phase": "integrity_failed_zero_valid_labels",
+                "normalization_map": safe_relpath(structure_map_path, root),
+                "normalization_map_status": map_checkpoint_status,
+                "rows_completed": rows_scanned,
+            },
+        )
+        raise AuditIntegrityError(
+            "No valid scored labels were produced from the release; refusing to publish an evaluable audit."
+        )
+    if usable_rows <= 0:
+        atomic_json(
+            work / "progress.json",
+            {
+                "phase": "integrity_failed_zero_usable_labels",
+                "normalization_map": safe_relpath(structure_map_path, root),
+                "normalization_map_status": map_checkpoint_status,
+                "rows_completed": rows_scanned,
+            },
+        )
+        raise AuditIntegrityError(
+            "No valid scored label retained a usable spectrum; refusing to publish an evaluable audit."
+        )
     atomic_json(
         work / "progress.json",
         {
@@ -804,6 +981,274 @@ def audit_data(
         },
     }
 
+
+
+def _audit_artifact_path(root: Path, audit: dict[str, Any], name: str) -> tuple[Path, str]:
+    """Resolve and re-hash a scorer-relevant immutable audit artifact."""
+    relative = audit.get(name) or audit.get("paths", {}).get(name)
+    if not isinstance(relative, str) or not relative:
+        raise AuditIntegrityError(f"Audit manifest has no {name!r} artifact path.")
+    expected = audit.get("artifact_sha256", {}).get(name)
+    if not isinstance(expected, str) or not expected:
+        raise AuditIntegrityError(f"Audit manifest has no {name!r} artifact hash.")
+    path = _path(root, relative)
+    if not path.is_file():
+        raise AuditIntegrityError(f"Audit artifact is absent: {path}")
+    actual = sha256_file(path)
+    if actual != expected:
+        raise AuditIntegrityError(
+            f"Audit artifact hash mismatch for {name}: manifest {expected}, actual {actual}."
+        )
+    return path, actual
+
+
+def _metadata_integrity_summary(row_metadata_path: Path) -> dict[str, int]:
+    """Check that emitted labels remain scoreable and at least one spectrum is usable."""
+    import pyarrow.parquet as pq
+
+    parquet = pq.ParquetFile(row_metadata_path)
+    required = {"identity", "usable"}
+    missing = required.difference(parquet.schema_arrow.names)
+    if missing:
+        raise AuditIntegrityError(f"Row metadata lacks required fields {sorted(missing)}.")
+    usable = 0
+    invalid_identity = 0
+    for batch in parquet.iter_batches(batch_size=65_536, columns=["identity", "usable"]):
+        identities = batch.column(0).to_pylist()
+        flags = batch.column(1).to_pylist()
+        invalid_identity += sum(not is_scored_identity(value) for value in identities)
+        usable += sum(bool(value) for value in flags)
+    rows = int(parquet.metadata.num_rows) if parquet.metadata is not None else 0
+    if rows <= 0:
+        raise AuditIntegrityError("Row metadata has zero valid scored-label rows.")
+    if invalid_identity:
+        raise AuditIntegrityError(f"Row metadata contains {invalid_identity} invalid scored identities.")
+    if usable <= 0:
+        raise AuditIntegrityError("Row metadata has zero usable labeled spectra.")
+    return {"valid_labeled_rows": rows, "usable_labeled_rows": usable}
+
+
+def _release_alignment_summary(
+    parquet: Any,
+    *,
+    columns: Any,
+    structure_map: dict[str, dict[str, Any]],
+    batch_rows: int,
+) -> tuple[dict[str, Counter[str]], int, int, int]:
+    """Recompute auxiliary-identity agreement without recomputing identities or spectra."""
+    fields = [columns.smiles]
+    if columns.source:
+        fields.append(columns.source)
+    if columns.provided_identity:
+        fields.append(columns.provided_identity)
+    fields = list(dict.fromkeys(fields))
+    source_alignment: dict[str, Counter[str]] = defaultdict(Counter)
+    rows_scanned = 0
+    valid_labeled_rows = 0
+    invalid_labeled_rows = 0
+    for batch in parquet.iter_batches(batch_size=batch_rows, columns=fields):
+        for index in range(batch.num_rows):
+            rows_scanned += 1
+            raw_smiles = data_layer._text(data_layer._scalar(batch, columns.smiles, index))
+            source = data_layer._normalised_source(data_layer._scalar(batch, columns.source, index))
+            entry = structure_map.get(raw_smiles) if raw_smiles is not None else None
+            if entry is None and raw_smiles is not None:
+                raise AuditIntegrityError(
+                    "Release structure is absent from the immutable normalization-map checkpoint."
+                )
+            if entry is None or entry.get("normalization_error") is not None:
+                invalid_labeled_rows += 1
+                continue
+            identity = entry.get("identity")
+            if not is_scored_identity(identity):
+                raise AuditIntegrityError("Normalization-map checkpoint supplied an invalid scored identity.")
+            valid_labeled_rows += 1
+            provided = data_layer._text(data_layer._scalar(batch, columns.provided_identity, index))
+            if provided is not None:
+                source_alignment[source]["provided"] += 1
+                if is_scored_identity(provided):
+                    source_alignment[source]["valid_format"] += 1
+                    source_alignment[source]["match" if provided == identity else "mismatch"] += 1
+                else:
+                    source_alignment[source]["missing_or_invalid"] += 1
+            else:
+                source_alignment[source]["missing_or_invalid"] += 1
+    return source_alignment, rows_scanned, valid_labeled_rows, invalid_labeled_rows
+
+
+def _audit_validation_key(
+    *, audit_manifest_sha256: str, artifact_hashes: dict[str, str], schema_sha256: str
+) -> str:
+    payload = {
+        "algorithm_version": AUDIT_VALIDATION_ALGORITHM_VERSION,
+        "audit_manifest_sha256": audit_manifest_sha256,
+        "artifacts": dict(sorted(artifact_hashes.items())),
+        "normalizer": normalizer_status(),
+        "release_schema_sha256": schema_sha256,
+    }
+    return sha256_text(json.dumps(payload, sort_keys=True, separators=(",", ":")))[:16]
+
+
+def validate_audit_output(
+    *,
+    root: Path,
+    config: dict[str, Any],
+    config_path: Path,
+    run: Any,
+    cohort: str,
+    regime: str,
+) -> dict[str, Any]:
+    """Publish independent, immutable integrity and auxiliary-identity evidence for an audit.
+
+    This stage deliberately reuses the completed structure-to-identity map and
+    streams only release identity columns. It does not rerun normalization or
+    spectrum metadata construction, so it can validate a completed v2 audit
+    before any scoring stage consumes it.
+    """
+    import pyarrow.parquet as pq
+
+    _ = (config_path, cohort, regime)
+    normalizer_readiness = _verify_normalizer_readiness()
+    pointer_path = root / "manifests" / "audit_manifest.json"
+    pointer = read_json(pointer_path)
+    if not isinstance(pointer, dict):
+        raise AuditIntegrityError("Missing audit manifest; run the audit stage first.")
+    audit_key = pointer.get("audit_key")
+    if not isinstance(audit_key, str) or not audit_key:
+        raise AuditIntegrityError("Audit manifest has no immutable audit key.")
+    immutable_audit_path = root / "manifests" / "audits" / f"audit-{audit_key}.json"
+    if not immutable_audit_path.is_file():
+        raise AuditIntegrityError(f"Immutable audit manifest is absent: {immutable_audit_path}")
+    audit = read_json(immutable_audit_path)
+    if not isinstance(audit, dict) or audit != pointer:
+        raise AuditIntegrityError("Mutable audit pointer does not exactly match its immutable audit manifest.")
+    audit_manifest_sha256 = sha256_file(immutable_audit_path)
+
+    artifact_hashes: dict[str, str] = {}
+    artifact_paths: dict[str, Path] = {}
+    for name in (
+        "structure_identity_map",
+        "row_metadata",
+        "identity_index",
+        "p0_source_snapshot",
+        "label_quarantine",
+    ):
+        artifact_paths[name], artifact_hashes[name] = _audit_artifact_path(root, audit, name)
+    structure_map = _load_normalization_map(artifact_paths["structure_identity_map"])
+    normalization_map_summary = _normalization_map_summary(structure_map)
+    _require_usable_normalization_map(normalization_map_summary)
+    metadata_summary = _metadata_integrity_summary(artifact_paths["row_metadata"])
+    quarantine_rows = int(pq.ParquetFile(artifact_paths["label_quarantine"]).metadata.num_rows)
+
+    record = data_layer._train_record(root)
+    training_path = data_layer.training_path(root)
+    if str(record.get("sha256")) != str(audit.get("training_sha256")):
+        raise AuditIntegrityError("Current data-manifest training hash differs from the immutable audit input.")
+    expected_bytes = record.get("bytes")
+    if expected_bytes is not None and int(expected_bytes) != training_path.stat().st_size:
+        raise AuditIntegrityError("Current training file size differs from the acquired release record.")
+    parquet = pq.ParquetFile(training_path)
+    columns = data_layer.resolve_columns(parquet.schema_arrow)
+    data_layer.validate_train_schema_contract(parquet.schema_arrow, columns)
+    audited_columns = audit.get("columns")
+    if not isinstance(audited_columns, dict):
+        raise AuditIntegrityError("Audit manifest has no resolved-column provenance.")
+    current_columns = columns.as_dict()
+    for semantic, audited_field in audited_columns.items():
+        if current_columns.get(semantic) != audited_field:
+            raise AuditIntegrityError(
+                f"Release column resolution changed for {semantic!r}: audit {audited_field!r}, current {current_columns.get(semantic)!r}."
+            )
+    schema_sha256 = sha256_text(str(parquet.schema_arrow))
+    source_alignment, rows_scanned, valid_rows, invalid_rows = _release_alignment_summary(
+        parquet,
+        columns=columns,
+        structure_map=structure_map,
+        batch_rows=int(config["data"]["arrow_batch_rows"]),
+    )
+    if rows_scanned != int(audit.get("rows_scanned", -1)):
+        raise AuditIntegrityError(
+            f"Release row count changed since audit: audit {audit.get('rows_scanned')}, current {rows_scanned}."
+        )
+    if valid_rows != int(audit.get("valid_labeled_rows", -1)):
+        raise AuditIntegrityError(
+            f"Valid scored-label count changed since audit: audit {audit.get('valid_labeled_rows')}, current {valid_rows}."
+        )
+    if invalid_rows != int(audit.get("invalid_labeled_rows", -1)):
+        raise AuditIntegrityError(
+            f"Quarantined-label count changed since audit: audit {audit.get('invalid_labeled_rows')}, current {invalid_rows}."
+        )
+    if metadata_summary["valid_labeled_rows"] != valid_rows:
+        raise AuditIntegrityError("Row-metadata count does not match recomputed valid scored-label count.")
+    if quarantine_rows != invalid_rows:
+        raise AuditIntegrityError("Label-quarantine count does not match recomputed invalid-label count.")
+    identity_alignment_compatibility = _identity_alignment_compatibility(
+        source_alignment, valid_labeled_rows=valid_rows
+    )
+
+    validation_key = _audit_validation_key(
+        audit_manifest_sha256=audit_manifest_sha256,
+        artifact_hashes=artifact_hashes,
+        schema_sha256=schema_sha256,
+    )
+    validation_directory = root / "manifests" / "audit_validations"
+    validation_directory.mkdir(parents=True, exist_ok=True)
+    immutable_validation = validation_directory / f"audit-validation-{audit_key}-{validation_key}.json"
+    if immutable_validation.exists():
+        existing = read_json(immutable_validation)
+        if not isinstance(existing, dict) or existing.get("validation_key") != validation_key:
+            raise AuditIntegrityError(f"Immutable audit-validation collision: {immutable_validation}")
+        validation = existing
+    else:
+        schema_manifest = root / "manifests" / "schema_train.json"
+        validation = {
+            "created_utc": utc_now(),
+            "producing_run_id": run.run_id,
+            "validation_key": validation_key,
+            "algorithm_version": AUDIT_VALIDATION_ALGORITHM_VERSION,
+            "validation_status": "passed",
+            "audit_key": audit_key,
+            "audit_manifest": safe_relpath(immutable_audit_path, root),
+            "audit_manifest_sha256": audit_manifest_sha256,
+            "audit_artifact_sha256": artifact_hashes,
+            "training_sha256": str(record["sha256"]),
+            "release_provenance": {
+                "data_manifest": safe_relpath(root / "manifests" / "data_manifest.json", root),
+                "data_manifest_sha256": sha256_file(root / "manifests" / "data_manifest.json"),
+                "training_path": safe_relpath(training_path, root),
+                "training_bytes": training_path.stat().st_size,
+                "schema_arrow_sha256": schema_sha256,
+                "schema_manifest_sha256": sha256_file(schema_manifest) if schema_manifest.is_file() else None,
+                "resolved_columns": current_columns,
+                "provided_identity_field": columns.provided_identity,
+            },
+            "normalizer_readiness": normalizer_readiness,
+            "normalization_map_summary": normalization_map_summary,
+            "row_metadata_integrity": metadata_summary,
+            "label_quarantine_rows": quarantine_rows,
+            "identity_alignment_compatibility": identity_alignment_compatibility,
+            "notes": [
+                "This validator reused the immutable structure-to-identity map and did not recompute molecular identities.",
+                "It streamed only release identity/source columns; no spectra were reprocessed.",
+                "The release auxiliary identity is audit evidence only and never changes the documented scorer identity.",
+            ],
+        }
+        atomic_json(immutable_validation, validation)
+    pointer_validation = root / "manifests" / "audit_validation_manifest.json"
+    atomic_json(pointer_validation, validation)
+    return {
+        "artifacts": [str(immutable_validation), str(pointer_validation)],
+        "n_identities_attempted": int(audit.get("unique_input_structure_strings", 0)),
+        "n_identities_scored": int(audit.get("unique_scored_identities", 0)),
+        "summary": {
+            "audit_key": audit_key,
+            "validation_key": validation_key,
+            "identity_alignment_compatibility_status": identity_alignment_compatibility["status"],
+            "valid_labeled_rows": valid_rows,
+            "usable_labeled_rows": metadata_summary["usable_labeled_rows"],
+            "provided_identity_field": columns.provided_identity,
+        },
+    }
 
 def _metadata_pair_summary(row_metadata_path: Path) -> dict[tuple[str, str], dict[str, Any]]:
     import pyarrow.parquet as pq

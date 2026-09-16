@@ -67,6 +67,8 @@ class ColumnResolutionTest(unittest.TestCase):
         self.assertEqual(columns.polarity, "ionization_mode")
         self.assertEqual(columns.formula, "molecular_formula")
         self.assertEqual(columns.provided_identity, "inchikey14")
+        self.assertEqual(columns.as_dict()["provided_identity"], "inchikey14")
+        self.assertIn("provided_identity", columns.as_dict())
         self.assertEqual(columns.instrument, "instrument_type")
 
     def test_canonical_adduct_wins_over_raw_original_value(self) -> None:

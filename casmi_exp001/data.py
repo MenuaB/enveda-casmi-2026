@@ -72,6 +72,7 @@ class ColumnMap:
                 "polarity",
                 "acquisition",
                 "formula",
+                "provided_identity",
                 "instrument",
                 "identifier",
             )
