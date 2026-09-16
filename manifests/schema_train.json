@@ -1,0 +1,139 @@
+{
+  "timestamp_utc": "2026-09-16T15:58:07.812424+00:00",
+  "file_name": "train.parquet",
+  "bytes": 3033286496,
+  "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+  "schema": "ingest_lib: string\nnormalized_smiles: string\ninchikey: string\ninchikey14: string\nmolecular_formula: string\nionization_mode: string\ninstrument_type: string\nadduct: string\nadduct_orig: string\nprecursor_mz: double\nprecursor_error_ppm: double\nms2_mzs: list<element: double>\n  child 0, element: double\nms2_normalized_intensities: list<element: double>\n  child 0, element: double\nnum_peaks: int64\nbase_peak_intensity: double\ncollision_energy_ev: list<element: double>\n  child 0, element: double\ncollision_energy_orig: string\ncollision_energy_orig_units: string",
+  "schema_sha256": "847aec86ddff0d20260d5fc851138d99cb8398f88fa314cf1385b52301d2fed0",
+  "rows": 2539608,
+  "row_groups": [
+    {
+      "row_group": 0,
+      "rows": 131072,
+      "uncompressed_bytes": 523011668,
+      "compressed_column_bytes": 240898650
+    },
+    {
+      "row_group": 1,
+      "rows": 131072,
+      "uncompressed_bytes": 517161126,
+      "compressed_column_bytes": 238601476
+    },
+    {
+      "row_group": 2,
+      "rows": 131072,
+      "uncompressed_bytes": 526723435,
+      "compressed_column_bytes": 242071253
+    },
+    {
+      "row_group": 3,
+      "rows": 131072,
+      "uncompressed_bytes": 519691130,
+      "compressed_column_bytes": 239928730
+    },
+    {
+      "row_group": 4,
+      "rows": 131072,
+      "uncompressed_bytes": 524818640,
+      "compressed_column_bytes": 241298059
+    },
+    {
+      "row_group": 5,
+      "rows": 131072,
+      "uncompressed_bytes": 522927337,
+      "compressed_column_bytes": 240618951
+    },
+    {
+      "row_group": 6,
+      "rows": 131072,
+      "uncompressed_bytes": 521880334,
+      "compressed_column_bytes": 240627644
+    },
+    {
+      "row_group": 7,
+      "rows": 131072,
+      "uncompressed_bytes": 528409874,
+      "compressed_column_bytes": 242373829
+    },
+    {
+      "row_group": 8,
+      "rows": 131072,
+      "uncompressed_bytes": 507850344,
+      "compressed_column_bytes": 241624539
+    },
+    {
+      "row_group": 9,
+      "rows": 131072,
+      "uncompressed_bytes": 482414804,
+      "compressed_column_bytes": 265869484
+    },
+    {
+      "row_group": 10,
+      "rows": 131072,
+      "uncompressed_bytes": 253711345,
+      "compressed_column_bytes": 132062178
+    },
+    {
+      "row_group": 11,
+      "rows": 131072,
+      "uncompressed_bytes": 448716243,
+      "compressed_column_bytes": 237374951
+    },
+    {
+      "row_group": 12,
+      "rows": 131072,
+      "uncompressed_bytes": 69615348,
+      "compressed_column_bytes": 28375327
+    },
+    {
+      "row_group": 13,
+      "rows": 131072,
+      "uncompressed_bytes": 73578072,
+      "compressed_column_bytes": 29018900
+    },
+    {
+      "row_group": 14,
+      "rows": 131072,
+      "uncompressed_bytes": 72995088,
+      "compressed_column_bytes": 28950360
+    },
+    {
+      "row_group": 15,
+      "rows": 131072,
+      "uncompressed_bytes": 73796257,
+      "compressed_column_bytes": 29115452
+    },
+    {
+      "row_group": 16,
+      "rows": 131072,
+      "uncompressed_bytes": 74876555,
+      "compressed_column_bytes": 24481545
+    },
+    {
+      "row_group": 17,
+      "rows": 131072,
+      "uncompressed_bytes": 48891615,
+      "compressed_column_bytes": 20779290
+    },
+    {
+      "row_group": 18,
+      "rows": 131072,
+      "uncompressed_bytes": 48232762,
+      "compressed_column_bytes": 21596367
+    },
+    {
+      "row_group": 19,
+      "rows": 48056,
+      "uncompressed_bytes": 89838336,
+      "compressed_column_bytes": 43723043
+    },
+    {
+      "row_group": 20,
+      "rows": 1184,
+      "uncompressed_bytes": 5041805,
+      "compressed_column_bytes": 3845565
+    }
+  ],
+  "scan": null,
+  "note": "A prefix scan is for schema/debugging only; it is not a research sample."
+}

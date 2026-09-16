@@ -1,0 +1,92 @@
+{
+  "created_utc": "2026-09-16T15:58:12.310331+00:00",
+  "data_mode": "full_official_release",
+  "experiment_id": "casmi-exp001",
+  "notes": [
+    "The downloadable test.parquet is retained only for interface/schema inspection.",
+    "No dummy-test row may be used as labeled validation or accuracy evidence.",
+    "Full-network transfer occurred before any local row selection.",
+    "A release listing and file hash cannot prove semantic correction status."
+  ],
+  "records": [
+    {
+      "bytes": 43619,
+      "correction_status": "not-applicable",
+      "download_utc": "2026-09-16T15:58:02.524518+00:00",
+      "license_or_access": "competition access; verify rules separately",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-34c45718efeb03b9/sample_submission.csv",
+      "role": "submission_interface_only",
+      "scope": "full",
+      "sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "source": "kaggle competition enveda-CASMI26-molecule-id-mass-spectra file sample_submission.csv",
+      "source_url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data",
+      "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv"
+    },
+    {
+      "bytes": 4848729,
+      "correction_status": "not-applicable",
+      "download_utc": "2026-09-16T15:58:02.540636+00:00",
+      "license_or_access": "competition access; verify rules separately",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-2fa29c4aa06e93b4/test.parquet",
+      "role": "dummy_test_interface_only",
+      "rows": 1213,
+      "schema_fields": [
+        "molecule_id",
+        "spectrum_id",
+        "ms2_mzs",
+        "ms2_normalized_intensities",
+        "base_peak_intensity",
+        "adduct",
+        "ionization_mode",
+        "instrument_type",
+        "precursor_mz",
+        "collision_energy_orig",
+        "collision_energy_ev",
+        "collision_energy_orig_units"
+      ],
+      "schema_manifest": "manifests/schema_test.json",
+      "schema_sha256": "4cb10f1b5f97d40a1fd42a14bd818b4939bc9d1c440858c649ae68d24f274dcd",
+      "scope": "full",
+      "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
+      "source": "kaggle competition enveda-CASMI26-molecule-id-mass-spectra file test.parquet",
+      "source_url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data",
+      "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv"
+    },
+    {
+      "bytes": 3033286496,
+      "correction_status": "current file listing; water-loss correction announced upstream but content not independently proven",
+      "download_utc": "2026-09-16T15:58:07.404354+00:00",
+      "license_or_access": "competition access; verify rules separately",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-9423f90ec08b941a/train.parquet",
+      "role": "official_labeled_training",
+      "rows": 2539608,
+      "schema_fields": [
+        "ingest_lib",
+        "normalized_smiles",
+        "inchikey",
+        "inchikey14",
+        "molecular_formula",
+        "ionization_mode",
+        "instrument_type",
+        "adduct",
+        "adduct_orig",
+        "precursor_mz",
+        "precursor_error_ppm",
+        "ms2_mzs",
+        "ms2_normalized_intensities",
+        "num_peaks",
+        "base_peak_intensity",
+        "collision_energy_ev",
+        "collision_energy_orig",
+        "collision_energy_orig_units"
+      ],
+      "schema_manifest": "manifests/schema_train.json",
+      "schema_sha256": "847aec86ddff0d20260d5fc851138d99cb8398f88fa314cf1385b52301d2fed0",
+      "scope": "full",
+      "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+      "source": "kaggle competition enveda-CASMI26-molecule-id-mass-spectra file train.parquet",
+      "source_url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/data",
+      "upstream_version": "listing timestamp captured in manifests/kaggle_files.csv"
+    }
+  ]
+}

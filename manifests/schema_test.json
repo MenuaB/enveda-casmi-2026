@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-09-16T15:58:02.809692+00:00",
+  "file_name": "test.parquet",
+  "bytes": 4848729,
+  "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
+  "schema": "molecule_id: large_string\nspectrum_id: large_string\nms2_mzs: list<element: double>\n  child 0, element: double\nms2_normalized_intensities: list<element: double>\n  child 0, element: double\nbase_peak_intensity: double\nadduct: large_string\nionization_mode: large_string\ninstrument_type: large_string\nprecursor_mz: double\ncollision_energy_orig: large_string\ncollision_energy_ev: list<element: double>\n  child 0, element: double\ncollision_energy_orig_units: large_string",
+  "schema_sha256": "4cb10f1b5f97d40a1fd42a14bd818b4939bc9d1c440858c649ae68d24f274dcd",
+  "rows": 1213,
+  "row_groups": [
+    {
+      "row_group": 0,
+      "rows": 1213,
+      "uncompressed_bytes": 5906694,
+      "compressed_column_bytes": 4841475
+    }
+  ],
+  "scan": null,
+  "note": "A prefix scan is for schema/debugging only; it is not a research sample."
+}

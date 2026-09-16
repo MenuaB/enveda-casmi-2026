@@ -17,4 +17,6 @@ Keep concise summaries with links, retrieval dates and versions. Do not commit f
 
 | Downloaded dummy interface has 1,213 rows and fields including `ms2_mzs`, `ms2_normalized_intensities`, `collision_energy_ev`, and `ionization_mode` | Locally measured from official `test.parquet` SHA-256 `2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0`, 2026-09-16 | Locally measured interface/schema fact | Yes; parser aliases checked | Parser compatibility only; no labels, accuracy, cohort selection, or tuning |
 
+| Current full `train.parquet` is 3,033,286,496 B / 2,539,608 rows / SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, with 18 observed fields including labels, sources, adducts and MS2 arrays | Locally acquired official artifact; `manifests/data_manifest.json` and `manifests/schema_train.json`, 2026-09-16 | Locally measured release fact | Yes | Pin this exact release for all results; contents do not by themselves prove water-loss correction semantics |
+
 Evidence categories: official specification; host/staff clarification; author-reported result; locally measured result; inference; unresolved claim. Keep these labels in reports.

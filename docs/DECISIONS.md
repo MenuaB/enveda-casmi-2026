@@ -57,3 +57,14 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Consequences: every stage now fails before work if `data` does not resolve exactly to the configured target. Manifests will record external absolute data paths and hashes; no raw or row-level files are committed.
 - Evidence: locally measured mount layout, ownership/mode, link target, and checked storage tests; no data content interpretation.
 - Falsifier: an explicit user-approved storage change after a safe migration and updated configuration.
+
+## D004 — pin the completed current official release
+
+- Date: 2026-09-16T15:58:12Z
+- Status: implemented acquisition; no accuracy result examined
+- Decision: use the completed full official `train.parquet` release (2,539,608 rows; 3,033,286,496 bytes; SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`) for the audit and all subsequent Experiment 001 evaluation.
+- Rationale: the verified current artifact fits the transfer cap and replaces any hypothetical local sampling shortcut. It was promoted immutably on private Weka after the Kaggle partial marker disappeared and both parquet schema/footer inspection and SHA-256 completed.
+- Alternatives: dummy test as validation, partial local scan as a smaller download, or historical release; rejected by protocol and host clarification.
+- Consequences: data-derived results must name this hash, exact RDKit 2026.03.3 normalizer pin, and no claim may treat the dummy test as labeled data.
+- Evidence: `manifests/data_manifest.json`, `manifests/schema_train.json`, and acquisition ledger run `acquire-20260916T155800Z-f8a06069`; locally measured.
+- Falsifier: a documented corruption/schema mismatch or later official release change requiring a new acquisition record.
