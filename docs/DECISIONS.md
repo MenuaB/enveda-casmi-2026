@@ -214,3 +214,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: report-only code changes; no data, checkpoint, candidate, score, calibration, or confirmation setting is rerun. The next report is generated from the same saved evidence and must carry the new code revision.
 - What would reverse the decision: any immutable audit/split/data hash mismatch, a non-allowed checkpoint path change, or a report test failure; then stop and repair the underlying pipeline rather than render an interpretation.
 - Confirmation already examined? Yes; this entry changes only reporting interpretation, not the measured confirmation evidence.
+
+## D017 — verify a fresh-process smoke reproduction and preserve shared-table checkpoint semantics
+
+- Date: 2026-09-16T19:48:53Z
+- Code commit / related run IDs: fresh smoke `baseline-20260916T194505Z-f3c2a357`; canonical repaired smoke `baseline-20260916T180203Z-d2e5f054`; final report refinement pending.
+- Decision and status: fresh smoke reproduction passes exactly and is retained as a separate append-only run. Treat it as reproducibility evidence, not a new independent cohort. Allow the report to label `tables/paired_comparisons.csv` as expected append-only advancement for both baseline and multiview checkpoints, while retaining hard failure for every other changed checkpoint path.
+- Observation (with table/path, denominator, uncertainty): current-code smoke completed 64 frozen identities in R1/R2/cap-200. After removing only `producing_run_id`, all six aggregate rows, six paired 2,000-resample comparisons, 128 failure rows, and 128 B2 score records equal the repaired canonical smoke artifact; every latest terminal hash and baseline checkpoint hash matches. The later smoke pair append causes the older multiview snapshot of the shared pair table to differ, without changing any V0/V1 row.
+- Alternatives considered: skip a fresh-process reproduction, overwrite the repaired smoke, pool both smoke runs as evidence, or ignore all later checkpoint changes. Rejected: the protocol requires an executable smoke reproduction; overwriting/pooling obscures provenance; blanket suppression could hide immutable corruption.
+- Why this option: it verifies reproducibility under the final code while preserving one measured smoke cohort and retains transparent expected shared-table behavior without weakening immutable-asset checks.
+- Scope, budget and comparability consequences: no change to data, normalization, candidates, split, calibration, or confirmation evidence. One 54.31-second CPU smoke replay used no GPU or new download.
+- What would reverse the decision: any mismatched content after run-ID removal, terminal/hash mismatch, or a changed non-allowed checkpoint path; then treat the mismatch as a pipeline defect rather than reporting state.
+- Confirmation already examined? Yes; no confirmation artifact was rerun or changed.

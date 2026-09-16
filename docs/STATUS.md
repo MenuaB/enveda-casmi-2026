@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — report-only checkpoint/denominator repair validated; final rerender and reproducibility checks remain**.
+Status: **in progress — final smoke reproduction validated; final report rerender and commit remain**.
 
-- Last updated UTC: 2026-09-16T19:41:15Z
-- Current stage: commit the report-only checkpoint/denominator repair, rerender final reports from the preserved evidence, verify their values and reproduction, and make the final local commit.
-- Latest committed milestone: `92bc59c multiview: record validated confirmation ablation`; report-only checkpoint/denominator repair is ready for its local milestone commit.
+- Last updated UTC: 2026-09-16T19:48:53Z
+- Current stage: commit the post-multiview append-only checkpoint-status refinement and smoke reproduction record, rerender final reports, verify them, then make the final local commit.
+- Latest committed milestone: `96c6606 report: record commands and conditional R3 scope`; the final smoke reproduction and post-multiview checkpoint-status refinement are ready for their local milestone commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation, active transfer, baseline, multiview, or validation process. Confirmation multiview `multiview-20260916T190439Z-17df04b1` completed in 427.77 s with parent peak RSS 3.38 GiB, reusing the validated full sparse index cached on private Weka.
+- Running job IDs: no Slurm allocation, active transfer, baseline, multiview, report, or validation process. Fresh smoke reproduction `baseline-20260916T194505Z-f3c2a357` completed in 54.31 s with parent peak RSS 3.23 GiB, reusing the validated full sparse index cached on private Weka.
 - Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview selected V1 mechanically; both confirmation baseline and the only allowed V1−V0 multiview comparison passed independent accounting. No deployable fusion gain is supported. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: after this repair commit, rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage report --config configs/exp001.yaml --workers 8`; the final report must label R3/generator recovery **not run** because no compatible pretrained inference path was available.
+- Next command: after this milestone commit, rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage report --config configs/exp001.yaml --workers 8`, verify zero rendering findings and final artifact hashes, then commit the handoff.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -42,6 +42,14 @@ Status: **in progress — report-only checkpoint/denominator repair validated; f
 - Independent validation passed all filter record/hash counts, retained-primary and content-exclusion assertions, 56 aggregate rows, 48 paired rows, fixed-candidate-universe flags, calibration status, and linkage of the selected pair to the immutable selection manifest.
 - At R2/cap-200/all-compatible views, V1−V0 is -0.0106 (95% bootstrap interval -0.0338 to +0.0085; n=152) and V2−V0 is -0.0226 (-0.0556 to +0.0053; n=152). O1−V0 is +0.0505 (+0.0269 to +0.0782) but is answer-aware and nondeployable. No deployable multiview gain is supported on development.
 - The deterministic predeclared rule nevertheless freezes V1 (the larger V1/V2 development delta) for exactly one confirmation V1−V0 comparison. This is a selection protocol action, not evidence of V1 benefit.
+
+
+## Final smoke reproduction update (2026-09-16T19:48:53Z)
+
+- Fresh-process smoke `baseline-20260916T194505Z-f3c2a357` reran all 64 frozen smoke identities at R1/R2/cap-200 using the current code and cached validated Weka index. It completed in 54.31 s with parent peak RSS 3.23 GiB and no GPU.
+- Read-only equivalence validation against repaired smoke `baseline-20260916T180203Z-d2e5f054` passed exactly: 6 / 6 aggregate rows, 6 / 6 paired comparisons, 128 / 128 per-query failure rows, and 128 / 128 B2 JSONL records match after only `producing_run_id` is removed. All current terminal artifact hashes and the latest baseline checkpoint hash match.
+- This is a reproducibility confirmation, not an additional independent accuracy estimate; it does not pool with the original 64-identity screening result or alter the confirmation decision.
+- A later append to `tables/paired_comparisons.csv` is expected after multiview because the final smoke stage writes its own pairs. Report checkpoint status now labels that shared-table advance explicitly for both baseline and multiview while still failing on every non-allowed immutable mismatch.
 
 
 ## Report rendering repair (2026-09-16T19:41:15Z)

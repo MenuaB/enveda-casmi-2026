@@ -1,18 +1,18 @@
 {
   "artifact_hashes": {
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/spectral_index_manifest-4467cd7048db7821.json": "92af0ac0b46ad7f51af0ade3d4f568111fe14d40d4cc54edf20b95eab75f0ac0",
-    "runs/baseline-20260916T185319Z-3d0b005e/b2_scores-confirmation-not-applicable.jsonl": "7988a708b746f4758d03cf29234e78701e68e3b65e66684c5b5dedfacff7b0ae",
-    "tables/baselines.csv": "7f5339e7e8fd4520ef77661b23a65640d5a313089ef1fb40a6c3725d0a65321e",
-    "tables/candidate_failure_accounting.csv": "a1ce8cbc50249330bbe8b849ad1b28b6c17d8d0e0ede8dac09486aa5023ac731",
-    "tables/paired_comparisons.csv": "1cbedd67c8e34bb9e847700169eb26fd5b95969b13ab5c226c44e7cbf5a5f19a"
+    "runs/baseline-20260916T194505Z-f3c2a357/b2_scores-smoke-not-applicable.jsonl": "2fbd8dd177efb6bcb6a71491fde1bf196c246d82a3ddffc4b56b1910bff4639f",
+    "tables/baselines.csv": "907128c51086d9f18445ac76baf32bfdcddfc8b4101d247b5f4dde343d1041c9",
+    "tables/candidate_failure_accounting.csv": "1969bc2b1c32f1ac82e6a0208853b8a534f14c313be1107c87ef77c763923bcf",
+    "tables/paired_comparisons.csv": "30c7455c49908fb98ca1826d8272b6f84c6847a010ed307f469aa7fa7f19d1e1"
   },
-  "code_commit": "92acff0b48d0ed7c8b0b52dee90200da32a2b549",
-  "cohort": "confirmation",
-  "completed_utc": "2026-09-16T18:59:23.506067+00:00",
+  "code_commit": "96c660663827de370581f5158cb7b4fdbae6504c",
+  "cohort": "smoke",
+  "completed_utc": "2026-09-16T19:45:59.879142+00:00",
   "config_sha256": "0d796c9342d57076f729d68ee8d79639e2095bef3c42d4a63beb3ac58924a642",
   "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
   "regime": "not-applicable",
-  "run_id": "baseline-20260916T185319Z-3d0b005e",
+  "run_id": "baseline-20260916T194505Z-f3c2a357",
   "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
   "stage": "baseline",
   "status": "completed",
@@ -32,10 +32,10 @@
       "candidate_source_rows_declared": 2539608,
       "p0_source_policy": "retain membership only when source differs from query_source and is not __missing_source__"
     },
-    "cohort": "confirmation",
+    "cohort": "smoke",
     "cpu_workers_used": 1,
     "p1_coconut": "not_run_no_pinned_coconut_asset",
-    "queries": 512,
+    "queries": 64,
     "regimes": [
       "R1",
       "R2"

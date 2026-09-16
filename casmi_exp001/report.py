@@ -666,7 +666,7 @@ def _stages(root: Path, tables: Mapping[str, Table], manifests: Mapping[str, Any
             ("tables/",)
             if stage == "audit"
             else ("tables/paired_comparisons.csv",)
-            if stage == "baseline"
+            if stage in {"baseline", "multiview"}
             else ()
         )
         checkpoint = _checkpoint(
