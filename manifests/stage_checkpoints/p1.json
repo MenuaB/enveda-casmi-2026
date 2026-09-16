@@ -7,17 +7,17 @@
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/spectral_index_manifest-4467cd7048db7821.json": "92af0ac0b46ad7f51af0ade3d4f568111fe14d40d4cc54edf20b95eab75f0ac0",
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/spectral_index_metadata-4467cd7048db7821.npz": "62dd6e0496a8369fcd1b7b46773b25f22c17d8cb6cc59b18fb1168727676a717",
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/spectral_index_vocabulary-4467cd7048db7821.json": "8a8f7d5e1928fad8e13cac982c37ae49d3b0b9790ea189d14fb98aa677b9b1d9",
-    "runs/p1-20260916T210056Z-853b6137/p1-coverage-detail-development.csv": "2411872db87cd704f00028c62a92e65d747342d8ab8ab101047976c8f1bf6825",
-    "tables/p1_coverage.csv": "51d38aebd7cabf1b42a16036b320ad2b93a5947a565902353e848882e26e2f2d",
+    "runs/p1-20260916T210603Z-c2421a8b/p1-coverage-detail-development.csv": "956727a65ce781c2d8be9f511f81fcbb2ed818271c8c6e8558819a8da7a9d57b",
+    "tables/p1_coverage.csv": "af98b7a2e6963977b2e223c7214435aed5bec69e8819e4f3bc30dabae8c95a76",
     "tables/p1_coverage_comparisons.csv": "579341ae666d43abdafab0903a3912ef492756123dfafbfa2179867462222552"
   },
-  "code_commit": "25b655c23d9b6780e30feb4618b784f0fd4ccb91",
+  "code_commit": "d07e7aa2a771cb3350fd140d2c2e5d8eb542f697",
   "cohort": "development",
-  "completed_utc": "2026-09-16T21:01:32.417439+00:00",
+  "completed_utc": "2026-09-16T21:06:42.119941+00:00",
   "config_sha256": "adc2c587c5e7050e2ce2b1bfa4a09c6862a80b884e01d1c7de22bf582c5998fc",
   "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
   "regime": "not-applicable",
-  "run_id": "p1-20260916T210056Z-853b6137",
+  "run_id": "p1-20260916T210603Z-c2421a8b",
   "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
   "stage": "p1",
   "status": "completed",
@@ -45,7 +45,7 @@
         "nearest_200_ci95_low_supported": 0.3974358974358974,
         "nearest_200_count": 108,
         "nearest_200_fraction_supported": 0.46153846153846156,
-        "producing_run_id": "p1-20260916T210056Z-853b6137",
+        "producing_run_id": "p1-20260916T210603Z-c2421a8b",
         "scope": "exploratory development-only delayed P1 diagnostic; no ranker trained or evaluated"
       },
       {
@@ -70,7 +70,7 @@
         "nearest_200_ci95_low_supported": 0.4658119658119658,
         "nearest_200_count": 124,
         "nearest_200_fraction_supported": 0.5299145299145299,
-        "producing_run_id": "p1-20260916T210056Z-853b6137",
+        "producing_run_id": "p1-20260916T210603Z-c2421a8b",
         "scope": "exploratory development-only delayed P1 diagnostic; no ranker trained or evaluated"
       },
       {
@@ -95,7 +95,7 @@
         "nearest_200_ci95_low_supported": 0.5854700854700855,
         "nearest_200_count": 151,
         "nearest_200_fraction_supported": 0.6452991452991453,
-        "producing_run_id": "p1-20260916T210056Z-853b6137",
+        "producing_run_id": "p1-20260916T210603Z-c2421a8b",
         "scope": "exploratory development-only delayed P1 diagnostic; no ranker trained or evaluated"
       }
     ],
