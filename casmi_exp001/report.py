@@ -814,6 +814,21 @@ def _execution_inventory(
     return _md(("Stage", "Evaluation cohort", "Observed producing run / regime / cap"), rows)
 
 
+def _coverage_control(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Prefer the source-blind B0 control when interpreting candidate survival."""
+
+    usable = [row for row in rows if not row["superseded"]]
+    for cohort in ("confirmation", "development", "smoke"):
+        for row in usable:
+            if (
+                row["cohort"].lower() == cohort
+                and row["regime"].upper() == "R2"
+                and row["baseline_id"].upper() == "B0"
+            ):
+                return row
+    return None
+
+
 def _decision(
     rows: list[dict[str, Any]],
     pairs: list[dict[str, Any]],
@@ -848,10 +863,18 @@ def _decision(
     coverage = float(_config(config, "decision_screening", "candidate_survival_fraction_for_ranker", default=0.70))
     hit1 = float(_config(config, "decision_screening", "conditional_hit1_below_for_ranker", default=0.50))
     ranker = next((row for row in rows if not row["superseded"] and row["regime"].upper() == "R2" and row["shortlist"].measured and row["shortlist"].value >= coverage and row["conditional_hit1"].measured and row["conditional_hit1"].value < hit1), None)
+    coverage_control = _coverage_control(rows)
+    coverage_limited = (
+        coverage_control is not None
+        and coverage_control["n"].measured
+        and coverage_control["n"].value >= min_n
+        and coverage_control["shortlist"].measured
+        and coverage_control["shortlist"].value < coverage
+    )
     states = [
         ("H1 ranking", "screening condition met; hard-candidate attribution still required" if ranker else "inconclusive"),
         ("H2 multiview", "supported by manifest-selected paired confirmation screen" if multiview else "inconclusive"),
-        ("H3 coverage", "inconclusive; no validated expansion/common-answer comparison found"),
+        ("H3 coverage", "direct P0 shortlist-survival shortfall; expansion benefit remains untested" if coverage_limited else "inconclusive; no validated expansion/common-answer comparison found"),
         ("H4 pipeline", "operationally prioritized: acquisition, audit, audit-artifact validation, or split is blocked, failed, stale, or not passed" if integrity else "inconclusive"),
     ]
     if integrity or primary is None:
@@ -872,6 +895,14 @@ def _decision(
             "[Locally measured] Answers survive the R2 shortlist while conditional top-rank accuracy is below the screening threshold. [Inference] A fixed-pool hard-negative ranker comparison is worth testing only after failure-stage accounting confirms alternatives.",
             "Hypothesis: spectrum-conditioned hard-negative ranking improves MRR@25 on a fixed R2 candidate pool. Use disjoint identity development fitting and frozen confirmation identities; control the exact same candidates and keep coverage fixed. Endpoint: paired MRR@25 plus below-25 versus candidate-absent failure counts. Stop if coverage changes or the paired interval does not favor the ranker.",
             "If hard-candidate attribution is rare or the fixed-pool ranker cannot improve paired MRR, candidate coverage or data quality becomes the likely target.", states)
+    if coverage_limited:
+        assert coverage_control is not None
+        gain = float(_config(config, "decision_screening", "candidate_coverage_gain_absolute", default=0.05))
+        return (
+            f"Candidate coverage is the most defensible immediate premise: the R2 B0 control retains {_show(coverage_control['shortlist'])} of the frozen `{coverage_control['cohort']}` cohort after the P0 shortlist (N={_show(coverage_control['n'], count=True)}). This is below the configured {_show(Metric('measured', coverage))} survival screen; the saved multiview/ranking evidence does not establish a deployable alternative.",
+            f"[Locally measured] P0 shortlist survival is {_show(coverage_control['shortlist'])} for the source-blind R2 B0 control. [Inference] Expanding or repairing the candidate universe is the first intervention most likely to expose headroom. This does not establish that any particular P1 source or generator will improve accuracy.",
+            f"Hypothesis: a pinned, permitted P1 structure source increases answer survival by at least {_show(Metric('measured', gain))} on the same frozen R2 confirmation identities without changing the primary scoring/ranking path. Compare P0 versus P0+P1 with source membership, full/mass/shortlist accounting, and a common-answer paired MRR@25 analysis. Stop if the added source is unavailable, changes the frozen identity/scorer contract, or fails to improve shortlist survival by the prespecified absolute margin.",
+            "A valid P1/common-answer comparison with negligible coverage gain, or a fixed-pool ranker/fusion gain on a correctly available candidate universe, would reject candidate coverage as the leading next target.", states)
     return (
         "Baseline aggregate rows exist, but the recorded tables do not satisfy a complete preregistered screen for ranking, multiview, or generation. The most defensible premise remains inconclusive; extend the fixed evidence matrix rather than choose a new model family.",
         "[Locally measured] The report has baseline values, but comparison/denominator fields needed for a protocol decision are missing or below their screen. [Inference] Complete candidate-pruning and paired-comparison accounting before an architecture claim.",

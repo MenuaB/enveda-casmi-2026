@@ -234,5 +234,23 @@ class ReportEvidenceEligibilityTest(unittest.TestCase):
             self.assertNotIn("| smoke-run | development |", failure_section)
 
 
+    def test_held_out_b0_shortlist_shortfall_selects_coverage_with_expansion_caveat(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_audit_gate(root)
+            self._write(
+                root,
+                "tables/baselines.csv",
+                "producing_run_id,cohort,regime,candidate_cap,baseline_id,method,n_molecules,full_pool_coverage,mass_eligible_coverage,shortlist_coverage,conditional_mrr_at_25,conditional_hit_at_1,mrr_at_25,hit_at_1,hit_at_5,hit_at_10,hit_at_25\n"
+                "confirm-b0,confirmation,R2,200,B0,quality-single,512,0.58,0.58,0.51,0.66,0.53,0.34,0.27,0.34,0.34,0.34\n",
+            )
+
+            decision, _ = self._render(root)
+
+            self.assertIn("Candidate coverage is the most defensible immediate premise", decision)
+            self.assertIn("P0 shortlist survival is 0.5100", decision)
+            self.assertIn("does not establish that any particular P1 source or generator will improve accuracy", decision)
+
+
 if __name__ == "__main__":
     unittest.main()

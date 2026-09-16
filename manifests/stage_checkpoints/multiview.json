@@ -1,32 +1,28 @@
 {
   "artifact_hashes": {
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.npz": "7773e85e301cc87abcfd9310bdd7d0660b04f64f7c737c9d53cc7ee4158144d9",
-    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/multiview_calibrators/b2-positive-raw-ecdf-v2-b38ae0671c75c5a2972a.npz": "a1d1d4f869f290565ad4557b4c2e6fac3f925f1a8cbcc4a21813fbf4f22b25a7",
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/spectral_index_manifest-4467cd7048db7821.json": "92af0ac0b46ad7f51af0ade3d4f568111fe14d40d4cc54edf20b95eab75f0ac0",
     "manifests/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.json": "915ceba4a8579e7d5fed09c6677f776aa2e793d3f21540500e3d30edb7c315f3",
-    "manifests/multiview_calibrators/b2-positive-raw-ecdf-v2-b38ae0671c75c5a2972a.json": "b0d7db50bc9120ed38b3acf805ea0b88cc2bb02ce547ed8790d3383015d75009",
-    "manifests/multiview_selection.json": "1e9262b7d81b3091021b4ad7661e97ba65f2496248f82eef2c022b2026dfd0b2",
-    "runs/multiview-20260916T183006Z-df9e3074/b2_multiview_scores-development-R2.jsonl": "750660256a2cf8bbe156e6b8c2940f2271b2ce302d7d00a6bd089192ca67eb52",
-    "runs/multiview-20260916T183006Z-df9e3074/multiview_view_filter-development.json": "90fec77a99428c3045a277ca94fa6d33fd4df84663ff5d82d1b8f682fab79b1c",
-    "runs/multiview-20260916T183006Z-df9e3074/multiview_view_filter-development.jsonl": "7a70efa0bca68593f54c130784b699c052d7b1a29d2eb73b0dab45988bdde168",
-    "tables/multiview.csv": "1edb833d8fc6567ed5e70fc34303b9abbbd228f6c7c740e5f38ec39ca03e3d5a",
-    "tables/paired_comparisons.csv": "5a05066e6d305ef07e53c006b7f00256b2a88fc5dd32b95cb591eb19392b7aae"
+    "runs/multiview-20260916T190439Z-17df04b1/b2_multiview_scores-confirmation-R2.jsonl": "0a1f9dc4fa53c0273341b2b0260a1a22f065fbfe822e39448e2032afaf4c6713",
+    "runs/multiview-20260916T190439Z-17df04b1/multiview_view_filter-confirmation.json": "a16744fee1d5af93f3de369e2c0d618df15d21b423390f635e36f4fc1a906ad3",
+    "runs/multiview-20260916T190439Z-17df04b1/multiview_view_filter-confirmation.jsonl": "76fab3fecf077291e612bbdaf69d2de10267442dc3fec83929e52e77b3146585",
+    "tables/multiview.csv": "17b68896d7ae9a1c495ddcc5925b72b81f50db78da35cac53d2740f8fa90d942",
+    "tables/paired_comparisons.csv": "d2afad904541603037179afb0a35d5b61e0a1ef566baf13d11e1df43d7dbbcc6"
   },
-  "code_commit": "bb1ecfd87203c6ec5ba9183c89e3d80f46c80c11",
-  "cohort": "development",
-  "completed_utc": "2026-09-16T18:38:17.642755+00:00",
+  "code_commit": "662b989f318fe24aaf872aebd30b94e8c6a811ad",
+  "cohort": "confirmation",
+  "completed_utc": "2026-09-16T19:11:47.385409+00:00",
   "config_sha256": "0d796c9342d57076f729d68ee8d79639e2095bef3c42d4a63beb3ac58924a642",
   "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
   "regime": "R2",
-  "run_id": "multiview-20260916T183006Z-df9e3074",
+  "run_id": "multiview-20260916T190439Z-17df04b1",
   "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
   "stage": "multiview",
   "status": "completed",
   "summary": {
     "bootstrap_resamples": 2000,
     "candidate_caps": [
-      200,
-      1000
+      200
     ],
     "candidate_catalog": {
       "candidate_asset": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet",
@@ -40,51 +36,41 @@
       "candidate_source_rows_declared": 2539608,
       "p0_source_policy": "retain membership only when source differs from query_source and is not __missing_source__"
     },
-    "cohort": "development",
+    "cohort": "confirmation",
     "cpu_workers_used": 1,
     "frozen_selection": "manifests/multiview_selection.json",
     "methods": [
       "V0",
-      "V1",
-      "V2",
-      "V3",
-      "V4",
-      "V5",
-      "O1"
+      "V1"
     ],
-    "queries": 256,
+    "queries": 512,
     "regimes": [
       "R2"
     ],
     "score_calibration": {
       "artifacts": [
         "manifests/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.json",
-        "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.npz",
-        "manifests/multiview_calibrators/b2-positive-raw-ecdf-v2-b38ae0671c75c5a2972a.json",
-        "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/multiview_calibrators/b2-positive-raw-ecdf-v2-b38ae0671c75c5a2972a.npz"
+        "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/multiview_calibrators/b2-positive-raw-ecdf-v2-1a621b14b2e344210485.npz"
       ],
       "evaluation_statuses": [
-        "development_exploratory_self_fit_label_free"
+        "confirmation_frozen_development_calibration"
       ],
       "fit_cohort": "development",
       "kind": "development_positive_raw_b2_empirical_cdf"
     },
     "sparse_index_cache": "reused",
     "view_budgets": [
-      "1",
-      "2",
-      "4",
       "all"
     ],
     "view_filter": {
-      "manifest": "runs/multiview-20260916T183006Z-df9e3074/multiview_view_filter-development.json",
-      "manifest_sha256": "90fec77a99428c3045a277ca94fa6d33fd4df84663ff5d82d1b8f682fab79b1c",
-      "n_fusion_eligible": 152,
-      "n_input_views": 1629,
-      "n_queries": 256,
-      "n_retained_views": 991,
-      "records": "runs/multiview-20260916T183006Z-df9e3074/multiview_view_filter-development.jsonl",
-      "records_sha256": "7a70efa0bca68593f54c130784b699c052d7b1a29d2eb73b0dab45988bdde168",
+      "manifest": "runs/multiview-20260916T190439Z-17df04b1/multiview_view_filter-confirmation.json",
+      "manifest_sha256": "a16744fee1d5af93f3de369e2c0d618df15d21b423390f635e36f4fc1a906ad3",
+      "n_fusion_eligible": 308,
+      "n_input_views": 3018,
+      "n_queries": 512,
+      "n_retained_views": 1839,
+      "records": "runs/multiview-20260916T190439Z-17df04b1/multiview_view_filter-confirmation.jsonl",
+      "records_sha256": "76fab3fecf077291e612bbdaf69d2de10267442dc3fec83929e52e77b3146585",
       "version": "primary-exact-polarity-adduct-v1"
     }
   }
