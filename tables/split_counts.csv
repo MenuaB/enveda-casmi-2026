@@ -1,0 +1,6 @@
+producing_run_id,split_key,cohort,identities,query_groups,multiview_groups,multiview_target,multiview_target_met,other_source_structure_membership,groups_with_merged,groups_with_singleton,median_views_retained,query_grouping
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,development,256,256,181,100,True,116,31,101,3.0,pseudo
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,confirmation,512,512,356,100,True,294,111,288,3.0,pseudo
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,bridge_development,125,125,125,not-applicable,not-applicable,125,37,92,16.0,pseudo
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,bridge_confirmation,125,125,125,not-applicable,not-applicable,125,12,93,16.0,pseudo
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,smoke,64,64,41,not-applicable,not-applicable,16,18,23,3.5,pseudo

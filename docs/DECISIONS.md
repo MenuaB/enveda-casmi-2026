@@ -92,3 +92,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: all subsequent results are labelled “documented-rule local evaluation.” The source-by-identity pseudo-groups are exploratory because acquisition IDs are absent. Audit artifacts are immutable private-Weka outputs and validation records their hashes before split/baseline stages run.
 - What would reverse the decision: obtain an official executable scorer or authoritative identity implementation that resolves the 71,341-row discrepancy; then rebuild audit, splits, exclusion sets, and every affected metric.
 - Confirmation already examined? No; no baseline metric or confirmation output has been opened.
+
+## D007 — freeze and validate source-aware held-out cohorts before scoring
+
+- Date: 2026-09-16T17:35:45Z
+- Code commit / related run IDs: split `split-20260916T173420Z-ad38cbd0`, input commit `3b48843`, split key `e790f2b004793e78`.
+- Decision and status: implemented; use these immutable cohorts and R1/R2/R3 intervention definitions for all first-pass baseline comparisons.
+- Observation (with table/path, denominator, uncertainty): 256 development, 512 confirmation, 125 bridge-development, 125 bridge-confirmation, and 64 smoke identities were selected deterministically. Independent readback confirms 1,018 unique selected identities equal the R2 exclusion set and 8,422 selected `(identity, source, content)` query tuples equal the R1 exact-content exclusion asset. There are 181 development and 356 confirmation multiview pseudo-groups; both exceed the 100-group target but do not establish acquisition-level multiview availability.
+- Alternatives considered: reuse all labels as candidate/spectral reference material, select row-level cohorts, or treat source-wide observations of an identity as one acquisition. Rejected because each would contaminate the stated regimes or overstate multiview evidence.
+- Why this option: it makes source-aware P0 membership, R1 content-copy filtering, and R2 identity-level spectral exclusion explicit and deterministic before accuracy is opened.
+- Scope, budget and comparability consequences: R1 may retain independently measured other-source spectra; R2 removes every selected identity from spectral assets; R3 additionally removes its candidate identity. Candidate structures are source-aware P0 membership and never answer-injected. Every result remains a documented-rule local evaluation.
+- What would reverse the decision: a corrected audit identity layer, changed release hash, or discovered violation of split artifact hashes/disjointness; then rebuild and revalidate the split before reuse.
+- Confirmation already examined? No; confirmation baseline or multiview metrics remain unopened.

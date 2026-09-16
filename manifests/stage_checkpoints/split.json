@@ -1,0 +1,29 @@
+{
+  "artifact_hashes": {
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/split-9423f90ec08b941a-e790f2b004793e78/query_spectra.parquet": "c894d158cce4ce0be122781dab4d1972731487f9134baff267b7fed1a71b9f34",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/split-9423f90ec08b941a-e790f2b004793e78/r1_query_content_exclusions.parquet": "e52e81e519ecb91bc7ace5ea6d6769304730599c2875d90ad55ad6c82b8b96d7",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/split-9423f90ec08b941a-e790f2b004793e78/r2_excluded_identities.parquet": "ea315db290f5578eb2698902c10c8e7f516ac97270d8cc3ecd8e2b4e6fee6d3a",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/split-9423f90ec08b941a-e790f2b004793e78/split_assignments.parquet": "980a29df0c8135ca8ee528d27f9399b5967cad3a9522b4f968d5cae72cfefc81",
+    "manifests/splits/split-e790f2b004793e78.json": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+    "manifests/splits_manifest.json": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+    "tables/exclusion_audit.csv": "17f6933e5850d72c5a5310663eae429a8f99744b9998a37a2fe14b82481e6c18",
+    "tables/split_counts.csv": "1f41b227ede7d5b9cac980a28fcd2d339d16138c765966379413a8841d682a55"
+  },
+  "code_commit": "3b48843812ef8d4c0994f627f4ca30725695da49",
+  "cohort": "all",
+  "completed_utc": "2026-09-16T17:34:42.246447+00:00",
+  "config_sha256": "46f86385afaa3b19f9953e1e148df1024ee82a9e2ef934484638d9f917adcf98",
+  "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
+  "regime": "not-applicable",
+  "run_id": "split-20260916T173420Z-ad38cbd0",
+  "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+  "stage": "split",
+  "status": "completed",
+  "summary": {
+    "bridge_confirmation": 125,
+    "bridge_development": 125,
+    "confirmation": 512,
+    "development": 256,
+    "smoke": 64
+  }
+}

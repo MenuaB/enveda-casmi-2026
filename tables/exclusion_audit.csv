@@ -1,0 +1,12 @@
+producing_run_id,split_key,query_source,R2_excluded_query_identities,R1_query_content_hashes,rule
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,drug_plus,17,17,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,enveda-180,48,337,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,enveda-np-examples,2,8,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,gnps,317,2575,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,masaryk,8,12,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,massbank,213,1613,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,mona,94,549,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,msdial,111,489,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,pluskal_ms2,70,658,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,riken,135,2117,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
+split-20260916T173420Z-ad38cbd0,e790f2b004793e78,spectraverse,3,47,R2 removes all selected identities from spectral assets; R1 removes exact selected query content hashes
