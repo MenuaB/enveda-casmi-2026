@@ -39,7 +39,16 @@ from .evaluation import (
     paired_bootstrap_mrr_difference,
     score_ranked_identities,
 )
-from .util import atomic_json, read_json, safe_relpath, sha256_file, sha256_text, utc_now
+from .util import (
+    atomic_json,
+    canonical_json,
+    read_json,
+    safe_relpath,
+    sha256_bytes,
+    sha256_file,
+    sha256_text,
+    utc_now,
+)
 
 
 INDEX_VERSION = "sparse-binned-jsd-v2"
@@ -55,6 +64,8 @@ FINGERPRINT_BITS = 2_048
 PRIMARY_CANDIDATE_CAP = 200
 DEVELOPMENT_SENSITIVITY_CAP = 1_000
 P1_STATUS = "not_run_no_pinned_coconut_asset"
+SCORE_CALIBRATION_VERSION = "b2-positive-raw-ecdf-v1"
+SCORE_CALIBRATION_KIND = "development_positive_raw_b2_empirical_cdf"
 
 
 class BaselineInputError(RuntimeError):
@@ -1814,6 +1825,276 @@ class _ViewScore:
     postings_screened: int
 
 
+@dataclass(frozen=True)
+class _ScoreCalibration:
+    """A frozen, label-free empirical CDF of positive raw B2 scores."""
+
+    context: dict[str, Any]
+    manifest_path: Path
+    knots_path: Path
+    knot_values: np.ndarray
+    cumulative_counts: np.ndarray
+    raw_score_count: int
+    raw_score_digest: str
+
+    def transform(self, scores: Mapping[str, float]) -> dict[str, float]:
+        """Map present positive scores into the frozen development score scale."""
+
+        identities: list[str] = []
+        raw_values: list[float] = []
+        for identity, raw_score in scores.items():
+            score = _finite_float(raw_score)
+            if score is not None and score > 0:
+                identities.append(str(identity))
+                raw_values.append(score)
+        if not raw_values:
+            return {}
+        if self.raw_score_count == 0:
+            raise BaselineInputError(
+                "Frozen development calibration contains no positive raw B2 scores and cannot "
+                "calibrate nonempty confirmation scores."
+            )
+        locations = np.searchsorted(
+            self.knot_values, np.asarray(raw_values, dtype=np.float64), side="right"
+        )
+        ranks = np.ones(len(locations), dtype=np.int64)
+        observed = locations > 0
+        ranks[observed] = self.cumulative_counts[locations[observed] - 1]
+        calibrated = ranks.astype(np.float64) / float(self.raw_score_count)
+        return {identity: float(value) for identity, value in zip(identities, calibrated, strict=True)}
+
+
+def _calibration_context(root: Path, *, regime: str, cap: int) -> dict[str, Any]:
+    audit_manifest = root / "manifests" / "audit_manifest.json"
+    split_manifest = root / "manifests" / "splits_manifest.json"
+    if not audit_manifest.is_file() or not split_manifest.is_file():
+        raise BaselineInputError("Score calibration requires the immutable audit and split manifests.")
+    return {
+        "version": SCORE_CALIBRATION_VERSION,
+        "score_kind": SCORE_CALIBRATION_KIND,
+        "audit_manifest_sha256": sha256_file(audit_manifest),
+        "split_manifest_sha256": sha256_file(split_manifest),
+        "regime": str(regime),
+        "candidate_cap": int(cap),
+        "candidate_pool": "P0_reference_source_structures",
+        "raw_score_source": "nearest_neighbor_fingerprint_propagation_fallback",
+        "raw_score_parameters": {
+            "index_version": INDEX_VERSION,
+            "fingerprint_bits": FINGERPRINT_BITS,
+            "neighbor_limit": B2_NEIGHBOR_LIMIT,
+        },
+        "missing_score_policy": "Absent or nonpositive candidate scores remain absent; calibration never adds candidates.",
+    }
+
+
+def _calibration_paths(root: Path, context: Mapping[str, Any]) -> tuple[Path, Path]:
+    key = sha256_text(canonical_json(context))[:20]
+    stem = f"{SCORE_CALIBRATION_VERSION}-{key}"
+    return (
+        root / "manifests" / "multiview_calibrators" / f"{stem}.json",
+        root / "data" / "processed" / "multiview_calibrators" / f"{stem}.npz",
+    )
+
+
+def _positive_raw_score_values(scores_by_view: Iterable[Mapping[str, float]]) -> np.ndarray:
+    """Collect score values only; neither answers nor outcome labels enter this fit."""
+
+    values: list[float] = []
+    for scores in scores_by_view:
+        for raw_score in scores.values():
+            score = _finite_float(raw_score)
+            if score is not None and score > 0:
+                values.append(score)
+    return np.asarray(sorted(values), dtype=np.float64)
+
+
+def _raw_score_digest(values: np.ndarray) -> str:
+    canonical = np.asarray(values, dtype="<f8")
+    return sha256_bytes(canonical.tobytes(order="C"))
+
+
+def _write_calibration_knots(
+    path: Path, knot_values: np.ndarray, cumulative_counts: np.ndarray
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        with temporary.open("wb") as stream:
+            np.savez_compressed(
+                stream,
+                knot_values=np.asarray(knot_values, dtype=np.float64),
+                cumulative_counts=np.asarray(cumulative_counts, dtype=np.int64),
+            )
+        temporary.replace(path)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def _artifact_path(root: Path, value: object) -> Path:
+    if not isinstance(value, str) or not value:
+        raise BaselineInputError("Frozen score calibration has no valid knot asset path.")
+    path = Path(value)
+    return path if path.is_absolute() else root / path
+
+
+def _load_frozen_score_calibration(root: Path, context: Mapping[str, Any]) -> _ScoreCalibration:
+    manifest_path, expected_knots_path = _calibration_paths(root, context)
+    payload = read_json(manifest_path)
+    if not isinstance(payload, dict):
+        raise BaselineInputError(f"Missing frozen development score calibration: {manifest_path}")
+    if payload.get("context") != dict(context):
+        raise BaselineInputError("Frozen score calibration context does not match the audit/split/regime/cap.")
+    if payload.get("version") != SCORE_CALIBRATION_VERSION:
+        raise BaselineInputError("Frozen score calibration version is incompatible with this code.")
+    if payload.get("fit_cohort") != "development" or payload.get("fit_is_label_free") is not True:
+        raise BaselineInputError("Frozen score calibration was not recorded as a label-free development fit.")
+    knots_path = _artifact_path(root, payload.get("knot_asset"))
+    if knots_path.resolve() != expected_knots_path.resolve():
+        raise BaselineInputError("Frozen score calibration knot path does not match its immutable key.")
+    if not knots_path.is_file():
+        raise BaselineInputError(f"Frozen score calibration knot asset is missing: {knots_path}")
+    expected_hash = payload.get("knot_asset_sha256")
+    if not isinstance(expected_hash, str) or sha256_file(knots_path) != expected_hash:
+        raise BaselineInputError("Frozen score calibration knot asset hash does not match its manifest.")
+    try:
+        with np.load(knots_path, allow_pickle=False) as archive:
+            knot_values = np.asarray(archive["knot_values"], dtype=np.float64)
+            cumulative_counts = np.asarray(archive["cumulative_counts"], dtype=np.int64)
+    except (OSError, KeyError, ValueError) as exc:
+        raise BaselineInputError("Frozen score calibration knot asset is unreadable.") from exc
+    raw_score_count = payload.get("raw_score_count")
+    if not isinstance(raw_score_count, int) or raw_score_count < 0:
+        raise BaselineInputError("Frozen score calibration has an invalid raw_score_count.")
+    if knot_values.ndim != 1 or cumulative_counts.ndim != 1 or len(knot_values) != len(cumulative_counts):
+        raise BaselineInputError("Frozen score calibration knot arrays have incompatible shapes.")
+    if len(knot_values):
+        if (
+            not np.isfinite(knot_values).all()
+            or not (knot_values > 0).all()
+            or not np.all(knot_values[1:] > knot_values[:-1])
+            or not np.all(cumulative_counts[1:] > cumulative_counts[:-1])
+            or int(cumulative_counts[-1]) != raw_score_count
+        ):
+            raise BaselineInputError("Frozen score calibration knot arrays fail integrity checks.")
+    elif raw_score_count != 0:
+        raise BaselineInputError("Frozen score calibration has scores but no empirical-CDF knots.")
+    digest = payload.get("raw_score_digest")
+    if not isinstance(digest, str):
+        raise BaselineInputError("Frozen score calibration has no raw-score digest.")
+    return _ScoreCalibration(
+        context=dict(context),
+        manifest_path=manifest_path,
+        knots_path=knots_path,
+        knot_values=knot_values,
+        cumulative_counts=cumulative_counts,
+        raw_score_count=raw_score_count,
+        raw_score_digest=digest,
+    )
+
+
+def _freeze_development_score_calibration(
+    root: Path,
+    *,
+    regime: str,
+    cap: int,
+    scores_by_view: Iterable[Mapping[str, float]],
+) -> _ScoreCalibration:
+    """Fit once on raw development scores, then verify rather than overwrite it."""
+
+    context = _calibration_context(root, regime=regime, cap=cap)
+    manifest_path, knots_path = _calibration_paths(root, context)
+    raw_values = _positive_raw_score_values(scores_by_view)
+    raw_digest = _raw_score_digest(raw_values)
+    if manifest_path.is_file():
+        calibration = _load_frozen_score_calibration(root, context)
+        if (
+            calibration.raw_score_count != int(raw_values.size)
+            or calibration.raw_score_digest != raw_digest
+        ):
+            raise BaselineInputError(
+                "Existing frozen development score calibration does not match the current raw B2 "
+                "score distribution; do not overwrite it. Use a new immutable input/version instead."
+            )
+        return calibration
+    knot_values, counts = np.unique(raw_values, return_counts=True)
+    cumulative_counts = np.cumsum(counts, dtype=np.int64)
+    _write_calibration_knots(knots_path, knot_values, cumulative_counts)
+    atomic_json(
+        manifest_path,
+        {
+            "version": SCORE_CALIBRATION_VERSION,
+            "created_utc": utc_now(),
+            "fit_cohort": "development",
+            "fit_is_label_free": True,
+            "context": context,
+            "raw_score_count": int(raw_values.size),
+            "raw_score_digest": raw_digest,
+            "raw_score_min": float(raw_values[0]) if len(raw_values) else None,
+            "raw_score_max": float(raw_values[-1]) if len(raw_values) else None,
+            "knot_asset": safe_relpath(knots_path, root),
+            "knot_asset_sha256": sha256_file(knots_path),
+            "positive_score_policy": (
+                "Positive raw scores use the frozen empirical-CDF rank; scores below the observed "
+                "minimum retain one-count support. Absent/nonpositive scores remain absent."
+            ),
+        },
+    )
+    return _load_frozen_score_calibration(root, context)
+
+
+def _resolve_score_calibration(
+    root: Path,
+    *,
+    cohort: str,
+    regime: str,
+    cap: int,
+    scores_by_view: Iterable[Mapping[str, float]],
+) -> tuple[_ScoreCalibration, str]:
+    if cohort == "development":
+        return (
+            _freeze_development_score_calibration(
+                root, regime=regime, cap=cap, scores_by_view=scores_by_view
+            ),
+            "development_exploratory_self_fit_label_free",
+        )
+    if cohort == "confirmation":
+        context = _calibration_context(root, regime=regime, cap=cap)
+        manifest_path, _ = _calibration_paths(root, context)
+        if not manifest_path.is_file():
+            raise BaselineInputError(
+                "Confirmation requires a matching frozen development score calibration; "
+                f"none exists at {manifest_path}."
+            )
+        return (
+            _load_frozen_score_calibration(root, context),
+            "confirmation_frozen_development_calibration",
+        )
+    raise BaselineInputError(
+        "Multiview score calibration is defined only for the development fit and confirmation evaluation; "
+        f"got cohort {cohort!r}."
+    )
+
+
+def _calibration_columns(
+    root: Path,
+    calibration: _ScoreCalibration,
+    *,
+    evaluation_status: str,
+    method: str,
+) -> dict[str, Any]:
+    return {
+        "score_calibration": SCORE_CALIBRATION_KIND if method in {"V1", "V2", "V3", "V4", "V5"} else "raw_b2_untransformed",
+        "calibration_applied": method in {"V1", "V2", "V3", "V4", "V5"},
+        "calibration_fit_cohort": "development",
+        "calibration_evaluation_status": evaluation_status,
+        "calibration_manifest": safe_relpath(calibration.manifest_path, root),
+        "calibration_knot_asset": safe_relpath(calibration.knots_path, root),
+        "calibration_raw_score_count": calibration.raw_score_count,
+        "calibration_raw_score_digest": calibration.raw_score_digest,
+    }
+
+
 def _fuse_candidate_scores(
     scores_by_view: Sequence[Mapping[str, float]], *, mode: str
 ) -> dict[str, float]:
@@ -1954,6 +2235,8 @@ def run_multiview(
     table_rows: list[dict[str, Any]] = []
     comparison_rows: list[dict[str, Any]] = []
     b2_artifact_rows: list[dict[str, Any]] = []
+    calibration_artifacts: list[Path] = []
+    calibration_statuses: list[str] = []
 
     for selected_regime in requested_regimes:
         for cap in _candidate_caps(cohort):
@@ -2015,6 +2298,26 @@ def run_multiview(
                     }
                 )
 
+            calibration, calibration_status = _resolve_score_calibration(
+                root,
+                cohort=cohort,
+                regime=selected_regime,
+                cap=cap,
+                scores_by_view=(
+                    result.scores
+                    for _, view_results in cached_views.values()
+                    for result in view_results
+                ),
+            )
+            calibration_artifacts.extend((calibration.manifest_path, calibration.knots_path))
+            calibration_statuses.append(calibration_status)
+            raw_view_columns = _calibration_columns(
+                root, calibration, evaluation_status=calibration_status, method="V0"
+            )
+            for artifact_row in b2_artifact_rows[-len(queries):]:
+                artifact_row.update(raw_view_columns)
+                artifact_row["raw_view_scores"] = True
+
             for budget in (1, 2, 4, None):
                 view_budget = _view_budget_label(budget)
                 method_scores: dict[str, list[QueryScore]] = {
@@ -2039,6 +2342,22 @@ def run_multiview(
                     available = [result for result in considered if result.position is not None]
                     singleton = [result for result in available if not result.view.is_merged_energy]
                     merged = [result for result in available if result.view.is_merged_energy]
+                    calibrated_by_result = {
+                        id(result): calibration.transform(result.scores) for result in available
+                    }
+                    if any(
+                        set(scores).difference(selection.shortlist_ids)
+                        for scores in calibrated_by_result.values()
+                    ):
+                        raise BaselineInputError(
+                            "Score calibration altered the fixed candidate universe."
+                        )
+                    calibrated_all = list(calibrated_by_result.values())
+                    calibrated_singleton = [calibrated_by_result[id(result)] for result in singleton]
+                    calibrated_merged = [calibrated_by_result[id(result)] for result in merged]
+                    calibrated_energy_union = [
+                        calibrated_by_result[id(result)] for result in (*singleton, *merged)
+                    ]
                     method_maps: dict[str, Mapping[str, float]] = {"V0": v0_map}
                     method_eligible = {
                         "V0": primary is not None and primary.position is not None,
@@ -2049,27 +2368,27 @@ def run_multiview(
                         "V5": bool(singleton) and bool(merged),
                     }
                     method_maps["V1"] = (
-                        _fuse_candidate_scores([result.scores for result in available], mode="mean")
+                        _fuse_candidate_scores(calibrated_all, mode="mean")
                         if method_eligible["V1"]
                         else v0_map
                     )
                     method_maps["V2"] = (
-                        _fuse_candidate_scores([result.scores for result in available], mode="max")
+                        _fuse_candidate_scores(calibrated_all, mode="max")
                         if method_eligible["V2"]
                         else v0_map
                     )
                     method_maps["V3"] = (
-                        _fuse_candidate_scores([result.scores for result in singleton], mode="mean")
+                        _fuse_candidate_scores(calibrated_singleton, mode="mean")
                         if method_eligible["V3"]
                         else v0_map
                     )
                     method_maps["V4"] = (
-                        _fuse_candidate_scores([result.scores for result in merged], mode="mean")
+                        _fuse_candidate_scores(calibrated_merged, mode="mean")
                         if method_eligible["V4"]
                         else v0_map
                     )
                     method_maps["V5"] = (
-                        _fuse_candidate_scores([result.scores for result in available], mode="mean")
+                        _fuse_candidate_scores(calibrated_energy_union, mode="mean")
                         if method_eligible["V5"]
                         else v0_map
                     )
@@ -2095,47 +2414,67 @@ def run_multiview(
                     eligibility["O1"][query.identity] = len(available) >= 2
                     fallbacks["O1"][query.identity] = len(available) < 2
 
+                calibration_note = (
+                    "Development exploratory/self-fit: this label-free empirical-CDF scale was fit "
+                    "on the same development cohort's raw B2 scores and is not confirmation evidence."
+                    if cohort == "development"
+                    else "Confirmation uses the matching frozen label-free empirical-CDF scale fit on development only."
+                )
                 notes = {
-                    "V0": "Fixed label-free quality-selected primary view.",
-                    "V1": "Mean of comparable per-candidate B2 scores across available views; V0 fallback outside common multiview subset.",
-                    "V2": "Maximum per-candidate B2 score across available views; V0 fallback outside common multiview subset.",
-                    "V3": "Singleton-energy rows with fixed mean fusion; V0 fallback when absent.",
-                    "V4": "Merged-energy rows with fixed mean fusion; V0 fallback when absent.",
-                    "V5": "Union of singleton and merged rows with fixed mean fusion; V0 fallback unless both are present.",
-                    "O1": "Oracle best individual-view reciprocal rank after seeing the answer; diagnostic only, never deployable.",
+                    "V0": f"Fixed label-free quality-selected primary view; raw B2 ranking unchanged. {calibration_note}",
+                    "V1": f"Mean of calibrated per-candidate B2 scores across available views; V0 fallback outside common multiview subset. {calibration_note}",
+                    "V2": f"Maximum of calibrated per-candidate B2 scores across available views; V0 fallback outside common multiview subset. {calibration_note}",
+                    "V3": f"Singleton-energy rows with calibrated mean fusion; V0 fallback when absent. {calibration_note}",
+                    "V4": f"Merged-energy rows with calibrated mean fusion; V0 fallback when absent. {calibration_note}",
+                    "V5": f"Union of singleton and merged rows with calibrated mean fusion; V0 fallback unless both are present. {calibration_note}",
+                    "O1": f"Oracle best individual-view reciprocal rank after seeing the answer; diagnostic only, never deployable. {calibration_note}",
                 }
                 for method, scores in method_scores.items():
-                    table_rows.append(
-                        _multiview_row(
-                            run_id=run.run_id,
-                            cohort=cohort,
-                            regime=selected_regime,
-                            cap=cap,
-                            view_budget=view_budget,
+                    row = _multiview_row(
+                        run_id=run.run_id,
+                        cohort=cohort,
+                        regime=selected_regime,
+                        cap=cap,
+                        view_budget=view_budget,
+                        method=method,
+                        scores=scores,
+                        selections=selections,
+                        eligible=eligibility[method],
+                        fallbacks=fallbacks[method],
+                        notes=notes[method],
+                    )
+                    row.update(
+                        _calibration_columns(
+                            root,
+                            calibration,
+                            evaluation_status=calibration_status,
                             method=method,
-                            scores=scores,
-                            selections=selections,
-                            eligible=eligibility[method],
-                            fallbacks=fallbacks[method],
-                            notes=notes[method],
                         )
                     )
+                    table_rows.append(row)
                 for method in ("V1", "V2", "V3", "V4", "V5", "O1"):
-                    comparison_rows.append(
-                        _paired_multiview_row(
-                            run_id=run.run_id,
-                            cohort=cohort,
-                            regime=selected_regime,
-                            cap=cap,
-                            view_budget=view_budget,
+                    row = _paired_multiview_row(
+                        run_id=run.run_id,
+                        cohort=cohort,
+                        regime=selected_regime,
+                        cap=cap,
+                        view_budget=view_budget,
+                        method=method,
+                        v0_scores=reciprocal_ranks["V0"],
+                        method_scores=reciprocal_ranks[method],
+                        eligible=eligibility[method],
+                        n_resamples=n_resamples,
+                        seed=seed,
+                    )
+                    row.update(
+                        _calibration_columns(
+                            root,
+                            calibration,
+                            evaluation_status=calibration_status,
                             method=method,
-                            v0_scores=reciprocal_ranks["V0"],
-                            method_scores=reciprocal_ranks[method],
-                            eligible=eligibility[method],
-                            n_resamples=n_resamples,
-                            seed=seed,
                         )
                     )
+                    comparison_rows.append(row)
 
     multiview_path = root / "tables" / "multiview.csv"
     comparison_path = root / "tables" / "paired_comparisons.csv"
@@ -2152,12 +2491,13 @@ def run_multiview(
     )
     _write_jsonl(b2_path, b2_artifact_rows)
     index_manifest = next((path for path in cache_artifacts if "manifest" in path.name), None)
+    artifact_paths = [
+        path
+        for path in (multiview_path, comparison_path, b2_path, index_manifest, *calibration_artifacts)
+        if path is not None
+    ]
     return {
-        "artifacts": [
-            str(path)
-            for path in (multiview_path, comparison_path, b2_path, index_manifest)
-            if path is not None
-        ],
+        "artifacts": [str(path) for path in dict.fromkeys(artifact_paths)],
         "metrics_path": str(multiview_path),
         "n_identities_attempted": len(queries),
         "n_identities_scored": len(queries),
@@ -2171,6 +2511,12 @@ def run_multiview(
             "methods": ["V0", "V1", "V2", "V3", "V4", "V5", "O1"],
             "view_budgets": ["1", "2", "4", "all"],
             "bootstrap_resamples": n_resamples,
+            "score_calibration": {
+                "kind": SCORE_CALIBRATION_KIND,
+                "fit_cohort": "development",
+                "evaluation_statuses": sorted(set(calibration_statuses)),
+                "artifacts": [safe_relpath(path, root) for path in dict.fromkeys(calibration_artifacts)],
+            },
             "cpu_workers_used": 1,
         },
     }

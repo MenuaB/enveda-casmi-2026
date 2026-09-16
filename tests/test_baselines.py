@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from casmi_exp001.adducts import precursor_mz_from_neutral_mass
@@ -22,7 +23,9 @@ from casmi_exp001.baselines import (
     _assert_r2_exclusions,
     _b1_rank,
     _audit_index_provenance,
+    _calibration_paths,
     _fuse_candidate_scores,
+    _resolve_score_calibration,
     _index_key,
     _load_candidate_catalog,
     _query_positions,
@@ -245,6 +248,114 @@ class FixedUniverseFusionTest(unittest.TestCase):
             _fuse_candidate_scores(views, mode="max"),
             {ID_A: 0.8, ID_B: 0.2, ID_C: 0.6},
         )
+
+
+class MultiviewScoreCalibrationTest(unittest.TestCase):
+    def _root_with_inputs(self, temporary: str) -> Path:
+        root = Path(temporary)
+        manifests = root / "manifests"
+        manifests.mkdir(parents=True)
+        (manifests / "audit_manifest.json").write_text('{"audit": "fixture-a"}\n', encoding="utf-8")
+        (manifests / "splits_manifest.json").write_text('{"split": "fixture-a"}\n', encoding="utf-8")
+        return root
+
+    def test_development_ecdf_keeps_present_candidate_support_and_is_labeled_self_fit(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root_with_inputs(temporary)
+            calibration, status = _resolve_score_calibration(
+                root,
+                cohort="development",
+                regime="R2",
+                cap=200,
+                scores_by_view=({ID_A: 0.1, ID_B: 0.2}, {ID_A: 0.2, ID_C: 0.9}),
+            )
+            self.assertEqual(status, "development_exploratory_self_fit_label_free")
+            self.assertEqual(calibration.raw_score_count, 4)
+            self.assertTrue(calibration.manifest_path.is_file())
+            self.assertTrue(calibration.knots_path.is_file())
+            calibrated = calibration.transform({ID_A: 0.1, ID_B: 0.2, ID_C: 0.9})
+            self.assertEqual(set(calibrated), {ID_A, ID_B, ID_C})
+            self.assertAlmostEqual(calibrated[ID_A], 0.25)
+            self.assertAlmostEqual(calibrated[ID_B], 0.75)
+            self.assertAlmostEqual(calibrated[ID_C], 1.0)
+            fused = _fuse_candidate_scores(
+                (calibrated, calibration.transform({ID_A: 0.2, ID_C: 0.9})), mode="mean"
+            )
+            self.assertEqual(set(fused), {ID_A, ID_B, ID_C})
+            manifest_path, knots_path = _calibration_paths(root, calibration.context)
+            self.assertEqual(manifest_path, calibration.manifest_path)
+            self.assertEqual(knots_path, calibration.knots_path)
+
+    def test_confirmation_loads_matching_development_calibration_without_refitting(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root_with_inputs(temporary)
+            development, _ = _resolve_score_calibration(
+                root,
+                cohort="development",
+                regime="R2",
+                cap=200,
+                scores_by_view=({ID_A: 0.1, ID_B: 0.2},),
+            )
+            with mock.patch(
+                "casmi_exp001.baselines._freeze_development_score_calibration",
+                side_effect=AssertionError("confirmation attempted to fit"),
+            ):
+                confirmation, status = _resolve_score_calibration(
+                    root,
+                    cohort="confirmation",
+                    regime="R2",
+                    cap=200,
+                    scores_by_view=({ID_C: 0.7},),
+                )
+            self.assertEqual(status, "confirmation_frozen_development_calibration")
+            self.assertEqual(confirmation.raw_score_digest, development.raw_score_digest)
+            self.assertEqual(confirmation.transform({ID_C: 0.7}), {ID_C: 1.0})
+
+    def test_confirmation_rejects_missing_or_mismatched_frozen_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._root_with_inputs(temporary)
+            with self.assertRaisesRegex(BaselineInputError, "requires a matching frozen development"):
+                _resolve_score_calibration(
+                    root,
+                    cohort="confirmation",
+                    regime="R2",
+                    cap=200,
+                    scores_by_view=(),
+                )
+            _resolve_score_calibration(
+                root,
+                cohort="development",
+                regime="R2",
+                cap=200,
+                scores_by_view=({ID_A: 0.1},),
+            )
+            with self.assertRaisesRegex(BaselineInputError, "requires a matching frozen development"):
+                _resolve_score_calibration(
+                    root,
+                    cohort="confirmation",
+                    regime="R2",
+                    cap=1_000,
+                    scores_by_view=(),
+                )
+            with self.assertRaisesRegex(BaselineInputError, "does not match the current raw B2"):
+                _resolve_score_calibration(
+                    root,
+                    cohort="development",
+                    regime="R2",
+                    cap=200,
+                    scores_by_view=({ID_A: 0.2},),
+                )
+            (root / "manifests" / "splits_manifest.json").write_text(
+                '{"split": "fixture-b"}\n', encoding="utf-8"
+            )
+            with self.assertRaisesRegex(BaselineInputError, "requires a matching frozen development"):
+                _resolve_score_calibration(
+                    root,
+                    cohort="confirmation",
+                    regime="R2",
+                    cap=200,
+                    scores_by_view=(),
+                )
 
 
 if __name__ == "__main__":  # pragma: no cover
