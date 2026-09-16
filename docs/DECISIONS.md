@@ -142,3 +142,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: no split or baseline rerun is needed for a runtime fusion-view filter; the filter artifact and calibration context must be hashed. The confirmation selection domain will be R2, cap 200, all compatible views, deployable V1/V2 only; V3–V5 remain development diagnostics and O1 remains answer-aware diagnostic only.
 - What would reverse the decision: missing or conflicting immutable view metadata, fewer than 100 compatible groups, changed audit/split hashes, or a failure of leakage/candidate-universe assertions.
 - Confirmation already examined? No; no confirmation metric has been opened.
+
+## D011 — constrain multiview fusion to compatible ion state and freeze one development selection
+
+- Date: 2026-09-16T18:28:54Z
+- Code commit / related run IDs: pending multiview safety implementation commit; no multiview result run yet.
+- Decision and status: implemented and test-validated before multiview execution. Retain only frozen-query views whose audited polarity and normalized adduct exactly match `view_rank=0`; preserve V0 if the anchor lacks either field but prohibit fusion. Development will freeze exactly one R2/cap-200/all-compatible-view V1/V2 comparison for confirmation.
+- Observation (with table/path, denominator, uncertainty): review of immutable query rows found source-by-identity pseudo-groups can mix ion state, so prior all-view fusion would not isolate multiple compatible spectra. The new path writes a hashed per-query filter artifact, requires retained content hashes to be in frozen R1 exclusions, and binds the development filter hash into the label-free calibration context. Synthetic tests cover mixed polarity/adduct, missing metadata, content mismatch, selection immutability, and reportable input contracts; 80 tests and 10 subtests passed. There is no measured multiview MRR@25 yet.
+- Alternatives considered: fuse all pseudo-group rows, silently discard incompatible rows without provenance, or run every development winner on confirmation. Rejected: cross-ion fusion is unsupported; silent narrowing obscures eligibility; confirmation must not serve as a selection set.
+- Why this option: it changes only fusion-view eligibility, not identities, P0 candidates, primary spectra, R1/R2 masks, or B0/B1/B2 baselines. It produces a conservative valid multiview diagnostic while preserving a reproducible confirmation test.
+- Scope, budget and comparability consequences: predeclared development diagnostics remain possible; only V1/V2 may be selected; O1 remains answer-aware diagnostic; V3–V5 remain development-only diagnostics. No training, GPU, or download is introduced.
+- What would reverse the decision: missing/conflicting immutable metadata, fewer than 100 compatible development or confirmation groups, filter/exclusion assertion failure, or a protocol-authorized cross-ion calibration design.
+- Confirmation already examined? No; development multiview is next.

@@ -70,6 +70,14 @@ multiview:
   view_counts: [1, 2, 4, all]
   methods: [quality_single, mean_score, max_score, singleton_energy, merged_energy, union]
   oracle_best_view_diagnostic: true
+  ion_compatibility: exact_primary_polarity_and_adduct
+  selection:
+    # Development-only selection; confirmation runs only the resulting V1/V2 pair.
+    regime: R2
+    candidate_cap: 200
+    view_budget: all
+    deployable_methods: [V1, V2]
+    min_common_eligible: 100
 generation:
   enable_if_core_on_track_and_budget_remains: true
   models: [FRIGID, MSFlow]

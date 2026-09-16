@@ -65,8 +65,10 @@ FINGERPRINT_BITS = 2_048
 PRIMARY_CANDIDATE_CAP = 200
 DEVELOPMENT_SENSITIVITY_CAP = 1_000
 P1_STATUS = "not_run_no_pinned_coconut_asset"
-SCORE_CALIBRATION_VERSION = "b2-positive-raw-ecdf-v1"
+SCORE_CALIBRATION_VERSION = "b2-positive-raw-ecdf-v2"
 SCORE_CALIBRATION_KIND = "development_positive_raw_b2_empirical_cdf"
+VIEW_FILTER_VERSION = "primary-exact-polarity-adduct-v1"
+MULTIVIEW_SELECTION_VERSION = "exp001-deployable-fusion-selection-v1"
 
 
 class BaselineInputError(RuntimeError):
@@ -130,6 +132,9 @@ class QueryView:
     quality: float | None
     is_merged_energy: bool
     energy_class: str = "singleton"
+    polarity: str | None = None
+    adduct: str | None = None
+    content_hash: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1126,6 +1131,9 @@ def _load_queries(root: Path, splits: Mapping[str, Any], cohort: str) -> tuple[Q
                 quality=_finite_float(row.get("quality")),
                 is_merged_energy=energy_class == "merged",
                 energy_class=energy_class,
+                content_hash=(
+                    str(row["content_hash"]).strip() if row.get("content_hash") else None
+                ),
             )
         )
     queries = []
@@ -1916,7 +1924,9 @@ class _ScoreCalibration:
         return {identity: float(value) for identity, value in zip(identities, calibrated, strict=True)}
 
 
-def _calibration_context(root: Path, *, regime: str, cap: int) -> dict[str, Any]:
+def _calibration_context(
+    root: Path, *, regime: str, cap: int, development_view_filter_sha256: str
+) -> dict[str, Any]:
     audit_manifest = root / "manifests" / "audit_manifest.json"
     split_manifest = root / "manifests" / "splits_manifest.json"
     if not audit_manifest.is_file() or not split_manifest.is_file():
@@ -1930,6 +1940,8 @@ def _calibration_context(root: Path, *, regime: str, cap: int) -> dict[str, Any]
         "candidate_cap": int(cap),
         "candidate_pool": "P0_reference_source_structures",
         "raw_score_source": "nearest_neighbor_fingerprint_propagation_fallback",
+        "view_filter_version": VIEW_FILTER_VERSION,
+        "development_view_filter_sha256": development_view_filter_sha256,
         "raw_score_parameters": {
             "index_version": INDEX_VERSION,
             "fingerprint_bits": FINGERPRINT_BITS,
@@ -2051,10 +2063,16 @@ def _freeze_development_score_calibration(
     regime: str,
     cap: int,
     scores_by_view: Iterable[Mapping[str, float]],
+    development_view_filter_sha256: str,
 ) -> _ScoreCalibration:
     """Fit once on raw development scores, then verify rather than overwrite it."""
 
-    context = _calibration_context(root, regime=regime, cap=cap)
+    context = _calibration_context(
+        root,
+        regime=regime,
+        cap=cap,
+        development_view_filter_sha256=development_view_filter_sha256,
+    )
     manifest_path, knots_path = _calibration_paths(root, context)
     raw_values = _positive_raw_score_values(scores_by_view)
     raw_digest = _raw_score_digest(raw_values)
@@ -2102,16 +2120,26 @@ def _resolve_score_calibration(
     regime: str,
     cap: int,
     scores_by_view: Iterable[Mapping[str, float]],
+    development_view_filter_sha256: str = "legacy-unfiltered",
 ) -> tuple[_ScoreCalibration, str]:
     if cohort == "development":
         return (
             _freeze_development_score_calibration(
-                root, regime=regime, cap=cap, scores_by_view=scores_by_view
+                root,
+                regime=regime,
+                cap=cap,
+                scores_by_view=scores_by_view,
+                development_view_filter_sha256=development_view_filter_sha256,
             ),
             "development_exploratory_self_fit_label_free",
         )
     if cohort == "confirmation":
-        context = _calibration_context(root, regime=regime, cap=cap)
+        context = _calibration_context(
+            root,
+            regime=regime,
+            cap=cap,
+            development_view_filter_sha256=development_view_filter_sha256,
+        )
         manifest_path, _ = _calibration_paths(root, context)
         if not manifest_path.is_file():
             raise BaselineInputError(
@@ -2261,6 +2289,457 @@ def _multiview_row(
     return row
 
 
+def _ion_metadata_text(value: object) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _read_audited_view_ion_metadata(
+    root: Path, audit: Mapping[str, Any], row_indices: set[int]
+) -> tuple[dict[int, dict[str, str | None]], str]:
+    """Read only immutable metadata needed to prove a view is ion-compatible."""
+
+    import pyarrow.parquet as pq
+
+    value = audit.get("row_metadata")
+    if not isinstance(value, str):
+        raise BaselineInputError("Audit manifest has no row_metadata path for multiview filtering.")
+    path = root / value
+    if not path.is_file():
+        raise BaselineInputError(f"Audited row metadata is missing: {path}")
+    required = {"row_index", "identity", "source", "polarity", "adduct", "content_hash"}
+    parquet = pq.ParquetFile(path)
+    missing = sorted(required - set(parquet.schema_arrow.names))
+    if missing:
+        raise BaselineInputError(
+            "Audited row metadata lacks multiview ion-compatibility fields: " + ", ".join(missing)
+        )
+    found: dict[int, dict[str, str | None]] = {}
+    for batch in parquet.iter_batches(batch_size=65_536, columns=sorted(required)):
+        for row in batch.to_pylist():
+            row_index = int(row["row_index"])
+            if row_index not in row_indices:
+                continue
+            if row_index in found:
+                raise BaselineInputError(
+                    f"Audited row metadata contains duplicate selected row_index {row_index}."
+                )
+            found[row_index] = {
+                "identity": _ion_metadata_text(row.get("identity")),
+                "source": _ion_metadata_text(row.get("source")),
+                "polarity": _ion_metadata_text(row.get("polarity")),
+                "adduct": _ion_metadata_text(row.get("adduct")),
+                "content_hash": _ion_metadata_text(row.get("content_hash")),
+            }
+    absent = sorted(row_indices - set(found))
+    if absent:
+        preview = ", ".join(str(value) for value in absent[:5])
+        raise BaselineInputError(
+            "Audited row metadata is missing frozen multiview rows: " + preview
+        )
+    return found, sha256_file(path)
+
+
+def _filter_ion_compatible_multiview_queries(
+    root: Path, audit: Mapping[str, Any], queries: Sequence[QuerySpec], cohort: str
+) -> tuple[tuple[QuerySpec, ...], list[dict[str, Any]], str]:
+    """Keep exact primary-polarity/adduct views only; do not fuse cross-ion data."""
+
+    row_indices = {view.row_index for query in queries for view in query.views}
+    metadata, metadata_sha256 = _read_audited_view_ion_metadata(root, audit, row_indices)
+    filtered: list[QuerySpec] = []
+    records: list[dict[str, Any]] = []
+    for query in queries:
+        hydrated: list[QueryView] = []
+        for view in query.views:
+            observed = metadata[view.row_index]
+            if observed["identity"] != query.identity or observed["source"] != query.query_source:
+                raise BaselineInputError(
+                    "Frozen query view metadata does not match its identity/source assignment."
+                )
+            if view.content_hash is None or observed["content_hash"] != view.content_hash:
+                raise BaselineInputError(
+                    "Frozen query view content hash does not match immutable audited metadata."
+                )
+            hydrated.append(
+                QueryView(
+                    row_index=view.row_index,
+                    view_rank=view.view_rank,
+                    quality=view.quality,
+                    is_merged_energy=view.is_merged_energy,
+                    energy_class=view.energy_class,
+                    polarity=observed["polarity"],
+                    adduct=observed["adduct"],
+                    content_hash=view.content_hash,
+                )
+            )
+        hydrated = sorted(hydrated, key=lambda value: value.view_rank)
+        if not hydrated or hydrated[0].view_rank != 0:
+            raise BaselineInputError("Frozen multiview query has no deterministic view_rank=0 anchor.")
+        anchor = hydrated[0]
+        reasons: dict[int, str] = {}
+        if anchor.polarity is None or anchor.adduct is None:
+            retained = (anchor,)
+            status = "anchor_missing_polarity_or_adduct_v0_only"
+            for view in hydrated[1:]:
+                reasons[view.row_index] = "anchor_missing_ion_metadata"
+        else:
+            retained = tuple(
+                view
+                for view in hydrated
+                if view.polarity == anchor.polarity and view.adduct == anchor.adduct
+            )
+            if not retained or retained[0].row_index != anchor.row_index:
+                raise BaselineInputError("Ion-compatible view filtering removed the frozen primary view.")
+            for view in hydrated:
+                if view.row_index not in {item.row_index for item in retained}:
+                    if view.polarity is None or view.adduct is None:
+                        reasons[view.row_index] = "missing_polarity_or_adduct"
+                    elif view.polarity != anchor.polarity:
+                        reasons[view.row_index] = "polarity_differs_from_primary"
+                    else:
+                        reasons[view.row_index] = "adduct_differs_from_primary"
+            status = "ion_compatible_fusion" if len(retained) >= 2 else "only_primary_ion_compatible"
+        filtered.append(
+            QuerySpec(
+                identity=query.identity,
+                query_source=query.query_source,
+                cohort=query.cohort,
+                views=retained,
+            )
+        )
+        records.append(
+            {
+                "filter_version": VIEW_FILTER_VERSION,
+                "evaluation_cohort": cohort,
+                "identity": query.identity,
+                "query_source": query.query_source,
+                "anchor_row_index": anchor.row_index,
+                "anchor_polarity": anchor.polarity,
+                "anchor_adduct": anchor.adduct,
+                "status": status,
+                "input_row_indices": [view.row_index for view in hydrated],
+                "retained_row_indices": [view.row_index for view in retained],
+                "excluded_row_reasons": {
+                    str(row_index): reason for row_index, reason in sorted(reasons.items())
+                },
+            }
+        )
+    return tuple(filtered), records, metadata_sha256
+
+
+def _assert_r1_filter_is_within_frozen_exclusions(
+    root: Path, splits: Mapping[str, Any], queries: Sequence[QuerySpec]
+) -> None:
+    """The runtime filter may narrow, but never broaden, frozen R1 content scope."""
+
+    import pyarrow.parquet as pq
+
+    value = splits.get("r1_content_exclusions_path")
+    if not isinstance(value, str):
+        raise BaselineInputError("Split manifest has no R1 content exclusion path.")
+    path = root / value
+    if not path.is_file():
+        raise BaselineInputError(f"Frozen R1 content exclusions are missing: {path}")
+    needed = {"identity", "query_source", "content_hash"}
+    table = pq.read_table(path, columns=sorted(needed))
+    permitted = {
+        (str(row["identity"]), str(row["query_source"]), str(row["content_hash"]))
+        for row in table.to_pylist()
+    }
+    retained = {
+        (query.identity, query.query_source, str(view.content_hash))
+        for query in queries
+        for view in query.views
+        if view.content_hash is not None
+    }
+    missing = sorted(retained - permitted)
+    if missing:
+        raise BaselineInputError(
+            "Ion-compatible query views are not covered by the frozen R1 content exclusions."
+        )
+    if any(view.content_hash is None for query in queries for view in query.views):
+        raise BaselineInputError("Ion-compatible query views require immutable content hashes.")
+
+
+def _write_view_filter_artifacts(
+    root: Path,
+    run: Any,
+    cohort: str,
+    records: Sequence[Mapping[str, Any]],
+    metadata_sha256: str,
+) -> dict[str, Any]:
+    records_path = run.directory / f"multiview_view_filter-{cohort}.jsonl"
+    manifest_path = run.directory / f"multiview_view_filter-{cohort}.json"
+    _write_jsonl(records_path, records)
+    records_sha256 = sha256_file(records_path)
+    n_input_views = sum(len(row["input_row_indices"]) for row in records)
+    n_retained_views = sum(len(row["retained_row_indices"]) for row in records)
+    n_fusion_eligible = sum(row["status"] == "ion_compatible_fusion" for row in records)
+    atomic_json(
+        manifest_path,
+        {
+            "version": VIEW_FILTER_VERSION,
+            "cohort": cohort,
+            "audit_row_metadata_sha256": metadata_sha256,
+            "split_manifest_sha256": sha256_file(root / "manifests" / "splits_manifest.json"),
+            "records": safe_relpath(records_path, root),
+            "records_sha256": records_sha256,
+            "n_queries": len(records),
+            "n_input_views": n_input_views,
+            "n_retained_views": n_retained_views,
+            "n_fusion_eligible": n_fusion_eligible,
+            "policy": "retain only views matching frozen view_rank=0 exact audited polarity and adduct; missing anchor metadata is V0-only",
+        },
+    )
+    return {
+        "version": VIEW_FILTER_VERSION,
+        "records_path": records_path,
+        "records_sha256": records_sha256,
+        "manifest_path": manifest_path,
+        "manifest_sha256": sha256_file(manifest_path),
+        "n_queries": len(records),
+        "n_input_views": n_input_views,
+        "n_retained_views": n_retained_views,
+        "n_fusion_eligible": n_fusion_eligible,
+    }
+
+
+def _view_filter_columns(root: Path, filter_info: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "view_filter_version": filter_info["version"],
+        "view_filter_manifest": safe_relpath(Path(filter_info["manifest_path"]), root),
+        "view_filter_manifest_sha256": filter_info["manifest_sha256"],
+        "view_filter_records": safe_relpath(Path(filter_info["records_path"]), root),
+        "view_filter_records_sha256": filter_info["records_sha256"],
+        "view_filter_queries": filter_info["n_queries"],
+        "view_filter_input_views": filter_info["n_input_views"],
+        "view_filter_retained_views": filter_info["n_retained_views"],
+        "view_filter_fusion_eligible": filter_info["n_fusion_eligible"],
+    }
+
+
+def _configured_multiview_methods(config: Mapping[str, Any]) -> tuple[str, ...]:
+    aliases = {
+        "quality_single": "V0",
+        "mean_score": "V1",
+        "max_score": "V2",
+        "singleton_energy": "V3",
+        "merged_energy": "V4",
+        "union": "V5",
+    }
+    raw = config.get("multiview", {}).get("methods", list(aliases))
+    if not isinstance(raw, Sequence) or isinstance(raw, (str, bytes)):
+        raise BaselineInputError("multiview.methods must be a sequence.")
+    methods: list[str] = ["V0"]
+    for value in raw:
+        key = str(value).strip()
+        method = aliases.get(key, key.upper())
+        if method not in {"V0", "V1", "V2", "V3", "V4", "V5"}:
+            raise BaselineInputError(f"Unsupported configured multiview method {value!r}.")
+        if method not in methods:
+            methods.append(method)
+    if bool(config.get("multiview", {}).get("oracle_best_view_diagnostic", False)):
+        methods.append("O1")
+    return tuple(methods)
+
+
+def _configured_view_budgets(config: Mapping[str, Any]) -> tuple[int | None, ...]:
+    raw = config.get("multiview", {}).get("view_counts", [1, 2, 4, "all"])
+    if not isinstance(raw, Sequence) or isinstance(raw, (str, bytes)):
+        raise BaselineInputError("multiview.view_counts must be a sequence.")
+    result: list[int | None] = []
+    for value in raw:
+        if isinstance(value, str) and value.strip().lower() == "all":
+            budget: int | None = None
+        elif isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            budget = value
+        else:
+            raise BaselineInputError(f"Invalid multiview view budget {value!r}.")
+        if budget not in result:
+            result.append(budget)
+    if not result:
+        raise BaselineInputError("multiview.view_counts must not be empty.")
+    return tuple(result)
+
+
+def _multiview_selection_spec(config: Mapping[str, Any]) -> dict[str, Any]:
+    section = config.get("multiview", {})
+    if not isinstance(section, Mapping):
+        raise BaselineInputError("multiview configuration must be a mapping.")
+    selection = section.get("selection", {})
+    if not isinstance(selection, Mapping):
+        raise BaselineInputError("multiview.selection must be a mapping.")
+    methods_raw = selection.get("deployable_methods", ["V1", "V2"])
+    if not isinstance(methods_raw, Sequence) or isinstance(methods_raw, (str, bytes)):
+        raise BaselineInputError("multiview.selection.deployable_methods must be a sequence.")
+    methods = [str(value).strip().upper() for value in methods_raw]
+    if not methods or any(value not in {"V1", "V2"} for value in methods):
+        raise BaselineInputError("Only deployable V1/V2 methods may enter frozen multiview selection.")
+    if len(set(methods)) != len(methods):
+        raise BaselineInputError("multiview.selection.deployable_methods contains duplicates.")
+    candidate_cap = selection.get("candidate_cap", PRIMARY_CANDIDATE_CAP)
+    minimum = selection.get("min_common_eligible", 100)
+    if not isinstance(candidate_cap, int) or isinstance(candidate_cap, bool) or candidate_cap <= 0:
+        raise BaselineInputError("multiview.selection.candidate_cap must be a positive integer.")
+    if not isinstance(minimum, int) or isinstance(minimum, bool) or minimum <= 0:
+        raise BaselineInputError("multiview.selection.min_common_eligible must be a positive integer.")
+    budget = str(selection.get("view_budget", "all")).strip().lower()
+    if budget != "all":
+        raise BaselineInputError("The frozen confirmation selection domain requires view_budget: all.")
+    regime = str(selection.get("regime", "R2")).strip().upper()
+    if regime != "R2":
+        raise BaselineInputError("The frozen confirmation selection domain requires regime: R2.")
+    return {
+        "regime": regime,
+        "candidate_cap": candidate_cap,
+        "view_budget": budget,
+        "deployable_methods": methods,
+        "min_common_eligible": minimum,
+        "tie_break": "larger development paired MRR@25 delta, then configured method order",
+    }
+
+
+def _selection_manifest_path(root: Path) -> Path:
+    return root / "manifests" / "multiview_selection.json"
+
+
+def _manifest_artifact_path(root: Path, value: object, label: str) -> Path:
+    if not isinstance(value, str) or not value:
+        raise BaselineInputError(f"Multiview selection has no valid {label} path.")
+    candidate = (root / value).resolve()
+    resolved_root = root.resolve()
+    if candidate != resolved_root and resolved_root not in candidate.parents:
+        raise BaselineInputError(f"Multiview selection {label} path escapes the project root.")
+    return candidate
+
+
+def _freeze_multiview_selection(
+    root: Path,
+    config: Mapping[str, Any],
+    config_path: Path,
+    run: Any,
+    comparison_rows: Sequence[Mapping[str, Any]],
+    calibrations: Mapping[tuple[str, int], _ScoreCalibration],
+    filter_info: Mapping[str, Any],
+) -> Path:
+    """Freeze exactly one development-selected, deployable confirmation comparison."""
+
+    path = _selection_manifest_path(root)
+    if path.exists():
+        raise BaselineInputError(
+            f"Frozen multiview selection already exists: {path}; do not overwrite development selection."
+        )
+    domain = _multiview_selection_spec(config)
+    candidates = [
+        row
+        for row in comparison_rows
+        if row.get("regime") == domain["regime"]
+        and int(row.get("candidate_cap", -1)) == domain["candidate_cap"]
+        and row.get("view_budget") == domain["view_budget"]
+        and row.get("comparison") in {f"{method}-V0" for method in domain["deployable_methods"]}
+        and row.get("status") == "paired_bootstrap_complete"
+        and int(row.get("n_common_eligible", 0)) >= domain["min_common_eligible"]
+        and bool(row.get("candidate_universe_fixed"))
+    ]
+    if not candidates:
+        raise BaselineInputError(
+            "No development multiview comparison satisfies the prespecified deployable selection domain."
+        )
+    method_order = {method: index for index, method in enumerate(domain["deployable_methods"])}
+    selected = sorted(
+        candidates,
+        key=lambda row: (
+            -float(row["mrr_delta"]),
+            method_order[str(row["comparison"]).split("-", 1)[0]],
+        ),
+    )[0]
+    calibration = calibrations.get((domain["regime"], domain["candidate_cap"]))
+    if calibration is None:
+        raise BaselineInputError("Selected multiview domain has no matching frozen development calibration.")
+    payload = {
+        "version": MULTIVIEW_SELECTION_VERSION,
+        "status": "frozen_development_selection_not_confirmation_evidence",
+        "created_utc": utc_now(),
+        "development_run_id": run.run_id,
+        "config_sha256": sha256_file(config_path),
+        "audit_manifest_sha256": sha256_file(root / "manifests" / "audit_manifest.json"),
+        "split_manifest_sha256": sha256_file(root / "manifests" / "splits_manifest.json"),
+        "selection_domain": domain,
+        "view_filter_version": filter_info["version"],
+        "development_view_filter_manifest": safe_relpath(Path(filter_info["manifest_path"]), root),
+        "development_view_filter_manifest_sha256": filter_info["manifest_sha256"],
+        "development_view_filter_records": safe_relpath(Path(filter_info["records_path"]), root),
+        "development_view_filter_records_sha256": filter_info["records_sha256"],
+        "calibration_manifest": safe_relpath(calibration.manifest_path, root),
+        "calibration_manifest_sha256": sha256_file(calibration.manifest_path),
+        "calibration_context_sha256": sha256_text(canonical_json(calibration.context)),
+        "selected": {
+            "baseline": "V0",
+            "method": str(selected["comparison"]).split("-", 1)[0],
+            "comparison": selected["comparison"],
+            "regime": selected["regime"],
+            "candidate_cap": int(selected["candidate_cap"]),
+            "view_budget": selected["view_budget"],
+            "n_common_eligible": int(selected["n_common_eligible"]),
+            "mrr_delta": float(selected["mrr_delta"]),
+            "ci95_low": float(selected["ci95_low"]),
+            "ci95_high": float(selected["ci95_high"]),
+        },
+        "selection_rule": "Development-only outcome selection within the prespecified V1/V2 R2/cap-200/all-view domain; confirmation may evaluate only this selected pair.",
+    }
+    atomic_json(path, payload)
+    return path
+
+
+def _load_frozen_multiview_selection(
+    root: Path, config: Mapping[str, Any], config_path: Path
+) -> dict[str, Any]:
+    path = _selection_manifest_path(root)
+    payload = read_json(path)
+    if not isinstance(payload, dict):
+        raise BaselineInputError(
+            "Confirmation requires an immutable development multiview selection manifest."
+        )
+    if payload.get("version") != MULTIVIEW_SELECTION_VERSION:
+        raise BaselineInputError("Frozen multiview selection version is incompatible with this code.")
+    if payload.get("selection_domain") != _multiview_selection_spec(config):
+        raise BaselineInputError("Frozen multiview selection domain does not match the current configuration.")
+    if payload.get("config_sha256") != sha256_file(config_path):
+        raise BaselineInputError("Frozen multiview selection configuration hash does not match.")
+    for name in ("audit", "split"):
+        expected = payload.get(f"{name}_manifest_sha256")
+        actual = sha256_file(root / "manifests" / f"{name}_manifest.json") if name == "audit" else sha256_file(root / "manifests" / "splits_manifest.json")
+        if not isinstance(expected, str) or expected != actual:
+            raise BaselineInputError(f"Frozen multiview selection {name} manifest hash does not match.")
+    if payload.get("view_filter_version") != VIEW_FILTER_VERSION:
+        raise BaselineInputError("Frozen multiview selection view-filter version is incompatible.")
+    filter_path = _manifest_artifact_path(root, payload.get("development_view_filter_records"), "filter records")
+    filter_hash = payload.get("development_view_filter_records_sha256")
+    if not filter_path.is_file() or not isinstance(filter_hash, str) or sha256_file(filter_path) != filter_hash:
+        raise BaselineInputError("Frozen multiview selection development filter artifact hash does not match.")
+    calibration_path = _manifest_artifact_path(root, payload.get("calibration_manifest"), "calibration manifest")
+    calibration_hash = payload.get("calibration_manifest_sha256")
+    if not calibration_path.is_file() or not isinstance(calibration_hash, str) or sha256_file(calibration_path) != calibration_hash:
+        raise BaselineInputError("Frozen multiview selection calibration manifest hash does not match.")
+    selected = payload.get("selected")
+    if not isinstance(selected, dict):
+        raise BaselineInputError("Frozen multiview selection has no selected comparison.")
+    domain = payload["selection_domain"]
+    if (
+        selected.get("baseline") != "V0"
+        or selected.get("method") not in domain["deployable_methods"]
+        or selected.get("comparison") != f"{selected.get('method')}-V0"
+        or selected.get("regime") != domain["regime"]
+        or selected.get("candidate_cap") != domain["candidate_cap"]
+        or selected.get("view_budget") != domain["view_budget"]
+    ):
+        raise BaselineInputError("Frozen multiview selected comparison is outside its declared domain.")
+    return payload
+
+
 def run_multiview(
     *,
     root: Path,
@@ -2270,17 +2749,57 @@ def run_multiview(
     cohort: str,
     regime: str,
 ) -> dict[str, Any]:
-    """Compare fixed-universe B2 score fusion across frozen within-source views."""
+    """Compare ion-compatible fixed-universe B2 fusion and freeze one development choice."""
 
-    del config_path
+    if cohort not in {"development", "confirmation"}:
+        raise BaselineInputError("Multiview is defined only for development selection and confirmation.")
     audit, splits = _stage_inputs(root)
+    raw_queries = _load_queries(root, splits, cohort)
+    queries, filter_records, metadata_sha256 = _filter_ion_compatible_multiview_queries(
+        root, audit, raw_queries, cohort
+    )
+    _assert_r1_filter_is_within_frozen_exclusions(root, splits, queries)
+    filter_info = _write_view_filter_artifacts(
+        root, run, cohort, filter_records, metadata_sha256
+    )
     index, cache_artifacts, cache_status = load_or_build_sparse_index(root, audit)
     catalog = _load_candidate_catalog(root, audit)
-    queries = _load_queries(root, splits, cohort)
     r2_exclusions = _read_r2_exclusions(root, splits)
     r2_mask = _r2_reference_mask(index, r2_exclusions)
     requested_regimes = _requested_regimes(regime)
     _assert_r2_exclusions(index, r2_exclusions, queries, requested_regimes)
+    configured_methods = _configured_multiview_methods(config)
+    configured_budgets = _configured_view_budgets(config)
+    selection: dict[str, Any] | None = None
+    if cohort == "confirmation":
+        selection = _load_frozen_multiview_selection(root, config, config_path)
+        selected = selection["selected"]
+        if requested_regimes != (selected["regime"],):
+            raise BaselineInputError(
+                "Confirmation must request exactly the frozen multiview selection regime."
+            )
+        caps = (int(selected["candidate_cap"]),)
+        view_budgets = (None,)
+        methods = ("V0", str(selected["method"]))
+        development_filter_sha256 = str(selection["development_view_filter_records_sha256"])
+    else:
+        caps = _candidate_caps(cohort)
+        view_budgets = configured_budgets
+        methods = configured_methods
+        development_filter_sha256 = str(filter_info["records_sha256"])
+        domain = _multiview_selection_spec(config)
+        if domain["regime"] not in requested_regimes:
+            raise BaselineInputError(
+                "Development multiview must include the prespecified selection regime before confirmation."
+            )
+        if domain["candidate_cap"] not in caps or None not in view_budgets:
+            raise BaselineInputError(
+                "Development multiview configuration does not include the prespecified cap/all-view selection domain."
+            )
+        if any(method not in methods for method in domain["deployable_methods"]):
+            raise BaselineInputError(
+                "Development multiview configuration omits a prespecified deployable selection method."
+            )
     fingerprints = _FingerprintCache()
     n_resamples = int(config.get("evaluation", {}).get("bootstrap_resamples", 2_000))
     seed = int(config.get("seed", 20_260_916))
@@ -2289,12 +2808,15 @@ def run_multiview(
     b2_artifact_rows: list[dict[str, Any]] = []
     calibration_artifacts: list[Path] = []
     calibration_statuses: list[str] = []
+    calibrations: dict[tuple[str, int], _ScoreCalibration] = {}
+    filter_columns = _view_filter_columns(root, filter_info)
+    filter_record_by_identity = {str(row["identity"]): row for row in filter_records}
 
     for selected_regime in requested_regimes:
-        for cap in _candidate_caps(cohort):
+        for cap in caps:
             cached_views: dict[str, tuple[CandidateSelection, tuple[_ViewScore, ...]]] = {}
             for query in queries:
-                selection, _ = _candidate_selection_for_query(
+                selection_for_query, _ = _candidate_selection_for_query(
                     catalog, index, query, selected_regime, cap
                 )
                 positions = _query_positions(index, query)
@@ -2308,7 +2830,7 @@ def run_multiview(
                             index,
                             position,
                             allowed_mask,
-                            selection,
+                            selection_for_query,
                             catalog,
                             fingerprints,
                         )
@@ -2320,7 +2842,8 @@ def run_multiview(
                             postings_screened=postings,
                         )
                     )
-                cached_views[query.identity] = (selection, tuple(view_scores))
+                cached_views[query.identity] = (selection_for_query, tuple(view_scores))
+                filter_record = filter_record_by_identity[query.identity]
                 b2_artifact_rows.append(
                     {
                         "producing_run_id": run.run_id,
@@ -2331,10 +2854,17 @@ def run_multiview(
                         "candidate_cap": cap,
                         "method": "nearest_neighbor_fingerprint_propagation_fallback",
                         "source_blind_scoring": True,
+                        "ion_filter_status": filter_record["status"],
+                        "ion_filter_anchor_row_index": filter_record["anchor_row_index"],
+                        "ion_filter_anchor_polarity": filter_record["anchor_polarity"],
+                        "ion_filter_anchor_adduct": filter_record["anchor_adduct"],
                         "views": [
                             {
                                 "row_index": result.view.row_index,
                                 "view_rank": result.view.view_rank,
+                                "polarity": result.view.polarity,
+                                "adduct": result.view.adduct,
+                                "content_hash": result.view.content_hash,
                                 "is_merged_energy": result.view.is_merged_energy,
                                 "energy_class": result.view.energy_class,
                                 "spectrum_supported": result.position is not None,
@@ -2361,7 +2891,9 @@ def run_multiview(
                     for _, view_results in cached_views.values()
                     for result in view_results
                 ),
+                development_view_filter_sha256=development_filter_sha256,
             )
+            calibrations[(selected_regime, cap)] = calibration
             calibration_artifacts.extend((calibration.manifest_path, calibration.knots_path))
             calibration_statuses.append(calibration_status)
             raw_view_columns = _calibration_columns(
@@ -2369,44 +2901,45 @@ def run_multiview(
             )
             for artifact_row in b2_artifact_rows[-len(queries):]:
                 artifact_row.update(raw_view_columns)
+                artifact_row.update(filter_columns)
                 artifact_row["raw_view_scores"] = True
 
-            for budget in (1, 2, 4, None):
+            for budget in view_budgets:
                 view_budget = _view_budget_label(budget)
-                method_scores: dict[str, list[QueryScore]] = {
-                    method: [] for method in ("V0", "V1", "V2", "V3", "V4", "V5", "O1")
-                }
+                method_scores: dict[str, list[QueryScore]] = {method: [] for method in methods}
                 reciprocal_ranks: dict[str, dict[str, float]] = {
-                    method: {} for method in method_scores
+                    method: {} for method in methods
                 }
-                eligibility: dict[str, dict[str, bool]] = {
-                    method: {} for method in method_scores
-                }
-                fallbacks: dict[str, dict[str, bool]] = {
-                    method: {} for method in method_scores
-                }
+                eligibility: dict[str, dict[str, bool]] = {method: {} for method in methods}
+                fallbacks: dict[str, dict[str, bool]] = {method: {} for method in methods}
                 selections: dict[str, CandidateSelection] = {}
                 for query in queries:
-                    selection, all_views = cached_views[query.identity]
-                    selections[query.identity] = selection
+                    selection_for_query, all_views = cached_views[query.identity]
+                    selections[query.identity] = selection_for_query
                     considered = all_views if budget is None else all_views[:budget]
                     primary = all_views[0] if all_views else None
                     v0_map = primary.scores if primary is not None and primary.position is not None else {}
                     available = [result for result in considered if result.position is not None]
-                    singleton = [result for result in available if result.view.energy_class == "singleton"]
-                    merged = [result for result in available if result.view.energy_class == "merged"]
+                    singleton = [
+                        result for result in available if result.view.energy_class == "singleton"
+                    ]
+                    merged = [
+                        result for result in available if result.view.energy_class == "merged"
+                    ]
                     calibrated_by_result = {
                         id(result): calibration.transform(result.scores) for result in available
                     }
                     if any(
-                        set(scores).difference(selection.shortlist_ids)
+                        set(scores).difference(selection_for_query.shortlist_ids)
                         for scores in calibrated_by_result.values()
                     ):
                         raise BaselineInputError(
                             "Score calibration altered the fixed candidate universe."
                         )
                     calibrated_all = list(calibrated_by_result.values())
-                    calibrated_singleton = [calibrated_by_result[id(result)] for result in singleton]
+                    calibrated_singleton = [
+                        calibrated_by_result[id(result)] for result in singleton
+                    ]
                     calibrated_merged = [calibrated_by_result[id(result)] for result in merged]
                     calibrated_energy_union = [
                         calibrated_by_result[id(result)] for result in (*singleton, *merged)
@@ -2445,42 +2978,54 @@ def run_multiview(
                         if method_eligible["V5"]
                         else v0_map
                     )
-                    for method in ("V0", "V1", "V2", "V3", "V4", "V5"):
+                    for method in methods:
+                        if method == "O1":
+                            continue
                         score = _score_from_candidate_scores(query, method_maps[method])
                         method_scores[method].append(score)
                         reciprocal_ranks[method][query.identity] = score.reciprocal_rank
                         eligibility[method][query.identity] = method_eligible[method]
-                        fallbacks[method][query.identity] = method != "V0" and not method_eligible[method]
-
-                    view_query_scores = [
-                        _score_from_candidate_scores(query, result.scores) for result in available
-                    ]
-                    if view_query_scores:
-                        oracle = max(
-                            view_query_scores,
-                            key=lambda score: (score.reciprocal_rank, -score.answer_rank if score.answer_rank else 0),
+                        fallbacks[method][query.identity] = (
+                            method != "V0" and not method_eligible[method]
                         )
-                    else:
-                        oracle = method_scores["V0"][-1]
-                    method_scores["O1"].append(oracle)
-                    reciprocal_ranks["O1"][query.identity] = oracle.reciprocal_rank
-                    eligibility["O1"][query.identity] = len(available) >= 2
-                    fallbacks["O1"][query.identity] = len(available) < 2
+                    if "O1" in methods:
+                        view_query_scores = [
+                            _score_from_candidate_scores(query, result.scores) for result in available
+                        ]
+                        oracle = (
+                            max(
+                                view_query_scores,
+                                key=lambda score: (
+                                    score.reciprocal_rank,
+                                    -score.answer_rank if score.answer_rank else 0,
+                                ),
+                            )
+                            if view_query_scores
+                            else method_scores["V0"][-1]
+                        )
+                        method_scores["O1"].append(oracle)
+                        reciprocal_ranks["O1"][query.identity] = oracle.reciprocal_rank
+                        eligibility["O1"][query.identity] = len(available) >= 2
+                        fallbacks["O1"][query.identity] = len(available) < 2
 
                 calibration_note = (
                     "Development exploratory/self-fit: this label-free empirical-CDF scale was fit "
-                    "on the same development cohort's raw B2 scores and is not confirmation evidence."
+                    "on compatible development raw B2 scores and is not confirmation evidence."
                     if cohort == "development"
-                    else "Confirmation uses the matching frozen label-free empirical-CDF scale fit on development only."
+                    else "Confirmation uses the matching frozen label-free empirical-CDF scale fit on compatible development scores only."
+                )
+                ion_note = (
+                    "Fusion considers only exact audited polarity/adduct matches to frozen view_rank=0; "
+                    "unsupported or cross-ion rows fall back to V0. "
                 )
                 notes = {
-                    "V0": f"Fixed label-free quality-selected primary view; raw B2 ranking unchanged. {calibration_note}",
-                    "V1": f"Mean of calibrated per-candidate B2 scores across available views; V0 fallback outside common multiview subset. {calibration_note}",
-                    "V2": f"Maximum of calibrated per-candidate B2 scores across available views; V0 fallback outside common multiview subset. {calibration_note}",
-                    "V3": f"Singleton-energy rows with calibrated mean fusion; V0 fallback when absent. {calibration_note}",
-                    "V4": f"Merged-energy rows with calibrated mean fusion; V0 fallback when absent. {calibration_note}",
-                    "V5": f"Union of singleton and merged rows with calibrated mean fusion; V0 fallback unless both are present. {calibration_note}",
-                    "O1": f"Oracle best individual-view reciprocal rank after seeing the answer; diagnostic only, never deployable. {calibration_note}",
+                    "V0": f"Fixed quality-selected primary view; raw B2 ranking unchanged. {ion_note}{calibration_note}",
+                    "V1": f"Mean of calibrated compatible-view B2 scores; V0 fallback outside common multiview subset. {ion_note}{calibration_note}",
+                    "V2": f"Maximum of calibrated compatible-view B2 scores; V0 fallback outside common multiview subset. {ion_note}{calibration_note}",
+                    "V3": f"Compatible singleton-energy rows with calibrated mean fusion; V0 fallback when absent. {ion_note}{calibration_note}",
+                    "V4": f"Compatible merged-energy rows with calibrated mean fusion; V0 fallback when absent. {ion_note}{calibration_note}",
+                    "V5": f"Compatible singleton/merged union with calibrated mean fusion; V0 fallback unless both are present. {ion_note}{calibration_note}",
+                    "O1": f"Oracle best individual compatible-view reciprocal rank after seeing the answer; diagnostic only, never deployable. {ion_note}{calibration_note}",
                 }
                 for method, scores in method_scores.items():
                     row = _multiview_row(
@@ -2504,8 +3049,9 @@ def run_multiview(
                             method=method,
                         )
                     )
+                    row.update(filter_columns)
                     table_rows.append(row)
-                for method in ("V1", "V2", "V3", "V4", "V5", "O1"):
+                for method in (value for value in methods if value != "V0"):
                     row = _paired_multiview_row(
                         run_id=run.run_id,
                         cohort=cohort,
@@ -2527,6 +3073,9 @@ def run_multiview(
                             method=method,
                         )
                     )
+                    row.update(filter_columns)
+                    row["candidate_universe_fixed"] = True
+                    row["source_blind_scoring"] = True
                     comparison_rows.append(row)
 
     multiview_path = root / "tables" / "multiview.csv"
@@ -2543,10 +3092,30 @@ def run_multiview(
         ["producing_run_id", "cohort", "regime", "candidate_cap", "view_budget", "comparison"],
     )
     _write_jsonl(b2_path, b2_artifact_rows)
+    selection_path: Path | None = None
+    if cohort == "development":
+        selection_path = _freeze_multiview_selection(
+            root,
+            config,
+            config_path,
+            run,
+            comparison_rows,
+            calibrations,
+            filter_info,
+        )
     index_manifest = next((path for path in cache_artifacts if "manifest" in path.name), None)
     artifact_paths = [
         path
-        for path in (multiview_path, comparison_path, b2_path, index_manifest, *calibration_artifacts)
+        for path in (
+            multiview_path,
+            comparison_path,
+            b2_path,
+            Path(filter_info["records_path"]),
+            Path(filter_info["manifest_path"]),
+            selection_path,
+            index_manifest,
+            *calibration_artifacts,
+        )
         if path is not None
     ]
     return {
@@ -2557,18 +3126,36 @@ def run_multiview(
         "summary": {
             "cohort": cohort,
             "regimes": list(requested_regimes),
-            "candidate_caps": list(_candidate_caps(cohort)),
+            "candidate_caps": list(caps),
             "queries": len(queries),
             "sparse_index_cache": cache_status,
             "candidate_catalog": catalog.provenance,
-            "methods": ["V0", "V1", "V2", "V3", "V4", "V5", "O1"],
-            "view_budgets": ["1", "2", "4", "all"],
+            "methods": list(methods),
+            "view_budgets": [_view_budget_label(value) for value in view_budgets],
             "bootstrap_resamples": n_resamples,
+            "view_filter": {
+                **{
+                    key: value
+                    for key, value in filter_info.items()
+                    if key not in {"records_path", "manifest_path"}
+                },
+                "records": safe_relpath(Path(filter_info["records_path"]), root),
+                "manifest": safe_relpath(Path(filter_info["manifest_path"]), root),
+            },
+            "frozen_selection": (
+                safe_relpath(selection_path, root)
+                if selection_path is not None
+                else safe_relpath(_selection_manifest_path(root), root)
+                if selection is not None
+                else None
+            ),
             "score_calibration": {
                 "kind": SCORE_CALIBRATION_KIND,
                 "fit_cohort": "development",
                 "evaluation_statuses": sorted(set(calibration_statuses)),
-                "artifacts": [safe_relpath(path, root) for path in dict.fromkeys(calibration_artifacts)],
+                "artifacts": [
+                    safe_relpath(path, root) for path in dict.fromkeys(calibration_artifacts)
+                ],
             },
             "cpu_workers_used": 1,
         },

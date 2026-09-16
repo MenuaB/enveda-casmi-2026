@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 from pathlib import Path
 
@@ -22,11 +23,15 @@ from casmi_exp001.baselines import (
     QuerySpec,
     QueryView,
     SpectrumRecord,
+    _assert_r1_filter_is_within_frozen_exclusions,
     _assert_r2_exclusions,
     _b1_rank,
     _audit_index_provenance,
     _calibration_paths,
+    _filter_ion_compatible_multiview_queries,
+    _freeze_multiview_selection,
     _fuse_candidate_scores,
+    _load_frozen_multiview_selection,
     _aggregate_baseline_row,
     _selection_failure,
     _resolve_score_calibration,
@@ -300,6 +305,172 @@ class BaselineStageInputGateTest(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(BaselineInputError, "validation fixture failed"):
                     _stage_inputs(root)
+
+
+@unittest.skipIf(pa is None or pq is None, "pyarrow not installed")
+class MultiviewIonCompatibilityTest(unittest.TestCase):
+    def _write_metadata(self, root: Path) -> Path:
+        path = root / "metadata.parquet"
+        pq.write_table(
+            pa.Table.from_pylist(
+                [
+                    {"row_index": 0, "identity": ID_A, "source": SOURCE_QUERY, "polarity": "positive", "adduct": "[M+H]+", "content_hash": "h0"},
+                    {"row_index": 1, "identity": ID_A, "source": SOURCE_QUERY, "polarity": "positive", "adduct": "[M+H]+", "content_hash": "h1"},
+                    {"row_index": 2, "identity": ID_A, "source": SOURCE_QUERY, "polarity": "negative", "adduct": "[M-H]-", "content_hash": "h2"},
+                    {"row_index": 3, "identity": ID_A, "source": SOURCE_QUERY, "polarity": "positive", "adduct": "[M+Na]+", "content_hash": "h3"},
+                ]
+            ),
+            path,
+            compression="zstd",
+        )
+        return path
+
+    def _query(self) -> QuerySpec:
+        return QuerySpec(
+            identity=ID_A,
+            query_source=SOURCE_QUERY,
+            cohort="development",
+            views=(
+                QueryView(0, 0, 1.0, False, content_hash="h0"),
+                QueryView(1, 1, 0.9, False, content_hash="h1"),
+                QueryView(2, 2, 0.8, False, content_hash="h2"),
+                QueryView(3, 3, 0.7, False, content_hash="h3"),
+            ),
+        )
+
+    def test_exact_primary_polarity_adduct_filter_preserves_primary_and_r1_scope(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = self._write_metadata(root)
+            filtered, records, metadata_sha256 = _filter_ion_compatible_multiview_queries(
+                root, {"row_metadata": metadata.name}, (self._query(),), "development"
+            )
+            self.assertEqual(len(metadata_sha256), 64)
+            self.assertEqual([view.row_index for view in filtered[0].views], [0, 1])
+            self.assertEqual(filtered[0].views[0].polarity, "positive")
+            self.assertEqual(filtered[0].views[0].adduct, "[M+H]+")
+            self.assertEqual(records[0]["status"], "ion_compatible_fusion")
+            self.assertEqual(
+                records[0]["excluded_row_reasons"],
+                {"2": "polarity_differs_from_primary", "3": "adduct_differs_from_primary"},
+            )
+            # The deterministic filter depends only on immutable view metadata, not labels or scores.
+            repeated, repeated_records, _ = _filter_ion_compatible_multiview_queries(
+                root, {"row_metadata": metadata.name}, (self._query(),), "development"
+            )
+            self.assertEqual(filtered, repeated)
+            self.assertEqual(records, repeated_records)
+
+            exclusions = root / "r1.parquet"
+            pq.write_table(
+                pa.Table.from_pylist(
+                    [
+                        {"identity": ID_A, "query_source": SOURCE_QUERY, "content_hash": "h0"},
+                        {"identity": ID_A, "query_source": SOURCE_QUERY, "content_hash": "h1"},
+                        {"identity": ID_A, "query_source": SOURCE_QUERY, "content_hash": "h2"},
+                        {"identity": ID_A, "query_source": SOURCE_QUERY, "content_hash": "h3"},
+                    ]
+                ),
+                exclusions,
+                compression="zstd",
+            )
+            _assert_r1_filter_is_within_frozen_exclusions(
+                root, {"r1_content_exclusions_path": exclusions.name}, filtered
+            )
+
+    def test_missing_anchor_metadata_is_v0_only_and_content_mismatch_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = self._write_metadata(root)
+            table = pq.read_table(metadata).to_pylist()
+            table[0]["adduct"] = None
+            pq.write_table(pa.Table.from_pylist(table), metadata, compression="zstd")
+            filtered, records, _ = _filter_ion_compatible_multiview_queries(
+                root, {"row_metadata": metadata.name}, (self._query(),), "development"
+            )
+            self.assertEqual([view.row_index for view in filtered[0].views], [0])
+            self.assertEqual(records[0]["status"], "anchor_missing_polarity_or_adduct_v0_only")
+
+            bad = QuerySpec(
+                identity=ID_A,
+                query_source=SOURCE_QUERY,
+                cohort="development",
+                views=(QueryView(0, 0, 1.0, False, content_hash="wrong"),),
+            )
+            with self.assertRaisesRegex(BaselineInputError, "content hash"):
+                _filter_ion_compatible_multiview_queries(
+                    root, {"row_metadata": metadata.name}, (bad,), "development"
+                )
+
+
+class FrozenMultiviewSelectionTest(unittest.TestCase):
+    CONFIG = {
+        "multiview": {
+            "selection": {
+                "regime": "R2",
+                "candidate_cap": 200,
+                "view_budget": "all",
+                "deployable_methods": ["V1", "V2"],
+                "min_common_eligible": 100,
+            }
+        }
+    }
+
+    def test_development_selection_is_immutable_and_loadable_for_confirmation(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifests = root / "manifests"
+            manifests.mkdir()
+            (manifests / "audit_manifest.json").write_text('{"audit":"fixture"}\n', encoding="utf-8")
+            (manifests / "splits_manifest.json").write_text('{"split":"fixture"}\n', encoding="utf-8")
+            config_path = root / "config.yaml"
+            config_path.write_text("fixture: true\n", encoding="utf-8")
+            filter_records = root / "runs" / "dev" / "filter.jsonl"
+            filter_records.parent.mkdir(parents=True)
+            filter_records.write_text('{"identity":"fixture"}\n', encoding="utf-8")
+            filter_manifest = root / "runs" / "dev" / "filter.json"
+            filter_manifest.write_text('{"version":"fixture"}\n', encoding="utf-8")
+            calibration, _ = _resolve_score_calibration(
+                root,
+                cohort="development",
+                regime="R2",
+                cap=200,
+                scores_by_view=({ID_A: 0.1, ID_B: 0.2},),
+                development_view_filter_sha256=hashlib.sha256(filter_records.read_bytes()).hexdigest(),
+            )
+            filter_info = {
+                "version": "primary-exact-polarity-adduct-v1",
+                "records_path": filter_records,
+                "records_sha256": hashlib.sha256(filter_records.read_bytes()).hexdigest(),
+                "manifest_path": filter_manifest,
+                "manifest_sha256": hashlib.sha256(filter_manifest.read_bytes()).hexdigest(),
+            }
+            comparison_rows = [
+                {"regime": "R2", "candidate_cap": 200, "view_budget": "all", "comparison": "V1-V0", "status": "paired_bootstrap_complete", "n_common_eligible": 120, "candidate_universe_fixed": True, "mrr_delta": -0.01, "ci95_low": -0.03, "ci95_high": 0.01},
+                {"regime": "R2", "candidate_cap": 200, "view_budget": "all", "comparison": "V2-V0", "status": "paired_bootstrap_complete", "n_common_eligible": 120, "candidate_universe_fixed": True, "mrr_delta": 0.02, "ci95_low": -0.01, "ci95_high": 0.05},
+            ]
+            manifest = _freeze_multiview_selection(
+                root,
+                self.CONFIG,
+                config_path,
+                SimpleNamespace(run_id="development-fixture"),
+                comparison_rows,
+                {("R2", 200): calibration},
+                filter_info,
+            )
+            self.assertTrue(manifest.is_file())
+            loaded = _load_frozen_multiview_selection(root, self.CONFIG, config_path)
+            self.assertEqual(loaded["selected"]["method"], "V2")
+            with self.assertRaisesRegex(BaselineInputError, "already exists"):
+                _freeze_multiview_selection(
+                    root,
+                    self.CONFIG,
+                    config_path,
+                    SimpleNamespace(run_id="retry"),
+                    comparison_rows,
+                    {("R2", 200): calibration},
+                    filter_info,
+                )
 
 
 class CandidateCoverageRankingAccountingTest(unittest.TestCase):

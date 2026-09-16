@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — development baseline validated; multiview safeguards are next**.
+Status: **in progress — multiview safeguards tested; development ablation is next**.
 
-- Last updated UTC: 2026-09-16T18:14:10Z
-- Current stage: commit independently validated development baseline evidence, then add ion-compatible and frozen-selection safeguards before the required development multiview ablation.
-- Latest committed milestone: `5e6d3e6 baseline: record repaired smoke evidence`; development baseline outputs are pending their evidence commit.
+- Last updated UTC: 2026-09-16T18:28:54Z
+- Current stage: commit the tested multiview ion-compatibility and frozen-selection safeguards, then run the required frozen development R2 ablation.
+- Latest committed milestone: `f789d89 baseline: record development matrix`; tested multiview safeguards are pending their implementation commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
 - Running job IDs: no Slurm allocation and no active transfer. Development baseline `baseline-20260916T180648Z-9af9fa5c` completed in 441.50 s with parent peak RSS 3.18 GiB, reusing the validated full sparse index cached on private Weka.
-- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Multiview execution is paused pending an ion-compatible-view and frozen-selection guard. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: commit development baseline evidence, test the multiview ion-compatibility and frozen-selection repair, then run the development multiview stage under the predeclared R2/cap-200 selection domain.
+- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. The required ion-compatible-view and frozen-selection guards are implemented and test-validated; development multiview is next. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Next command: commit multiview safeguards, then run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage multiview --cohort development --regime R2 --config configs/exp001.yaml --workers 8`.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -26,6 +26,14 @@ Status: **in progress — development baseline validated; multiview safeguards a
 - At cap 200, measured documented-rule local R1 MRR is B0 0.2964, B1 0.3222, B2 0.1994; P0 full/mass/shortlist answer coverage is 108 / 256 (42.2%). The paired B1-minus-B0 delta is +0.0258 (95% bootstrap interval -0.0181 to +0.0681; n=256), so this does not establish a reliable ranking gain. B2-minus-B0 is -0.0970 (-0.1469 to -0.0496).
 - R2 B1 remains 0 by construction; R2 B2 is 0.0947 at cap 200, below B0 0.2964. These results support further diagnosis, not a model choice. The 58% P0 absence is a candidate-coverage limitation; it must be compared with the valid multiview diagnostic before choosing the next experiment.
 - Pre-multiview review found that source-by-identity pseudo-groups can mix polarity/adduct. Existing single-view baseline results are unaffected, but multiview must filter each group to the primary view exact polarity/adduct and freeze one development-selected R2/cap-200 deployable setting before confirmation.
+
+## Multiview safety implementation update (2026-09-16T18:28:54Z)
+
+- The multiview path now hydrates each frozen query view from immutable audited metadata, anchors on `view_rank=0`, and retains only exact matching normalized polarity/adduct views. Missing anchor ion metadata fails closed to V0-only; no cross-ion/adduct scores enter calibration or fusion. The original single-view baseline path and frozen candidate/R1/R2 artifacts are unchanged.
+- A JSONL filter artifact plus manifest is written and hashed for every multiview run. It records immutable metadata hash, primary ion state, input/retained rows, and exclusion reason. Retained rows are independently asserted to be inside the frozen R1 content-exclusion asset; the calibration context includes the development filter hash.
+- Development evaluates the predeclared diagnostics, then writes one immutable `manifests/multiview_selection.json` chosen only within R2/cap-200/all-compatible-view V1/V2 by paired development delta and deterministic tie-break. Confirmation requires that manifest, matching audit/split/config/filter/calibration hashes, and runs only V0 plus the selected deployable method.
+- Synthetic regression coverage passed for mixed polarity/adduct filtering, V0-only missing-anchor behavior, content-hash mismatch failure, R1-superset assertion, immutable selection, and full suite (80 passed, 10 subtests). No multiview accuracy value has been opened yet.
+
 
 ## Execution update (2026-09-16T15:54:34Z)
 
