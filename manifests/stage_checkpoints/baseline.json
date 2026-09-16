@@ -1,18 +1,18 @@
 {
   "artifact_hashes": {
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/spectral_index_manifest-4467cd7048db7821.json": "92af0ac0b46ad7f51af0ade3d4f568111fe14d40d4cc54edf20b95eab75f0ac0",
-    "runs/baseline-20260916T173856Z-b28b8db8/b2_scores-smoke-not-applicable.jsonl": "3680b3e21c5386da41073ab9a0dd8d42026e5b08cd87d0da3678a9bc05abafa8",
-    "tables/baselines.csv": "43d81e96f376ba3e2ca6f24a83587bf0d31655ba7e7dce05ad908d09283a2156",
-    "tables/candidate_failure_accounting.csv": "d62f506a9881f014830673a53fe0a85c046d2c99377b0a172b023a52da65e40a",
-    "tables/paired_comparisons.csv": "000fe45f152692587606d1e84cc1bc9d536e96499cd5aae961d02a446836d545"
+    "runs/baseline-20260916T180203Z-d2e5f054/b2_scores-smoke-not-applicable.jsonl": "2b58a86af6a7a5fbdbbfbb4550159b5d7ef022f34b91e89a40b74cf517c2c537",
+    "tables/baselines.csv": "eae5442f84710c818e3987ab1fe00beb76f3d715d2e9820c8494898cc1d16ac8",
+    "tables/candidate_failure_accounting.csv": "5cddb0a62a0d3a4b16074c2ae5cad8fa18e30c14fe17f65f3d794730a815ecd3",
+    "tables/paired_comparisons.csv": "9f5f8624cefea144f4e4b6311ccf474bef65cbd9a481505bb6b63f38cd91b1cd"
   },
-  "code_commit": "e6c42aaf9beb70384bc56fd0e8b79f3ef1e322d5",
+  "code_commit": "7e1c635f3e0004fb40f1fc147babf61b8488b4bf",
   "cohort": "smoke",
-  "completed_utc": "2026-09-16T17:47:55.620238+00:00",
+  "completed_utc": "2026-09-16T18:03:06.875017+00:00",
   "config_sha256": "46f86385afaa3b19f9953e1e148df1024ee82a9e2ef934484638d9f917adcf98",
   "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
   "regime": "not-applicable",
-  "run_id": "baseline-20260916T173856Z-b28b8db8",
+  "run_id": "baseline-20260916T180203Z-d2e5f054",
   "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
   "stage": "baseline",
   "status": "completed",
@@ -23,6 +23,7 @@
     "candidate_catalog": {
       "candidate_asset": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet",
       "candidate_asset_kind": "p0_source_snapshot",
+      "candidate_canonical_tautomer_smiles_conflict_identities": 119,
       "candidate_mass_conflict_identities": 0,
       "candidate_missing_source_memberships": 0,
       "candidate_normalized_smiles_conflict_identities": 2759,
@@ -39,6 +40,6 @@
       "R1",
       "R2"
     ],
-    "sparse_index_cache": "built"
+    "sparse_index_cache": "reused"
   }
 }

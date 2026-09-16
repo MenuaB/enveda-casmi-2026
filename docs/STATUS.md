@@ -1,16 +1,23 @@
 # Experiment 001 execution status
 
-Status: **in progress — canonical P0 fallback repair tested; rerun frozen smoke before scale-up**.
+Status: **in progress — repaired frozen smoke validated; development baseline is next**.
 
-- Last updated UTC: 2026-09-16T18:00:33Z
-- Current stage: commit the tested canonical P0 representation repair, then rerun the frozen smoke cohort before development-scale evaluation.
-- Latest committed milestone: `fb13126 baseline: preserve smoke matrix and limitation`; the tested B2 representation repair is pending its own commit.
+- Last updated UTC: 2026-09-16T18:03:06Z
+- Current stage: commit the independently validated repaired smoke evidence, then run frozen development B0/B1/B2 comparisons under R1/R2.
+- Latest committed milestone: `7e1c635 baseline: use canonical P0 fallback structures`; repaired smoke outputs are pending their evidence commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation and no active transfer. Smoke baseline `baseline-20260916T173856Z-b28b8db8` completed in 539.15 s with parent peak RSS 8.87 GiB; its full sparse index is cached on private Weka for reuse.
-- Blockers: no authorization blocker. The scorer-compatibility caveat remains. In addition, the first B2 fallback used raw source-specific snapshot SMILES and suppressed 2,759 identity representations despite a canonical tautomer field being available. The repair now uses the canonical tautomer field, retains raw-field conflict diagnostics, and passed 77 tests; the first B2 values remain preserved but excluded pending the rerun.
-- Next command: commit the canonical P0 representation repair, then rerun `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort smoke --config configs/exp001.yaml --workers 8`.
+- Running job IDs: no Slurm allocation and no active transfer. Repaired smoke baseline `baseline-20260916T180203Z-d2e5f054` completed in 63.75 s with parent peak RSS 3.16 GiB, reusing the validated full sparse index cached on private Weka.
+- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Next command: commit repaired smoke evidence, then run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort development --config configs/exp001.yaml --workers 8`.
+
+## Repaired smoke update (2026-09-16T18:03:06Z)
+
+- Repaired smoke run `baseline-20260916T180203Z-d2e5f054` used commit `7e1c635`, all 64 frozen identities, R1/R2, and cap 200. It reused the exact validated Weka sparse index, completed in 63.75 seconds with parent peak RSS 3.16 GiB and no GPU.
+- Candidate catalog provenance is now 274,195 identities, 333,946 source memberships, 2,759 raw-normalized-SMILES conflict identities, and 119 canonical-tautomer-SMILES conflict identities. Only the latter remain structurally unsupported for B2; P0 membership, mass arithmetic, and R1/R2 spectral exclusions are unchanged.
+- Independent read-only accounting validation passed: six aggregate rows, 128 query-level records, 64 records per regime, exact MRR equals coverage times conditional-MRR decomposition, no unreachable ranks, and all R2 B1 scores marked zero by construction.
+- Measured documented-rule local MRR for repaired B2 is 0.1087 (R1) and 0.0330 (R2); P0 answer coverage remains 16 / 64 (25.0%). R1 B0/B1 are 0.0938/0.1731. This repaired smoke result is screening-only and does not select a premise or validate an executable official scorer. The original B2 smoke run remains preserved as superseded evidence.
 
 ## Execution update (2026-09-16T15:54:34Z)
 

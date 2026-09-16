@@ -116,3 +116,16 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: the cache holds all audited spectra but no new labels are fitted. P1 remains unavailable, B1 R2 is explicitly non-evidence, and the source-by-identity grouping caveat remains active. The first smoke B2 run stays in the ledger/tables and will be labelled superseded for B2 interpretation rather than deleted.
 - What would reverse the decision: any failed output invariant, index/audit mismatch, resource cap violation, or a newly pinned P1 asset requiring a separately recorded same-cohort comparison.
 - Confirmation already examined? No; repaired smoke is next.
+
+
+## D009 — validate the canonical B2 repair, then proceed to frozen development
+
+- Date: 2026-09-16T18:03:06Z
+- Code commit / related run IDs: canonical catalog repair `7e1c635`; repaired smoke `baseline-20260916T180203Z-d2e5f054`.
+- Decision and status: implemented and independently validated; preserve both smoke runs, treat the earlier B2 rows as superseded, and proceed to the pre-frozen development baseline without opening confirmation.
+- Observation (with table/path, denominator, uncertainty): repaired B2 uses immutable canonical-tautomer representations, with 2,759 raw-source SMILES conflicts but 119 canonical conflicts across 274,195 P0 identities. On the frozen 64-identity smoke cohort, documented-rule local MRR is R1 B0 0.0938, B1 0.1731, B2 0.1087; R2 B0 0.0938, B1 0 by construction, B2 0.0330. P0 answer membership is 16 / 64. Independent read-only checks passed six aggregate rows and 128 per-query records, including exact coverage decomposition and R2-B1 status assertions. Smoke uncertainty remains screening-only; paired bootstrap intervals are descriptive and not a decision basis.
+- Alternatives considered: discard the first smoke artifact, retain raw source SMILES, or select a model/premise from the repaired smoke. Rejected: append-only provenance preserves the defect evidence; canonical audit fields are the appropriate scored-identity representation; and n=64 is insufficient for premise selection.
+- Why this option: it repairs only B2 structure lookup without changing candidate membership or held-out exclusions, makes the remaining ambiguity measurable, and keeps the next comparison frozen.
+- Scope, budget and comparability consequences: no new labels, no training, no GPU, and no transfer. P1 remains not run because no pinned eligible asset exists. Results remain documented-rule local evaluation because executable official scorer compatibility is unresolved.
+- What would reverse the decision: a failure of the immutable audit gate, changed split hashes, output-invariant failure, or official scorer evidence requiring identity regeneration.
+- Confirmation already examined? No; development is next.
