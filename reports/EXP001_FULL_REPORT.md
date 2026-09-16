@@ -716,3 +716,38 @@ Run from the repository root. The executable and arguments below are copied from
 - All rendered numeric values were read directly from aggregate CSV fields; no validation inconsistency was detected.
 
 Validation scope: baseline and paired fields used in this report were parsed as finite values and checked against basic metric invariants where definitions share a denominator. The report renders aggregate values directly; it does not recreate scores from row-level predictions.
+
+---
+
+## Post-handoff acquisition and P1 coverage extension (2026-09-17)
+
+### Scope
+
+**Locally measured:** the project acquired the September 2026 COCONUT Lite raw CSV, the public COCONUT scorer-key Parquet, the public analogue-propagation notebook, its declared COCONUT fingerprint asset, spectrum-to-fingerprint checkpoint, and ranker-feature file. All large assets remain under the dedicated Weka project storage root. The raw COCONUT CSV has SHA-256 `6cfaa8685eb9bc44132239ba4544a03d4d3c36b634a0d67a78d55b7b6885bf7f`; the scorer-key Parquet has SHA-256 `0f5cecc253ff6c6a048d72fc48b763ff230b5c030c3c6b8d2cbe28606f709548`.
+
+**Author-reported, locally inspected:** the scorer-key package says it derives RDKit-2026.03.3 tautomer-canonicalized InChIKey14 values from this COCONUT release. Locally, the raw file and its key table both have 738,827 rows and the key-table schema/bytes were pinned. The derivation was not independently recomputed: a direct raw re-normalization was stopped after rare structures triggered multi-minute RDKit tautomer enumeration. Therefore this is not official executable-scorer parity.
+
+**Not run:** new ranker training, pretrained fingerprint inference, Kaggle submission, FRIGID inference, MSFlow inference, and official-executable scorer comparison. The current isolated environment lacks torch, scikit-learn, and numba; no GPU allocation and no deployable non-oracle formula path were observed. The public notebook’s reported scores remain author-reported.
+
+### P1 candidate-pool result
+
+P1 evaluated P0, COCONUT-only, and their identity-deduplicated union on the existing development cohort. This is exploratory, because P1 was acquired after the original confirmation cohort had already been used. It is a candidate-membership and mass-shortlist analysis, not an MRR/ranker result.
+
+| Pool | Full membership | Mass-supported membership in ±10 ppm | Nearest-200 survival (mass-supported) |
+| --- | ---: | ---: | ---: |
+| P0 | 116/256 = 45.3% (95% bootstrap 39.1–51.2) | 97/234 = 41.5% (35.0–47.9) | 108/234 = 46.2% (39.7–52.6) |
+| COCONUT | 141/256 = 55.1% (48.4–60.9) | 111/234 = 47.4% (41.0–54.3) | 124/234 = 53.0% (46.6–59.4) |
+| P1 union | 173/256 = 67.6% (61.7–73.0) | 138/234 = 59.0% (52.1–65.4) | 151/234 = 64.5% (58.5–70.5) |
+
+Paired P1−P0 differences (2,000 identity-level bootstrap resamples): full membership +57/256 = +22.3 points (17.2–27.7); ±10-ppm membership +41/234 = +17.5 points (12.4–22.2); nearest-200 survival +43/234 = +18.4 points (13.2–23.5). The nearest-200 comparison has 45 P1-only, 2 P0-only, and 187 ties: the two losses demonstrate that adding valid candidates can affect a fixed-cap ranking workload.
+
+### Interpretation
+
+The measured result supports only this premise: a permitted, pinned external natural-products catalogue can provide substantial local candidate coverage beyond the source-excluded public-train P0 pool. It does not identify the expected hidden-test distribution, validate the public/private leaderboard, prove the key-table derivation against an official executable scorer, or establish whether the new candidates improve ranking. The next discriminating experiment is a strict disjoint-trained analogue/fingerprint ranker comparison on a fresh cohort, with P0/P1 common-answer MRR@25 and coverage jointly reported.
+
+Exact commands:
+
+```bash
+.venv/bin/python -m casmi_exp001.run --stage p1 --cohort development --config configs/exp001.yaml --workers 1
+.venv/bin/python -m pytest -q tests
+```

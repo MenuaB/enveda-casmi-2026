@@ -127,3 +127,33 @@ Run from the repository root. The executable and arguments below are copied from
 ```
 
 Detailed evidence and numeric validation: [EXP001_FULL_REPORT.md](EXP001_FULL_REPORT.md).
+
+---
+
+## Post-handoff extension — superseding note (2026-09-17)
+
+This section is newer than the generated verdict above. It records a completed, deliberately **exploratory** P1 acquisition run; it does not reopen or reinterpret the original confirmation test.
+
+### What is measured
+
+A pinned September 2026 COCONUT Lite snapshot and a public, inspectable COCONUT scorer-key table were acquired under the dedicated Weka project directory. The raw snapshot and key table both locally count to 738,827 rows. The key table’s claim that it applies RDKit 2026.03.3 tautomer canonicalization is **author-reported** (its package code is supplied); it is not an official executable scorer.
+
+On the already-used frozen 256-identity development cohort:
+
+| Candidate source | Full answer membership | 95% bootstrap interval |
+| --- | ---: | ---: |
+| P0 source-excluded train structures | 116/256 = 45.3% | 39.1–51.2% |
+| COCONUT only | 141/256 = 55.1% | 48.4–60.9% |
+| P1 = P0 + COCONUT | 173/256 = 67.6% | 61.7–73.0% |
+
+The paired P1−P0 full-membership difference is +57/256 = +22.3 percentage points (2,000 paired bootstrap resamples: +17.2 to +27.7; 57 P1-only, 0 P0-only). Among the 234 mass-supported queries, nearest-200 survival is 108/234 = 46.2% P0 versus 151/234 = 64.5% P1, a +18.4-point paired difference (13.2–23.5); two P0 survivors are pushed outside the fixed 200-candidate cap by new near-mass distractors.
+
+### Revised decision
+
+The former claim that the P0 diagnostic alone makes “candidate coverage” the immediate competition build choice is **withdrawn**. The defensible premise is narrower: *this pinned COCONUT resource substantially increases local candidate membership*. It does not show whether expanding the catalogue improves end-to-end identification, because no trained/reproduced ranker has been scored on P1 and harder distractors can lower rank quality.
+
+**One next experiment:** reproduce or train a spectrum-conditioned analogue/fingerprint ranker on strictly disjoint identities, then compare P0 and P1 on a newly reserved cohort, with candidate membership, common-answer MRR@25, and cap displacement reported separately. Do not submit until that route is trained and audited.
+
+Public analogue notebook source, its candidate/fingerprint assets, and its ranker feature file are locally pinned but unexecuted. Its displayed scores are **author-reported**, not ours. No Kaggle submission, new model training, or generator inference occurred in this extension. Exact official executable-scorer parity remains unavailable because the current official listing contains no scorer artifact.
+
+Evidence: `tables/p1_coverage.csv`, `tables/p1_coverage_comparisons.csv`, `manifests/stage_checkpoints/p1.json`, and `docs/SOURCE_LOG.md`.

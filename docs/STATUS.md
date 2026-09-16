@@ -1,13 +1,13 @@
 # Experiment 001 execution status
 
-Status: **active — post-handoff asset acquisition and parity extension authorized; no submission or new model training started**.
+Status: **complete — post-handoff acquisition/P1 extension completed; no submission or new model training started**.
 
 ## Authorized extension plan (2026-09-17T00:00:00Z)
 
 - Scope change: user authorized public downloads, cloned repositories, public checkpoints, and executable-scorer/parity work needed to finish unresolved Exp001 acquisition/reproduction gaps.
 - Boundaries retained: do not submit to Kaggle until a trained reranker and its required training work are complete; do not start a new trained model in this diagnostic extension; keep all downloaded data/checkpoints under the private project-specific Weka storage root.
 - Planned order: (1) capture current official file/rule/evaluation facts; (2) obtain and pin the public analogue baseline source plus dependency/license facts; (3) search for and validate any executable official scorer; (4) obtain an eligible pinned P1 structural asset only if its size/license fit the project limits, then run P0/P1 accounting; (5) re-audit released generator repositories/checkpoints and run only bounded inference when an executable compatible path exists; (6) update reports, ledger, and commits.
-- Current blockers carried forward: no shipped official scorer, no P1 asset, and no runnable generator path. These are targets for acquisition/verification, not resolved facts.
+- Resolved in this extension: a pinned P1 asset was acquired and evaluated. Remaining blockers: no shipped official executable scorer, no trained/reproduced ranker result, and no runnable generator path.
 
 - Last updated UTC: 2026-09-16T19:50:58Z
 - Current stage: final local handoff commit. All in-scope data acquisition, audit, R1/R2 baseline, selected multiview, compatibility audit, report rendering, and reproducibility checks are complete; R3/generator recovery remains intentionally not run and explicitly documented.
@@ -16,7 +16,7 @@ Status: **active — post-handoff asset acquisition and parity extension authori
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
 - Running job IDs: no Slurm allocation, active transfer, baseline, multiview, report, or validation process. Fresh smoke reproduction `baseline-20260916T194505Z-f3c2a357` completed in 54.31 s with parent peak RSS 3.23 GiB, reusing the validated full sparse index cached on private Weka.
-- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Development multiview selected V1 mechanically; both confirmation baseline and the only allowed V1−V0 multiview comparison passed independent accounting. No deployable fusion gain is supported. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Historical blockers: no authorization blocker. The scorer-compatibility caveat remains; the P1 asset is now acquired and evaluated in the post-handoff extension. Development multiview selected V1 mechanically; both confirmation baseline and the only allowed V1−V0 multiview comparison passed independent accounting. No deployable fusion gain is supported. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
 - Reproduction commands: exact saved executable/arguments for every stage are in `reports/EXP001_DECISION.md` and `reports/EXP001_FULL_REPORT.md`; CPU-heavy scored runs used `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8` and `--workers 8`.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
@@ -170,3 +170,12 @@ Update with the exact environment activation, working directory, stage command, 
 - Documented-rule local MRR@25: R1 B0 0.0938, B1 0.1731, B2 fallback 0.1105; R2 B0 0.0938, B1 0.0000 by construction, B2 fallback 0.0336. The R1 B1−B0 paired delta is +0.0793 (95% bootstrap interval +0.0028 to +0.1592; 64 identities); smoke intervals are screening-only.
 - Independent output checks passed for all six baseline rows and 128 per-query failure records: MRR equals shortlist coverage times conditional MRR, unreachable ranks are absent, all 64 R2 B1 rows are explicitly zero-by-construction, and index training/audit provenance matches the immutable audit.
 - No research decision is made from this 64-identity smoke profile. B2 is a named nearest-neighbor fingerprint-propagation fallback, not a reproduction of the public analogue ranker; all figures remain subject to the unresolved 2.8091% auxiliary identity mismatch.
+
+## Post-handoff P1 acquisition and parity extension (2026-09-17)
+
+- Completed: downloaded the September 2026 COCONUT Lite raw snapshot (raw CSV SHA-256 `6cfaa868…`), an inspectable public RDKit-2026.03.3 COCONUT scorer-key table (Parquet SHA-256 `0f5cecc…`), and the public analogue notebook plus its declared candidate/fingerprint/ranker assets. All are under the dedicated private Weka project directory; no Kaggle submission and no new model training occurred.
+- Measured exploratory development P1 result: P0 full membership was 116/256 (45.3%; bootstrap 95% 39.1–51.2); COCONUT-only 141/256 (55.1%; 48.4–60.9); P0+COCONUT 173/256 (67.6%; 61.7–73.0). The paired P1−P0 full-membership gain was 57/256 = 22.3 percentage points (95% bootstrap 17.2–27.7). For the 234/256 mass-supported queries, nearest-200 survival was 108/234 (46.2%) P0 versus 151/234 (64.5%) P1, paired gain 18.4 points (13.2–23.5), with 2 losses caused by extra near-mass distractors changing a fixed 200 cap.
+- Interpretation: this establishes a local candidate-coverage gain for this pinned external catalogue, not hidden-leaderboard performance and not ranking quality. It is exploratory because the original confirmation cohort was already opened before delayed P1 acquisition.
+- Scorer status: the official current Kaggle file listing remains only train/test/sample submission; no official executable scorer was found. The public scorer-key table is author-derived, with included derivation code and locally matching 738,827 raw/key-table row counts; it is not executable-official-scorer parity.
+- Public analogue baseline status: source and declared assets are pinned. Its fingerprint checkpoint and ranker feature data are present but were not loaded/trained: the isolated environment lacks `torch`, `scikit-learn`, and `numba`, and this extension does not start a reranker-training run. Generator repositories were pinned but no compatible non-oracle formula path or GPU allocation exists; no generator inference occurred.
+- Next bounded experiment: implement/reproduce the public analogue ranker under strict disjoint training identities and evaluate P0 versus P1 on a newly reserved cohort, reporting common-answer ranking separately. Do not submit until that trained reranker path is complete and audited.

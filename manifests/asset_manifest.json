@@ -448,5 +448,61 @@
     "only_optional_operation": "git ls-remote --exit-code <public-repository> HEAD",
     "repository_clones": false
   },
+  "post_handoff_acquisition_2026_09_17": {
+    "author_derived_coconut_keys": {
+      "kaggle_dataset": "dariushafshar/casmi26-coconut-scorer-keys-rdkit-2026-03-3",
+      "license": "CC BY 4.0",
+      "limitation": "author-derived scorer keys; no official executable scorer parity",
+      "local_checks": "row count equals pinned raw COCONUT CSV; included package source inspected",
+      "parquet_sha256": "0f5cecc253ff6c6a048d72fc48b763ff230b5c030c3c6b8d2cbe28606f709548"
+    },
+    "official_coconut_raw": {
+      "archive_sha256": "75ca12f57045c7be66d63f04238a673da1595d993e092c400bf23913ae09614e",
+      "csv_rows_locally_counted": 738827,
+      "csv_sha256": "6cfaa8685eb9bc44132239ba4544a03d4d3c36b634a0d67a78d55b7b6885bf7f",
+      "license_status": "COCONUT website/released derived table state CC BY 4.0; historical source text was inconsistent and is not resolved here",
+      "url": "https://coconut.s3.uni-jena.de/prod/downloads/2026-09/coconut_csv_lite-09-2026.zip"
+    },
+    "official_scorer_status": "No executable scorer in current official Kaggle file listing; documented-rule local scoring remains distinct from official executable parity.",
+    "public_analogue_baseline": {
+      "candidate_assets": {
+        "dataset": "prvsiyan/coconut-casmi26-candidates",
+        "files_sha256": {
+          "coco_fp.npy": "5d960d7355e0e10b22f1b2fa97c9fde37e86ddffbea8e562ec1873bdbb0e5f88",
+          "coco_mass.npy": "2b2af92c3185fa8cd52a4a3e3e7fd7eda4d94e8b9402662a3a4c55ffb13c6e5c",
+          "coco_meta.pkl": "29eab3083adcb329b52ac7909b4d3ce21f9f95a4008a93356bc526310ab44091",
+          "fp_bits.npy": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013"
+        },
+        "license": "CC BY 4.0"
+      },
+      "fingerprint_checkpoint": {
+        "dataset": "prvsiyan/casmi26-fp-model-best",
+        "license": "CC0-1.0",
+        "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147",
+        "status": "downloaded_not_loaded"
+      },
+      "kernel": "prvsiyan/analog-propagation-casmi-2026-baseline",
+      "notebook_sha256": "a500699aaf5587efdc526f48df6d9f5e354775f094b320b74bfe1c42cf385cdd",
+      "ranker_features": {
+        "dataset": "prvsiyan/casmi26-ranker-features",
+        "sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d",
+        "status": "downloaded_not_fitted"
+      }
+    },
+    "repositories": {
+      "FRIGID": {
+        "commit": "d242a2c06d671e0fb6fbc1a5b31f0e19e24b456d",
+        "license": "Apache-2.0",
+        "status": "source_audited_not_run"
+      },
+      "MSFlow": {
+        "commit": "457eb641975fee31ec6982a25306fdfcfbefc8e9",
+        "license": "MIT",
+        "status": "source_audited_not_run"
+      }
+    },
+    "scope": "authorized public acquisition/reproduction extension; no submission or new training",
+    "storage_policy": "all large files are under data/, whose validated symlink target is the distinct private Weka project root"
+  },
   "schema_version": 1
 }

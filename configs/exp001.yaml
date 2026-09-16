@@ -56,6 +56,11 @@ candidates:
   true_formula_filter_for_deployable_retrieval: false
   inject_missing_answers: false
   source_blind_primary_scoring: true
+  coconut:
+    raw_csv: data/external/coconut/2026-09/raw/coconut_csv_lite-09-2026.csv
+    scorer_keys_parquet: data/external/coconut_scorer_keys/2026-09-17/coconut_casmi26_scorer_keys.parquet
+    mass_window_ppm: 10.0
+    evaluation_cohort: development
 baselines:
   required: [mass_only, spectral_entropy, analogue_propagation_or_documented_fallback]
   optional: [modified_cosine]
