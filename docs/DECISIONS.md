@@ -129,3 +129,16 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Scope, budget and comparability consequences: no new labels, no training, no GPU, and no transfer. P1 remains not run because no pinned eligible asset exists. Results remain documented-rule local evaluation because executable official scorer compatibility is unresolved.
 - What would reverse the decision: a failure of the immutable audit gate, changed split hashes, output-invariant failure, or official scorer evidence requiring identity regeneration.
 - Confirmation already examined? No; development is next.
+
+
+## D010 — preserve validated development baseline; harden multiview before evaluation
+
+- Date: 2026-09-16T18:14:10Z
+- Code commit / related run IDs: development baseline `baseline-20260916T180648Z-9af9fa5c`, input commit `5e6d3e6`.
+- Decision and status: development baseline completed and is retained; do not open confirmation or run the current multiview implementation until polarity/adduct-compatible filtering and an explicit frozen-selection manifest are implemented and tested.
+- Observation (with table/path, denominator, uncertainty): across 256 frozen development identities, P0 answer membership at cap 200 is 108 / 256 (42.1875%). Documented-rule local R1 MRR is B0 0.2964, B1 0.3222, B2 0.1994. The B1-minus-B0 paired delta is +0.0258 with 95% bootstrap interval -0.0181 to +0.0681; B2-minus-B0 is -0.0970 (-0.1469 to -0.0496). All 12 aggregate and 1,024 per-query-setting output records passed independent accounting checks. The split pseudo-groups contain mixed polarity/adduct views, so unfiltered fusion would not answer the stated multiview question.
+- Alternatives considered: treat B1 smoke/development lift as conclusive, run every multiview setting on confirmation, or fuse all source-identity rows regardless of ion state. Rejected: the interval crosses zero; confirmation would become a selection set; cross-ion/adduct fusion is unsupported by the fallback.
+- Why this option: candidate coverage and hard-alternative ranking remain separately interpretable in the existing baselines, while a narrow metadata-driven filter preserves all frozen identities, candidate universes, and R1/R2 exclusions for a valid multiview diagnostic.
+- Scope, budget and comparability consequences: no split or baseline rerun is needed for a runtime fusion-view filter; the filter artifact and calibration context must be hashed. The confirmation selection domain will be R2, cap 200, all compatible views, deployable V1/V2 only; V3–V5 remain development diagnostics and O1 remains answer-aware diagnostic only.
+- What would reverse the decision: missing or conflicting immutable view metadata, fewer than 100 compatible groups, changed audit/split hashes, or a failure of leakage/candidate-universe assertions.
+- Confirmation already examined? No; no confirmation metric has been opened.

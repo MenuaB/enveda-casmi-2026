@@ -1,16 +1,16 @@
 # Experiment 001 execution status
 
-Status: **in progress — repaired frozen smoke validated; development baseline is next**.
+Status: **in progress — development baseline validated; multiview safeguards are next**.
 
-- Last updated UTC: 2026-09-16T18:03:06Z
-- Current stage: commit the independently validated repaired smoke evidence, then run frozen development B0/B1/B2 comparisons under R1/R2.
-- Latest committed milestone: `7e1c635 baseline: use canonical P0 fallback structures`; repaired smoke outputs are pending their evidence commit.
+- Last updated UTC: 2026-09-16T18:14:10Z
+- Current stage: commit independently validated development baseline evidence, then add ion-compatible and frozen-selection safeguards before the required development multiview ablation.
+- Latest committed milestone: `5e6d3e6 baseline: record repaired smoke evidence`; development baseline outputs are pending their evidence commit.
 - Data mode: full official release pinned: 2,539,608 train rows, SHA-256 `9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98`, stored only on private Weka.
 - GPU-hours consumed / cap: 0 / 12 (no allocation requested or inference run).
 - Incremental disk and download use: 2.83 GiB official train plus 4.7 MiB interface artifacts on Weka / 20 GiB transfer cap; 39 TiB Weka free.
-- Running job IDs: no Slurm allocation and no active transfer. Repaired smoke baseline `baseline-20260916T180203Z-d2e5f054` completed in 63.75 s with parent peak RSS 3.16 GiB, reusing the validated full sparse index cached on private Weka.
-- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
-- Next command: commit repaired smoke evidence, then run `OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m casmi_exp001.run --stage baseline --cohort development --config configs/exp001.yaml --workers 8`.
+- Running job IDs: no Slurm allocation and no active transfer. Development baseline `baseline-20260916T180648Z-9af9fa5c` completed in 441.50 s with parent peak RSS 3.18 GiB, reusing the validated full sparse index cached on private Weka.
+- Blockers: no authorization blocker. The scorer-compatibility caveat and unavailable P1 asset remain. Multiview execution is paused pending an ion-compatible-view and frozen-selection guard. The B2 raw-structure defect is resolved: it now uses the canonical tautomer field, reports 2,759 raw-field versus 119 canonical-field conflicts, and the repaired run passed independent output validation. The original B2 smoke values remain preserved and superseded rather than deleted.
+- Next command: commit development baseline evidence, test the multiview ion-compatibility and frozen-selection repair, then run the development multiview stage under the predeclared R2/cap-200 selection domain.
 
 ## Repaired smoke update (2026-09-16T18:03:06Z)
 
@@ -18,6 +18,14 @@ Status: **in progress — repaired frozen smoke validated; development baseline 
 - Candidate catalog provenance is now 274,195 identities, 333,946 source memberships, 2,759 raw-normalized-SMILES conflict identities, and 119 canonical-tautomer-SMILES conflict identities. Only the latter remain structurally unsupported for B2; P0 membership, mass arithmetic, and R1/R2 spectral exclusions are unchanged.
 - Independent read-only accounting validation passed: six aggregate rows, 128 query-level records, 64 records per regime, exact MRR equals coverage times conditional-MRR decomposition, no unreachable ranks, and all R2 B1 scores marked zero by construction.
 - Measured documented-rule local MRR for repaired B2 is 0.1087 (R1) and 0.0330 (R2); P0 answer coverage remains 16 / 64 (25.0%). R1 B0/B1 are 0.0938/0.1731. This repaired smoke result is screening-only and does not select a premise or validate an executable official scorer. The original B2 smoke run remains preserved as superseded evidence.
+
+## Development baseline update (2026-09-16T18:14:10Z)
+
+- Development baseline `baseline-20260916T180648Z-9af9fa5c` evaluated 256 frozen identities under R1/R2 and caps 200/1000 (12 aggregate rows, 1,024 query-setting records, 12 paired bootstrap comparisons). It reused the validated Weka index, finished in 441.50 seconds with 3.18 GiB parent peak RSS, and used no GPU.
+- Independent read-only checks passed row counts, every coverage-times-conditional-MRR identity, unreachable-rank rules, per-regime/cap denominators, and 512/512 R2 B1 zero-by-construction status assertions.
+- At cap 200, measured documented-rule local R1 MRR is B0 0.2964, B1 0.3222, B2 0.1994; P0 full/mass/shortlist answer coverage is 108 / 256 (42.2%). The paired B1-minus-B0 delta is +0.0258 (95% bootstrap interval -0.0181 to +0.0681; n=256), so this does not establish a reliable ranking gain. B2-minus-B0 is -0.0970 (-0.1469 to -0.0496).
+- R2 B1 remains 0 by construction; R2 B2 is 0.0947 at cap 200, below B0 0.2964. These results support further diagnosis, not a model choice. The 58% P0 absence is a candidate-coverage limitation; it must be compared with the valid multiview diagnostic before choosing the next experiment.
+- Pre-multiview review found that source-by-identity pseudo-groups can mix polarity/adduct. Existing single-view baseline results are unaffected, but multiview must filter each group to the primary view exact polarity/adduct and freeze one development-selected R2/cap-200 deployable setting before confirmation.
 
 ## Execution update (2026-09-16T15:54:34Z)
 
