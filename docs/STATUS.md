@@ -10,6 +10,7 @@ Status: **active — user-authorized learned fingerprint/reranker bridge evaluat
 - The public candidate asset’s supplied keys disagreed with local normalization for 3/20 stratified sample molecules. This stage therefore never trusts those keys for scoring; it records full in-window key agreement as a diagnostic.
 - Exact queued command: `sbatch scripts/slurm_analogue_bridge.sh`.
 - Preserved unsuccessful run `analogue-20260917T063645Z-fade8c8e`: the COCONUT-only public packed-fingerprint asset yielded only 4 candidate-supported bridge-development identities, below the 10-positive fit floor. It produced no accuracy metric and no fitted reranker; its terminal record remains in the ledger. The implementation is being extended to the public notebook's documented COCONUT + source-excluded training-structure pool.
+- Preserved unsuccessful run `analogue-20260917T064207Z-1183ebb4`: P0 cache construction completed (237.6 MB packed fingerprints and 3.5 MB metadata on private Weka), model/reranker execution reached bootstrap reporting, then failed on a `dict[str, QueryScore]` type mismatch. No metric was promoted; a one-line call-site repair will reuse the cache.
 
 ## Authorized extension plan (2026-09-17T00:00:00Z)
 
