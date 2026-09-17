@@ -271,3 +271,10 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Observation: `kaggle auth login --force --no-launch-browser` requested the broad `resources.admin:*` scope but terminated at its one-time-code prompt with EOF because the experiment runner has no interactive stdin. It did not refresh authentication.
 - Decision: require this one user-operated, external authorization action rather than exposing a verification code or token through chat. Run `.venv/bin/kaggle auth login --force` in an interactive shell on this machine, complete the browser flow, and enter its code there.
 - Next: rerun the already committed notebook push unchanged. If it remains 403, verify Kaggle web enrollment/rule acceptance for the competition; do not change experiment code, inputs, or scoring on speculation.
+
+## D023 — pin the verified 25-feature ranker asset for Kaggle notebook reproduction
+
+- Date: 2026-09-17
+- Evidence: accepted Kaggle notebook version 1 loaded a mutable author dataset whose `rank_train.npz` had 31 features, then failed because the accompanying public `rank_features` code returns 25. The locally pinned author file has 142,762 rows x 25 columns and is hash-identical to the private version-1 snapshot.
+- Decision: replace only `prvsiyan/casmi26-ranker-features` with private snapshot `menoobedrosian/casmi-exp001-ranker-features-v1` in notebook inputs. Do not append zero columns, truncate training data, or claim a repaired ranker without a matching asset.
+- Scope: input-version pin only; architecture, candidate sources, public notebook inference code, metric, and test labels are unchanged.

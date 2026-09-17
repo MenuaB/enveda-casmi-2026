@@ -31,8 +31,24 @@
   "next_authorized_route": "Create a compliant Kaggle Notebook from committed inference code and submit via Notebook commit.",
   "notebook_route_attempt": {
     "command": "kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400",
+    "compatibility_repair": {
+      "rationale": "pin a public-code-compatible asset; no feature fabrication",
+      "replacement_dataset": "menoobedrosian/casmi-exp001-ranker-features-v1",
+      "shape": [
+        142762,
+        25
+      ],
+      "source_asset_sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d",
+      "version": 1
+    },
     "local_directory": "kaggle_submission",
     "notebook_id": "menoobedrosian/exp001-public-analogue-reproduction",
+    "notebook_version_1": {
+      "error": "ranker input mismatch: live attached rank_train.npz had 31 columns, public rank_features produced 25",
+      "gpu_hours": 0.1,
+      "no_submission_or_score": true,
+      "status": "KernelWorkerStatus.ERROR"
+    },
     "outcome": "HTTP 403 SaveKernel; no kernel created or run",
     "quota_observation": "2026-09-17: 30.00 GPU-hours remaining; quota is not the blocker.",
     "required_resolution": "Refresh Kaggle authentication with notebook-write authority: interactive `kaggle auth login --force`, or a personal/API token carrying `kernels.editor`; do not disclose the secret.",
