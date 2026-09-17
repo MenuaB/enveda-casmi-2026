@@ -264,6 +264,41 @@ def stage_features_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
     atomic_json(mpath(root,"feature_schema.json"),payload); _record(root,"features_pilot","completed",manifest_sha256=sha256_file(mpath(root,"feature_schema.json"))); return payload
 
 
+def _fold(identity: str, seed: int) -> int:
+    return int(hashlib.sha256(f"{seed}|exp002-r2-fold|{identity}".encode()).hexdigest()[:16],16) % 5
+
+
+def stage_features_pilot_full(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Compute complete v2 features for the preregistered 128-identity pilot."""
+    root=root_from_config(config)
+    encoder=mpath(root,"encoder_logits.json")
+    if not encoder.is_file(): raise Exp002Error("Frozen fused encoder logits are required before full features")
+    from casmi_exp002.provider import features_for_query
+    from casmi_exp002.reference import load_reference_library
+    import pyarrow.parquet as pq
+    split=json.loads(mpath(root,"splits.json").read_text()); assignments=pq.read_table(split["assignments_path"]).to_pylist()
+    pilot={str(x["identity"]) for x in assignments if x["cohort"]=="training" and x["is_pilot"]}
+    all_dev_conf={str(x["identity"]) for x in assignments if x["cohort"] in {"development","confirmation"}}
+    rows=[x for x in _query_rows(config,{"training"},primary_only=False) if str(x["identity"]) in pilot]
+    grouped={identity:[] for identity in pilot}
+    for row in rows: grouped[str(row["identity"])].append(row)
+    z=np.load(json.loads(encoder.read_text())["path"]); logits={str(k):v for k,v in zip(z["identities"],z["logits"],strict=True)}
+    if set(grouped)-set(logits): raise Exp002Error("Missing fused encoder logit for pilot identity")
+    manifest=json.loads((root/"manifests/data_manifest.json").read_text()); train_path=next(Path(x["path"]) for x in manifest["records"] if x.get("role")=="official_labeled_training")
+    audit=json.loads((root/"manifests/audit_manifest.json").read_text()); library=load_reference_library(train_path=train_path,row_metadata_path=Path(audit["paths"]["row_metadata"]))
+    pool=_candidate_pool(config); training={str(x["identity"]) for x in assignments if x["cohort"]=="training"}; records=[]
+    for identity in sorted(pilot):
+        query=grouped[identity]; content={str(x["content_hash"]) for x in query if x.get("content_hash")}
+        for regime in ("R1","R2"):
+            excluded=set(all_dev_conf)
+            if regime=="R2": excluded|={x for x in training if _fold(x,int(config["seed"]))==_fold(identity,int(config["seed"]))}
+            ids,x,detail=features_for_query(pool=pool,library=library,identity=identity,query_source=str(query[0]["query_source"]),query_rows=query,logits=logits[identity],reference_excluded_identities=excluded,query_content_hashes=content)
+            records.append((identity,regime,ids,x,np.flatnonzero(ids==identity).astype(np.int32),detail))
+    dest=output_root(config)/"features"; dest.mkdir(parents=True,exist_ok=True); path=dest/"pilot_full_v2.npz"; np.savez_compressed(path,records=np.asarray(records,dtype=object))
+    payload={"stage":"features_pilot_full","created_utc":utc_now(),"provider":"v2-full-25","dimension":25,"queries":len(pilot),"query_regimes":len(records),"path":str(path),"sha256":sha256_file(path),"encoder_manifest_sha256":sha256_file(encoder),"confirmation_included":False}
+    atomic_json(mpath(root,"feature_schema_full.json"),payload); _record(root,"features_pilot_full","completed",manifest_sha256=sha256_file(mpath(root,"feature_schema_full.json"))); return payload
+
+
 def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
     """Cache actual frozen-v2 encoder logits for train/development only.
 
@@ -364,8 +399,8 @@ def stage_evaluate_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
 
 
 def main() -> None:
-    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","encoder_logits","features_pilot","train_pilot","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
-    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,"features_pilot":stage_features_pilot,"train_pilot":stage_train_pilot,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
+    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","encoder_logits","features_pilot","features_pilot_full","train_pilot","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
+    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,"features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
     try:
         result=fn(config,args.config); print(json.dumps({"stage":args.stage,"status":"completed","summary":result},default=str))
     except Exception as exc:
