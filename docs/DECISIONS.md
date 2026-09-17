@@ -248,3 +248,11 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Alternatives considered: retain P0-only “coverage first”; call this proof that COCONUT wins; or use the old confirmation cohort as a final P1 test. Rejected: P0 was an artificial source-excluded public-train pool; P1 measures membership not rank quality; confirmation was already opened and cannot be presented as a new selected test.
 - Why this option: the result establishes real local structural-resource headroom, while a 200-candidate cap already shows two P0 survivors displaced by new near-mass structures. This directly motivates a common-answer ranking test instead of an unsupported catalogue-versus-ranker conclusion.
 - Scope: no submission, model training, ranker fitting, or generator inference; no GPU. This is an exploratory development extension with author-derived identity assets explicitly labeled.
+
+## D020 — Treat the published formula as the scoring contract; notebook-route leaderboard submissions
+
+- Date: 2026-09-17
+- Decision: use the published RDKit tautomer-canonicalize/InChIKey14 rule plus molecule-level MRR@25 directly for local evaluation. Do not make a downloadable scorer executable a research blocker or repeated discussion point.
+- Rationale: the competition overview explicitly defines the metric and matching procedure. An executable could clarify a rare normalization edge case, but it is not needed to build, train, or compare candidates/rankers under the stated protocol.
+- Submission finding: current public overview labels this a Kaggle **Code Competition**. It requires submission through a committed Kaggle Notebook, internet disabled, and an output file named `submission.csv`; direct API CSV upload returns HTTP 400. No agent-specific prohibition was found in the accessible overview or locally archived rule summary.
+- Consequence: future leaderboard attempts must package the committed inference path into a compliant Kaggle Notebook. The existing direct-upload rejection is retained as an interface failure, not interpreted as an agent restriction or a score.

@@ -765,3 +765,7 @@ Limits: the checkpoint is public but its original training provenance cannot est
 Measured operational fact: a valid 400-row submission (`f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6`) was built from the raw pretrained fingerprint scorer and validated against the sample schema (25 slots per molecule). Kaggle accepted the upload bytes but returned HTTP 400 from `CreateSubmission` twice, with no submission ID or score. Read-only limits reported 5 daily submissions remaining and zero lifetime submissions; settings access returned HTTP 403. Therefore there is no public-leaderboard result to interpret.
 
 Inference: even an accepted hidden-test score would test performance, not establish byte-for-byte scorer parity, because hidden labels prevent a local/server score comparison. A published executable or server-provided per-row evaluation fixture is still required for that claim.
+
+## Scoring and submission-route clarification (2026-09-17)
+
+The published RDKit-normalization plus MRR@25 formula is the operative score contract for this work. A downloadable scorer executable is not needed and is no longer treated as a blocker. Current Kaggle metadata identifies this as a **Code Competition**: submissions must be produced through a committed Kaggle Notebook, internet must be disabled, and the file must be named `submission.csv`. The rejected direct CSV/API attempts were therefore an invalid route, not evidence that AI agents are forbidden. No agent-specific prohibition was found in the accessible competition material.

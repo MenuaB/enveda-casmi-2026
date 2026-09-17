@@ -28,11 +28,12 @@
     "device": "cpu",
     "torch_version": "2.11.0+cu128"
   },
+  "next_authorized_route": "Create a compliant Kaggle Notebook from committed inference code and submit via Notebook commit.",
   "output": "runs/submission-rawfp-20260917T070434Z/submission.csv",
   "output_sha256": "f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6",
   "scope": "one raw pretrained fingerprint submission; no test labels, no local test score, no reranker",
-  "server_observation": "Two CreateSubmission requests returned HTTP 400 after successful upload; no submission ID or leaderboard score was issued. Submission limits reported 5 remaining today and 0 lifetime; settings endpoint returned HTTP 403.",
-  "submission_status": "not_created_server_rejected",
+  "server_observation": "Direct CreateSubmission returned HTTP 400 after upload. Public overview later confirmed this is a Code Competition requiring a committed Kaggle Notebook, internet disabled, with output named submission.csv; direct API upload is invalid.",
+  "submission_status": "not_created_direct_api_invalid_for_code_competition",
   "test_molecules": 400,
   "test_rows": 1213
 }
