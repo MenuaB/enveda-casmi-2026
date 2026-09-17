@@ -4,6 +4,8 @@ Status: **complete — learned fingerprint/reranker bridge extension completed; 
 
 ## Learned-ranker bridge evaluation (2026-09-17)
 
+- Scope change: user explicitly authorized one public Kaggle submission to obtain the server-side leaderboard metric. This can measure hidden-test performance, but cannot alone prove local scorer parity because hidden labels are not available for a local score comparison.
+
 - User clarified that the published formula is the official score rule and authorized isolated dependencies, public assets, and Slurm GPU work. The phrase “no official scorer” now means only that no downloadable reference executable was found; local measurements use the published normalization plus molecule-level MRR@25 formula.
 - GPU compatibility job `269906` completed on one H100 (6 s, 0.0017 GPU-hours). It loaded the pinned public fingerprint checkpoint (`nbits=6930`, `d=512`, `layers=6`) and performed a CUDA transfer. It did not fit, predict, or submit. Manifest: `manifests/analogue_gpu_smoke.json`.
 - The public candidate asset’s supplied keys disagreed with local normalization for 3/20 stratified sample molecules. The preserved COCONUT-only attempt therefore did not promote a score; the completed learned run uses the validated P0 identities instead.
