@@ -220,3 +220,7 @@ Update with the exact environment activation, working directory, stage command, 
 - Version 1 executed 0.10 GPU-hours and then failed before writing `submission.csv`: Kaggle mounted a current live `rank_train.npz` with 31 columns while the pinned public notebook’s `rank_features` implementation returns 25. No score or competition submission was created.
 - Local inspection confirmed the pinned public ranker asset is 25-column (`142,762 x 25`, SHA-256 `f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d`) and matches the notebook code. A private, project-owned Kaggle dataset snapshot `menoobedrosian/casmi-exp001-ranker-features-v1` version 1 was created from that exact 8.16 MiB file; the notebook now attaches it instead of the mutable incompatible author dataset.
 - This is a source-asset compatibility repair, not a ranker change, feature padding, training run, or accuracy claim. The next notebook run remains the same raw public analogue reproduction and will be labeled author-derived if it scores.
+
+## Submission correction (2026-09-17)
+
+- Notebook version 2 completed and wrote a valid 400-row submission.csv after 3,328 seconds, but Kaggle competition submissions remains empty. A completed notebook is not an automatic leaderboard submission.
