@@ -8,7 +8,7 @@ from typing import Iterable
 import numpy as np
 
 from casmi_exp001.adducts import AdductError, neutral_mass_from_precursor_mz
-from .spectral import clean, entropy_similarity
+from .spectral import clean, entropy_search, entropy_similarity
 
 
 @dataclass(frozen=True)
@@ -38,12 +38,10 @@ class ReferenceLibrary:
         tol=target_mass*tolerance_ppm/1e6
         rows=allowed_rows[np.abs(self.masses[allowed_rows]-target_mass)<=tol]
         scores: dict[str,float]={}
-        prepared=[clean(mz,it) for mz,it in query_spectra]
-        for row in rows:
-            start,end=int(self.offsets[row]),int(self.offsets[row+1]); cm,cp=clean(self.mz[start:end],self.intensity[start:end])
-            if not len(cm): continue
-            value=max((entropy_similarity(qm,qp,cm,cp) for qm,qp in prepared if len(qm)),default=0.)
-            identity=str(self.identities[row]); scores[identity]=max(scores.get(identity,0.),value)
+        for mz,intensity in query_spectra:
+            values=entropy_search(np.asarray(mz,np.float32),np.asarray(intensity,np.float32),rows,self.offsets,self.mz,self.intensity)
+            for row,value in zip(rows,values,strict=True):
+                identity=str(self.identities[row]); scores[identity]=max(scores.get(identity,0.),float(value))
         return scores
 
     def analogue_scores(self, *, target_mass: float, query_spectra: Iterable[tuple[object,object]],
@@ -54,12 +52,11 @@ class ReferenceLibrary:
         for row in rows:
             identity=str(self.identities[row]); old=reps.get(identity)
             if old is None or self.offsets[row+1]-self.offsets[row] > self.offsets[old+1]-self.offsets[old]: reps[identity]=int(row)
-        prepared=[clean(mz,it) for mz,it in query_spectra]; scores=[]
-        for identity,row in reps.items():
-            start,end=int(self.offsets[row]),int(self.offsets[row+1]); cm,cp=clean(self.mz[start:end],self.intensity[start:end])
-            if not len(cm): continue
-            shift=target_mass-float(self.masses[row]); value=max((entropy_similarity(qm,qp,cm,cp,shift=shift) for qm,qp in prepared if len(qm)),default=0.)
-            scores.append((identity,value))
+        rep_ids=np.asarray(list(reps),dtype=object); rep_rows=np.asarray([reps[x] for x in rep_ids],dtype=np.int64)
+        shifts=target_mass-self.masses[rep_rows]; best=np.zeros(len(rep_rows),np.float32)
+        for mz,intensity in query_spectra:
+            best=np.maximum(best,entropy_search(np.asarray(mz,np.float32),np.asarray(intensity,np.float32),rep_rows,self.offsets,self.mz,self.intensity,shifts))
+        scores=[(str(identity),float(value)) for identity,value in zip(rep_ids,best,strict=True)]
         return sorted(scores,key=lambda x:(-x[1],x[0]))[:neighbours]
 
 

@@ -3,6 +3,12 @@ from __future__ import annotations
 
 import numpy as np
 
+try:  # The model environment pins Numba; unit-test environments may not.
+    from numba import njit, prange
+    _HAVE_NUMBA = True
+except ImportError:  # pragma: no cover - exercised only in the lightweight env
+    _HAVE_NUMBA = False
+
 
 def clean(mz: object, intensity: object, *, floor: float = .002, topk: int = 256,
           power: float = 1., entropy_weighting: bool = True) -> tuple[np.ndarray, np.ndarray]:
@@ -38,3 +44,98 @@ def entropy_similarity(query_mz: np.ndarray, query_p: np.ndarray, candidate_mz: 
         return float(1.-(2.*sab-sa-sb)/np.log(4.))
     direct=one(candidate_mz)
     return max(direct,one(candidate_mz+shift)) if abs(shift)>=.001 else direct
+
+
+if _HAVE_NUMBA:
+    @njit(cache=True, fastmath=True)
+    def _entropy_numba(qmz, qp, cmz, cp, tolerance):
+        i=j=0; n=len(qmz); m=len(cmz); sa=sb=0.0
+        for x in range(n):
+            if qp[x]>0: sa-=qp[x]*np.log(qp[x])
+        for x in range(m):
+            if cp[x]>0: sb-=cp[x]*np.log(cp[x])
+        buf=np.empty(n+m,np.float64); b=0
+        while i<n and j<m:
+            d=qmz[i]-cmz[j]
+            if d < -tolerance: buf[b]=qp[i]; i+=1
+            elif d > tolerance: buf[b]=cp[j]; j+=1
+            else: buf[b]=qp[i]+cp[j]; i+=1; j+=1
+            b+=1
+        while i<n: buf[b]=qp[i]; i+=1; b+=1
+        while j<m: buf[b]=cp[j]; j+=1; b+=1
+        total=0.0
+        for x in range(b): total+=buf[x]
+        if total<=0.: return 0.
+        sab=0.0
+        for x in range(b):
+            v=buf[x]/total
+            if v>0: sab-=v*np.log(v)
+        return 1.-(2.*sab-sa-sb)/np.log(4.)
+
+    @njit(cache=True, fastmath=True)
+    def _clean_numba(mz, intensity):
+        n=len(mz)
+        if n==0: return np.empty(0,np.float32),np.empty(0,np.float32)
+        maximum=0.
+        for i in range(n):
+            if intensity[i]>maximum: maximum=intensity[i]
+        if maximum<=0.: return np.empty(0,np.float32),np.empty(0,np.float32)
+        threshold=.002*maximum; count=0
+        for i in range(n):
+            if intensity[i]>=threshold: count+=1
+        index=np.empty(count,np.int64); j=0
+        for i in range(n):
+            if intensity[i]>=threshold: index[j]=i; j+=1
+        if count>256:
+            values=np.empty(count,np.float32)
+            for i in range(count): values[i]=intensity[index[i]]
+            top=np.argsort(values)[count-256:]; keep=np.empty(256,np.int64)
+            for i in range(256): keep[i]=index[top[i]]
+            index=keep; count=256
+        cm=np.empty(count,np.float32); cp=np.empty(count,np.float32); total=0.
+        for i in range(count): cm[i]=mz[index[i]]; cp[i]=intensity[index[i]]; total+=cp[i]
+        order=np.argsort(cm); sm=np.empty(count,np.float32); sp=np.empty(count,np.float32)
+        for i in range(count): sm[i]=cm[order[i]]; sp[i]=cp[order[i]]/total
+        entropy=0.
+        for i in range(count):
+            if sp[i]>0: entropy-=sp[i]*np.log(sp[i])
+        if entropy<3.:
+            power=.25+.25*entropy; total=0.
+            for i in range(count): sp[i]=sp[i]**power; total+=sp[i]
+            for i in range(count): sp[i]/=total
+        return sm,sp
+
+    @njit(cache=True, fastmath=True, parallel=True)
+    def _search_numba(qmz, qp, rows, offsets, all_mz, all_intensity, shifts):
+        result=np.zeros(len(rows),np.float32)
+        for i in prange(len(rows)):
+            start=offsets[rows[i]]; end=offsets[rows[i]+1]
+            cm,cp=_clean_numba(all_mz[start:end],all_intensity[start:end])
+            if len(cm)==0: continue
+            score=_entropy_numba(qmz,qp,cm,cp,.01)
+            shift=shifts[i]
+            if shift <= -.001 or shift >= .001:
+                shifted=cm+shift; alternate=_entropy_numba(qmz,qp,shifted,cp,.01)
+                if alternate>score: score=alternate
+            result[i]=score
+        return result
+
+
+def entropy_search(query_mz: np.ndarray, query_p: np.ndarray, rows: np.ndarray, offsets: np.ndarray,
+                   all_mz: np.ndarray, all_intensity: np.ndarray, shifts: np.ndarray | None=None) -> np.ndarray:
+    """Score many raw library rows with the pinned entropy primitive.
+
+    The accelerated branch only replaces Python-loop dispatch; it retains the
+    same floor, top-256, intensity entropy weighting, 0.01 Da tolerance, and
+    direct-or-shifted comparison as the public v2 primitive.
+    """
+    rows=np.asarray(rows,dtype=np.int64); shifts=np.zeros(len(rows),np.float32) if shifts is None else np.asarray(shifts,np.float32)
+    qm,qp=clean(query_mz,query_p)
+    if not len(qm): return np.zeros(len(rows),np.float32)
+    if _HAVE_NUMBA:
+        return _search_numba(qm,qp,rows,np.asarray(offsets,np.int64),np.asarray(all_mz,np.float32),np.asarray(all_intensity,np.float32),shifts)
+    result=np.zeros(len(rows),np.float32)
+    for i,row in enumerate(rows):
+        start,end=int(offsets[row]),int(offsets[row+1]); cm,cp=clean(all_mz[start:end],all_intensity[start:end])
+        if len(cm): result[i]=entropy_similarity(qm,qp,cm,cp,shift=float(shifts[i]))
+    return result
