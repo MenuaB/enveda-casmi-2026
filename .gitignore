@@ -1,6 +1,9 @@
 # Project-local environments and private credentials.
 .venv/
 .venv-*/
+.uv-analogue/
+.conda-analogue/
+.conda-pkgs/
 private/
 
 # Downloaded, derived, row-level, and model artifacts are recorded by manifest
