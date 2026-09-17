@@ -290,6 +290,9 @@ def stage_features_pilot_full(config: dict[str, Any], config_path: Path) -> dict
     for identity in sorted(pilot):
         query=grouped[identity]; content={str(x["content_hash"]) for x in query if x.get("content_hash")}
         for regime in ("R1","R2"):
+            if identity not in logits:
+                records.append((identity,regime,np.empty(0,dtype=object),np.empty((0,25),np.float32),np.empty(0,dtype=np.int32),{"status":"unsupported_empty_encoder_views"}))
+                continue
             excluded=set(all_dev_conf)
             if regime=="R2": excluded|={x for x in training if _fold(x,int(config["seed"]))==_fold(identity,int(config["seed"]))}
             ids,x,detail=features_for_query(pool=pool,library=library,identity=identity,query_source=str(query[0]["query_source"]),query_rows=query,logits=logits[identity],reference_excluded_identities=excluded,query_content_hashes=content)
@@ -309,32 +312,35 @@ def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str,
     rows=_query_rows(config,{"training","development"},primary_only=False)
     if any(x["cohort"] == "confirmation" for x in rows):
         raise Exp002Error("Confirmation identities may not enter encoder-logit preparation")
-    from casmi_exp001.analogue import _model, _logits
+    from casmi_exp001.analogue import _model, _logits, _prep
     pool=_candidate_pool(config)
     model,device,info=_model(root,pool["nbits"])
     started=time.monotonic(); values={}
     for identity in sorted({str(x["identity"]) for x in rows}):
         views=[x for x in rows if str(x["identity"])==identity]
-        tagged=[{**row,"identity":f"{identity}:{i}"} for i,row in enumerate(views)]
+        usable_views=[row for row in views if len(_prep(row["ms2_mzs"],row["ms2_normalized_intensities"],float(row["precursor_mz"]))[0])]
+        if not usable_views:
+            continue
+        tagged=[{**row,"identity":f"{identity}:{i}"} for i,row in enumerate(usable_views)]
         per_view=_logits(model,device,tagged)
-        first=views[0]
-        all_mz=np.concatenate([np.asarray(x["ms2_mzs"],float) for x in views])
-        all_i=np.concatenate([np.asarray(x["ms2_normalized_intensities"],float)/max(float(np.asarray(x["ms2_normalized_intensities"],float).max()),1e-9) for x in views])
+        first=usable_views[0]
+        all_mz=np.concatenate([np.asarray(x["ms2_mzs"],float) for x in usable_views])
+        all_i=np.concatenate([np.asarray(x["ms2_normalized_intensities"],float)/max(float(np.asarray(x["ms2_normalized_intensities"],float).max()),1e-9) for x in usable_views])
         order=np.argsort(all_mz,kind="mergesort"); all_mz,all_i=all_mz[order],all_i[order]
         keep=np.ones(len(all_mz),bool)
         for i in range(1,len(all_mz)):
             if all_mz[i]-all_mz[i-1]<.005:
                 keep[i-1 if all_i[i]>=all_i[i-1] else i]=False
-        merged={**first,"identity":f"{identity}:merged","ms2_mzs":all_mz[keep],"ms2_normalized_intensities":all_i[keep],"precursor_mz":float(np.median([x["precursor_mz"] for x in views])),"collision_energy_ev":25.0,"ionization_mode":"positive" if np.mean([1. if str(x.get("ionization_mode")).lower()=="positive" else -1. for x in views])>0 else "negative"}
+        merged={**first,"identity":f"{identity}:merged","ms2_mzs":all_mz[keep],"ms2_normalized_intensities":all_i[keep],"precursor_mz":float(np.median([x["precursor_mz"] for x in usable_views])),"collision_energy_ev":25.0,"ionization_mode":"positive" if np.mean([1. if str(x.get("ionization_mode")).lower()=="positive" else -1. for x in usable_views])>0 else "negative"}
         merged_value=_logits(model,device,[merged])[merged["identity"]]
         values[identity]=(np.mean(np.stack(list(per_view.values())),axis=0)+merged_value)/2.
     expected={str(x["identity"]) for x in rows}
-    if set(values) != expected: raise Exp002Error("Encoder output identity alignment mismatch")
+    if not set(values).issubset(expected): raise Exp002Error("Encoder output identity alignment mismatch")
     dest=output_root(config)/"encoder"; dest.mkdir(parents=True,exist_ok=True)
     path=dest/"train_development_logits.npz"
     identities=np.asarray(sorted(values),dtype="U14"); logits=np.stack([values[x] for x in identities]).astype(np.float32)
     np.savez_compressed(path,identities=identities,logits=logits)
-    payload={"stage":"encoder_logits","created_utc":utc_now(),"cohorts":["training","development"],"confirmation_included":False,"queries":len(rows),"shape":list(logits.shape),"path":str(path),"sha256":sha256_file(path),"seconds":time.monotonic()-started,"model":info,"checkpoint_sha256":sha256_file(Path(config["paths"]["external_assets_root"])/config["features"]["encoder_asset"])}
+    payload={"stage":"encoder_logits","created_utc":utc_now(),"cohorts":["training","development"],"confirmation_included":False,"queries":len(expected),"unsupported_empty_view_identities":len(expected)-len(values),"shape":list(logits.shape),"path":str(path),"sha256":sha256_file(path),"seconds":time.monotonic()-started,"model":info,"checkpoint_sha256":sha256_file(Path(config["paths"]["external_assets_root"])/config["features"]["encoder_asset"])}
     atomic_json(mpath(root,"encoder_logits.json"),payload); _record(root,"encoder_logits","completed",manifest_sha256=sha256_file(mpath(root,"encoder_logits.json"))); return payload
 
 
