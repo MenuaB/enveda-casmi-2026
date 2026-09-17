@@ -34,6 +34,14 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Rationale: the original Python per-reference loop was trending toward the four-hour allocation limit; the replacement retains the pinned spectral primitive, exclusions, candidate lists, features, seed, and model protocol while only changing execution dispatch.
 - Consequences: dependent empty-output jobs `271129`/`271174`/`271175`/`271176` were cancelled and resubmitted as `271231`/`271232`/`271233`/`271234`. Do not use any output from the cancelled chain.
 
+## D024 — load vectorized representative selection before accepting a pilot runtime
+
+- Date: 2026-09-18
+- Status: implemented before pilot outcome.
+- Decision: cancel CPU pilot job `271230` after 1:38:02 with no artifact, after committing a deterministic vectorized analogue-representative selector. Rerun the same pilot as `271290`; its dependent chain is `271291`/`271292`/`271293`/`271294`.
+- Rationale: the prior job had imported the earlier Python-dictionary selection path. The new path preserves post-exclusion richest-representative selection and its earliest-row tiebreaker, while avoiding per-query Python scans.
+- Consequences: this is a second execution-only replacement, not a changed feature/model/split/candidate experiment. No canceled output is eligible.
+
 ## D000 — protocol handoff
 
 - Date: 2026-09-16

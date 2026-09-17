@@ -11,4 +11,5 @@
 {"error": "AnalogueError: A bridge spectrum has no usable peaks after public preprocessing", "stage": "encoder_logits", "status": "failed", "timestamp_utc": "2026-09-17T18:58:55.891116+00:00"}
 {"detail": "RTX A6000 off limits by explicit user instruction; job 271116 cancelled after 00:04:10 and dependent jobs 271117/271118 cancelled before execution; no artifacts eligible", "stage": "encoder_logits", "status": "cancelled", "timestamp_utc": "2026-09-17T19:09:00+00:00"}
 {"detail": "CPU job 271128 cancelled after 01:20:50 before any feature artifact was written; equivalent vectorized pilot rerun as 271230", "stage": "features_pilot_full", "status": "cancelled", "timestamp_utc": "2026-09-18T00:28:00+00:00"}
+{"detail": "CPU job 271230 cancelled after 01:38:02 before any feature artifact was written; rerun 271290 loads vectorized representative selection", "stage": "features_pilot_full", "status": "cancelled", "timestamp_utc": "2026-09-18T02:06:00+00:00"}
 {"manifest_sha256": "8165cf7c0b5b0d97517cd58185a28443499d21896720b003845d434b5f815044", "stage": "encoder_logits", "status": "completed", "timestamp_utc": "2026-09-17T19:10:00.004598+00:00"}
