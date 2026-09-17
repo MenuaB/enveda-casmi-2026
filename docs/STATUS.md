@@ -224,3 +224,7 @@ Update with the exact environment activation, working directory, stage command, 
 ## Submission correction (2026-09-17)
 
 - Notebook version 2 completed and wrote a valid 400-row submission.csv after 3,328 seconds, but Kaggle competition submissions remains empty. A completed notebook is not an automatic leaderboard submission.
+
+## First actual leaderboard baseline (2026-09-17)
+
+- Submission 56300153 completed with public MRR@25 0.296. It is an author-derived public analogue baseline reproduction, not a new model or an ablation; it validates the executable notebook/submission path but cannot attribute the score to catalog coverage, ranking, fingerprint prediction, or multiview use.
