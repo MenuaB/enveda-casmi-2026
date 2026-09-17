@@ -430,9 +430,174 @@ def stage_evaluate_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
     atomic_json(mpath(root,"pilot_evaluation.json"),payload); _record(root,"evaluate_pilot","completed",manifest_sha256=sha256_file(mpath(root,"pilot_evaluation.json"))); return payload
 
 
+def _full_records(config: dict[str, Any], cohort: str, identities: set[str]) -> list[tuple[Any, ...]]:
+    """Materialize complete features before sampling, with the protocol R1/R2 masks."""
+    root=root_from_config(config)
+    from casmi_exp002.provider import features_for_query
+    from casmi_exp002.reference import load_reference_library
+    import pyarrow.parquet as pq
+    encoder=json.loads(mpath(root,"encoder_logits.json").read_text())
+    z=np.load(encoder["path"]); logits={str(k):v for k,v in zip(z["identities"],z["logits"],strict=True)}
+    assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
+    training={str(x["identity"]) for x in assignments if x["cohort"]=="training"}
+    dev_conf={str(x["identity"]) for x in assignments if x["cohort"] in {"development","confirmation"}}
+    rows=[x for x in _query_rows(config,{cohort},primary_only=False) if str(x["identity"]) in identities]
+    grouped={identity:[] for identity in identities}
+    for row in rows: grouped[str(row["identity"])].append(row)
+    if set(grouped)-set(logits):
+        raise Exp002Error(f"Missing frozen encoder logits for {cohort} feature construction")
+    manifest=json.loads((root/"manifests/data_manifest.json").read_text())
+    train_path=next(Path(x["path"]) for x in manifest["records"] if x.get("role")=="official_labeled_training")
+    audit=json.loads((root/"manifests/audit_manifest.json").read_text())
+    library=load_reference_library(train_path=train_path,row_metadata_path=Path(audit["paths"]["row_metadata"]))
+    pool=_candidate_pool(config); records=[]
+    for identity in sorted(identities):
+        query=grouped[identity]; content={str(x["content_hash"]) for x in query if x.get("content_hash")}
+        for regime in ("R1","R2"):
+            excluded=set()
+            if cohort=="training":
+                excluded=set(dev_conf)
+                if regime=="R2":
+                    excluded|={x for x in training if _fold(x,int(config["seed"]))==_fold(identity,int(config["seed"]))}
+            elif regime=="R2":
+                excluded=set(dev_conf)
+            started=time.monotonic()
+            ids,x,detail=features_for_query(pool=pool,library=library,identity=identity,
+                query_source=str(query[0]["query_source"]),query_rows=query,logits=logits[identity],
+                reference_excluded_identities=excluded,query_content_hashes=content)
+            detail={**detail,"feature_seconds":time.monotonic()-started,
+                    "regime":regime,"excluded_identity_count":len(excluded)}
+            records.append((identity,regime,ids,x,np.flatnonzero(ids==identity).astype(np.int32),detail))
+    return records
+
+
+def _save_full_records(config: dict[str, Any], *, cohort: str, filename: str,
+                       manifest_name: str, identities: set[str]) -> dict[str, Any]:
+    root=root_from_config(config); records=_full_records(config,cohort,identities)
+    dest=output_root(config)/"features"; dest.mkdir(parents=True,exist_ok=True); path=dest/filename
+    np.savez_compressed(path,records=np.asarray(records,dtype=object))
+    supported=sum(1 for r in records if r[5].get("status")=="supported")
+    payload={"stage":manifest_name.removesuffix(".json"),"created_utc":utc_now(),"provider":"v2-full-25",
+             "dimension":25,"cohort":cohort,"identities":len(identities),"query_regimes":len(records),
+             "supported_query_regimes":supported,"path":str(path),"sha256":sha256_file(path),
+             "encoder_manifest_sha256":sha256_file(mpath(root,"encoder_logits.json")),
+             "confirmation_included":False}
+    atomic_json(mpath(root,manifest_name),payload)
+    _record(root,payload["stage"],"completed",manifest_sha256=sha256_file(mpath(root,manifest_name)))
+    return payload
+
+
+def stage_features_train(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    import pyarrow.parquet as pq
+    root=root_from_config(config); assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
+    identities={str(x["identity"]) for x in assignments if x["cohort"]=="training"}
+    return _save_full_records(config,cohort="training",filename="train_full_v2.npz",manifest_name="feature_schema_train.json",identities=identities)
+
+
+def _fit_author(config: dict[str, Any]):
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    root=root_from_config(config); path=Path(config["paths"]["external_assets_root"])/config["references"]["author_training_asset"]
+    z=np.load(path); X,Y,M=z["X"],z["Y"],z["M"]
+    if X.shape[1]!=25 or not (len(X)==len(Y)==len(M)):
+        raise Exp002Error("Pinned author feature archive has an invalid schema")
+    hp=config["training"]["hyperparameters"]
+    model=HistGradientBoostingClassifier(loss=hp["loss"],learning_rate=hp["learning_rate"],max_iter=hp["max_iter"],
+        max_leaf_nodes=hp["max_leaf_nodes"],max_depth=hp["max_depth"],min_samples_leaf=hp["min_samples_leaf"],
+        l2_regularization=hp["l2_regularization"],early_stopping=False,random_state=int(config["references"]["author_random_state"]))
+    model.fit(X,Y,sample_weight=np.where(M==0,float(config["references"]["author_class1_weight"]),1.-float(config["references"]["author_class1_weight"])))
+    return model,{"rows":int(len(Y)),"positives":int(Y.sum()),"archive_sha256":sha256_file(path),"feature_dimension":int(X.shape[1])}
+
+
+def stage_train(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    root=root_from_config(config); schema=json.loads(mpath(root,"feature_schema_train.json").read_text())
+    records=np.load(Path(schema["path"]),allow_pickle=True)["records"]; dest=output_root(config)/"models"; dest.mkdir(parents=True,exist_ok=True)
+    import joblib
+    models={}
+    for arm in ("uniform","hard_negative"):
+        model,stats=_fit(records,config,arm); path=dest/f"full_{arm}.joblib"; joblib.dump(model,path)
+        models[arm]={**stats,"path":str(path),"sha256":sha256_file(path)}
+    author,author_stats=_fit_author(config); author_path=dest/"author_derived.joblib"; joblib.dump(author,author_path)
+    payload={"stage":"train","created_utc":utc_now(),"feature_provider":"v2-full-25","models":models,
+             "author_reference":{**author_stats,"path":str(author_path),"sha256":sha256_file(author_path),"exposure":"unknown"}}
+    atomic_json(mpath(root,"training_full.json"),payload); _record(root,"train","completed",manifest_sha256=sha256_file(mpath(root,"training_full.json")))
+    return payload
+
+
+def _rank_mrr(ids: np.ndarray, score: np.ndarray, identity: str) -> tuple[float,int | None]:
+    answer=np.flatnonzero(ids==identity)
+    if not len(answer): return 0.,None
+    order=np.lexsort((np.asarray(ids,dtype=str),-np.asarray(score,float)))
+    rank=int(np.flatnonzero(order==int(answer[0]))[0])+1
+    return (1./rank if rank<=TOP_K else 0.),rank
+
+
+def _summary(values: list[float], ranks: list[int | None]) -> dict[str, Any]:
+    a=np.asarray(values,float); surviving=np.asarray([r is not None for r in ranks],bool)
+    return {"n":int(len(a)),"mrr_at_25":float(a.mean()) if len(a) else 0.,"candidate_answer_survival":int(surviving.sum()),
+            "conditional_mrr_at_25":float(a[surviving].mean()) if surviving.any() else 0.,
+            **{f"hit_at_{k}":float(np.mean([r is not None and r<=k for r in ranks])) if ranks else 0. for k in (1,5,10,25)}}
+
+
+def _paired(left: list[float], right: list[float], seed: int, n: int=2000) -> dict[str,float]:
+    delta=np.asarray(right,float)-np.asarray(left,float); rng=np.random.default_rng(seed)
+    draws=np.empty(n,float)
+    for i in range(n): draws[i]=delta[rng.integers(0,len(delta),len(delta))].mean()
+    return {"delta_mrr_at_25":float(delta.mean()),"low":float(np.quantile(draws,.025)),"high":float(np.quantile(draws,.975))}
+
+
+def stage_evaluate_development(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    import pyarrow.parquet as pq, joblib
+    root=root_from_config(config); train=json.loads(mpath(root,"training_full.json").read_text())
+    assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
+    identities={str(x["identity"]) for x in assignments if x["cohort"]=="development"}
+    schema_path=mpath(root,"feature_schema_development.json")
+    if not schema_path.exists(): _save_full_records(config,cohort="development",filename="development_full_v2.npz",manifest_name="feature_schema_development.json",identities=identities)
+    records=np.load(Path(json.loads(schema_path.read_text())["path"]),allow_pickle=True)["records"]
+    models={"A":joblib.load(train["author_reference"]["path"]),"U":joblib.load(train["models"]["uniform"]["path"]),"H":joblib.load(train["models"]["hard_negative"]["path"])}
+    result={}; details=[]
+    for regime in ("R1","R2"):
+        rows=[r for r in records if r[1]==regime]; values={"F":[],"A":[],"U":[],"H":[]}; ranks={k:[] for k in values}; elapsed={k:0. for k in values}
+        for identity,_,ids,x,_,detail in rows:
+            scores={"F":x[:,15] if len(x) else np.empty(0,np.float32)}
+            for key,model in models.items():
+                started=time.monotonic(); scores[key]=model.predict_proba(x)[:,1] if len(x) else np.empty(0,np.float32); elapsed[key]+=time.monotonic()-started
+            entry={"identity":identity,"regime":regime,**detail,"candidate_count":int(len(ids))}
+            for key,score in scores.items():
+                value,rank=_rank_mrr(ids,score,identity); values[key].append(value); ranks[key].append(rank); entry[f"{key}_rank"]=rank; entry[f"{key}_mrr"]=value
+            details.append(entry)
+        metrics={k:_summary(values[k],ranks[k]) for k in values}
+        comparisons={f"{b}_minus_{a}":_paired(values[a],values[b],int(config["seed"])) for a,b in (("F","U"),("F","H"),("A","U"),("A","H"),("U","H"))}
+        result[regime]={"metrics":metrics,"comparisons":comparisons,"score_seconds":elapsed,
+                        "runtime_ratio_vs_author":{k:(elapsed[k]/elapsed["A"] if elapsed["A"] else float("inf")) for k in ("U","H")}}
+    dest=output_root(config)/"evaluations"; dest.mkdir(parents=True,exist_ok=True); detail_path=dest/"development_full.json"; atomic_json(detail_path,{"details":details})
+    payload={"stage":"evaluate_development","created_utc":utc_now(),"cohort":"development","identities":len(identities),"regimes":result,
+             "detail_path":str(detail_path),"detail_sha256":sha256_file(detail_path),"confirmation_opened":False}
+    atomic_json(mpath(root,"development_evaluation.json"),payload); _record(root,"evaluate_development","completed",manifest_sha256=sha256_file(mpath(root,"development_evaluation.json")))
+    return payload
+
+
+def stage_freeze(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    root=root_from_config(config); development=json.loads(mpath(root,"development_evaluation.json").read_text()); r1=development["regimes"]["R1"]; r2=development["regimes"]["R2"]
+    eligible=[]; sel=config["selection"]
+    for arm,key in (("uniform","U"),("hard_negative","H")):
+        m=r2["metrics"][key]["mrr_at_25"]; raw=r2["metrics"]["F"]["mrr_at_25"]; author=r2["metrics"]["A"]["mrr_at_25"]
+        r1loss=r1["metrics"][key]["mrr_at_25"]-r1["metrics"]["A"]["mrr_at_25"]
+        eligible.append((arm,m>=raw+sel["development_min_r2_delta_vs_raw"] and m>=author+sel["development_min_r2_delta_vs_author"] and r1loss>=-sel["development_max_r1_loss_vs_author"] and r2["runtime_ratio_vs_author"][key]<=sel["max_runtime_ratio_vs_author"],m))
+    good=[x for x in eligible if x[1]]
+    chosen=None if not good else ("uniform" if len(good)==2 and abs(good[0][2]-good[1][2])<=sel["development_tie_margin"] else max(good,key=lambda x:x[2])[0])
+    train=json.loads(mpath(root,"training_full.json").read_text()); selected=None if chosen is None else train["models"][chosen]
+    payload={"stage":"freeze","created_utc":utc_now(),"development_manifest_sha256":sha256_file(mpath(root,"development_evaluation.json")),"eligible": [{"arm":a,"passes":p,"r2_mrr":m} for a,p,m in eligible],"selected_arm":chosen,"selected_model":selected,"confirmation_sealed":chosen is None,"submission_permitted":False}
+    atomic_json(mpath(root,"selection.json"),payload); _record(root,"freeze","completed",manifest_sha256=sha256_file(mpath(root,"selection.json")))
+    return payload
+
+
 def main() -> None:
-    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","encoder_logits","features_pilot","features_pilot_full","train_pilot","train_pilot_full","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
-    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,"features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,"train_pilot_full":stage_train_pilot_full,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
+    stages={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,
+            "features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,
+            "train_pilot_full":stage_train_pilot_full,"evaluate_pilot":stage_evaluate_pilot,"features_train":stage_features_train,
+            "train":stage_train,"evaluate_development":stage_evaluate_development,"freeze":stage_freeze}
+    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=sorted(stages)); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
+    fn=stages[args.stage]
     try:
         result=fn(config,args.config); print(json.dumps({"stage":args.stage,"status":"completed","summary":result},default=str))
     except Exception as exc:
