@@ -34,7 +34,9 @@
     "local_directory": "kaggle_submission",
     "notebook_id": "menoobedrosian/exp001-public-analogue-reproduction",
     "outcome": "HTTP 403 SaveKernel; no kernel created or run",
-    "required_resolution": "Kaggle account/API authorization for notebook creation and commit"
+    "quota_observation": "2026-09-17: 30.00 GPU-hours remaining; quota is not the blocker.",
+    "required_resolution": "Refresh Kaggle authentication with notebook-write authority: interactive `kaggle auth login --force`, or a personal/API token carrying `kernels.editor`; do not disclose the secret.",
+    "retry_command": ".venv/bin/kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400"
   },
   "output": "runs/submission-rawfp-20260917T070434Z/submission.csv",
   "output_sha256": "f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6",

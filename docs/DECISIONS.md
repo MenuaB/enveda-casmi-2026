@@ -256,3 +256,11 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Rationale: the competition overview explicitly defines the metric and matching procedure. An executable could clarify a rare normalization edge case, but it is not needed to build, train, or compare candidates/rankers under the stated protocol.
 - Submission finding: current public overview labels this a Kaggle **Code Competition**. It requires submission through a committed Kaggle Notebook, internet disabled, and an output file named `submission.csv`; direct API CSV upload returns HTTP 400. No agent-specific prohibition was found in the accessible overview or locally archived rule summary.
 - Consequence: future leaderboard attempts must package the committed inference path into a compliant Kaggle Notebook. The existing direct-upload rejection is retained as an interface failure, not interpreted as an agent restriction or a score.
+
+## D021 — notebook submission awaits Kaggle `kernels.editor` authorization
+
+- Date: 2026-09-17
+- Decision: do not retry an identical notebook creation request until the locally configured Kaggle identity has been refreshed with notebook write authorization.
+- Evidence: the compliant notebook push reached `SaveKernel` and returned HTTP 403; it created neither kernel nor run. The account independently reports 30.00 remaining GPU-hours and can perform competition/data/leaderboard reads.
+- Required external action: authenticate interactively with `.venv/bin/kaggle auth login --force`, or configure a Kaggle personal/API token authorized for `kernels.editor` (plus ordinary competition access) in the local credential store. Never paste the secret into chat, source control, status files, or logs.
+- Retry command: `.venv/bin/kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400`. Once it creates the notebook, monitor with `.venv/bin/kaggle kernels status menoobedrosian/exp001-public-analogue-reproduction`; the notebook itself commits `submission.csv` under the Code Competition route.

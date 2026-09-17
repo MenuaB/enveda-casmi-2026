@@ -201,3 +201,9 @@ Update with the exact environment activation, working directory, stage command, 
 - Environment: project-local `.uv-analogue` uses Python 3.12.3, Torch 2.11.0+cu128, RDKit 2026.03.3, scikit-learn 1.9.1, NumPy 2.5.3, SciPy 1.18.1, PyArrow 25.0.1, and Numba 0.67.0. Its freeze is `manifests/analogue_environment_freeze.txt`; it is ignored by Git.
 - Next command: `sbatch scripts/slurm_analogue_gpu_smoke.sh` requests one H100, 8 CPUs, 32 GiB RAM and 30 minutes on `research`. It only verifies CUDA and checkpoint compatibility; it does not train, predict, or submit.
 - Planned after smoke: implement a scriptable strict-split analogue/fingerprint ranker adapter, train only on disjoint identities, and evaluate P0 versus P1 on a newly reserved cohort. Kaggle submission remains deferred until that trained path is audited.
+
+## Kaggle notebook authorization boundary (2026-09-17)
+
+- The prepared Code Competition notebook push reached Kaggle but the notebook-create/commit endpoint (`SaveKernel`) returned HTTP 403. No notebook, execution, submission, or leaderboard score was created.
+- The same locally configured account can read the competition, data metadata, leaderboard, submission limits, and reports 30.00 GPU-hours remaining. This isolates the blocker to notebook-write authorization, not compute quota, data availability, or the submission CSV.
+- Kaggle CLI exposes `kaggle auth login [--force]` for browser-mediated authorization. Per Kaggle API documentation, a personal/API token must include the `kernels.editor` scope to create or edit notebooks. Do not disclose a token in chat or logs. After refreshing local Kaggle authentication with notebook-write authority, retry exactly: `.venv/bin/kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400`.
