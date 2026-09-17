@@ -340,8 +340,9 @@ def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str,
 
 def _fit(records: np.ndarray, config: dict[str, Any], arm: str):
     from sklearn.ensemble import HistGradientBoostingClassifier
-    xs=[]; ys=[]; ws=[]; used=0
-    for identity, _, candidate_ids, x, pos in records:
+    prepared=[]
+    for record in records:
+        identity, _, candidate_ids, x, pos = record[:5]
         if not len(pos): continue
         p=int(pos[0]); neg=np.flatnonzero(candidate_ids != identity)
         if not len(neg): continue
@@ -349,11 +350,17 @@ def _fit(records: np.ndarray, config: dict[str, Any], arm: str):
         if arm=="hard_negative":
             order=np.argsort(-x[neg,15],kind="mergesort"); hard=neg[order[:16]]; rem=np.setdiff1d(neg,hard,assume_unique=True); take=np.concatenate([hard,rg.choice(rem,size=min(16,len(rem)),replace=False)])
         else: take=rg.choice(neg,size=min(32,len(neg)),replace=False)
-        rows=np.concatenate([[p],take]); xs.append(x[rows]); ys.append(np.r_[1,np.zeros(len(take),np.int8)]); ws.append(np.r_[.5,np.full(len(take),.5/len(take))]); used+=1
-    if not xs: raise Exp002Error("No naturally supported pilot positive-negative pairs")
+        prepared.append((identity,x[np.concatenate([[p],take])],np.r_[1,np.zeros(len(take),np.int8)],len(take)))
+    if not prepared: raise Exp002Error("No naturally supported pilot positive-negative pairs")
+    per_identity={}
+    for identity,_,_,_ in prepared: per_identity[identity]=per_identity.get(identity,0)+1
+    xs=[]; ys=[]; ws=[]
+    for identity,x,y,nnegative in prepared:
+        scale=1./per_identity[identity]
+        xs.append(x); ys.append(y); ws.append(np.r_[.5*scale,np.full(nnegative,.5*scale/nnegative)])
     X=np.concatenate(xs); y=np.concatenate(ys); w=np.concatenate(ws); hp=config["training"]["hyperparameters"]
     model=HistGradientBoostingClassifier(loss=hp["loss"],learning_rate=hp["learning_rate"],max_iter=hp["max_iter"],max_leaf_nodes=hp["max_leaf_nodes"],max_depth=hp["max_depth"],min_samples_leaf=hp["min_samples_leaf"],l2_regularization=hp["l2_regularization"],early_stopping=False,random_state=hp["random_state"]).fit(X,y,sample_weight=w)
-    return model,{"trainable_queries":used,"rows":len(y),"positives":int(y.sum()),"negatives":int((1-y).sum())}
+    return model,{"trainable_query_regimes":len(prepared),"trainable_identities":len(per_identity),"rows":len(y),"positives":int(y.sum()),"negatives":int((1-y).sum())}
 
 
 def stage_train_pilot(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
@@ -364,6 +371,16 @@ def stage_train_pilot(config: dict[str, Any], config_path: Path) -> dict[str, An
         model,stats=_fit(records,config,arm); p=dest/f"pilot_{arm}.joblib"; joblib.dump(model,p); result[arm]={**stats,"path":str(p),"sha256":sha256_file(p)}
     payload={"stage":"train_pilot","created_utc":utc_now(),"models":result,"feature_provider":FEATURE_VERSION,"restricted_provider":True}
     atomic_json(mpath(root,"training.json"),payload); _record(root,"train_pilot","completed",manifest_sha256=sha256_file(mpath(root,"training.json"))); return payload
+
+
+def stage_train_pilot_full(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    root=root_from_config(config); schema=json.loads(mpath(root,"feature_schema_full.json").read_text()); records=np.load(Path(schema["path"]),allow_pickle=True)["records"]
+    dest=output_root(config)/"models"; dest.mkdir(parents=True,exist_ok=True); result={}
+    import joblib
+    for arm in ("uniform","hard_negative"):
+        model,stats=_fit(records,config,arm); p=dest/f"pilot_full_{arm}.joblib"; joblib.dump(model,p); result[arm]={**stats,"path":str(p),"sha256":sha256_file(p)}
+    payload={"stage":"train_pilot_full","created_utc":utc_now(),"models":result,"feature_provider":"v2-full-25"}
+    atomic_json(mpath(root,"training_pilot_full.json"),payload); _record(root,"train_pilot_full","completed",manifest_sha256=sha256_file(mpath(root,"training_pilot_full.json"))); return payload
 
 
 def stage_evaluate_pilot(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
@@ -399,8 +416,8 @@ def stage_evaluate_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
 
 
 def main() -> None:
-    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","encoder_logits","features_pilot","features_pilot_full","train_pilot","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
-    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,"features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
+    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","encoder_logits","features_pilot","features_pilot_full","train_pilot","train_pilot_full","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
+    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,"features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,"train_pilot_full":stage_train_pilot_full,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
     try:
         result=fn(config,args.config); print(json.dumps({"stage":args.stage,"status":"completed","summary":result},default=str))
     except Exception as exc:
