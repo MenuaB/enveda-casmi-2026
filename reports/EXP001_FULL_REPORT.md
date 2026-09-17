@@ -727,7 +727,7 @@ Validation scope: baseline and paired fields used in this report were parsed as 
 
 **Author-reported, locally inspected:** the scorer-key package says it derives RDKit-2026.03.3 tautomer-canonicalized InChIKey14 values from this COCONUT release. Locally, the raw file and its key table both have 738,827 rows and the key-table schema/bytes were pinned. The derivation was not independently recomputed: a direct raw re-normalization was stopped after rare structures triggered multi-minute RDKit tautomer enumeration. Therefore this is not official executable-scorer parity.
 
-**Not run:** new ranker training, pretrained fingerprint inference, Kaggle submission, FRIGID inference, MSFlow inference, and official-executable scorer comparison. The current isolated environment lacks torch, scikit-learn, and numba; no GPU allocation and no deployable non-oracle formula path were observed. The public notebook’s reported scores remain author-reported.
+**Historical status, superseded on 2026-09-17:** at the original handoff, new ranker training and pretrained fingerprint inference had not run. The learned-ranker bridge supplement below records the later isolated environment, H100 compatibility smoke, pretrained fingerprint inference, and local calibration fit. Kaggle submission, FRIGID/MSFlow inference, and official-executable scorer comparison remain unrun.
 
 ### P1 candidate-pool result
 
