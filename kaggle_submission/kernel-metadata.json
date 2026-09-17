@@ -13,7 +13,6 @@
     "prvsiyan/casmi26-fp-model-best",
     "menoobedrosian/casmi-exp001-ranker-features-v1",
     "prvsiyan/chebi-lipidmaps-casmi26",
-    "prvsiyan/coconut-casmi26-candidates",
     "prvsiyan/rdkit-wheel-offline"
   ],
   "kernel_sources": [],
