@@ -10,6 +10,14 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Rationale: early fit artifacts expose pipeline failures without opening confirmation or treating an incomplete feature provider as a deployable model.
 - Consequences: the provider lacks the v2 direct-library, analogue, fragmentation, and frozen-encoder channels; it is non-deployable and cannot trigger a Kaggle submission. The deferred P0/P1/P2 coverage study remains out of scope.
 
+## D021 — use an available RTX A6000 for fused frozen-encoder inference
+
+- Date: 2026-09-17
+- Status: implemented before full-pilot outcomes.
+- Decision: replace the unstarted H100 request with one idle RTX A6000 allocation, 8 CPUs, and 40 GiB RAM after the requested 48 GiB could not fit the RTX node.
+- Rationale: inference uses the already pinned frozen encoder and batch size can be reduced if memory requires it; waiting for an H100 priority slot would delay a prerequisite without changing the scientific sample, model, or feature definition.
+- Consequences: the prior unstarted jobs 271099/271102/271103 were cancelled and superseded by 271108/271109/271110. Record the GPU type and actual resource usage with outputs; no comparison threshold or cohort changes.
+
 ## D000 — protocol handoff
 
 - Date: 2026-09-16
