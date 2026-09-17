@@ -120,9 +120,44 @@ if _HAVE_NUMBA:
             result[i]=score
         return result
 
+    @njit(cache=True)
+    def _clean_library_numba(offsets, all_mz, all_intensity):
+        """Clean each reference once into a compact concatenated cache."""
+        out_mz=np.empty(len(all_mz),np.float32); out_p=np.empty(len(all_intensity),np.float32)
+        out_offsets=np.empty(len(offsets),np.int64); out_offsets[0]=0; cursor=0
+        for row in range(len(offsets)-1):
+            cm,cp=_clean_numba(all_mz[offsets[row]:offsets[row+1]],all_intensity[offsets[row]:offsets[row+1]])
+            for j in range(len(cm)):
+                out_mz[cursor+j]=cm[j]; out_p[cursor+j]=cp[j]
+            cursor+=len(cm); out_offsets[row+1]=cursor
+        return out_offsets,out_mz[:cursor],out_p[:cursor]
+
+    @njit(cache=True, fastmath=True, parallel=True)
+    def _search_clean_numba(qmz, qp, rows, offsets, all_mz, all_p, shifts):
+        result=np.zeros(len(rows),np.float32)
+        for i in prange(len(rows)):
+            start=offsets[rows[i]]; end=offsets[rows[i]+1]
+            if start==end: continue
+            score=_entropy_numba(qmz,qp,all_mz[start:end],all_p[start:end],.01)
+            shift=shifts[i]
+            if shift <= -.001 or shift >= .001:
+                alternate=_entropy_numba(qmz,qp,all_mz[start:end]+shift,all_p[start:end],.01)
+                if alternate>score: score=alternate
+            result[i]=score
+        return result
+
+
+def clean_reference_library(offsets: np.ndarray, all_mz: np.ndarray, all_intensity: np.ndarray) -> tuple[np.ndarray,np.ndarray,np.ndarray] | None:
+    """Return the exact Numba-cleaned reference cache when acceleration exists."""
+    if not _HAVE_NUMBA:
+        return None
+    return _clean_library_numba(np.asarray(offsets,np.int64),np.asarray(all_mz,np.float32),np.asarray(all_intensity,np.float32))
+
 
 def entropy_search(query_mz: np.ndarray, query_p: np.ndarray, rows: np.ndarray, offsets: np.ndarray,
-                   all_mz: np.ndarray, all_intensity: np.ndarray, shifts: np.ndarray | None=None) -> np.ndarray:
+                   all_mz: np.ndarray, all_intensity: np.ndarray, shifts: np.ndarray | None=None,
+                   clean_offsets: np.ndarray | None=None, clean_mz: np.ndarray | None=None,
+                   clean_p: np.ndarray | None=None) -> np.ndarray:
     """Score many raw library rows with the pinned entropy primitive.
 
     The accelerated branch only replaces Python-loop dispatch; it retains the
@@ -132,6 +167,14 @@ def entropy_search(query_mz: np.ndarray, query_p: np.ndarray, rows: np.ndarray, 
     rows=np.asarray(rows,dtype=np.int64); shifts=np.zeros(len(rows),np.float32) if shifts is None else np.asarray(shifts,np.float32)
     qm,qp=clean(query_mz,query_p)
     if not len(qm): return np.zeros(len(rows),np.float32)
+    if clean_offsets is not None and clean_mz is not None and clean_p is not None:
+        if _HAVE_NUMBA:
+            return _search_clean_numba(qm,qp,rows,np.asarray(clean_offsets,np.int64),np.asarray(clean_mz,np.float32),np.asarray(clean_p,np.float32),shifts)
+        result=np.zeros(len(rows),np.float32)
+        for i,row in enumerate(rows):
+            start,end=int(clean_offsets[row]),int(clean_offsets[row+1])
+            if end>start: result[i]=entropy_similarity(qm,qp,clean_mz[start:end],clean_p[start:end],shift=float(shifts[i]))
+        return result
     if _HAVE_NUMBA:
         return _search_numba(qm,qp,rows,np.asarray(offsets,np.int64),np.asarray(all_mz,np.float32),np.asarray(all_intensity,np.float32),shifts)
     result=np.zeros(len(rows),np.float32)
