@@ -1,0 +1,17 @@
+{
+  "candidate_answer_survival": 13,
+  "cohort": "development_smoke_64",
+  "created_utc": "2026-09-17T17:25:06.413616+00:00",
+  "detail_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/evaluations/pilot_smoke.json",
+  "detail_sha256": "92385f6a5d621f0dbdac40f5f0529fbbb6c5e14adea84641eb8cd91019b6993c",
+  "mrr_at_25": {
+    "hard_negative": 0.057597833671382014,
+    "raw_fingerprint": 0.05590049342105263,
+    "uniform": 0.05556941526610644
+  },
+  "queries": 64,
+  "restricted_provider": true,
+  "selection_eligible": false,
+  "selection_reason": "Required library, analogue, and fragmentation feature channels are absent; confirmation remains sealed and no submission is permitted.",
+  "stage": "evaluate_pilot"
+}

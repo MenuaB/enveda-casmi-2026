@@ -2,6 +2,14 @@
 
 Append entries. Mark superseded decisions explicitly rather than rewriting history.
 
+## D020 — EXP002 restricted pilot is not selection evidence
+
+- Date: 2026-09-17
+- Status: implemented engineering checkpoint; not a scientific model comparison.
+- Decision: freeze the fresh EXP002 split and fixed P1 catalog, then save a restricted CPU pilot to exercise model serialization, candidate/source exclusions, deterministic negative selection, and smoke scoring early.
+- Rationale: early fit artifacts expose pipeline failures without opening confirmation or treating an incomplete feature provider as a deployable model.
+- Consequences: the provider lacks the v2 direct-library, analogue, fragmentation, and frozen-encoder channels; it is non-deployable and cannot trigger a Kaggle submission. The deferred P0/P1/P2 coverage study remains out of scope.
+
 ## D000 — protocol handoff
 
 - Date: 2026-09-16

@@ -1,0 +1,18 @@
+{
+  "assignments_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/splits/assignments.parquet",
+  "assignments_sha256": "e3957b0f36b2b94268f0fd77f75d790a158ead82a40c82a89a559d9f476ca472",
+  "blacklist_count": 1018,
+  "confirmation_sealed": true,
+  "counts": {
+    "confirmation": 512,
+    "development": 256,
+    "training": 2048
+  },
+  "created_utc": "2026-09-17T17:21:52.454397+00:00",
+  "pilot_count": 128,
+  "query_spectra_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/splits/query_spectra.parquet",
+  "seed": 20260918,
+  "smoke_count": 64,
+  "spectra_sha256": "167f56749d81b8b6fe5ef9695479cce0323bafa3d5969f2fff7c5d6abf92b2c4",
+  "stage": "split"
+}

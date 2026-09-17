@@ -1,0 +1,11 @@
+{
+  "created_utc": "2026-09-17T17:23:31.128702+00:00",
+  "dimension": 25,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/pilot_restricted.npz",
+  "provider": "exp002-fp-relative-25-v1",
+  "queries": 112,
+  "restricted_provider": true,
+  "restriction": "direct-library, analogue, and fragment channels are not yet computed; artifact is pilot-only and cannot be selected/deployed",
+  "sha256": "39c499e4bca8be2a8d93bf17e58788cf03683c688c997de08c7acd4616029a0d",
+  "stage": "features_pilot"
+}

@@ -1,0 +1,24 @@
+{
+  "created_utc": "2026-09-17T17:23:36.945625+00:00",
+  "feature_provider": "exp002-fp-relative-25-v1",
+  "models": {
+    "hard_negative": {
+      "negatives": 489,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/pilot_hard_negative.joblib",
+      "positives": 33,
+      "rows": 522,
+      "sha256": "4be0e3d923ac7960307b32ac46e6b37a4f9696cc2ba11a80c84b81010c8eb10c",
+      "trainable_queries": 33
+    },
+    "uniform": {
+      "negatives": 489,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/pilot_uniform.joblib",
+      "positives": 33,
+      "rows": 522,
+      "sha256": "6ba614fffa3cd3defd5c56afe2999564e267604ed31ea42f339ccf5c8b49d1b6",
+      "trainable_queries": 33
+    }
+  },
+  "restricted_provider": true,
+  "stage": "train_pilot"
+}

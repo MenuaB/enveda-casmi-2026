@@ -1,0 +1,62 @@
+{
+  "audit_key": "e3ea00987d0c19b9",
+  "audit_manifest_sha256": "796215258de12eafc22258c22c7a34bd497ffa54ac1241f8f01f0e438007065e",
+  "config_sha256": "ee2c1f1a02ff75f1a837706958f689747e1c54391654fb5275809db7614a7fcd",
+  "created_utc": "2026-09-17T17:22:27.623821+00:00",
+  "free_gib": 33029.18818664551,
+  "git_head": "d30dd2f43c31f83faa603e536814d4342137ed74",
+  "inputs": [
+    {
+      "bytes": 43619,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-34c45718efeb03b9/sample_submission.csv",
+      "role": "submission_interface_only",
+      "sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04"
+    },
+    {
+      "bytes": 4848729,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-2fa29c4aa06e93b4/test.parquet",
+      "role": "dummy_test_interface_only",
+      "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+    },
+    {
+      "bytes": 3033286496,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-9423f90ec08b941a/train.parquet",
+      "role": "official_labeled_training",
+      "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98"
+    },
+    {
+      "bytes": 12656831,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/identity_index.parquet",
+      "role": "audited identity_index",
+      "sha256": "11f3ffd79c419725fb51fb5dedbd1d46e94260acbc317e3c4f739a29b366285e"
+    },
+    {
+      "bytes": 646,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/label_quarantine.parquet",
+      "role": "audited label_quarantine",
+      "sha256": "5be0e3f1d1a0d3c33154728b4ade64095ae8a8a48a12c08ffbc6fa79c80e8720"
+    },
+    {
+      "bytes": 12885211,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet",
+      "role": "audited p0_source_snapshot",
+      "sha256": "13d71ce126767081218692691cc48437be0bc4109af15dc971d29f21f1052534"
+    },
+    {
+      "bytes": 137139783,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet",
+      "role": "audited row_metadata",
+      "sha256": "4d905b494976fe89182f944bcaaf8e966369dcebcab1ebe36d255e407e251bbb"
+    },
+    {
+      "bytes": 7965891,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/structure-identity-map-9423f90ec08b941a-e3ea00987d0c19b9.parquet",
+      "role": "audited structure_identity_map",
+      "sha256": "592d667dc2a5291a1129fcbbd8e3cc0607bba9ed929b32c0ba8a22e29a364d65"
+    }
+  ],
+  "output_data_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002",
+  "platform": "Linux-6.8.0-101-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+  "stage": "preflight"
+}

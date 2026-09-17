@@ -1,0 +1,14 @@
+{
+  "created_utc": "2026-09-17T17:22:11.930969+00:00",
+  "deployed_coconut_entries": 436389,
+  "fingerprint_bits": 6930,
+  "hashes": {
+    "coco_fp": "5d960d7355e0e10b22f1b2fa97c9fde37e86ddffbea8e562ec1873bdbb0e5f88",
+    "coco_mass": "2b2af92c3185fa8cd52a4a3e3e7fd7eda4d94e8b9402662a3a4c55ffb13c6e5c",
+    "p0_packed": "19ff81ccd4345d4ad22b41ee8b52a979b55e6fee569ad0e2fd621b72a8b1d945"
+  },
+  "pool_entries": 710435,
+  "pool_rule": "pinned COCONUT representatives plus source-excluded P0 reference-only identities",
+  "stage": "assets",
+  "unique_identities": 710435
+}
