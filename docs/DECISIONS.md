@@ -291,3 +291,10 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Observation: completed version 2 took 3,328 seconds; static candidate setup took about 323 seconds, while the 400-molecule ranking loop took about 3,020 seconds.
 - Decision: cache static candidate/index artifacts but prioritize an output-equivalent acceleration of the analogue-search loop. No speed optimization may alter candidate membership, score logic, or ranking without a fixed-fixture equivalence check.
 - Submission discipline: use non-submitting execution for speed verification; reserve leaderboard submissions for pre-registered scientific tests.
+
+## D026 — fast analogue-channel ablation
+
+- Date: 2026-09-17
+- Pre-registered comparison: restore the version-2 full COCONUT catalog and disable only mass-shifted analogue search. The public ranker, direct-library features, fingerprint checkpoint, candidate windows, and preprocessing remain fixed.
+- Why: version 2 used roughly 3,020 of 3,328 seconds in the 400-molecule ranking loop. A static cache saves only minutes; this test directly asks whether the dominant computation earns its runtime.
+- Interpretation: a negligible public change licenses removal of analogue search for fast iteration; a material drop requires retaining and output-equivalently accelerating it.
