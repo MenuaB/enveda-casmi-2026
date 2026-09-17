@@ -773,3 +773,10 @@ The published RDKit-normalization plus MRR@25 formula is the operative score con
 ## Correct Kaggle Code Competition route attempt (2026-09-17)
 
 A private, internet-disabled Notebook reproduction was prepared with the required competition and public asset attachments and a `submission.csv` output path. The correct `kaggle kernels push` route returned HTTP 403 from `SaveKernel`; Kaggle created no notebook version and ran no code. This account/API credential has read access but lacks notebook-write permission. The committed `kaggle_submission/` directory is resumable once notebook creation/commit authorization is available.
+
+
+## Kaggle public-baseline supplement (2026-09-17)
+
+**Measured:** three controlled public-leaderboard results are now available. The author-derived full public analogue baseline scored 0.296 MRR@25 (submission 56300153). Removing only COCONUT candidate membership scored 0.153 (56303431), a -0.143 difference. Restoring the full catalog and removing only mass-shifted analogue evidence scored 0.280 (56304995), a -0.016 difference. The COCONUT result supports candidate coverage as the leading next investment on this public split; analogue evidence is beneficial but comparatively smaller.
+
+**Limit:** each condition has one public run and no private score; this is not a distributional guarantee or a repeat-based uncertainty estimate. The system is a public-author reproduction, not a newly trained project model. The next work is a fresh local P0/P1/P2 coverage-plus-ranking comparison, then one pre-registered full-system leaderboard test.

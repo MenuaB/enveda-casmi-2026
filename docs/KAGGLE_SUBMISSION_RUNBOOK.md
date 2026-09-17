@@ -35,3 +35,8 @@ Measured version-2 timing: 3,328 seconds total. Static pool setup ended at about
 Before further leaderboard variants, cache immutable candidate fingerprints, masses, keys, and the representative reference-spectrum index as Kaggle input datasets. This can remove repeated setup but is expected to save only minutes. The high-value optimization target is the analogue-search loop: profile it, parallelize/vectorize only with output-equivalence checks, and compare the resulting submission.csv byte-for-byte or rank-for-rank on a fixed local fixture before using it on Kaggle. Do not change ranking logic merely to reduce runtime.
 
 Do not consume leaderboard submissions for infrastructure checks. Build and verify the accelerated notebook locally or in a non-submitting Kaggle run first; use a competition submission only for a pre-registered scientific comparison.
+
+
+## Superseding correction
+
+A completed notebook does not automatically submit. Use the kernel/version competition-submit command documented in `docs/EXP001_HANDOFF_20260917.md`, then confirm an ID in the submission list.

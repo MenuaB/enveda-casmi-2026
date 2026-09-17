@@ -228,3 +228,7 @@ Update with the exact environment activation, working directory, stage command, 
 ## First actual leaderboard baseline (2026-09-17)
 
 - Submission 56300153 completed with public MRR@25 0.296. It is an author-derived public analogue baseline reproduction, not a new model or an ablation; it validates the executable notebook/submission path but cannot attribute the score to catalog coverage, ranking, fingerprint prediction, or multiview use.
+
+## Final Kaggle ablation results and handoff (2026-09-17)
+
+- Measured public MRR@25: v2 full P0+COCONUT+analogue 0.296; v4 P0-only 0.153; v5 full catalog without analogue evidence 0.280. Handoff, operational workflow, failures, provenance, and next actions are in `docs/EXP001_HANDOFF_20260917.md`.
