@@ -18,6 +18,14 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Rationale: inference uses the already pinned frozen encoder and batch size can be reduced if memory requires it; waiting for an H100 priority slot would delay a prerequisite without changing the scientific sample, model, or feature definition.
 - Consequences: the prior unstarted jobs 271099/271102/271103 were cancelled and superseded by 271108/271109/271110. Record the GPU type and actual resource usage with outputs; no comparison threshold or cohort changes.
 
+## D022 — RTX A6000 is excluded from Experiment 002 execution
+
+- Date: 2026-09-17
+- Status: implemented; supersedes D021.
+- Decision: do not allocate or use an RTX A6000 for any remaining Experiment 002 stage. Job `271116` was cancelled after 4 minutes 10 seconds, and dependent jobs `271117` and `271118` were cancelled before execution. Its incomplete output is ineligible and will not be read.
+- Rationale: the user explicitly made the A6000 off limits after D021's scheduling choice.
+- Consequences: reschedule the fused frozen-encoder prerequisite exclusively on an H100; retain the failed empty-spectrum event in the ledger for auditability. The experiment definition, sealed confirmation split, model comparison, and deferred P0/P1/P2 scope do not change.
+
 ## D000 — protocol handoff
 
 - Date: 2026-09-16
