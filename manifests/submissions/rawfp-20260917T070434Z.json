@@ -29,6 +29,13 @@
     "torch_version": "2.11.0+cu128"
   },
   "next_authorized_route": "Create a compliant Kaggle Notebook from committed inference code and submit via Notebook commit.",
+  "notebook_route_attempt": {
+    "command": "kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400",
+    "local_directory": "kaggle_submission",
+    "notebook_id": "menoobedrosian/exp001-public-analogue-reproduction",
+    "outcome": "HTTP 403 SaveKernel; no kernel created or run",
+    "required_resolution": "Kaggle account/API authorization for notebook creation and commit"
+  },
   "output": "runs/submission-rawfp-20260917T070434Z/submission.csv",
   "output_sha256": "f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6",
   "scope": "one raw pretrained fingerprint submission; no test labels, no local test score, no reranker",

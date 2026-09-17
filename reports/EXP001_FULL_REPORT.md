@@ -769,3 +769,7 @@ Inference: even an accepted hidden-test score would test performance, not establ
 ## Scoring and submission-route clarification (2026-09-17)
 
 The published RDKit-normalization plus MRR@25 formula is the operative score contract for this work. A downloadable scorer executable is not needed and is no longer treated as a blocker. Current Kaggle metadata identifies this as a **Code Competition**: submissions must be produced through a committed Kaggle Notebook, internet must be disabled, and the file must be named `submission.csv`. The rejected direct CSV/API attempts were therefore an invalid route, not evidence that AI agents are forbidden. No agent-specific prohibition was found in the accessible competition material.
+
+## Correct Kaggle Code Competition route attempt (2026-09-17)
+
+A private, internet-disabled Notebook reproduction was prepared with the required competition and public asset attachments and a `submission.csv` output path. The correct `kaggle kernels push` route returned HTTP 403 from `SaveKernel`; Kaggle created no notebook version and ran no code. This account/API credential has read access but lacks notebook-write permission. The committed `kaggle_submission/` directory is resumable once notebook creation/commit authorization is available.
