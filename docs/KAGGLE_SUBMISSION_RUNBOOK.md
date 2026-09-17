@@ -15,3 +15,5 @@ Repairs: removed inherited foreign notebook id_no 134523031; replaced the mutabl
 Submitted solution: author-derived public analogue-retrieval baseline reproduction, not a new local model. It converts precursor/adduct to neutral mass, retrieves public-train plus COCONUT candidates in a 10 ppm window (30 ppm fallback), scores direct and mass-shifted analog spectral similarity, applies supplied spectrum-to-fingerprint and optional RDKit fragmentation evidence, then fits HistGradientBoostingClassifier on supplied public 25-feature simulations to rank up to 25 SMILES per molecule.
 
 We did not train a new reranker, generator, or fingerprint model. Any leaderboard score is a public-baseline compatibility result, not evidence of our own model development.
+
+Actual submission: ID 56300153, created 2026-09-17T08:45:12Z from notebook version 2; status was PENDING when recorded.
