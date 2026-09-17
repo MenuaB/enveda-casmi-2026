@@ -13,5 +13,8 @@ cd /mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 : "${EXP002_FEATURE_SHARD_COUNT:?missing EXP002_FEATURE_SHARD_COUNT}"
 export OMP_NUM_THREADS=8
 export MKL_NUM_THREADS=8
+# Numba otherwise discovers every hardware thread on shared CPU nodes, which
+# can greatly oversubscribe this eight-core Slurm allocation.
+export NUMBA_NUM_THREADS=8
 mkdir -p /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/logs
 exec .uv-analogue/bin/python -m casmi_exp002.run --stage features_train_shard --config configs/exp002.yaml
