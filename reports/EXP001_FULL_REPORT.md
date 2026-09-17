@@ -1,5 +1,25 @@
 # CASMI Experiment 001 — Full Report
 
+## Current evidence synthesis — evidence reviewed 2026-09-17 from `dfda278`
+
+**Prioritize candidate coverage, then ranking of the expanded catalog.** The measured public full-system score is 0.296; removing COCONUT gives 0.153 (delta -0.143), while removing mass-shifted analogue search gives 0.280 (delta -0.016). This supports catalog inclusion as the largest measured lever on this public split. It does not establish private-leaderboard generalization or isolate a pure coverage effect: catalog changes can also change shared structure representations and candidate-relative features.
+
+Keep full v2 at `ec84871` as the quality reference. Current `kaggle_submission/` remains v5, the fast ablation. Its recorded runtime is 734 versus 3,328 seconds (4.53x faster; 77.9% less time), retaining 94.6% of public MRR. These are single-run timings. The no-analogue ranker was not retrained, so this is not the best achievable fast-model score.
+
+Local P1 full membership rose 116/256 to 173/256 (+22.3 pp; paired 95% +17.2 to +27.7). Its nearest-200 diagnostic is independent of the 10 ppm filter and does not measure final top-25 survival. On all 256 queries, nearest-200 coverage is 42.2% to 59.0%; the previously reported 46.2% to 64.5% uses only 234 mass-supported queries. No local P1 ranking on this diagnostic cohort or P2 result exists.
+
+Bridge evidence supports examining ordering: 108/125 answers survive, 107/125 reach top 25, but only 45/125 rank first. The four-feature reranker produced no demonstrated improvement (paired delta -0.00252; 95% -0.02462 to +0.01987). This small negative result does not rule out a better spectrum-conditioned ranker. Simple multiview fusion also has no demonstrated confirmation gain.
+
+The next experiment is a fresh identity-disjoint P0/P1/P2 comparison, followed by a bounded hard-negative ranker only after candidate accounting and leakage checks work. P2 still needs a pinned external source. Old confirmation cohorts are already opened; new cohort membership and training exclusions must be committed before new outcomes. The public checkpoint and supplied ranker training groups have unresolved historical exposure, so local disjointness cannot be called never-seen pretraining generalization.
+
+Freeze one complete system after development; use an untouched confirmation comparison and integrity checks before one pre-registered public submission. Coverage alone is not a submission gate. Notebook completion is not a competition submission.
+
+Detailed analysis, metric definitions, confounds, and the proposed local protocol: [evidence review](../docs/EXP001_EVIDENCE_REVIEW_20260917.md). Verified arithmetic and immutable source references: [review manifest](../manifests/exp001_evidence_review_20260917.json).
+
+**Status:** analysis complete; fresh comparison and new training not run. Earlier generated verdicts and dated supplements below are retained as historical records and are superseded by this current decision where they conflict.
+
+---
+
 Generated UTC: 2026-09-16T19:49:19.840834+00:00
 Renderer: `exp001-report-v4`
 Report run ID: `report-20260916T194918Z-7922463a`

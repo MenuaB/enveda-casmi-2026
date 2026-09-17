@@ -1,0 +1,113 @@
+{
+  "analysis_code_commit": "dfda278e9d1c8f8d1000b00cd30dadb4d445a678",
+  "created_utc": "2026-09-17T15:08:43.552821+00:00",
+  "derived": {
+    "analogue_public_mrr_delta": 0.01599999999999996,
+    "catalog_public_mrr_delta": 0.143,
+    "fast_runtime_reduction_fraction": 0.7794471153846154,
+    "fast_runtime_speedup": 4.5340599455040875,
+    "fast_score_retained_fraction": 0.945945945945946,
+    "p1_all_query_coverage": {
+      "COCONUT": {
+        "full": 0.55078125,
+        "independent_nearest_200": 0.484375,
+        "n": 256,
+        "strict_10ppm": 0.43359375
+      },
+      "P0": {
+        "full": 0.453125,
+        "independent_nearest_200": 0.421875,
+        "n": 256,
+        "strict_10ppm": 0.37890625
+      },
+      "P1": {
+        "full": 0.67578125,
+        "independent_nearest_200": 0.58984375,
+        "n": 256,
+        "strict_10ppm": 0.5390625
+      }
+    },
+    "p1_full_membership_gain": 0.22265625
+  },
+  "full_baseline_tag": "exp001-full-baseline-v2-ec84871",
+  "new_download_bytes": 0,
+  "new_gpu_hours": 0,
+  "new_scored_runs": 0,
+  "new_submissions": 0,
+  "next_comparison_status": "Protocol proposal only; fresh split and P2 asset are not yet frozen or evaluated",
+  "public_result_source": "Previously recorded completed submissions in experiment_ledger.jsonl; not re-fetched from Kaggle",
+  "ranker_archive_schema": {
+    "G": [
+      142762
+    ],
+    "G_dtype": "int64",
+    "M": [
+      142762
+    ],
+    "X": [
+      142762,
+      25
+    ],
+    "Y": [
+      142762
+    ],
+    "identity_mapping_verified": false
+  },
+  "ranker_archive_sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d",
+  "references": [
+    {
+      "files_sha256": {
+        "kaggle_submission/exp001_public_analogue_reproduction.ipynb": "72f8d048e977900cea0a44fb1b55c79abae1d5122ac203dcff2ad028e810b580",
+        "kaggle_submission/kernel-metadata.json": "d93f403442634025bbd76df77dda14bef7bf661af2489c383833e4cd0cfbeeb2"
+      },
+      "notebook_version": 2,
+      "public_mrr_at_25": 0.296,
+      "role": "full reference",
+      "runtime_to_csv_seconds": 3328,
+      "source_snapshot_commit": "ec8487169405a226242fd7a3b99eaa34fe92347c",
+      "submission_id": 56300153
+    },
+    {
+      "files_sha256": {
+        "kaggle_submission/exp001_public_analogue_reproduction.ipynb": "10d73f9c6f1120e6163922ebdf9011c3c113ecf251a8bda1f3cd7e5fe663517d",
+        "kaggle_submission/kernel-metadata.json": "14ede4618f1373fc62549fad50abc5c05b019aee423611613da7784daa1f72f6"
+      },
+      "notebook_version": 4,
+      "public_mrr_at_25": 0.153,
+      "role": "P0-only ablation",
+      "runtime_to_csv_seconds": 3217,
+      "source_snapshot_commit": "976ef00110f8aa8f081163471a4976f8e04b9f84",
+      "submission_id": 56303431
+    },
+    {
+      "files_sha256": {
+        "kaggle_submission/exp001_public_analogue_reproduction.ipynb": "b635b85ff9618def05cadbc9f0f310cd138579c57b591cc907aecdcb3ef8f9f6",
+        "kaggle_submission/kernel-metadata.json": "14ede4618f1373fc62549fad50abc5c05b019aee423611613da7784daa1f72f6"
+      },
+      "notebook_version": 5,
+      "public_mrr_at_25": 0.28,
+      "role": "no-analogue ablation",
+      "runtime_to_csv_seconds": 734,
+      "source_snapshot_commit": "dfda278e9d1c8f8d1000b00cd30dadb4d445a678",
+      "submission_id": 56304995
+    }
+  ],
+  "remote_backup": "No Git remote configured; no push performed",
+  "runtime_source": "docs/EXP001_HANDOFF_20260917.md; single recorded time to submission.csv, not scheduler GPU accounting",
+  "scope": "Review of existing evidence and implementation; no new predictions, training, or submission",
+  "source_sha256": {
+    "casmi_exp001/analogue.py": "64704397733d0e25dd1a81892b1d93bc847ede87131031f7e22bb206eada7241",
+    "casmi_exp001/p1.py": "22fd096ff73215ec3cff54787ae790e775ed31982e852e9f2e29e8ab542b8e79",
+    "docs/EXP001_HANDOFF_20260917.md": "fd3f067af732a1495395e8ef0d3c5726f13bffa68f9ba4f3ca0af11873b93b41",
+    "manifests/analogue_bridge_result.json": "9e52f1ddae98afb089810a12835dc2a0fb1209dbfbd4eef9e52cd082b73368dc",
+    "manifests/splits_manifest.json": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+    "tables/baselines.csv": "907128c51086d9f18445ac76baf32bfdcddfc8b4101d247b5f4dde343d1041c9",
+    "tables/p1_coverage.csv": "af98b7a2e6963977b2e223c7214435aed5bec69e8819e4f3bc30dabae8c95a76",
+    "tables/p1_coverage_comparisons.csv": "579341ae666d43abdafab0903a3912ef492756123dfafbfa2179867462222552",
+    "tables/paired_comparisons.csv": "30c7455c49908fb98ca1826d8272b6f84c6847a010ed307f469aa7fa7f19d1e1"
+  },
+  "validation": {
+    "bare_pytest": "Collection error in optional external/FRIGID/ms-pred/src/ms_pred/marason/test_inten.py: missing torch in .venv",
+    "project_tests": "88 passed, 10 subtests passed; .venv/bin/python -m pytest -q tests"
+  }
+}

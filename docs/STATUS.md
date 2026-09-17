@@ -232,3 +232,13 @@ Update with the exact environment activation, working directory, stage command, 
 ## Final Kaggle ablation results and handoff (2026-09-17)
 
 - Measured public MRR@25: v2 full P0+COCONUT+analogue 0.296; v4 P0-only 0.153; v5 full catalog without analogue evidence 0.280. Handoff, operational workflow, failures, provenance, and next actions are in `docs/EXP001_HANDOFF_20260917.md`.
+
+## Evidence review resumed from dfda278 (2026-09-17)
+
+- Current stage: completed review of existing public/local experiments; no new scored runs. Current interpretation and proposed fresh comparison are in `docs/EXP001_EVIDENCE_REVIEW_20260917.md`; both reports now lead with the current evidence and mark older conclusions historical.
+- Execution/source commit: `dfda278e9d1c8f8d1000b00cd30dadb4d445a678`; the subsequent analysis commit contains this entry. Full v2 source remains `ec84871`; v4/v5 and their file hashes are pinned in `manifests/exp001_evidence_review_20260917.json`. Notebook/config/training code unchanged.
+- Jobs started by this review: none remaining. New training/inference GPU use: 0 hours; downloads: 0 bytes; submissions: 0. Historical aggregate Kaggle allocation time is not fully reconciled, so remaining total GPU budget is unknown; CSV times must not be substituted for allocation accounting.
+- Validation: `.venv/bin/python -m pytest -q tests` passed 88 tests and 10 subtests. Bare `.venv/bin/python -m pytest -q` failed collecting optional FRIGID tests because torch is absent from `.venv`; project tests passed independently.
+- Next-stage dependencies: pin a real P2 external source, audit model/ranker exposure, reserve a fresh split excluding previously opened/fitted identities, and implement the controlled scorer adapter. Existing `p1` is development membership-only; existing `analogue` is P0 bridge-only. Neither runs the proposed comparison. No executable fresh-comparison command exists yet.
+- Exact next handoff command: `cat docs/EXP001_EVIDENCE_REVIEW_20260917.md` from the experiment root, then implement and preregister that local comparison before scoring. Existing test command: `env OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m pytest -q tests`.
+- Local Git only: no remote configured, no remote backup verified, no push performed.

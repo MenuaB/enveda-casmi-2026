@@ -1,6 +1,6 @@
 # Kaggle Code Competition submission runbook
 
-Current notebook: menoobedrosian/exp001-public-analogue-reproduction (version 2; running on 2026-09-17).
+Recorded state at the dfda278 handoff: menoobedrosian/exp001-public-analogue-reproduction has completed v2/v4/v5 submissions. Current local files are v5 (no analogue); full v2 is preserved at ec84871. This state was not re-fetched during the evidence review.
 
 Exact commands after interactive Kaggle login:
 
@@ -8,7 +8,7 @@ Exact commands after interactive Kaggle login:
 .venv/bin/kaggle kernels status menoobedrosian/exp001-public-analogue-reproduction
 .venv/bin/kaggle kernels logs menoobedrosian/exp001-public-analogue-reproduction
 
-This is a Kaggle Code Competition: the committed notebook reads hidden test data, writes submission.csv, and Kaggle submits it. Direct CSV uploads are invalid.
+This is a Kaggle Code Competition: the committed notebook reads hidden test data and writes submission.csv. Completion does not submit it; explicitly submit the exact completed kernel version and verify the competition submission ID. Direct file-only uploads are invalid.
 
 Repairs: removed inherited foreign notebook id_no 134523031; replaced the mutable 31-feature author ranker input with private immutable dataset menoobedrosian/casmi-exp001-ranker-features-v1 version 1. Its verified rank_train.npz has 142762 rows x 25 columns and SHA-256 f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d. No feature padding was used.
 

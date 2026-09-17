@@ -298,3 +298,11 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Pre-registered comparison: restore the version-2 full COCONUT catalog and disable only mass-shifted analogue search. The public ranker, direct-library features, fingerprint checkpoint, candidate windows, and preprocessing remain fixed.
 - Why: version 2 used roughly 3,020 of 3,328 seconds in the 400-molecule ranking loop. A static cache saves only minutes; this test directly asks whether the dominant computation earns its runtime.
 - Interpretation: a negligible public change licenses removal of analogue search for fast iteration; a material drop requires retaining and output-equivalently accelerating it.
+
+## Evidence-review decision — preserve v2 and separate coverage from ranking (2026-09-17)
+
+- Reviewed at dfda278; no new predictive outcomes. Candidate catalog inclusion is the largest measured public intervention (+0.143 MRR), while analogue search adds +0.016 at 2,594 seconds additional recorded CSV runtime.
+- Interpret the catalog ablation as a net system effect: source-dependent shared representatives and candidate-relative features prevent pure coverage attribution. Preserve the reference at ec84871 and current v5 ablation separately.
+- Correct diagnostic interpretation: P1 nearest-200 is independent of the strict 10 ppm filter, and 64.5% uses 234 supported queries; full-cohort P1 nearest-200 survival is 151/256 = 59.0%. No local ranked P1 result on this diagnostic cohort or P2 result exists.
+- Next scope is a fresh split and pinned P0/P1/P2 comparison, then auditable spectrum-conditioned hard-negative ranking. P2 source and exact final confirmation gate require preregistration before outcomes. Existing public checkpoint/ranker exposure is not established by choosing a new split seed.
+- Full reasoning and proposal: docs/EXP001_EVIDENCE_REVIEW_20260917.md. Existing config and predictive code remain unchanged; no new submission or external publication.
