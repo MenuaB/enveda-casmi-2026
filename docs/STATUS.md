@@ -1,6 +1,14 @@
 # Experiment 001 execution status
 
-Status: **complete — post-handoff acquisition/P1 extension completed; no submission or new model training started**.
+Status: **active — user-authorized learned fingerprint/reranker bridge evaluation in progress; no submission started**.
+
+## Learned-ranker bridge evaluation (2026-09-17)
+
+- User clarified that the published formula is the official score rule and authorized isolated dependencies, public assets, and Slurm GPU work. The phrase “no official scorer” now means only that no downloadable reference executable was found; local measurements use the published normalization plus molecule-level MRR@25 formula.
+- GPU compatibility job `269906` completed on one H100 (6 s, 0.0017 GPU-hours). It loaded the pinned public fingerprint checkpoint (`nbits=6930`, `d=512`, `layers=6`) and performed a CUDA transfer. It did not fit, predict, or submit. Manifest: `manifests/analogue_gpu_smoke.json`.
+- Prepared, not yet measured: an explicit bounded stage fitting a four-feature HistGradientBoosting calibration reranker on untouched `bridge_development` (125 identities), then scoring the identity-disjoint `bridge_confirmation` (125 identities). It uses real labeled training spectra, a 10 ppm public COCONUT fingerprint window, locally normalizes every in-window candidate SMILES before scoring, and reports the raw fingerprint-dot ablation separately. It intentionally omits public notebook library/analogue/fragmentation channels, so it is not presented as notebook parity or a leaderboard estimate.
+- The public candidate asset’s supplied keys disagreed with local normalization for 3/20 stratified sample molecules. This stage therefore never trusts those keys for scoring; it records full in-window key agreement as a diagnostic.
+- Exact queued command: `sbatch scripts/slurm_analogue_bridge.sh`.
 
 ## Authorized extension plan (2026-09-17T00:00:00Z)
 

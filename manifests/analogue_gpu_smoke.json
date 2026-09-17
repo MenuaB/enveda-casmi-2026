@@ -1,0 +1,20 @@
+{
+  "checkpoint": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/data/external/public_analogue/2026-09-17/fp_model/fp_model_s2.pt",
+  "checkpoint_d": 512,
+  "checkpoint_layers": 6,
+  "checkpoint_nbits": 6930,
+  "cuda_tensor_sum": 1048576.0,
+  "cuda_version": "12.8",
+  "device_name": "NVIDIA H100 80GB HBM3",
+  "device_total_memory_bytes": 85017624576,
+  "elapsed_seconds": 0.5013589430600405,
+  "resource_accounting": "1 H100 allocated for 6 seconds; compatibility smoke only; no training/prediction/submission",
+  "scope": "allocation/checkpoint compatibility only; no ranker fit, prediction, or submission",
+  "slurm_elapsed_seconds": 6,
+  "slurm_ended_utc": "2026-09-17T10:21:09Z",
+  "slurm_job_id": "269906",
+  "slurm_started_utc": "2026-09-17T10:21:03Z",
+  "slurm_state": "COMPLETED",
+  "status": "completed_gpu_checkpoint_smoke",
+  "torch_version": "2.11.0+cu128"
+}

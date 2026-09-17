@@ -44,6 +44,7 @@ STAGE_TARGETS = {
     "multiview": "casmi_exp001.baselines:run_multiview",
     "compatibility": "casmi_exp001.compatibility:audit_compatibility",
     "p1": "casmi_exp001.p1:run_p1_coverage",
+    "analogue": "casmi_exp001.analogue:run_analogue_bridge",
     "report": "casmi_exp001.report:write_reports",
 }
 
