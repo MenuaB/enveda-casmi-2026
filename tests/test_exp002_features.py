@@ -40,3 +40,14 @@ def test_full_provider_builds_features_before_answer_lookup():
     assert ids.tolist() == ["AAAAAAAAAAAAAA"]
     assert x.shape == (1, 25)
     assert detail["answer_survives"] is True
+
+
+def test_reference_exclusion_removes_query_source_content_and_r2_identity():
+    library = ReferenceLibrary(
+        identities=np.array(["AAAAAAAAAAAAAA", "BBBBBBBBBBBBBB", "CCCCCCCCCCCCCC"], dtype=object),
+        sources=np.array(["query", "other", "other"], dtype=object),
+        content_hashes=np.array(["query-content", "copied-content", "safe"], dtype=object),
+        masses=np.ones(3), offsets=np.array([0, 0, 0, 0]), mz=np.array([],dtype=np.float32), intensity=np.array([],dtype=np.float32),
+    )
+    allowed = library.allowed(excluded_identities={"CCCCCCCCCCCCCC"}, query_source="query", excluded_content={"copied-content"}, allow_other_identity_sources=True)
+    assert allowed.tolist() == []
