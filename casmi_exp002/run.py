@@ -183,15 +183,22 @@ def _candidate_pool(config: dict[str, Any]) -> dict[str, Any]:
     p0root=Path(config["paths"]["exp001_data_root"])/"processed/analogue-p0-fp-13cc8a9da01b10a4da1ebc83"
     import pyarrow.parquet as pq
     p0meta=pq.read_table(p0root/"metadata.parquet").to_pylist(); p0pack=np.load(p0root/"packed.npy",mmap_mode="r")
+    # The fingerprint cache deliberately stores only scorer identities.  Recover
+    # the audited representative SMILES by identity for fragmentation evidence.
+    snapshot=Path(config["paths"]["exp001_data_root"])/"processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet"
+    p0smiles={str(x["identity"]):str(x["canonical_tautomer_smiles"]) for x in pq.read_table(snapshot, columns=["identity","canonical_tautomer_smiles"]).to_pylist() if x["canonical_tautomer_smiles"]}
     # COCONUT owns duplicate identities.  P0 source membership is retained to
     # enforce the query-source structural exclusion for reference-only entries.
     cids=np.asarray(meta["keys"],dtype=object); keep=[]; seen=set(cids.tolist())
     for i,x in enumerate(p0meta):
         if x["identity"] not in seen: keep.append(i); seen.add(x["identity"])
     fp=np.concatenate([np.asarray(packed),np.asarray(p0pack[keep])]); masses=np.concatenate([np.asarray(mass),np.asarray([p0meta[i]["neutral_mass"] for i in keep])])
-    ids=np.concatenate([cids,np.asarray([p0meta[i]["identity"] for i in keep],object)]); src=np.asarray([None]*len(cids)+[json.loads(p0meta[i]["sources_json"]) for i in keep],object)
+    ids=np.concatenate([cids,np.asarray([p0meta[i]["identity"] for i in keep],object)])
+    smiles=np.concatenate([np.asarray(meta["smiles"],dtype=object),np.asarray([p0smiles.get(str(p0meta[i]["identity"]),"") for i in keep],dtype=object)])
+    if not np.all(smiles != ""): raise Exp002Error("P1 representative SMILES missing for fragmentation evidence")
+    src=np.asarray([None]*len(cids)+[json.loads(p0meta[i]["sources_json"]) for i in keep],object)
     order=np.argsort(masses,kind="mergesort")
-    return {"packed":fp[order],"mass":masses[order],"identity":ids[order],"sources":src[order],"nbits":int(meta["nbits"]),"hashes":{"coco_fp":sha256_file(base/"coco_fp.npy"),"coco_mass":sha256_file(base/"coco_mass.npy"),"p0_packed":sha256_file(p0root/"packed.npy")}}
+    return {"packed":fp[order],"mass":masses[order],"identity":ids[order],"smiles":smiles[order],"sources":src[order],"nbits":int(meta["nbits"]),"hashes":{"coco_fp":sha256_file(base/"coco_fp.npy"),"coco_mass":sha256_file(base/"coco_mass.npy"),"p0_packed":sha256_file(p0root/"packed.npy")}}
 
 
 def stage_assets(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
