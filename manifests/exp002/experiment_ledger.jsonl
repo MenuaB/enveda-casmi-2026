@@ -7,3 +7,4 @@
 {"manifest_sha256": "cc36180bdb68662da3a67fdff65ae2ff6be54866290488a5dcdfd114e25b8a96", "stage": "features_pilot", "status": "completed", "timestamp_utc": "2026-09-17T17:23:31.132476+00:00"}
 {"manifest_sha256": "07e02d991dcd5761d7551c5b7a47b42a6df7024a5d98d25807d2318cfefa32ce", "stage": "train_pilot", "status": "completed", "timestamp_utc": "2026-09-17T17:23:36.949393+00:00"}
 {"manifest_sha256": "c1ad6e139266a97537d8914797470eb2d210c116cff3eb56d2aa5cbee93c3820", "stage": "evaluate_pilot", "status": "completed", "timestamp_utc": "2026-09-17T17:25:06.421202+00:00"}
+{"manifest_sha256": "b6a6c8bb99bd3bda4c8028af32738abb7fa3bddc6360d77e424dbd4ee6f4317f", "stage": "encoder_logits", "status": "completed", "timestamp_utc": "2026-09-17T17:35:08.220721+00:00"}
