@@ -1,0 +1,38 @@
+{
+  "assets_sha256": {
+    "checkpoint": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147",
+    "fp_bits": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013",
+    "p0_fingerprint_manifest": "a48134927b80712626c5afdddcad5bb3f89cde9311674fa636e4d055303ca705",
+    "p0_snapshot": "13d71ce126767081218692691cc48437be0bc4109af15dc971d29f21f1052534"
+  },
+  "attempts": [
+    {
+      "command_form": "kaggle competitions submit -c ... (incorrect CLI form)",
+      "outcome": "HTTP 400; no submission ID"
+    },
+    {
+      "command_form": "kaggle competitions submit COMPETITION -f FILE -m MESSAGE",
+      "outcome": "HTTP 400; no submission ID"
+    }
+  ],
+  "competition": "enveda-CASMI26-molecule-id-mass-spectra",
+  "created_utc": "2026-09-17T07:04:34Z",
+  "diagnostics": {
+    "maximum_nonfallback": 25,
+    "minimum_nonfallback": 2,
+    "unsupported_molecule_masses": 0
+  },
+  "interpretation": "No server score is available. A future accepted server score would measure hidden-test performance but could not by itself prove byte-for-byte scorer parity because labels remain hidden.",
+  "model": {
+    "checkpoint_step": 20000,
+    "device": "cpu",
+    "torch_version": "2.11.0+cu128"
+  },
+  "output": "runs/submission-rawfp-20260917T070434Z/submission.csv",
+  "output_sha256": "f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6",
+  "scope": "one raw pretrained fingerprint submission; no test labels, no local test score, no reranker",
+  "server_observation": "Two CreateSubmission requests returned HTTP 400 after successful upload; no submission ID or leaderboard score was issued. Submission limits reported 5 remaining today and 0 lifetime; settings endpoint returned HTTP 403.",
+  "submission_status": "not_created_server_rejected",
+  "test_molecules": 400,
+  "test_rows": 1213
+}

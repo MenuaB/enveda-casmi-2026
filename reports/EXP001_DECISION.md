@@ -165,3 +165,9 @@ Measured: a public pretrained spectrum-to-fingerprint checkpoint was run on 125 
 Measured: a local four-feature HistGradientBoosting calibration reranker was fitted only on 125 bridge-development identities (108 candidate-supported; 108 positives / 2,032 negatives) then evaluated once on bridge-confirmation. Its MRR@25 was 0.5130 (95% bootstrap 0.4434–0.5827), a paired −0.0025 versus raw (95% −0.0246 to +0.0199; 125 molecules). It did not improve this baseline.
 
 Limits: the checkpoint is public but its original training provenance cannot establish that it excludes this local cohort. This is not a Kaggle score, a full reproduction of the public notebook, or evidence that ranking in general is unimportant: direct-library, analogue-spectrum, and fragmentation features were deliberately absent. The source-excluded candidate pool itself leaves 17/125 answers unrecoverable. The most targeted next experiment is a normalized P0+P1 candidate union with this raw scorer held fixed, measuring its marginal candidate survival before attempting a richer ranker.
+
+## Public leaderboard submission attempt (2026-09-17)
+
+Measured operational fact: a valid 400-row submission (`f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6`) was built from the raw pretrained fingerprint scorer and validated against the sample schema (25 slots per molecule). Kaggle accepted the upload bytes but returned HTTP 400 from `CreateSubmission` twice, with no submission ID or score. Read-only limits reported 5 daily submissions remaining and zero lifetime submissions; settings access returned HTTP 403. Therefore there is no public-leaderboard result to interpret.
+
+Inference: even an accepted hidden-test score would test performance, not establish byte-for-byte scorer parity, because hidden labels prevent a local/server score comparison. A published executable or server-provided per-row evaluation fixture is still required for that claim.

@@ -5,6 +5,7 @@ Status: **complete — learned fingerprint/reranker bridge extension completed; 
 ## Learned-ranker bridge evaluation (2026-09-17)
 
 - Scope change: user explicitly authorized one public Kaggle submission to obtain the server-side leaderboard metric. This can measure hidden-test performance, but cannot alone prove local scorer parity because hidden labels are not available for a local score comparison.
+- Submission artifact built and validated: 400 molecules / 1,213 interface spectra, exactly 25 slots per molecule, SHA-256 `f31bf3e83d301ddf228e553c3a154d7f801c209520c6ce45179bb13232b6acd6`. Kaggle uploaded its bytes but rejected both CreateSubmission requests with HTTP 400 and issued no submission ID or score. The account reports 5 daily slots remaining and 0 lifetime submissions; the settings API returns 403. This is an external server/access blocker, not a measured leaderboard result.
 
 - User clarified that the published formula is the official score rule and authorized isolated dependencies, public assets, and Slurm GPU work. The phrase “no official scorer” now means only that no downloadable reference executable was found; local measurements use the published normalization plus molecule-level MRR@25 formula.
 - GPU compatibility job `269906` completed on one H100 (6 s, 0.0017 GPU-hours). It loaded the pinned public fingerprint checkpoint (`nbits=6930`, `d=512`, `layers=6`) and performed a CUDA transfer. It did not fit, predict, or submit. Manifest: `manifests/analogue_gpu_smoke.json`.
