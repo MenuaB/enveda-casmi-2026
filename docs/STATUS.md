@@ -242,3 +242,12 @@ Update with the exact environment activation, working directory, stage command, 
 - Next-stage dependencies: pin a real P2 external source, audit model/ranker exposure, reserve a fresh split excluding previously opened/fitted identities, and implement the controlled scorer adapter. Existing `p1` is development membership-only; existing `analogue` is P0 bridge-only. Neither runs the proposed comparison. No executable fresh-comparison command exists yet.
 - Exact next handoff command: `cat docs/EXP001_EVIDENCE_REVIEW_20260917.md` from the experiment root, then implement and preregister that local comparison before scoring. Existing test command: `env OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 .venv/bin/python -m pytest -q tests`.
 - Local Git only: no remote configured, no remote backup verified, no push performed.
+
+## Stage-2 plan prepared (2026-09-17)
+
+- Current stage: planning complete; recommended protocol is `docs/EXP001_STAGE2_PLAN.md`. Source/evidence commit: 7b1894c; this entry is included in the subsequent planning commit.
+- Scope: ChEBI as a concrete proposed P2 source; fresh cohorts; auditable 25-feature ranker with uniform/hard-negative controls; one locked confirmation comparison. P2 release/hash and executable config are not yet pinned.
+- Running jobs from this turn: none. New experiment GPU-hours: 0; dataset downloads: 0; predictions/fits/submissions: 0. Public documentation was read for source selection. Proposed stage cap: 4 GPU-hours, 16 elapsed job-hours, 10 GiB artifacts, all bounded by remaining original budgets. Historical remaining GPU allocation budget still requires reconciliation.
+- Validation: documentation-only change; checked diff whitespace, source links, planned comparison/gate consistency, and unchanged notebook/config/code. No new accuracy claims or code tests were needed.
+- Exact next handoff command: `cat docs/EXP001_STAGE2_PLAN.md`. Then implement catalog pinning, fresh splits, and the local adapter before any new outcome inspection. A stage-2 executable command does not exist yet.
+- No remote backup configured; local commit only.

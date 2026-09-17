@@ -33,3 +33,9 @@ Evidence categories: official specification; host/staff clarification; author-re
 
 | 2026-09-17 public overview: Code Competition submissions must be made through committed Notebooks; internet disabled; output must be named `submission.csv` | Current competition overview retrieved 2026-09-17 | Official public specification | Yes; direct API upload attempt returned HTTP 400 with no submission ID | Explains failed direct CSV submission; no agent-specific prohibition was found in accessible material |
 | Published MRR@25 plus RDKit tautomer/InChIKey14 matching is the operational local scoring contract | Current overview/evaluation text retrieved 2026-09-17 | Official public specification | Yes | Do not block modeling on absence of a downloadable scorer executable; note only material normalization-edge uncertainty |
+
+## Stage-2 source selection — checked 2026-09-17
+
+- Official ChEBI downloads: https://www.ebi.ac.uk/chebi/downloads — monthly releases; full/lite SDF structure files; all-star and separate 3-star variants. Reviewed documentation only; no release asset acquired or hashed.
+- Official ChEBI scope/licensing: https://www.ebi.ac.uk/chebi/about — biological chemical entities, curation star rating, stated CC BY 4.0 licensing and EMBL-EBI terms. Supports bounded P2 source selection, not a CASMI coverage or accuracy claim.
+- scikit-learn official HistGradientBoostingClassifier API: https://scikit-learn.org/dev/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html — automatic early stopping may set aside a validation fraction; stage-2 design explicitly disables row-random early stopping to preserve molecule-level validation. Model settings remain those of the existing pipeline; no package upgrade was performed.

@@ -306,3 +306,12 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Correct diagnostic interpretation: P1 nearest-200 is independent of the strict 10 ppm filter, and 64.5% uses 234 supported queries; full-cohort P1 nearest-200 survival is 151/256 = 59.0%. No local ranked P1 result on this diagnostic cohort or P2 result exists.
 - Next scope is a fresh split and pinned P0/P1/P2 comparison, then auditable spectrum-conditioned hard-negative ranking. P2 source and exact final confirmation gate require preregistration before outcomes. Existing public checkpoint/ranker exposure is not established by choosing a new split seed.
 - Full reasoning and proposal: docs/EXP001_EVIDENCE_REVIEW_20260917.md. Existing config and predictive code remain unchanged; no new submission or external publication.
+
+## Stage-2 planning decision — controlled catalog and negative-sampling comparison (2026-09-17)
+
+- Plan: `docs/EXP001_STAGE2_PLAN.md`, based on evidence review commit 7b1894c. Planning only; no new acquisition, fit, prediction, or submission.
+- Recommend P2 = P1 plus a pinned ChEBI 3-star structure-bearing release. Its biological scope, downloadable SDFs, and CC BY 4.0 are verified source facts; incremental coverage is unmeasured. A two-hour source-integration limit keeps this optional extension from blocking P0/P1.
+- Keep the existing 25-feature model family, comparing uniformly sampled versus fingerprint-score hard negatives with fixed query weights, training identities, maximal training pool, and hyperparameters. The development matrix is three pools by two rankers. Rebuild auditable training features because the author archive group-to-identity mapping is unverified.
+- Use fresh 256 development / 512 confirmation identities and initially 2,048 training identities; profile 64 development queries before scaling. Automatic candidate-row early stopping is disabled. Final comparisons retain analogue evidence.
+- Select one challenger before confirmation. Proposed practical gates: +0.010 R2 MRR and positive paired interval; R1 lower interval above -0.010; runtime <=1.5x control. Gates, hashes, and execution config must be frozen before scored comparisons. No additional leaderboard probes.
+- The clean local control is a refit, not the public 0.296 model. Compare the deployment anchor descriptively on development, preserving unknown public-asset exposure caveats. Full v2 remains at ec84871; current v5 and config unchanged.
