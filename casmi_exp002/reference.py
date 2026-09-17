@@ -20,6 +20,11 @@ class ReferenceLibrary:
     offsets: np.ndarray
     mz: np.ndarray
     intensity: np.ndarray
+    # Loaded libraries carry a compact identity code.  It avoids a Python
+    # dictionary scan over hundreds of thousands of reference rows for every
+    # analogue query; hand-built test fixtures may leave these unset.
+    identity_codes: np.ndarray | None = None
+    unique_identities: np.ndarray | None = None
 
     def allowed(self, *, excluded_identities: set[str], query_source: str,
                 excluded_content: set[str], allow_other_identity_sources: bool) -> np.ndarray:
@@ -48,11 +53,19 @@ class ReferenceLibrary:
                         allowed_rows: np.ndarray, window_da: float=200., neighbours: int=80) -> list[tuple[str,float]]:
         rows=allowed_rows[np.abs(self.masses[allowed_rows]-target_mass)<=window_da]
         # One richest representative per identity after exclusions.
-        reps: dict[str,int]={}
-        for row in rows:
-            identity=str(self.identities[row]); old=reps.get(identity)
-            if old is None or self.offsets[row+1]-self.offsets[row] > self.offsets[old+1]-self.offsets[old]: reps[identity]=int(row)
-        rep_ids=np.asarray(list(reps),dtype=object); rep_rows=np.asarray([reps[x] for x in rep_ids],dtype=np.int64)
+        if self.identity_codes is None or self.unique_identities is None:
+            unique, inverse=np.unique(self.identities,return_inverse=True)
+            codes=np.asarray(inverse,dtype=np.int32)
+        else:
+            unique=self.unique_identities; codes=self.identity_codes
+        if not len(rows): return []
+        row_codes=codes[rows]; width=self.offsets[rows+1]-self.offsets[rows]
+        # Matches the previous dict semantics: maximal peak count, then the
+        # earliest allowed row as the deterministic tiebreaker.
+        ordered=np.lexsort((rows,-width,row_codes))
+        sorted_rows=rows[ordered]; sorted_codes=row_codes[ordered]
+        keep=np.r_[True,sorted_codes[1:]!=sorted_codes[:-1]]
+        rep_rows=sorted_rows[keep]; rep_ids=unique[sorted_codes[keep]]
         shifts=target_mass-self.masses[rep_rows]; best=np.zeros(len(rep_rows),np.float32)
         for mz,intensity in query_spectra:
             best=np.maximum(best,entropy_search(np.asarray(mz,np.float32),np.asarray(intensity,np.float32),rep_rows,self.offsets,self.mz,self.intensity,shifts))
@@ -72,12 +85,16 @@ def load_reference_library(*, train_path: Path, row_metadata_path: Path) -> Refe
         try: masses[i]=neutral_mass_from_precursor_mz(mz,label)
         except (AdductError,TypeError,ValueError): pass
     mzcol=table.column("ms2_mzs").combine_chunks(); icol=table.column("ms2_normalized_intensities").combine_chunks()
+    identities=np.asarray(meta.column("identity").to_pylist(),dtype=object)
+    unique_identities,identity_codes=np.unique(identities,return_inverse=True)
     return ReferenceLibrary(
-        identities=np.asarray(meta.column("identity").to_pylist(),dtype=object),
+        identities=identities,
         sources=np.asarray(meta.column("source").to_pylist(),dtype=object),
         content_hashes=np.asarray(meta.column("content_hash").to_pylist(),dtype=object),
         masses=masses,
         offsets=mzcol.offsets.to_numpy().astype(np.int64),
         mz=mzcol.values.to_numpy(zero_copy_only=False).astype(np.float32),
         intensity=icol.values.to_numpy(zero_copy_only=False).astype(np.float32),
+        identity_codes=identity_codes.astype(np.int32),
+        unique_identities=unique_identities,
     )
