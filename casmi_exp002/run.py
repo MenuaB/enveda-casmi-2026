@@ -494,6 +494,77 @@ def stage_features_train(config: dict[str, Any], config_path: Path) -> dict[str,
     return _save_full_records(config,cohort="training",filename="train_full_v2.npz",manifest_name="feature_schema_train.json",identities=identities)
 
 
+def _training_identities(config: dict[str, Any]) -> list[str]:
+    """Return the frozen full training cohort in a stable order."""
+    import pyarrow.parquet as pq
+    root=root_from_config(config)
+    assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
+    return sorted(str(x["identity"]) for x in assignments if x["cohort"]=="training")
+
+
+def stage_features_train_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Materialize one deterministic, independently mergeable training shard.
+
+    Sharding changes only execution scheduling.  Every identity still receives
+    the exact R1/R2 exclusions and complete candidate-relative feature matrix
+    in ``_full_records`` before the later, global training sampler runs.
+    """
+    root=root_from_config(config)
+    try:
+        shard_index=int(os.environ["EXP002_FEATURE_SHARD_INDEX"])
+        shard_count=int(os.environ["EXP002_FEATURE_SHARD_COUNT"])
+    except (KeyError, ValueError) as exc:
+        raise Exp002Error("Set integer EXP002_FEATURE_SHARD_INDEX and EXP002_FEATURE_SHARD_COUNT") from exc
+    if shard_count < 1 or not 0 <= shard_index < shard_count:
+        raise Exp002Error("Invalid EXP002 training feature shard range")
+    parts=np.array_split(np.asarray(_training_identities(config),dtype=object),shard_count)
+    identities={str(x) for x in parts[shard_index].tolist()}
+    suffix=f"{shard_index:02d}-of-{shard_count:02d}"
+    return _save_full_records(config,cohort="training",filename=f"train_full_v2.shard-{suffix}.npz",
+                              manifest_name=f"feature_schema_train_shard_{suffix}.json",identities=identities)
+
+
+def stage_merge_features_train(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Validate and merge all fixed training-feature shards without recomputing."""
+    root=root_from_config(config)
+    try:
+        shard_count=int(os.environ["EXP002_FEATURE_SHARD_COUNT"])
+    except (KeyError, ValueError) as exc:
+        raise Exp002Error("Set positive integer EXP002_FEATURE_SHARD_COUNT for merge") from exc
+    if shard_count < 1:
+        raise Exp002Error("EXP002_FEATURE_SHARD_COUNT must be positive")
+    expected=_training_identities(config); expected_set=set(expected); records=[]; seen=set(); inputs=[]
+    for shard_index in range(shard_count):
+        suffix=f"{shard_index:02d}-of-{shard_count:02d}"; manifest_path=mpath(root,f"feature_schema_train_shard_{suffix}.json")
+        if not manifest_path.is_file():
+            raise Exp002Error(f"Missing completed training feature shard manifest: {manifest_path.name}")
+        manifest=json.loads(manifest_path.read_text()); path=Path(manifest["path"])
+        if not path.is_file() or sha256_file(path)!=manifest["sha256"]:
+            raise Exp002Error(f"Training feature shard integrity failure: {suffix}")
+        shard_records=np.load(path,allow_pickle=True)["records"]
+        shard_ids={str(r[0]) for r in shard_records}
+        if len(shard_ids)!=len(shard_records) or seen & shard_ids:
+            raise Exp002Error(f"Training feature shard identity overlap: {suffix}")
+        for record in shard_records:
+            if record[1] not in {"R1","R2"} or np.asarray(record[3]).shape[1:] != (25,):
+                raise Exp002Error(f"Training feature schema failure: {suffix}")
+        seen |= shard_ids; records.extend(shard_records.tolist())
+        inputs.append({"manifest":str(manifest_path),"manifest_sha256":sha256_file(manifest_path),"path":str(path),"sha256":manifest["sha256"]})
+    if seen!=expected_set or len(records)!=2*len(expected):
+        raise Exp002Error("Merged training features do not cover the frozen cohort exactly once per regime")
+    records.sort(key=lambda r:(str(r[0]),str(r[1])))
+    dest=output_root(config)/"features"; dest.mkdir(parents=True,exist_ok=True); path=dest/"train_full_v2.npz"
+    np.savez_compressed(path,records=np.asarray(records,dtype=object))
+    supported=sum(1 for r in records if r[5].get("status")=="supported")
+    payload={"stage":"feature_schema_train","created_utc":utc_now(),"provider":"v2-full-25","dimension":25,
+             "cohort":"training","identities":len(expected),"query_regimes":len(records),"supported_query_regimes":supported,
+             "path":str(path),"sha256":sha256_file(path),"shard_inputs":inputs,
+             "encoder_manifest_sha256":sha256_file(mpath(root,"encoder_logits.json")),"confirmation_included":False}
+    atomic_json(mpath(root,"feature_schema_train.json"),payload)
+    _record(root,"merge_features_train","completed",manifest_sha256=sha256_file(mpath(root,"feature_schema_train.json")))
+    return payload
+
+
 def _fit_author(config: dict[str, Any]):
     from sklearn.ensemble import HistGradientBoostingClassifier
     root=root_from_config(config); path=Path(config["paths"]["external_assets_root"])/config["references"]["author_training_asset"]
@@ -595,6 +666,7 @@ def main() -> None:
     stages={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,
             "features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,
             "train_pilot_full":stage_train_pilot_full,"evaluate_pilot":stage_evaluate_pilot,"features_train":stage_features_train,
+            "features_train_shard":stage_features_train_shard,"merge_features_train":stage_merge_features_train,
             "train":stage_train,"evaluate_development":stage_evaluate_development,"freeze":stage_freeze}
     ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=sorted(stages)); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
     fn=stages[args.stage]
