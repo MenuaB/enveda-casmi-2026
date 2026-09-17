@@ -26,6 +26,14 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Rationale: the user explicitly made the A6000 off limits after D021's scheduling choice.
 - Consequences: reschedule the fused frozen-encoder prerequisite exclusively on an H100; retain the failed empty-spectrum event in the ledger for auditability. The experiment definition, sealed confirmation split, model comparison, and deferred P0/P1/P2 scope do not change.
 
+## D023 — replace an uncheckpointed pilot feature attempt with the equivalent vectorized path
+
+- Date: 2026-09-18
+- Status: implemented before pilot outcome.
+- Decision: cancel CPU feature job `271128` after 1:20:50 because it had produced no artifact or checkpoint, then rerun the identical 128-identity/R1-R2 pilot as `271230` using the committed vectorized entropy-search implementation.
+- Rationale: the original Python per-reference loop was trending toward the four-hour allocation limit; the replacement retains the pinned spectral primitive, exclusions, candidate lists, features, seed, and model protocol while only changing execution dispatch.
+- Consequences: dependent empty-output jobs `271129`/`271174`/`271175`/`271176` were cancelled and resubmitted as `271231`/`271232`/`271233`/`271234`. Do not use any output from the cancelled chain.
+
 ## D000 — protocol handoff
 
 - Date: 2026-09-16
