@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import pickle
 import time
+import multiprocessing as mp
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -20,7 +21,7 @@ from .adducts import AdductError, neutral_mass_from_precursor_mz
 from .evaluation import (aggregate_molecule_scores, decompose_mrr_by_candidate_survival,
                          paired_bootstrap_mrr_difference, score_ranked_identities)
 from .normalization import NormalizationError, normalize_identity, require_official_rdkit_version
-from .util import atomic_json, sha256_file, utc_now
+from .util import atomic_json, sha256_file, sha256_text, utc_now
 
 ANALOGUE_STAGE_VERSION = "public-fp-local-calibration-bridge-v1"
 TOP_K = 25
@@ -33,31 +34,90 @@ class AnalogueError(RuntimeError):
 class CandidatePool:
     packed: np.ndarray
     masses: np.ndarray
-    smiles: np.ndarray
-    author_keys: np.ndarray
+    identities: np.ndarray
+    memberships: np.ndarray
     nbits: int
-    def window(self, mass: float) -> np.ndarray:
+    def window(self, mass: float, query_source: str) -> np.ndarray:
         tol = mass * MASS_WINDOW_PPM / 1e6
-        return np.arange(np.searchsorted(self.masses, mass-tol, "left"),
-                         np.searchsorted(self.masses, mass+tol, "right"), dtype=np.int64)
+        raw = np.arange(np.searchsorted(self.masses, mass-tol, "left"),
+                        np.searchsorted(self.masses, mass+tol, "right"), dtype=np.int64)
+        # R1/P0 source exclusion: retain a structure only when it was measured
+        # by a source other than the held-out query source.
+        return np.asarray([i for i in raw if any(source != query_source for source in self.memberships[int(i)])], dtype=np.int64)
     def fp(self, indices: np.ndarray) -> np.ndarray:
         return np.unpackbits(self.packed[indices], axis=1)[:, :self.nbits].astype(np.float32)
 
 def _paths(root: Path) -> dict[str, Path]:
     base=root / "data/external/public_analogue/2026-09-17"
     paths={"checkpoint":base/"fp_model/fp_model_s2.pt", "fp":base/"coconut_candidates/coco_fp.npy",
-           "mass":base/"coconut_candidates/coco_mass.npy", "meta":base/"coconut_candidates/coco_meta.pkl"}
+           "mass":base/"coconut_candidates/coco_mass.npy", "meta":base/"coconut_candidates/coco_meta.pkl",
+           "bits":base/"coconut_candidates/fp_bits.npy"}
     missing=[key for key,path in paths.items() if not path.is_file()]
     if missing: raise AnalogueError(f"Missing public analogue assets: {missing}")
     return paths
 
+def _fp_worker_init(bits: np.ndarray) -> None:
+    global _FP_BITS, _FP_M2, _FP_M3, _FP_RK
+    from rdkit.Chem import rdFingerprintGenerator
+    _FP_BITS = bits
+    _FP_M2 = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=4096)
+    _FP_M3 = rdFingerprintGenerator.GetMorganGenerator(radius=3, fpSize=4096)
+    _FP_RK = rdFingerprintGenerator.GetRDKitFPGenerator(fpSize=2048, maxPath=6)
+
+def _fp_worker(smiles: str) -> np.ndarray | None:
+    from rdkit import Chem
+    from rdkit.Chem import MACCSkeys
+    molecule = Chem.MolFromSmiles(smiles)
+    if molecule is None:
+        return None
+    try:
+        bits = np.concatenate([_FP_M2.GetFingerprintAsNumPy(molecule).astype(np.uint8),
+                               _FP_M3.GetFingerprintAsNumPy(molecule).astype(np.uint8),
+                               _FP_RK.GetFingerprintAsNumPy(molecule).astype(np.uint8),
+                               np.asarray(MACCSkeys.GenMACCSKeys(molecule), dtype=np.uint8)])[_FP_BITS]
+        return np.packbits(bits)
+    except Exception:
+        return None
+
 def _pool(root: Path) -> tuple[CandidatePool, dict[str,str]]:
-    paths=_paths(root); packed=np.load(paths["fp"], mmap_mode="r"); masses=np.load(paths["mass"], mmap_mode="r")
-    with paths["meta"].open("rb") as h: meta=pickle.load(h)
-    if not isinstance(meta,dict) or not {"keys","smiles","nbits"} <= set(meta): raise AnalogueError("Invalid public candidate metadata")
-    order=np.argsort(masses, kind="mergesort"); nbits=int(meta["nbits"])
-    if packed.ndim != 2 or packed.shape[0] != len(masses) or packed.shape[1]*8 < nbits: raise AnalogueError("Inconsistent candidate arrays")
-    return CandidatePool(packed[order], np.asarray(masses[order],dtype=np.float64), np.asarray(meta["smiles"],dtype=object)[order], np.asarray(meta["keys"],dtype=object)[order], nbits), {k:sha256_file(v) for k,v in paths.items()}
+    """Build/reuse public-train P0 fingerprints in Weka, never whole COCONUT scoring."""
+    import pyarrow.parquet as pq
+    paths = _paths(root)
+    bits = np.load(paths["bits"])
+    splits = json.loads((root/"manifests/splits_manifest.json").read_text())
+    snapshot = Path(splits["p0_source_snapshot"])
+    snapshot_hash = sha256_file(snapshot)
+    key = sha256_text(f"p0-fp-v1|{snapshot_hash}|{sha256_file(paths['bits'])}")[:24]
+    cache = root/"data"/"processed"/f"analogue-p0-fp-{key}"
+    packed_path, meta_path, manifest_path = cache/"packed.npy", cache/"metadata.parquet", cache/"manifest.json"
+    if not (packed_path.is_file() and meta_path.is_file() and manifest_path.is_file()):
+        table = pq.read_table(snapshot, columns=["identity","source","canonical_tautomer_smiles","neutral_mass"])
+        states: dict[str,dict[str,Any]] = {}
+        for row in table.to_pylist():
+            identity = str(row["identity"])
+            state = states.setdefault(identity, {"sources":set(),"smiles":set(),"masses":set()})
+            state["sources"].add(str(row["source"]))
+            if row["canonical_tautomer_smiles"]: state["smiles"].add(str(row["canonical_tautomer_smiles"]))
+            if row["neutral_mass"] is not None: state["masses"].add(float(row["neutral_mass"]))
+        rows=[]
+        for identity,state in sorted(states.items()):
+            if len(state["smiles"]) == 1 and len(state["masses"]) == 1:
+                rows.append((identity, next(iter(state["smiles"])), next(iter(state["masses"])), sorted(state["sources"])))
+        # A cache is promoted only after every requested structure has a packed
+        # fingerprint and manifest.  It lives under the project-specific Weka data root.
+        cache.mkdir(parents=True, exist_ok=True)
+        with mp.get_context("fork").Pool(processes=8, initializer=_fp_worker_init, initargs=(bits,)) as workers:
+            results = list(workers.imap(_fp_worker, [row[1] for row in rows], chunksize=250))
+        keep=[i for i,value in enumerate(results) if value is not None]
+        packed=np.stack([results[i] for i in keep])
+        payload=[{"identity":rows[i][0],"neutral_mass":rows[i][2],"sources_json":json.dumps(rows[i][3],separators=(",",":"))} for i in keep]
+        np.save(packed_path, packed)
+        pq.write_table(__import__("pyarrow").Table.from_pylist(payload), meta_path, compression="zstd")
+        atomic_json(manifest_path,{"version":"p0-fingerprint-cache-v1","snapshot":str(snapshot),"snapshot_sha256":snapshot_hash,"fp_bits_sha256":sha256_file(paths["bits"]),"entries":len(payload),"packed_sha256":sha256_file(packed_path),"metadata_sha256":sha256_file(meta_path)})
+    metadata=pq.read_table(meta_path).to_pylist(); packed=np.load(packed_path,mmap_mode="r")
+    masses=np.asarray([row["neutral_mass"] for row in metadata],dtype=np.float64); order=np.argsort(masses,kind="mergesort")
+    pool=CandidatePool(packed[order],masses[order],np.asarray([row["identity"] for row in metadata],dtype=object)[order],np.asarray([frozenset(json.loads(row["sources_json"])) for row in metadata],dtype=object)[order],int(len(bits)))
+    return pool,{"checkpoint":sha256_file(paths["checkpoint"]),"fp_bits":sha256_file(paths["bits"]),"p0_snapshot":snapshot_hash,"p0_fingerprint_manifest":sha256_file(manifest_path)}
 
 def _train_path(root: Path) -> Path:
     manifest=json.loads((root/"manifests/data_manifest.json").read_text())
@@ -65,7 +125,7 @@ def _train_path(root: Path) -> Path:
     if len(found)!=1 or not found[0].is_file(): raise AnalogueError("Validated train parquet missing from manifest")
     return found[0]
 
-def _requests(root: Path) -> dict[int, tuple[str,str]]:
+def _requests(root: Path) -> dict[int, tuple[str,str,str]]:
     import pyarrow.parquet as pq
     splits=json.loads((root/"manifests/splits_manifest.json").read_text())
     q=pq.read_table(splits["query_spectra_path"]).to_pandas(); a=pq.read_table(splits["row_assignment_path"]).to_pandas()
@@ -73,24 +133,25 @@ def _requests(root: Path) -> dict[int, tuple[str,str]]:
     expected={c:set(a.loc[a.cohort==c,"identity"].astype(str)) for c in cohorts}
     if expected[cohorts[0]] & expected[cohorts[1]]: raise AnalogueError("Bridge identity cohorts overlap")
     q=q[q.cohort.isin(cohorts) & (q.view_rank==0)]
-    result={int(x.row_index):(str(x.cohort),str(x.identity)) for x in q.itertuples(index=False)}
+    result={int(x.row_index):(str(x.cohort),str(x.identity),str(x.query_source)) for x in q.itertuples(index=False)}
     actual={c:sum(v[0]==c for v in result.values()) for c in cohorts}
     if actual != {c:len(expected[c]) for c in cohorts}: raise AnalogueError("Frozen bridge primary views mismatch assignments")
     return result
 
-def _rows(root: Path, requests: Mapping[int,tuple[str,str]]) -> list[dict[str,Any]]:
+def _rows(root: Path, requests: Mapping[int,tuple[str,str,str]]) -> list[dict[str,Any]]:
     import pyarrow.parquet as pq
-    columns=["normalized_smiles","precursor_mz","adduct","ms2_mzs","ms2_normalized_intensities","collision_energy_ev","ionization_mode","instrument_type"]
+    columns=["normalized_smiles","ingest_lib","precursor_mz","adduct","ms2_mzs","ms2_normalized_intensities","collision_energy_ev","ionization_mode","instrument_type"]
     pf=pq.ParquetFile(_train_path(root)); result=[]; start=0
     for group in range(pf.num_row_groups):
         count=pf.metadata.row_group(group).num_rows; local=sorted(i-start for i in requests if start <= i < start+count)
         if local:
             table=pf.read_row_group(group,columns=columns).take(np.asarray(local,dtype=np.int64))
             for offset,row in zip(local,table.to_pylist(),strict=True):
-                index=start+offset; cohort,answer=requests[index]
+                index=start+offset; cohort,answer,query_source=requests[index]
+                if str(row["ingest_lib"]) != query_source: raise AnalogueError(f"Frozen source mismatch at train row {index}")
                 actual=normalize_identity(row["normalized_smiles"],require_official_version=True)
                 if actual != answer: raise AnalogueError(f"Frozen answer mismatch at train row {index}")
-                result.append({**row,"identity":actual,"cohort":cohort,"row_index":index})
+                result.append({**row,"identity":actual,"cohort":cohort,"row_index":index,"query_source":query_source})
         start+=count
     if len(result)!=len(requests): raise AnalogueError("Failed to hydrate all requested bridge rows")
     return sorted(result,key=lambda x:(x["cohort"],x["identity"]))
@@ -163,18 +224,13 @@ def _logits(model,device,rows: Sequence[Mapping[str,Any]]) -> dict[str,np.ndarra
     if len(result)!=len(rows):raise AnalogueError("Missing model outputs")
     return result
 
-def _cid(i:int,pool:CandidatePool,cache:dict[int,str|None]) -> str|None:
-    if i not in cache:
-        try:cache[i]=normalize_identity(str(pool.smiles[i]),require_official_version=True)
-        except (NormalizationError,ValueError):cache[i]=None
-    return cache[i]
 def _features(row:Mapping[str,Any], logits:np.ndarray,pool:CandidatePool,cache:dict[int,str|None]):
     try: mass=neutral_mass_from_precursor_mz(float(row["precursor_mz"]),row["adduct"])
     except (AdductError,TypeError,ValueError):return np.empty((0,4),np.float32),[],{"mass_status":"unsupported_adduct_or_precursor","window_candidates":0}
-    idx=pool.window(mass)
-    if not len(idx):return np.empty((0,4),np.float32),[],{"mass_status":"empty_10ppm_window","window_candidates":0,"neutral_mass":mass}
+    idx=pool.window(mass,str(row["query_source"]))
+    if not len(idx):return np.empty((0,4),np.float32),[],{"mass_status":"empty_10ppm_window_after_source_exclusion","window_candidates":0,"neutral_mass":mass}
     fp=pool.fp(idx); raw=fp@logits; corrected=raw/np.sqrt(np.maximum(fp.sum(1),1)); ppm=np.abs((pool.masses[idx]-mass)/mass*1e6); order=np.argsort(-raw,kind="mergesort"); rank=np.empty(len(raw),np.float32);rank[order]=np.arange(len(raw),dtype=np.float32)/max(1,len(raw)-1)
-    return np.column_stack([raw,corrected,ppm,rank]).astype(np.float32),[_cid(int(i),pool,cache) for i in idx],{"mass_status":"supported","window_candidates":int(len(idx)),"neutral_mass":mass}
+    return np.column_stack([raw,corrected,ppm,rank]).astype(np.float32),[str(pool.identities[int(i)]) for i in idx],{"mass_status":"supported","window_candidates":int(len(idx)),"neutral_mass":mass}
 def _rank(scores:np.ndarray,ids:Sequence[str|None])->list[str]:
     result=[];seen=set()
     for i in np.argsort(-scores,kind="mergesort"):
@@ -196,7 +252,7 @@ def run_analogue_bridge(*,root:Path,config:dict[str,Any],config_path:Path,run:An
     raw={};cal={};details={}
     for r in test:
         ident=str(r["identity"]);f,ids,diagnostic=_features(r,logits[ident],pool,cache);raw_ids=_rank(f[:,0] if len(f) else np.empty(0),ids);cal_ids=_rank(reranker.predict_proba(f)[:,1] if len(f) else np.empty(0),ids);raw[ident]=score_ranked_identities(ident,ident,raw_ids);cal[ident]=score_ranked_identities(ident,ident,cal_ids);details[ident]={"identity":ident,"row_index":int(r["row_index"]),**diagnostic,"answer_in_local_normalized_window":ident in set(z for z in ids if z is not None),"raw_ranked_identities":raw_ids,"calibrated_ranked_identities":cal_ids,"raw_answer_rank":raw[ident].answer_rank,"calibrated_answer_rank":cal[ident].answer_rank,"raw_reciprocal_rank":raw[ident].reciprocal_rank,"calibrated_reciprocal_rank":cal[ident].reciprocal_rank}
-    survive={k:bool(v["answer_in_local_normalized_window"]) for k,v in details.items()}; checked=sum(v is not None for v in cache.values());matches=sum(v is not None and v==str(pool.author_keys[i]) for i,v in cache.items())
-    payload={"stage_version":ANALOGUE_STAGE_VERSION,"created_utc":utc_now(),"scope":"public pretrained fingerprint predictor plus locally trained four-feature calibration reranker; no library, analogue, fragmentation channel or submission","cohorts":{"fit":"bridge_development","evaluation":"bridge_confirmation","fit_identities":len(train),"evaluation_identities":len(test)},"candidate_pool":{"kind":"public COCONUT packed-fingerprint asset","entries":len(pool.masses),"ppm_window":MASS_WINDOW_PPM,"top_k":TOP_K,"local_identity_normalization":"each in-window candidate SMILES is normalized using local documented RDKit scoring rule"},"assets_sha256":hashes,"model":model_info,"fit":{"candidate_supported_identities":support,"samples":int(len(y)),"positive_samples":int(y.sum()),"negative_samples":int((1-y).sum()),"model":"HistGradientBoostingClassifier(max_depth=3,max_iter=100,learning_rate=0.05,min_samples_leaf=20,l2=1,class_weight=balanced)"},"evaluation":{"raw_fingerprint_dot":aggregate_molecule_scores(raw.values()).as_dict(),"local_calibration_reranker":aggregate_molecule_scores(cal.values()).as_dict(),"raw_decomposition":decompose_mrr_by_candidate_survival(raw.values(),survive).__dict__,"calibrated_decomposition":decompose_mrr_by_candidate_survival(cal.values(),survive).__dict__,"paired_calibrated_minus_raw":paired_bootstrap_mrr_difference(raw,cal,n_resamples=2000,seed=int(config["seed"])).__dict__,"answer_survival":{"n":len(survive),"survived":int(sum(survive.values())),"coverage":float(np.mean(list(survive.values())))},"author_key_agreement_among_locally_normalized_window_candidates":{"checked":checked,"matches":matches,"fraction":matches/checked if checked else None}},"wall_time_seconds":time.perf_counter()-started}
+    survive={k:bool(v["answer_in_local_normalized_window"]) for k,v in details.items()}; checked=0;matches=0
+    payload={"stage_version":ANALOGUE_STAGE_VERSION,"created_utc":utc_now(),"scope":"public pretrained fingerprint predictor plus locally trained four-feature calibration reranker; no library, analogue, fragmentation channel or submission","cohorts":{"fit":"bridge_development","evaluation":"bridge_confirmation","fit_identities":len(train),"evaluation_identities":len(test)},"candidate_pool":{"kind":"source-excluded P0 public-train structures with local RDKit fingerprints","entries":len(pool.masses),"ppm_window":MASS_WINDOW_PPM,"top_k":TOP_K,"identity":"validated audit identity; candidates are source-excluded per query"},"assets_sha256":hashes,"model":model_info,"fit":{"candidate_supported_identities":support,"samples":int(len(y)),"positive_samples":int(y.sum()),"negative_samples":int((1-y).sum()),"model":"HistGradientBoostingClassifier(max_depth=3,max_iter=100,learning_rate=0.05,min_samples_leaf=20,l2=1,class_weight=balanced)"},"evaluation":{"raw_fingerprint_dot":aggregate_molecule_scores(raw.values()).as_dict(),"local_calibration_reranker":aggregate_molecule_scores(cal.values()).as_dict(),"raw_decomposition":decompose_mrr_by_candidate_survival(raw.values(),survive).__dict__,"calibrated_decomposition":decompose_mrr_by_candidate_survival(cal.values(),survive).__dict__,"paired_calibrated_minus_raw":paired_bootstrap_mrr_difference(raw,cal,n_resamples=2000,seed=int(config["seed"])).__dict__,"answer_survival":{"n":len(survive),"survived":int(sum(survive.values())),"coverage":float(np.mean(list(survive.values())))},"candidate_identity_provenance":{"validated_P0_identities":True,"external_COCONUT_not_used_in_this_ranking_run":True}},"wall_time_seconds":time.perf_counter()-started}
     output=run.directory/"analogue_bridge_results.json";detail=run.directory/"analogue_bridge_per_identity.jsonl";atomic_json(output,payload);detail.write_text("".join(json.dumps(details[k],sort_keys=True)+"\n" for k in sorted(details)))
     return {"artifacts":[output,detail],"metrics_path":output,"n_identities_attempted":len(rows),"n_identities_scored":len(test),"summary":payload["evaluation"]}

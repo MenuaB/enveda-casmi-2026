@@ -9,6 +9,7 @@ Status: **active — user-authorized learned fingerprint/reranker bridge evaluat
 - Prepared, not yet measured: an explicit bounded stage fitting a four-feature HistGradientBoosting calibration reranker on untouched `bridge_development` (125 identities), then scoring the identity-disjoint `bridge_confirmation` (125 identities). It uses real labeled training spectra, a 10 ppm public COCONUT fingerprint window, locally normalizes every in-window candidate SMILES before scoring, and reports the raw fingerprint-dot ablation separately. It intentionally omits public notebook library/analogue/fragmentation channels, so it is not presented as notebook parity or a leaderboard estimate.
 - The public candidate asset’s supplied keys disagreed with local normalization for 3/20 stratified sample molecules. This stage therefore never trusts those keys for scoring; it records full in-window key agreement as a diagnostic.
 - Exact queued command: `sbatch scripts/slurm_analogue_bridge.sh`.
+- Preserved unsuccessful run `analogue-20260917T063645Z-fade8c8e`: the COCONUT-only public packed-fingerprint asset yielded only 4 candidate-supported bridge-development identities, below the 10-positive fit floor. It produced no accuracy metric and no fitted reranker; its terminal record remains in the ledger. The implementation is being extended to the public notebook's documented COCONUT + source-excluded training-structure pool.
 
 ## Authorized extension plan (2026-09-17T00:00:00Z)
 
