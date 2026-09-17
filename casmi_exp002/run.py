@@ -224,10 +224,10 @@ def _raw_feature_matrix(bits: np.ndarray, logits: np.ndarray) -> np.ndarray:
     x=np.zeros((len(bits),25),np.float32); x[:,14]=np.log(max(len(bits),1)); x[:,15]=z(raw); x[:,16]=rank(raw); x[:,17]=raw-raw.max(); x[:,18]=z(corrected); x[:,19]=rank(corrected); x[:,20]=(raw==raw.max()); return x
 
 
-def _query_rows(config: dict[str, Any], cohorts: set[str]) -> list[dict[str, Any]]:
+def _query_rows(config: dict[str, Any], cohorts: set[str], *, primary_only: bool=True) -> list[dict[str, Any]]:
     root=root_from_config(config); split=json.loads(mpath(root,"splits.json").read_text()); import pyarrow.parquet as pq
     qs=pq.read_table(split["query_spectra_path"]).to_pylist(); ids={x["identity"] for x in pq.read_table(split["assignments_path"]).to_pylist() if x["cohort"] in cohorts}
-    wanted=[x for x in qs if x["identity"] in ids and x["view_rank"]==0]
+    wanted=[x for x in qs if x["identity"] in ids and (not primary_only or x["view_rank"]==0)]
     audit=json.loads((root/"manifests/audit_manifest.json").read_text()); train=json.loads((root/"manifests/data_manifest.json").read_text()); path=next(Path(x["path"]) for x in train["records"] if x.get("role")=="official_labeled_training")
     byidx={int(x["row_index"]):x for x in wanted}; pf=pq.ParquetFile(path); result=[]; start=0
     cols=["precursor_mz","adduct","ms2_mzs","ms2_normalized_intensities","ingest_lib","instrument_type","collision_energy_ev","ionization_mode"]
@@ -271,18 +271,28 @@ def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str,
     inputs, emits no candidate lists, and rejects confirmation explicitly.
     """
     root=root_from_config(config)
-    rows=_query_rows(config,{"training","development"})
+    rows=_query_rows(config,{"training","development"},primary_only=False)
     if any(x["cohort"] == "confirmation" for x in rows):
         raise Exp002Error("Confirmation identities may not enter encoder-logit preparation")
     from casmi_exp001.analogue import _model, _logits
     pool=_candidate_pool(config)
-    converted=[]
-    for row in rows:
-        converted.append({**row, "instrument_type":row.get("instrument_type"),
-                          "collision_energy_ev":row.get("collision_energy_ev"),
-                          "ionization_mode":row.get("ionization_mode")})
     model,device,info=_model(root,pool["nbits"])
-    started=time.monotonic(); values=_logits(model,device,converted)
+    started=time.monotonic(); values={}
+    for identity in sorted({str(x["identity"]) for x in rows}):
+        views=[x for x in rows if str(x["identity"])==identity]
+        tagged=[{**row,"identity":f"{identity}:{i}"} for i,row in enumerate(views)]
+        per_view=_logits(model,device,tagged)
+        first=views[0]
+        all_mz=np.concatenate([np.asarray(x["ms2_mzs"],float) for x in views])
+        all_i=np.concatenate([np.asarray(x["ms2_normalized_intensities"],float)/max(float(np.asarray(x["ms2_normalized_intensities"],float).max()),1e-9) for x in views])
+        order=np.argsort(all_mz,kind="mergesort"); all_mz,all_i=all_mz[order],all_i[order]
+        keep=np.ones(len(all_mz),bool)
+        for i in range(1,len(all_mz)):
+            if all_mz[i]-all_mz[i-1]<.005:
+                keep[i-1 if all_i[i]>=all_i[i-1] else i]=False
+        merged={**first,"identity":f"{identity}:merged","ms2_mzs":all_mz[keep],"ms2_normalized_intensities":all_i[keep],"precursor_mz":float(np.median([x["precursor_mz"] for x in views])),"collision_energy_ev":25.0,"ionization_mode":"positive" if np.mean([1. if str(x.get("ionization_mode")).lower()=="positive" else -1. for x in views])>0 else "negative"}
+        merged_value=_logits(model,device,[merged])[merged["identity"]]
+        values[identity]=(np.mean(np.stack(list(per_view.values())),axis=0)+merged_value)/2.
     expected={str(x["identity"]) for x in rows}
     if set(values) != expected: raise Exp002Error("Encoder output identity alignment mismatch")
     dest=output_root(config)/"encoder"; dest.mkdir(parents=True,exist_ok=True)
