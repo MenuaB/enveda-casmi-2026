@@ -751,3 +751,11 @@ Exact commands:
 .venv/bin/python -m casmi_exp001.run --stage p1 --cohort development --config configs/exp001.yaml --workers 1
 .venv/bin/python -m pytest -q tests
 ```
+
+## Learned-ranker bridge supplement (2026-09-17)
+
+Measured: a public pretrained spectrum-to-fingerprint checkpoint was run on 125 frozen, identity-disjoint bridge-confirmation molecules. Candidates were 274,076 validated P0 public-train identities, source-excluded per query and restricted to ±10 ppm; 108/125 survived (86.4%; bootstrap 95% 80.0–92.0). Raw fingerprint-dot ranking achieved MRR@25 0.5155 (95% bootstrap 0.4455–0.5844), H@1 0.3600, H@25 0.8560.
+
+Measured: a local four-feature HistGradientBoosting calibration reranker was fitted only on 125 bridge-development identities (108 candidate-supported; 108 positives / 2,032 negatives) then evaluated once on bridge-confirmation. Its MRR@25 was 0.5130 (95% bootstrap 0.4434–0.5827), a paired −0.0025 versus raw (95% −0.0246 to +0.0199; 125 molecules). It did not improve this baseline.
+
+Limits: the checkpoint is public but its original training provenance cannot establish that it excludes this local cohort. This is not a Kaggle score, a full reproduction of the public notebook, or evidence that ranking in general is unimportant: direct-library, analogue-spectrum, and fragmentation features were deliberately absent. The source-excluded candidate pool itself leaves 17/125 answers unrecoverable. The most targeted next experiment is a normalized P0+P1 candidate union with this raw scorer held fixed, measuring its marginal candidate survival before attempting a richer ranker.

@@ -1,0 +1,116 @@
+{
+  "artifact_hashes": {
+    "per_identity_sha256": "49dd6c801c26ef6d5b96c63003127ca5aa6c14950d30ab5eb7ee1c7a5f4bc4f1",
+    "results_sha256": "5b8b7e8a9cb105b604403abc5250426ae3d280d987ec16516f8b89f14aaa494c"
+  },
+  "assets_sha256": {
+    "checkpoint": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147",
+    "fp_bits": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013",
+    "p0_fingerprint_manifest": "a48134927b80712626c5afdddcad5bb3f89cde9311674fa636e4d055303ca705",
+    "p0_snapshot": "13d71ce126767081218692691cc48437be0bc4109af15dc971d29f21f1052534"
+  },
+  "calibrated_mrr_bootstrap_95": {
+    "ci_high": 0.5826673809523809,
+    "ci_low": 0.443437380952381,
+    "n_resamples": 10000,
+    "seed": 20260916
+  },
+  "candidate_pool": {
+    "entries": 274076,
+    "identity": "validated audit identity; candidates are source-excluded per query",
+    "kind": "source-excluded P0 public-train structures with local RDKit fingerprints",
+    "ppm_window": 10.0,
+    "top_k": 25
+  },
+  "candidate_survival_bootstrap_95": {
+    "ci_high": 0.92,
+    "ci_low": 0.8,
+    "n_resamples": 10000,
+    "seed": 20260916
+  },
+  "cohorts": {
+    "evaluation": "bridge_confirmation",
+    "evaluation_identities": 125,
+    "fit": "bridge_development",
+    "fit_identities": 125
+  },
+  "created_utc": "2026-09-17T06:45:20.877049+00:00",
+  "evaluation": {
+    "answer_survival": {
+      "coverage": 0.864,
+      "n": 125,
+      "survived": 108
+    },
+    "calibrated_decomposition": {
+      "conditional_mrr_at_25": 0.5937132569077014,
+      "coverage": 0.864,
+      "n_molecules": 125,
+      "n_survived": 108,
+      "overall_mrr_at_25": 0.512968253968254
+    },
+    "candidate_identity_provenance": {
+      "external_COCONUT_not_used_in_this_ranking_run": true,
+      "validated_P0_identities": true
+    },
+    "local_calibration_reranker": {
+      "hit_at_1": 0.36,
+      "hit_at_10": 0.824,
+      "hit_at_25": 0.856,
+      "hit_at_5": 0.736,
+      "mrr_at_25": 0.512968253968254,
+      "n_invalid_prediction_slots": 0,
+      "n_missing_predictions": 4,
+      "n_molecules": 125
+    },
+    "paired_calibrated_minus_raw": {
+      "ci_high": 0.019868650793650786,
+      "ci_low": -0.024623015873015873,
+      "confidence": 0.95,
+      "n_improved": 20,
+      "n_molecules": 125,
+      "n_resamples": 2000,
+      "n_tied": 79,
+      "n_worsened": 26,
+      "observed_delta": -0.002523809523809524,
+      "seed": 20260916
+    },
+    "raw_decomposition": {
+      "conditional_mrr_at_25": 0.5966343327454438,
+      "coverage": 0.864,
+      "n_molecules": 125,
+      "n_survived": 108,
+      "overall_mrr_at_25": 0.5154920634920634
+    },
+    "raw_fingerprint_dot": {
+      "hit_at_1": 0.36,
+      "hit_at_10": 0.832,
+      "hit_at_25": 0.856,
+      "hit_at_5": 0.744,
+      "mrr_at_25": 0.5154920634920634,
+      "n_invalid_prediction_slots": 0,
+      "n_missing_predictions": 4,
+      "n_molecules": 125
+    }
+  },
+  "fit": {
+    "candidate_supported_identities": 108,
+    "model": "HistGradientBoostingClassifier(max_depth=3,max_iter=100,learning_rate=0.05,min_samples_leaf=20,l2=1,class_weight=balanced)",
+    "negative_samples": 2032,
+    "positive_samples": 108,
+    "samples": 2140
+  },
+  "model": {
+    "checkpoint_step": 20000,
+    "device": "cpu",
+    "torch_version": "2.11.0+cu128"
+  },
+  "raw_mrr_bootstrap_95": {
+    "ci_high": 0.5843623809523809,
+    "ci_low": 0.4455333333333333,
+    "n_resamples": 10000,
+    "seed": 20260916
+  },
+  "scope": "public pretrained fingerprint predictor plus locally trained four-feature calibration reranker; no library, analogue, fragmentation channel or submission",
+  "stage_version": "public-fp-local-calibration-bridge-v1",
+  "wall_time_seconds": 47.71096768043935
+}

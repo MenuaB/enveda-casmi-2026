@@ -1,0 +1,73 @@
+{
+  "artifact_hashes": {
+    "runs/analogue-20260917T064432Z-2e658929/analogue_bridge_per_identity.jsonl": "49dd6c801c26ef6d5b96c63003127ca5aa6c14950d30ab5eb7ee1c7a5f4bc4f1",
+    "runs/analogue-20260917T064432Z-2e658929/analogue_bridge_results.json": "5b8b7e8a9cb105b604403abc5250426ae3d280d987ec16516f8b89f14aaa494c"
+  },
+  "code_commit": "b272478087e0e0819c3007c8266c34163f6c6bcc",
+  "cohort": "bridge",
+  "completed_utc": "2026-09-17T06:45:20.955894+00:00",
+  "config_sha256": "adc2c587c5e7050e2ce2b1bfa4a09c6862a80b884e01d1c7de22bf582c5998fc",
+  "data_manifest_sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
+  "regime": "not-applicable",
+  "run_id": "analogue-20260917T064432Z-2e658929",
+  "split_manifest_sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+  "stage": "analogue",
+  "status": "completed",
+  "summary": {
+    "answer_survival": {
+      "coverage": 0.864,
+      "n": 125,
+      "survived": 108
+    },
+    "calibrated_decomposition": {
+      "conditional_mrr_at_25": 0.5937132569077014,
+      "coverage": 0.864,
+      "n_molecules": 125,
+      "n_survived": 108,
+      "overall_mrr_at_25": 0.512968253968254
+    },
+    "candidate_identity_provenance": {
+      "external_COCONUT_not_used_in_this_ranking_run": true,
+      "validated_P0_identities": true
+    },
+    "local_calibration_reranker": {
+      "hit_at_1": 0.36,
+      "hit_at_10": 0.824,
+      "hit_at_25": 0.856,
+      "hit_at_5": 0.736,
+      "mrr_at_25": 0.512968253968254,
+      "n_invalid_prediction_slots": 0,
+      "n_missing_predictions": 4,
+      "n_molecules": 125
+    },
+    "paired_calibrated_minus_raw": {
+      "ci_high": 0.019868650793650786,
+      "ci_low": -0.024623015873015873,
+      "confidence": 0.95,
+      "n_improved": 20,
+      "n_molecules": 125,
+      "n_resamples": 2000,
+      "n_tied": 79,
+      "n_worsened": 26,
+      "observed_delta": -0.002523809523809524,
+      "seed": 20260916
+    },
+    "raw_decomposition": {
+      "conditional_mrr_at_25": 0.5966343327454438,
+      "coverage": 0.864,
+      "n_molecules": 125,
+      "n_survived": 108,
+      "overall_mrr_at_25": 0.5154920634920634
+    },
+    "raw_fingerprint_dot": {
+      "hit_at_1": 0.36,
+      "hit_at_10": 0.832,
+      "hit_at_25": 0.856,
+      "hit_at_5": 0.744,
+      "mrr_at_25": 0.5154920634920634,
+      "n_invalid_prediction_slots": 0,
+      "n_missing_predictions": 4,
+      "n_molecules": 125
+    }
+  }
+}
