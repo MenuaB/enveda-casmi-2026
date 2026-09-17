@@ -628,18 +628,25 @@ def stage_evaluate_development(config: dict[str, Any], config_path: Path) -> dic
     result={}; details=[]
     for regime in ("R1","R2"):
         rows=[r for r in records if r[1]==regime]; values={"F":[],"A":[],"U":[],"H":[]}; ranks={k:[] for k in values}; elapsed={k:0. for k in values}
+        full_seconds={k:[] for k in values}
         for identity,_,ids,x,_,detail in rows:
             scores={"F":x[:,15] if len(x) else np.empty(0,np.float32)}
+            score_seconds={"F":0.0}
             for key,model in models.items():
-                started=time.monotonic(); scores[key]=model.predict_proba(x)[:,1] if len(x) else np.empty(0,np.float32); elapsed[key]+=time.monotonic()-started
+                started=time.monotonic(); scores[key]=model.predict_proba(x)[:,1] if len(x) else np.empty(0,np.float32); score_seconds[key]=time.monotonic()-started; elapsed[key]+=score_seconds[key]
             entry={"identity":identity,"regime":regime,**detail,"candidate_count":int(len(ids))}
             for key,score in scores.items():
                 value,rank=_rank_mrr(ids,score,identity); values[key].append(value); ranks[key].append(rank); entry[f"{key}_rank"]=rank; entry[f"{key}_mrr"]=value
+                full_seconds[key].append(float(detail.get("feature_seconds",0.))+score_seconds[key])
+            entry["score_seconds"]=score_seconds
+            entry["full_seconds"]={key:full_seconds[key][-1] for key in values}
             details.append(entry)
         metrics={k:_summary(values[k],ranks[k]) for k in values}
         comparisons={f"{b}_minus_{a}":_paired(values[a],values[b],int(config["seed"])) for a,b in (("F","U"),("F","H"),("A","U"),("A","H"),("U","H"))}
+        median_full_seconds={key:float(np.median(full_seconds[key])) if full_seconds[key] else float("inf") for key in values}
         result[regime]={"metrics":metrics,"comparisons":comparisons,"score_seconds":elapsed,
-                        "runtime_ratio_vs_author":{k:(elapsed[k]/elapsed["A"] if elapsed["A"] else float("inf")) for k in ("U","H")}}
+                        "median_full_seconds":median_full_seconds,
+                        "runtime_ratio_vs_author":{k:(median_full_seconds[k]/median_full_seconds["A"] if median_full_seconds["A"] else float("inf")) for k in ("U","H")}}
     dest=output_root(config)/"evaluations"; dest.mkdir(parents=True,exist_ok=True); detail_path=dest/"development_full.json"; atomic_json(detail_path,{"details":details})
     payload={"stage":"evaluate_development","created_utc":utc_now(),"cohort":"development","identities":len(identities),"regimes":result,
              "detail_path":str(detail_path),"detail_sha256":sha256_file(detail_path),"confirmation_opened":False}
