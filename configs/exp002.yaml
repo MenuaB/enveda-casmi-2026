@@ -1,0 +1,195 @@
+# Execution specification. casmi_exp002.run must be implemented before use.
+# Do not pass this to casmi_exp001.run: its validator forbids this scope.
+experiment_id: casmi-exp002
+protocol_version: '1.0'
+implementation_status: required
+seed: 20260918
+seed_namespace: exp002-p1-ranker-v1
+competition: enveda-CASMI26-molecule-id-mass-spectra
+objective: train_and_evaluate_our_own_spectrum_conditioned_reranker
+
+authorization:
+  source: explicit_user_instruction_2026_09_17
+  local_training: true
+  gpu_inference_and_training: true
+  isolated_environments_and_downloads: true
+  internet_research: true
+  private_kaggle_model_and_dependency_uploads: true
+  private_kaggle_notebook_execution: true
+  direct_kaggle_submission_after_gate: true
+  repeat_user_permission_required_for_these_actions: false
+
+paths:
+  repo_root: /mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
+  input_snapshot: manifests/exp002/input_snapshot.json
+  exp001_data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001
+  external_assets_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external
+  output_data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002
+  manifest_root: manifests/exp002
+  table_root: tables/exp002
+  run_root: runs/exp002
+  report: reports/EXP002_REPORT.md
+  status: docs/EXP002_STATUS.md
+  ledger: manifests/exp002/experiment_ledger.jsonl
+  submission_dir: kaggle_submission_exp002
+
+resources:
+  max_cpu_workers: 8
+  max_ram_gib: 48
+  max_gpus: 1
+  max_gpu_hours_total: 12
+  max_local_job_elapsed_hours_total: 24
+  max_incremental_disk_gib: 25
+  min_free_disk_gib: 15
+  max_download_gib: 10
+  dependency_setup_timebox_hours: 2
+  max_transient_retries: 3
+  preferred_gpu_partition: research
+  preferred_cpu_partition: research_cpu
+  gpu_gres: gpu:h100:1
+  per_job_walltime: '04:00:00'
+  status_update_max_active_minutes: 60
+
+cohorts:
+  unit: official_scored_identity
+  train_target: 2048
+  train_resource_fallback: 1024
+  pilot_train_from_training: 128
+  development_target: 256
+  smoke_from_development: 64
+  confirmation_target: 512
+  exclusion_source: exp001_all_selected_fitted_and_manually_inspected_query_identities
+  stratification: source_observed_neutral_mass_polarity_view_count
+  max_query_views: 16
+  grouping: within_source_identity_pseudogroup
+  r2_training_identity_folds: 5
+  confirmation_open_once: true
+
+candidates:
+  pool: P1_fixed_deployed_coconut_plus_source_excluded_reference
+  coconut_asset: public_analogue/2026-09-17/coconut_candidates
+  use_738827_row_coconut_snapshot: false
+  new_catalogs: false
+  use_bio_db: false
+  normalization: RDKit_TautomerEnumerator_Canonicalize_then_InChIKey14
+  rdkit_version: '2026.03.3'
+  normalization_timeout_seconds_per_structure: 10
+  normalization_timeout_retry_seconds: 60
+  representative_priority: [pinned_deployed_coconut, eligible_reference]
+  duplicate_tie_break: lexicographic_canonical_smiles_then_stable_source_record_id
+  inject_missing_answers: false
+  ppm_window: 10.0
+  ppm_fallback: 30.0
+  fallback_only_if_tight_window_empty: true
+  candidate_cap: null
+  top_k: 25
+  final_tie_break: scored_identity_ascending
+
+features:
+  implementation_source_commit: ec8487169405a226242fd7a3b99eaa34fe92347c
+  dimension: 25
+  encoder_frozen: true
+  encoder_asset: public_analogue/2026-09-17/fp_model/fp_model_s2.pt
+  fingerprint_bits: 6930
+  analogue_enabled: true
+  analogue_window_da: 200.0
+  analogue_neighbors: 80
+  analogue_similarity_power: 3.0
+  intensity_floor: 0.002
+  max_peaks: 256
+  mz_tolerance_da: 0.01
+  intensity_power: 1.0
+  entropy_weighting: true
+  fingerprint_preprocessing: pinned_v2_prep_peaks_not_spectral_cleaning
+  view_fusion: pinned_v2_model_logits_and_spectral_evidence_aggregation
+  fragment_channel: required_matching_v2_implementation
+  inference_dtype: float32
+  mixed_precision: false
+  fingerprint_batch_size: 32
+  compute_candidate_relative_features_before_negative_sampling: true
+  exclude_candidate_origin_features: true
+  exclude_label_formula_and_residual_features: true
+
+training:
+  algorithms: [uniform, hard_negative]
+  model: HistGradientBoostingClassifier
+  hyperparameters:
+    loss: log_loss
+    learning_rate: 0.03
+    max_iter: 500
+    max_leaf_nodes: 31
+    max_depth: 6
+    min_samples_leaf: 80
+    l2_regularization: 1.0
+    early_stopping: false
+    class_weight: null
+    random_state: 20260918
+  regimes: [R1, R2]
+  regime_weights: {R1: 0.5, R2: 0.5}
+  positive_weight_within_query_regime: 0.5
+  total_negative_weight_within_query_regime: 0.5
+  max_negatives_per_query_regime: 32
+  hard_negatives: 16
+  uniform_negatives_after_hard: 16
+  mining_score: frozen_fingerprint_dot
+  negatives_without_replacement: true
+  train_only_naturally_supported_positive_negative_pairs: true
+  rebalance_remaining_regimes_per_identity: true
+  extra_mining_rounds: 0
+  hyperparameter_search: false
+  encoder_finetuning: false
+  refit_after_confirmation: false
+
+references:
+  raw_fingerprint: true
+  author_25_feature_ranker: true
+  author_training_asset: public_analogue/2026-09-17/ranker_features/rank_train.npz
+  author_class1_weight: 0.5
+  author_random_state: 20260918
+  author_fitting_recipe: pinned_v2_otherwise_unmodified
+  author_training_identity_exposure: unknown
+  fingerprint_pretraining_exposure: unknown
+  full_v2_tag: exp001-full-baseline-v2-ec84871
+
+evaluation:
+  primary: MRR@25
+  regimes: [R2, R1]
+  primary_regime: R2
+  hit_k: [1, 5, 10, 25]
+  include_missing_and_unsupported_as_zero: true
+  conditional_population: scorer_input_answer_survivors
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20260918
+  confidence: 0.95
+  primary_clean_comparison: selected_project_model_minus_raw_fingerprint
+  deployment_comparison: selected_project_model_minus_author_ranker
+  mining_comparison: hard_negative_minus_uniform
+  candidate_lists_identical_across_rankers: true
+
+selection:
+  select_from: [uniform, hard_negative]
+  development_min_r2_delta_vs_raw: 0.01
+  development_min_r2_delta_vs_author: 0.01
+  development_max_r1_loss_vs_author: 0.01
+  development_tie_margin: 0.002
+  development_tie_preference: uniform
+  max_runtime_ratio_vs_author: 1.5
+  confirmation_min_r2_delta_vs_raw: 0.01
+  confirmation_min_r2_delta_vs_author: 0.01
+  confirmation_r2_paired_ci_lower_gt: 0.0
+  confirmation_r1_paired_ci_lower_vs_author_gt: -0.01
+  no_eligible_development_model: leave_confirmation_sealed_and_report
+  inconclusive_confirmation: no_submission_and_no_further_tuning_on_that_cohort
+
+execution:
+  local_git_commits: true
+  remote_push: false
+  leaderboard_submission: true
+  max_scored_submissions: 1
+  public_notebook_or_dataset_publication: false
+  kaggle_notebook_slug: menoobedrosian/exp002-p1-trained-ranker
+  kaggle_model_dataset_slug: menoobedrosian/casmi-exp002-ranker-v1
+  kaggle_notebook_private: true
+  kaggle_internet: false
+  use_existing_credentials_only: true
+  stage_order: [preflight, split, assets, features_pilot, train_pilot, features_train, train, evaluate_development, freeze, evaluate_confirmation, package, submit, report]

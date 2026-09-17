@@ -1,0 +1,292 @@
+{
+  "baseline_git_snapshots": [
+    {
+      "commit": "ec8487169405a226242fd7a3b99eaa34fe92347c",
+      "git_file_sha256": {
+        "kaggle_submission/exp001_public_analogue_reproduction.ipynb": "72f8d048e977900cea0a44fb1b55c79abae1d5122ac203dcff2ad028e810b580",
+        "kaggle_submission/kernel-metadata.json": "d93f403442634025bbd76df77dda14bef7bf661af2489c383833e4cd0cfbeeb2"
+      },
+      "role": "full v2 source"
+    },
+    {
+      "commit": "976ef00110f8aa8f081163471a4976f8e04b9f84",
+      "git_file_sha256": {
+        "kaggle_submission/exp001_public_analogue_reproduction.ipynb": "10d73f9c6f1120e6163922ebdf9011c3c113ecf251a8bda1f3cd7e5fe663517d",
+        "kaggle_submission/kernel-metadata.json": "14ede4618f1373fc62549fad50abc5c05b019aee423611613da7784daa1f72f6"
+      },
+      "role": "P0-only v4 source"
+    },
+    {
+      "commit": "dfda278e9d1c8f8d1000b00cd30dadb4d445a678",
+      "git_file_sha256": {
+        "kaggle_submission/exp001_public_analogue_reproduction.ipynb": "b635b85ff9618def05cadbc9f0f310cd138579c57b591cc907aecdcb3ef8f9f6",
+        "kaggle_submission/kernel-metadata.json": "14ede4618f1373fc62549fad50abc5c05b019aee423611613da7784daa1f72f6"
+      },
+      "role": "no-analogue v5 source"
+    }
+  ],
+  "current_limitations": [
+    "No EXP002 runner or model exists.",
+    "Public encoder pretraining identities unknown.",
+    "Author ranker G labels not mapped to normalized identities.",
+    "No new P1-ranking result was produced by handoff preparation.",
+    "Competition evaluation web page could not be fetched; existing local score contract retained.",
+    "Kaggle quotas/deadline/account permissions were not revalidated through a live submission."
+  ],
+  "deployed_coconut_shapes": {
+    "coco_fp.npy": {
+      "dtype": "uint8",
+      "shape": [
+        436389,
+        867
+      ]
+    },
+    "coco_mass.npy": {
+      "dtype": "float64",
+      "shape": [
+        436389
+      ]
+    },
+    "coco_meta.pkl": {
+      "keys": 436389,
+      "nbits": 6930,
+      "smiles": 436389
+    },
+    "fp_bits.npy": {
+      "dtype": "int64",
+      "shape": [
+        6930
+      ]
+    }
+  },
+  "environment": {
+    "executable": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python",
+    "kaggle": "not installed in .uv-analogue; use .venv/bin/kaggle",
+    "packages": {
+      "numba": "0.67.0",
+      "numpy": "2.5.3",
+      "pyarrow": "25.0.1",
+      "pyyaml": "6.0.3",
+      "rdkit": "2026.3.3",
+      "scikit-learn": "1.9.1",
+      "torch": "2.11.0+cu128"
+    },
+    "pytest": "not installed in .uv-analogue",
+    "python": "3.12.3",
+    "uv_executable": "/opt/conda/bin/uv"
+  },
+  "exp001_data_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001",
+  "exp002_output_data_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002",
+  "experiment": "casmi-exp002",
+  "immutable_release_and_audit_inputs": [
+    {
+      "bytes": 43619,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-34c45718efeb03b9/sample_submission.csv",
+      "role": "submission_interface_only",
+      "rows": null,
+      "sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "verification": "existence and size checked; SHA-256 copied from EXP001 immutable release manifest; executor must verify"
+    },
+    {
+      "bytes": 4848729,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-2fa29c4aa06e93b4/test.parquet",
+      "role": "dummy_test_interface_only",
+      "rows": 1213,
+      "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
+      "verification": "existence and size checked; SHA-256 copied from EXP001 immutable release manifest; executor must verify"
+    },
+    {
+      "bytes": 3033286496,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-9423f90ec08b941a/train.parquet",
+      "role": "official_labeled_training",
+      "rows": 2539608,
+      "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+      "verification": "existence and size checked; SHA-256 copied from EXP001 immutable release manifest; executor must verify"
+    },
+    {
+      "bytes": 12656831,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/identity_index.parquet",
+      "role": "audited identity_index",
+      "sha256": "11f3ffd79c419725fb51fb5dedbd1d46e94260acbc317e3c4f739a29b366285e",
+      "verification": "existence/size checked; SHA-256 copied from EXP001 audit manifest; executor must verify"
+    },
+    {
+      "bytes": 646,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/label_quarantine.parquet",
+      "role": "audited label_quarantine",
+      "sha256": "5be0e3f1d1a0d3c33154728b4ade64095ae8a8a48a12c08ffbc6fa79c80e8720",
+      "verification": "existence/size checked; SHA-256 copied from EXP001 audit manifest; executor must verify"
+    },
+    {
+      "bytes": 12885211,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet",
+      "role": "audited p0_source_snapshot",
+      "sha256": "13d71ce126767081218692691cc48437be0bc4109af15dc971d29f21f1052534",
+      "verification": "existence/size checked; SHA-256 copied from EXP001 audit manifest; executor must verify"
+    },
+    {
+      "bytes": 137139783,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet",
+      "role": "audited row_metadata",
+      "sha256": "4d905b494976fe89182f944bcaaf8e966369dcebcab1ebe36d255e407e251bbb",
+      "verification": "existence/size checked; SHA-256 copied from EXP001 audit manifest; executor must verify"
+    },
+    {
+      "bytes": 7965891,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/structure-identity-map-9423f90ec08b941a-e3ea00987d0c19b9.parquet",
+      "role": "audited structure_identity_map",
+      "sha256": "592d667dc2a5291a1129fcbbd8e3cc0607bba9ed929b32c0ba8a22e29a364d65",
+      "verification": "existence/size checked; SHA-256 copied from EXP001 audit manifest; executor must verify"
+    }
+  ],
+  "preparation_validation": {
+    "config_and_asset_checks": "passed",
+    "no_exp002_runner_exists_yet": true,
+    "original_baseline_and_code_preserved": true,
+    "project_tests": "88 passed, 10 subtests passed in 2.13s"
+  },
+  "prepared_utc": "2026-09-17T15:59:26.856958+00:00",
+  "provenance_files": [
+    {
+      "bytes": 7210,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/data_manifest.json",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 8357,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/audit_manifest.json",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "796215258de12eafc22258c22c7a34bd497ffa54ac1241f8f01f0e438007065e",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 3693,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/audit_validation_manifest.json",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "1e4646570b268a5af5faccdecdd0c4254582406c91756675201048cd0895c3f2",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 3199,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/splits_manifest.json",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "a0e37eb10d34489286837474b3b68ff6a2eb4f22ea7dcdacf74f2dae99dbbea8",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 981,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/analogue_environment_freeze.txt",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "9ef10964126c2957991b20c52854900aa105d12bec7dc1c7c230c445bbb1abe4",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 924,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/bootstrap_environment.txt",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "9f209176915dbaa8d416f26cf29b7ca55922251b995022739cb35568289a9d83",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 4801,
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp001_evidence_review_20260917.json",
+      "role": "existing provenance manifest/environment record",
+      "sha256": "6e7861c50d8f115c07fe21398b752c2c45d3c7834e6bb79ee563d1ef4fb03fb4",
+      "verification": "bytes and hash checked during handoff preparation"
+    }
+  ],
+  "public_assets": [
+    {
+      "bytes": 378349391,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/public_analogue/2026-09-17/coconut_candidates/coco_fp.npy",
+      "role": "existing deployed public analogue asset",
+      "sha256": "5d960d7355e0e10b22f1b2fa97c9fde37e86ddffbea8e562ec1873bdbb0e5f88",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 3491240,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/public_analogue/2026-09-17/coconut_candidates/coco_mass.npy",
+      "role": "existing deployed public analogue asset",
+      "sha256": "2b2af92c3185fa8cd52a4a3e3e7fd7eda4d94e8b9402662a3a4c55ffb13c6e5c",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 41450156,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/public_analogue/2026-09-17/coconut_candidates/coco_meta.pkl",
+      "role": "existing deployed public analogue asset",
+      "sha256": "29eab3083adcb329b52ac7909b4d3ce21f9f95a4008a93356bc526310ab44091",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 55568,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/public_analogue/2026-09-17/coconut_candidates/fp_bits.npy",
+      "role": "existing deployed public analogue asset",
+      "sha256": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 144110162,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/public_analogue/2026-09-17/fp_model/fp_model_s2.pt",
+      "role": "existing deployed public analogue asset",
+      "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147",
+      "verification": "bytes and hash checked during handoff preparation"
+    },
+    {
+      "bytes": 8560230,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/public_analogue/2026-09-17/ranker_features/rank_train.npz",
+      "role": "existing deployed public analogue asset",
+      "sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d",
+      "verification": "bytes and hash checked during handoff preparation"
+    }
+  ],
+  "repo_root": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001",
+  "reuse_map": {
+    "casmi_exp001/adducts.py": "tested ion arithmetic; audit any added v2 forms",
+    "casmi_exp001/analogue.py": "encoder architecture/preprocessing reference and P0 bridge only; not an EXP002 trainer",
+    "casmi_exp001/audit.py": "read audited schemas and deterministic group/view selection; do not invoke old output-writing split stage",
+    "casmi_exp001/baselines.py": "source-aware candidate/query/index abstractions; old B2 is a fallback, not the public ranker",
+    "casmi_exp001/config.py": "do not reuse validator: it forbids leaderboard submission and new models",
+    "casmi_exp001/evaluation.py": "zero-credit, paired bootstrap, decomposition and leakage assertions",
+    "casmi_exp001/normalization.py": "official documented scorer identity; verify RDKit version",
+    "casmi_exp001/p1.py": "old 738827-row catalog diagnostic; do not substitute its catalog in this experiment",
+    "casmi_exp001/util.py": "hashing and atomic records; inspect EXP001-specific output defaults before reusing",
+    "scripts/build_analogue_submission.py": "existing notebook builder reference; inspect before adapting; must target separate EXP002 output",
+    "scripts/slurm_analogue_bridge.sh": "existing scheduled example, not the EXP002 stage",
+    "scripts/slurm_analogue_gpu_smoke.sh": "existing Slurm resource syntax only; hard-coded EXP001 paths"
+  },
+  "scheduler": {
+    "allocation_obtained": false,
+    "checked_read_only": true,
+    "gpu_type_seen": "h100",
+    "partitions_seen": [
+      "research",
+      "research_cpu"
+    ]
+  },
+  "separate_coverage_catalog_not_to_use": {
+    "processed_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/coconut-keys-be98264b0bfdcf080e3f7fc3/identities.parquet",
+    "processed_unique_scored_identities": 476438,
+    "raw_rows": 738827
+  },
+  "source_head": "81e7654265f7b6ecda2dcabd57456ec8bc8c8273",
+  "sources": [
+    {
+      "checked": "2026-09-17",
+      "status": "read; installed CLI help also checked",
+      "url": "https://github.com/Kaggle/kaggle-cli/blob/main/docs/competitions.md"
+    },
+    {
+      "checked": "2026-09-17",
+      "status": "read; local installed sklearn version 1.9.1",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html"
+    },
+    {
+      "checked": "2026-09-17",
+      "status": "web fetch failed; not newly verified",
+      "url": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/overview/evaluation"
+    }
+  ],
+  "status": "handoff_only_no_exp002_execution"
+}

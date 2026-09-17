@@ -1,5 +1,7 @@
 # EXP001 stage 2: catalog expansion and hard-negative ranking
 
+> Superseded as the immediate next experiment by the user's subsequent instruction to train first. Execute `EXPERIMENT_002.md` and `configs/exp002.yaml`; the ChEBI/P2 matrix below is retained as a deferred historical proposal, not a training prerequisite.
+
 Planning version: 2026-09-17, based on analysis commit `7b1894c`.
 Status: recommended design; no new assets, splits, models, or predictions have been produced. This document is not an executable configuration. Commit the resolved asset/split/config manifests before scoring.
 

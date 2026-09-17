@@ -315,3 +315,12 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Use fresh 256 development / 512 confirmation identities and initially 2,048 training identities; profile 64 development queries before scaling. Automatic candidate-row early stopping is disabled. Final comparisons retain analogue evidence.
 - Select one challenger before confirmation. Proposed practical gates: +0.010 R2 MRR and positive paired interval; R1 lower interval above -0.010; runtime <=1.5x control. Gates, hashes, and execution config must be frozen before scored comparisons. No additional leaderboard probes.
 - The clean local control is a refit, not the public 0.296 model. Compare the deployment anchor descriptively on development, preserving unknown public-asset exposure caveats. Full v2 remains at ec84871; current v5 and config unchanged.
+
+## Experiment 002 authorization and training-first handoff (2026-09-17)
+
+- The user explicitly authorized GPU inference/training, isolated environments, downloads/research and direct Kaggle submission, and requested a detailed handoff for another agent. These newer instructions supersede EXP001's old training/submission restriction for EXP002; AGENTS.md remains intact.
+- `EXPERIMENT_002.md`, `configs/exp002.yaml` and `docs/EXP002_EXECUTION_HANDOFF.md` specify a fixed-P1 training experiment. Defer the older ChEBI/P2 matrix; train real pilot/full uniform and hard-negative 25-feature rankers with the frozen public encoder. Coverage is measured inside the same evaluation.
+- Pin the actual deployed 436,389-entry COCONUT fingerprint catalog, distinct from the earlier 738,827-row raw/key-table coverage resource. Inputs and observed schemas are recorded in `manifests/exp002/input_snapshot.json`.
+- Separate clean-fit comparison against raw fingerprint ranking from the exposure-uncertain public-author deployment anchor. One selected project model may proceed to the untouched confirmation and one authorized scored submission only if the recorded gates pass.
+- Executor must implement its own scoped runner/validator; do not weaken `casmi_exp001/config.py`, which rejects this scope. Preserve v2/ec84871, v4/v5, original split/asset manifests and notebook files.
+- Preparation performed no EXP002 fit, prediction, GPU allocation, model/data download or Kaggle submission. New EXP002 budgets are protocol defaults, not inferred remaining EXP001 resources.

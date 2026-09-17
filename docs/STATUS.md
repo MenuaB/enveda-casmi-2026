@@ -251,3 +251,10 @@ Update with the exact environment activation, working directory, stage command, 
 - Validation: documentation-only change; checked diff whitespace, source links, planned comparison/gate consistency, and unchanged notebook/config/code. No new accuracy claims or code tests were needed.
 - Exact next handoff command: `cat docs/EXP001_STAGE2_PLAN.md`. Then implement catalog pinning, fresh splits, and the local adapter before any new outcome inspection. A stage-2 executable command does not exist yet.
 - No remote backup configured; local commit only.
+
+## Experiment 002 handoff prepared (2026-09-17)
+
+- The current next experiment is `EXPERIMENT_002.md`, superseding the earlier ChEBI/P2 stage-2 plan as an immediate prerequisite. The user authorized the executor to train/infer on GPUs, manage environments/downloads and submit directly under the protocol gate.
+- Start with `cat docs/EXP002_EXECUTION_HANDOFF.md`. Exact config is `configs/exp002.yaml`; verified/pinned inputs are in `manifests/exp002/input_snapshot.json`; ongoing execution status belongs in `docs/EXP002_STATUS.md`.
+- Source revision at preparation: 81e7654; this entry is contained in the subsequent handoff commit. No EXP002 runner/model exists yet. No compute jobs, downloads of data/models, new predictions or submissions were started; EXP001 remains unchanged.
+- Executor owns the implementation and first real pilot fit. No need to seek repeated authorization for the explicitly granted actions. Local Git only; no remote backup configured.
