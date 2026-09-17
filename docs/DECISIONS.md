@@ -284,3 +284,10 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Date: 2026-09-17
 - Rule: a notebook run and a competition submission are distinct. Use only the documented kernel-version submission command after a completed notebook has produced submission.csv; verify the submission ID before reporting success.
 - Avoidance: no direct file-only uploads, diagnostic probe notebooks, extra notebook versions, or repeat submissions without a concrete documented failure or planned comparison.
+
+## D025 — optimize the dominant analogue-search path before further iteration
+
+- Date: 2026-09-17
+- Observation: completed version 2 took 3,328 seconds; static candidate setup took about 323 seconds, while the 400-molecule ranking loop took about 3,020 seconds.
+- Decision: cache static candidate/index artifacts but prioritize an output-equivalent acceleration of the analogue-search loop. No speed optimization may alter candidate membership, score logic, or ranking without a fixed-fixture equivalence check.
+- Submission discipline: use non-submitting execution for speed verification; reserve leaderboard submissions for pre-registered scientific tests.

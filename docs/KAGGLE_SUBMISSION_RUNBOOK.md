@@ -27,3 +27,11 @@ Actual submission: ID 56300153, created 2026-09-17T08:45:12Z from notebook versi
 5. Confirm the submission ID and score using: .venv/bin/kaggle competitions submissions COMPETITION.
 
 Do not use a direct file-only submission for this Code Competition. Do not call a notebook run a submission. Do not launch probe notebooks, new versions, or repeated submissions unless a concrete failure requires a repair or the experiment plan explicitly calls for a new comparison.
+
+## Iteration-speed rule
+
+Measured version-2 timing: 3,328 seconds total. Static pool setup ended at about 323 seconds; ranking the 400 hidden molecules consumed about 3,020 seconds. The supplied fingerprint model logged CPU execution, and mass-shifted analogue search is the dominant cost.
+
+Before further leaderboard variants, cache immutable candidate fingerprints, masses, keys, and the representative reference-spectrum index as Kaggle input datasets. This can remove repeated setup but is expected to save only minutes. The high-value optimization target is the analogue-search loop: profile it, parallelize/vectorize only with output-equivalence checks, and compare the resulting submission.csv byte-for-byte or rank-for-rank on a fixed local fixture before using it on Kaggle. Do not change ranking logic merely to reduce runtime.
+
+Do not consume leaderboard submissions for infrastructure checks. Build and verify the accelerated notebook locally or in a non-submitting Kaggle run first; use a competition submission only for a pre-registered scientific comparison.
