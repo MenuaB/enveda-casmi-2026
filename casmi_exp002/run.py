@@ -223,7 +223,7 @@ def _query_rows(config: dict[str, Any], cohorts: set[str]) -> list[dict[str, Any
     wanted=[x for x in qs if x["identity"] in ids and x["view_rank"]==0]
     audit=json.loads((root/"manifests/audit_manifest.json").read_text()); train=json.loads((root/"manifests/data_manifest.json").read_text()); path=next(Path(x["path"]) for x in train["records"] if x.get("role")=="official_labeled_training")
     byidx={int(x["row_index"]):x for x in wanted}; pf=pq.ParquetFile(path); result=[]; start=0
-    cols=["precursor_mz","adduct","ms2_mzs","ms2_normalized_intensities","ingest_lib"]
+    cols=["precursor_mz","adduct","ms2_mzs","ms2_normalized_intensities","ingest_lib","instrument_type","collision_energy_ev","ionization_mode"]
     for group in range(pf.num_row_groups):
         n=pf.metadata.row_group(group).num_rows; local=[x-start for x in byidx if start<=x<start+n]
         if local:
@@ -255,6 +255,35 @@ def stage_features_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
     dest=output_root(config)/"features"; dest.mkdir(parents=True,exist_ok=True); path=dest/"pilot_restricted.npz"; np.savez_compressed(path,records=np.asarray(out,dtype=object))
     payload={"stage":"features_pilot","created_utc":utc_now(),"provider":FEATURE_VERSION,"restricted_provider":True,"restriction":"direct-library, analogue, and fragment channels are not yet computed; artifact is pilot-only and cannot be selected/deployed","queries":len(out),"path":str(path),"sha256":sha256_file(path),"dimension":25}
     atomic_json(mpath(root,"feature_schema.json"),payload); _record(root,"features_pilot","completed",manifest_sha256=sha256_file(mpath(root,"feature_schema.json"))); return payload
+
+
+def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Cache actual frozen-v2 encoder logits for train/development only.
+
+    This is deliberately a separate GPU checkpoint: it has no labels as model
+    inputs, emits no candidate lists, and rejects confirmation explicitly.
+    """
+    root=root_from_config(config)
+    rows=_query_rows(config,{"training","development"})
+    if any(x["cohort"] == "confirmation" for x in rows):
+        raise Exp002Error("Confirmation identities may not enter encoder-logit preparation")
+    from casmi_exp001.analogue import _model, _logits
+    pool=_candidate_pool(config)
+    converted=[]
+    for row in rows:
+        converted.append({**row, "instrument_type":row.get("instrument_type"),
+                          "collision_energy_ev":row.get("collision_energy_ev"),
+                          "ionization_mode":row.get("ionization_mode")})
+    model,device,info=_model(root,pool["nbits"])
+    started=time.monotonic(); values=_logits(model,device,converted)
+    expected={str(x["identity"]) for x in rows}
+    if set(values) != expected: raise Exp002Error("Encoder output identity alignment mismatch")
+    dest=output_root(config)/"encoder"; dest.mkdir(parents=True,exist_ok=True)
+    path=dest/"train_development_logits.npz"
+    identities=np.asarray(sorted(values),dtype="U14"); logits=np.stack([values[x] for x in identities]).astype(np.float32)
+    np.savez_compressed(path,identities=identities,logits=logits)
+    payload={"stage":"encoder_logits","created_utc":utc_now(),"cohorts":["training","development"],"confirmation_included":False,"queries":len(rows),"shape":list(logits.shape),"path":str(path),"sha256":sha256_file(path),"seconds":time.monotonic()-started,"model":info,"checkpoint_sha256":sha256_file(Path(config["paths"]["external_assets_root"])/config["features"]["encoder_asset"])}
+    atomic_json(mpath(root,"encoder_logits.json"),payload); _record(root,"encoder_logits","completed",manifest_sha256=sha256_file(mpath(root,"encoder_logits.json"))); return payload
 
 
 def _fit(records: np.ndarray, config: dict[str, Any], arm: str):
@@ -318,8 +347,8 @@ def stage_evaluate_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
 
 
 def main() -> None:
-    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","features_pilot","train_pilot","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
-    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"features_pilot":stage_features_pilot,"train_pilot":stage_train_pilot,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
+    ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=["preflight","split","assets","encoder_logits","features_pilot","train_pilot","evaluate_pilot"]); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
+    fn={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,"features_pilot":stage_features_pilot,"train_pilot":stage_train_pilot,"evaluate_pilot":stage_evaluate_pilot}[args.stage]
     try:
         result=fn(config,args.config); print(json.dumps({"stage":args.stage,"status":"completed","summary":result},default=str))
     except Exception as exc:
