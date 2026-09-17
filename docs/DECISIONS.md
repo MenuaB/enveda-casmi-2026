@@ -264,3 +264,10 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Evidence: the compliant notebook push reached `SaveKernel` and returned HTTP 403; it created neither kernel nor run. The account independently reports 30.00 remaining GPU-hours and can perform competition/data/leaderboard reads.
 - Required external action: authenticate interactively with `.venv/bin/kaggle auth login --force`, or configure a Kaggle personal/API token authorized for `kernels.editor` (plus ordinary competition access) in the local credential store. Never paste the secret into chat, source control, status files, or logs.
 - Retry command: `.venv/bin/kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400`. Once it creates the notebook, monitor with `.venv/bin/kaggle kernels status menoobedrosian/exp001-public-analogue-reproduction`; the notebook itself commits `submission.csv` under the Code Competition route.
+
+## D022 — complete the Kaggle OAuth login from an interactive terminal
+
+- Date: 2026-09-17
+- Observation: `kaggle auth login --force --no-launch-browser` requested the broad `resources.admin:*` scope but terminated at its one-time-code prompt with EOF because the experiment runner has no interactive stdin. It did not refresh authentication.
+- Decision: require this one user-operated, external authorization action rather than exposing a verification code or token through chat. Run `.venv/bin/kaggle auth login --force` in an interactive shell on this machine, complete the browser flow, and enter its code there.
+- Next: rerun the already committed notebook push unchanged. If it remains 403, verify Kaggle web enrollment/rule acceptance for the competition; do not change experiment code, inputs, or scoring on speculation.
