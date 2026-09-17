@@ -278,3 +278,9 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Evidence: accepted Kaggle notebook version 1 loaded a mutable author dataset whose `rank_train.npz` had 31 features, then failed because the accompanying public `rank_features` code returns 25. The locally pinned author file has 142,762 rows x 25 columns and is hash-identical to the private version-1 snapshot.
 - Decision: replace only `prvsiyan/casmi26-ranker-features` with private snapshot `menoobedrosian/casmi-exp001-ranker-features-v1` in notebook inputs. Do not append zero columns, truncate training data, or claim a repaired ranker without a matching asset.
 - Scope: input-version pin only; architecture, candidate sources, public notebook inference code, metric, and test labels are unchanged.
+
+## D024 — minimal Kaggle Code Competition execution discipline
+
+- Date: 2026-09-17
+- Rule: a notebook run and a competition submission are distinct. Use only the documented kernel-version submission command after a completed notebook has produced submission.csv; verify the submission ID before reporting success.
+- Avoidance: no direct file-only uploads, diagnostic probe notebooks, extra notebook versions, or repeat submissions without a concrete documented failure or planned comparison.

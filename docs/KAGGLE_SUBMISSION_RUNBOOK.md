@@ -17,3 +17,13 @@ Submitted solution: author-derived public analogue-retrieval baseline reproducti
 We did not train a new reranker, generator, or fingerprint model. Any leaderboard score is a public-baseline compatibility result, not evidence of our own model development.
 
 Actual submission: ID 56300153, created 2026-09-17T08:45:12Z from notebook version 2; status was PENDING when recorded.
+
+## Required minimal workflow
+
+1. Commit the exact notebook and metadata.
+2. Run exactly one notebook version with: .venv/bin/kaggle kernels push -p kaggle_submission --accelerator GPU -t 32400.
+3. Confirm that version reaches COMPLETE and that its output contains submission.csv.
+4. Submit that exact output with: .venv/bin/kaggle competitions submit COMPETITION -f submission.csv -k NOTEBOOK_SLUG -v VERSION -m MESSAGE.
+5. Confirm the submission ID and score using: .venv/bin/kaggle competitions submissions COMPETITION.
+
+Do not use a direct file-only submission for this Code Competition. Do not call a notebook run a submission. Do not launch probe notebooks, new versions, or repeated submissions unless a concrete failure requires a repair or the experiment plan explicitly calls for a new comparison.
