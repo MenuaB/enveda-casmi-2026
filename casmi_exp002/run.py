@@ -306,16 +306,22 @@ def stage_features_pilot_full(config: dict[str, Any], config_path: Path) -> dict
     atomic_json(manifest_path,payload); _record(root,"features_pilot_full","completed",manifest_sha256=sha256_file(manifest_path)); return payload
 
 
-def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
-    """Cache actual frozen-v2 encoder logits for train/development only.
-
-    This is deliberately a separate GPU checkpoint: it has no labels as model
-    inputs, emits no candidate lists, and rejects confirmation explicitly.
-    """
+def _stage_encoder_logits(config: dict[str, Any], *, cohorts: set[str], filename: str,
+                          manifest_name: str, require_frozen_selection: bool) -> dict[str, Any]:
+    """Cache fused frozen-encoder logits for one explicitly permitted cohort set."""
     root=root_from_config(config)
-    rows=_query_rows(config,{"training","development"},primary_only=False)
-    if any(x["cohort"] == "confirmation" for x in rows):
-        raise Exp002Error("Confirmation identities may not enter encoder-logit preparation")
+    if require_frozen_selection:
+        selection_path=mpath(root,"selection.json")
+        if not selection_path.is_file():
+            raise Exp002Error("Confirmation encoder logits require a frozen development selection")
+        selection=json.loads(selection_path.read_text())
+        if selection.get("selected_arm") not in {"uniform","hard_negative"}:
+            raise Exp002Error("Confirmation remains sealed because development selected no model")
+    elif "confirmation" in cohorts:
+        raise Exp002Error("Confirmation encoder logits require the sealed confirmation stage")
+    rows=_query_rows(config,cohorts,primary_only=False)
+    if {str(x["cohort"]) for x in rows} - cohorts:
+        raise Exp002Error("Encoder cohort alignment mismatch")
     from casmi_exp001.analogue import _model, _logits, _prep
     pool=_candidate_pool(config)
     model,device,info=_model(root,pool["nbits"])
@@ -350,11 +356,30 @@ def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str,
     expected={str(x["identity"]) for x in rows}
     if not set(values).issubset(expected): raise Exp002Error("Encoder output identity alignment mismatch")
     dest=output_root(config)/"encoder"; dest.mkdir(parents=True,exist_ok=True)
-    path=dest/"train_development_logits.npz"
+    path=dest/filename
     identities=np.asarray(sorted(values),dtype="U14"); logits=np.stack([values[x] for x in identities]).astype(np.float32)
     np.savez_compressed(path,identities=identities,logits=logits)
-    payload={"stage":"encoder_logits","created_utc":utc_now(),"cohorts":["training","development"],"confirmation_included":False,"queries":len(expected),"unsupported_empty_view_identities":len(expected)-len(values),"shape":list(logits.shape),"path":str(path),"sha256":sha256_file(path),"seconds":time.monotonic()-started,"model":info,"checkpoint_sha256":sha256_file(Path(config["paths"]["external_assets_root"])/config["features"]["encoder_asset"])}
-    atomic_json(mpath(root,"encoder_logits.json"),payload); _record(root,"encoder_logits","completed",manifest_sha256=sha256_file(mpath(root,"encoder_logits.json"))); return payload
+    payload={"stage":"encoder_logits","created_utc":utc_now(),"cohorts":sorted(cohorts),
+             "confirmation_included":"confirmation" in cohorts,"queries":len(expected),
+             "unsupported_empty_view_identities":len(expected)-len(values),"shape":list(logits.shape),
+             "path":str(path),"sha256":sha256_file(path),"seconds":time.monotonic()-started,
+             "model":info,"checkpoint_sha256":sha256_file(Path(config["paths"]["external_assets_root"])/config["features"]["encoder_asset"])}
+    atomic_json(mpath(root,manifest_name),payload)
+    _record(root,manifest_name.removesuffix(".json"),"completed",manifest_sha256=sha256_file(mpath(root,manifest_name)))
+    return payload
+
+
+def stage_encoder_logits(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Cache actual frozen-v2 encoder logits for training and development only."""
+    return _stage_encoder_logits(config,cohorts={"training","development"},
+                                 filename="train_development_logits.npz",manifest_name="encoder_logits.json",
+                                 require_frozen_selection=False)
+
+
+def stage_encoder_logits_confirmation(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Open confirmation logits only after an immutable eligible selection."""
+    return _stage_encoder_logits(config,cohorts={"confirmation"},filename="confirmation_logits.npz",
+                                 manifest_name="encoder_confirmation_logits.json",require_frozen_selection=True)
 
 
 def _fit(records: np.ndarray, config: dict[str, Any], arm: str):
@@ -434,13 +459,17 @@ def stage_evaluate_pilot(config: dict[str, Any], config_path: Path) -> dict[str,
     atomic_json(mpath(root,"pilot_evaluation.json"),payload); _record(root,"evaluate_pilot","completed",manifest_sha256=sha256_file(mpath(root,"pilot_evaluation.json"))); return payload
 
 
-def _full_records(config: dict[str, Any], cohort: str, identities: set[str]) -> list[tuple[Any, ...]]:
+def _full_records(config: dict[str, Any], cohort: str, identities: set[str], *,
+                  encoder_manifest_name: str="encoder_logits.json") -> list[tuple[Any, ...]]:
     """Materialize complete features before sampling, with the protocol R1/R2 masks."""
     root=root_from_config(config)
     from casmi_exp002.provider import features_for_query
     from casmi_exp002.reference import load_reference_library
     import pyarrow.parquet as pq
-    encoder=json.loads(mpath(root,"encoder_logits.json").read_text())
+    encoder_path=mpath(root,encoder_manifest_name)
+    if not encoder_path.is_file():
+        raise Exp002Error(f"Missing frozen encoder manifest for {cohort}: {encoder_manifest_name}")
+    encoder=json.loads(encoder_path.read_text())
     z=np.load(encoder["path"]); logits={str(k):v for k,v in zip(z["identities"],z["logits"],strict=True)}
     assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
     training={str(x["identity"]) for x in assignments if x["cohort"]=="training"}
@@ -476,16 +505,18 @@ def _full_records(config: dict[str, Any], cohort: str, identities: set[str]) -> 
 
 
 def _save_full_records(config: dict[str, Any], *, cohort: str, filename: str,
-                       manifest_name: str, identities: set[str]) -> dict[str, Any]:
-    root=root_from_config(config); records=_full_records(config,cohort,identities)
+                       manifest_name: str, identities: set[str],
+                       encoder_manifest_name: str="encoder_logits.json") -> dict[str, Any]:
+    root=root_from_config(config); records=_full_records(config,cohort,identities,
+                                                          encoder_manifest_name=encoder_manifest_name)
     dest=output_root(config)/"features"; dest.mkdir(parents=True,exist_ok=True); path=dest/filename
     np.savez_compressed(path,records=np.asarray(records,dtype=object))
     supported=sum(1 for r in records if r[5].get("status")=="supported")
     payload={"stage":manifest_name.removesuffix(".json"),"created_utc":utc_now(),"provider":"v2-full-25",
              "dimension":25,"cohort":cohort,"identities":len(identities),"query_regimes":len(records),
              "supported_query_regimes":supported,"path":str(path),"sha256":sha256_file(path),
-             "encoder_manifest_sha256":sha256_file(mpath(root,"encoder_logits.json")),
-             "confirmation_included":False}
+             "encoder_manifest_sha256":sha256_file(mpath(root,encoder_manifest_name)),
+             "confirmation_included":cohort=="confirmation"}
     atomic_json(mpath(root,manifest_name),payload)
     _record(root,payload["stage"],"completed",manifest_sha256=sha256_file(mpath(root,manifest_name)))
     return payload
@@ -669,6 +700,60 @@ def stage_evaluate_development(config: dict[str, Any], config_path: Path) -> dic
     return payload
 
 
+def stage_evaluate_confirmation(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Evaluate the selected model once; this refuses to open an unselected cohort."""
+    import joblib
+    import pyarrow.parquet as pq
+    root=root_from_config(config); selection_path=mpath(root,"selection.json")
+    if not selection_path.is_file(): raise Exp002Error("Confirmation requires a frozen selection manifest")
+    selection=json.loads(selection_path.read_text()); arm=str(selection.get("selected_arm") or "")
+    selected=selection.get("selected_model")
+    if arm not in {"uniform","hard_negative"} or not isinstance(selected,dict):
+        raise Exp002Error("Confirmation remains sealed because development selected no eligible model")
+    model_path=Path(selected["path"])
+    if not model_path.is_file() or sha256_file(model_path)!=selected["sha256"]:
+        raise Exp002Error("Frozen selected-model bytes do not match selection manifest")
+    encoder_manifest=mpath(root,"encoder_confirmation_logits.json")
+    if not encoder_manifest.is_file(): raise Exp002Error("Confirmation requires post-selection encoder logits")
+    train=json.loads(mpath(root,"training_full.json").read_text())
+    assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
+    identities={str(x["identity"]) for x in assignments if x["cohort"]=="confirmation"}
+    schema_path=mpath(root,"feature_schema_confirmation.json")
+    if not schema_path.is_file():
+        _save_full_records(config,cohort="confirmation",filename="confirmation_full_v2.npz",manifest_name="feature_schema_confirmation.json",identities=identities,encoder_manifest_name="encoder_confirmation_logits.json")
+    records=np.load(Path(json.loads(schema_path.read_text())["path"]),allow_pickle=True)["records"]
+    expected={(identity,regime) for identity in identities for regime in ("R1","R2")}
+    if {(str(r[0]),str(r[1])) for r in records}!=expected or len(records)!=len(expected):
+        raise Exp002Error("Confirmation feature records do not cover the sealed cohort exactly")
+    models={"A":joblib.load(train["author_reference"]["path"]),"T":joblib.load(model_path)}
+    if arm=="hard_negative": models["U"]=joblib.load(train["models"]["uniform"]["path"])
+    result={}; details=[]; integrity={"feature_dimension":25,"duplicate_candidate_identities":0,"nonfinite_feature_matrices":0,"same_candidate_membership_across_arms":True}
+    for regime in ("R1","R2"):
+        rows=sorted((r for r in records if r[1]==regime),key=lambda r:str(r[0])); values={"F":[],**{key:[] for key in models}}; ranks={key:[] for key in values}; elapsed={key:0. for key in values}; full_seconds={key:[] for key in values}
+        for identity,_,ids,x,_,detail in rows:
+            if np.asarray(x).shape[1:] != (25,) or not np.isfinite(x).all(): integrity["nonfinite_feature_matrices"]+=1; raise Exp002Error(f"Invalid confirmation features for {identity}")
+            if len(set(np.asarray(ids,dtype=str).tolist()))!=len(ids): integrity["duplicate_candidate_identities"]+=1; raise Exp002Error(f"Duplicate confirmation candidate identity for {identity}")
+            scores={"F":x[:,15] if len(x) else np.empty(0,np.float32)}; score_seconds={"F":0.}
+            for key,model in models.items():
+                started=time.monotonic(); scores[key]=model.predict_proba(x)[:,1] if len(x) else np.empty(0,np.float32); score_seconds[key]=time.monotonic()-started; elapsed[key]+=score_seconds[key]
+            entry={"identity":identity,"regime":regime,**detail,"candidate_count":int(len(ids))}
+            for key,score in scores.items():
+                value,rank=_rank_mrr(ids,score,identity); values[key].append(value); ranks[key].append(rank); entry[f"{key}_rank"]=rank; entry[f"{key}_mrr"]=value; full_seconds[key].append(float(detail.get("feature_seconds",0.))+score_seconds[key])
+            entry["score_seconds"]=score_seconds; entry["full_seconds"]={key:full_seconds[key][-1] for key in values}; details.append(entry)
+        metrics={key:_summary(values[key],ranks[key]) for key in values}
+        if len({metrics[key]["candidate_answer_survival"] for key in values})!=1: integrity["same_candidate_membership_across_arms"]=False; raise Exp002Error("Confirmation candidate membership differs across arms")
+        comparisons={"T_minus_F":_paired(values["F"],values["T"],int(config["seed"])),"T_minus_A":_paired(values["A"],values["T"],int(config["seed"]))}
+        if "U" in values: comparisons["H_minus_U"]=_paired(values["U"],values["T"],int(config["seed"]))
+        medians={key:float(np.median(full_seconds[key])) if full_seconds[key] else float("inf") for key in values}
+        result[regime]={"metrics":metrics,"comparisons":comparisons,"score_seconds":elapsed,"median_full_seconds":medians,"runtime_ratio_vs_author":medians["T"]/medians["A"] if medians["A"] else float("inf")}
+    gate=config["selection"]; r1=result["R1"]; r2=result["R2"]; r2tf=r2["comparisons"]["T_minus_F"]; r2ta=r2["comparisons"]["T_minus_A"]; r1ta=r1["comparisons"]["T_minus_A"]
+    checks={"r2_delta_vs_raw":r2tf["delta_mrr_at_25"]>=gate["confirmation_min_r2_delta_vs_raw"],"r2_delta_vs_author":r2ta["delta_mrr_at_25"]>=gate["confirmation_min_r2_delta_vs_author"],"r2_raw_ci_lower_positive":r2tf["low"]>gate["confirmation_r2_paired_ci_lower_gt"],"r2_author_ci_lower_positive":r2ta["low"]>gate["confirmation_r2_paired_ci_lower_gt"],"r1_author_ci_lower":r1ta["low"]>gate["confirmation_r1_paired_ci_lower_vs_author_gt"],"runtime":r2["runtime_ratio_vs_author"]<=gate["max_runtime_ratio_vs_author"],"integrity":not integrity["nonfinite_feature_matrices"] and not integrity["duplicate_candidate_identities"] and integrity["same_candidate_membership_across_arms"]}
+    dest=output_root(config)/"evaluations"; dest.mkdir(parents=True,exist_ok=True); detail_path=dest/"confirmation_full.json"; atomic_json(detail_path,{"details":details})
+    payload={"stage":"evaluate_confirmation","created_utc":utc_now(),"cohort":"confirmation","identities":len(identities),"selected_arm":arm,"selection_manifest_sha256":sha256_file(selection_path),"feature_schema_sha256":sha256_file(schema_path),"regimes":result,"integrity":integrity,"gate_checks":checks,"gate_passed":all(checks.values()),"submission_permitted":all(checks.values()),"detail_path":str(detail_path),"detail_sha256":sha256_file(detail_path)}
+    atomic_json(mpath(root,"confirmation_evaluation.json"),payload); _record(root,"evaluate_confirmation","completed",manifest_sha256=sha256_file(mpath(root,"confirmation_evaluation.json")))
+    return payload
+
+
 def stage_freeze(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
     root=root_from_config(config); development=json.loads(mpath(root,"development_evaluation.json").read_text()); r1=development["regimes"]["R1"]; r2=development["regimes"]["R2"]
     eligible=[]; sel=config["selection"]
@@ -686,10 +771,12 @@ def stage_freeze(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
 
 def main() -> None:
     stages={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,
+            "encoder_logits_confirmation":stage_encoder_logits_confirmation,
             "features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,
             "train_pilot_full":stage_train_pilot_full,"merge_features_pilot":stage_merge_features_pilot,"evaluate_pilot":stage_evaluate_pilot,"features_train":stage_features_train,
             "features_train_shard":stage_features_train_shard,"merge_features_train":stage_merge_features_train,
-            "train":stage_train,"evaluate_development":stage_evaluate_development,"freeze":stage_freeze}
+            "train":stage_train,"evaluate_development":stage_evaluate_development,"freeze":stage_freeze,
+            "evaluate_confirmation":stage_evaluate_confirmation}
     ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=sorted(stages)); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
     fn=stages[args.stage]
     try:
