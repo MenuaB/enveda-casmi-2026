@@ -13,9 +13,20 @@
   reference loading, query inference, a Kaggle notebook, or a submission.
 - Candidate-pool cache provenance now includes the baseline notebook, train-release,
   deployed COCONUT fingerprint/mass/metadata/bit-index, and model-environment hashes.
-  The bounded profiler run is Slurm job 271930, submitted from repair commit
-  `c58592c`; monitor with `squeue -j 271930` and inspect
-  `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/logs/wrapup-271930.{out,err}`.
+- CPU profile job 271930 completed in 6:03 (8 allocated CPUs; maximum RSS
+  23.75 GiB). It built the 712,199-entry candidate pool in 182 s, loaded the
+  reference data in 12.3 s, and profiled 16 deterministic dummy query groups.
+  Stage totals were direct 8.43 s, analogue 63.69 s, fragmentation 8.01 s,
+  encoder 1.62 s, feature construction 0.20 s, and portable HGB scoring
+  70.81 s. This is runtime evidence only, not accuracy evidence.
+- A compiled portable HGB scorer was then checked on the same fixture (job
+  271933, 1:46, 8 CPUs): baseline scoring took 78.84 s and compiled scoring
+  took 0.0422 s after a 2.04 s compile. Candidate membership and complete rank
+  order matched exactly for every query; maximum probability difference was
+  1.39e-17. This remains a local acceleration control, not a notebook change.
+- Job 271934 is now running the configured 64-query deterministic engineering
+  fixture. Its result will provide the required larger rank-parity check before
+  any deployment artifact is changed.
 - Live Kaggle listing was refreshed: submission 56326260 is COMPLETE with public
   MRR@25 0.265; no additional submission has been made. Required tests:
   `91 passed, 10 subtests passed`.
