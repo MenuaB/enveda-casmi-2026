@@ -280,10 +280,10 @@ def ranker_parity(profile_dir: Path, destination: Path) -> None:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--stage', choices=['compile', 'profile', 'ranker-parity'], required=True)
+    parser.add_argument('--stage', choices=['compile', 'fixture', 'profile', 'ranker-parity'], required=True)
     parser.add_argument('--profile-dir', type=Path)
     args = parser.parse_args()
-    if args.stage in {'profile', 'ranker-parity'} and not os.environ.get('SLURM_JOB_ID'):
+    if args.stage in {'fixture', 'profile', 'ranker-parity'} and not os.environ.get('SLURM_JOB_ID'):
         raise RuntimeError('Run this engineering workload in a Slurm allocation')
     config = yaml.safe_load((ROOT / 'configs/exp002_wrapup.yaml').read_text())
     suffix = os.environ.get('SLURM_JOB_ID', f'local-{os.getpid()}')
@@ -299,6 +299,9 @@ def main():
         print(f'COMPILE_COMPLETE {destination}', flush=True)
     elif args.stage == 'profile':
         profile(config, destination)
+    elif args.stage == 'fixture':
+        fixture_config = {**config, 'profile_query_count': int(config['fixture_query_count'])}
+        profile(fixture_config, destination)
     else:
         if args.profile_dir is None:
             raise RuntimeError('--profile-dir is required for ranker-parity')
