@@ -21,6 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path('/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/wrapup')
+RUNTIME_CELL_INDICES = (2, 6, 7, 10, 12, 14, 15, 17, 18, 20)
 
 
 def digest(path):
@@ -31,24 +32,57 @@ def digest(path):
     return h.hexdigest()
 
 
+def manifest_record(manifest, role):
+    records = [record for record in manifest['records'] if record.get('role') == role]
+    if len(records) != 1:
+        raise RuntimeError(f'Expected exactly one {role!r} record, found {len(records)}')
+    record = records[0]
+    path = Path(record['path'])
+    if not path.is_file():
+        raise FileNotFoundError(f'{role} path is missing: {path}')
+    return record
+
+
+def runtime_provenance(notebook_hash, manifest, paths):
+    """Inputs that make a cached candidate pool reusable."""
+    train = manifest_record(manifest, 'official_labeled_training')
+    payload = {
+        'baseline_notebook_sha256': notebook_hash,
+        'train_release_sha256': train['sha256'],
+        'catalog_sha256': {
+            name: digest(path)
+            for name, path in sorted(paths.items())
+            if name in {'coco_fp.npy', 'coco_mass.npy', 'coco_meta.pkl', 'fp_bits.npy'}
+        },
+        'environment_freeze_sha256': digest(ROOT / 'manifests/analogue_environment_freeze.txt'),
+    }
+    payload['cache_key'] = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(',', ':')).encode()
+    ).hexdigest()
+    return payload
+
+
 def native_runtime(destination):
     """Extract executable definitions, never notebook fitting or output cells."""
     config = yaml.safe_load((ROOT / 'configs/exp002_wrapup.yaml').read_text())
     raw = subprocess.check_output(['git', 'show', f"{config['baseline_commit']}:{config['baseline_notebook']}"], cwd=ROOT)
     notebook = json.loads(raw)
     manifest = json.loads((ROOT / 'manifests/data_manifest.json').read_text())
-    train = next(Path(r['path']) for r in manifest['records'] if r.get('role') == 'official_labeled_training')
+    train = Path(manifest_record(manifest, 'official_labeled_training')['path'])
+    test = Path(manifest_record(manifest, 'dummy_test_interface_only')['path'])
     base = ROOT / 'data/external/public_analogue/2026-09-17'
     paths = {p.name: str(p.resolve()) for p in (base / 'coconut_candidates').iterdir() if p.is_file()}
     model = json.loads((ROOT / 'manifests/exp002/selection.json').read_text())['selected_model']
     paths['full_hard_negative.joblib'] = model['path']
     header = ('import os, glob, time, pickle, math\n'
               'import numpy as np, pandas as pd, pyarrow.parquet as pq, pyarrow as pa\n'
-              f'TRAIN={str(train)!r}\nTEST={str(train.parent / "test.parquet")!r}\n'
+              f'TRAIN={str(train)!r}\nTEST={str(test)!r}\n'
               f'_PATHS={paths!r}\ndef find(name): return _PATHS[name]\n'
               'HAVE_RDKIT=True\nT0=time.time()\n')
     cells = []
-    for index in [2, 6, 7, 10, 12, 14, 15, 16, 17, 18, 20]:
+    for index in RUNTIME_CELL_INDICES:
+        if notebook['cells'][index]['cell_type'] != 'code':
+            raise RuntimeError(f'Notebook cell {index} must be code, got {notebook["cells"][index]["cell_type"]}')
         source = ''.join(notebook['cells'][index]['source'])
         if index == 18:
             source = source.replace("sorted(glob.glob('/kaggle/input/**/fp_model_*.pt', recursive=True))",
@@ -56,11 +90,13 @@ def native_runtime(destination):
         cells.append(source)
     path = destination / 'native_runtime.py'
     path.write_text(header + '\n\n'.join(cells))
+    compile(path.read_text(), str(path), 'exec')
     spec = importlib.util.spec_from_file_location('exp002_native_runtime', path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
-    return module, hashlib.sha256(raw).hexdigest()
+    notebook_hash = hashlib.sha256(raw).hexdigest()
+    return module, notebook_hash, runtime_provenance(notebook_hash, manifest, paths)
 
 
 def profile(config, destination):
@@ -70,12 +106,12 @@ def profile(config, destination):
     workers = config['cpu_workers']
     torch.set_num_threads(workers)
     set_num_threads(workers)
-    module, notebook_hash = native_runtime(destination)
+    module, notebook_hash, provenance = native_runtime(destination)
     setup = {}
     start = time.perf_counter()
     module.load_model()
     setup['encoder_load'] = time.perf_counter() - start
-    cache = DATA / ('native_pool_' + notebook_hash[:16] + '.pkl')
+    cache = DATA / ('native_pool_' + provenance['cache_key'][:16] + '.pkl')
     start = time.perf_counter()
     if cache.exists():
         pool = object.__new__(module.Pool)
@@ -139,7 +175,8 @@ def profile(config, destination):
         print('PROFILE_QUERY', json.dumps(entry), flush=True)
         (destination / 'profile.partial.json').write_text(json.dumps(details, indent=2))
     np.savez_compressed(destination / 'native_fixtures.npz', records=np.array(fixtures, dtype=object))
-    payload = {'baseline_notebook_sha256': notebook_hash, 'execution_commit': subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
+    payload = {'baseline_notebook_sha256': notebook_hash, 'cache_provenance': provenance,
+               'execution_commit': subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
                'slurm_job_id': os.environ['SLURM_JOB_ID'], 'device': module._MODEL[1],
                'cpu_workers': workers, 'setup_seconds': setup, 'queries': details,
                'stage_seconds': {k: sum(x['seconds'][k] for x in details) for k in details[0]['seconds']},
@@ -150,14 +187,24 @@ def profile(config, destination):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--stage', choices=['profile'], required=True)
+    parser.add_argument('--stage', choices=['compile', 'profile'], required=True)
     args = parser.parse_args()
-    if not os.environ.get('SLURM_JOB_ID'):
+    if args.stage == 'profile' and not os.environ.get('SLURM_JOB_ID'):
         raise RuntimeError('Run this engineering workload in a Slurm allocation')
     config = yaml.safe_load((ROOT / 'configs/exp002_wrapup.yaml').read_text())
-    destination = DATA / f"{args.stage}-{os.environ['SLURM_JOB_ID']}"
+    suffix = os.environ.get('SLURM_JOB_ID', f'local-{os.getpid()}')
+    destination = DATA / f"{args.stage}-{suffix}"
     destination.mkdir(parents=True, exist_ok=False)
-    profile(config, destination)
+    if args.stage == 'compile':
+        _, notebook_hash, provenance = native_runtime(destination)
+        (destination / 'compile.json').write_text(json.dumps({
+            'baseline_notebook_sha256': notebook_hash,
+            'cache_provenance': provenance,
+            'execution_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        }, indent=2))
+        print(f'COMPILE_COMPLETE {destination}', flush=True)
+    else:
+        profile(config, destination)
 
 
 if __name__ == '__main__':
