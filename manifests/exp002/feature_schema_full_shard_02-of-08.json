@@ -1,0 +1,12 @@
+{
+  "confirmation_included": false,
+  "created_utc": "2026-09-18T00:21:46.612143+00:00",
+  "dimension": 25,
+  "encoder_manifest_sha256": "8165cf7c0b5b0d97517cd58185a28443499d21896720b003845d434b5f815044",
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/pilot_full_v2.shard-02-of-08.npz",
+  "provider": "v2-full-25",
+  "queries": 16,
+  "query_regimes": 32,
+  "sha256": "7cf42e9078ab84a934ce503ef1274c3578283a9a2908441ce3985f8a5abee6e8",
+  "stage": "features_pilot_full"
+}

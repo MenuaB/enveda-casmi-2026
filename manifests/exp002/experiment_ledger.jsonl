@@ -13,3 +13,13 @@
 {"detail": "CPU job 271128 cancelled after 01:20:50 before any feature artifact was written; equivalent vectorized pilot rerun as 271230", "stage": "features_pilot_full", "status": "cancelled", "timestamp_utc": "2026-09-18T00:28:00+00:00"}
 {"detail": "CPU job 271230 cancelled after 01:38:02 before any feature artifact was written; rerun 271290 loads vectorized representative selection", "stage": "features_pilot_full", "status": "cancelled", "timestamp_utc": "2026-09-18T02:06:00+00:00"}
 {"manifest_sha256": "8165cf7c0b5b0d97517cd58185a28443499d21896720b003845d434b5f815044", "stage": "encoder_logits", "status": "completed", "timestamp_utc": "2026-09-17T19:10:00.004598+00:00"}
+{"manifest_sha256": "3fd3005caafa3aec65333bd6aae30a2154652822a8d31d26cb8ab7dc60d4d9da", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T00:19:43.473471+00:00"}
+{"manifest_sha256": "ba8afde57af0a3912ac8cb4d65bcc52c2aeb7d6466c7ccbd8430ab95be14a408", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T00:19:54.099719+00:00"}
+{"manifest_sha256": "8445bcc97e7ccab9032b3f987cdb297541a5c01f38fb4c835130b0957591fb2e", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T00:21:46.618308+00:00"}
+{"manifest_sha256": "df54dec3adfa995e4d1129c545541af7a6f76475e335e51165711c9caeb20257", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T00:22:17.334044+00:00"}
+{"manifest_sha256": "c1fc5311a1d2b39dd7822f894fc3b620c69fd213e7c3723c3644c6c5fafff26e", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T00:24:13.256353+00:00"}
+{"manifest_sha256": "42f3d61ea4ce53f1e31cca14bf6fcf9afcb69c7dc45deaeb6e2451873b028a08", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T00:24:30.419491+00:00"}
+{"manifest_sha256": "828c8a18674898f6027b341a50edbba9cf61a2ed3340eb91c6424f7e07e692d8", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T01:29:33.549953+00:00"}
+{"manifest_sha256": "1a9d298a2a55f72ea7f8aa8707734597a602cbfd4ad0835d6264deb2c247501a", "stage": "features_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T01:29:40.637330+00:00"}
+{"manifest_sha256": "a33ebedfa2f978afb07b8e73a81fd65f2e51c9de14b066a8379914ce668a461d", "stage": "merge_features_pilot", "status": "completed", "timestamp_utc": "2026-09-18T01:29:43.783607+00:00"}
+{"manifest_sha256": "420f0c3f1ea4a73b0d5f5e6c8333a7d2c7595bd96e39f4b40bee1f622e65a716", "stage": "train_pilot_full", "status": "completed", "timestamp_utc": "2026-09-18T01:30:16.730793+00:00"}
