@@ -1,0 +1,17 @@
+{
+  "stage": "submit",
+  "competition": "enveda-CASMI26-molecule-id-mass-spectra",
+  "notebook": "menoobedrosian/exp002-p1-frozen-trained-reranker",
+  "notebook_version": 7,
+  "submission_id": 56326260,
+  "submitted_utc": "2026-09-18T09:10:24.027000+00:00",
+  "status": "PENDING",
+  "message": "EXP002 frozen P1 trained ranker; local confirmation gate passed",
+  "csv_path": "runs/exp002/kaggle-output-v7/submission.csv",
+  "csv_sha256": "a79c96c8de74f4984dcf4a90e8c8925a2e077523a60b35fbe127a37a4b82bc71",
+  "rows": 400,
+  "max_smiles_per_row": 25,
+  "fallback_ccO_rows": 0,
+  "confirmation_gate_passed": true,
+  "additional_submission_permitted": false
+}

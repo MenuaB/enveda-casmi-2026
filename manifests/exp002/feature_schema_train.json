@@ -1,0 +1,112 @@
+{
+  "cohort": "training",
+  "confirmation_included": false,
+  "created_utc": "2026-09-18T04:21:52.929238+00:00",
+  "dimension": 25,
+  "encoder_manifest_sha256": "8165cf7c0b5b0d97517cd58185a28443499d21896720b003845d434b5f815044",
+  "identities": 2048,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.npz",
+  "provider": "v2-full-25",
+  "query_regimes": 4096,
+  "sha256": "228976b55a374a4357b3580d98f88ebcb90c60cecb1e219083c46338415c27a9",
+  "shard_inputs": [
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_00-of-16.json",
+      "manifest_sha256": "615e357d9d3451e022f668245de41a8bf5b4fae04dbd6ecefcb6bb2f760612bb",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-00-of-16.npz",
+      "sha256": "ab7f294c2cc75dabb98e3724d6ba9959ffa2dc9c8c6ea1e209db6a108053ab01"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_01-of-16.json",
+      "manifest_sha256": "b5a09f412cf405bdb43db620a358b988b278ce0c1ce3ff27977969557b28612b",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-01-of-16.npz",
+      "sha256": "b6fb9ad0a991e6505fc8b1e755940755a6c415f33544a0f2cf1b9b7018e837f9"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_02-of-16.json",
+      "manifest_sha256": "6c29508e9239f832b445f4b0128efda49cbe77b8f62ad2929b5b7c92f654870d",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-02-of-16.npz",
+      "sha256": "306492537108d54451ecc8ca792211ce1520d9ff3f5d455f913dab2b518badda"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_03-of-16.json",
+      "manifest_sha256": "c0e883e25309722e72041975738440cfe55a90504c190abc37e00aea0c5b5e63",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-03-of-16.npz",
+      "sha256": "e67f6e12c30f179fcfa243a795660f7d4c04147714f1caec0227ea3e26e82d3d"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_04-of-16.json",
+      "manifest_sha256": "5565f86475ab60092143eb61b286a676c95dcbbcf6c8e6e35e1115e10524c812",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-04-of-16.npz",
+      "sha256": "e385855fae8011eda41fceb02eb8fd94877b173f762bf8e512db28942fadeead"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_05-of-16.json",
+      "manifest_sha256": "136178f9993b0dbb08156ab33f02b67760460f1151d3ba3af9cbe2120ba676d8",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-05-of-16.npz",
+      "sha256": "8bd50836164c23eb83472c92afed353ec2764cc0d1bad2ee42e71f77e1297ae6"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_06-of-16.json",
+      "manifest_sha256": "e21b2d9bf12d9667cd0152547fcf810c4fb69d1fb7e615bdf28ed6eb2e564ad7",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-06-of-16.npz",
+      "sha256": "1bf1ae3fabbc4649fb4ff74b61a00cbb4b46c84187f534fc57faad4a3aeb8ff6"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_07-of-16.json",
+      "manifest_sha256": "fb0c6971513c1f0c3a374fb9a66d3010eac93332d8fec10572cf1b24dfbf4446",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-07-of-16.npz",
+      "sha256": "6e08b31533078cc0a7f623148f926ae378ec1e2ae1e373dbc5865ea6018f57c3"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_08-of-16.json",
+      "manifest_sha256": "13fd01333e9592e68630dc1e8023337c4a5139a09223d066d7db73a3a57f4c52",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-08-of-16.npz",
+      "sha256": "840fbffb8c641a5dc4bd200077af8c6b7131e65e4bf9aef7532053d73e8ab365"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_09-of-16.json",
+      "manifest_sha256": "f9f42f5d4c0950d42738f4d311fb7127baaa4ea475cb825edfcedf76f33b54f7",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-09-of-16.npz",
+      "sha256": "76fa8f22c0cf40c2aa16620de1a1705266f994ab31fe9558bd6cd9ec65da478e"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_10-of-16.json",
+      "manifest_sha256": "395f6bb2a68fed3c9f741d26f334d911992b8b3eb5c15099ecd8e2c78a7b37b6",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-10-of-16.npz",
+      "sha256": "b86cd92900bbe13ce2aa9e5bb0fc132dc409ceb81cf7f4b6457e379d8e29b488"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_11-of-16.json",
+      "manifest_sha256": "f8b572908d7af3de186330e0dc95f4948027026b4fcc2ab5be3afc981c146a37",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-11-of-16.npz",
+      "sha256": "eb38b400eb47d5a91904b6a68f148739650dc3edac3b20527876559bcd0f7ee5"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_12-of-16.json",
+      "manifest_sha256": "92ff0bd1a9087ca2569327110ac8f26bab6815eb45deaa51d7f4c4a5b21bd53c",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-12-of-16.npz",
+      "sha256": "88a2fe6600ae48ea69f30533b03f893d3bc9aff8f47e8dc3e18d156fac729ef7"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_13-of-16.json",
+      "manifest_sha256": "d01f3d94ef13586f51facd7c6235f457e9d79ffb85916a49821b645f0d982e3e",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-13-of-16.npz",
+      "sha256": "2c3f9e569b6ff718cd5831e1a9920afb56f87ea134deb753186723483682c5b7"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_14-of-16.json",
+      "manifest_sha256": "66dce588d82f2692643e20064714dda2609231d430c55b4f1eb5e0368d68d004",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-14-of-16.npz",
+      "sha256": "ac9d741f58af2966a065f1371498d46a69dde365bed54fa528288c048e323b7d"
+    },
+    {
+      "manifest": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/manifests/exp002/feature_schema_train_shard_15-of-16.json",
+      "manifest_sha256": "4e61c2db569ef37453582599fd70d97ab7cd0aadc9e07994cf665f57a124e6eb",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-15-of-16.npz",
+      "sha256": "3463fb5a8cb29e8b5a20a770e402796c97299ac73934545b5a0d5fa6141617ac"
+    }
+  ],
+  "stage": "feature_schema_train",
+  "supported_query_regimes": 3140
+}

@@ -1,0 +1,14 @@
+{
+  "cohort": "training",
+  "confirmation_included": false,
+  "created_utc": "2026-09-18T03:26:19.456838+00:00",
+  "dimension": 25,
+  "encoder_manifest_sha256": "8165cf7c0b5b0d97517cd58185a28443499d21896720b003845d434b5f815044",
+  "identities": 128,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/train_full_v2.shard-02-of-16.npz",
+  "provider": "v2-full-25",
+  "query_regimes": 256,
+  "sha256": "306492537108d54451ecc8ca792211ce1520d9ff3f5d455f913dab2b518badda",
+  "stage": "feature_schema_train_shard_02-of-16",
+  "supported_query_regimes": 212
+}

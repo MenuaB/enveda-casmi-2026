@@ -1,0 +1,33 @@
+{
+  "created_utc": "2026-09-18T07:28:52.098183+00:00",
+  "metadata_sha256": "b9491c1f6890b0ceb5762f0639e943374fe8b1ff6ebc8af5031c4c2ec434c6ce",
+  "model_manifest": {
+    "confirmation_manifest_sha256": "93a3ce3e884ff3bbe9c2bb04101d512f5b31303e58c9e5af769e5bf8a9cd0ae5",
+    "deployment_note": "Uses all permitted train reference spectra; local R1/R2 source exclusions are validation-only.",
+    "experiment": "EXP002",
+    "feature_dimension": 25,
+    "feature_schema_sha256": "af9cba3d4bfe5f33471d63e330cfc82b6e50580286643e430202f22ef22707b8",
+    "fp_bits_sha256": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013",
+    "joblib_version": "1.6.0",
+    "model_file": "full_hard_negative.joblib",
+    "model_sha256": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97",
+    "selected_arm": "hard_negative",
+    "sklearn_runtime_archive": "sklearn-1.9.1-runtime-py312-hgb.tar.gz",
+    "sklearn_runtime_archive_sha256": "823bd3785ffe93f5bfa1122121e297e4ba754cb860e3cc41a62c264949cc834c",
+    "sklearn_version": "1.9.1"
+  },
+  "model_package_files": {
+    "dataset-metadata.json": "928d3678f6b326bd5a89bd8b18484b6ecaab6cbf3137e79b3a13dda63f0174e3",
+    "feature_schema_train.json": "af9cba3d4bfe5f33471d63e330cfc82b6e50580286643e430202f22ef22707b8",
+    "fp_bits.npy": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013",
+    "full_hard_negative.joblib": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97",
+    "model_manifest.json": "c3bb2db8d09ceaab0b96aacb64ca9d8664cb4715ee6198ffd97c1a2f990a3cb1",
+    "sklearn-1.9.1-runtime-py312-hgb.tar.gz": "823bd3785ffe93f5bfa1122121e297e4ba754cb860e3cc41a62c264949cc834c",
+    "sklearn-1.9.1-runtime-py312.tar.gz": "8bc9ccbccb710710421a33227557ea5bc4df7f57e6ee5a5ffb95331079b31ceb"
+  },
+  "notebook_sha256": "803365b230f1bfd263e7b001e407fa5cf801ae0de2e316221bfe2d2e4a4cd1fb",
+  "private_model_package": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/kaggle_private_model_package",
+  "stage": "package",
+  "submission_dir": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/kaggle_submission_exp002",
+  "submission_permitted": true
+}

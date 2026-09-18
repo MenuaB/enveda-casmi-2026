@@ -1,0 +1,34 @@
+{
+  "author_reference": {
+    "archive_sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d",
+    "exposure": "unknown",
+    "feature_dimension": 25,
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib",
+    "positives": 1638,
+    "rows": 142762,
+    "sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+  },
+  "created_utc": "2026-09-18T04:22:18.607413+00:00",
+  "feature_provider": "v2-full-25",
+  "models": {
+    "hard_negative": {
+      "negatives": 31570,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_hard_negative.joblib",
+      "positives": 1580,
+      "rows": 33150,
+      "sha256": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97",
+      "trainable_identities": 790,
+      "trainable_query_regimes": 1580
+    },
+    "uniform": {
+      "negatives": 31570,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_uniform.joblib",
+      "positives": 1580,
+      "rows": 33150,
+      "sha256": "47f25ea32d85fae1eb696b4ebe9f069f9ffac24fc76ab191f5ae7c2fb9d69a66",
+      "trainable_identities": 790,
+      "trainable_query_regimes": 1580
+    }
+  },
+  "stage": "train"
+}

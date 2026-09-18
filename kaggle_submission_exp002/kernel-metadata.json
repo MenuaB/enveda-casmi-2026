@@ -1,0 +1,25 @@
+{
+  "code_file": "exp002_p1_trained_ranker.ipynb",
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-model-best",
+    "prvsiyan/coconut-casmi26-candidates",
+    "prvsiyan/rdkit-wheel-offline",
+    "menoobedrosian/casmi-exp002-ranker-v1"
+  ],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
+  "enable_gpu": true,
+  "enable_internet": false,
+  "enable_tpu": false,
+  "id": "menoobedrosian/exp002-p1-frozen-trained-reranker",
+  "is_private": true,
+  "kernel_sources": [],
+  "kernel_type": "notebook",
+  "keywords": [],
+  "language": "python",
+  "machine_shape": "None",
+  "model_sources": [],
+  "title": "EXP002 P1 Frozen Trained Reranker"
+}

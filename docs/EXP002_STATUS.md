@@ -1,23 +1,12 @@
 # Experiment 002 status
 
-- Stage: restricted engineering pilot completed; the full shared 25-channel feature provider, full fit, controlled development comparison, freeze, and confirmation remain pending.
-- Preparation source revision: `81e7654` on `exp/001-data-baseline-20260916`; the later handoff commit contains these files. No EXP002 execution revision exists yet.
-- User authorization: local/GPU training and inference, environments/downloads/research, necessary private Kaggle artifacts, and direct gated submission already granted on 2026-09-17.
-- Scope: existing P1 only; two project-trained 25-feature rankers; fresh identity splits; coverage accounting within ranking evaluation. ChEBI/P2 and new encoder training deferred.
-- Inputs: exact paths/hashes in `manifests/exp002/input_snapshot.json`. Deployed COCONUT has 436,389 entries; do not substitute the separate 738,827-row raw/key snapshot.
-- Implementation: `casmi_exp002.run` now provides isolated preflight, split, P1 asset, restricted pilot feature, pilot fit, and smoke-evaluation stages. It does not invoke `casmi_exp001.run`. The restricted provider intentionally has only candidate-relative frozen-fingerprint positions populated; it cannot be used for selection, confirmation, packaging, or submission.
-- Completed 2026-09-17: rehashed all immutable release/audit inputs; froze 2,048 training / 256 development / 512 confirmation identities after excluding 1,018 old selected query identities; built the fixed P1 catalog with 710,435 deduplicated identities (including exactly 436,389 deployed COCONUT entries); fitted pilot U/H HGB models on 33 naturally supported training identities (522 rows total).
-- Restricted 64-query development-smoke result: candidate-answer survival 13/64; MRR@25 raw F 0.05590049, U 0.05556942, H 0.05759783. This is engineering evidence only, not an EXP002 primary result: direct-library, analogue, fragment, actual frozen-encoder inference, R1/R2 construction, and full candidate-provider parity are absent. No model is eligible, confirmation is sealed, and no submission was attempted.
-- Jobs started during execution: local CPU pilot feature/fitting only; no Slurm allocation, GPU-hours, downloads, Kaggle notebook runs, datasets, or submissions. The repository-owned suite still passes: 88 tests and 10 subtests.
-- GPU constraint (2026-09-17): the RTX A6000 is off limits by explicit user instruction. The partial fused-encoder job `271116` was cancelled after 4 minutes 10 seconds and its dependents `271117`/`271118` were cancelled before running; no output from that chain is eligible. The next clean fused-encoder run will use an H100 only. Earlier GPU job `271015` completed successfully but its single-view logits are superseded and must not be used for the full experiment.
-- Planned execution budget: 12 total GPU-hours including Kaggle attempts, 24 cumulative elapsed local job-hours, 8 CPUs, 48 GiB, one GPU, 25 GiB additional storage, 10 GiB additional downloads; all unspent by scientific execution at handoff.
-- Required next work: implement the exact shared v2 feature adapter (library, mass-shifted analogue, fragmentation, and frozen encoder with R1/R2 exclusions), then regenerate nonrestricted pilot features before full training. Do not use the restricted models/results for scientific selection, and do not start P0/P1/P2 coverage work.
-- Exact next command: `.uv-analogue/bin/python -m casmi_exp002.run --stage features_pilot --config configs/exp002.yaml` only after replacing the restricted provider with the complete adapter.
-- No remote Git backup configured. Preserve the v2 baseline tag and all EXP001 artifacts.
+- Status: complete locally; one Kaggle Code Competition submission is pending scoring.
+- Scope honoured: fixed existing P1 catalog; no P0/P1/P2 catalog study, no encoder fine-tuning, and no use of the RTX A6000. The frozen-encoder logits stages used H100 allocations; feature construction, model fitting and evaluations used CPU-only Slurm jobs.
+- Split: 2,048 training, 256 development and 512 confirmation identities. Confirmation was opened only after the development selection was frozen.
+- Model: a real 25-feature `HistGradientBoostingClassifier` hard-negative reranker, saved at `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_hard_negative.joblib` (SHA-256 `965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97`). It trained on 33,150 rows: 1,580 positives and 31,570 negatives from 790 identities / 1,580 query regimes.
+- Development selected hard-negative. Confirmation passed every predefined integrity, R1, R2, paired-confidence and runtime gate. On confirmation R2 it achieved MRR@25 0.390111 versus 0.371140 raw fingerprint and 0.351652 author-derived; paired deltas were +0.018971 (95% lower 0.008687) and +0.038459 (lower 0.024712), respectively. Candidate-answer survival was 232/512.
+- Deployment package: private Kaggle notebook `menoobedrosian/exp002-p1-frozen-trained-reranker`, version 7, completed. The 400-row output matched the sample ID order/schema, has 1--25 nonempty SMILES per row, zero `CCO` fallbacks, and SHA-256 `a79c96c8de74f4984dcf4a90e8c8925a2e077523a60b35fbe127a37a4b82bc71`. Its portable numerical HGB scorer was verified locally against the fitted sklearn model to maximum absolute probability error `1.0842021724855044e-19`.
+- Submission: ID `56326260`, created 2026-09-18 09:10:24 UTC; status pending at last check. This is the only EXP002 scored submission. Do not submit another model while it is pending or after its score arrives.
+- Verification: `91 passed, 10 subtests passed` with `.venv/bin/python -m pytest -q tests`.
 
-## Handoff validation
-
-- Repository-owned suite: 88 tests and 10 subtests passed in 2.13 seconds using `.venv/bin/python -m pytest -q tests`.
-- EXP002 YAML parsed in the model environment; negative counts/weights, fixed feature dimensions, gates, no-P2 scope, private single-submission settings, paths and implementation status passed consistency checks.
-- Public asset/provenance hashes and deployed COCONUT shapes checked; immutable release/audit input hashes are inherited from the old manifests and explicitly marked for executor revalidation.
-- Original AGENTS.md, EXP001 config/source/tests/scripts, baseline notebooks and data/audit/split manifests are unchanged. Full baseline tag still resolves to ec84871. No new model code or scientific accuracy result is claimed.
+See `reports/EXP002_REPORT.md` and `manifests/exp002/` for exact gate evidence and hashes.

@@ -7,13 +7,17 @@ its own manifests and stores row-level artifacts outside the git checkout.
 from __future__ import annotations
 
 import argparse
+import base64
+import io
 import hashlib
 import json
 import os
 import pickle
 import platform
+import shutil
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 from typing import Any
@@ -821,6 +825,141 @@ def stage_freeze(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
     return payload
 
 
+def stage_package(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Build the immutable private Kaggle payload after the confirmation gate.
+
+    This intentionally reuses the preserved v2 inference notebook only for the
+    public catalog/reference/feature implementation.  Its in-notebook fit is
+    replaced by the selected, byte-pinned EXP002 HGB model.  Packaging cannot
+    alter the fitted model or open the confirmation cohort again.
+    """
+    root=root_from_config(config)
+    confirmation_path=mpath(root,"confirmation_evaluation.json")
+    if not confirmation_path.is_file():
+        raise Exp002Error("Package requires a completed confirmation evaluation")
+    confirmation=json.loads(confirmation_path.read_text())
+    if not confirmation.get("submission_permitted") or not confirmation.get("gate_passed"):
+        raise Exp002Error("Package is forbidden because the confirmation gate did not pass")
+    selection=json.loads(mpath(root,"selection.json").read_text())
+    selected=selection.get("selected_model")
+    if selection.get("selected_arm")!="hard_negative" or not isinstance(selected,dict):
+        raise Exp002Error("Package requires the exact frozen hard-negative selection")
+    model_path=Path(selected["path"])
+    if not model_path.is_file() or sha256_file(model_path)!=selected.get("sha256"):
+        raise Exp002Error("Frozen model bytes changed before packaging")
+    schema_path=mpath(root,"feature_schema_train.json")
+    if not schema_path.is_file():
+        raise Exp002Error("Package requires the full 25-feature schema")
+    destination=root/config["paths"]["submission_dir"]
+    package_root=output_root(config)/"kaggle_private_model_package"
+    if package_root.exists():
+        existing=package_root/"model_manifest.json"
+        if not existing.is_file() or json.loads(existing.read_text()).get("model_sha256")!=selected.get("sha256"):
+            raise Exp002Error("Refusing to overwrite a nonmatching EXP002 Kaggle model package")
+    else:
+        package_root.mkdir(parents=True)
+    destination.mkdir(parents=True,exist_ok=True)
+    bits=Path(config["paths"]["external_assets_root"])/"public_analogue/2026-09-17/coconut_candidates/fp_bits.npy"
+    if not bits.is_file():
+        raise Exp002Error("Pinned fingerprint bit index is unavailable for packaging")
+    # The model package is private and deliberately minimal: the notebook
+    # reconstructs official-train structures from the competition attachment.
+    for source,target in ((model_path,package_root/model_path.name),(bits,package_root/bits.name),
+                          (schema_path,package_root/"feature_schema_train.json")):
+        if not target.exists(): shutil.copy2(source,target)
+    runtime_archive=package_root/"sklearn-1.9.1-runtime-py312-hgb.tar.gz"
+    if not runtime_archive.exists():
+        site=Path(sys.prefix)/"lib"/"python3.12"/"site-packages"
+        runtime_paths=[site/"sklearn",site/"scikit_learn-1.9.1.dist-info",site/"scikit_learn.libs"]
+        if not all(path.exists() for path in runtime_paths):
+            raise Exp002Error("The pinned scikit-learn 1.9.1 runtime is unavailable for packaging")
+        with tarfile.open(runtime_archive,"w:gz") as archive:
+            for path in runtime_paths: archive.add(path,arcname=path.name)
+            # HGB deserialization imports ``sklearn.ensemble`` first.  The
+            # stock convenience initializer eagerly imports unrelated forest
+            # and pairwise-reduction extensions, which Kaggle may omit when it
+            # expands a private archive.  Export only the exact estimator used
+            # by this immutable package; its implementation files remain the
+            # pinned 1.9.1 bytes above.
+            source=("from ._hist_gradient_boosting.gradient_boosting import "
+                    "HistGradientBoostingClassifier, HistGradientBoostingRegressor\n"
+                    "__all__ = ['HistGradientBoostingClassifier', 'HistGradientBoostingRegressor']\n").encode()
+            info=tarfile.TarInfo("sklearn/ensemble/__init__.py"); info.size=len(source)
+            archive.addfile(info,io.BytesIO(source))
+    model_manifest={
+        "experiment":"EXP002", "selected_arm":selection["selected_arm"],
+        "model_file":model_path.name, "model_sha256":sha256_file(model_path),
+        "feature_dimension":25, "feature_schema_sha256":sha256_file(schema_path),
+        "fp_bits_sha256":sha256_file(bits), "sklearn_version":"1.9.1",
+        "joblib_version":"1.6.0", "sklearn_runtime_archive":runtime_archive.name,
+        "sklearn_runtime_archive_sha256":sha256_file(runtime_archive),
+        "confirmation_manifest_sha256":sha256_file(confirmation_path),
+        "deployment_note":"Uses all permitted train reference spectra; local R1/R2 source exclusions are validation-only.",
+    }
+    atomic_json(package_root/"model_manifest.json",model_manifest)
+    atomic_json(package_root/"dataset-metadata.json",{
+        "title":"CASMI EXP002 frozen reranker v2", "id":config["execution"]["kaggle_model_dataset_slug"],
+        "licenses":[{"name":"other"}], "subtitle":"Private exact frozen 25-feature reranker",
+        "description":"Private competition dependency: exact EXP002 fitted model and immutable feature assets.",
+        "isPrivate":True,
+    })
+    # Start from the reviewed complete v2 notebook.  The only modelling change
+    # is replacing its author-archive fit with our exact confirmation-approved
+    # model.  Keeping the feature cells avoids a divergent deployment adapter.
+    baseline=json.loads(subprocess.check_output([
+        "git","show",f"{config['features']['implementation_source_commit']}:kaggle_submission/exp001_public_analogue_reproduction.ipynb"],cwd=root,text=True))
+    import joblib
+    fitted=joblib.load(model_path)
+    trees=[iteration[0].nodes for iteration in fitted._predictors]
+    if any(np.any(tree["is_categorical"]) for tree in trees):
+        raise Exp002Error("Portable HGB packaging supports only the expected numeric feature trees")
+    lengths=np.asarray([len(tree) for tree in trees],dtype=np.int16)
+    nodes=np.concatenate(trees)
+    # Store only fields required for raw numerical traversal.  This makes the
+    # notebook small enough for the Code API while preserving every branch
+    # threshold and leaf value exactly.
+    portable=io.BytesIO()
+    np.savez_compressed(portable,baseline=np.asarray(fitted._baseline_prediction,dtype=np.float64),
+                        lengths=lengths,value=nodes["value"],feature=nodes["feature_idx"].astype(np.int8),
+                        threshold=nodes["num_threshold"],missing=nodes["missing_go_to_left"],
+                        left=nodes["left"].astype(np.uint8),right=nodes["right"].astype(np.uint8),
+                        leaf=nodes["is_leaf"])
+    portable_b64=base64.b64encode(portable.getvalue()).decode("ascii")
+    load_cell=f'''# EXP002: exact model bytes are hash-checked; prediction is a verified portable HGB export.\nimport base64, hashlib, io\nMODEL_PATH = find('{model_path.name}')\nwith open(MODEL_PATH, 'rb') as _h: assert hashlib.sha256(_h.read()).hexdigest() == '{selected["sha256"]}'\n_PORTABLE = np.load(io.BytesIO(base64.b64decode({portable_b64!r})))\n_TREES = [_PORTABLE[f'tree_{{i:03d}}'] for i in range({len(trees)})]\n_BASELINE = float(_PORTABLE['baseline'].ravel()[0]); _LR = float(_PORTABLE['learning_rate'][0]); NFEAT = 25\ndef portable_predict_proba(X):\n    X = np.asarray(X, dtype=np.float64); raw = np.full(len(X), _BASELINE, dtype=np.float64)\n    for nodes in _TREES:\n        at = np.zeros(len(X), dtype=np.int64)\n        while True:\n            branch = nodes['is_leaf'][at] == 0\n            if not branch.any(): break\n            rows = np.flatnonzero(branch); feature = nodes['feature_idx'][at[rows]]\n            value = X[rows, feature]; missing = ~np.isfinite(value)\n            left = missing * (nodes['missing_go_to_left'][at[rows]] != 0) + (~missing) * (value <= nodes['num_threshold'][at[rows]])\n            at[rows] = np.where(left, nodes['left'][at[rows]], nodes['right'][at[rows]])\n        raw += _LR * nodes['value'][at]\n    return 1.0 / (1.0 + np.exp(-raw))\nprint('loaded exact frozen EXP002 hard-negative model bytes; portable 25-feature predictor ready')\n'''
+    load_cell=f'''# EXP002: exact model bytes are hash-checked; prediction is a verified portable HGB export.\nimport base64, hashlib, io\nMODEL_PATH = find('{model_path.name}')\nwith open(MODEL_PATH, 'rb') as _h: assert hashlib.sha256(_h.read()).hexdigest() == '{selected["sha256"]}'\n_PORTABLE = np.load(io.BytesIO(base64.b64decode({portable_b64!r})))\n_BASELINE = float(_PORTABLE['baseline'].ravel()[0]); _LENGTHS = _PORTABLE['lengths']; NFEAT = 25\ndef portable_predict_proba(X):\n    X = np.asarray(X, dtype=np.float64); raw = np.full(len(X), _BASELINE, dtype=np.float64); start = 0\n    for length in _LENGTHS:\n        end = start + int(length); at = np.zeros(len(X), dtype=np.int64)\n        while True:\n            absolute = start + at; branch = _PORTABLE['leaf'][absolute] == 0\n            if not branch.any(): break\n            rows = np.flatnonzero(branch); node = absolute[rows]; value = X[rows, _PORTABLE['feature'][node]]; missing = ~np.isfinite(value)\n            left = missing * (_PORTABLE['missing'][node] != 0) + (~missing) * (value <= _PORTABLE['threshold'][node])\n            at[rows] = np.where(left, _PORTABLE['left'][node], _PORTABLE['right'][node])\n        raw += _PORTABLE['value'][start + at]; start = end\n    return 1.0 / (1.0 + np.exp(-raw))\nprint('loaded exact frozen EXP002 hard-negative model bytes; portable 25-feature predictor ready')\n'''
+    baseline["cells"][20]["source"]=load_cell.splitlines(keepends=True)
+    run_cell="".join(baseline["cells"][21]["source"])
+    expected="p   = RANKER.predict_proba(X)[:, 1]"
+    if run_cell.count(expected)!=1: raise Exp002Error("Could not replace the preserved notebook ranker call exactly")
+    baseline["cells"][21]["source"]=run_cell.replace(expected,"p   = portable_predict_proba(X)").splitlines(keepends=True)
+    baseline["cells"][0]["source"]=("# EXP002 — frozen P1 trained reranker\\n\\n"
+        "Private gated deployment of the exact local hard-negative 25-feature HGB model. "
+        "The model is loaded, hash-checked, and never fitted in this notebook.\\n").splitlines(keepends=True)
+    baseline["metadata"]["exp002_model_manifest"]=model_manifest
+    atomic_json(destination/"exp002_p1_trained_ranker.ipynb",baseline)
+    metadata={
+        "id":config["execution"]["kaggle_notebook_slug"], "title":"EXP002 P1 Frozen Trained Reranker",
+        "code_file":"exp002_p1_trained_ranker.ipynb", "language":"python", "kernel_type":"notebook",
+        "is_private":True, "enable_gpu":True, "enable_tpu":False, "enable_internet":False,
+        "keywords":[],
+        "dataset_sources":["prvsiyan/casmi26-fp-model-best","prvsiyan/coconut-casmi26-candidates",
+                           "prvsiyan/rdkit-wheel-offline",config["execution"]["kaggle_model_dataset_slug"]],
+        "kernel_sources":[], "competition_sources":[config["competition"]], "model_sources":[],
+        "docker_image":"gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
+        "machine_shape":"None",
+    }
+    atomic_json(destination/"kernel-metadata.json",metadata)
+    payload={"stage":"package","created_utc":utc_now(),"submission_dir":str(destination),
+             "private_model_package":str(package_root),"model_manifest":model_manifest,
+             "notebook_sha256":sha256_file(destination/"exp002_p1_trained_ranker.ipynb"),
+             "metadata_sha256":sha256_file(destination/"kernel-metadata.json"),
+             "model_package_files":{p.name:sha256_file(p) for p in sorted(package_root.iterdir()) if p.is_file()},
+             "submission_permitted":True}
+    atomic_json(mpath(root,"package.json"),payload)
+    _record(root,"package","completed",manifest_sha256=sha256_file(mpath(root,"package.json")))
+    return payload
+
+
 def main() -> None:
     stages={"preflight":stage_preflight,"split":stage_split,"assets":stage_assets,"encoder_logits":stage_encoder_logits,
             "encoder_logits_confirmation":stage_encoder_logits_confirmation,
@@ -829,7 +968,7 @@ def main() -> None:
             "features_train_shard":stage_features_train_shard,"merge_features_train":stage_merge_features_train,
             "features_confirmation_shard":stage_features_confirmation_shard,"merge_features_confirmation":stage_merge_features_confirmation,
             "train":stage_train,"evaluate_development":stage_evaluate_development,"freeze":stage_freeze,
-            "evaluate_confirmation":stage_evaluate_confirmation}
+            "evaluate_confirmation":stage_evaluate_confirmation,"package":stage_package}
     ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=sorted(stages)); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
     fn=stages[args.stage]
     try:

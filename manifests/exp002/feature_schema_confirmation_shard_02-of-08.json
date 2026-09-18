@@ -1,0 +1,14 @@
+{
+  "cohort": "confirmation",
+  "confirmation_included": true,
+  "created_utc": "2026-09-18T06:51:19.907275+00:00",
+  "dimension": 25,
+  "encoder_manifest_sha256": "db206bf76034d77906924a34fd89639fefff8aee2b8297f5777beab0587560af",
+  "identities": 64,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/features/confirmation_full_v2.shard-02-of-08.npz",
+  "provider": "v2-full-25",
+  "query_regimes": 128,
+  "sha256": "a87d8d3af55c19d32ef20e6a60a9b8071faa5967cd2879ef3cb0fee37611256f",
+  "stage": "feature_schema_confirmation_shard_02-of-08",
+  "supported_query_regimes": 88
+}

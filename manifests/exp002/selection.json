@@ -1,0 +1,29 @@
+{
+  "confirmation_sealed": false,
+  "created_utc": "2026-09-18T06:21:08.046316+00:00",
+  "development_manifest_sha256": "b60af8bf1e04ac650d4b1d8233ac1752de9578a9cf2ccb7bc44a187c363daaca",
+  "eligible": [
+    {
+      "arm": "uniform",
+      "passes": false,
+      "r2_mrr": 0.32769114377470354
+    },
+    {
+      "arm": "hard_negative",
+      "passes": true,
+      "r2_mrr": 0.33278854392135643
+    }
+  ],
+  "selected_arm": "hard_negative",
+  "selected_model": {
+    "negatives": 31570,
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_hard_negative.joblib",
+    "positives": 1580,
+    "rows": 33150,
+    "sha256": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97",
+    "trainable_identities": 790,
+    "trainable_query_regimes": 1580
+  },
+  "stage": "freeze",
+  "submission_permitted": false
+}

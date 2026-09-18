@@ -187,7 +187,7 @@ execution:
   leaderboard_submission: true
   max_scored_submissions: 1
   public_notebook_or_dataset_publication: false
-  kaggle_notebook_slug: menoobedrosian/exp002-p1-trained-ranker
+  kaggle_notebook_slug: menoobedrosian/exp002-p1-frozen-trained-reranker
   kaggle_model_dataset_slug: menoobedrosian/casmi-exp002-ranker-v1
   kaggle_notebook_private: true
   kaggle_internet: false
