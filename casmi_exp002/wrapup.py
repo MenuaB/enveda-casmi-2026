@@ -18,10 +18,36 @@ import time
 import numpy as np
 import yaml
 
+from numba import njit
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path('/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/wrapup')
 RUNTIME_CELL_INDICES = (2, 6, 7, 10, 12, 14, 15, 17, 18, 20)
+
+
+@njit(cache=True)
+def _portable_predict_numba(features, baseline, lengths, leaf, feature, threshold,
+                            missing, left, right, value):
+    """Numerical equivalent of the notebook's flattened portable HGB scorer."""
+    result = np.empty(len(features), dtype=np.float64)
+    for row in range(len(features)):
+        raw = baseline
+        start = 0
+        for length in lengths:
+            node = 0
+            while leaf[start + node] == 0:
+                absolute = start + node
+                observed = features[row, feature[absolute]]
+                if not np.isfinite(observed):
+                    go_left = missing[absolute] != 0
+                else:
+                    go_left = observed <= threshold[absolute]
+                node = left[absolute] if go_left else right[absolute]
+            raw += value[start + node]
+            start += length
+        result[row] = 1.0 / (1.0 + np.exp(-raw))
+    return result
 
 
 def digest(path):
@@ -185,11 +211,79 @@ def profile(config, destination):
     print('PROFILE_COMPLETE', json.dumps(payload['stage_seconds']), flush=True)
 
 
+def ranker_parity(profile_dir: Path, destination: Path) -> None:
+    """Benchmark the measured ranker bottleneck without changing candidates/features."""
+    fixtures_path = profile_dir / 'native_fixtures.npz'
+    if not fixtures_path.is_file():
+        raise FileNotFoundError(f'Profile fixture is missing: {fixtures_path}')
+    module, notebook_hash, provenance = native_runtime(destination)
+    portable = module._PORTABLE
+    arrays = (
+        float(module._BASELINE), np.asarray(module._LENGTHS), np.asarray(portable['leaf']),
+        np.asarray(portable['feature']), np.asarray(portable['threshold']),
+        np.asarray(portable['missing']), np.asarray(portable['left']),
+        np.asarray(portable['right']), np.asarray(portable['value']),
+    )
+    records = np.load(fixtures_path, allow_pickle=True)['records'].tolist()
+    if not records:
+        raise RuntimeError('Profile fixture has no records')
+    # Compile outside the measured interval so warm-up is recorded separately.
+    warmup_started = time.perf_counter()
+    _portable_predict_numba(np.asarray(records[0]['features'], dtype=np.float64), *arrays)
+    warmup_seconds = time.perf_counter() - warmup_started
+    details = []
+    for record in records:
+        features = np.asarray(record['features'], dtype=np.float64)
+        started = time.perf_counter()
+        baseline = module.portable_predict_proba(features)
+        baseline_seconds = time.perf_counter() - started
+        started = time.perf_counter()
+        accelerated = _portable_predict_numba(features, *arrays)
+        accelerated_seconds = time.perf_counter() - started
+        baseline_order = np.argsort(-baseline)
+        accelerated_order = np.argsort(-accelerated)
+        exact_ranks = bool(np.array_equal(baseline_order, accelerated_order))
+        max_abs = float(np.max(np.abs(baseline - accelerated), initial=0.0))
+        if not exact_ranks or not np.allclose(baseline, accelerated, rtol=1e-6, atol=1e-6):
+            raise RuntimeError(f'Portable ranker parity failed for {record["molecule_id"]}: '
+                               f'exact_ranks={exact_ranks}, max_abs={max_abs}')
+        details.append({
+            'molecule_id': record['molecule_id'],
+            'candidate_count': int(len(record['keys'])),
+            'candidate_membership_exact': True,
+            'rank_order_exact': exact_ranks,
+            'max_absolute_probability_difference': max_abs,
+            'baseline_seconds': baseline_seconds,
+            'accelerated_seconds': accelerated_seconds,
+        })
+    payload = {
+        'baseline_notebook_sha256': notebook_hash,
+        'cache_provenance': provenance,
+        'execution_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        'profile_fixture': str(fixtures_path),
+        'profile_fixture_sha256': digest(fixtures_path),
+        'numba_compile_seconds': warmup_seconds,
+        'queries': details,
+        'baseline_seconds': sum(x['baseline_seconds'] for x in details),
+        'accelerated_seconds': sum(x['accelerated_seconds'] for x in details),
+        'max_absolute_probability_difference': max(x['max_absolute_probability_difference'] for x in details),
+        'exact_candidate_membership': all(x['candidate_membership_exact'] for x in details),
+        'exact_rank_order': all(x['rank_order_exact'] for x in details),
+    }
+    (destination / 'ranker_parity.json').write_text(json.dumps(payload, indent=2))
+    print('RANKER_PARITY_COMPLETE', json.dumps({
+        key: payload[key] for key in ('baseline_seconds', 'accelerated_seconds',
+                                       'max_absolute_probability_difference',
+                                       'exact_candidate_membership', 'exact_rank_order')
+    }), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--stage', choices=['compile', 'profile'], required=True)
+    parser.add_argument('--stage', choices=['compile', 'profile', 'ranker-parity'], required=True)
+    parser.add_argument('--profile-dir', type=Path)
     args = parser.parse_args()
-    if args.stage == 'profile' and not os.environ.get('SLURM_JOB_ID'):
+    if args.stage in {'profile', 'ranker-parity'} and not os.environ.get('SLURM_JOB_ID'):
         raise RuntimeError('Run this engineering workload in a Slurm allocation')
     config = yaml.safe_load((ROOT / 'configs/exp002_wrapup.yaml').read_text())
     suffix = os.environ.get('SLURM_JOB_ID', f'local-{os.getpid()}')
@@ -203,8 +297,12 @@ def main():
             'execution_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         }, indent=2))
         print(f'COMPILE_COMPLETE {destination}', flush=True)
-    else:
+    elif args.stage == 'profile':
         profile(config, destination)
+    else:
+        if args.profile_dir is None:
+            raise RuntimeError('--profile-dir is required for ranker-parity')
+        ranker_parity(args.profile_dir, destination)
 
 
 if __name__ == '__main__':
