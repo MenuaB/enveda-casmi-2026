@@ -589,7 +589,11 @@ def stage_merge_features_train(config: dict[str, Any], config_path: Path) -> dic
             raise Exp002Error(f"Training feature shard integrity failure: {suffix}")
         shard_records=np.load(path,allow_pickle=True)["records"]
         shard_ids={str(r[0]) for r in shard_records}
-        if len(shard_ids)!=len(shard_records) or seen & shard_ids:
+        # Each identity deliberately has exactly one R1 and one R2 record.
+        # Duplicates are invalid only within an identity/regime pair or across
+        # shards, not because the two required regimes share an identity.
+        shard_pairs={(str(record[0]),str(record[1])) for record in shard_records}
+        if len(shard_ids)*2!=len(shard_records) or len(shard_pairs)!=len(shard_records) or seen & shard_ids:
             raise Exp002Error(f"Training feature shard identity overlap: {suffix}")
         for record in shard_records:
             if record[1] not in {"R1","R2"} or np.asarray(record[3]).shape[1:] != (25,):
