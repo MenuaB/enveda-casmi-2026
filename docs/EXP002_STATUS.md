@@ -1,5 +1,25 @@
 # Experiment 002 status
 
+## Wrap-up profiler repair, 2026-09-18
+
+- Repaired the failed profiler scaffold before any profiling measurement: generated
+  runtime code now explicitly selects only notebook code cells, validates those
+  cell types, and compiles the generated module before import. The dummy test
+  path is resolved from the data manifest rather than inferred from the train
+  release directory.
+- The compile-only check completed from the pinned `e169831` notebook at
+  `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/wrapup/compile-local-3937028/`.
+  It loaded the portable scorer definitions only; it did not run pool construction,
+  reference loading, query inference, a Kaggle notebook, or a submission.
+- Candidate-pool cache provenance now includes the baseline notebook, train-release,
+  deployed COCONUT fingerprint/mass/metadata/bit-index, and model-environment hashes.
+  The bounded profiler run is Slurm job 271930, submitted from repair commit
+  `c58592c`; monitor with `squeue -j 271930` and inspect
+  `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/logs/wrapup-271930.{out,err}`.
+- Live Kaggle listing was refreshed: submission 56326260 is COMPLETE with public
+  MRR@25 0.265; no additional submission has been made. Required tests:
+  `91 passed, 10 subtests passed`.
+
 ## Wrap-up handoff, 2026-09-18
 
 - Original submission 56326260 is now COMPLETE, public score **0.265**; the

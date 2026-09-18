@@ -70,3 +70,5 @@
 {"manifest_sha256": "051df36375f244b8d75d0d4916c958c32b420578200a069144e7bf319dbe4d03", "stage": "package", "status": "completed", "timestamp_utc": "2026-09-18T07:27:51.115542+00:00"}
 {"manifest_sha256": "92260204c5c58f72b8088ca0685846e5611ec953e8eac514905697ae7a7cedac", "stage": "package", "status": "completed", "timestamp_utc": "2026-09-18T07:28:52.141006+00:00"}
 {"competition": "enveda-CASMI26-molecule-id-mass-spectra", "notebook": "menoobedrosian/exp002-p1-frozen-trained-reranker", "notebook_version": 7, "stage": "submit", "status": "pending", "submission_id": 56326260, "timestamp_utc": "2026-09-18T09:10:24.027000+00:00"}
+{"event": "wrapup_profiler_compile", "generated_runtime": "compile-local-3937028/native_runtime.py", "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "c58592c", "stage": "wrapup_profile", "status": "completed", "timestamp_utc": "2026-09-18T11:56:45Z"}
+{"job_id": "271930", "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "c58592c", "stage": "wrapup_profile", "status": "running", "timestamp_utc": "2026-09-18T11:57:00Z"}
