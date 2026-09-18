@@ -330,7 +330,7 @@ def adduct_parity(destination: Path) -> None:
         'cache_provenance': provenance,
         'execution_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'cohort': 'development',
-        'aggregates': aggregates,
+        'aggregates': {key: int(value) for key, value in aggregates.items()},
         'dummy_test_adduct_instrument_counts': [
             {'adduct': adduct, 'instrument_type': instrument, 'rows': count}
             for (adduct, instrument), count in sorted(test_pairs.items())
