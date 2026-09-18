@@ -24,9 +24,17 @@
   took 0.0422 s after a 2.04 s compile. Candidate membership and complete rank
   order matched exactly for every query; maximum probability difference was
   1.39e-17. This remains a local acceleration control, not a notebook change.
-- Job 271934 is now running the configured 64-query deterministic engineering
-  fixture. Its result will provide the required larger rank-parity check before
-  any deployment artifact is changed.
+- The configured 64-query fixture completed in job 271934 (16:21, 8 CPUs;
+  maximum RSS 23.02 GiB). Preserved-stage totals were direct 8.75 s, analogue
+  445.17 s, fragmentation 43.94 s, CPU encoder 104.53 s, feature construction
+  2.99 s, and portable HGB scoring 323.97 s. The profile fixture SHA-256 is
+  `8b6cac42f4084e7dd4c10c90eee48382dee365a6a10404b52b11f1cd0159e999`.
+- The compiled scorer then passed the required 64-query parity check in job
+  271937 (4:42, 8 CPUs; maximum RSS 0.93 GiB): 263.28 s preserved scorer versus
+  0.131 s compiled scorer after a 2.56 s compile; exact candidate membership
+  and complete rank order for all 64 queries; maximum probability difference
+  1.39e-17. The acceleration is reproducibly validated locally, but no new
+  notebook, Kaggle execution, or submission has been created.
 - Live Kaggle listing was refreshed: submission 56326260 is COMPLETE with public
   MRR@25 0.265; no additional submission has been made. Required tests:
   `91 passed, 10 subtests passed`.

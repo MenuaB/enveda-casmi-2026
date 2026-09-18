@@ -364,3 +364,19 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Separate clean-fit comparison against raw fingerprint ranking from the exposure-uncertain public-author deployment anchor. One selected project model may proceed to the untouched confirmation and one authorized scored submission only if the recorded gates pass.
 - Executor must implement its own scoped runner/validator; do not weaken `casmi_exp001/config.py`, which rejects this scope. Preserve v2/ec84871, v4/v5, original split/asset manifests and notebook files.
 - Preparation performed no EXP002 fit, prediction, GPU allocation, model/data download or Kaggle submission. New EXP002 budgets are protocol defaults, not inferred remaining EXP001 resources.
+
+## D027 — retain the frozen model and adopt a compiled scorer only as an acceleration control
+
+- Date: 2026-09-18
+- Evidence: CPU profiling of the immutable v7 definitions found portable HGB traversal to
+  consume 323.97 s across a deterministic 64-query dummy fixture, second only to analogue
+  matching (445.17 s). The Numba implementation matched candidate membership and every full
+  rank order, with maximum probability difference 1.39e-17, while reducing scorer time from
+  263.28 s to 0.131 s after a 2.56 s compilation.
+- Decision: preserve the selected model bytes, feature schema, candidates and ranking semantics;
+  carry the compiled traversal forward only as a candidate output-preserving deployment change.
+  Do not yet edit or submit a new Kaggle notebook.
+- Rationale and consequence: the fixed engineering fixture supports the local speed claim, but
+  it does not establish notebook/device parity or resolve the separately identified adduct,
+  fusion, candidate-representation and tie-policy gaps. Those checks must precede a new private
+  notebook or any of the two permitted additional scored submissions.

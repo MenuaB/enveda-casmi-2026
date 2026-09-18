@@ -75,3 +75,5 @@
 {"job_id": "271930", "max_rss_kib": 23752324, "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "d113df6", "stage": "wrapup_profile", "status": "completed", "timestamp_utc": "2026-09-18T12:03:00Z"}
 {"job_id": "271933", "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "1efbfef", "stage": "wrapup_ranker_parity", "status": "completed", "timestamp_utc": "2026-09-18T12:05:00Z"}
 {"job_id": "271934", "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "adfc1ba", "stage": "wrapup_fixture", "status": "running", "timestamp_utc": "2026-09-18T12:07:25Z"}
+{"job_id": "271934", "max_rss_kib": 23018568, "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "a8a1449", "stage": "wrapup_fixture", "status": "completed", "timestamp_utc": "2026-09-18T12:23:46Z"}
+{"job_id": "271937", "max_rss_kib": 929404, "new_gpu_hours": 0, "new_model_fits": 0, "new_submissions": 0, "source_code_commit": "a8a1449", "stage": "wrapup_ranker_parity", "status": "completed", "timestamp_utc": "2026-09-18T12:28:28Z"}
