@@ -278,12 +278,74 @@ def ranker_parity(profile_dir: Path, destination: Path) -> None:
     }), flush=True)
 
 
+def adduct_parity(destination: Path) -> None:
+    """Measure the documented local/notebook all-view adduct difference on development."""
+    from casmi_exp001.adducts import AdductError, neutral_mass_from_precursor_mz
+    from casmi_exp002.run import _query_rows
+
+    exp002_config = yaml.safe_load((ROOT / 'configs/exp002.yaml').read_text())
+    module, notebook_hash, provenance = native_runtime(destination)
+    rows = _query_rows(exp002_config, {'development'}, primary_only=False)
+    groups = {}
+    for row in rows:
+        groups.setdefault(str(row['identity']), []).append(row)
+    aggregates = {
+        'development_groups': len(groups),
+        'development_views': len(rows),
+        'notebook_supported_groups': 0,
+        'local_provider_supported_groups': 0,
+        'notebook_supported_but_local_provider_drops_group': 0,
+        'mixed_notebook_supported_and_unsupported_views': 0,
+    }
+    for group in groups.values():
+        notebook_masses = module.neutral_mass(
+            np.asarray([float(row['precursor_mz']) for row in group], dtype=np.float64),
+            np.asarray([row['adduct'] for row in group], dtype=object),
+        )
+        notebook_valid = np.isfinite(notebook_masses)
+        local_valid = []
+        for row in group:
+            try:
+                neutral_mass_from_precursor_mz(float(row['precursor_mz']), row['adduct'])
+            except (AdductError, TypeError, ValueError):
+                local_valid.append(False)
+            else:
+                local_valid.append(True)
+        notebook_supported = bool(notebook_valid.any())
+        local_provider_supported = all(local_valid)
+        aggregates['notebook_supported_groups'] += notebook_supported
+        aggregates['local_provider_supported_groups'] += local_provider_supported
+        aggregates['notebook_supported_but_local_provider_drops_group'] += notebook_supported and not local_provider_supported
+        aggregates['mixed_notebook_supported_and_unsupported_views'] += notebook_valid.any() and not notebook_valid.all()
+
+    manifest = json.loads((ROOT / 'manifests/data_manifest.json').read_text())
+    test_record = manifest_record(manifest, 'dummy_test_interface_only')
+    test = module.pq.read_table(test_record['path'], columns=['adduct', 'instrument_type'])
+    test_pairs = {}
+    for row in test.to_pylist():
+        key = (str(row['adduct']), str(row['instrument_type']))
+        test_pairs[key] = test_pairs.get(key, 0) + 1
+    payload = {
+        'baseline_notebook_sha256': notebook_hash,
+        'cache_provenance': provenance,
+        'execution_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        'cohort': 'development',
+        'aggregates': aggregates,
+        'dummy_test_adduct_instrument_counts': [
+            {'adduct': adduct, 'instrument_type': instrument, 'rows': count}
+            for (adduct, instrument), count in sorted(test_pairs.items())
+        ],
+    }
+    (destination / 'adduct_parity.json').write_text(json.dumps(payload, indent=2))
+    print('ADDUCT_PARITY_COMPLETE', json.dumps(aggregates), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--stage', choices=['compile', 'fixture', 'profile', 'ranker-parity'], required=True)
+    parser.add_argument('--stage', choices=['adduct-parity', 'compile', 'fixture', 'profile', 'ranker-parity'], required=True)
     parser.add_argument('--profile-dir', type=Path)
     args = parser.parse_args()
-    if args.stage in {'fixture', 'profile', 'ranker-parity'} and not os.environ.get('SLURM_JOB_ID'):
+    if args.stage in {'adduct-parity', 'fixture', 'profile', 'ranker-parity'} and not os.environ.get('SLURM_JOB_ID'):
         raise RuntimeError('Run this engineering workload in a Slurm allocation')
     config = yaml.safe_load((ROOT / 'configs/exp002_wrapup.yaml').read_text())
     suffix = os.environ.get('SLURM_JOB_ID', f'local-{os.getpid()}')
@@ -302,6 +364,8 @@ def main():
     elif args.stage == 'fixture':
         fixture_config = {**config, 'profile_query_count': int(config['fixture_query_count'])}
         profile(fixture_config, destination)
+    elif args.stage == 'adduct-parity':
+        adduct_parity(destination)
     else:
         if args.profile_dir is None:
             raise RuntimeError('--profile-dir is required for ranker-parity')
