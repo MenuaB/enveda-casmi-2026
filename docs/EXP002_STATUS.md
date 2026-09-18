@@ -35,6 +35,15 @@
   and complete rank order for all 64 queries; maximum probability difference
   1.39e-17. The acceleration is reproducibly validated locally, but no new
   notebook, Kaggle execution, or submission has been created.
+- Development-only adduct audit job 271944 completed in 24 seconds (8 CPUs;
+  maximum RSS 2.09 GiB). Of 256 development groups / 1,538 views, 254 groups
+  were notebook-supported but only 223 would be accepted by the local provider:
+  **31 groups** are rejected because the local provider requires every view to
+  convert. Four groups contain a mixture of notebook-supported and unsupported
+  views. The dummy test fixture is exclusively timsTOF and contains seven
+  adducts, all present in its rows: [M+H]+ (959), [M-H]- (193),
+  [M+CH2O2-H]- (31), [M+Na]+ (22), [M+NH4]+ (4), [M+Cl]- (2), [M+K]+ (2).
+  This is a measured semantic mismatch, not a validated leaderboard fix.
 - Live Kaggle listing was refreshed: submission 56326260 is COMPLETE with public
   MRR@25 0.265; no additional submission has been made. Required tests:
   `91 passed, 10 subtests passed`.

@@ -380,3 +380,16 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
   it does not establish notebook/device parity or resolve the separately identified adduct,
   fusion, candidate-representation and tie-policy gaps. Those checks must precede a new private
   notebook or any of the two permitted additional scored submissions.
+
+## D028 — do not promote the speed change before isolating all-view adduct semantics
+
+- Date: 2026-09-18
+- Evidence: development-only audit 271944 found 31 / 256 notebook-supported groups that the
+  local provider drops because one view fails its limited conversion table; four groups mix
+  notebook-supported and unsupported views. The visible interface fixture is all timsTOF and
+  uses seven observed adduct labels, but that fixture is not a score-bearing representation of
+  hidden-test frequency.
+- Decision: treat finite-view mass aggregation plus any expanded conversion support as a named
+  semantic-repair variant. Do not combine it silently with compiled scoring, refit the model, or
+  consume an additional scored submission until its development candidate/feature/rank effects
+  have been separately recorded.
