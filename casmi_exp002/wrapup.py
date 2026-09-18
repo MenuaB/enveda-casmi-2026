@@ -337,7 +337,7 @@ def adduct_parity(destination: Path) -> None:
         ],
     }
     (destination / 'adduct_parity.json').write_text(json.dumps(payload, indent=2))
-    print('ADDUCT_PARITY_COMPLETE', json.dumps(aggregates), flush=True)
+    print('ADDUCT_PARITY_COMPLETE', json.dumps(payload['aggregates']), flush=True)
 
 
 def main():
