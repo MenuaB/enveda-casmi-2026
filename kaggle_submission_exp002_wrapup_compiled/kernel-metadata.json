@@ -13,7 +13,7 @@
   "enable_gpu": true,
   "enable_internet": false,
   "enable_tpu": false,
-  "id": "menoobedrosian/exp002-wrapup-compiled-ranker",
+  "id": "menoobedrosian/exp002-wrap-up-compiled-frozen-reranker",
   "is_private": true,
   "kernel_sources": [],
   "kernel_type": "notebook",

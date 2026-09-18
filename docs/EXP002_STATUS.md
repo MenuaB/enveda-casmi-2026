@@ -51,7 +51,7 @@
   improves visible execution time relative to `menoobedrosian/exp002-p1-frozen-trained-reranker`
   version 7 / submission 56326260 (public MRR@25 0.265), without changing model,
   candidates, features or rank semantics.
-- Artifact: private notebook `menoobedrosian/exp002-wrapup-compiled-ranker`,
+- Artifact: private notebook `menoobedrosian/exp002-wrap-up-compiled-frozen-reranker`,
   source SHA-256 `8bd170c1ca33e2adb889d69fb3c2a6e8161f51e94a3f88147d722afe5d5e1b7a`,
   metadata SHA-256 `32e4a58c1dd290e8e305c98b4b0a729ff90dfda9ec4613b878bfe4fba23043d0`.
   It preserves model SHA-256 `965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97`.
@@ -61,6 +61,10 @@
   CUDA availability, asset/hash failure, schema failure, or invalid submission CSV.
 - This is the first of at most two additional scored submissions. It does not
   resolve or conceal the separately recorded adduct semantic difference.
+- Kaggle accepted version 1 and started it with the requested `NvidiaTeslaT4`
+  accelerator. The server-issued notebook URL/slug, rather than the pre-push
+  metadata slug, is the canonical identity for subsequent status/output/submit
+  commands.
 - Live Kaggle listing was refreshed: submission 56326260 is COMPLETE with public
   MRR@25 0.265; no additional submission has been made. Required tests:
   `91 passed, 10 subtests passed`.
