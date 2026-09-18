@@ -65,9 +65,15 @@
   accelerator. The server-issued notebook URL/slug, rather than the pre-push
   metadata slug, is the canonical identity for subsequent status/output/submit
   commands.
-- Live Kaggle listing was refreshed: submission 56326260 is COMPLETE with public
-  MRR@25 0.265; no additional submission has been made. Required tests:
-  `91 passed, 10 subtests passed`.
+- Kaggle version 1 completed successfully in 3,333 seconds. It produced the
+  expected 400-row, two-column output with no missing values; its SHA-256 is
+  `a79c96c8de74f4984dcf4a90e8c8925a2e077523a60b35fbe127a37a4b82bc71`, exactly
+  matching frozen v7. The unaccelerated CPU fingerprint ensemble was reported
+  in the logs, and the remaining elapsed time was dominated by query-level
+  analogue retrieval, not the compiled scorer.
+- Submission **56332375** was created from this exact notebook version at
+  2026-09-18T14:22:29Z with the preregistered control description. It is pending
+  public scoring. Required local tests: `91 passed, 10 subtests passed`.
 
 ## Wrap-up handoff, 2026-09-18
 
