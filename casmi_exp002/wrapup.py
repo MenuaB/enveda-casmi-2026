@@ -340,9 +340,69 @@ def adduct_parity(destination: Path) -> None:
     print('ADDUCT_PARITY_COMPLETE', json.dumps(payload['aggregates']), flush=True)
 
 
+def prepare_accelerated_notebook() -> Path:
+    """Create a private, separately named v7-derived acceleration notebook."""
+    source = ROOT / 'kaggle_submission_exp002'
+    destination = ROOT / 'kaggle_submission_exp002_wrapup_compiled'
+    if destination.exists():
+        raise RuntimeError(f'Wrap-up notebook directory already exists: {destination}')
+    notebook = json.loads((source / 'exp002_p1_trained_ranker.ipynb').read_text())
+    cell = ''.join(notebook['cells'][20]['source'])
+    marker = 'def portable_predict_proba(X):'
+    prefix, found, _ = cell.partition(marker)
+    if not found:
+        raise RuntimeError('Could not locate the portable scorer in the v7 notebook')
+    scorer = '''from numba import njit
+@njit(cache=True)
+def _portable_predict_numba(X, baseline, lengths, leaf, feature, threshold, missing, left, right, value):
+    out = np.empty(len(X), dtype=np.float64)
+    for row in range(len(X)):
+        raw = baseline; start = 0
+        for length in lengths:
+            node = 0
+            while leaf[start + node] == 0:
+                absolute = start + node; observed = X[row, feature[absolute]]
+                if not np.isfinite(observed): go_left = missing[absolute] != 0
+                else: go_left = observed <= threshold[absolute]
+                node = left[absolute] if go_left else right[absolute]
+            raw += value[start + node]; start += length
+        out[row] = 1.0 / (1.0 + np.exp(-raw))
+    return out
+def portable_predict_proba(X):
+    return _portable_predict_numba(np.asarray(X, dtype=np.float64), _BASELINE, _LENGTHS,
+                                   _PORTABLE['leaf'], _PORTABLE['feature'], _PORTABLE['threshold'],
+                                   _PORTABLE['missing'], _PORTABLE['left'], _PORTABLE['right'], _PORTABLE['value'])
+print('loaded exact frozen EXP002 model; compiled portable 25-feature predictor ready')
+'''
+    notebook['cells'][20]['source'] = (prefix + scorer).splitlines(keepends=True)
+    notebook['cells'][0]['source'] = (
+        '# EXP002 wrap-up — compiled frozen P1 reranker\n\n'
+        'Private, preregistered output-preserving acceleration of v7. Model bytes, features, '
+        'candidates, and rank semantics are unchanged; the portable tree traversal is compiled.\n'
+    ).splitlines(keepends=True)
+    notebook.setdefault('metadata', {})['exp002_wrapup'] = {
+        'comparator_notebook': 'menoobedrosian/exp002-p1-frozen-trained-reranker/7',
+        'intervention': 'Numba compilation of the portable HGB traversal only',
+        'local_64_query_rank_parity': 'exact; max probability difference 1.3877787807814457e-17',
+        'selected_model_sha256': '965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97',
+    }
+    destination.mkdir()
+    (destination / 'exp002_wrapup_compiled_reranker.ipynb').write_text(json.dumps(notebook, indent=1))
+    metadata = json.loads((source / 'kernel-metadata.json').read_text())
+    metadata.update({
+        'id': 'menoobedrosian/exp002-wrapup-compiled-ranker',
+        'title': 'EXP002 Wrap-up Compiled Frozen Reranker',
+        'code_file': 'exp002_wrapup_compiled_reranker.ipynb',
+        'enable_gpu': True,
+        'machine_shape': 'NvidiaTeslaT4',
+    })
+    (destination / 'kernel-metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    return destination
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--stage', choices=['adduct-parity', 'compile', 'fixture', 'profile', 'ranker-parity'], required=True)
+    parser.add_argument('--stage', choices=['adduct-parity', 'compile', 'fixture', 'prepare-notebook', 'profile', 'ranker-parity'], required=True)
     parser.add_argument('--profile-dir', type=Path)
     args = parser.parse_args()
     if args.stage in {'adduct-parity', 'fixture', 'profile', 'ranker-parity'} and not os.environ.get('SLURM_JOB_ID'):
@@ -366,6 +426,9 @@ def main():
         profile(fixture_config, destination)
     elif args.stage == 'adduct-parity':
         adduct_parity(destination)
+    elif args.stage == 'prepare-notebook':
+        notebook = prepare_accelerated_notebook()
+        print(f'PREPARE_NOTEBOOK_COMPLETE {notebook}', flush=True)
     else:
         if args.profile_dir is None:
             raise RuntimeError('--profile-dir is required for ranker-parity')
