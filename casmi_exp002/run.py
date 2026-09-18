@@ -615,6 +615,54 @@ def stage_merge_features_train(config: dict[str, Any], config_path: Path) -> dic
     return payload
 
 
+def _confirmation_identities(config: dict[str, Any]) -> list[str]:
+    import pyarrow.parquet as pq
+    root=root_from_config(config)
+    assignments=pq.read_table(json.loads(mpath(root,"splits.json").read_text())["assignments_path"]).to_pylist()
+    return sorted(str(row["identity"]) for row in assignments if row["cohort"]=="confirmation")
+
+
+def stage_features_confirmation_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Build a deterministic sealed-confirmation feature shard after selection."""
+    root=root_from_config(config); selection=json.loads(mpath(root,"selection.json").read_text())
+    if selection.get("selected_arm") not in {"uniform","hard_negative"}:
+        raise Exp002Error("Confirmation feature construction requires an eligible frozen selection")
+    if not mpath(root,"encoder_confirmation_logits.json").is_file():
+        raise Exp002Error("Confirmation feature construction requires post-selection encoder logits")
+    try:
+        shard_index=int(os.environ["EXP002_FEATURE_SHARD_INDEX"]); shard_count=int(os.environ["EXP002_FEATURE_SHARD_COUNT"])
+    except (KeyError,ValueError) as exc:
+        raise Exp002Error("Set integer confirmation feature shard environment variables") from exc
+    if shard_count<1 or not 0<=shard_index<shard_count: raise Exp002Error("Invalid confirmation feature shard range")
+    identities={str(x) for x in np.array_split(np.asarray(_confirmation_identities(config),dtype=object),shard_count)[shard_index].tolist()}
+    suffix=f"{shard_index:02d}-of-{shard_count:02d}"
+    return _save_full_records(config,cohort="confirmation",filename=f"confirmation_full_v2.shard-{suffix}.npz",
+                              manifest_name=f"feature_schema_confirmation_shard_{suffix}.json",identities=identities,
+                              encoder_manifest_name="encoder_confirmation_logits.json")
+
+
+def stage_merge_features_confirmation(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Verify and merge sealed-confirmation feature shards without recomputation."""
+    root=root_from_config(config)
+    try: shard_count=int(os.environ["EXP002_FEATURE_SHARD_COUNT"])
+    except (KeyError,ValueError) as exc: raise Exp002Error("Set confirmation shard count for merge") from exc
+    expected=set(_confirmation_identities(config)); records=[]; seen=set(); inputs=[]
+    for index in range(shard_count):
+        suffix=f"{index:02d}-of-{shard_count:02d}"; manifest_path=mpath(root,f"feature_schema_confirmation_shard_{suffix}.json")
+        if not manifest_path.is_file(): raise Exp002Error(f"Missing confirmation shard manifest: {manifest_path.name}")
+        manifest=json.loads(manifest_path.read_text()); path=Path(manifest["path"])
+        if not path.is_file() or sha256_file(path)!=manifest["sha256"]: raise Exp002Error(f"Confirmation shard integrity failure: {suffix}")
+        chunk=np.load(path,allow_pickle=True)["records"]; ids={str(record[0]) for record in chunk}; pairs={(str(record[0]),str(record[1])) for record in chunk}
+        if len(ids)*2!=len(chunk) or len(pairs)!=len(chunk) or seen&ids: raise Exp002Error(f"Confirmation shard coverage failure: {suffix}")
+        for record in chunk:
+            if record[1] not in {"R1","R2"} or np.asarray(record[3]).shape[1:]!=(25,): raise Exp002Error(f"Confirmation schema failure: {suffix}")
+        seen|=ids; records.extend(chunk.tolist()); inputs.append({"manifest":str(manifest_path),"manifest_sha256":sha256_file(manifest_path),"path":str(path),"sha256":manifest["sha256"]})
+    if seen!=expected or len(records)!=2*len(expected): raise Exp002Error("Merged confirmation features do not cover sealed cohort")
+    records.sort(key=lambda record:(str(record[0]),str(record[1]))); dest=output_root(config)/"features"; dest.mkdir(parents=True,exist_ok=True); path=dest/"confirmation_full_v2.npz"; np.savez_compressed(path,records=np.asarray(records,dtype=object))
+    payload={"stage":"feature_schema_confirmation","created_utc":utc_now(),"provider":"v2-full-25","dimension":25,"cohort":"confirmation","identities":len(expected),"query_regimes":len(records),"supported_query_regimes":sum(1 for record in records if record[5].get("status")=="supported"),"path":str(path),"sha256":sha256_file(path),"shard_inputs":inputs,"encoder_manifest_sha256":sha256_file(mpath(root,"encoder_confirmation_logits.json")),"confirmation_included":True}
+    atomic_json(mpath(root,"feature_schema_confirmation.json"),payload); _record(root,"merge_features_confirmation","completed",manifest_sha256=sha256_file(mpath(root,"feature_schema_confirmation.json"))); return payload
+
+
 def _fit_author(config: dict[str, Any]):
     from sklearn.ensemble import HistGradientBoostingClassifier
     root=root_from_config(config); path=Path(config["paths"]["external_assets_root"])/config["references"]["author_training_asset"]
@@ -779,6 +827,7 @@ def main() -> None:
             "features_pilot":stage_features_pilot,"features_pilot_full":stage_features_pilot_full,"train_pilot":stage_train_pilot,
             "train_pilot_full":stage_train_pilot_full,"merge_features_pilot":stage_merge_features_pilot,"evaluate_pilot":stage_evaluate_pilot,"features_train":stage_features_train,
             "features_train_shard":stage_features_train_shard,"merge_features_train":stage_merge_features_train,
+            "features_confirmation_shard":stage_features_confirmation_shard,"merge_features_confirmation":stage_merge_features_confirmation,
             "train":stage_train,"evaluate_development":stage_evaluate_development,"freeze":stage_freeze,
             "evaluate_confirmation":stage_evaluate_confirmation}
     ap=argparse.ArgumentParser(); ap.add_argument("--stage",required=True,choices=sorted(stages)); ap.add_argument("--config",type=Path,required=True); args=ap.parse_args(); config=load_config(args.config)
