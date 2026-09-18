@@ -1,0 +1,16 @@
+experiment_id: casmi-exp002-wrapup
+seed: 20260918
+baseline_commit: e169831
+baseline_notebook: kaggle_submission_exp002/exp002_p1_trained_ranker.ipynb
+profile_query_count: 16
+fixture_query_count: 64
+cpu_workers: 4
+max_additional_scored_submissions: 2
+max_local_gpu_hours: 4
+max_local_job_hours: 12
+max_kaggle_gpu_hours: 4
+max_incremental_disk_gib: 10
+feature_atol: 0.000001
+feature_rtol: 0.000001
+require_exact_candidate_and_rank_parity_for_acceleration: true
+refit_on_confirmation: false
