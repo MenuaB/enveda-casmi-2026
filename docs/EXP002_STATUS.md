@@ -1,5 +1,26 @@
 # Experiment 002 status
 
+## Wrap-up handoff, 2026-09-18
+
+- Original submission 56326260 is now COMPLETE, public score **0.265**; the
+  pending statements below are the historical status at original handoff.
+- The user authorized runtime/parity wrap-up and additional scientific
+  submissions, then requested instructions for another agent instead of further
+  execution in this task. See `docs/EXP002_WRAPUP_HANDOFF.md` for the full brief.
+- Branch: `exp/002-wrapup-runtime-parity-20260918`. Protocol commit `9aa076d`;
+  initial profiler scaffold commit `9328430`.
+- Profiler job 271926 failed after 6 seconds on 8 CPUs, before any measurements:
+  Markdown cell 16 was incorrectly included in generated Python. No wrap-up job
+  remains running. No additional Kaggle run or submission was made.
+- Next action: repair/compile the notebook-definition extraction, verify input
+  paths and cache provenance, commit, then run
+  `sbatch scripts/slurm_exp002_wrapup.sh --stage profile`.
+- Extension caps: 4 local GPU-hours, 12 local job-hours, 4 Kaggle GPU-hours,
+  10 GiB extra artifacts, and at most two additional scored submissions. Only
+  the failed 6-second CPU allocation has been consumed so far.
+
+## Original completion record
+
 - Status: complete locally; one Kaggle Code Competition submission is pending scoring.
 - Scope honoured: fixed existing P1 catalog; no P0/P1/P2 catalog study, no encoder fine-tuning, and no use of the RTX A6000. The frozen-encoder logits stages used H100 allocations; feature construction, model fitting and evaluations used CPU-only Slurm jobs.
 - Split: 2,048 training, 256 development and 512 confirmation identities. Confirmation was opened only after the development selection was frozen.
