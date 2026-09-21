@@ -1,0 +1,146 @@
+experiment_id: casmi-exp003
+protocol_version: '1.0'
+implementation_status: frozen-before-prediction
+seed: 20260919
+seed_namespace: exp003-shared-inference-v1
+competition: enveda-CASMI26-molecule-id-mass-spectra
+objective: deployment_consistent_reranking_and_exact_analogue_acceleration
+
+authorization:
+  source: explicit_user_instruction_2026_09_21
+  local_training: true
+  scheduled_cpu_gpu: true
+  private_kaggle_packaging_execution: true
+  gated_scientific_submissions: true
+  max_scored_submissions: 2
+
+paths:
+  repo_root: /mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
+  exp001_data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001
+  exp002_data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002
+  output_data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003
+  manifests: manifests/exp003
+  tables: tables/exp003
+  runs: runs/exp003
+  status: docs/EXP003_STATUS.md
+  report: reports/EXP003_REPORT.md
+  ledger: manifests/exp003/experiment_ledger.jsonl
+  submission_dir: kaggle_submission_exp003
+
+resources:
+  max_cpu_workers: 8
+  max_ram_gib: 48
+  max_gpus: 1
+  max_local_gpu_hours: 8
+  max_local_allocated_job_hours: 24
+  max_kaggle_gpu_hours: 6
+  max_incremental_disk_gib: 25
+  max_download_gib: 5
+  min_free_disk_gib: 15
+  max_job_walltime: '04:00:00'
+  cpu_partition: research_cpu
+  gpu_partition: research
+  gpu_gres: gpu:h100:1
+
+cohorts:
+  training_assignment: reuse_exp002_training_assignment
+  development_target: 256
+  confirmation_target: 512
+  engineering_fixture: 64
+  max_query_views: 16
+  grouping: within_source_identity_pseudogroup
+  sampling: deterministic_sha256_stratified
+  preferred_test_like_instrument: timsTOF
+  exclude_all_prior_query_exposure: true
+  confirmation_open_once: true
+
+semantics:
+  normalization: RDKit_TautomerEnumerator_Canonicalize_then_InChIKey14
+  rdkit_version: '2026.03.3'
+  invalid_view_policy: filter_view_and_aligned_metadata_together
+  mass_estimation: median_of_individually_supported_view_neutral_masses
+  channel_views: all_individually_supported_nonempty_views
+  encoder_fusion: mean_per_view_logits_plus_same_polarity_adduct_merged_logits_divided_by_two
+  heterogeneous_groups: partition_by_primary_view_polarity_and_adduct
+  empty_groups: retain_as_zero_credit
+  candidate_representative: pinned_coconut_then_eligible_reference_deterministic
+  source_filter_before_fallback: true
+  candidate_tight_ppm: 10.0
+  candidate_fallback_ppm: 30.0
+  candidate_cap: null
+  scored_identity_tie_break: ascending_identity
+  test_adducts:
+    - '[M+H]+'
+    - '[M+NH4]+'
+    - '[M-H2O+H]+'
+    - '[M-2H2O+H]+'
+    - '[M+Na]+'
+    - '[M+K]+'
+    - '[M-H]-
+    - '[M-H2O-H]-
+    - '[M+CH2O2-H]-
+    - '[M+Cl]-
+
+features:
+  dimension: 25
+  encoder_checkpoint: data/external/public_analogue/2026-09-17/fp_model/fp_model_s2.pt
+  encoder_sha256: d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147
+  fingerprint_bits: 6930
+  ppm_window: 10.0
+  ppm_fallback: 30.0
+  analogue_window_da: 200.0
+  analogue_neighbors: 80
+  analogue_similarity_power: 3.0
+  max_peaks: 256
+  intensity_floor: 0.002
+  feature_tolerance_atol: 1.0e-6
+  feature_tolerance_rtol: 1.0e-6
+
+models:
+  frozen_author_sha256: 0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5
+  frozen_h2_sha256: 965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97
+  frozen_u2_sha256: 47f25ea32d85fae1eb696b4ebe9f069f9ffac24fc76ab191f5ae7c2fb9d69a66
+  fit_u3_only: true
+  training_seed: 20260918
+  max_uniform_negatives: 32
+  hyperparameters:
+    loss: log_loss
+    learning_rate: 0.03
+    max_iter: 500
+    max_leaf_nodes: 31
+    max_depth: 6
+    min_samples_leaf: 80
+    l2_regularization: 1.0
+    early_stopping: false
+
+evaluation:
+  regimes: [R1, R2]
+  top_k: 25
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20260919
+  include_failures_as_zero: true
+  development_gates:
+    min_r2_delta_vs_f: 0.01
+    min_r2_delta_vs_a: 0.01
+    max_r1_loss_vs_a: 0.01
+    max_runtime_ratio_vs_a: 1.5
+    tie_margin: 0.002
+    tie_preference: H2
+  confirmation_gates:
+    min_r2_delta_vs_f: 0.01
+    min_r2_delta_vs_a: 0.01
+    r2_ci_lower_gt: 0.0
+    r1_a_ci_lower_gt: -0.01
+
+runtime:
+  preserve_exact_membership_scores_and_ranks: true
+  full_dummy_target_seconds: 1200
+  no_approximate_index_or_candidate_cap: true
+
+execution:
+  stage_order: [preflight, shared_semantics_audit, freeze_shared_pipeline, inventory_and_split, engineering_parity, runtime_benchmark, training_features, fit_U3, development, freeze_selection, confirmation, package_and_parity, scientific_submissions, report]
+  confirmation_requires_eligible_frozen_selection: true
+  submissions_require_confirmation_gate: true
+  public_notebook_or_dataset_publication: false
+  remote_push: false
+

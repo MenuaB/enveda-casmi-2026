@@ -1,5 +1,9 @@
 # Experiment 001 execution status
 
+Current project continuation: Experiment 003 execution is active on branch
+`exp/003-shared-inference-20260921`; see `docs/EXP003_STATUS.md`. The EXP001
+record below remains historical and is not rewritten.
+
 Status: **complete — learned fingerprint/reranker bridge extension completed; no submission made**.
 
 ## Learned-ranker bridge evaluation (2026-09-17)
