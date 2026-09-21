@@ -76,10 +76,10 @@ semantics:
     - '[M-2H2O+H]+'
     - '[M+Na]+'
     - '[M+K]+'
-    - '[M-H]-
-    - '[M-H2O-H]-
-    - '[M+CH2O2-H]-
-    - '[M+Cl]-
+    - '[M-H]-'
+    - '[M-H2O-H]-'
+    - '[M+CH2O2-H]-'
+    - '[M+Cl]-'
 
 features:
   dimension: 25
@@ -143,4 +143,3 @@ execution:
   submissions_require_confirmation_gate: true
   public_notebook_or_dataset_publication: false
   remote_push: false
-
