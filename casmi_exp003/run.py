@@ -7,10 +7,12 @@ import hashlib
 import json
 import os
 import platform
+import pickle
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 from typing import Any
 
 import numpy as np
@@ -148,7 +150,8 @@ def stage_shared_semantics_audit(config: dict[str, Any], config_path: Path) -> d
 
 def stage_freeze_shared_pipeline(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
     repo = root(config)
-    files = [repo / "casmi_exp003/shared.py", repo / "configs/exp003.yaml", repo / "docs/EXP003_PROTOCOL.md"]
+    files = [repo / "casmi_exp003/shared.py", repo / "casmi_exp003/provider.py", repo / "casmi_exp003/reference.py",
+             repo / "configs/exp003.yaml", repo / "docs/EXP003_PROTOCOL.md"]
     if not manifest(config, "shared_semantics_audit.json").is_file():
         raise Exp003Error("Shared semantics audit must complete before freeze")
     payload = {"stage": "freeze_shared_pipeline", "created_utc": utc_now(), "git_head": _git_head(config),
@@ -247,11 +250,273 @@ def stage_inventory_and_split(config: dict[str, Any], config_path: Path) -> dict
     return payload
 
 
+def _candidate_pool(config: dict[str, Any]) -> dict[str, Any]:
+    repo = root(config)
+    base = repo / "data/external/public_analogue/2026-09-17/coconut_candidates"
+    packed = np.load(base / "coco_fp.npy", mmap_mode="r")
+    masses = np.load(base / "coco_mass.npy", mmap_mode="r")
+    with (base / "coco_meta.pkl").open("rb") as handle:
+        meta = pickle.load(handle)
+    p0root = Path(config["paths"]["exp001_data_root"]) / "processed/analogue-p0-fp-13cc8a9da01b10a4da1ebc83"
+    import pyarrow.parquet as pq
+    p0meta = pq.read_table(p0root / "metadata.parquet").to_pylist()
+    p0packed = np.load(p0root / "packed.npy", mmap_mode="r")
+    snapshot = Path(config["paths"]["exp001_data_root"]) / "processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet"
+    p0smiles = {str(row["identity"]): str(row["canonical_tautomer_smiles"])
+                for row in pq.read_table(snapshot, columns=["identity", "canonical_tautomer_smiles"]).to_pylist()
+                if row["canonical_tautomer_smiles"]}
+    coconut_ids = np.asarray(meta["keys"], dtype=object)
+    seen = set(coconut_ids.tolist())
+    keep = [index for index, row in enumerate(p0meta) if row["identity"] not in seen and not seen.add(row["identity"])]
+    fingerprints = np.concatenate([np.asarray(packed), np.asarray(p0packed[keep])])
+    all_masses = np.concatenate([np.asarray(masses), np.asarray([p0meta[index]["neutral_mass"] for index in keep])])
+    identities = np.concatenate([coconut_ids, np.asarray([p0meta[index]["identity"] for index in keep], object)])
+    smiles = np.concatenate([np.asarray(meta["smiles"], dtype=object),
+                             np.asarray([p0smiles.get(str(p0meta[index]["identity"]), "") for index in keep], dtype=object)])
+    sources = np.empty(len(identities), dtype=object)
+    sources[:len(coconut_ids)] = None
+    for offset, index in enumerate(keep, start=len(coconut_ids)):
+        sources[offset] = json.loads(p0meta[index]["sources_json"])
+    if not np.all(smiles != "") or len(set(identities.tolist())) != len(identities):
+        raise Exp003Error("Shared candidate representatives are incomplete or duplicated")
+    order = np.argsort(all_masses, kind="mergesort")
+    sorted_ids = identities[order]
+    return {
+        "packed": fingerprints[order], "mass": all_masses[order], "identity": sorted_ids,
+        "smiles": smiles[order], "sources": sources[order], "nbits": int(meta["nbits"]),
+        "identity_to_index": {str(identity): index for index, identity in enumerate(sorted_ids)},
+        "hashes": {"coco_fp": sha256_file(base / "coco_fp.npy"), "coco_mass": sha256_file(base / "coco_mass.npy"),
+                   "coco_meta": sha256_file(base / "coco_meta.pkl"), "p0_packed": sha256_file(p0root / "packed.npy")},
+    }
+
+
+def stage_assets(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    pool = _candidate_pool(config)
+    payload = {"stage": "assets", "created_utc": utc_now(), "entries": len(pool["identity"]),
+               "unique_identities": len(pool["identity_to_index"]), "nbits": pool["nbits"], "hashes": pool["hashes"],
+               "representative_rule": config["semantics"]["candidate_representative"]}
+    atomic_json(manifest(config, "assets.json"), payload)
+    record(config, "assets", "completed", manifest_sha256=sha256_file(manifest(config, "assets.json")))
+    return payload
+
+
+def _query_rows(config: dict[str, Any], cohorts: set[str], *, identities: set[str] | None = None) -> list[dict[str, Any]]:
+    import pyarrow.parquet as pq
+    split = json.loads(manifest(config, "inventory_and_split.json").read_text())
+    assignments = pq.read_table(split["assignments_path"]).to_pylist()
+    selected = {str(row["identity"]) for row in assignments if row["cohort"] in cohorts}
+    if identities is not None:
+        selected &= identities
+    requests = [row for row in pq.read_table(split["query_spectra_path"]).to_pylist()
+                if str(row["identity"]) in selected and row["cohort"] in cohorts]
+    by_index = {int(row["row_index"]): row for row in requests}
+    data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text())
+    train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
+    parquet = pq.ParquetFile(train_path)
+    columns = ["precursor_mz", "adduct", "ms2_mzs", "ms2_normalized_intensities", "ingest_lib",
+               "instrument_type", "collision_energy_ev", "ionization_mode"]
+    result: list[dict[str, Any]] = []
+    start = 0
+    for group_index in range(parquet.num_row_groups):
+        count = parquet.metadata.row_group(group_index).num_rows
+        local = [index - start for index in by_index if start <= index < start + count]
+        if local:
+            values = parquet.read_row_group(group_index, columns=columns).take(np.asarray(local, dtype=np.int64)).to_pylist()
+            for offset, value in zip(local, values, strict=True):
+                result.append({**by_index[start + offset], **value})
+        start += count
+    if len(result) != len(requests):
+        raise Exp003Error("Could not hydrate every frozen query view")
+    return sorted(result, key=lambda row: (row["cohort"], row["identity"], row["view_rank"]))
+
+
+def _collision_energy(values: list[object]) -> float:
+    parsed: list[float] = []
+    for value in values:
+        try:
+            array = np.asarray(value, dtype=float)
+            parsed.extend(array[np.isfinite(array)].tolist())
+        except (TypeError, ValueError):
+            continue
+    return float(np.median(parsed)) if parsed else 25.0
+
+
+def stage_encoder_logits(config: dict[str, Any], config_path: Path, *, confirmation: bool = False) -> dict[str, Any]:
+    if confirmation:
+        selection = json.loads(manifest(config, "selection.json").read_text()) if manifest(config, "selection.json").is_file() else {}
+        if selection.get("selected_arm") not in {"H2", "U3"}:
+            raise Exp003Error("Confirmation remains sealed without an eligible frozen selection")
+        cohorts = {"confirmation"}; filename = "confirmation_logits.npz"; name = "encoder_confirmation.json"
+    else:
+        cohorts = {"training", "development"}; filename = "training_development_logits.npz"; name = "encoder_training_development.json"
+    rows = _query_rows(config, cohorts)
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        grouped.setdefault(str(row["identity"]), []).append(row)
+    from casmi_exp001.analogue import _logits, _model, _prep
+    pool = _candidate_pool(config)
+    model, device, model_info = _model(root(config), pool["nbits"])
+    if "cuda" not in str(device):
+        raise Exp003Error("GPU encoder stage received a non-CUDA device")
+    per_view_rows: list[dict[str, Any]] = []
+    merged_rows: list[dict[str, Any]] = []
+    keys: dict[str, list[str]] = {}
+    view_audits: dict[str, dict[str, Any]] = {}
+    for identity, group in sorted(grouped.items()):
+        usable, audit = usable_views(group)
+        usable = [row for row in usable if len(_prep(row["ms2_mzs"], row["ms2_normalized_intensities"], float(row["precursor_mz"]))[0])]
+        audit["encoder_preprocessing_retained_views"] = len(usable)
+        view_audits[identity] = audit
+        if not usable:
+            continue
+        identity_keys = []
+        for index, row in enumerate(usable):
+            key = f"{identity}:view:{index}"; identity_keys.append(key); per_view_rows.append({**row, "identity": key})
+        keys[identity] = identity_keys
+        anchor = usable[0]
+        all_mz = np.concatenate([np.asarray(row["ms2_mzs"], float) for row in usable])
+        all_intensity = np.concatenate([np.asarray(row["ms2_normalized_intensities"], float) /
+                                        max(float(np.asarray(row["ms2_normalized_intensities"], float).max()), 1e-9) for row in usable])
+        order = np.argsort(all_mz, kind="mergesort"); all_mz, all_intensity = all_mz[order], all_intensity[order]
+        keep = np.ones(len(all_mz), bool)
+        for index in range(1, len(all_mz)):
+            if all_mz[index] - all_mz[index - 1] < 0.005:
+                keep[index - 1 if all_intensity[index] >= all_intensity[index - 1] else index] = False
+        merged_rows.append({**anchor, "identity": f"{identity}:merged", "ms2_mzs": all_mz[keep],
+                            "ms2_normalized_intensities": all_intensity[keep],
+                            "precursor_mz": float(np.median([row["precursor_mz"] for row in usable])),
+                            "collision_energy_ev": _collision_energy([row.get("collision_energy_ev") for row in usable])})
+    started = time.monotonic()
+    per_view = _logits(model, device, per_view_rows)
+    merged = _logits(model, device, merged_rows)
+    values = {identity: (np.mean(np.stack([per_view[key] for key in identity_keys]), axis=0) + merged[f"{identity}:merged"]) / 2.0
+              for identity, identity_keys in keys.items()}
+    destination = outroot(config) / "encoder"; destination.mkdir(parents=True, exist_ok=True)
+    path = destination / filename
+    identity_array = np.asarray(sorted(values), dtype="U14")
+    np.savez_compressed(path, identities=identity_array, logits=np.stack([values[identity] for identity in identity_array]).astype(np.float32))
+    payload = {"stage": "encoder_logits", "created_utc": utc_now(), "cohorts": sorted(cohorts), "device": str(device),
+               "model": model_info, "queries": len(grouped), "supported": len(values), "seconds": time.monotonic() - started,
+               "path": str(path), "sha256": sha256_file(path), "view_audit_summary": {
+                   "input_views": sum(audit["input_views"] for audit in view_audits.values()),
+                   "retained_views": sum(audit.get("encoder_preprocessing_retained_views", 0) for audit in view_audits.values()),
+                   "unsupported_groups": len(grouped) - len(values)}, "confirmation_included": confirmation}
+    atomic_json(manifest(config, name), payload); record(config, name.removesuffix(".json"), "completed", manifest_sha256=sha256_file(manifest(config, name)))
+    return payload
+
+
+def stage_encoder_training_development(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return stage_encoder_logits(config, config_path, confirmation=False)
+
+
+def stage_encoder_confirmation(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return stage_encoder_logits(config, config_path, confirmation=True)
+
+
+def _fold(identity: str, seed: int, folds: int = 5) -> int:
+    return int(hashlib.sha256(f"{seed}|{identity}".encode()).hexdigest()[:16], 16) % folds
+
+
+def _feature_records(config: dict[str, Any], *, cohort: str, identities: set[str], encoder_manifest: str) -> list[tuple[Any, ...]]:
+    from .provider import features_for_query
+    from .reference import IndexedReferenceLibrary
+    import pyarrow.parquet as pq
+    encoded = json.loads(manifest(config, encoder_manifest).read_text())
+    z = np.load(encoded["path"]); logits = {str(identity): value for identity, value in zip(z["identities"], z["logits"], strict=True)}
+    split = json.loads(manifest(config, "inventory_and_split.json").read_text())
+    assignments = pq.read_table(split["assignments_path"]).to_pylist()
+    training = {str(row["identity"]) for row in assignments if row["cohort"] == "training"}
+    evaluation = {str(row["identity"]) for row in assignments if row["cohort"] in {"development", "confirmation"}}
+    rows = _query_rows(config, {cohort}, identities=identities)
+    grouped = {identity: [] for identity in identities}
+    for row in rows:
+        grouped[str(row["identity"])].append(row)
+    data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text())
+    train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
+    audit = json.loads((root(config) / "manifests/audit_manifest.json").read_text())
+    library = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"]))
+    pool = _candidate_pool(config); records: list[tuple[Any, ...]] = []
+    for identity in sorted(identities):
+        query = grouped[identity]
+        if identity not in logits:
+            records.extend((identity, regime, np.empty(0, object), np.empty((0, 25), np.float32), np.empty(0, np.int32),
+                            {"status": "unsupported_encoder", "regime": regime}) for regime in ("R1", "R2"))
+            continue
+        content = {str(row["content_hash"]) for row in query if row.get("content_hash")}
+        for regime in ("R1", "R2"):
+            excluded = set(evaluation)
+            if cohort == "training" and regime == "R2":
+                excluded |= {value for value in training if _fold(value, config["models"]["training_seed"]) == _fold(identity, config["models"]["training_seed"]) }
+            elif cohort != "training" and regime == "R1":
+                excluded = set()
+            started = time.monotonic()
+            candidate_ids, features, detail = features_for_query(pool=pool, library=library, query_source=str(query[0]["query_source"]),
+                query_rows=query, logits=logits[identity], reference_excluded_identities=excluded, query_content_hashes=content)
+            positions = np.flatnonzero(candidate_ids == identity).astype(np.int32)
+            detail = {**detail, "regime": regime, "feature_seconds": time.monotonic() - started,
+                      "full_catalog_answer_present": identity in pool["identity_to_index"], "mass_filter_answer_present": bool(len(positions))}
+            records.append((identity, regime, candidate_ids, features, positions, detail))
+    return records
+
+
+def _cohort_identities(config: dict[str, Any], cohort: str) -> list[str]:
+    import pyarrow.parquet as pq
+    split = json.loads(manifest(config, "inventory_and_split.json").read_text())
+    return sorted(str(row["identity"]) for row in pq.read_table(split["assignments_path"]).to_pylist() if row["cohort"] == cohort)
+
+
+def stage_training_features_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    index, count = int(os.environ["EXP003_SHARD_INDEX"]), int(os.environ["EXP003_SHARD_COUNT"])
+    identities = np.array_split(np.asarray(_cohort_identities(config, "training"), object), count)[index].tolist()
+    records = _feature_records(config, cohort="training", identities=set(map(str, identities)), encoder_manifest="encoder_training_development.json")
+    suffix = f"{index:02d}-of-{count:02d}"; destination = outroot(config) / "features"; destination.mkdir(parents=True, exist_ok=True)
+    path = destination / f"training.{suffix}.npz"; np.savez_compressed(path, records=np.asarray(records, object))
+    payload = {"stage": "training_features_shard", "created_utc": utc_now(), "suffix": suffix, "identities": len(identities),
+               "records": len(records), "supported": sum(row[5].get("status") == "supported" for row in records),
+               "path": str(path), "sha256": sha256_file(path)}
+    atomic_json(manifest(config, f"training_features_{suffix}.json"), payload); record(config, "training_features_shard", "completed", **payload)
+    return payload
+
+
+def stage_merge_training_features(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    count = int(os.environ["EXP003_SHARD_COUNT"]); expected = set(_cohort_identities(config, "training")); seen: set[str] = set(); records = []; inputs = []
+    for index in range(count):
+        suffix = f"{index:02d}-of-{count:02d}"; item = json.loads(manifest(config, f"training_features_{suffix}.json").read_text()); path = Path(item["path"])
+        if sha256_file(path) != item["sha256"]: raise Exp003Error(f"Training shard hash mismatch: {suffix}")
+        chunk = np.load(path, allow_pickle=True)["records"]; ids = {str(row[0]) for row in chunk}
+        if seen & ids or len(chunk) != 2 * len(ids): raise Exp003Error(f"Training shard overlap/schema failure: {suffix}")
+        seen |= ids; records.extend(chunk.tolist()); inputs.append({"suffix": suffix, "sha256": item["sha256"]})
+    if seen != expected or len(records) != 2 * len(expected): raise Exp003Error("Merged training features do not cover frozen assignment")
+    records.sort(key=lambda row: (str(row[0]), str(row[1]))); destination = outroot(config) / "features"; path = destination / "training.npz"
+    np.savez_compressed(path, records=np.asarray(records, object))
+    payload = {"stage": "merge_training_features", "created_utc": utc_now(), "identities": len(expected), "records": len(records),
+               "supported": sum(row[5].get("status") == "supported" for row in records), "path": str(path), "sha256": sha256_file(path), "inputs": inputs}
+    atomic_json(manifest(config, "training_features.json"), payload); record(config, "merge_training_features", "completed", manifest_sha256=sha256_file(manifest(config, "training_features.json")))
+    return payload
+
+
+def stage_development_features(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    identities = set(_cohort_identities(config, "development")); records = _feature_records(config, cohort="development", identities=identities, encoder_manifest="encoder_training_development.json")
+    destination = outroot(config) / "features"; destination.mkdir(parents=True, exist_ok=True); path = destination / "development.npz"
+    np.savez_compressed(path, records=np.asarray(records, object))
+    payload = {"stage": "development_features", "created_utc": utc_now(), "identities": len(identities), "records": len(records),
+               "supported": sum(row[5].get("status") == "supported" for row in records), "path": str(path), "sha256": sha256_file(path), "confirmation_included": False}
+    atomic_json(manifest(config, "development_features.json"), payload); record(config, "development_features", "completed", manifest_sha256=sha256_file(manifest(config, "development_features.json")))
+    return payload
+
+
+
 STAGES = {
     "preflight": stage_preflight,
     "shared_semantics_audit": stage_shared_semantics_audit,
     "freeze_shared_pipeline": stage_freeze_shared_pipeline,
     "inventory_and_split": stage_inventory_and_split,
+    "assets": stage_assets,
+    "encoder_training_development": stage_encoder_training_development,
+    "encoder_confirmation": stage_encoder_confirmation,
+    "training_features_shard": stage_training_features_shard,
+    "merge_training_features": stage_merge_training_features,
+    "development_features": stage_development_features,
 }
 
 

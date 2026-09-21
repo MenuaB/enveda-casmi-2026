@@ -12,6 +12,7 @@ from casmi_exp003.shared import (
 def _view(**overrides):
     row = {"view_rank": 0, "row_index": 2, "precursor_mz": 101.007276466621,
            "adduct": "[M+H]+", "ionization_mode": "positive",
+           "instrument_type": "Orbitrap",
            "ms2_mzs": [20.0, 40.0], "ms2_normalized_intensities": [1.0, 0.4],
            "content_hash": "x"}
     row.update(overrides)
@@ -34,8 +35,14 @@ def test_view_alignment_filters_invalid_and_heterogeneous_rows_together():
             _view(view_rank=3, row_index=5, ms2_mzs=[], ms2_normalized_intensities=[])]
     retained, audit = usable_views(rows)
     assert [row["row_index"] for row in retained] == [2]
-    assert audit["excluded"] == {"unsupported_adduct_or_precursor": 1, "empty_or_misaligned_spectrum": 1, "heterogeneous_ion_state": 1}
+    assert audit["excluded"] == {"unsupported_adduct_or_precursor": 1, "empty_or_misaligned_spectrum": 1, "heterogeneous_physical_state": 1}
     assert retained[0]["content_hash"] == "x"
+
+
+def test_view_alignment_does_not_attach_mixed_instrument_peaks_to_anchor_metadata():
+    retained, audit = usable_views([_view(), _view(view_rank=1, row_index=9, instrument_type="timsTOF")])
+    assert [row["row_index"] for row in retained] == [2]
+    assert audit["anchor_instrument"] == "Orbitrap"
 
 
 def test_source_filter_is_applied_before_fallback_decision():
@@ -74,4 +81,3 @@ def test_zero_credit_and_paired_aggregation_include_declared_failures():
     accounting.validate()
     with pytest.raises(SharedSemanticsError):
         FailureAccounting(10, 11, 8, 7, 6, 5).validate()
-
