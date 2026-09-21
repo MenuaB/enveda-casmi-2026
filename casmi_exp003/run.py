@@ -811,19 +811,27 @@ def stage_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[s
     from .provider import features_for_query
     from .reference import IndexedReferenceLibrary, SlowReferenceLibrary
     from .shared import stable_ranked_identities
-    encoded = json.loads(manifest(config, "dummy_encoder.json").read_text()); z = np.load(encoded["path"]); logits = {str(i): v for i, v in zip(z["identities"], z["logits"], strict=True)}
+    setup_started = time.monotonic(); encoded = json.loads(manifest(config, "dummy_encoder.json").read_text()); z = np.load(encoded["path"]); logits = {str(i): v for i, v in zip(z["identities"], z["logits"], strict=True)}
     groups = _dummy_groups(config); data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text()); train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
     audit = json.loads((root(config) / "manifests/audit_manifest.json").read_text()); indexed = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"])); slow = SlowReferenceLibrary(indexed.base)
-    pool = _candidate_pool(config); author = joblib.load(_exp002_model_paths(config)["A"]); details = []; totals = {"slow": 0.0, "indexed": 0.0}
+    pool = _candidate_pool(config); author = joblib.load(_exp002_model_paths(config)["A"]); setup_seconds = time.monotonic() - setup_started
+    from .provider import _fragments
+    outputs: dict[str, dict[str, tuple[Any, ...]]] = {"slow": {}, "indexed": {}}; totals = {"slow": 0.0, "indexed": 0.0}
+    for label, library in (("slow", slow), ("indexed", indexed)):
+        _fragments.cache_clear()
+        for identity, query in sorted(groups.items()):
+            if identity not in logits: continue
+            args = dict(pool=pool, query_source="__hidden_deployment__", query_rows=query, logits=logits[identity], reference_excluded_identities=set(), query_content_hashes=set())
+            started = time.monotonic(); ids, features, _ = features_for_query(library=library, **args); elapsed = time.monotonic() - started; totals[label] += elapsed
+            score = author.predict_proba(features)[:, 1] if len(features) else np.empty(0); outputs[label][identity] = (ids, features, stable_ranked_identities(ids, score), elapsed)
+    details = []
     for identity, query in sorted(groups.items()):
         if identity not in logits:
             details.append({"molecule_id": identity, "status": "unsupported_encoder", "slow_seconds": 0.0, "indexed_seconds": 0.0}); continue
-        args = dict(pool=pool, query_source="__hidden_deployment__", query_rows=query, logits=logits[identity], reference_excluded_identities=set(), query_content_hashes=set())
-        started = time.monotonic(); slow_ids, slow_x, _ = features_for_query(library=slow, **args); slow_elapsed = time.monotonic() - started; totals["slow"] += slow_elapsed
-        started = time.monotonic(); fast_ids, fast_x, _ = features_for_query(library=indexed, **args); fast_elapsed = time.monotonic() - started; totals["indexed"] += fast_elapsed
+        slow_ids, slow_x, slow_rank, slow_elapsed = outputs["slow"][identity]
+        fast_ids, fast_x, fast_rank, fast_elapsed = outputs["indexed"][identity]
         membership = np.array_equal(slow_ids, fast_ids); features_close = slow_x.shape == fast_x.shape and np.allclose(slow_x, fast_x, rtol=1e-6, atol=1e-6)
-        slow_score = author.predict_proba(slow_x)[:, 1] if len(slow_x) else np.empty(0); fast_score = author.predict_proba(fast_x)[:, 1] if len(fast_x) else np.empty(0)
-        slow_rank = stable_ranked_identities(slow_ids, slow_score); fast_rank = stable_ranked_identities(fast_ids, fast_score); ranks = slow_rank == fast_rank
+        ranks = slow_rank == fast_rank
         if not membership or not features_close or not ranks: raise Exp003Error(f"Full dummy slow/indexed mismatch: {identity}")
         details.append({"molecule_id": identity, "status": "supported", "candidate_count": len(fast_ids), "slow_seconds": slow_elapsed,
                         "indexed_seconds": fast_elapsed, "membership_exact": membership, "features_close": features_close,
@@ -833,6 +841,7 @@ def stage_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[s
     payload = {"stage": "runtime_benchmark", "created_utc": utc_now(), "groups": len(groups), "supported": sum(row["status"] == "supported" for row in details),
                "slow_seconds": totals["slow"], "indexed_seconds": totals["indexed"], "speedup": totals["slow"] / totals["indexed"] if totals["indexed"] else None,
                "target_seconds": target, "target_passed": totals["indexed"] < target, "exact_membership_features_ranks": True,
+               "cold_setup_seconds": setup_seconds, "fragment_cache_policy": "cleared once before each complete slow/indexed pass",
                "device": "CPU feature/retrieval benchmark; logits precomputed on " + encoded["device"], "detail_path": str(path), "detail_sha256": sha256_file(path)}
     atomic_json(manifest(config, "runtime_benchmark.json"), payload); record(config, "runtime_benchmark", "completed", manifest_sha256=sha256_file(manifest(config, "runtime_benchmark.json")))
     return payload
