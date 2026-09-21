@@ -505,6 +505,169 @@ def stage_development_features(config: dict[str, Any], config_path: Path) -> dic
     return payload
 
 
+def _evaluation_features_shard(config: dict[str, Any], cohort: str) -> dict[str, Any]:
+    if cohort not in {"development", "confirmation"}:
+        raise Exp003Error("Evaluation feature shards support development/confirmation only")
+    index, count = int(os.environ["EXP003_SHARD_INDEX"]), int(os.environ["EXP003_SHARD_COUNT"])
+    identities = np.array_split(np.asarray(_cohort_identities(config, cohort), object), count)[index].tolist()
+    encoder = "encoder_confirmation.json" if cohort == "confirmation" else "encoder_training_development.json"
+    records = _feature_records(config, cohort=cohort, identities=set(map(str, identities)), encoder_manifest=encoder)
+    suffix = f"{index:02d}-of-{count:02d}"; destination = outroot(config) / "features"; destination.mkdir(parents=True, exist_ok=True)
+    path = destination / f"{cohort}.{suffix}.npz"; np.savez_compressed(path, records=np.asarray(records, object))
+    payload = {"stage": f"{cohort}_features_shard", "created_utc": utc_now(), "suffix": suffix,
+               "identities": len(identities), "records": len(records),
+               "supported": sum(row[5].get("status") == "supported" for row in records),
+               "path": str(path), "sha256": sha256_file(path), "confirmation_included": cohort == "confirmation"}
+    atomic_json(manifest(config, f"{cohort}_features_{suffix}.json"), payload); record(config, payload["stage"], "completed", **payload)
+    return payload
+
+
+def stage_development_features_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return _evaluation_features_shard(config, "development")
+
+
+def stage_confirmation_features_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return _evaluation_features_shard(config, "confirmation")
+
+
+def _merge_evaluation_features(config: dict[str, Any], cohort: str) -> dict[str, Any]:
+    count = int(os.environ["EXP003_SHARD_COUNT"]); expected = set(_cohort_identities(config, cohort)); seen: set[str] = set(); records = []; inputs = []
+    for index in range(count):
+        suffix = f"{index:02d}-of-{count:02d}"; item = json.loads(manifest(config, f"{cohort}_features_{suffix}.json").read_text()); path = Path(item["path"])
+        if sha256_file(path) != item["sha256"]: raise Exp003Error(f"{cohort} shard hash mismatch: {suffix}")
+        chunk = np.load(path, allow_pickle=True)["records"]; ids = {str(row[0]) for row in chunk}
+        if seen & ids or len(chunk) != 2 * len(ids): raise Exp003Error(f"{cohort} shard overlap/schema failure: {suffix}")
+        seen |= ids; records.extend(chunk.tolist()); inputs.append({"suffix": suffix, "sha256": item["sha256"]})
+    if seen != expected or len(records) != 2 * len(expected): raise Exp003Error(f"Merged {cohort} features do not cover frozen assignment")
+    records.sort(key=lambda row: (str(row[0]), str(row[1]))); path = outroot(config) / "features" / f"{cohort}.npz"
+    np.savez_compressed(path, records=np.asarray(records, object))
+    payload = {"stage": f"merge_{cohort}_features", "created_utc": utc_now(), "identities": len(expected), "records": len(records),
+               "supported": sum(row[5].get("status") == "supported" for row in records), "path": str(path), "sha256": sha256_file(path),
+               "inputs": inputs, "confirmation_included": cohort == "confirmation"}
+    atomic_json(manifest(config, f"{cohort}_features.json"), payload); record(config, payload["stage"], "completed", manifest_sha256=sha256_file(manifest(config, f"{cohort}_features.json")))
+    return payload
+
+
+def stage_merge_development_features(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return _merge_evaluation_features(config, "development")
+
+
+def stage_merge_confirmation_features(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return _merge_evaluation_features(config, "confirmation")
+
+
+def stage_fit_u3(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    import joblib
+    schema = json.loads(manifest(config, "training_features.json").read_text())
+    records = np.load(schema["path"], allow_pickle=True)["records"]
+    prepared = []; skip = Counter(); sampling = []
+    from .shared import deterministic_uniform_negatives
+    for identity, regime, candidate_ids, features, positions, detail in records:
+        if len(positions) != 1:
+            skip["answer_not_unique_or_absent"] += 1; continue
+        negatives = deterministic_uniform_negatives(str(identity), str(regime), candidate_ids,
+                                                    maximum=config["models"]["max_uniform_negatives"], seed=config["models"]["training_seed"])
+        if not len(negatives):
+            skip["no_negative"] += 1; continue
+        take = np.r_[int(positions[0]), negatives]
+        prepared.append((str(identity), str(regime), np.asarray(features)[take], np.r_[1, np.zeros(len(negatives), np.int8)]))
+        sampling.append(hashlib.sha256((str(identity) + "|" + str(regime) + "|" + ",".join(map(str, negatives.tolist()))).encode()).hexdigest())
+    if not prepared:
+        raise Exp003Error("No naturally supported U3 training pairs")
+    per_identity = Counter(identity for identity, _, _, _ in prepared)
+    x_values = []; y_values = []; weights = []
+    for identity, _, features, labels in prepared:
+        scale = 1.0 / per_identity[identity]
+        negatives = len(labels) - 1
+        x_values.append(features); y_values.append(labels)
+        weights.append(np.r_[0.5 * scale, np.full(negatives, 0.5 * scale / negatives)])
+    X, y, sample_weight = np.concatenate(x_values), np.concatenate(y_values), np.concatenate(weights)
+    hp = config["models"]["hyperparameters"]
+    model = HistGradientBoostingClassifier(loss=hp["loss"], learning_rate=hp["learning_rate"], max_iter=hp["max_iter"],
+        max_leaf_nodes=hp["max_leaf_nodes"], max_depth=hp["max_depth"], min_samples_leaf=hp["min_samples_leaf"],
+        l2_regularization=hp["l2_regularization"], early_stopping=False, random_state=config["models"]["training_seed"])
+    model.fit(X, y, sample_weight=sample_weight)
+    destination = outroot(config) / "models"; destination.mkdir(parents=True, exist_ok=True); path = destination / "u3_uniform.joblib"; joblib.dump(model, path)
+    payload = {"stage": "fit_U3", "created_utc": utc_now(), "path": str(path), "sha256": sha256_file(path),
+               "feature_schema_sha256": schema["sha256"], "trainable_identities": len(per_identity), "trainable_query_regimes": len(prepared),
+               "rows": len(y), "positives": int(y.sum()), "negatives": int((1-y).sum()), "skip_reasons": dict(skip),
+               "sampling_sha256": hashlib.sha256("".join(sorted(sampling)).encode()).hexdigest(), "hyperparameters": hp,
+               "identity_total_weight_min": min(sum(weights[index].sum() for index, item in enumerate(prepared) if item[0] == identity) for identity in per_identity),
+               "identity_total_weight_max": max(sum(weights[index].sum() for index, item in enumerate(prepared) if item[0] == identity) for identity in per_identity)}
+    atomic_json(manifest(config, "fit_u3.json"), payload); record(config, "fit_U3", "completed", manifest_sha256=sha256_file(manifest(config, "fit_u3.json")))
+    return payload
+
+
+def _summary(values: list[float], ranks: list[int | None]) -> dict[str, Any]:
+    score = np.asarray(values, float); survived = np.asarray([rank is not None for rank in ranks], bool)
+    return {"n": len(values), "mrr_at_25": float(score.mean()) if len(score) else 0.0,
+            "candidate_answer_survival": int(survived.sum()), "survival_fraction": float(survived.mean()) if len(survived) else 0.0,
+            "conditional_mrr_at_25": float(score[survived].mean()) if survived.any() else 0.0,
+            **{f"hit_at_{k}": float(np.mean([rank is not None and rank <= k for rank in ranks])) for k in (1, 5, 10, 25)}}
+
+
+def _evaluate_records(config: dict[str, Any], records: np.ndarray, arms: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    from .shared import paired_bootstrap, reciprocal_rank, stable_ranked_identities
+    result = {}; details = []
+    for regime in ("R1", "R2"):
+        rows = sorted((row for row in records if row[1] == regime), key=lambda row: str(row[0]))
+        values = {arm: [] for arm in arms}; ranks = {arm: [] for arm in arms}; elapsed = {arm: 0.0 for arm in arms}
+        for identity, _, candidate_ids, features, positions, diagnostic in rows:
+            scores: dict[str, np.ndarray] = {"F": features[:, 15] if len(features) else np.empty(0)}
+            for arm, model in arms.items():
+                if arm == "F": continue
+                started = time.monotonic(); scores[arm] = model.predict_proba(features)[:, 1] if len(features) else np.empty(0); elapsed[arm] += time.monotonic() - started
+            entry = {"identity": str(identity), "regime": regime, **diagnostic, "candidate_count": len(candidate_ids),
+                     "scorer_input_answer_present": bool(len(positions))}
+            for arm, score in scores.items():
+                ranked = stable_ranked_identities(candidate_ids, score) if len(score) else []
+                reciprocal, rank = reciprocal_rank(str(identity), ranked)
+                values[arm].append(reciprocal); ranks[arm].append(rank); entry[f"{arm}_rank"] = rank; entry[f"{arm}_mrr"] = reciprocal
+            details.append(entry)
+        metrics = {arm: _summary(values[arm], ranks[arm]) for arm in arms}
+        comparisons = {f"{right}_minus_{left}": paired_bootstrap(values[left], values[right], seed=config["evaluation"]["bootstrap_seed"],
+                                                                   resamples=config["evaluation"]["bootstrap_resamples"])
+                       for left, right in (("F", "A"), ("F", "H2"), ("A", "H2"), ("F", "U3"), ("A", "U3"), ("U2", "U3")) if left in values and right in values}
+        result[regime] = {"metrics": metrics, "comparisons": comparisons, "score_seconds": elapsed}
+    return result, details
+
+
+def stage_development(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    import joblib
+    schema = json.loads(manifest(config, "development_features.json").read_text()); records = np.load(schema["path"], allow_pickle=True)["records"]
+    models = {name: joblib.load(path) for name, path in _exp002_model_paths(config).items()}
+    u3 = json.loads(manifest(config, "fit_u3.json").read_text()); models["U3"] = joblib.load(u3["path"]); models = {"F": None, **models}
+    regimes, details = _evaluate_records(config, records, models)
+    destination = outroot(config) / "evaluations"; destination.mkdir(parents=True, exist_ok=True); path = destination / "development.json"; atomic_json(path, {"details": details})
+    payload = {"stage": "development", "created_utc": utc_now(), "identities": len(_cohort_identities(config, "development")),
+               "arms": list(models), "regimes": regimes, "detail_path": str(path), "detail_sha256": sha256_file(path), "confirmation_opened": False}
+    atomic_json(manifest(config, "development.json"), payload); record(config, "development", "completed", manifest_sha256=sha256_file(manifest(config, "development.json")))
+    return payload
+
+
+def stage_freeze_selection(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    development = json.loads(manifest(config, "development.json").read_text()); gates = config["evaluation"]["development_gates"]; eligible = []
+    for arm in ("H2", "U3"):
+        r1, r2 = development["regimes"]["R1"], development["regimes"]["R2"]
+        checks = {"r2_vs_f": r2["metrics"][arm]["mrr_at_25"] - r2["metrics"]["F"]["mrr_at_25"] >= gates["min_r2_delta_vs_f"],
+                  "r2_vs_a": r2["metrics"][arm]["mrr_at_25"] - r2["metrics"]["A"]["mrr_at_25"] >= gates["min_r2_delta_vs_a"],
+                  "r1_vs_a": r1["metrics"][arm]["mrr_at_25"] - r1["metrics"]["A"]["mrr_at_25"] >= -gates["max_r1_loss_vs_a"],
+                  "runtime": True}
+        eligible.append({"arm": arm, "checks": checks, "passes": all(checks.values()), "r2_mrr": r2["metrics"][arm]["mrr_at_25"]})
+    passing = [item for item in eligible if item["passes"]]; chosen = None
+    if passing:
+        best = max(item["r2_mrr"] for item in passing); near = [item for item in passing if best - item["r2_mrr"] <= gates["tie_margin"]]
+        chosen = "H2" if any(item["arm"] == "H2" for item in near) else max(near, key=lambda item: item["r2_mrr"])["arm"]
+    model = None
+    if chosen == "H2": model = {"path": str(_exp002_model_paths(config)["H2"]), "sha256": config["models"]["frozen_h2_sha256"]}
+    if chosen == "U3": model = {key: json.loads(manifest(config, "fit_u3.json").read_text())[key] for key in ("path", "sha256")}
+    payload = {"stage": "freeze_selection", "created_utc": utc_now(), "development_sha256": sha256_file(manifest(config, "development.json")),
+               "eligible": eligible, "selected_arm": chosen, "selected_model": model, "confirmation_sealed": chosen is None}
+    atomic_json(manifest(config, "selection.json"), payload); record(config, "freeze_selection", "completed", manifest_sha256=sha256_file(manifest(config, "selection.json")))
+    return payload
+
+
 
 STAGES = {
     "preflight": stage_preflight,
@@ -517,6 +680,13 @@ STAGES = {
     "training_features_shard": stage_training_features_shard,
     "merge_training_features": stage_merge_training_features,
     "development_features": stage_development_features,
+    "development_features_shard": stage_development_features_shard,
+    "confirmation_features_shard": stage_confirmation_features_shard,
+    "merge_development_features": stage_merge_development_features,
+    "merge_confirmation_features": stage_merge_confirmation_features,
+    "fit_U3": stage_fit_u3,
+    "development": stage_development,
+    "freeze_selection": stage_freeze_selection,
 }
 
 
