@@ -1,0 +1,87 @@
+{
+  "created_utc": "2026-09-21T16:32:28.156470+00:00",
+  "dummy_interface": {
+    "adduct_counts": {
+      "[M+CH2O2-H]-": 31,
+      "[M+Cl]-": 2,
+      "[M+H]+": 959,
+      "[M+K]+": 2,
+      "[M+NH4]+": 4,
+      "[M+Na]+": 22,
+      "[M-H]-": 193
+    },
+    "instrument_counts": {
+      "timsTOF": 1213
+    },
+    "polarity_counts": {
+      "negative": 226,
+      "positive": 987
+    },
+    "rows": 1213
+  },
+  "historical_exp002_audit_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/wrapup/adduct-parity-271944/adduct_parity.json",
+  "historical_exp002_audit_sha256": "30be080cd19cce860c9cbb755bc466b02eb2cbf1679466448b5d1b9b36fa5149",
+  "historical_measured_mismatch": {
+    "development_groups": 256,
+    "development_views": 1538,
+    "local_provider_supported_groups": 223,
+    "mixed_notebook_supported_and_unsupported_views": 4,
+    "notebook_supported_but_local_provider_drops_group": 31,
+    "notebook_supported_groups": 254
+  },
+  "intentional_controls": [
+    "same 25 features",
+    "same P1 assets",
+    "same 10/30 ppm windows",
+    "same four evidence channels"
+  ],
+  "repair": "filter each invalid view with its metadata; anchor on first valid view and retain exact anchor adduct/polarity",
+  "roundtrips": [
+    {
+      "absolute_error_da": 0.0,
+      "adduct": "[M+H]+"
+    },
+    {
+      "absolute_error_da": 5.684341886080802e-14,
+      "adduct": "[M+NH4]+"
+    },
+    {
+      "absolute_error_da": 0.0,
+      "adduct": "[M-H2O+H]+"
+    },
+    {
+      "absolute_error_da": 0.0,
+      "adduct": "[M-2H2O+H]+"
+    },
+    {
+      "absolute_error_da": 5.684341886080802e-14,
+      "adduct": "[M+Na]+"
+    },
+    {
+      "absolute_error_da": 0.0,
+      "adduct": "[M+K]+"
+    },
+    {
+      "absolute_error_da": 0.0,
+      "adduct": "[M-H]-"
+    },
+    {
+      "absolute_error_da": 0.0,
+      "adduct": "[M-H2O-H]-"
+    },
+    {
+      "absolute_error_da": 5.684341886080802e-14,
+      "adduct": "[M+CH2O2-H]-"
+    },
+    {
+      "absolute_error_da": 5.684341886080802e-14,
+      "adduct": "[M+Cl]-"
+    }
+  ],
+  "stage": "shared_semantics_audit",
+  "unknowns": [
+    "public encoder training identities",
+    "author model exposure",
+    "hidden evaluation novelty mixture"
+  ]
+}

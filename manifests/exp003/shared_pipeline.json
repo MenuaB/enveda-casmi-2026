@@ -1,0 +1,39 @@
+{
+  "created_utc": "2026-09-21T16:32:28.472454+00:00",
+  "feature_names": [
+    "direct",
+    "direct_rank",
+    "direct_max",
+    "direct_delta_max",
+    "direct_present",
+    "analogue_power",
+    "analogue_rank",
+    "analogue_max",
+    "analogue_delta_max",
+    "analogue_linear",
+    "analogue_best_tanimoto",
+    "analogue_top_tanimoto",
+    "analogue_mean_tanimoto",
+    "analogue_top_similarity",
+    "log_candidate_count",
+    "fingerprint_raw_z",
+    "fingerprint_raw_rank",
+    "fingerprint_raw_delta_max",
+    "fingerprint_corrected_z",
+    "fingerprint_corrected_rank",
+    "fingerprint_is_max",
+    "fragment",
+    "fragment_rank",
+    "fragment_delta_max",
+    "fragment_z"
+  ],
+  "files": {
+    "casmi_exp003/shared.py": "0f178122f33f906b9bfa7a52dd0746e661ba525f8d9bd13e72e62839d00356f9",
+    "configs/exp003.yaml": "44265b2b58d8f80a0e000c115dee949662d6b85743423cfaed385d197adb67d6",
+    "docs/EXP003_PROTOCOL.md": "3e37f2f5d24923e5130765d0be1500deab26beede00f00c7d9ca7f4e03c0aef1"
+  },
+  "git_head": "4e412a1c989a810ac435a67a9ce8add1b5ab027c",
+  "predictive_outcomes_opened": false,
+  "shared_pipeline_sha256": "c2718857a3786aa6564b9964a1593c9cf4510461f50f901def764f145acccaa1",
+  "stage": "freeze_shared_pipeline"
+}

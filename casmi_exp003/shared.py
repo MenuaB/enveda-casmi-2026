@@ -68,14 +68,18 @@ def usable_views(rows: Sequence[Mapping[str, Any]]) -> tuple[list[dict[str, Any]
     if not valid:
         return [], {"input_views": len(rows), "individually_valid_views": 0, "retained_views": 0, "excluded": reasons, "status": "no_usable_views"}
     anchor = valid[0]
-    retained = [row for row in valid if row["adduct"] == anchor["adduct"] and row["normalized_polarity"] == anchor["normalized_polarity"]]
+    anchor_instrument = str(anchor.get("instrument_type") or "").strip()
+    retained = [row for row in valid if row["adduct"] == anchor["adduct"]
+                and row["normalized_polarity"] == anchor["normalized_polarity"]
+                and str(row.get("instrument_type") or "").strip() == anchor_instrument]
     incompatible = len(valid) - len(retained)
     if incompatible:
-        reasons["heterogeneous_ion_state"] = reasons.get("heterogeneous_ion_state", 0) + incompatible
+        reasons["heterogeneous_physical_state"] = reasons.get("heterogeneous_physical_state", 0) + incompatible
     return retained, {
         "input_views": len(rows), "individually_valid_views": len(valid), "retained_views": len(retained),
         "excluded": reasons, "status": "supported", "anchor_adduct": anchor["adduct"],
         "anchor_polarity": anchor["normalized_polarity"],
+        "anchor_instrument": anchor_instrument,
         "neutral_mass": float(np.median([row["neutral_mass"] for row in retained])),
     }
 
@@ -172,4 +176,3 @@ class FailureAccounting:
                   self.mass_filter_answer_present, self.scorer_input_answer_present, self.top25_answer_present)
         if any(value < 0 for value in values) or any(a < b for a, b in zip(values, values[1:])):
             raise SharedSemanticsError("Failure-accounting stages must be nonincreasing")
-

@@ -1,0 +1,47 @@
+{
+  "assignments_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/splits/assignments.parquet",
+  "assignments_sha256": "9e7be07ccf1a0920a72eddcdfd6b062eafd5672c33cb36ea6a7ecd394cbc5615",
+  "available_test_like_np": 0,
+  "blacklist": {
+    "exp001_and_inspected": 1018,
+    "exp002_assignments": 2816,
+    "union": 3834
+  },
+  "confirmation_sealed": true,
+  "counts": {
+    "confirmation": 512,
+    "confirmation_test_like": 0,
+    "development": 256,
+    "development_test_like": 0,
+    "training_reused": 2048
+  },
+  "created_utc": "2026-09-21T16:32:54.589602+00:00",
+  "limitation": "Only source-metadata-defined natural-product eligibility was available before hydration; the primary cohorts are broader and the test-like subset is reported separately.",
+  "polarity_counts": {
+    "negative": 316,
+    "positive": 452
+  },
+  "query_spectra_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/splits/query_spectra.parquet",
+  "query_spectra_sha256": "cde1475f2fe69ceb3c1e31164f32fb5b2ab918931f3c2611cedb77d8c94bcb3c",
+  "remaining_eligible": 270361,
+  "seed": 20260919,
+  "selection_used_answer_survival": false,
+  "source_counts": {
+    "drug_plus": 16,
+    "enveda-180": 58,
+    "gnps": 158,
+    "massbank": 134,
+    "mona": 103,
+    "msdial": 89,
+    "pluskal_ms2": 59,
+    "riken": 80,
+    "spectraverse": 71
+  },
+  "stage": "inventory_and_split",
+  "view_bin_counts": {
+    "1": 239,
+    "17+": 127,
+    "2-4": 213,
+    "5-16": 189
+  }
+}

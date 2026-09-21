@@ -1,0 +1,51 @@
+{
+  "config_sha256": "44265b2b58d8f80a0e000c115dee949662d6b85743423cfaed385d197adb67d6",
+  "created_utc": "2026-09-21T16:32:17.343481+00:00",
+  "encoder": {
+    "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/data/external/public_analogue/2026-09-17/fp_model/fp_model_s2.pt",
+    "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147"
+  },
+  "free_gib": 24433.27600479126,
+  "git_head": "4e412a1c989a810ac435a67a9ce8add1b5ab027c",
+  "immutable_release": [
+    {
+      "bytes": 43619,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-34c45718efeb03b9/sample_submission.csv",
+      "role": "submission_interface_only",
+      "sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04"
+    },
+    {
+      "bytes": 4848729,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-2fa29c4aa06e93b4/test.parquet",
+      "role": "dummy_test_interface_only",
+      "sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+    },
+    {
+      "bytes": 3033286496,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/raw/release-9423f90ec08b941a/train.parquet",
+      "role": "official_labeled_training",
+      "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98"
+    }
+  ],
+  "models": {
+    "A": {
+      "bytes": 1719648,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib",
+      "sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+    },
+    "H2": {
+      "bytes": 1522544,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_hard_negative.joblib",
+      "sha256": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"
+    },
+    "U2": {
+      "bytes": 1515984,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_uniform.joblib",
+      "sha256": "47f25ea32d85fae1eb696b4ebe9f069f9ffac24fc76ab191f5ae7c2fb9d69a66"
+    }
+  },
+  "platform": "Linux-6.8.0-101-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+  "remote_configured": false,
+  "stage": "preflight"
+}

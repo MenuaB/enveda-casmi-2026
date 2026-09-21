@@ -123,7 +123,8 @@ def stage_shared_semantics_audit(config: dict[str, Any], config_path: Path) -> d
     if max(row["absolute_error_da"] for row in roundtrips) > 1e-9:
         raise Exp003Error("Official adduct round-trip audit failed")
     import pyarrow.parquet as pq
-    test_path = next(Path(item["path"]) for item in json.loads((repo / "manifests/data_manifest.json").read_text())["records"] if item.get("role") == "official_dummy_test")
+    test_path = next(Path(item["path"]) for item in json.loads((repo / "manifests/data_manifest.json").read_text())["records"]
+                     if item.get("role") in {"official_dummy_test", "dummy_test_interface_only"})
     test = pq.read_table(test_path, columns=["adduct", "instrument_type", "ionization_mode"])
     payload = {
         "stage": "shared_semantics_audit", "created_utc": utc_now(),

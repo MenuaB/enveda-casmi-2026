@@ -15,7 +15,7 @@ prior query exposure. Confirmation remains sealed unless H2 or U3 passes all
 development gates in `configs/exp003.yaml`.
 
 Shared semantics filter invalid/empty views with their metadata, restrict fusion
-to the primary view's polarity/adduct, estimate mass from supported views, apply
+to the primary view's polarity/adduct/instrument state, estimate mass from supported views, apply
 source eligibility before deciding whether to use the 30 ppm fallback, and keep
 all failed identities in metric denominators. R1 removes query-source and content
 copies. R2 additionally removes all fresh evaluation identities; training R2
@@ -30,4 +30,3 @@ At most two scientific submissions are allowed: shared-path A and the selected
 project model, preregistered together and submitted only after local integrity,
 parity, development, and confirmation gates. The first score cannot alter the
 second artifact or acceptance rules.
-
