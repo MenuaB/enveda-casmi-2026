@@ -82,3 +82,26 @@ class IndexedReferenceLibrary:
         values = [(str(identity), float(score)) for identity, score in zip(representative_ids, best, strict=True)]
         return sorted(values, key=lambda item: (-item[1], item[0]))[:neighbours]
 
+
+@dataclass(frozen=True)
+class SlowReferenceLibrary:
+    """Output-equivalent full-scan control for the indexed implementation."""
+    base: ReferenceLibrary
+
+    def _allowed(self, *, query_source: str, excluded_identities: set[str], excluded_content: set[str]) -> np.ndarray:
+        return self.base.allowed(excluded_identities=excluded_identities, query_source=query_source,
+                                 excluded_content=excluded_content, allow_other_identity_sources=True)
+
+    def direct_scores(self, *, target_mass: float, query_spectra: Iterable[tuple[object, object]],
+                      query_source: str, excluded_identities: set[str], excluded_content: set[str],
+                      tolerance_ppm: float = 10.0) -> dict[str, float]:
+        return self.base.direct_scores(target_mass=target_mass, query_spectra=query_spectra,
+            allowed_rows=self._allowed(query_source=query_source, excluded_identities=excluded_identities,
+                                       excluded_content=excluded_content), tolerance_ppm=tolerance_ppm)
+
+    def analogue_scores(self, *, target_mass: float, query_spectra: Iterable[tuple[object, object]],
+                        query_source: str, excluded_identities: set[str], excluded_content: set[str],
+                        window_da: float = 200.0, neighbours: int = 80) -> list[tuple[str, float]]:
+        return self.base.analogue_scores(target_mass=target_mass, query_spectra=query_spectra,
+            allowed_rows=self._allowed(query_source=query_source, excluded_identities=excluded_identities,
+                                       excluded_content=excluded_content), window_da=window_da, neighbours=neighbours)

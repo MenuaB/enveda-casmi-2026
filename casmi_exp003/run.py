@@ -668,6 +668,176 @@ def stage_freeze_selection(config: dict[str, Any], config_path: Path) -> dict[st
     return payload
 
 
+def stage_confirmation(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    import joblib
+    selection_path = manifest(config, "selection.json")
+    if not selection_path.is_file(): raise Exp003Error("Confirmation requires frozen selection")
+    selection = json.loads(selection_path.read_text()); chosen = selection.get("selected_arm")
+    if chosen not in {"H2", "U3"}: raise Exp003Error("Confirmation remains sealed after negative development selection")
+    schema = json.loads(manifest(config, "confirmation_features.json").read_text()); records = np.load(schema["path"], allow_pickle=True)["records"]
+    frozen = _exp002_model_paths(config); models = {"F": None, "A": joblib.load(frozen["A"]), "U2": joblib.load(frozen["U2"])}
+    models["T"] = joblib.load(frozen["H2"] if chosen == "H2" else json.loads(manifest(config, "fit_u3.json").read_text())["path"])
+    if chosen == "H2": models["U3"] = joblib.load(json.loads(manifest(config, "fit_u3.json").read_text())["path"])
+    regimes, details = _evaluate_records(config, records, models)
+    # Rename generic comparisons needed by the confirmation gate because T is
+    # deliberately evaluated only after the immutable selection.
+    from .shared import paired_bootstrap
+    for regime in ("R1", "R2"):
+        rows = [row for row in details if row["regime"] == regime]
+        for left in ("F", "A"):
+            regimes[regime]["comparisons"][f"T_minus_{left}"] = paired_bootstrap(
+                [row[f"{left}_mrr"] for row in rows], [row["T_mrr"] for row in rows],
+                seed=config["evaluation"]["bootstrap_seed"], resamples=config["evaluation"]["bootstrap_resamples"])
+    gates = config["evaluation"]["confirmation_gates"]
+    r1, r2 = regimes["R1"], regimes["R2"]
+    checks = {"r2_delta_vs_f": r2["comparisons"]["T_minus_F"]["delta_mrr_at_25"] >= gates["min_r2_delta_vs_f"],
+              "r2_delta_vs_a": r2["comparisons"]["T_minus_A"]["delta_mrr_at_25"] >= gates["min_r2_delta_vs_a"],
+              "r2_f_ci": r2["comparisons"]["T_minus_F"]["low"] > gates["r2_ci_lower_gt"],
+              "r2_a_ci": r2["comparisons"]["T_minus_A"]["low"] > gates["r2_ci_lower_gt"],
+              "r1_a_ci": r1["comparisons"]["T_minus_A"]["low"] > gates["r1_a_ci_lower_gt"],
+              "integrity": all(np.asarray(row[3]).shape[1:] == (25,) and np.isfinite(row[3]).all() and len(set(map(str, row[2]))) == len(row[2]) for row in records)}
+    destination = outroot(config) / "evaluations"; destination.mkdir(parents=True, exist_ok=True); path = destination / "confirmation.json"; atomic_json(path, {"details": details})
+    payload = {"stage": "confirmation", "created_utc": utc_now(), "identities": len(_cohort_identities(config, "confirmation")),
+               "selected_arm": chosen, "selection_sha256": sha256_file(selection_path), "regimes": regimes, "gate_checks": checks,
+               "gate_passed": all(checks.values()), "submission_permitted": all(checks.values()), "detail_path": str(path), "detail_sha256": sha256_file(path)}
+    atomic_json(manifest(config, "confirmation.json"), payload); record(config, "confirmation", "completed", manifest_sha256=sha256_file(manifest(config, "confirmation.json")))
+    return payload
+
+
+def stage_engineering_parity(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Compare shared slow/indexed retrieval and quantify historical semantics."""
+    import joblib
+    import pyarrow.parquet as pq
+    import yaml
+    from casmi_exp002.run import _query_rows as old_query_rows
+    from .provider import features_for_query
+    from .reference import IndexedReferenceLibrary, SlowReferenceLibrary
+    repo = root(config); old_config = yaml.safe_load((repo / "configs/exp002.yaml").read_text())
+    old_split = json.loads((repo / "manifests/exp002/splits.json").read_text())
+    old_assignments = pq.read_table(old_split["assignments_path"]).to_pylist()
+    smoke = sorted(str(row["identity"]) for row in old_assignments if row["cohort"] == "development" and row["is_smoke"])
+    if len(smoke) != config["cohorts"]["engineering_fixture"]: raise Exp003Error("Engineering fixture is not exactly 64 identities")
+    rows = [row for row in old_query_rows(old_config, {"development"}, primary_only=False) if str(row["identity"]) in set(smoke)]
+    grouped = {identity: [] for identity in smoke}
+    for row in rows: grouped[str(row["identity"])].append(row)
+    encoder = json.loads((repo / "manifests/exp002/encoder_logits.json").read_text()); z = np.load(encoder["path"])
+    logits = {str(identity): value for identity, value in zip(z["identities"], z["logits"], strict=True)}
+    old_eval = {str(row["identity"]) for row in old_assignments if row["cohort"] in {"development", "confirmation"}}
+    data_manifest = json.loads((repo / "manifests/data_manifest.json").read_text())
+    train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
+    audit = json.loads((repo / "manifests/audit_manifest.json").read_text())
+    indexed = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"])); slow = SlowReferenceLibrary(indexed.base)
+    pool = _candidate_pool(config); author = joblib.load(_exp002_model_paths(config)["A"])
+    old_schema = json.loads((repo / "manifests/exp002/feature_schema_development.json").read_text()); old_records = np.load(old_schema["path"], allow_pickle=True)["records"]
+    old_r2 = {str(row[0]): row for row in old_records if row[1] == "R2" and str(row[0]) in set(smoke)}
+    details = []; slow_seconds = fast_seconds = 0.0
+    for identity in smoke:
+        query = grouped[identity]; content = {str(row["content_hash"]) for row in query if row.get("content_hash")}; source = str(query[0]["query_source"])
+        started = time.monotonic(); slow_ids, slow_x, slow_detail = features_for_query(pool=pool, library=slow, query_source=source, query_rows=query,
+            logits=logits[identity], reference_excluded_identities=old_eval, query_content_hashes=content); slow_elapsed = time.monotonic() - started; slow_seconds += slow_elapsed
+        started = time.monotonic(); fast_ids, fast_x, fast_detail = features_for_query(pool=pool, library=indexed, query_source=source, query_rows=query,
+            logits=logits[identity], reference_excluded_identities=old_eval, query_content_hashes=content); fast_elapsed = time.monotonic() - started; fast_seconds += fast_elapsed
+        membership = np.array_equal(slow_ids, fast_ids); max_abs = float(np.max(np.abs(slow_x - fast_x))) if slow_x.size else 0.0
+        feature_close = slow_x.shape == fast_x.shape and np.allclose(slow_x, fast_x, rtol=config["features"]["feature_tolerance_rtol"], atol=config["features"]["feature_tolerance_atol"])
+        slow_scores = author.predict_proba(slow_x)[:, 1] if len(slow_x) else np.empty(0); fast_scores = author.predict_proba(fast_x)[:, 1] if len(fast_x) else np.empty(0)
+        from .shared import stable_ranked_identities
+        rank_exact = stable_ranked_identities(slow_ids, slow_scores) == stable_ranked_identities(fast_ids, fast_scores)
+        historical = old_r2[identity]; historical_ids, historical_x = historical[2], historical[3]
+        common = sorted(set(map(str, historical_ids)) & set(map(str, fast_ids)))
+        old_index = {str(value): i for i, value in enumerate(historical_ids)}; new_index = {str(value): i for i, value in enumerate(fast_ids)}
+        historical_max_abs = float(max((np.max(np.abs(historical_x[old_index[value]] - fast_x[new_index[value]])) for value in common), default=0.0))
+        details.append({"identity": identity, "candidate_count": len(fast_ids), "slow_seconds": slow_elapsed, "fast_seconds": fast_elapsed,
+                        "candidate_membership_exact": membership, "feature_max_abs": max_abs, "features_close": feature_close,
+                        "rank_order_exact": rank_exact, "historical_candidate_overlap": len(common),
+                        "historical_candidate_union": len(set(map(str, historical_ids)) | set(map(str, fast_ids))),
+                        "historical_feature_max_abs_on_common": historical_max_abs,
+                        "retained_views": fast_detail.get("retained_views"), "historical_status": historical[5].get("status")})
+        if not membership or not feature_close or not rank_exact: raise Exp003Error(f"Shared slow/indexed parity failed for {identity}")
+    destination = outroot(config) / "parity"; destination.mkdir(parents=True, exist_ok=True); path = destination / "engineering_64.json"; atomic_json(path, {"details": details})
+    payload = {"stage": "engineering_parity", "created_utc": utc_now(), "queries": len(details), "slow_seconds": slow_seconds,
+               "indexed_seconds": fast_seconds, "speedup": slow_seconds / fast_seconds if fast_seconds else None,
+               "candidate_membership_exact": all(row["candidate_membership_exact"] for row in details),
+               "features_close": all(row["features_close"] for row in details), "complete_rank_order_exact": all(row["rank_order_exact"] for row in details),
+               "max_feature_abs_error": max(row["feature_max_abs"] for row in details),
+               "historical_semantic_change_queries": sum(row["historical_feature_max_abs_on_common"] > config["features"]["feature_tolerance_atol"] or row["historical_candidate_overlap"] != row["historical_candidate_union"] for row in details),
+               "detail_path": str(path), "detail_sha256": sha256_file(path)}
+    atomic_json(manifest(config, "engineering_parity.json"), payload); record(config, "engineering_parity", "completed", manifest_sha256=sha256_file(manifest(config, "engineering_parity.json")))
+    return payload
+
+
+def _dummy_groups(config: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    import pyarrow.parquet as pq
+    data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text())
+    path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "dummy_test_interface_only")
+    table = pq.read_table(path)
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for index, row in enumerate(table.to_pylist()):
+        identity = str(row["molecule_id"]); group = groups.setdefault(identity, [])
+        group.append({**row, "identity": identity, "query_source": "__hidden_deployment__", "row_index": index, "view_rank": len(group), "content_hash": ""})
+    return groups
+
+
+def stage_dummy_encoder(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    from casmi_exp001.analogue import _logits, _model, _prep
+    pool = _candidate_pool(config); model, device, model_info = _model(root(config), pool["nbits"])
+    if "cuda" not in str(device): raise Exp003Error("Dummy encoder benchmark requires CUDA")
+    groups = _dummy_groups(config); per_view_rows = []; merged_rows = []; keys = {}; audits = {}
+    for identity, group in sorted(groups.items()):
+        usable, audit = usable_views(group); usable = [row for row in usable if len(_prep(row["ms2_mzs"], row["ms2_normalized_intensities"], float(row["precursor_mz"]))[0])]; audits[identity] = audit
+        if not usable: continue
+        identity_keys = []
+        for index, row in enumerate(usable):
+            key = f"{identity}:view:{index}"; identity_keys.append(key); per_view_rows.append({**row, "identity": key})
+        keys[identity] = identity_keys; anchor = usable[0]
+        all_mz = np.concatenate([np.asarray(row["ms2_mzs"], float) for row in usable]); all_i = np.concatenate([np.asarray(row["ms2_normalized_intensities"], float) / max(float(np.asarray(row["ms2_normalized_intensities"], float).max()), 1e-9) for row in usable])
+        order = np.argsort(all_mz, kind="mergesort"); all_mz, all_i = all_mz[order], all_i[order]; keep = np.ones(len(all_mz), bool)
+        for index in range(1, len(all_mz)):
+            if all_mz[index] - all_mz[index - 1] < 0.005: keep[index - 1 if all_i[index] >= all_i[index - 1] else index] = False
+        merged_rows.append({**anchor, "identity": f"{identity}:merged", "ms2_mzs": all_mz[keep], "ms2_normalized_intensities": all_i[keep],
+                            "precursor_mz": float(np.median([row["precursor_mz"] for row in usable])), "collision_energy_ev": _collision_energy([row.get("collision_energy_ev") for row in usable])})
+    started = time.monotonic(); per_view = _logits(model, device, per_view_rows); merged = _logits(model, device, merged_rows)
+    values = {identity: (np.mean(np.stack([per_view[key] for key in value]), axis=0) + merged[f"{identity}:merged"]) / 2 for identity, value in keys.items()}
+    destination = outroot(config) / "runtime"; destination.mkdir(parents=True, exist_ok=True); path = destination / "dummy_logits.npz"; identities = np.asarray(sorted(values))
+    np.savez_compressed(path, identities=identities, logits=np.stack([values[value] for value in identities]).astype(np.float32))
+    payload = {"stage": "dummy_encoder", "created_utc": utc_now(), "device": str(device), "model": model_info, "groups": len(groups), "supported": len(values),
+               "input_views": sum(len(group) for group in groups.values()), "retained_views": sum(audit.get("retained_views", 0) for audit in audits.values()),
+               "seconds": time.monotonic() - started, "path": str(path), "sha256": sha256_file(path)}
+    atomic_json(manifest(config, "dummy_encoder.json"), payload); record(config, "dummy_encoder", "completed", manifest_sha256=sha256_file(manifest(config, "dummy_encoder.json")))
+    return payload
+
+
+def stage_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    import joblib
+    from .provider import features_for_query
+    from .reference import IndexedReferenceLibrary, SlowReferenceLibrary
+    from .shared import stable_ranked_identities
+    encoded = json.loads(manifest(config, "dummy_encoder.json").read_text()); z = np.load(encoded["path"]); logits = {str(i): v for i, v in zip(z["identities"], z["logits"], strict=True)}
+    groups = _dummy_groups(config); data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text()); train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
+    audit = json.loads((root(config) / "manifests/audit_manifest.json").read_text()); indexed = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"])); slow = SlowReferenceLibrary(indexed.base)
+    pool = _candidate_pool(config); author = joblib.load(_exp002_model_paths(config)["A"]); details = []; totals = {"slow": 0.0, "indexed": 0.0}
+    for identity, query in sorted(groups.items()):
+        if identity not in logits:
+            details.append({"molecule_id": identity, "status": "unsupported_encoder", "slow_seconds": 0.0, "indexed_seconds": 0.0}); continue
+        args = dict(pool=pool, query_source="__hidden_deployment__", query_rows=query, logits=logits[identity], reference_excluded_identities=set(), query_content_hashes=set())
+        started = time.monotonic(); slow_ids, slow_x, _ = features_for_query(library=slow, **args); slow_elapsed = time.monotonic() - started; totals["slow"] += slow_elapsed
+        started = time.monotonic(); fast_ids, fast_x, _ = features_for_query(library=indexed, **args); fast_elapsed = time.monotonic() - started; totals["indexed"] += fast_elapsed
+        membership = np.array_equal(slow_ids, fast_ids); features_close = slow_x.shape == fast_x.shape and np.allclose(slow_x, fast_x, rtol=1e-6, atol=1e-6)
+        slow_score = author.predict_proba(slow_x)[:, 1] if len(slow_x) else np.empty(0); fast_score = author.predict_proba(fast_x)[:, 1] if len(fast_x) else np.empty(0)
+        slow_rank = stable_ranked_identities(slow_ids, slow_score); fast_rank = stable_ranked_identities(fast_ids, fast_score); ranks = slow_rank == fast_rank
+        if not membership or not features_close or not ranks: raise Exp003Error(f"Full dummy slow/indexed mismatch: {identity}")
+        details.append({"molecule_id": identity, "status": "supported", "candidate_count": len(fast_ids), "slow_seconds": slow_elapsed,
+                        "indexed_seconds": fast_elapsed, "membership_exact": membership, "features_close": features_close,
+                        "rank_order_exact": ranks, "top25": fast_rank[:25], "feature_max_abs": float(np.max(np.abs(slow_x-fast_x))) if slow_x.size else 0.0})
+    destination = outroot(config) / "runtime"; path = destination / "full_dummy_benchmark.json"; atomic_json(path, {"details": details})
+    target = config["runtime"]["full_dummy_target_seconds"]
+    payload = {"stage": "runtime_benchmark", "created_utc": utc_now(), "groups": len(groups), "supported": sum(row["status"] == "supported" for row in details),
+               "slow_seconds": totals["slow"], "indexed_seconds": totals["indexed"], "speedup": totals["slow"] / totals["indexed"] if totals["indexed"] else None,
+               "target_seconds": target, "target_passed": totals["indexed"] < target, "exact_membership_features_ranks": True,
+               "device": "CPU feature/retrieval benchmark; logits precomputed on " + encoded["device"], "detail_path": str(path), "detail_sha256": sha256_file(path)}
+    atomic_json(manifest(config, "runtime_benchmark.json"), payload); record(config, "runtime_benchmark", "completed", manifest_sha256=sha256_file(manifest(config, "runtime_benchmark.json")))
+    return payload
+
+
 
 STAGES = {
     "preflight": stage_preflight,
@@ -687,6 +857,10 @@ STAGES = {
     "fit_U3": stage_fit_u3,
     "development": stage_development,
     "freeze_selection": stage_freeze_selection,
+    "confirmation": stage_confirmation,
+    "engineering_parity": stage_engineering_parity,
+    "dummy_encoder": stage_dummy_encoder,
+    "runtime_benchmark": stage_runtime_benchmark,
 }
 
 

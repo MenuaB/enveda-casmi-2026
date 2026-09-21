@@ -4,7 +4,7 @@ import numpy as np
 
 from casmi_exp002.reference import ReferenceLibrary
 from casmi_exp003.provider import features_for_query
-from casmi_exp003.reference import IndexedReferenceLibrary
+from casmi_exp003.reference import IndexedReferenceLibrary, SlowReferenceLibrary
 
 
 def _library():
@@ -46,3 +46,11 @@ def test_indexed_reference_matches_preserved_exact_retrieval_on_same_rows():
                                             excluded_identities=set(), excluded_content=set())
     assert slow_direct == fast_direct
     assert slow_analogue == fast_analogue
+
+
+def test_slow_adapter_and_indexed_path_have_identical_contracts():
+    library = _library(); slow = SlowReferenceLibrary(library.base); spectra = [([20, 40], [1, .4])]
+    kwargs = dict(target_mass=100, query_spectra=spectra, query_source="query",
+                  excluded_identities=set(), excluded_content=set())
+    assert slow.direct_scores(**kwargs) == library.direct_scores(**kwargs)
+    assert slow.analogue_scores(**kwargs) == library.analogue_scores(**kwargs)

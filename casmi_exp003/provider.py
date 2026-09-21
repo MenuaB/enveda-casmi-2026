@@ -9,7 +9,7 @@ import numpy as np
 from casmi_exp002.fragment import explain_score, fragment_masses
 from casmi_exp002.spectral import clean
 from casmi_exp002.v2_features import rank_features
-from .reference import IndexedReferenceLibrary
+from .reference import IndexedReferenceLibrary, SlowReferenceLibrary
 from .shared import candidate_indices, usable_views
 
 
@@ -61,4 +61,3 @@ def features_for_query(*, pool: dict[str, Any], library: IndexedReferenceLibrary
         "candidate_count": int(len(indices)), "reference_direct_identities": len(direct),
         "analogue_count": len(analogue_indices),
     }
-
