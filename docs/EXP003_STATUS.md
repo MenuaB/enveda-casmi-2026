@@ -25,7 +25,9 @@ Status: **shared pipeline and fresh cohorts frozen; engineering parity active**.
   an integer-coded exact optimization is pending the same parity rerun.
 - Current stage: exact retrieval optimization/parity rerun, then sharded features.
 - Active job: `277174` (optimized 64-query parity). On success, dependency chain
-  `277175`/`277176` builds train/development feature shards; `277177` runs the
-  full 400-group runtime benchmark; `277178`--`277183` merge, fit U3, evaluate
-  development, and freeze selection. No confirmation job is scheduled yet.
+  `277175` builds train feature shards serially; `277178`/`277180` merge and fit
+  U3; `277187`--`277194` build/evaluate development and freeze selection. The
+  400-group runtime benchmark was converted to resumable, serial shards to keep
+  each exact slow-plus-indexed comparison below the 4-hour walltime cap.
+- No confirmation job is scheduled yet.
 - Next command: `sacct -j 277174,277175,277176,277177 --format=JobID,State,Elapsed,MaxRSS,ExitCode`.

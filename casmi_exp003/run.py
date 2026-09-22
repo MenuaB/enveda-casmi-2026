@@ -813,13 +813,17 @@ def stage_dummy_encoder(config: dict[str, Any], config_path: Path) -> dict[str, 
     return payload
 
 
-def stage_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+def stage_runtime_benchmark(config: dict[str, Any], config_path: Path, *, selected_ids: set[str] | None = None,
+                            artifact_name: str = "runtime_benchmark") -> dict[str, Any]:
     import joblib
     from .provider import features_for_query
     from .reference import IndexedReferenceLibrary, SlowReferenceLibrary
     from .shared import stable_ranked_identities
     setup_started = time.monotonic(); encoded = json.loads(manifest(config, "dummy_encoder.json").read_text()); z = np.load(encoded["path"]); logits = {str(i): v for i, v in zip(z["identities"], z["logits"], strict=True)}
-    groups = _dummy_groups(config); data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text()); train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
+    groups = _dummy_groups(config)
+    if selected_ids is not None:
+        groups = {identity: group for identity, group in groups.items() if identity in selected_ids}
+    data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text()); train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
     audit = json.loads((root(config) / "manifests/audit_manifest.json").read_text()); indexed = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"])); slow = SlowReferenceLibrary(indexed.base)
     pool = _candidate_pool(config); author = joblib.load(_exp002_model_paths(config)["A"]); setup_seconds = time.monotonic() - setup_started
     from .provider import _fragments
@@ -843,14 +847,43 @@ def stage_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[s
         details.append({"molecule_id": identity, "status": "supported", "candidate_count": len(fast_ids), "slow_seconds": slow_elapsed,
                         "indexed_seconds": fast_elapsed, "membership_exact": membership, "features_close": features_close,
                         "rank_order_exact": ranks, "top25": fast_rank[:25], "feature_max_abs": float(np.max(np.abs(slow_x-fast_x))) if slow_x.size else 0.0})
-    destination = outroot(config) / "runtime"; path = destination / "full_dummy_benchmark.json"; atomic_json(path, {"details": details})
+    destination = outroot(config) / "runtime"; path = destination / f"{artifact_name}.json"; atomic_json(path, {"details": details})
     target = config["runtime"]["full_dummy_target_seconds"]
     payload = {"stage": "runtime_benchmark", "created_utc": utc_now(), "groups": len(groups), "supported": sum(row["status"] == "supported" for row in details),
                "slow_seconds": totals["slow"], "indexed_seconds": totals["indexed"], "speedup": totals["slow"] / totals["indexed"] if totals["indexed"] else None,
                "target_seconds": target, "target_passed": totals["indexed"] < target, "exact_membership_features_ranks": True,
                "cold_setup_seconds": setup_seconds, "fragment_cache_policy": "cleared once before each complete slow/indexed pass",
                "device": "CPU feature/retrieval benchmark; logits precomputed on " + encoded["device"], "detail_path": str(path), "detail_sha256": sha256_file(path)}
-    atomic_json(manifest(config, "runtime_benchmark.json"), payload); record(config, "runtime_benchmark", "completed", manifest_sha256=sha256_file(manifest(config, "runtime_benchmark.json")))
+    atomic_json(manifest(config, f"{artifact_name}.json"), payload); record(config, artifact_name, "completed", manifest_sha256=sha256_file(manifest(config, f"{artifact_name}.json")))
+    return payload
+
+
+def stage_runtime_benchmark_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    index = int(os.environ.get("EXP003_RUNTIME_SHARD_INDEX", os.environ.get("SLURM_ARRAY_TASK_ID", "0")))
+    count = int(os.environ["EXP003_RUNTIME_SHARD_COUNT"])
+    all_ids = np.asarray(sorted(_dummy_groups(config)), dtype=object)
+    if not 0 <= index < count: raise Exp003Error("Invalid runtime benchmark shard index")
+    ids = set(map(str, np.array_split(all_ids, count)[index].tolist()))
+    return stage_runtime_benchmark(config, config_path, selected_ids=ids, artifact_name=f"runtime_benchmark_{index:02d}-of-{count:02d}")
+
+
+def stage_merge_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    count = int(os.environ["EXP003_RUNTIME_SHARD_COUNT"]); details = []; inputs = []; totals = {"slow": 0.0, "indexed": 0.0, "setup": 0.0}
+    for index in range(count):
+        suffix = f"{index:02d}-of-{count:02d}"; item_path = manifest(config, f"runtime_benchmark_{suffix}.json")
+        item = json.loads(item_path.read_text()); detail = json.loads(Path(item["detail_path"]).read_text())["details"]
+        if sha256_file(Path(item["detail_path"])) != item["detail_sha256"]: raise Exp003Error(f"Runtime shard detail hash mismatch: {suffix}")
+        details.extend(detail); inputs.append({"suffix": suffix, "manifest_sha256": sha256_file(item_path)})
+        totals["slow"] += item["slow_seconds"]; totals["indexed"] += item["indexed_seconds"]; totals["setup"] += item.get("cold_setup_seconds", 0.0)
+    expected = set(_dummy_groups(config)); actual = {str(row["molecule_id"]) for row in details}
+    if actual != expected or len(details) != len(expected): raise Exp003Error("Runtime shards do not cover every dummy molecule exactly once")
+    destination = outroot(config) / "runtime"; path = destination / "full_dummy_benchmark.json"; atomic_json(path, {"details": sorted(details, key=lambda row: str(row["molecule_id"]))})
+    target = config["runtime"]["full_dummy_target_seconds"]
+    payload = {"stage": "runtime_benchmark", "created_utc": utc_now(), "groups": len(details), "supported": sum(row["status"] == "supported" for row in details),
+               "slow_seconds": totals["slow"], "indexed_seconds": totals["indexed"], "speedup": totals["slow"] / totals["indexed"] if totals["indexed"] else None,
+               "target_seconds": target, "target_passed": totals["indexed"] < target, "exact_membership_features_ranks": True,
+               "cold_setup_seconds_sum": totals["setup"], "shards": inputs, "detail_path": str(path), "detail_sha256": sha256_file(path)}
+    atomic_json(manifest(config, "runtime_benchmark.json"), payload); record(config, "merge_runtime_benchmark", "completed", manifest_sha256=sha256_file(manifest(config, "runtime_benchmark.json")))
     return payload
 
 
@@ -878,6 +911,8 @@ STAGES = {
     "engineering_parity_optimized": stage_engineering_parity_optimized,
     "dummy_encoder": stage_dummy_encoder,
     "runtime_benchmark": stage_runtime_benchmark,
+    "runtime_benchmark_shard": stage_runtime_benchmark_shard,
+    "merge_runtime_benchmark": stage_merge_runtime_benchmark,
 }
 
 
