@@ -53,6 +53,8 @@ Status: **local engineering, development, and sealed confirmation gates complete
   undefined variable. Neither artifact is accepted for parity or submission.
 - The notebook builder now replaces that diagnostics cell with an EXP003
   physical-state summary and avoids the unsafe post-CUDA process fork used by
-  the fragment cache. The next action is one corrected, non-submitting cached
-  H2 parity execution; only a completed artifact may proceed to rank/output
-  parity and then the permitted Kaggle comparison submission.
+  the fragment cache. Corrected cached H2 notebook version 2 was pushed on a
+  T4 as non-submitting parity execution. Local job `277970` is concurrently
+  materializing the same frozen-H2, label-free dummy deployment CSV through the
+  shared Python path. Only completed artifacts may proceed to rank/output parity
+  and then the permitted Kaggle comparison submission.
