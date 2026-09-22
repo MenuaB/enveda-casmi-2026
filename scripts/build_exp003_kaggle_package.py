@@ -256,7 +256,6 @@ def build_pool():
         kernel_metadata = {
             "code_file": output.name, "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
             "dataset_sources": ["prvsiyan/casmi26-fp-model-best", "prvsiyan/coconut-casmi26-candidates", "prvsiyan/rdkit-wheel-offline", "menoobedrosian/casmi-exp002-ranker-v1", "menoobedrosian/casmi-exp003-deployment-assets-v1"],
-            "docker_image": "gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
             "enable_gpu": True, "enable_internet": False, "enable_tpu": False,
             "id": kernel_id, "is_private": True,
             "kernel_sources": [], "kernel_type": "notebook", "language": "python", "keywords": [],
