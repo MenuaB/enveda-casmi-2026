@@ -45,8 +45,14 @@ Status: **local engineering, development, and sealed confirmation gates complete
   asset dataset are built locally. They hash-check the attached shared source,
   require CUDA, reject missing/empty candidate output rather than padding, and
   remain push-blocked until fixture parity is recorded.
-- H2 notebook version 1 (`menoobedrosian/exp003-shared-h2-reranker`) is running
-  as the non-submitting parity execution on the private deployment asset dataset.
-- Version 1 failed safely because the pinned container exposed CPU-only Torch
-  despite the T4 allocation request. Version 2 uses Kaggle's current GPU runtime
-  and is the active non-submitting parity execution.
+- H2 notebook version 1 (`menoobedrosian/exp003-shared-h2-reranker`) failed
+  safely because the pinned container exposed CPU-only Torch despite the T4
+  allocation request. Version 2 and the first cached execution both completed
+  the deployment loop (the cached job wrote its CSV after all 400 groups), but
+  each then failed in an inherited EXP002-only diagnostics cell referencing an
+  undefined variable. Neither artifact is accepted for parity or submission.
+- The notebook builder now replaces that diagnostics cell with an EXP003
+  physical-state summary and avoids the unsafe post-CUDA process fork used by
+  the fragment cache. The next action is one corrected, non-submitting cached
+  H2 parity execution; only a completed artifact may proceed to rank/output
+  parity and then the permitted Kaggle comparison submission.

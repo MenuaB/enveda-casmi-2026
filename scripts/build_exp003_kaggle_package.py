@@ -84,14 +84,17 @@ _EXP003_FRAGMENT_CACHE = {}
 _EXP003_FRAGMENT_POOL = None
 
 def frag_scores(cand_smiles, specs, mode, workers=4):
-    """Exact fragment channel with a process-persistent, identity-keyed cache."""
+    """Exact fragment channel with a thread-persistent, identity-keyed cache."""
     global _EXP003_FRAGMENT_POOL
     if not HAVE_RDKIT:
         return None
     missing = [smiles for smiles in dict.fromkeys(cand_smiles) if smiles not in _EXP003_FRAGMENT_CACHE]
     if missing:
         if _EXP003_FRAGMENT_POOL is None:
-            _EXP003_FRAGMENT_POOL = MPool(workers)
+            # This is intentionally a thread pool.  Creating a process pool after
+            # CUDA/Numba initialization can fork an unsafe runtime in Kaggle.
+            from multiprocessing.pool import ThreadPool
+            _EXP003_FRAGMENT_POOL = ThreadPool(workers)
         _EXP003_FRAGMENT_CACHE.update(zip(missing, _EXP003_FRAGMENT_POOL.map(_frag_masses, missing, chunksize=8), strict=True))
     peaks = []
     for mz, intensity in specs:
@@ -206,6 +209,19 @@ print(f'wrote submission.csv {submission.shape}; elapsed {time.time()-T0:.0f}s')
 '''
 
 
+def _diagnostics_cell() -> str:
+    return r'''
+# EXP003 post-run diagnostics.  The deployment run records physical state rather
+# than the legacy library/analogue/probability tuple, so do not reuse EXP002's cell.
+diagnostics_frame = pd.DataFrame(
+    diagnostics,
+    columns=['molecule_id', 'neutral_mass', 'n_candidates', 'physical_state'],
+)
+print(diagnostics_frame[['n_candidates']].describe().round(3).to_string())
+print(f'physical-state groups: {diagnostics_frame.physical_state.nunique()}')
+'''
+
+
 def main() -> None:
     for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, SHARED):
         if not required.is_file():
@@ -259,6 +275,11 @@ def build_pool():
     notebook["cells"][18]["source"] = _code(original_encoder_cell + "\n" + _portable_overrides())
     notebook["cells"][21]["source"] = _code(_run_cell())
     notebook["cells"].insert(21, {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": _code(f"import hashlib\nassert hashlib.sha256(open(find('exp003_shared.py'), 'rb').read()).hexdigest() == '{SHARED_SHA256}'\nprint('EXP003 shared source hash verified')")})
+    for cell in notebook["cells"]:
+        source = cell.get("source", "")
+        source = source if isinstance(source, str) else "".join(source)
+        if "pd.DataFrame(diag" in source:
+            cell["source"] = _code(_diagnostics_cell())
     frozen_models = {
         "H2": (NOTEBOOK_DESTINATION, "exp003_shared_h2_reranker.ipynb", "menoobedrosian/exp003-shared-h2-reranker", "EXP003 Shared H2 Reranker", "full_hard_negative.joblib", "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"),
         "H2 cached": (ROOT / "kaggle_submission_exp003_h2_cached", "exp003_shared_h2_cached_reranker.ipynb", "menoobedrosian/exp003-shared-h2-cached-reranker", "EXP003 Shared H2 Cached Reranker", "full_hard_negative.joblib", "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"),
