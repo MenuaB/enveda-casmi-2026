@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-09-21T16:40:06.844063+00:00",
+  "created_utc": "2026-09-22T06:01:05.654751+00:00",
   "feature_names": [
     "direct",
     "direct_rank",
@@ -29,13 +29,13 @@
   ],
   "files": {
     "casmi_exp003/provider.py": "093c1f67debc542b563780a573ff119de239d681dc7a5b8d7f171ceec8a9716c",
-    "casmi_exp003/reference.py": "f1142a713142ed66d3c384a930a79d8b7a4ebd5a9b23a6b7d012fe3fcfab0408",
+    "casmi_exp003/reference.py": "91360e54dc22308416d695792d98c29db4abcb698306373d972f1ad7488738cd",
     "casmi_exp003/shared.py": "27a73accce6110c3813e2a39677defd16868d94708aea4e70fc96ac3dc64d68d",
     "configs/exp003.yaml": "4c59a4b5d86d48ee1b6e6c86925ce2630a958f57de68848400ffa4e49c2fe9f2",
     "docs/EXP003_PROTOCOL.md": "c060b58401bb1eaec458ede2efbe817a6a87614c95561f43c6e8ef679d637592"
   },
-  "git_head": "e10f86dc2f127937be6c473f3cdd61eedea5898a",
+  "git_head": "0f12daa9cdd81049324683db75c8bcadb8f81180",
   "predictive_outcomes_opened": false,
-  "shared_pipeline_sha256": "488e4580dc720001e62bd8abc2c94f9d8c841f053e171c30784cc98f6bce02fd",
+  "shared_pipeline_sha256": "8747bd08c0cd37af36b0ffdb52ad4b1db8672f73bb8cb1403919ca9dc0eb4f34",
   "stage": "freeze_shared_pipeline"
 }
