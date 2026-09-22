@@ -477,7 +477,7 @@ def stage_training_features_shard(config: dict[str, Any], config_path: Path) -> 
     payload = {"stage": "training_features_shard", "created_utc": utc_now(), "suffix": suffix, "identities": len(identities),
                "records": len(records), "supported": sum(row[5].get("status") == "supported" for row in records),
                "path": str(path), "sha256": sha256_file(path)}
-    atomic_json(manifest(config, f"training_features_{suffix}.json"), payload); record(config, "training_features_shard", "completed", **payload)
+    atomic_json(manifest(config, f"training_features_{suffix}.json"), payload); record(config, "training_features_shard", "completed", manifest_sha256=sha256_file(manifest(config, f"training_features_{suffix}.json")))
     return payload
 
 
@@ -521,7 +521,7 @@ def _evaluation_features_shard(config: dict[str, Any], cohort: str) -> dict[str,
                "identities": len(identities), "records": len(records),
                "supported": sum(row[5].get("status") == "supported" for row in records),
                "path": str(path), "sha256": sha256_file(path), "confirmation_included": cohort == "confirmation"}
-    atomic_json(manifest(config, f"{cohort}_features_{suffix}.json"), payload); record(config, payload["stage"], "completed", **payload)
+    atomic_json(manifest(config, f"{cohort}_features_{suffix}.json"), payload); record(config, payload["stage"], "completed", manifest_sha256=sha256_file(manifest(config, f"{cohort}_features_{suffix}.json")))
     return payload
 
 
