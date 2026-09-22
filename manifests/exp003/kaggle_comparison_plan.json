@@ -1,0 +1,41 @@
+{
+  "stage": "kaggle_comparison_plan",
+  "status": "local_gates_passed_not_submitted",
+  "competition": "enveda-CASMI26-molecule-id-mass-spectra",
+  "maximum_scored_submissions": 2,
+  "submission_order_is_not_adaptive": true,
+  "shared_pipeline": {
+    "frozen_manifest": "manifests/exp003/shared_pipeline.json",
+    "shared_pipeline_sha256": "8747bd08c0cd37af36b0ffdb52ad4b1db8672f73bb8cb1403919ca9dc0eb4f34",
+    "shared_module_sha256": "27a73accce6110c3813e2a39677defd16868d94708aea4e70fc96ac3dc64d68d",
+    "candidate_pool_manifest": "manifests/exp003/assets.json",
+    "candidate_pool_identities": 710435
+  },
+  "preregistered_arms": [
+    {
+      "arm": "A",
+      "role": "shared-path deployment comparator",
+      "model_sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+    },
+    {
+      "arm": "H2",
+      "role": "selected project deployment",
+      "model_sha256": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"
+    }
+  ],
+  "local_authorization": {
+    "development_selection": "H2",
+    "confirmation_manifest": "manifests/exp003/confirmation.json",
+    "confirmation_gate_passed": true,
+    "runtime_manifest": "manifests/exp003/runtime_benchmark.json",
+    "runtime_target_passed": true
+  },
+  "required_before_push": [
+    "private notebook package has frozen shared-module and dependency hashes",
+    "local-versus-notebook fixture parity verifies complete ranked identities",
+    "submission csv has exact expected molecule IDs/order and nonempty deduplicated lists of at most 25",
+    "Kaggle execution confirms device availability and records actual device",
+    "no currently pending competition submission"
+  ],
+  "interpretation": "Public scores are descriptive non-adaptive comparison only; neither submission may change the other artifact or local decision."
+}
