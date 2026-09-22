@@ -1,0 +1,24 @@
+{
+  "cohorts": [
+    "confirmation"
+  ],
+  "confirmation_included": true,
+  "created_utc": "2026-09-22T09:43:02.718635+00:00",
+  "device": "cuda",
+  "model": {
+    "checkpoint_step": 20000,
+    "device": "cuda",
+    "torch_version": "2.11.0+cu128"
+  },
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/encoder/confirmation_logits.npz",
+  "queries": 512,
+  "seconds": 3.9580322559922934,
+  "sha256": "09cac5151195bbe90acba15db077e4ff98a5ba321a8f298654f33edcc3a21b71",
+  "stage": "encoder_logits",
+  "supported": 456,
+  "view_audit_summary": {
+    "input_views": 3048,
+    "retained_views": 1522,
+    "unsupported_groups": 56
+  }
+}

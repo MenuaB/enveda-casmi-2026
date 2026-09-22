@@ -1,0 +1,10 @@
+{
+  "created_utc": "2026-09-22T07:20:15.083482+00:00",
+  "identities": 128,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/features/training.02-of-16.npz",
+  "records": 256,
+  "sha256": "20288e53f526414c3c2c31b8b40b45d3597ec20614f669f93bc581509b8e772f",
+  "stage": "training_features_shard",
+  "suffix": "02-of-16",
+  "supported": 224
+}

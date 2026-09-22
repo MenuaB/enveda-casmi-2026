@@ -1,0 +1,28 @@
+{
+  "confirmation_included": false,
+  "created_utc": "2026-09-22T09:41:50.490737+00:00",
+  "identities": 256,
+  "inputs": [
+    {
+      "sha256": "f26d9a9ce80cb5b5d084e425a445386cab3888075465795df101e23a74faa305",
+      "suffix": "00-of-04"
+    },
+    {
+      "sha256": "bdec46685d3cb22c670740dbfb4a6bb31a363fe25b35cea977a05fcb44efc4d0",
+      "suffix": "01-of-04"
+    },
+    {
+      "sha256": "0b6ca519c391b1d7fe43be80ac0fd892641a23f972b8b4dcda3f91e427591b21",
+      "suffix": "02-of-04"
+    },
+    {
+      "sha256": "a0ba5d6ae871e991c58c3f2dac6264ece89dcc96fb8839b4c07926090c9f6c51",
+      "suffix": "03-of-04"
+    }
+  ],
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/features/development.npz",
+  "records": 512,
+  "sha256": "cebb77caa1fc6d80d87bfb554c09eadb27b29985ca24cfc6525b3058b8b2a9de",
+  "stage": "merge_development_features",
+  "supported": 470
+}

@@ -26,9 +26,11 @@ Status: **shared pipeline, fresh cohorts, and optimized exact-parity gate comple
 - A provenance-only shard-completion error was corrected in `715f1a7`; no failed
   shard is eligible for downstream use. Scheduler account/partition provenance is
   pinned in `c8afb5d`.
-- Current chain: `277322` builds the 16 serialized training-feature shards;
-  `277323`--`277328` merge, fit U3, evaluate development, and freeze selection.
-  `277329`--`277334` then benchmark runtime, encode/build confirmation features,
-  and evaluate confirmation. Each CPU array is serialized at eight CPUs to comply
-  with the aggregate resource limit; confirmation remains gate-dependent.
-- Next command: `squeue -j 277322,277323,277324,277325,277326,277327,277328 -o '%.18i %.8T %.10M %.30R'`.
+- Development outcome: all gates selected H2, the frozen hard-negative model.
+  On the 256 untouched development identities, H2 reached R2 MRR@25 0.35130
+  versus A 0.29729 and F 0.32312; confirmation was still sealed at selection.
+- The training feature, U3-fit, development feature/evaluation, selection, and
+  confirmation encoder stages completed cleanly. The initial eight runtime shards
+  failed before work from a missing shard-count environment name; the repaired
+  benchmark is being resubmitted before it can release confirmation features.
+- Next command: `squeue -u "$USER" -o '%.18i %.8T %.10M %.30R'`.

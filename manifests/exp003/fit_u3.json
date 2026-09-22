@@ -1,0 +1,29 @@
+{
+  "created_utc": "2026-09-22T09:31:40.447819+00:00",
+  "feature_schema_sha256": "536bf7bdb5fb070fa2e129b06b60d2b5f159e386d3cb5a53cbb0c8a6a92a27d3",
+  "hyperparameters": {
+    "early_stopping": false,
+    "l2_regularization": 1.0,
+    "learning_rate": 0.03,
+    "loss": "log_loss",
+    "max_depth": 6,
+    "max_iter": 500,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 80
+  },
+  "identity_total_weight_max": 1.0000000000000004,
+  "identity_total_weight_min": 0.9999999999999998,
+  "negatives": 33380,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/models/u3_uniform.joblib",
+  "positives": 1664,
+  "rows": 35044,
+  "sampling_sha256": "fbb190c7d720690576e91ca8cc22acfe778921359e6917022dec10d98cdf2766",
+  "sha256": "7a3e34c632f4677b2fd17825a01dc9c990c8d1398a16f53f0f6a4696c8179cdf",
+  "skip_reasons": {
+    "answer_not_unique_or_absent": 2280,
+    "no_negative": 152
+  },
+  "stage": "fit_U3",
+  "trainable_identities": 832,
+  "trainable_query_regimes": 1664
+}

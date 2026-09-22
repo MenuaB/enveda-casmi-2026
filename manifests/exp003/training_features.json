@@ -1,0 +1,75 @@
+{
+  "created_utc": "2026-09-22T09:31:19.062595+00:00",
+  "identities": 2048,
+  "inputs": [
+    {
+      "sha256": "7327686c6e9656cd5c6afb2cce37ce57475cbbc085c9bc431a2371bd229867ca",
+      "suffix": "00-of-16"
+    },
+    {
+      "sha256": "84b4bb64417e312a142e9e52d1dc4ff8c7665743e811a0c40c8957812f2ff054",
+      "suffix": "01-of-16"
+    },
+    {
+      "sha256": "20288e53f526414c3c2c31b8b40b45d3597ec20614f669f93bc581509b8e772f",
+      "suffix": "02-of-16"
+    },
+    {
+      "sha256": "4ea89ec59723bcba019fcd45756d3e65918f54c1e960437fc9169ba5d0d0f64f",
+      "suffix": "03-of-16"
+    },
+    {
+      "sha256": "0feaeddc591bfe281756209d3b6462ac9d47b2d2248ddfaa59049b86bf4ae23b",
+      "suffix": "04-of-16"
+    },
+    {
+      "sha256": "20be41c3030c09ee2f93c3b4bd3e537f6c83fefddd215a1316ad52595a49750e",
+      "suffix": "05-of-16"
+    },
+    {
+      "sha256": "26c48a6c5fb7dd874daf2e4f2af87de557fd50f930d7a5510130adfd427f4882",
+      "suffix": "06-of-16"
+    },
+    {
+      "sha256": "81d63f780afe2653a4cbe89f23f797af6a0b889d1464e3635045272d03d01626",
+      "suffix": "07-of-16"
+    },
+    {
+      "sha256": "beae3a5f9a4a73c3ab61c231d4aaed1f8c974ac3dad647bbfeb6e266350205ff",
+      "suffix": "08-of-16"
+    },
+    {
+      "sha256": "8dff8e1abf296f2e241a649cc8882af5d262dfc285008daa7756acb9173d639b",
+      "suffix": "09-of-16"
+    },
+    {
+      "sha256": "eca570261f6ce29da5642ec784c66674255e3be6fb4c695a09208708d2019ae2",
+      "suffix": "10-of-16"
+    },
+    {
+      "sha256": "31f4aff205ca1cd00ae758bf2ed2f5e4a5c18498a13c39e0d5344da07f89f078",
+      "suffix": "11-of-16"
+    },
+    {
+      "sha256": "5b6fea4b77fd0e801bef14cf6fd80662111806a85107c499d3ade38488ee9ec0",
+      "suffix": "12-of-16"
+    },
+    {
+      "sha256": "f3387dab869f043a2cfc7f57fb7db2c7f8e4d978c0c63f45b60f7698e908a760",
+      "suffix": "13-of-16"
+    },
+    {
+      "sha256": "4ef2d3a537e28f4402957312dec367afefac7812af205b1dd34ad668dd6481e4",
+      "suffix": "14-of-16"
+    },
+    {
+      "sha256": "2184934fcdc5d289d05bdf73e3d5bfc9dc4b640a50e32f47beaec0fa9cbdbb29",
+      "suffix": "15-of-16"
+    }
+  ],
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/features/training.npz",
+  "records": 4096,
+  "sha256": "536bf7bdb5fb070fa2e129b06b60d2b5f159e386d3cb5a53cbb0c8a6a92a27d3",
+  "stage": "merge_training_features",
+  "supported": 3488
+}
