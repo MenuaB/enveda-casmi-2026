@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Build the private EXP003 notebook and its private deployment-asset dataset.
+
+The generated notebook is deliberately non-submitting.  A separate parity record
+is required before a Kaggle push so that notebook edits cannot silently replace
+the frozen local shared path.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTEBOOK_SOURCE = ROOT / "kaggle_submission_exp002_wrapup_compiled" / "exp002_wrapup_compiled_reranker.ipynb"
+NOTEBOOK_DESTINATION = ROOT / "kaggle_submission_exp003"
+ASSET_DESTINATION = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/kaggle_private_deployment_assets")
+P0 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/analogue-p0-fp-13cc8a9da01b10a4da1ebc83")
+SNAPSHOT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet")
+SHARED = ROOT / "casmi_exp003" / "shared.py"
+SHARED_SHA256 = hashlib.sha256(SHARED.read_bytes()).hexdigest()
+
+
+def _link_or_copy(source: Path, destination: Path) -> None:
+    if destination.exists():
+        if hashlib.sha256(destination.read_bytes()).hexdigest() == hashlib.sha256(source.read_bytes()).hexdigest():
+            return
+        destination.unlink()
+    try:
+        os.link(source, destination)
+    except OSError:
+        shutil.copy2(source, destination)
+
+
+def _code(source: str) -> list[str]:
+    return [line + "\n" for line in source.splitlines()]
+
+
+def _portable_overrides() -> str:
+    return r'''
+# EXP003 shared deployment semantics. The source module is attached and hash-checked
+# above; this notebook implementation is exercised by fixture parity before push.
+def _exp003_polarity(value):
+    value = str(value or '').strip().lower()
+    return value if value in {'positive', 'negative'} else None
+
+def exp003_usable_views(sub):
+    kept = []
+    for position, row in enumerate(sub.itertuples()):
+        try:
+            neutral = neutral_mass(np.asarray([float(row.precursor_mz)]), np.asarray([row.adduct], dtype=object))[0]
+        except (TypeError, ValueError):
+            continue
+        mz = np.asarray(row.ms2_mzs, dtype=np.float32)
+        intensity = np.nan_to_num(np.asarray(row.ms2_normalized_intensities, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        polarity = _exp003_polarity(row.ionization_mode)
+        if row.adduct not in ADDUCTS or not np.isfinite(neutral) or polarity is None:
+            continue
+        if mz.ndim != 1 or intensity.ndim != 1 or len(mz) != len(intensity) or not len(mz) or intensity.max(initial=0.0) <= 0:
+            continue
+        kept.append((position, row.adduct, polarity, str(row.instrument_type or ''), float(neutral)))
+    if not kept:
+        return sub.iloc[0:0].copy(), None
+    _, adduct, polarity, instrument, _ = kept[0]
+    positions = [position for position, a, p, ins, _ in kept if a == adduct and p == polarity and ins == instrument]
+    selected = sub.iloc[positions].copy()
+    selected['_exp003_neutral_mass'] = [item[4] for item in kept if item[1] == adduct and item[2] == polarity and item[3] == instrument]
+    return selected, (adduct, polarity, instrument)
+
+def _exp003_collision_energy(rows):
+    values = []
+    for row in rows:
+        try:
+            array = np.asarray(row.collision_energy_ev, dtype=float).ravel()
+            values.extend(array[np.isfinite(array)].tolist())
+        except (TypeError, ValueError):
+            pass
+    return float(np.median(values)) if values else 25.0
+
+@torch.no_grad()
+def _exp003_logits_from(sub):
+    if _MODEL is None:
+        return None
+    nets, dev, _ = _MODEL
+    prepared = []
+    for row in sub.itertuples():
+        mz, intensity = prep_peaks(row.ms2_mzs, row.ms2_normalized_intensities, float(row.precursor_mz))
+        if len(mz):
+            prepared.append((row, mz, intensity))
+    if not prepared:
+        return None
+    count, width = len(prepared), max(len(mz) for _, mz, _ in prepared)
+    mz = np.zeros((count, width), np.float32); intensity = np.zeros((count, width), np.float32); padding = np.ones((count, width), bool)
+    for index, (_, peaks, values) in enumerate(prepared):
+        mz[index, :len(peaks)] = peaks; intensity[index, :len(values)] = values; padding[index, :len(peaks)] = False
+    tensor = lambda value: torch.as_tensor(value, device=dev)
+    rows = [row for row, _, _ in prepared]
+    args = (tensor(mz), tensor(intensity), tensor(padding),
+            tensor(np.asarray([float(row.precursor_mz) for row in rows], np.float32)),
+            tensor(np.asarray([ADDUCT_IX.get(row.adduct, ADDUCT_IX['<unk>']) for row in rows])),
+            tensor(np.asarray([instr_family(row.instrument_type) for row in rows])),
+            tensor(np.asarray([_exp003_collision_energy([row]) for row in rows], np.float32)),
+            tensor(np.asarray([1.0 if _exp003_polarity(row.ionization_mode) == 'positive' else -1.0 for row in rows], np.float32)))
+    return np.mean([network(*args).float().mean(0).cpu().numpy() for network in nets], axis=0)
+
+@torch.no_grad()
+def model_logits(sub):
+    if _MODEL is None:
+        return None
+    per_view = _exp003_logits_from(sub)
+    if per_view is None:
+        return None
+    mz, intensity = _merge_peaks(sub)
+    anchor = next(sub.itertuples())
+    merged = _logits_raw([(mz, intensity)], float(np.median(sub['_exp003_neutral_mass'])), anchor.adduct,
+                          anchor.instrument_type, _exp003_collision_energy(list(sub.itertuples())),
+                          1.0 if _exp003_polarity(anchor.ionization_mode) == 'positive' else -1.0)
+    return per_view if merged is None else (per_view + merged) / 2.0
+'''
+
+
+def _run_cell() -> str:
+    return r'''
+# ===================================================================================
+# EXP003 deployment run: dynamic rows, frozen H2, shared physical-state semantics.
+# ===================================================================================
+load_model()
+if not torch.cuda.is_available():
+    raise RuntimeError('EXP003 deployment requires an actual CUDA GPU; refusing CPU fallback')
+pool = build_pool()
+L = load_library(TRAIN)
+rep, rep_key, rep_nm = build_rep(L)
+te = pq.read_table(TEST).to_pandas()
+mols = list(te.groupby('molecule_id', sort=True))
+rows, diagnostics = [], []
+for group_index, (molecule_id, sub) in enumerate(mols):
+    selected, state = exp003_usable_views(sub)
+    if selected.empty:
+        raise RuntimeError(f'{molecule_id}: no shared-semantics-compatible spectral view')
+    target = float(np.median(selected._exp003_neutral_mass))
+    specs = [(row.ms2_mzs, row.ms2_normalized_intensities) for row in selected.itertuples()]
+    library_hits = lib_sim(L, specs, target)
+    analogues = analog_sim(L, specs, target, rep, rep_key, rep_nm)
+    candidates = pool.window(target, CFG.PPM_WIN)
+    if not len(candidates):
+        candidates = pool.window(target, CFG.PPM_FALLBACK)
+    if not len(candidates):
+        raise RuntimeError(f'{molecule_id}: no candidate after shared 30 ppm fallback')
+    candidate_fp = pool.fps(candidates)
+    direct = np.asarray([library_hits.get(pool.keys[index], 0.0) for index in candidates], np.float32)
+    analogue_indices, analogue_similarity = [], []
+    for identity, score in analogues:
+        index = pool.k2i.get(identity, -1)
+        if index >= 0:
+            analogue_indices.append(index); analogue_similarity.append(score)
+    analogue_fp = pool.fps(np.asarray(analogue_indices)) if analogue_indices else None
+    mode = 1.0 if state[1] == 'positive' else -1.0
+    fragment = frag_scores([pool.smiles[index] for index in candidates], specs, mode)
+    logits = model_logits(selected)
+    if logits is None:
+        raise RuntimeError(f'{molecule_id}: encoder did not support retained views')
+    features = rank_features(candidate_fp, direct, analogue_fp, np.asarray(analogue_similarity, np.float32), logits, fragment)[:, :NFEAT]
+    probability = portable_predict_proba(features)
+    order = np.lexsort((pool.keys[candidates].astype(str), -probability))[:CFG.TOPN]
+    smiles = [pool.smiles[candidates[index]] for index in order]
+    if not smiles or len(set(smiles)) != len(smiles):
+        raise RuntimeError(f'{molecule_id}: invalid nonempty deduplicated ranking')
+    rows.append((molecule_id, ';'.join(smiles)))
+    diagnostics.append((molecule_id, target, len(candidates), state))
+    if group_index % 50 == 0:
+        print(f'{group_index}/{len(mols)} {time.time()-T0:.0f}s', flush=True)
+
+submission = pd.DataFrame(rows, columns=['molecule_id', 'smiles'])
+sample = pd.read_csv(SAMPLE)
+submission = sample[['molecule_id']].merge(submission, on='molecule_id', how='left')
+assert submission.molecule_id.tolist() == sample.molecule_id.tolist()
+assert not submission.molecule_id.duplicated().any()
+assert submission.smiles.notna().all() and submission.smiles.str.len().gt(0).all()
+assert submission.smiles.str.split(';').map(len).between(1, CFG.TOPN).all()
+submission.to_csv('submission.csv', index=False)
+print(f'wrote submission.csv {submission.shape}; elapsed {time.time()-T0:.0f}s')
+'''
+
+
+def main() -> None:
+    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, SHARED):
+        if not required.is_file():
+            raise FileNotFoundError(required)
+    ASSET_DESTINATION.mkdir(parents=True, exist_ok=True)
+    for source, name in ((P0 / "packed.npy", "exp003_p0_packed.npy"), (P0 / "metadata.parquet", "exp003_p0_metadata.parquet"),
+                         (SNAPSHOT, "exp003_p0_snapshot.parquet"), (SHARED, "exp003_shared.py")):
+        _link_or_copy(source, ASSET_DESTINATION / name)
+    asset_metadata = {
+        "title": "CASMI EXP003 private deployment assets",
+        "id": "menoobedrosian/casmi-exp003-deployment-assets-v1",
+        "licenses": [{"name": "other"}], "isPrivate": True,
+        "subtitle": "Pinned P0 candidate and shared-semantics assets; not public",
+        "description": "Generated locally. Upload only after verifying all hashes and notebook fixture parity.",
+    }
+    (ASSET_DESTINATION / "dataset-metadata.json").write_text(json.dumps(asset_metadata, indent=2) + "\n")
+
+    notebook = json.loads(NOTEBOOK_SOURCE.read_text())
+    notebook["cells"][0]["source"] = _code("# EXP003 — shared-path frozen MODEL reranker\n\nPrivate, non-submitting package. It runs only one frozen model with the EXP003 physical-state and deterministic ranking semantics. Kaggle push is prohibited until local-versus-notebook fixture parity is recorded.")
+    notebook["cells"][10]["source"] = _code(r'''
+# EXP003 candidate pool: pinned COCONUT representatives plus pinned P0 identities.
+from rdkit import Chem, RDLogger
+RDLogger.DisableLog('rdApp.*')
+BITS = np.load(find('fp_bits.npy'))
+class Pool:
+    def __init__(s, fp, mass, keys, smiles, nbits):
+        order = np.argsort(mass, kind='mergesort'); s._fp = fp[order]; s.mass = mass[order]
+        s.keys = np.asarray(keys, dtype=object)[order]; s.smiles = np.asarray(smiles, dtype=object)[order]; s.nbits = nbits
+        s.k2i = {key: index for index, key in enumerate(s.keys)}
+    def window(s, target, ppm):
+        return np.arange(np.searchsorted(s.mass, target*(1-ppm/1e6), 'left'), np.searchsorted(s.mass, target*(1+ppm/1e6), 'right'))
+    def fps(s, index): return np.unpackbits(np.asarray(s._fp[index]), axis=1)[:, :s.nbits]
+def build_pool():
+    coconut_dir = os.path.dirname(find('coco_fp.npy')); p0_dir = os.path.dirname(find('exp003_p0_packed.npy'))
+    coco_meta = pickle.load(open(os.path.join(coconut_dir, 'coco_meta.pkl'), 'rb'))
+    coco_fp, coco_mass = np.load(os.path.join(coconut_dir, 'coco_fp.npy')), np.load(os.path.join(coconut_dir, 'coco_mass.npy'))
+    p0_meta = pq.read_table(os.path.join(p0_dir, 'exp003_p0_metadata.parquet')).to_pandas()
+    snapshot = pq.read_table(os.path.join(p0_dir, 'exp003_p0_snapshot.parquet'), columns=['identity', 'canonical_tautomer_smiles']).to_pandas()
+    smiles_by_identity = dict(zip(snapshot.identity.astype(str), snapshot.canonical_tautomer_smiles.astype(str)))
+    coconut_ids = np.asarray(coco_meta['keys'], dtype=object); seen = set(coconut_ids.tolist())
+    keep = [index for index, identity in enumerate(p0_meta.identity.astype(str)) if identity not in seen and not seen.add(identity)]
+    p0_fp = np.load(os.path.join(p0_dir, 'exp003_p0_packed.npy'), mmap_mode='r')[keep]
+    p0_ids = p0_meta.identity.astype(str).values[keep]
+    p0_smiles = np.asarray([smiles_by_identity[value] for value in p0_ids], dtype=object)
+    return Pool(np.concatenate([coco_fp, p0_fp]), np.concatenate([coco_mass, p0_meta.neutral_mass.values[keep]]),
+                np.concatenate([coconut_ids, p0_ids]), np.concatenate([np.asarray(coco_meta['smiles'], dtype=object), p0_smiles]), coco_meta['nbits'])
+''')
+    original_encoder_cell = notebook["cells"][18]["source"]
+    if not isinstance(original_encoder_cell, str):
+        original_encoder_cell = "".join(original_encoder_cell)
+    notebook["cells"][18]["source"] = _code(original_encoder_cell + "\n" + _portable_overrides())
+    notebook["cells"][21]["source"] = _code(_run_cell())
+    notebook["cells"].insert(21, {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": _code(f"import hashlib\nassert hashlib.sha256(open(find('exp003_shared.py'), 'rb').read()).hexdigest() == '{SHARED_SHA256}'\nprint('EXP003 shared source hash verified')")})
+    frozen_models = {
+        "H2": (NOTEBOOK_DESTINATION, "exp003_shared_h2_reranker.ipynb", "menoobedrosian/exp003-shared-h2-reranker", "EXP003 Shared H2 Reranker", "full_hard_negative.joblib", "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"),
+        "A": (ROOT / "kaggle_submission_exp003_a", "exp003_shared_a_reranker.ipynb", "menoobedrosian/exp003-shared-a-reranker", "EXP003 Shared A Reranker", "author_derived.joblib", "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"),
+    }
+    for arm, (destination, filename, kernel_id, title, model_file, model_hash) in frozen_models.items():
+        rendered = json.loads(json.dumps(notebook))
+        rendered["cells"][0]["source"] = _code("# EXP003 — shared-path frozen " + arm + " reranker\n\nPrivate, non-submitting package. Kaggle push is prohibited until local-versus-notebook fixture parity is recorded.")
+        original_model_cell = rendered["cells"][20]["source"]
+        if not isinstance(original_model_cell, str):
+            original_model_cell = "".join(original_model_cell)
+        original_model_cell = original_model_cell.replace("full_hard_negative.joblib", model_file).replace("965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97", model_hash)
+        rendered["cells"][20]["source"] = _code(original_model_cell)
+        destination.mkdir(parents=True, exist_ok=True)
+        output = destination / filename
+        output.write_text(json.dumps(rendered, indent=1) + "\n")
+        kernel_metadata = {
+            "code_file": output.name, "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+            "dataset_sources": ["prvsiyan/casmi26-fp-model-best", "prvsiyan/coconut-casmi26-candidates", "prvsiyan/rdkit-wheel-offline", "menoobedrosian/casmi-exp002-ranker-v1", "menoobedrosian/casmi-exp003-deployment-assets-v1"],
+            "docker_image": "gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
+            "enable_gpu": True, "enable_internet": False, "enable_tpu": False,
+            "id": kernel_id, "is_private": True,
+            "kernel_sources": [], "kernel_type": "notebook", "language": "python", "keywords": [],
+            "machine_shape": "NvidiaTeslaT4", "model_sources": [], "title": title,
+        }
+        (destination / "kernel-metadata.json").write_text(json.dumps(kernel_metadata, indent=2) + "\n")
+        print(output)
+    print(ASSET_DESTINATION)
+
+
+if __name__ == "__main__":
+    main()

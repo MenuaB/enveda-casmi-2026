@@ -2,7 +2,7 @@
 
 Status: **local engineering, development, and sealed confirmation gates complete; Kaggle packaging/parity pending**.
 
-- Started: 2026-09-21 (Asia/Yerevan); predictive outcomes unopened.
+- Started: 2026-09-21 (Asia/Yerevan); development and one-time confirmation outcomes opened under the frozen protocol.
 - Branch: `exp/003-shared-inference-20260921` from handoff commit `b19a550`.
 - Resource use: one H100 encoder pass (2m16s) plus a 16s dummy pass; 0 Kaggle GPU-hours.
 - Preflight: no running user jobs; all five historical submissions complete;
@@ -41,3 +41,7 @@ Status: **local engineering, development, and sealed confirmation gates complete
 - The initial runtime-array variable failure is preserved in the ledger; the
   corrected rerun and all confirmation stages completed cleanly. Next work is
   private Kaggle package parity, then at most the preregistered A/H2 comparison.
+- Private, non-submitting A/H2 Kaggle notebooks and their P0/shared-semantics
+  asset dataset are built locally. They hash-check the attached shared source,
+  require CUDA, reject missing/empty candidate output rather than padding, and
+  remain push-blocked until fixture parity is recorded.
