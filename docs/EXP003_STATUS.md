@@ -1,6 +1,6 @@
 # Experiment 003 status
 
-Status: **shared pipeline, fresh cohorts, and optimized exact-parity gate complete; sharded training features active**.
+Status: **local engineering, development, and sealed confirmation gates complete; Kaggle packaging/parity pending**.
 
 - Started: 2026-09-21 (Asia/Yerevan); predictive outcomes unopened.
 - Branch: `exp/003-shared-inference-20260921` from handoff commit `b19a550`.
@@ -29,8 +29,15 @@ Status: **shared pipeline, fresh cohorts, and optimized exact-parity gate comple
 - Development outcome: all gates selected H2, the frozen hard-negative model.
   On the 256 untouched development identities, H2 reached R2 MRR@25 0.35130
   versus A 0.29729 and F 0.32312; confirmation was still sealed at selection.
-- The training feature, U3-fit, development feature/evaluation, selection, and
-  confirmation encoder stages completed cleanly. The initial eight runtime shards
-  failed before work from a missing shard-count environment name; the repaired
-  benchmark is being resubmitted before it can release confirmation features.
-- Next command: `squeue -u "$USER" -o '%.18i %.8T %.10M %.30R'`.
+- The repaired full 400-group runtime benchmark passed the 1,200-second indexed
+  target in 732.42 seconds, preserving exact candidate membership, features, and
+  ranks. Its end-to-end speedup was 1.06x because non-indexed feature work
+  dominates this full fixture; the 64-query eligibility control remains 43.61x.
+- Sealed confirmation selected H2 as T and passed every frozen gate on 512
+  identities: R2 MRR@25 T 0.38484, A 0.35175, F 0.35418; T-A +0.03309
+  (95% paired CI +0.01895 to +0.04779) and T-F +0.03066 (+0.01864 to
+  +0.04500). R1 T-A was +0.00114 (-0.00881 to +0.01093). Submission is now
+  permitted by the local protocol, but no Kaggle artifact has been submitted.
+- The initial runtime-array variable failure is preserved in the ledger; the
+  corrected rerun and all confirmation stages completed cleanly. Next work is
+  private Kaggle package parity, then at most the preregistered A/H2 comparison.

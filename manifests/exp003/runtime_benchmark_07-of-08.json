@@ -1,0 +1,17 @@
+{
+  "cold_setup_seconds": 58.516010884195566,
+  "created_utc": "2026-09-22T12:43:37.354739+00:00",
+  "detail_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/runtime_benchmark_07-of-08.json",
+  "detail_sha256": "340e1f9d0a5b575a93028e36db2b08084345729cd7d138e8abefecd9b640d7ea",
+  "device": "CPU feature/retrieval benchmark; logits precomputed on cuda",
+  "exact_membership_features_ranks": true,
+  "fragment_cache_policy": "cleared once before each complete slow/indexed pass",
+  "groups": 50,
+  "indexed_seconds": 93.90155469067395,
+  "slow_seconds": 91.20074708200991,
+  "speedup": 0.9712378818693588,
+  "stage": "runtime_benchmark",
+  "supported": 50,
+  "target_passed": true,
+  "target_seconds": 1200
+}

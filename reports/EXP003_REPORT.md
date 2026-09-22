@@ -1,6 +1,6 @@
 # Experiment 003 report
 
-Status: **in progress — selection frozen; confirmation remains unopened.**
+Status: **local gates passed — Kaggle package parity pending.**
 
 This report is a compact, auditable record of the frozen shared-inference
 experiment. It will be completed only from saved stage artifacts; no result in
@@ -32,9 +32,14 @@ values, and complete rank order matched exactly (maximum absolute feature error
 the reference path: 43.61x faster. The control also recorded 31 queries where
 the corrected shared semantics differ from the historical implementation.
 
-The full 400-group runtime benchmark is running separately. It must still prove
-exact membership, features, and ranks and record the full-fixture time before
-any deployment or Kaggle conclusion.
+The full 400-group runtime benchmark completed with exact membership, features,
+and ranks. Its indexed feature/retrieval pass took 732.42 seconds (12.21
+minutes), below the preregistered 1,200-second target; the matching reference
+pass took 776.98 seconds, an end-to-end 1.06x speedup. The accumulated cold
+setup time across its eight resumable shards was 2,048.27 seconds. Thus the
+exact index is a large eligibility-retrieval improvement in isolation, while
+the full fixture is dominated by other exact feature work. No approximate
+candidate reduction was introduced.
 
 ## Development evaluation and frozen selection
 
@@ -63,13 +68,24 @@ weighted rows (1,664 positives and 33,380 negatives). It was not selected.
 
 ## Confirmation, deployment, and public comparison
 
-Confirmation is not reported here until the saved one-time evaluation completes.
-It will compare the selected H2 model with A and F on the 512 untouched
-identities and apply the frozen paired-bootstrap gates. No refit, threshold
-change, or cohort change is allowed.
+The one-time confirmation evaluated selected H2 (T), A, and F on 512 untouched
+identities. Candidate survival was 231/512 in every arm and unsupported or
+absent answers remain in the score denominator.
 
-Only after confirmation and full-runtime integrity checks pass may the
-preregistered shared-path A and H2 Kaggle artifacts be packaged and submitted.
+| Arm | R1 MRR@25 | R2 MRR@25 |
+| --- | ---: | ---: |
+| F | 0.35418 | 0.35418 |
+| A | 0.40883 | 0.35175 |
+| T = H2 | 0.40997 | 0.38484 |
+
+T's R2 gain was +0.03309 versus A (paired 95% bootstrap interval +0.01895 to
++0.04779) and +0.03066 versus F (+0.01864 to +0.04500). Its R1 difference
+versus A was +0.00114 (-0.00881 to +0.01093). All frozen confirmation and
+integrity gates passed, so the local protocol permits the preregistered public
+comparison. No refit, threshold change, or cohort change occurred after the
+development lock.
+
+The preregistered shared-path A and H2 Kaggle artifacts may now be packaged and submitted.
 At most two scientific submissions are permitted. Public leaderboard scores, if
 obtained, will be descriptive comparisons rather than evidence for retuning.
 

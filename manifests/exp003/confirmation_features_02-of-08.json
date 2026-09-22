@@ -1,0 +1,11 @@
+{
+  "confirmation_included": true,
+  "created_utc": "2026-09-22T12:50:18.414987+00:00",
+  "identities": 64,
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/features/confirmation.02-of-08.npz",
+  "records": 128,
+  "sha256": "8a50450255d404bd19576cd3aea205859499fc96dd40ed456c583a7019370c07",
+  "stage": "confirmation_features_shard",
+  "suffix": "02-of-08",
+  "supported": 106
+}

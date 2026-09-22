@@ -1,0 +1,49 @@
+{
+  "cold_setup_seconds_sum": 2048.274889167398,
+  "created_utc": "2026-09-22T12:43:43.578151+00:00",
+  "detail_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/full_dummy_benchmark.json",
+  "detail_sha256": "b39ae9da12a7dccf1116d1bc029062c4273468f1e0cd8b600c31054c1d48d033",
+  "exact_membership_features_ranks": true,
+  "groups": 400,
+  "indexed_seconds": 732.4233194999397,
+  "shards": [
+    {
+      "manifest_sha256": "af8799f566ec5bbbb3ebdcf01baaeb05b1bd4cbaa5a259dd8356fbf099ce5119",
+      "suffix": "00-of-08"
+    },
+    {
+      "manifest_sha256": "541648c66ae52a47b619043d0b12668352ad41d8cc4edfec4400b50f4e7678ec",
+      "suffix": "01-of-08"
+    },
+    {
+      "manifest_sha256": "6c622cbde0572296baf8f85ed66c74133395b168f362d29dbbc394253a72e7c0",
+      "suffix": "02-of-08"
+    },
+    {
+      "manifest_sha256": "cdf6baaf603c4571c2fab53a69e3288439c828e96ef0519800714abd2de695da",
+      "suffix": "03-of-08"
+    },
+    {
+      "manifest_sha256": "4d17a2f37227997145d3100138848b3628633c6fac5c9a81b266e7ca0190976e",
+      "suffix": "04-of-08"
+    },
+    {
+      "manifest_sha256": "0ebf9b02a17481d2aef4313e2bc901387ff66fef07794a95151ccb3dbb17bbfc",
+      "suffix": "05-of-08"
+    },
+    {
+      "manifest_sha256": "53a3d51cabf7f6af447999214fe9f48d4792df6d3f3a1ef8c42aa85c5079272a",
+      "suffix": "06-of-08"
+    },
+    {
+      "manifest_sha256": "905a624f9d2934f37a6f57c4e2709c86589db3c11176224c7ceaaa734ae9217b",
+      "suffix": "07-of-08"
+    }
+  ],
+  "slow_seconds": 776.9829480908811,
+  "speedup": 1.0608386262487715,
+  "stage": "runtime_benchmark",
+  "supported": 400,
+  "target_passed": true,
+  "target_seconds": 1200
+}
