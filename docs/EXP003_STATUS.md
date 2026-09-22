@@ -1,10 +1,10 @@
 # Experiment 003 status
 
-Status: **shared pipeline and fresh cohorts frozen; engineering parity active**.
+Status: **shared pipeline, fresh cohorts, and optimized exact-parity gate complete; sharded training features active**.
 
 - Started: 2026-09-21 (Asia/Yerevan); predictive outcomes unopened.
 - Branch: `exp/003-shared-inference-20260921` from handoff commit `b19a550`.
-- Resource use: 0 local GPU-hours; 0 Kaggle GPU-hours; no EXP003 Slurm jobs yet.
+- Resource use: one H100 encoder pass (2m16s) plus a 16s dummy pass; 0 Kaggle GPU-hours.
 - Preflight: no running user jobs; all five historical submissions complete;
   24 TiB Weka free; pinned encoder and A/H2/U2 model hashes verified.
 - Repository: no remote is configured, so local commits are not remotely backed up.
@@ -19,15 +19,16 @@ Status: **shared pipeline and fresh cohorts frozen; engineering parity active**.
   preregistered broader source/instrument-stratified cohorts are primary.
 - GPU encoder: completed on one H100 in 2m16s; 2,088/2,304 groups retained a
   usable shared encoder representation. Dummy encoder: 400/400 groups, 1.61s.
-- Engineering parity: exact membership/features/full ranks on all 64 fixture
-  queries. It measured 31 historical-versus-shared semantic changes. The first
-  mass-index implementation was slower (0.88x), preserved as negative evidence;
-  an integer-coded exact optimization is pending the same parity rerun.
-- Current stage: exact retrieval optimization/parity rerun, then sharded features.
-- Active job: `277174` (optimized 64-query parity). On success, dependency chain
-  `277175` builds train feature shards serially; `277178`/`277180` merge and fit
-  U3; `277187`--`277194` build/evaluate development and freeze selection. The
-  400-group runtime benchmark was converted to resumable, serial shards to keep
-  each exact slow-plus-indexed comparison below the 4-hour walltime cap.
-- No confirmation job is scheduled yet.
-- Next command: `sacct -j 277174,277175,277176,277177 --format=JobID,State,Elapsed,MaxRSS,ExitCode`.
+- Engineering parity: the optimized exact index preserved membership, all feature
+  values, and full rank order for all 64 fixture queries (maximum feature error
+  0). It measured 31 historical-versus-shared semantic changes and reduced the
+  2,269.46-second reference path to 52.04 seconds (43.61x).
+- A provenance-only shard-completion error was corrected in `715f1a7`; no failed
+  shard is eligible for downstream use. Scheduler account/partition provenance is
+  pinned in `c8afb5d`.
+- Current chain: `277322` builds the 16 serialized training-feature shards;
+  `277323`--`277328` merge, fit U3, evaluate development, and freeze selection.
+  `277329`--`277334` then benchmark runtime, encode/build confirmation features,
+  and evaluate confirmation. Each CPU array is serialized at eight CPUs to comply
+  with the aggregate resource limit; confirmation remains gate-dependent.
+- Next command: `squeue -j 277322,277323,277324,277325,277326,277327,277328 -o '%.18i %.8T %.10M %.30R'`.

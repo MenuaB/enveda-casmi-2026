@@ -11,3 +11,10 @@
 {"manifest_sha256": "04738c3531564e478420d6b944785590c3dedb42165f365b41692c76060fef49", "stage": "dummy_encoder", "status": "completed", "timestamp_utc": "2026-09-21T16:47:53.206515+00:00"}
 {"manifest_sha256": "a818035e0ed9bfe2b5e8618c26c8511b1660534c0474928c0b18123c4b862d7e", "stage": "engineering_parity", "status": "completed", "timestamp_utc": "2026-09-21T18:37:00.065920+00:00"}
 {"manifest_sha256": "8f245492b00f2901e387c2bb16fa16478fd5ea226a485842162d9303acb09c2a", "stage": "freeze_shared_pipeline", "status": "completed", "timestamp_utc": "2026-09-22T06:01:05.664407+00:00"}
+{"manifest_sha256": "782c9f79f53bbe17ace1fe579da141e855fa22430507dfeed438d7bbe7dd9199", "stage": "engineering_parity_optimized", "status": "completed", "timestamp_utc": "2026-09-22T06:53:07.337515+00:00"}
+{"error": "TypeError: record() got multiple values for argument 'stage'", "slurm_job_id": "277303", "stage": "training_features_shard", "status": "failed", "timestamp_utc": "2026-09-22T06:55:15.657415+00:00"}
+{"error": "TypeError: record() got multiple values for argument 'stage'", "slurm_job_id": "277309", "stage": "training_features_shard", "status": "failed", "timestamp_utc": "2026-09-22T06:58:01.144840+00:00"}
+{"error": "TypeError: record() got multiple values for argument 'stage'", "slurm_job_id": "277312", "stage": "training_features_shard", "status": "failed", "timestamp_utc": "2026-09-22T07:02:17.374379+00:00"}
+{"error": "TypeError: record() got multiple values for argument 'stage'", "slurm_job_id": "277313", "stage": "training_features_shard", "status": "failed", "timestamp_utc": "2026-09-22T07:04:51.871717+00:00"}
+{"error": "TypeError: record() got multiple values for argument 'stage'", "slurm_job_id": "277314", "stage": "training_features_shard", "status": "failed", "timestamp_utc": "2026-09-22T07:07:10.012077+00:00"}
+{"error": "TypeError: record() got multiple values for argument 'stage'", "slurm_job_id": "277318", "stage": "training_features_shard", "status": "failed", "timestamp_utc": "2026-09-22T07:10:11.024725+00:00"}

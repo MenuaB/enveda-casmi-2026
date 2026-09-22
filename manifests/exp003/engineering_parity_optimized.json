@@ -1,0 +1,15 @@
+{
+  "candidate_membership_exact": true,
+  "complete_rank_order_exact": true,
+  "created_utc": "2026-09-22T06:53:07.331545+00:00",
+  "detail_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/parity/engineering_parity_optimized_64.json",
+  "detail_sha256": "6c70bfca7aeb3c2e8ec37d8eebb59f7337635da473898f393b88ecca102bbfc4",
+  "features_close": true,
+  "historical_semantic_change_queries": 31,
+  "indexed_seconds": 52.03718487918377,
+  "max_feature_abs_error": 0.0,
+  "queries": 64,
+  "slow_seconds": 2269.4596892781556,
+  "speedup": 43.61226869876273,
+  "stage": "engineering_parity"
+}
