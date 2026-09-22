@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=casmi-exp003
+#SBATCH --account=research
+#SBATCH --partition=research_cpu
+#SBATCH --qos=researcher
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
