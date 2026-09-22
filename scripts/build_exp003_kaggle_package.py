@@ -261,6 +261,7 @@ def build_pool():
     notebook["cells"].insert(21, {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": _code(f"import hashlib\nassert hashlib.sha256(open(find('exp003_shared.py'), 'rb').read()).hexdigest() == '{SHARED_SHA256}'\nprint('EXP003 shared source hash verified')")})
     frozen_models = {
         "H2": (NOTEBOOK_DESTINATION, "exp003_shared_h2_reranker.ipynb", "menoobedrosian/exp003-shared-h2-reranker", "EXP003 Shared H2 Reranker", "full_hard_negative.joblib", "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"),
+        "H2 cached": (ROOT / "kaggle_submission_exp003_h2_cached", "exp003_shared_h2_cached_reranker.ipynb", "menoobedrosian/exp003-shared-h2-cached-reranker", "EXP003 Shared H2 Cached Reranker", "full_hard_negative.joblib", "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"),
         "A": (ROOT / "kaggle_submission_exp003_a", "exp003_shared_a_reranker.ipynb", "menoobedrosian/exp003-shared-a-reranker", "EXP003 Shared A Reranker", "author_derived.joblib", "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"),
     }
     for arm, (destination, filename, kernel_id, title, model_file, model_hash) in frozen_models.items():

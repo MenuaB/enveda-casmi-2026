@@ -1,0 +1,25 @@
+{
+  "code_file": "exp003_shared_h2_cached_reranker.ipynb",
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-model-best",
+    "prvsiyan/coconut-casmi26-candidates",
+    "prvsiyan/rdkit-wheel-offline",
+    "menoobedrosian/casmi-exp002-ranker-v1",
+    "menoobedrosian/casmi-exp003-deployment-assets-v1"
+  ],
+  "enable_gpu": true,
+  "enable_internet": false,
+  "enable_tpu": false,
+  "id": "menoobedrosian/exp003-shared-h2-cached-reranker",
+  "is_private": true,
+  "kernel_sources": [],
+  "kernel_type": "notebook",
+  "language": "python",
+  "keywords": [],
+  "machine_shape": "NvidiaTeslaT4",
+  "model_sources": [],
+  "title": "EXP003 Shared H2 Cached Reranker"
+}
