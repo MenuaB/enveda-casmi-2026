@@ -45,3 +45,5 @@ Status: **local engineering, development, and sealed confirmation gates complete
   asset dataset are built locally. They hash-check the attached shared source,
   require CUDA, reject missing/empty candidate output rather than padding, and
   remain push-blocked until fixture parity is recorded.
+- H2 notebook version 1 (`menoobedrosian/exp003-shared-h2-reranker`) is running
+  as the non-submitting parity execution on the private deployment asset dataset.
