@@ -860,7 +860,7 @@ def stage_runtime_benchmark(config: dict[str, Any], config_path: Path, *, select
 
 def stage_runtime_benchmark_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
     index = int(os.environ.get("EXP003_RUNTIME_SHARD_INDEX", os.environ.get("SLURM_ARRAY_TASK_ID", "0")))
-    count = int(os.environ["EXP003_RUNTIME_SHARD_COUNT"])
+    count = int(os.environ.get("EXP003_RUNTIME_SHARD_COUNT") or os.environ["EXP003_SHARD_COUNT"])
     all_ids = np.asarray(sorted(_dummy_groups(config)), dtype=object)
     if not 0 <= index < count: raise Exp003Error("Invalid runtime benchmark shard index")
     ids = set(map(str, np.array_split(all_ids, count)[index].tolist()))
@@ -868,7 +868,7 @@ def stage_runtime_benchmark_shard(config: dict[str, Any], config_path: Path) -> 
 
 
 def stage_merge_runtime_benchmark(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
-    count = int(os.environ["EXP003_RUNTIME_SHARD_COUNT"]); details = []; inputs = []; totals = {"slow": 0.0, "indexed": 0.0, "setup": 0.0}
+    count = int(os.environ.get("EXP003_RUNTIME_SHARD_COUNT") or os.environ["EXP003_SHARD_COUNT"]); details = []; inputs = []; totals = {"slow": 0.0, "indexed": 0.0, "setup": 0.0}
     for index in range(count):
         suffix = f"{index:02d}-of-{count:02d}"; item_path = manifest(config, f"runtime_benchmark_{suffix}.json")
         item = json.loads(item_path.read_text()); detail = json.loads(Path(item["detail_path"]).read_text())["details"]
