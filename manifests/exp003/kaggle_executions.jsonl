@@ -1,1 +1,2 @@
 {"accelerator":"NvidiaTeslaT4","arm":"H2","commit":"4ba4765","kernel":"menoobedrosian/exp003-shared-h2-reranker","purpose":"non_submitting_local_notebook_parity","status":"running","timestamp_utc":"2026-09-22T13:43:26Z","version":1}
+{"accelerator":"NvidiaTeslaT4","arm":"H2","commit":"61fa047","kernel":"menoobedrosian/exp003-shared-h2-reranker","purpose":"non_submitting_local_notebook_parity_current_gpu_runtime","status":"running","timestamp_utc":"2026-09-22T13:45:00Z","version":2}

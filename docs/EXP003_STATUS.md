@@ -47,3 +47,6 @@ Status: **local engineering, development, and sealed confirmation gates complete
   remain push-blocked until fixture parity is recorded.
 - H2 notebook version 1 (`menoobedrosian/exp003-shared-h2-reranker`) is running
   as the non-submitting parity execution on the private deployment asset dataset.
+- Version 1 failed safely because the pinned container exposed CPU-only Torch
+  despite the T4 allocation request. Version 2 uses Kaggle's current GPU runtime
+  and is the active non-submitting parity execution.
