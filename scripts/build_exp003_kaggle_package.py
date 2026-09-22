@@ -80,6 +80,27 @@ def _exp003_collision_energy(rows):
             pass
     return float(np.median(values)) if values else 25.0
 
+_EXP003_FRAGMENT_CACHE = {}
+_EXP003_FRAGMENT_POOL = None
+
+def frag_scores(cand_smiles, specs, mode, workers=4):
+    """Exact fragment channel with a process-persistent, identity-keyed cache."""
+    global _EXP003_FRAGMENT_POOL
+    if not HAVE_RDKIT:
+        return None
+    missing = [smiles for smiles in dict.fromkeys(cand_smiles) if smiles not in _EXP003_FRAGMENT_CACHE]
+    if missing:
+        if _EXP003_FRAGMENT_POOL is None:
+            _EXP003_FRAGMENT_POOL = MPool(workers)
+        _EXP003_FRAGMENT_CACHE.update(zip(missing, _EXP003_FRAGMENT_POOL.map(_frag_masses, missing, chunksize=8), strict=True))
+    peaks = []
+    for mz, intensity in specs:
+        clean_mz, clean_intensity = _clean(np.asarray(mz, np.float32), np.asarray(intensity, np.float32),
+                                            CFG.INT_FLOOR, CFG.MAX_PEAKS, 1.0, False)
+        peaks.append((np.asarray(clean_mz, float), np.asarray(clean_intensity, float)))
+    return np.asarray([max((explain_score(_EXP003_FRAGMENT_CACHE[smiles], mz, intensity, mode=mode, tol=CFG.MZ_TOL)
+                            for mz, intensity in peaks), default=0.0) for smiles in cand_smiles], np.float32)
+
 @torch.no_grad()
 def _exp003_logits_from(sub):
     if _MODEL is None:
