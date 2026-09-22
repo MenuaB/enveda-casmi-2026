@@ -24,4 +24,8 @@ Status: **shared pipeline and fresh cohorts frozen; engineering parity active**.
   mass-index implementation was slower (0.88x), preserved as negative evidence;
   an integer-coded exact optimization is pending the same parity rerun.
 - Current stage: exact retrieval optimization/parity rerun, then sharded features.
-- Next command: `sbatch -p research_cpu --job-name=exp003-parity-opt scripts/slurm_exp003.sh engineering_parity_optimized`.
+- Active job: `277174` (optimized 64-query parity). On success, dependency chain
+  `277175`/`277176` builds train/development feature shards; `277177` runs the
+  full 400-group runtime benchmark; `277178`--`277183` merge, fit U3, evaluate
+  development, and freeze selection. No confirmation job is scheduled yet.
+- Next command: `sacct -j 277174,277175,277176,277177 --format=JobID,State,Elapsed,MaxRSS,ExitCode`.

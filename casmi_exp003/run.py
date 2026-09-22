@@ -58,8 +58,11 @@ def manifest(config: dict[str, Any], name: str) -> Path:
 def record(config: dict[str, Any], stage: str, status: str, **values: Any) -> None:
     path = root(config) / config["paths"]["ledger"]
     path.parent.mkdir(parents=True, exist_ok=True)
+    row = {"timestamp_utc": utc_now(), "stage": stage, "status": status, **values}
+    if os.environ.get("SLURM_JOB_ID"):
+        row["slurm_job_id"] = os.environ["SLURM_JOB_ID"]
     with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps({"timestamp_utc": utc_now(), "stage": stage, "status": status, **values}, sort_keys=True, default=str) + "\n")
+        handle.write(json.dumps(row, sort_keys=True, default=str) + "\n")
 
 
 def _git_head(config: dict[str, Any]) -> str:
