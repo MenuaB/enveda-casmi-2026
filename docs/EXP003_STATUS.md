@@ -17,5 +17,11 @@ Status: **shared pipeline and fresh cohorts frozen; engineering parity active**.
   and 512 confirmation identities after a 3,834-identity prior-exposure union.
   No source-metadata NP identities remained after exposure exclusion, so the
   preregistered broader source/instrument-stratified cohorts are primary.
-- Current stage: shared feature implementation complete; GPU encoder execution next.
-- Next command: `sbatch scripts/slurm_exp003.sh encoder_training_development`.
+- GPU encoder: completed on one H100 in 2m16s; 2,088/2,304 groups retained a
+  usable shared encoder representation. Dummy encoder: 400/400 groups, 1.61s.
+- Engineering parity: exact membership/features/full ranks on all 64 fixture
+  queries. It measured 31 historical-versus-shared semantic changes. The first
+  mass-index implementation was slower (0.88x), preserved as negative evidence;
+  an integer-coded exact optimization is pending the same parity rerun.
+- Current stage: exact retrieval optimization/parity rerun, then sharded features.
+- Next command: `sbatch -p research_cpu --job-name=exp003-parity-opt scripts/slurm_exp003.sh engineering_parity_optimized`.

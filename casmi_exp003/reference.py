@@ -16,24 +16,49 @@ class IndexedReferenceLibrary:
     base: ReferenceLibrary
     mass_order: np.ndarray
     sorted_masses: np.ndarray
+    source_codes: np.ndarray
+    content_codes: np.ndarray
+    source_to_code: dict[str, int]
+    content_to_code: dict[str, int]
+    identity_to_code: dict[str, int]
 
     @classmethod
     def load(cls, *, train_path: Path, row_metadata_path: Path) -> "IndexedReferenceLibrary":
         base = load_reference_library(train_path=train_path, row_metadata_path=row_metadata_path)
+        return cls.from_base(base)
+
+    @classmethod
+    def from_base(cls, base: ReferenceLibrary) -> "IndexedReferenceLibrary":
         finite = np.flatnonzero(np.isfinite(base.masses))
         order = finite[np.argsort(base.masses[finite], kind="mergesort")]
-        return cls(base=base, mass_order=order, sorted_masses=base.masses[order])
+        sources, source_codes = np.unique(base.sources.astype(str), return_inverse=True)
+        contents, content_codes = np.unique(base.content_hashes.astype(str), return_inverse=True)
+        identities = base.unique_identities
+        if identities is None or base.identity_codes is None:
+            identities, identity_codes = np.unique(base.identities.astype(str), return_inverse=True)
+        else:
+            identity_codes = base.identity_codes
+        return cls(base=base, mass_order=order, sorted_masses=base.masses[order],
+                   source_codes=np.asarray(source_codes, dtype=np.int32), content_codes=np.asarray(content_codes, dtype=np.int32),
+                   source_to_code={str(value): index for index, value in enumerate(sources)},
+                   content_to_code={str(value): index for index, value in enumerate(contents)},
+                   identity_to_code={str(value): index for index, value in enumerate(identities)})
 
     def eligible_rows(self, *, target_mass: float, window_da: float, query_source: str,
                       excluded_identities: set[str], excluded_content: set[str]) -> np.ndarray:
         lo = int(np.searchsorted(self.sorted_masses, target_mass - window_da, side="left"))
         hi = int(np.searchsorted(self.sorted_masses, target_mass + window_da, side="right"))
         rows = self.mass_order[lo:hi]
-        keep = self.base.sources[rows] != query_source
+        source_code = self.source_to_code.get(str(query_source))
+        keep = np.ones(len(rows), dtype=bool) if source_code is None else self.source_codes[rows] != source_code
         if excluded_identities:
-            keep &= ~np.isin(self.base.identities[rows], np.asarray(sorted(excluded_identities), dtype=object))
+            codes = [self.identity_to_code[value] for value in excluded_identities if value in self.identity_to_code]
+            if codes:
+                keep &= ~np.isin(self.base.identity_codes[rows], np.asarray(codes, dtype=np.int32), assume_unique=False)
         if excluded_content:
-            keep &= ~np.isin(self.base.content_hashes[rows], np.asarray(sorted(excluded_content), dtype=object))
+            codes = [self.content_to_code[value] for value in excluded_content if value in self.content_to_code]
+            if codes:
+                keep &= ~np.isin(self.content_codes[rows], np.asarray(codes, dtype=np.int32), assume_unique=False)
         return rows[keep]
 
     def direct_scores(self, *, target_mass: float, query_spectra: Iterable[tuple[object, object]],

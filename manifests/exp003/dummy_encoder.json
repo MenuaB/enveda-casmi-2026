@@ -1,0 +1,17 @@
+{
+  "created_utc": "2026-09-21T16:47:53.163880+00:00",
+  "device": "cuda",
+  "groups": 400,
+  "input_views": 1213,
+  "model": {
+    "checkpoint_step": 20000,
+    "device": "cuda",
+    "torch_version": "2.11.0+cu128"
+  },
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/dummy_logits.npz",
+  "retained_views": 1015,
+  "seconds": 1.6066767945885658,
+  "sha256": "e4ad2c01347a3a306361aa2831e899542a31e5e55a2ade7e55da7ab4f246663d",
+  "stage": "dummy_encoder",
+  "supported": 400
+}

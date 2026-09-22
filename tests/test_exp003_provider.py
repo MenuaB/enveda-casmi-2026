@@ -18,8 +18,7 @@ def _library():
         identity_codes=np.array([0, 1, 2], dtype=np.int32),
         unique_identities=np.array(["A", "B", "C"], dtype=object),
     )
-    order = np.argsort(base.masses, kind="mergesort")
-    return IndexedReferenceLibrary(base, order, base.masses[order])
+    return IndexedReferenceLibrary.from_base(base)
 
 
 def test_shared_provider_does_not_accept_answer_identity():

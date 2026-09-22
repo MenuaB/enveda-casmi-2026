@@ -466,7 +466,7 @@ def _cohort_identities(config: dict[str, Any], cohort: str) -> list[str]:
 
 
 def stage_training_features_shard(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
-    index, count = int(os.environ["EXP003_SHARD_INDEX"]), int(os.environ["EXP003_SHARD_COUNT"])
+    index, count = int(os.environ.get("EXP003_SHARD_INDEX", os.environ["SLURM_ARRAY_TASK_ID"])), int(os.environ["EXP003_SHARD_COUNT"])
     identities = np.array_split(np.asarray(_cohort_identities(config, "training"), object), count)[index].tolist()
     records = _feature_records(config, cohort="training", identities=set(map(str, identities)), encoder_manifest="encoder_training_development.json")
     suffix = f"{index:02d}-of-{count:02d}"; destination = outroot(config) / "features"; destination.mkdir(parents=True, exist_ok=True)
@@ -508,7 +508,7 @@ def stage_development_features(config: dict[str, Any], config_path: Path) -> dic
 def _evaluation_features_shard(config: dict[str, Any], cohort: str) -> dict[str, Any]:
     if cohort not in {"development", "confirmation"}:
         raise Exp003Error("Evaluation feature shards support development/confirmation only")
-    index, count = int(os.environ["EXP003_SHARD_INDEX"]), int(os.environ["EXP003_SHARD_COUNT"])
+    index, count = int(os.environ.get("EXP003_SHARD_INDEX", os.environ["SLURM_ARRAY_TASK_ID"])), int(os.environ["EXP003_SHARD_COUNT"])
     identities = np.array_split(np.asarray(_cohort_identities(config, cohort), object), count)[index].tolist()
     encoder = "encoder_confirmation.json" if cohort == "confirmation" else "encoder_training_development.json"
     records = _feature_records(config, cohort=cohort, identities=set(map(str, identities)), encoder_manifest=encoder)
@@ -704,7 +704,7 @@ def stage_confirmation(config: dict[str, Any], config_path: Path) -> dict[str, A
     return payload
 
 
-def stage_engineering_parity(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+def stage_engineering_parity(config: dict[str, Any], config_path: Path, *, artifact_name: str = "engineering_parity") -> dict[str, Any]:
     """Compare shared slow/indexed retrieval and quantify historical semantics."""
     import joblib
     import pyarrow.parquet as pq
@@ -753,7 +753,7 @@ def stage_engineering_parity(config: dict[str, Any], config_path: Path) -> dict[
                         "historical_feature_max_abs_on_common": historical_max_abs,
                         "retained_views": fast_detail.get("retained_views"), "historical_status": historical[5].get("status")})
         if not membership or not feature_close or not rank_exact: raise Exp003Error(f"Shared slow/indexed parity failed for {identity}")
-    destination = outroot(config) / "parity"; destination.mkdir(parents=True, exist_ok=True); path = destination / "engineering_64.json"; atomic_json(path, {"details": details})
+    destination = outroot(config) / "parity"; destination.mkdir(parents=True, exist_ok=True); path = destination / f"{artifact_name}_64.json"; atomic_json(path, {"details": details})
     payload = {"stage": "engineering_parity", "created_utc": utc_now(), "queries": len(details), "slow_seconds": slow_seconds,
                "indexed_seconds": fast_seconds, "speedup": slow_seconds / fast_seconds if fast_seconds else None,
                "candidate_membership_exact": all(row["candidate_membership_exact"] for row in details),
@@ -761,8 +761,12 @@ def stage_engineering_parity(config: dict[str, Any], config_path: Path) -> dict[
                "max_feature_abs_error": max(row["feature_max_abs"] for row in details),
                "historical_semantic_change_queries": sum(row["historical_feature_max_abs_on_common"] > config["features"]["feature_tolerance_atol"] or row["historical_candidate_overlap"] != row["historical_candidate_union"] for row in details),
                "detail_path": str(path), "detail_sha256": sha256_file(path)}
-    atomic_json(manifest(config, "engineering_parity.json"), payload); record(config, "engineering_parity", "completed", manifest_sha256=sha256_file(manifest(config, "engineering_parity.json")))
+    atomic_json(manifest(config, f"{artifact_name}.json"), payload); record(config, artifact_name, "completed", manifest_sha256=sha256_file(manifest(config, f"{artifact_name}.json")))
     return payload
+
+
+def stage_engineering_parity_optimized(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return stage_engineering_parity(config, config_path, artifact_name="engineering_parity_optimized")
 
 
 def _dummy_groups(config: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -868,6 +872,7 @@ STAGES = {
     "freeze_selection": stage_freeze_selection,
     "confirmation": stage_confirmation,
     "engineering_parity": stage_engineering_parity,
+    "engineering_parity_optimized": stage_engineering_parity_optimized,
     "dummy_encoder": stage_dummy_encoder,
     "runtime_benchmark": stage_runtime_benchmark,
 }

@@ -7,3 +7,6 @@
 {"manifest_sha256": "60520552a19b1bf0cfe66d662088586e0356f597c41768fc13b7f75e4927bfa2", "stage": "assets", "status": "completed", "timestamp_utc": "2026-09-21T16:36:15.689052+00:00"}
 {"manifest_sha256": "5aa6ae6d6b6095e500f5f9e4eba6bbaf204e4e8601b18c43deffef87116cb468", "stage": "freeze_shared_pipeline", "status": "completed", "timestamp_utc": "2026-09-21T16:36:35.210005+00:00"}
 {"manifest_sha256": "85bcf70b6195c0ef5e3ddb0d80273ed415e16836771c03c697aba17b3ee18646", "stage": "freeze_shared_pipeline", "status": "completed", "timestamp_utc": "2026-09-21T16:40:06.852638+00:00"}
+{"manifest_sha256": "9fce80a4392f5e09968c915e2eddd8a0d18f1544712b0cfb6c9cffb825b5c4db", "stage": "encoder_training_development", "status": "completed", "timestamp_utc": "2026-09-21T16:47:36.916261+00:00"}
+{"manifest_sha256": "04738c3531564e478420d6b944785590c3dedb42165f365b41692c76060fef49", "stage": "dummy_encoder", "status": "completed", "timestamp_utc": "2026-09-21T16:47:53.206515+00:00"}
+{"manifest_sha256": "a818035e0ed9bfe2b5e8618c26c8511b1660534c0474928c0b18123c4b862d7e", "stage": "engineering_parity", "status": "completed", "timestamp_utc": "2026-09-21T18:37:00.065920+00:00"}

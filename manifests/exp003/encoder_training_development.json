@@ -1,0 +1,25 @@
+{
+  "cohorts": [
+    "development",
+    "training"
+  ],
+  "confirmation_included": false,
+  "created_utc": "2026-09-21T16:47:36.817476+00:00",
+  "device": "cuda",
+  "model": {
+    "checkpoint_step": 20000,
+    "device": "cuda",
+    "torch_version": "2.11.0+cu128"
+  },
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/encoder/training_development_logits.npz",
+  "queries": 2304,
+  "seconds": 78.60348102077842,
+  "sha256": "014dec77ac0fadba5cf6583c15c8efa8738a689b9b6b7af903462918149bec09",
+  "stage": "encoder_logits",
+  "supported": 2088,
+  "view_audit_summary": {
+    "input_views": 13693,
+    "retained_views": 6726,
+    "unsupported_groups": 216
+  }
+}
