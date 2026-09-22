@@ -3,6 +3,10 @@ from pathlib import Path
 from casmi_exp003 import run
 
 
+def test_deployment_parity_stage_is_routable() -> None:
+    assert run.STAGES["deployment_submission_h2"] is run.stage_deployment_submission_h2
+
+
 def test_runtime_shard_accepts_generic_shard_count(monkeypatch) -> None:
     captured = {}
     monkeypatch.delenv("EXP003_RUNTIME_SHARD_COUNT", raising=False)

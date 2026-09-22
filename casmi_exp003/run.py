@@ -813,6 +813,70 @@ def stage_dummy_encoder(config: dict[str, Any], config_path: Path) -> dict[str, 
     return payload
 
 
+def stage_deployment_submission_h2(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    """Write frozen H2 shared-path dummy predictions for notebook parity only."""
+    import joblib
+    import pandas as pd
+    from .provider import features_for_query
+    from .reference import IndexedReferenceLibrary
+    from .shared import stable_ranked_identities
+
+    selection = json.loads(manifest(config, "selection.json").read_text())
+    confirmation = json.loads(manifest(config, "confirmation.json").read_text())
+    if selection.get("selected_arm") != "H2" or not confirmation.get("gate_passed"):
+        raise Exp003Error("Frozen H2 selection and confirmation gate are required for deployment parity")
+    encoded = json.loads(manifest(config, "dummy_encoder.json").read_text())
+    z = np.load(encoded["path"])
+    logits = {str(identity): value for identity, value in zip(z["identities"], z["logits"], strict=True)}
+    groups = _dummy_groups(config)
+    if set(groups) != set(logits):
+        raise Exp003Error("Dummy encoder logits do not cover the deployment interface exactly")
+    data_manifest = json.loads((root(config) / "manifests/data_manifest.json").read_text())
+    train_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "official_labeled_training")
+    sample_path = next(Path(row["path"]) for row in data_manifest["records"] if row.get("role") == "submission_interface_only")
+    audit = json.loads((root(config) / "manifests/audit_manifest.json").read_text())
+    library = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"]))
+    pool = _candidate_pool(config)
+    model_path = _exp002_model_paths(config)["H2"]
+    if sha256_file(model_path) != config["models"]["frozen_h2_sha256"]:
+        raise Exp003Error("Frozen H2 model hash mismatch")
+    model = joblib.load(model_path)
+    started = time.monotonic(); rows: list[tuple[str, str]] = []; details: list[dict[str, Any]] = []
+    for molecule_id, query in sorted(groups.items()):
+        identities, features, detail = features_for_query(
+            pool=pool, library=library, query_source="__hidden_deployment__", query_rows=query,
+            logits=logits[molecule_id], reference_excluded_identities=set(), query_content_hashes=set(),
+        )
+        if detail.get("status") != "supported" or not len(identities):
+            raise Exp003Error(f"{molecule_id}: unsupported deployment group")
+        ranked = stable_ranked_identities(identities, model.predict_proba(features)[:, 1])[:config["evaluation"]["top_k"]]
+        smiles = [str(pool["smiles"][pool["identity_to_index"][identity]]) for identity in ranked]
+        if not smiles or len(smiles) > config["evaluation"]["top_k"] or len(set(smiles)) != len(smiles):
+            raise Exp003Error(f"{molecule_id}: invalid deployment ranking")
+        rows.append((molecule_id, ";".join(smiles)))
+        details.append({"molecule_id": molecule_id, "candidate_count": int(len(identities)), "top_identity": ranked[0],
+                        "ranked_identity_sha256": hashlib.sha256("\n".join(ranked).encode()).hexdigest()})
+    sample = pd.read_csv(sample_path)
+    submission = sample[["molecule_id"]].merge(pd.DataFrame(rows, columns=["molecule_id", "smiles"]), on="molecule_id", how="left")
+    if submission.molecule_id.tolist() != sample.molecule_id.tolist() or submission.molecule_id.duplicated().any():
+        raise Exp003Error("Deployment CSV molecule IDs do not exactly match the sample interface")
+    if submission.smiles.isna().any() or not submission.smiles.str.len().gt(0).all() or not submission.smiles.str.split(";").map(len).between(1, config["evaluation"]["top_k"]).all():
+        raise Exp003Error("Deployment CSV contains an invalid ranked list")
+    destination = outroot(config) / "runs" / "deployment_h2_local"; destination.mkdir(parents=True, exist_ok=True)
+    output = destination / "submission.csv"; temporary = output.with_suffix(".csv.tmp")
+    submission.to_csv(temporary, index=False); os.replace(temporary, output)
+    detail_path = destination / "details.json"; atomic_json(detail_path, {"details": details})
+    payload = {"stage": "deployment_submission_h2", "created_utc": utc_now(), "purpose": "non_submitting_local_notebook_parity",
+               "rows": len(submission), "model": {"path": str(model_path), "sha256": sha256_file(model_path)},
+               "encoder": {"path": encoded["path"], "sha256": encoded["sha256"], "device": encoded["device"]},
+               "shared_sha256": sha256_file(root(config) / "casmi_exp003/shared.py"), "runner_sha256": sha256_file(Path(__file__)),
+               "output_path": str(output), "output_sha256": sha256_file(output), "detail_path": str(detail_path),
+               "detail_sha256": sha256_file(detail_path), "seconds": time.monotonic() - started}
+    atomic_json(manifest(config, "deployment_submission_h2.json"), payload)
+    record(config, "deployment_submission_h2", "completed", manifest_sha256=sha256_file(manifest(config, "deployment_submission_h2.json")))
+    return payload
+
+
 def stage_runtime_benchmark(config: dict[str, Any], config_path: Path, *, selected_ids: set[str] | None = None,
                             artifact_name: str = "runtime_benchmark") -> dict[str, Any]:
     import joblib
@@ -910,6 +974,7 @@ STAGES = {
     "engineering_parity": stage_engineering_parity,
     "engineering_parity_optimized": stage_engineering_parity_optimized,
     "dummy_encoder": stage_dummy_encoder,
+    "deployment_submission_h2": stage_deployment_submission_h2,
     "runtime_benchmark": stage_runtime_benchmark,
     "runtime_benchmark_shard": stage_runtime_benchmark_shard,
     "merge_runtime_benchmark": stage_merge_runtime_benchmark,
