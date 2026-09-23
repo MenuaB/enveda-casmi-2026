@@ -72,3 +72,9 @@ Status: **local engineering, development, and sealed confirmation gates complete
   mismatch is excluded. The next package uses the already validated, label-free
   H100 dummy encoder cache and the portable frozen-model export, with exact
   runtime interface/cache-hash validation.
+- Cached H2 notebook version 6 completed and passed the fail-closed deployment
+  gate: all 400 molecule IDs were in exact order and every ranked SMILES list
+  matched the local shared-path CSV byte-for-byte (SHA-256
+  `892f548f9d17faa34a7d4bf06d5127aca074719216239521b3615d08bf8002dd`).
+  The frozen H2 artifact is now eligible for the first authorized scientific
+  Kaggle submission; no prior EXP003 output was submitted.
