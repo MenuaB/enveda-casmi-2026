@@ -1,6 +1,7 @@
 # Experiment 003 report
 
-Status: **local gates passed — Kaggle package parity pending.**
+Status: **complete — local gates passed; exact Kaggle parity and both
+preregistered scientific submissions completed.**
 
 This report is a compact, auditable record of the frozen shared-inference
 experiment. It will be completed only from saved stage artifacts; no result in
@@ -85,9 +86,29 @@ integrity gates passed, so the local protocol permits the preregistered public
 comparison. No refit, threshold change, or cohort change occurred after the
 development lock.
 
-The preregistered shared-path A and H2 Kaggle artifacts may now be packaged and submitted.
-At most two scientific submissions are permitted. Public leaderboard scores, if
-obtained, will be descriptive comparisons rather than evidence for retuning.
+The private Kaggle deployment checks then passed exactly for both arms: version
+6 of H2 and version 3 of A each produced all 400 rows in the required order and
+matched their corresponding local ranked-SMILES CSV byte-for-byte. The accepted
+preregistered submissions are H2 ref `56488808` and A ref `56499331`; both have
+status `COMPLETE`. Kaggle displayed no public score for either EXP003 result.
+The planned public direction comparison is therefore unavailable, not negative:
+no public score may be inferred and neither artifact was changed after the other
+was observed. The complete submission/provenance record, including rejected API
+requests that created no server entry, is
+`manifests/exp003/kaggle_submissions.jsonl`.
+
+## Final decision
+
+Shared inference fixed 31 measured historical semantic discrepancies and the
+exact indexed implementation met the runtime target. On fresh local evidence,
+the frozen project H2 model beat the shared author control in R2 confirmation by
++0.03309 MRR@25 (95% paired interval +0.01895 to +0.04779). Exact deployment
+parity was demonstrated for both arms before their two fixed scientific
+submissions. Public transfer remains unknown because this competition exposed no
+EXP003 public score; it is not valid to convert that absence into a claim for or
+against H2. The next experiment, if any, should address this domain/feedback
+limitation without changing EXP003's frozen pipeline or retrospectively tuning
+these submissions.
 
 ## Reproduction commands
 

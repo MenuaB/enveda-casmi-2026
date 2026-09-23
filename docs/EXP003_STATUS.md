@@ -1,10 +1,12 @@
 # Experiment 003 status
 
-Status: **local engineering, development, and sealed confirmation gates complete; Kaggle packaging/parity pending**.
+Status: **complete — local gates, exact Kaggle parity, and both preregistered scientific submissions completed**.
 
 - Started: 2026-09-21 (Asia/Yerevan); development and one-time confirmation outcomes opened under the frozen protocol.
 - Branch: `exp/003-shared-inference-20260921` from handoff commit `b19a550`.
-- Resource use: one H100 encoder pass (2m16s) plus a 16s dummy pass; 0 Kaggle GPU-hours.
+- Resource use: one H100 encoder pass (2m16s), a 16s dummy pass, and private
+  T4 Kaggle parity executions. The complete Kaggle competition does not display
+  a public score for either EXP003 scientific submission.
 - Preflight: no running user jobs; all five historical submissions complete;
   24 TiB Weka free; pinned encoder and A/H2/U2 model hashes verified.
 - Repository: no remote is configured, so local commits are not remotely backed up.
@@ -37,10 +39,10 @@ Status: **local engineering, development, and sealed confirmation gates complete
   identities: R2 MRR@25 T 0.38484, A 0.35175, F 0.35418; T-A +0.03309
   (95% paired CI +0.01895 to +0.04779) and T-F +0.03066 (+0.01864 to
   +0.04500). R1 T-A was +0.00114 (-0.00881 to +0.01093). Submission is now
-  permitted by the local protocol, but no Kaggle artifact has been submitted.
+  permitted by the local protocol; the later exact Kaggle parity and submission
+  records below complete the public-comparison procedure.
 - The initial runtime-array variable failure is preserved in the ledger; the
-  corrected rerun and all confirmation stages completed cleanly. Next work is
-  private Kaggle package parity, then at most the preregistered A/H2 comparison.
+  corrected rerun and all confirmation stages completed cleanly.
 - Private, non-submitting A/H2 Kaggle notebooks and their P0/shared-semantics
   asset dataset are built locally. They hash-check the attached shared source,
   require CUDA, reject missing/empty candidate output rather than padding, and
