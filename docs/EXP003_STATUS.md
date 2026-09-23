@@ -65,3 +65,6 @@ Status: **local engineering, development, and sealed confirmation gates complete
   and to use the frozen sklearn H2 model directly rather than the inherited
   retrieval/portable path. This private asset update and one fresh
   non-submitting parity run are required before any scientific submission.
+  Version 4 stopped before scoring because its source-manifest verifier lacked
+  an import; version 5 repairs that isolated setup error and remains strictly
+  non-submitting.
