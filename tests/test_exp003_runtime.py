@@ -5,6 +5,7 @@ from casmi_exp003 import run
 
 def test_deployment_parity_stage_is_routable() -> None:
     assert run.STAGES["deployment_submission_h2"] is run.stage_deployment_submission_h2
+    assert run.STAGES["deployment_submission_a"] is run.stage_deployment_submission_a
 
 
 def test_runtime_shard_accepts_generic_shard_count(monkeypatch) -> None:

@@ -813,8 +813,8 @@ def stage_dummy_encoder(config: dict[str, Any], config_path: Path) -> dict[str, 
     return payload
 
 
-def stage_deployment_submission_h2(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
-    """Write frozen H2 shared-path dummy predictions for notebook parity only."""
+def _stage_deployment_submission(config: dict[str, Any], config_path: Path, arm: str) -> dict[str, Any]:
+    """Write frozen shared-path dummy predictions for non-submitting parity."""
     import joblib
     import pandas as pd
     from .provider import features_for_query
@@ -823,7 +823,7 @@ def stage_deployment_submission_h2(config: dict[str, Any], config_path: Path) ->
 
     selection = json.loads(manifest(config, "selection.json").read_text())
     confirmation = json.loads(manifest(config, "confirmation.json").read_text())
-    if selection.get("selected_arm") != "H2" or not confirmation.get("gate_passed"):
+    if arm not in {"A", "H2"} or selection.get("selected_arm") != "H2" or not confirmation.get("gate_passed"):
         raise Exp003Error("Frozen H2 selection and confirmation gate are required for deployment parity")
     encoded = json.loads(manifest(config, "dummy_encoder.json").read_text())
     z = np.load(encoded["path"])
@@ -837,9 +837,10 @@ def stage_deployment_submission_h2(config: dict[str, Any], config_path: Path) ->
     audit = json.loads((root(config) / "manifests/audit_manifest.json").read_text())
     library = IndexedReferenceLibrary.load(train_path=train_path, row_metadata_path=Path(audit["paths"]["row_metadata"]))
     pool = _candidate_pool(config)
-    model_path = _exp002_model_paths(config)["H2"]
-    if sha256_file(model_path) != config["models"]["frozen_h2_sha256"]:
-        raise Exp003Error("Frozen H2 model hash mismatch")
+    model_path = _exp002_model_paths(config)[arm]
+    expected_hash = config["models"]["frozen_author_sha256" if arm == "A" else "frozen_h2_sha256"]
+    if sha256_file(model_path) != expected_hash:
+        raise Exp003Error(f"Frozen {arm} model hash mismatch")
     model = joblib.load(model_path)
     started = time.monotonic(); rows: list[tuple[str, str]] = []; details: list[dict[str, Any]] = []
     for molecule_id, query in sorted(groups.items()):
@@ -862,19 +863,29 @@ def stage_deployment_submission_h2(config: dict[str, Any], config_path: Path) ->
         raise Exp003Error("Deployment CSV molecule IDs do not exactly match the sample interface")
     if submission.smiles.isna().any() or not submission.smiles.str.len().gt(0).all() or not submission.smiles.str.split(";").map(len).between(1, config["evaluation"]["top_k"]).all():
         raise Exp003Error("Deployment CSV contains an invalid ranked list")
-    destination = outroot(config) / "runs" / "deployment_h2_local"; destination.mkdir(parents=True, exist_ok=True)
+    destination = outroot(config) / "runs" / f"deployment_{arm.lower()}_local"; destination.mkdir(parents=True, exist_ok=True)
     output = destination / "submission.csv"; temporary = output.with_suffix(".csv.tmp")
     submission.to_csv(temporary, index=False); os.replace(temporary, output)
     detail_path = destination / "details.json"; atomic_json(detail_path, {"details": details})
-    payload = {"stage": "deployment_submission_h2", "created_utc": utc_now(), "purpose": "non_submitting_local_notebook_parity",
+    stage = f"deployment_submission_{arm.lower()}"
+    payload = {"stage": stage, "arm": arm, "created_utc": utc_now(), "purpose": "non_submitting_local_notebook_parity",
                "rows": len(submission), "model": {"path": str(model_path), "sha256": sha256_file(model_path)},
                "encoder": {"path": encoded["path"], "sha256": encoded["sha256"], "device": encoded["device"]},
                "shared_sha256": sha256_file(root(config) / "casmi_exp003/shared.py"), "runner_sha256": sha256_file(Path(__file__)),
                "output_path": str(output), "output_sha256": sha256_file(output), "detail_path": str(detail_path),
                "detail_sha256": sha256_file(detail_path), "seconds": time.monotonic() - started}
-    atomic_json(manifest(config, "deployment_submission_h2.json"), payload)
-    record(config, "deployment_submission_h2", "completed", manifest_sha256=sha256_file(manifest(config, "deployment_submission_h2.json")))
+    manifest_name = f"deployment_submission_{arm.lower()}.json"
+    atomic_json(manifest(config, manifest_name), payload)
+    record(config, stage, "completed", manifest_sha256=sha256_file(manifest(config, manifest_name)))
     return payload
+
+
+def stage_deployment_submission_h2(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return _stage_deployment_submission(config, config_path, "H2")
+
+
+def stage_deployment_submission_a(config: dict[str, Any], config_path: Path) -> dict[str, Any]:
+    return _stage_deployment_submission(config, config_path, "A")
 
 
 def stage_runtime_benchmark(config: dict[str, Any], config_path: Path, *, selected_ids: set[str] | None = None,
@@ -975,6 +986,7 @@ STAGES = {
     "engineering_parity_optimized": stage_engineering_parity_optimized,
     "dummy_encoder": stage_dummy_encoder,
     "deployment_submission_h2": stage_deployment_submission_h2,
+    "deployment_submission_a": stage_deployment_submission_a,
     "runtime_benchmark": stage_runtime_benchmark,
     "runtime_benchmark_shard": stage_runtime_benchmark_shard,
     "merge_runtime_benchmark": stage_merge_runtime_benchmark,

@@ -300,7 +300,7 @@ print(f'physical-state groups: {diagnostics_frame.physical_state.nunique()}')
 '''
 
 
-def _exact_shared_run_cell(runtime_code_manifest_sha256: str) -> str:
+def _exact_shared_run_cell(runtime_code_manifest_sha256: str, model_file: str, model_hash: str) -> str:
     return rf'''
 # EXP003 exact shared deployment run: use the attached local provider/reference
 # modules rather than inherited EXP002 retrieval helpers.
@@ -321,7 +321,7 @@ from casmi_exp003.shared import stable_ranked_identities, usable_views as shared
 
 if not torch.cuda.is_available():
     raise RuntimeError('EXP003 deployment requires an actual CUDA GPU; refusing CPU fallback')
-assert hashlib.sha256(open(find('full_hard_negative.joblib'), 'rb').read()).hexdigest() == '965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97'
+assert hashlib.sha256(open(find('{model_file}'), 'rb').read()).hexdigest() == '{model_hash}'
 
 def _exact_shared_pool():
     coconut_dir = os.path.dirname(find('coco_fp.npy')); p0_dir = os.path.dirname(find('exp003_p0_packed.npy'))
@@ -434,7 +434,7 @@ def build_pool():
     if not isinstance(original_encoder_cell, str):
         original_encoder_cell = "".join(original_encoder_cell)
     notebook["cells"][18]["source"] = _code(original_encoder_cell + "\n" + _portable_overrides())
-    notebook["cells"][21]["source"] = _code(_exact_shared_run_cell(runtime_manifest_sha256))
+    notebook["cells"][21]["source"] = _code(_exact_shared_run_cell(runtime_manifest_sha256, "full_hard_negative.joblib", "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"))
     notebook["cells"].insert(21, {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": _code(f"import hashlib\nassert hashlib.sha256(open(find('exp003_shared.py'), 'rb').read()).hexdigest() == '{SHARED_SHA256}'\nprint('EXP003 shared source hash verified')")})
     for cell in notebook["cells"]:
         source = cell.get("source", "")
@@ -454,6 +454,7 @@ def build_pool():
             original_model_cell = "".join(original_model_cell)
         original_model_cell = original_model_cell.replace("full_hard_negative.joblib", model_file).replace("965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97", model_hash)
         rendered["cells"][20]["source"] = _code(original_model_cell)
+        rendered["cells"][22]["source"] = _code(_exact_shared_run_cell(runtime_manifest_sha256, model_file, model_hash))
         destination.mkdir(parents=True, exist_ok=True)
         output = destination / filename
         output.write_text(json.dumps(rendered, indent=1) + "\n")
