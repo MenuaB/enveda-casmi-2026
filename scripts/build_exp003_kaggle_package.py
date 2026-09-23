@@ -143,6 +143,49 @@ def model_logits(sub):
                           anchor.instrument_type, _exp003_collision_energy(list(sub.itertuples())),
                           1.0 if _exp003_polarity(anchor.ionization_mode) == 'positive' else -1.0)
     return per_view if merged is None else (per_view + merged) / 2.0
+
+# The parent notebook's rank helper used an unspecified quicksort.  The shared
+# path pins a stable merge sort, which matters for tied evidence channels and
+# therefore for downstream tree-model leaves.  Keep this full 25-column
+# implementation aligned with casmi_exp002.v2_features.rank_features.
+def _exp003_rank_norm(values):
+    order = np.argsort(-values, kind='mergesort')
+    ranks = np.empty(len(values), dtype=np.float32)
+    ranks[order] = np.arange(len(values), dtype=np.float32)
+    return ranks / max(1, len(values) - 1)
+
+def _exp003_z(values):
+    sd = float(values.std())
+    return (values - values.mean()) / sd if sd > 1e-9 else np.zeros_like(values)
+
+def rank_features(candidate_fingerprints, direct_library, analogue_fingerprints,
+                  analogue_similarity, model_logits, fragment_score):
+    cf = np.asarray(candidate_fingerprints, np.float32); nc = len(cf)
+    logits = np.asarray(model_logits, np.float32)
+    if cf.ndim != 2 or logits.shape != (cf.shape[1],):
+        raise RuntimeError('EXP003 candidate fingerprints/logits are incompatible')
+    lv = np.asarray(direct_library, np.float32); fr = np.asarray(fragment_score, np.float32)
+    if lv.shape != (nc,) or fr.shape != (nc,):
+        raise RuntimeError('EXP003 per-candidate evidence is incompatible')
+    cs = cf.sum(1); lvmax = float(lv.max()) if nc else 0.0
+    if analogue_fingerprints is not None and len(analogue_similarity):
+        af = np.asarray(analogue_fingerprints, np.float32); w = np.clip(np.asarray(analogue_similarity, np.float32), 0, None)
+        if af.ndim != 2 or af.shape[1] != cf.shape[1] or len(af) != len(w):
+            raise RuntimeError('EXP003 analogue evidence is incompatible')
+        asum = af.sum(1); inter = cf @ af.T; tan = inter / (cs[:, None] + asum[None, :] - inter + 1e-9); wp = w**3.0
+        analogue = (tan * wp[None, :]).max(1); analogue_linear = (tan * w[None, :]).max(1)
+        best_tan = tan.max(1); top_tan = tan[:, 0]; mean_tan = (tan * wp[None, :]).sum(1) / (wp.sum() + 1e-9); top_sim = float(w[0])
+    else:
+        analogue = analogue_linear = best_tan = top_tan = mean_tan = np.zeros(nc, np.float32); top_sim = 0.0
+    analogue_max = float(analogue.max()) if nc else 0.0
+    raw = cf @ logits; corrected = raw / np.sqrt(np.maximum(cs, 1.0))
+    return np.column_stack([
+        lv, _exp003_rank_norm(lv), np.full(nc, lvmax), lv - lvmax, (lv > 0).astype(np.float32),
+        analogue, _exp003_rank_norm(analogue), np.full(nc, analogue_max), analogue - analogue_max,
+        analogue_linear, best_tan, top_tan, mean_tan, np.full(nc, top_sim), np.full(nc, np.log(max(nc, 1))),
+        _exp003_z(raw), _exp003_rank_norm(raw), raw - raw.max(), _exp003_z(corrected), _exp003_rank_norm(corrected),
+        (raw == raw.max()).astype(np.float32), fr, _exp003_rank_norm(fr), fr - fr.max(), _exp003_z(fr),
+    ]).astype(np.float32)
 '''
 
 
