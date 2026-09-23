@@ -1,0 +1,11 @@
+{
+  "kaggle_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runs/kaggle_a_v3/submission.csv",
+  "kaggle_sha256": "cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd",
+  "local_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runs/deployment_a_local/submission.csv",
+  "local_sha256": "cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd",
+  "mismatch_count": 0,
+  "mismatch_examples": [],
+  "molecule_id_order_exact": true,
+  "ranked_smiles_exact": true,
+  "rows": 400
+}
