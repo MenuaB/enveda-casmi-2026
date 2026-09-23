@@ -26,7 +26,6 @@ ASSET_DESTINATION = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Expe
 P0 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/analogue-p0-fp-13cc8a9da01b10a4da1ebc83")
 SNAPSHOT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet")
 ROW_METADATA = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet")
-DUMMY_LOGITS = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/dummy_logits.npz")
 FROZEN_MODEL_DIR = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models")
 AUTHOR_MODEL = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib")
 SHARED = ROOT / "casmi_exp003" / "shared.py"
@@ -367,7 +366,8 @@ print(f'physical-state groups: {diagnostics_frame.physical_state.nunique()}')
 def _exact_shared_run_cell(runtime_code_manifest_sha256: str, model_file: str, model_hash: str) -> str:
     return rf'''
 # EXP003 exact shared deployment run: use the attached local provider/reference
-# modules rather than inherited EXP002 retrieval helpers.
+# modules rather than inherited EXP002 retrieval helpers. Encoder logits are
+# calculated from the dynamically supplied rows; never use a visible-test cache.
 import glob, hashlib, json, sys
 runtime_manifest = find('exp003_runtime_code_manifest.json')
 assert hashlib.sha256(open(runtime_manifest, 'rb').read()).hexdigest() == '{runtime_code_manifest_sha256}'
@@ -386,6 +386,9 @@ from casmi_exp003.shared import stable_ranked_identities, usable_views as shared
 if not torch.cuda.is_available():
     raise RuntimeError('EXP003 deployment requires an actual CUDA GPU; refusing CPU fallback')
 assert hashlib.sha256(open(find('{model_file}'), 'rb').read()).hexdigest() == '{model_hash}'
+load_model()
+if _MODEL is None:
+    raise RuntimeError('EXP003 deployment requires the attached frozen fingerprint encoder')
 
 def _exact_shared_pool():
     coconut_dir = os.path.dirname(find('coco_fp.npy')); p0_dir = os.path.dirname(find('exp003_p0_packed.npy'))
@@ -411,10 +414,6 @@ def _exact_shared_pool():
 pool = _exact_shared_pool()
 library = IndexedReferenceLibrary.load(train_path=TRAIN, row_metadata_path=find('exp003_row_metadata.parquet'))
 test = pq.read_table(TEST).to_pandas(); sample = pd.read_csv(SAMPLE)
-encoded = np.load(find('exp003_dummy_logits.npz'))
-cached_logits = {{str(identity): value for identity, value in zip(encoded['identities'], encoded['logits'], strict=True)}}
-if set(cached_logits) != set(test.molecule_id.astype(str)):
-    raise RuntimeError('EXP003 frozen encoder cache does not exactly cover the dynamic competition interface')
 rows, diagnostics = [], []
 for group_index, (molecule_id, sub) in enumerate(test.groupby('molecule_id', sort=True)):
     query_rows = []
@@ -424,7 +423,11 @@ for group_index, (molecule_id, sub) in enumerate(test.groupby('molecule_id', sor
     views, audit = shared_usable_views(query_rows)
     if not views:
         raise RuntimeError(f'{{molecule_id}}: no shared-semantics-compatible spectral view')
-    logits = cached_logits[str(molecule_id)]
+    encoder_views = pd.DataFrame(views)
+    encoder_views['_exp003_neutral_mass'] = [float(view['neutral_mass']) for view in views]
+    logits = model_logits(encoder_views)
+    if logits is None:
+        raise RuntimeError(f'{{molecule_id}}: frozen encoder did not support retained views')
     identities, features, detail = features_for_query(pool=pool, library=library, query_source='__hidden_deployment__',
         query_rows=query_rows, logits=logits, reference_excluded_identities=set(), query_content_hashes=set())
     if detail.get('status') != 'supported' or not len(identities):
@@ -445,13 +448,13 @@ print(f'wrote submission.csv {{submission.shape}}; elapsed {{time.time()-T0:.0f}
 
 
 def main() -> None:
-    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, ROW_METADATA, DUMMY_LOGITS, AUTHOR_MODEL, SHARED):
+    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, ROW_METADATA, AUTHOR_MODEL, SHARED):
         if not required.is_file():
             raise FileNotFoundError(required)
     ASSET_DESTINATION.mkdir(parents=True, exist_ok=True)
     for source, name in ((P0 / "packed.npy", "exp003_p0_packed.npy"), (P0 / "metadata.parquet", "exp003_p0_metadata.parquet"),
                          (SNAPSHOT, "exp003_p0_snapshot.parquet"), (ROW_METADATA, "exp003_row_metadata.parquet"),
-                         (DUMMY_LOGITS, "exp003_dummy_logits.npz"), (AUTHOR_MODEL, "author_derived.joblib"),
+                         (AUTHOR_MODEL, "author_derived.joblib"),
                          (SHARED, "exp003_shared.py")):
         _link_or_copy(source, ASSET_DESTINATION / name)
     runtime_manifest = _build_runtime_source_asset()
