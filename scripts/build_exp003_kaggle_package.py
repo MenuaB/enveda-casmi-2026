@@ -303,11 +303,12 @@ def _exact_shared_run_cell(runtime_code_manifest_sha256: str) -> str:
     return rf'''
 # EXP003 exact shared deployment run: use the attached local provider/reference
 # modules rather than inherited EXP002 retrieval helpers.
-import hashlib, joblib, shutil, sys
+import glob, hashlib, joblib, sys
 runtime_manifest = find('exp003_runtime_code_manifest.json')
 assert hashlib.sha256(open(runtime_manifest, 'rb').read()).hexdigest() == '{runtime_code_manifest_sha256}'
-runtime_root = '/kaggle/working/exp003_runtime_code'
-shutil.unpack_archive(find('exp003_runtime_code.zip'), '/kaggle/working')
+provider_paths = glob.glob(os.path.join(os.path.dirname(runtime_manifest), '**', 'casmi_exp003', 'provider.py'), recursive=True)
+assert len(provider_paths) == 1, provider_paths
+runtime_root = os.path.dirname(os.path.dirname(provider_paths[0]))
 runtime_files = json.load(open(runtime_manifest))['files']
 for relative, expected_hash in runtime_files.items():
     with open(os.path.join(runtime_root, relative), 'rb') as handle:
