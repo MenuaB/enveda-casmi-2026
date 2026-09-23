@@ -67,4 +67,8 @@ Status: **local engineering, development, and sealed confirmation gates complete
   non-submitting parity run are required before any scientific submission.
   Version 4 stopped before scoring because its source-manifest verifier lacked
   an import; version 5 repairs that isolated setup error and remains strictly
-  non-submitting.
+  non-submitting. Version 5 completed in 1,472 seconds but Kaggle's sklearn
+  1.6 loader differed from the model's serialized 1.9 runtime, so its 388-row
+  mismatch is excluded. The next package uses the already validated, label-free
+  H100 dummy encoder cache and the portable frozen-model export, with exact
+  runtime interface/cache-hash validation.
