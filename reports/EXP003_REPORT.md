@@ -1,7 +1,7 @@
 # Experiment 003 report
 
-Status: **complete — local gates passed; exact Kaggle parity and both
-preregistered scientific submissions completed.**
+Status: **local gates passed; static Kaggle parity completed, but both
+scientific scoring runs failed unscored and need dynamic-input deployment repair.**
 
 This report is a compact, auditable record of the frozen shared-inference
 experiment. It will be completed only from saved stage artifacts; no result in
@@ -86,15 +86,18 @@ integrity gates passed, so the local protocol permits the preregistered public
 comparison. No refit, threshold change, or cohort change occurred after the
 development lock.
 
-The private Kaggle deployment checks then passed exactly for both arms: version
-6 of H2 and version 3 of A each produced all 400 rows in the required order and
-matched their corresponding local ranked-SMILES CSV byte-for-byte. The accepted
-preregistered submissions are H2 ref `56488808` and A ref `56499331`; both have
-status `COMPLETE`. Kaggle displayed no public score for either EXP003 result.
-The planned public direction comparison is therefore unavailable, not negative:
-no public score may be inferred and neither artifact was changed after the other
-was observed. The complete submission/provenance record, including rejected API
-requests that created no server entry, is
+The private Kaggle deployment checks passed exactly for both static visible-test
+artifacts: version 6 of H2 and version 3 of A each produced all 400 rows in the
+required order and matched their corresponding local ranked-SMILES CSV
+byte-for-byte. Those checks were insufficient for the code competition: both
+notebooks embedded a static 400-ID encoder-logit cache. The scoring interface
+uses hidden rows, which triggered the cache-coverage failure. Kaggle’s
+submission UI reports “Notebook Threw Exception” for H2 ref `56488808` and A
+ref `56499331`; neither has a score and neither is a valid public comparison.
+The repair must calculate encoder logits dynamically from the scoring rows, then
+repeat local-versus-notebook parity before resubmitting. The complete
+submission/provenance record, including rejected API requests that created no
+server entry, is
 `manifests/exp003/kaggle_submissions.jsonl`.
 
 ## Final decision
@@ -102,13 +105,11 @@ requests that created no server entry, is
 Shared inference fixed 31 measured historical semantic discrepancies and the
 exact indexed implementation met the runtime target. On fresh local evidence,
 the frozen project H2 model beat the shared author control in R2 confirmation by
-+0.03309 MRR@25 (95% paired interval +0.01895 to +0.04779). Exact deployment
-parity was demonstrated for both arms before their two fixed scientific
-submissions. Public transfer remains unknown because this competition exposed no
-EXP003 public score; it is not valid to convert that absence into a claim for or
-against H2. The next experiment, if any, should address this domain/feedback
-limitation without changing EXP003's frozen pipeline or retrospectively tuning
-these submissions.
++0.03309 MRR@25 (95% paired interval +0.01895 to +0.04779). Public transfer is
+currently unknown: the two attempted scoring runs are invalid because their
+static cache violated the dynamic hidden-row deployment requirement. Repairing
+the encoder execution is deployment work, not a model or threshold change; no
+new scored comparison is valid until dynamic parity succeeds.
 
 ## Reproduction commands
 

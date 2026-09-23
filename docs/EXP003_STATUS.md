@@ -1,12 +1,12 @@
 # Experiment 003 status
 
-Status: **complete — local gates, exact Kaggle parity, and both preregistered scientific submissions completed**.
+Status: **local gates and static Kaggle parity complete; both scientific scoring runs failed unscored and require a dynamic-input deployment repair**.
 
 - Started: 2026-09-21 (Asia/Yerevan); development and one-time confirmation outcomes opened under the frozen protocol.
 - Branch: `exp/003-shared-inference-20260921` from handoff commit `b19a550`.
 - Resource use: one H100 encoder pass (2m16s), a 16s dummy pass, and private
-  T4 Kaggle parity executions. The complete Kaggle competition does not display
-  a public score for either EXP003 scientific submission.
+  T4 Kaggle parity executions. The code-competition scoring runs failed before
+  score generation because the submitted notebooks used a static encoder cache.
 - Preflight: no running user jobs; all five historical submissions complete;
   24 TiB Weka free; pinned encoder and A/H2/U2 model hashes verified.
 - Repository: no remote is configured, so local commits are not remotely backed up.
@@ -78,8 +78,10 @@ Status: **complete — local gates, exact Kaggle parity, and both preregistered 
   gate: all 400 molecule IDs were in exact order and every ranked SMILES list
   matched the local shared-path CSV byte-for-byte (SHA-256
   `892f548f9d17faa34a7d4bf06d5127aca074719216239521b3615d08bf8002dd`).
-  The first authorized scientific submission completed as Kaggle ref
-  `56488808` (frozen H2, kernel version 6); Kaggle displayed no public score.
+  The first authorized scientific scoring attempt, Kaggle ref `56488808`
+  (frozen H2, kernel version 6), failed unscored. The submission UI reports
+  “Notebook Threw Exception”; the prior static cache only covered the visible
+  400-ID interface and cannot cover hidden scoring rows.
   A direct-file request was rejected
   by the code-competition API before submission creation; the accepted request
   used the verified kernel/version route. The preregistered A comparator remains
@@ -96,8 +98,8 @@ Status: **complete — local gates, exact Kaggle parity, and both preregistered 
   parity run passed at version 3: all 400 ranked SMILES lists matched local A
   byte-for-byte (SHA-256
   `cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd`).
-  The second preregistered scientific submission completed as Kaggle ref
-  `56499331` (frozen A, kernel version 3), also with no public score displayed.
+  The second preregistered scientific scoring attempt, Kaggle ref `56499331`
+  (frozen A, kernel version 3), failed for the same reason and is unscored.
   As with H2, Kaggle rejected a full
   local path before submission creation; the successful request used the
   verified kernel output filename and version.
