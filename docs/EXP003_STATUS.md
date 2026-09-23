@@ -91,4 +91,10 @@ Status: **local engineering, development, and sealed confirmation gates complete
   portable-model payload, yielding H2's CSV and failing A parity for 396 rows.
   That artifact is excluded. The rebuilt package now regenerates the portable
   payload from the hash-checked frozen model separately for each arm; a fresh A
-  parity run is required before any second scientific submission.
+  parity run passed at version 3: all 400 ranked SMILES lists matched local A
+  byte-for-byte (SHA-256
+  `cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd`).
+  The second preregistered scientific submission is now pending as Kaggle ref
+  `56499331` (frozen A, kernel version 3). As with H2, Kaggle rejected a full
+  local path before submission creation; the successful request used the
+  verified kernel output filename and version.
