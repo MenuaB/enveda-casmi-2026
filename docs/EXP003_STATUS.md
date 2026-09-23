@@ -76,5 +76,8 @@ Status: **local engineering, development, and sealed confirmation gates complete
   gate: all 400 molecule IDs were in exact order and every ranked SMILES list
   matched the local shared-path CSV byte-for-byte (SHA-256
   `892f548f9d17faa34a7d4bf06d5127aca074719216239521b3615d08bf8002dd`).
-  The frozen H2 artifact is now eligible for the first authorized scientific
-  Kaggle submission; no prior EXP003 output was submitted.
+  The first authorized scientific submission is now pending as Kaggle ref
+  `56488808` (frozen H2, kernel version 6). A direct-file request was rejected
+  by the code-competition API before submission creation; the accepted request
+  used the verified kernel/version route. The preregistered A comparator remains
+  fixed and will not be altered by this public result.
