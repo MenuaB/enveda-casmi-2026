@@ -59,5 +59,9 @@ Status: **local engineering, development, and sealed confirmation gates complete
   for 389 rows. It is excluded from submission. The retained candidate-count
   distribution was identical, isolating the error to inherited rank-feature tie
   handling. The builder now overrides it with the stable shared 25-feature
-  implementation; a fresh non-submitting parity run is required before any
-  scientific submission.
+  implementation; version 3 still failed exact parity for 390 rows (although
+  all top-1 outputs matched). The builder is now refactored to attach and hash
+  the exact local provider/reference source package plus audited row metadata,
+  and to use the frozen sklearn H2 model directly rather than the inherited
+  retrieval/portable path. This private asset update and one fresh
+  non-submitting parity run are required before any scientific submission.

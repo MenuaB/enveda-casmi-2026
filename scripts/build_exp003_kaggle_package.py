@@ -20,8 +20,15 @@ NOTEBOOK_DESTINATION = ROOT / "kaggle_submission_exp003"
 ASSET_DESTINATION = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/kaggle_private_deployment_assets")
 P0 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/analogue-p0-fp-13cc8a9da01b10a4da1ebc83")
 SNAPSHOT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet")
+ROW_METADATA = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet")
 SHARED = ROOT / "casmi_exp003" / "shared.py"
 SHARED_SHA256 = hashlib.sha256(SHARED.read_bytes()).hexdigest()
+RUNTIME_SOURCE_FILES = (
+    "casmi_exp001/__init__.py", "casmi_exp001/adducts.py",
+    "casmi_exp002/__init__.py", "casmi_exp002/spectral.py", "casmi_exp002/fragment.py",
+    "casmi_exp002/v2_features.py", "casmi_exp002/reference.py",
+    "casmi_exp003/__init__.py", "casmi_exp003/shared.py", "casmi_exp003/reference.py", "casmi_exp003/provider.py",
+)
 
 
 def _link_or_copy(source: Path, destination: Path) -> None:
@@ -37,6 +44,21 @@ def _link_or_copy(source: Path, destination: Path) -> None:
 
 def _code(source: str) -> list[str]:
     return [line + "\n" for line in source.splitlines()]
+
+
+def _build_runtime_source_asset() -> Path:
+    """Attach the exact label-free feature/provider implementation for Kaggle parity."""
+    code_root = ASSET_DESTINATION / "exp003_runtime_code"
+    hashes: dict[str, str] = {}
+    for relative in RUNTIME_SOURCE_FILES:
+        source = ROOT / relative
+        destination = code_root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        _link_or_copy(source, destination)
+        hashes[relative] = hashlib.sha256(source.read_bytes()).hexdigest()
+    manifest_path = ASSET_DESTINATION / "exp003_runtime_code_manifest.json"
+    manifest_path.write_text(json.dumps({"files": hashes}, indent=2, sort_keys=True) + "\n")
+    return manifest_path
 
 
 def _portable_overrides() -> str:
@@ -70,7 +92,7 @@ def exp003_usable_views(sub):
     selected['_exp003_neutral_mass'] = [item[4] for item in kept if item[1] == adduct and item[2] == polarity and item[3] == instrument]
     return selected, (adduct, polarity, instrument)
 
-def _exp003_collision_energy(rows):
+def _exp003_group_collision_energy(rows):
     values = []
     for row in rows:
         try:
@@ -79,6 +101,14 @@ def _exp003_collision_energy(rows):
         except (TypeError, ValueError):
             pass
     return float(np.median(values)) if values else 25.0
+
+def _exp003_view_collision_energy(row):
+    try:
+        values = np.asarray(row.collision_energy_ev, dtype=float).ravel()
+        values = values[np.isfinite(values)]
+        return float(np.mean(values)) if len(values) else 25.0
+    except (TypeError, ValueError):
+        return 25.0
 
 _EXP003_FRAGMENT_CACHE = {}
 _EXP003_FRAGMENT_POOL = None
@@ -126,7 +156,7 @@ def _exp003_logits_from(sub):
             tensor(np.asarray([float(row.precursor_mz) for row in rows], np.float32)),
             tensor(np.asarray([ADDUCT_IX.get(row.adduct, ADDUCT_IX['<unk>']) for row in rows])),
             tensor(np.asarray([instr_family(row.instrument_type) for row in rows])),
-            tensor(np.asarray([_exp003_collision_energy([row]) for row in rows], np.float32)),
+            tensor(np.asarray([_exp003_view_collision_energy(row) for row in rows], np.float32)),
             tensor(np.asarray([1.0 if _exp003_polarity(row.ionization_mode) == 'positive' else -1.0 for row in rows], np.float32)))
     return np.mean([network(*args).float().mean(0).cpu().numpy() for network in nets], axis=0)
 
@@ -140,7 +170,7 @@ def model_logits(sub):
     mz, intensity = _merge_peaks(sub)
     anchor = next(sub.itertuples())
     merged = _logits_raw([(mz, intensity)], float(np.median(sub['_exp003_neutral_mass'])), anchor.adduct,
-                          anchor.instrument_type, _exp003_collision_energy(list(sub.itertuples())),
+                          anchor.instrument_type, _exp003_group_collision_energy(list(sub.itertuples())),
                           1.0 if _exp003_polarity(anchor.ionization_mode) == 'positive' else -1.0)
     return per_view if merged is None else (per_view + merged) / 2.0
 
@@ -265,14 +295,96 @@ print(f'physical-state groups: {diagnostics_frame.physical_state.nunique()}')
 '''
 
 
+def _exact_shared_run_cell(runtime_code_manifest_sha256: str) -> str:
+    return rf'''
+# EXP003 exact shared deployment run: use the attached local provider/reference
+# modules rather than inherited EXP002 retrieval helpers.
+import hashlib, joblib, sys
+runtime_manifest = find('exp003_runtime_code_manifest.json')
+assert hashlib.sha256(open(runtime_manifest, 'rb').read()).hexdigest() == '{runtime_code_manifest_sha256}'
+runtime_root = os.path.join(os.path.dirname(runtime_manifest), 'exp003_runtime_code')
+runtime_files = json.load(open(runtime_manifest))['files']
+for relative, expected_hash in runtime_files.items():
+    with open(os.path.join(runtime_root, relative), 'rb') as handle:
+        assert hashlib.sha256(handle.read()).hexdigest() == expected_hash, relative
+sys.path.insert(0, runtime_root)
+from casmi_exp003.provider import features_for_query
+from casmi_exp003.reference import IndexedReferenceLibrary
+from casmi_exp003.shared import stable_ranked_identities, usable_views as shared_usable_views
+
+load_model()
+if not torch.cuda.is_available():
+    raise RuntimeError('EXP003 deployment requires an actual CUDA GPU; refusing CPU fallback')
+model = joblib.load(find('full_hard_negative.joblib'))
+assert hashlib.sha256(open(find('full_hard_negative.joblib'), 'rb').read()).hexdigest() == '965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97'
+
+def _exact_shared_pool():
+    coconut_dir = os.path.dirname(find('coco_fp.npy')); p0_dir = os.path.dirname(find('exp003_p0_packed.npy'))
+    coco_meta = pickle.load(open(os.path.join(coconut_dir, 'coco_meta.pkl'), 'rb'))
+    coco_fp = np.load(os.path.join(coconut_dir, 'coco_fp.npy')); coco_mass = np.load(os.path.join(coconut_dir, 'coco_mass.npy'))
+    p0_meta = pq.read_table(os.path.join(p0_dir, 'exp003_p0_metadata.parquet')).to_pylist()
+    snapshot = pq.read_table(os.path.join(p0_dir, 'exp003_p0_snapshot.parquet'), columns=['identity', 'canonical_tautomer_smiles']).to_pylist()
+    p0_smiles = {{str(row['identity']): str(row['canonical_tautomer_smiles']) for row in snapshot if row['canonical_tautomer_smiles']}}
+    coconut_ids = np.asarray(coco_meta['keys'], dtype=object); seen = set(coconut_ids.tolist())
+    keep = [index for index, row in enumerate(p0_meta) if row['identity'] not in seen and not seen.add(row['identity'])]
+    p0_fp = np.load(os.path.join(p0_dir, 'exp003_p0_packed.npy'), mmap_mode='r')[keep]
+    identities = np.concatenate([coconut_ids, np.asarray([p0_meta[index]['identity'] for index in keep], dtype=object)])
+    smiles = np.concatenate([np.asarray(coco_meta['smiles'], dtype=object), np.asarray([p0_smiles[str(p0_meta[index]['identity'])] for index in keep], dtype=object)])
+    masses = np.concatenate([coco_mass, np.asarray([p0_meta[index]['neutral_mass'] for index in keep], dtype=np.float64)])
+    sources = np.empty(len(identities), dtype=object); sources[:len(coconut_ids)] = None
+    for offset, index in enumerate(keep, start=len(coconut_ids)):
+        sources[offset] = tuple(json.loads(p0_meta[index]['sources_json']))
+    order = np.argsort(masses, kind='mergesort')
+    return {{'packed': np.concatenate([coco_fp, p0_fp])[order], 'mass': masses[order], 'identity': identities[order],
+             'smiles': smiles[order], 'sources': sources[order], 'nbits': int(coco_meta['nbits']),
+             'identity_to_index': {{str(identity): index for index, identity in enumerate(identities[order])}}}}
+
+pool = _exact_shared_pool()
+library = IndexedReferenceLibrary.load(train_path=TRAIN, row_metadata_path=find('exp003_row_metadata.parquet'))
+test = pq.read_table(TEST).to_pandas(); sample = pd.read_csv(SAMPLE)
+rows, diagnostics = [], []
+for group_index, (molecule_id, sub) in enumerate(test.groupby('molecule_id', sort=True)):
+    query_rows = []
+    for view_rank, row in enumerate(sub.itertuples(index=False)):
+        value = row._asdict(); value.update(identity=str(molecule_id), query_source='__hidden_deployment__', row_index=view_rank, view_rank=view_rank)
+        query_rows.append(value)
+    views, audit = shared_usable_views(query_rows)
+    if not views:
+        raise RuntimeError(f'{{molecule_id}}: no shared-semantics-compatible spectral view')
+    encoder_input = pd.DataFrame(views); encoder_input['_exp003_neutral_mass'] = encoder_input['neutral_mass']
+    logits = model_logits(encoder_input)
+    if logits is None:
+        raise RuntimeError(f'{{molecule_id}}: encoder did not support retained views')
+    identities, features, detail = features_for_query(pool=pool, library=library, query_source='__hidden_deployment__',
+        query_rows=query_rows, logits=logits, reference_excluded_identities=set(), query_content_hashes=set())
+    if detail.get('status') != 'supported' or not len(identities):
+        raise RuntimeError(f'{{molecule_id}}: no shared candidate after fallback')
+    ranked = stable_ranked_identities(identities, model.predict_proba(features)[:, 1], top_k=CFG.TOPN)
+    smiles = [str(pool['smiles'][pool['identity_to_index'][identity]]) for identity in ranked]
+    if not smiles or len(set(smiles)) != len(smiles):
+        raise RuntimeError(f'{{molecule_id}}: invalid nonempty deduplicated ranking')
+    rows.append((molecule_id, ';'.join(smiles))); diagnostics.append((molecule_id, audit['neutral_mass'], len(identities), (audit['anchor_adduct'], audit['anchor_polarity'], audit['anchor_instrument'])))
+    if group_index % 50 == 0:
+        print(f'{{group_index}}/{{len(sample)}} {{time.time()-T0:.0f}}s', flush=True)
+submission = sample[['molecule_id']].merge(pd.DataFrame(rows, columns=['molecule_id', 'smiles']), on='molecule_id', how='left')
+assert submission.molecule_id.tolist() == sample.molecule_id.tolist() and not submission.molecule_id.duplicated().any()
+assert submission.smiles.notna().all() and submission.smiles.str.len().gt(0).all() and submission.smiles.str.split(';').map(len).between(1, CFG.TOPN).all()
+submission.to_csv('submission.csv', index=False)
+print(f'wrote submission.csv {{submission.shape}}; elapsed {{time.time()-T0:.0f}}s')
+'''
+
+
 def main() -> None:
-    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, SHARED):
+    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, ROW_METADATA, SHARED):
         if not required.is_file():
             raise FileNotFoundError(required)
     ASSET_DESTINATION.mkdir(parents=True, exist_ok=True)
     for source, name in ((P0 / "packed.npy", "exp003_p0_packed.npy"), (P0 / "metadata.parquet", "exp003_p0_metadata.parquet"),
-                         (SNAPSHOT, "exp003_p0_snapshot.parquet"), (SHARED, "exp003_shared.py")):
+                         (SNAPSHOT, "exp003_p0_snapshot.parquet"), (ROW_METADATA, "exp003_row_metadata.parquet"),
+                         (SHARED, "exp003_shared.py")):
         _link_or_copy(source, ASSET_DESTINATION / name)
+    runtime_manifest = _build_runtime_source_asset()
+    runtime_manifest_sha256 = hashlib.sha256(runtime_manifest.read_bytes()).hexdigest()
     asset_metadata = {
         "title": "CASMI EXP003 private deployment assets",
         "id": "menoobedrosian/casmi-exp003-deployment-assets-v1",
@@ -316,7 +428,7 @@ def build_pool():
     if not isinstance(original_encoder_cell, str):
         original_encoder_cell = "".join(original_encoder_cell)
     notebook["cells"][18]["source"] = _code(original_encoder_cell + "\n" + _portable_overrides())
-    notebook["cells"][21]["source"] = _code(_run_cell())
+    notebook["cells"][21]["source"] = _code(_exact_shared_run_cell(runtime_manifest_sha256))
     notebook["cells"].insert(21, {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": _code(f"import hashlib\nassert hashlib.sha256(open(find('exp003_shared.py'), 'rb').read()).hexdigest() == '{SHARED_SHA256}'\nprint('EXP003 shared source hash verified')")})
     for cell in notebook["cells"]:
         source = cell.get("source", "")
