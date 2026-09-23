@@ -58,6 +58,10 @@ def _build_runtime_source_asset() -> Path:
         hashes[relative] = hashlib.sha256(source.read_bytes()).hexdigest()
     manifest_path = ASSET_DESTINATION / "exp003_runtime_code_manifest.json"
     manifest_path.write_text(json.dumps({"files": hashes}, indent=2, sort_keys=True) + "\n")
+    archive = ASSET_DESTINATION / "exp003_runtime_code.zip"
+    if archive.exists():
+        archive.unlink()
+    shutil.make_archive(str(archive.with_suffix("")), "zip", root_dir=ASSET_DESTINATION, base_dir="exp003_runtime_code")
     return manifest_path
 
 
@@ -299,10 +303,11 @@ def _exact_shared_run_cell(runtime_code_manifest_sha256: str) -> str:
     return rf'''
 # EXP003 exact shared deployment run: use the attached local provider/reference
 # modules rather than inherited EXP002 retrieval helpers.
-import hashlib, joblib, sys
+import hashlib, joblib, shutil, sys
 runtime_manifest = find('exp003_runtime_code_manifest.json')
 assert hashlib.sha256(open(runtime_manifest, 'rb').read()).hexdigest() == '{runtime_code_manifest_sha256}'
-runtime_root = os.path.join(os.path.dirname(runtime_manifest), 'exp003_runtime_code')
+runtime_root = '/kaggle/working/exp003_runtime_code'
+shutil.unpack_archive(find('exp003_runtime_code.zip'), '/kaggle/working')
 runtime_files = json.load(open(runtime_manifest))['files']
 for relative, expected_hash in runtime_files.items():
     with open(os.path.join(runtime_root, relative), 'rb') as handle:
