@@ -80,4 +80,7 @@ Status: **local engineering, development, and sealed confirmation gates complete
   `56488808` (frozen H2, kernel version 6). A direct-file request was rejected
   by the code-competition API before submission creation; the accepted request
   used the verified kernel/version route. The preregistered A comparator remains
-  fixed and will not be altered by this public result.
+  fixed and will not be altered by this public result. Its local shared-path CSV
+  completed in 761.94 seconds (SHA-256
+  `cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd`);
+  its non-submitting exact-parity notebook execution is now running.

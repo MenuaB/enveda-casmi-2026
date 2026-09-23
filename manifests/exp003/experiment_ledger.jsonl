@@ -72,3 +72,4 @@
 {"manifest_sha256": "f73d87e3eab8070b67c2a6a6fee7714eb5f3ac270651e42fb21141990ee77ce6", "slurm_job_id": "277682", "stage": "merge_confirmation_features", "status": "completed", "timestamp_utc": "2026-09-22T13:00:46.057073+00:00"}
 {"manifest_sha256": "fcc144e112069bac87cea87cae0c4b94c986d5be7cd63e1ce5f0a00aeb869cb4", "slurm_job_id": "277683", "stage": "confirmation", "status": "completed", "timestamp_utc": "2026-09-22T13:01:08.273288+00:00"}
 {"manifest_sha256": "9a5b3ad48c918581722d7421eb43527fe73e72cf66b0e3885f272a3175bac039", "slurm_job_id": "277970", "stage": "deployment_submission_h2", "status": "completed", "timestamp_utc": "2026-09-22T15:42:11.680732+00:00"}
+{"manifest_sha256": "460ece83cf0f1332ce0c96994a7f7f93249c02572ffc2eb56531f21e3ba9056a", "slurm_job_id": "281177", "stage": "deployment_submission_a", "status": "completed", "timestamp_utc": "2026-09-23T09:15:19.217607+00:00"}

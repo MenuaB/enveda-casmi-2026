@@ -1,0 +1,23 @@
+{
+  "arm": "A",
+  "created_utc": "2026-09-23T09:15:19.207040+00:00",
+  "detail_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runs/deployment_a_local/details.json",
+  "detail_sha256": "9c594e3e74a2084924fbb8f3821f95c40f725739a043e08ed81c37ca7f1dba08",
+  "encoder": {
+    "device": "cuda",
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/dummy_logits.npz",
+    "sha256": "e4ad2c01347a3a306361aa2831e899542a31e5e55a2ade7e55da7ab4f246663d"
+  },
+  "model": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib",
+    "sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+  },
+  "output_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runs/deployment_a_local/submission.csv",
+  "output_sha256": "cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd",
+  "purpose": "non_submitting_local_notebook_parity",
+  "rows": 400,
+  "runner_sha256": "5790f8a62411dfe58aba88b418ad3faf89fe403e1e77fe977061a22488e5678e",
+  "seconds": 761.9429431830067,
+  "shared_sha256": "27a73accce6110c3813e2a39677defd16868d94708aea4e70fc96ac3dc64d68d",
+  "stage": "deployment_submission_a"
+}
