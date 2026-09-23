@@ -83,4 +83,7 @@ Status: **local engineering, development, and sealed confirmation gates complete
   fixed and will not be altered by this public result. Its local shared-path CSV
   completed in 761.94 seconds (SHA-256
   `cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd`);
-  its non-submitting exact-parity notebook execution is now running.
+  its first non-submitting notebook run stopped before scoring because the
+  pre-existing Kaggle model attachment lacked the frozen author model. The
+  exact verified model is being added to the private deployment asset dataset;
+  no A CSV or second scientific submission was created.

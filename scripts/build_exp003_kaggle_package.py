@@ -22,6 +22,7 @@ P0 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/proc
 SNAPSHOT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet")
 ROW_METADATA = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet")
 DUMMY_LOGITS = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/dummy_logits.npz")
+AUTHOR_MODEL = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib")
 SHARED = ROOT / "casmi_exp003" / "shared.py"
 SHARED_SHA256 = hashlib.sha256(SHARED.read_bytes()).hexdigest()
 RUNTIME_SOURCE_FILES = (
@@ -381,13 +382,14 @@ print(f'wrote submission.csv {{submission.shape}}; elapsed {{time.time()-T0:.0f}
 
 
 def main() -> None:
-    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, ROW_METADATA, DUMMY_LOGITS, SHARED):
+    for required in (P0 / "packed.npy", P0 / "metadata.parquet", SNAPSHOT, ROW_METADATA, DUMMY_LOGITS, AUTHOR_MODEL, SHARED):
         if not required.is_file():
             raise FileNotFoundError(required)
     ASSET_DESTINATION.mkdir(parents=True, exist_ok=True)
     for source, name in ((P0 / "packed.npy", "exp003_p0_packed.npy"), (P0 / "metadata.parquet", "exp003_p0_metadata.parquet"),
                          (SNAPSHOT, "exp003_p0_snapshot.parquet"), (ROW_METADATA, "exp003_row_metadata.parquet"),
-                         (DUMMY_LOGITS, "exp003_dummy_logits.npz"), (SHARED, "exp003_shared.py")):
+                         (DUMMY_LOGITS, "exp003_dummy_logits.npz"), (AUTHOR_MODEL, "author_derived.joblib"),
+                         (SHARED, "exp003_shared.py")):
         _link_or_copy(source, ASSET_DESTINATION / name)
     runtime_manifest = _build_runtime_source_asset()
     runtime_manifest_sha256 = hashlib.sha256(runtime_manifest.read_bytes()).hexdigest()
