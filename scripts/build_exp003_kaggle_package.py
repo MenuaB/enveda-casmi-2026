@@ -7,11 +7,16 @@ the frozen local shared path.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
+import io
 import json
 import os
 import shutil
 from pathlib import Path
+
+import joblib
+import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +27,7 @@ P0 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/proc
 SNAPSHOT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/p0_source_snapshot.parquet")
 ROW_METADATA = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet")
 DUMMY_LOGITS = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runtime/dummy_logits.npz")
+FROZEN_MODEL_DIR = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models")
 AUTHOR_MODEL = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib")
 SHARED = ROOT / "casmi_exp003" / "shared.py"
 SHARED_SHA256 = hashlib.sha256(SHARED.read_bytes()).hexdigest()
@@ -46,6 +52,63 @@ def _link_or_copy(source: Path, destination: Path) -> None:
 
 def _code(source: str) -> list[str]:
     return [line + "\n" for line in source.splitlines()]
+
+
+def _portable_model_cell(model_path: Path, expected_hash: str, arm: str) -> str:
+    """Export one frozen HGB model into the notebook's version-independent scorer.
+
+    Kaggle's scikit-learn version need not deserialize our locally frozen model.
+    The portable arrays preserve its fitted tree nodes exactly, and must therefore
+    be regenerated per arm rather than inherited from the H2 notebook.
+    """
+    fitted = joblib.load(model_path)
+    trees = [iteration[0].nodes for iteration in fitted._predictors]
+    if any(np.any(tree["is_categorical"]) for tree in trees):
+        raise ValueError(f"{arm}: portable HGB export only supports numeric trees")
+    lengths = np.asarray([len(tree) for tree in trees], dtype=np.int16)
+    nodes = np.concatenate(trees)
+    portable = io.BytesIO()
+    np.savez_compressed(
+        portable,
+        baseline=np.asarray(fitted._baseline_prediction, dtype=np.float64),
+        lengths=lengths,
+        value=nodes["value"],
+        feature=nodes["feature_idx"].astype(np.int8),
+        threshold=nodes["num_threshold"],
+        missing=nodes["missing_go_to_left"],
+        left=nodes["left"].astype(np.uint8),
+        right=nodes["right"].astype(np.uint8),
+        leaf=nodes["is_leaf"],
+    )
+    portable_b64 = base64.b64encode(portable.getvalue()).decode("ascii")
+    return f'''# EXP003: hash-checked frozen {arm} model, exported to a portable HGB scorer.
+import base64, hashlib, io
+MODEL_PATH = find('{model_path.name}')
+with open(MODEL_PATH, 'rb') as _h: assert hashlib.sha256(_h.read()).hexdigest() == '{expected_hash}'
+_PORTABLE = np.load(io.BytesIO(base64.b64decode({portable_b64!r})))
+_BASELINE = float(_PORTABLE['baseline'].ravel()[0]); _LENGTHS = _PORTABLE['lengths']; NFEAT = 25
+from numba import njit
+@njit(cache=True)
+def _portable_predict_numba(X, baseline, lengths, leaf, feature, threshold, missing, left, right, value):
+    out = np.empty(len(X), dtype=np.float64)
+    for row in range(len(X)):
+        raw = baseline; start = 0
+        for length in lengths:
+            node = 0
+            while leaf[start + node] == 0:
+                absolute = start + node; observed = X[row, feature[absolute]]
+                if not np.isfinite(observed): go_left = missing[absolute] != 0
+                else: go_left = observed <= threshold[absolute]
+                node = left[absolute] if go_left else right[absolute]
+            raw += value[start + node]; start += length
+        out[row] = 1.0 / (1.0 + np.exp(-raw))
+    return out
+def portable_predict_proba(X):
+    return _portable_predict_numba(np.asarray(X, dtype=np.float64), _BASELINE, _LENGTHS,
+                                   _PORTABLE['leaf'], _PORTABLE['feature'], _PORTABLE['threshold'],
+                                   _PORTABLE['missing'], _PORTABLE['left'], _PORTABLE['right'], _PORTABLE['value'])
+print('loaded exact frozen EXP003 {arm} model; compiled portable 25-feature predictor ready')
+'''
 
 
 def _build_runtime_source_asset() -> Path:
@@ -451,11 +514,11 @@ def build_pool():
     for arm, (destination, filename, kernel_id, title, model_file, model_hash) in frozen_models.items():
         rendered = json.loads(json.dumps(notebook))
         rendered["cells"][0]["source"] = _code("# EXP003 — shared-path frozen " + arm + " reranker\n\nPrivate, non-submitting package. Kaggle push is prohibited until local-versus-notebook fixture parity is recorded.")
-        original_model_cell = rendered["cells"][20]["source"]
-        if not isinstance(original_model_cell, str):
-            original_model_cell = "".join(original_model_cell)
-        original_model_cell = original_model_cell.replace("full_hard_negative.joblib", model_file).replace("965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97", model_hash)
-        rendered["cells"][20]["source"] = _code(original_model_cell)
+        rendered["cells"][20]["source"] = _code(_portable_model_cell(
+            FROZEN_MODEL_DIR / model_file,
+            model_hash,
+            arm,
+        ))
         rendered["cells"][22]["source"] = _code(_exact_shared_run_cell(runtime_manifest_sha256, model_file, model_hash))
         destination.mkdir(parents=True, exist_ok=True)
         output = destination / filename

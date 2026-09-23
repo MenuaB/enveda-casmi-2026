@@ -76,8 +76,9 @@ Status: **local engineering, development, and sealed confirmation gates complete
   gate: all 400 molecule IDs were in exact order and every ranked SMILES list
   matched the local shared-path CSV byte-for-byte (SHA-256
   `892f548f9d17faa34a7d4bf06d5127aca074719216239521b3615d08bf8002dd`).
-  The first authorized scientific submission is now pending as Kaggle ref
-  `56488808` (frozen H2, kernel version 6). A direct-file request was rejected
+  The first authorized scientific submission completed as Kaggle ref
+  `56488808` (frozen H2, kernel version 6); Kaggle displayed no public score.
+  A direct-file request was rejected
   by the code-competition API before submission creation; the accepted request
   used the verified kernel/version route. The preregistered A comparator remains
   fixed and will not be altered by this public result. Its local shared-path CSV
@@ -85,5 +86,9 @@ Status: **local engineering, development, and sealed confirmation gates complete
   `cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd`);
   its first non-submitting notebook run stopped before scoring because the
   pre-existing Kaggle model attachment lacked the frozen author model. The
-  exact verified model is being added to the private deployment asset dataset;
-  no A CSV or second scientific submission was created.
+  exact verified model was added to the private deployment asset dataset. Its
+  second non-submitting run completed but incorrectly reused H2's inherited
+  portable-model payload, yielding H2's CSV and failing A parity for 396 rows.
+  That artifact is excluded. The rebuilt package now regenerates the portable
+  payload from the hash-checked frozen model separately for each arm; a fresh A
+  parity run is required before any second scientific submission.
