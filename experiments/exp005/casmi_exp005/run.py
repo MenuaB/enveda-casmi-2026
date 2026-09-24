@@ -280,7 +280,7 @@ def stage_retrospective(config: dict[str, Any]) -> dict[str, Any]:
             taxonomy_rows.extend({"cohort": cohort, "view_policy": view, **row} for row in value["route_diagnostics"]["taxonomy"])
     for name, rows in (("retrospective_metrics.csv", metric_rows), ("route_diagnostics.csv", route_rows), ("cache_failure_taxonomy.csv", taxonomy_rows)):
         with (table_dir / name).open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n"); writer.writeheader(); writer.writerows(rows)
     # A compact diagnostic-only interval table; it cannot alter fixed selection gates.
     interval_rows = []
     for cohort in ("broad", "np"):
@@ -292,7 +292,7 @@ def stage_retrospective(config: dict[str, Any]) -> dict[str, Any]:
                     interval_rows.append({"cohort": cohort, "view_policy": view, "regime": regime, "router": policy, "vs": "A", **bootstrap_delta(np.asarray([vectors[key]["A"] for key in ordered]), np.asarray([vectors[key][policy] for key in ordered]), seed=20260925, resamples=5000)})
     table = table_dir / "retrospective_intervals.csv"
     with table.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(interval_rows[0])); writer.writeheader(); writer.writerows(interval_rows)
+        writer = csv.DictWriter(handle, fieldnames=list(interval_rows[0]), lineterminator="\n"); writer.writeheader(); writer.writerows(interval_rows)
     results["diagnostic_interval_table"] = str(table.relative_to(repo()))
     out = root_path(config, "manifests") / "retrospective.json"; atomic_json(out, results); ledger(config, "S1_retrospective", "completed", manifest_sha256=sha256(out), survivors=results["survivors"])
     return results
