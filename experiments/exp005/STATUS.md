@@ -16,6 +16,10 @@
 - Implemented `casmi_exp005.run` S0/S1 cache evaluator, immutable routing
   primitives, persistent watcher, and routing tests. The S1 control metrics
   reproduced historical A/H2 values within 1e-10.
+- A completion audit added answer-admitted conditional metrics,
+  source/ion/admitted strata with the prespecified minimum denominator,
+  H2-side route wins/losses, and a clearly non-selectable A/H2 oracle ceiling.
+  These diagnostics leave the failed gates unchanged.
 - A first cache evaluator attempt failed due to a corrected draw-route
   invariance assumption; its ledger receipt is retained. No scientific outcome
   was reused from that attempt.

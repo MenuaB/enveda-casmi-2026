@@ -19,6 +19,10 @@
             "H2": {
               "mrr_at_25": 0.33396112351190477,
               "n": 256
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.3399507068452381,
+              "n": 256
             }
           },
           "R2": {
@@ -37,10 +41,32 @@
             "H2": {
               "mrr_at_25": 0.3247915821158009,
               "n": 256
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.3283723112824676,
+              "n": 256
             }
           }
         },
         "route_diagnostics": {
+          "answer_admitted_conditional": {
+            "R1": {
+              "A": 0.9073799505777065,
+              "G_any": 0.9073799505777065,
+              "G_top": 0.9357782898105479,
+              "H2": 0.9192908346134153,
+              "identities": 93,
+              "oracle_A_H2_labelled": 0.9357782898105479
+            },
+            "R2": {
+              "A": 0.8123939926885227,
+              "G_any": 0.8123939926885227,
+              "G_top": 0.8438668559636301,
+              "H2": 0.8940499464693012,
+              "identities": 93,
+              "oracle_A_H2_labelled": 0.9039065772936741
+            }
+          },
           "routes": {
             "R1|G_any": {
               "A_count": 209,
@@ -51,7 +77,9 @@
               "identities": 256,
               "route_decisions": 256,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 0
+              "router_vs_A_wins": 0,
+              "router_vs_H2_losses": 7,
+              "router_vs_H2_wins": 3
             },
             "R1|G_top": {
               "A_count": 116,
@@ -62,7 +90,9 @@
               "identities": 256,
               "route_decisions": 256,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 7
+              "router_vs_A_wins": 7,
+              "router_vs_H2_losses": 0,
+              "router_vs_H2_wins": 3
             },
             "R2|G_any": {
               "A_count": 202,
@@ -73,7 +103,9 @@
               "identities": 256,
               "route_decisions": 256,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 0
+              "router_vs_A_wins": 0,
+              "router_vs_H2_losses": 17,
+              "router_vs_H2_wins": 3
             },
             "R2|G_top": {
               "A_count": 49,
@@ -84,9 +116,101 @@
               "identities": 256,
               "route_decisions": 256,
               "router_vs_A_losses": 2,
-              "router_vs_A_wins": 8
+              "router_vs_A_wins": 8,
+              "router_vs_H2_losses": 9,
+              "router_vs_H2_wins": 1
             }
           },
+          "strata": [
+            {
+              "A": 0.3987711213517665,
+              "G_any": 0.3987711213517665,
+              "G_top": 0.4105990783410138,
+              "H2": 0.4009216589861751,
+              "dimension": "ion",
+              "identities": 155,
+              "oracle_A_H2_labelled": 0.4105990783410138,
+              "regime": "R1",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.264516129032258,
+              "G_any": 0.264516129032258,
+              "G_top": 0.264516129032258,
+              "H2": 0.2634408602150538,
+              "dimension": "ion",
+              "identities": 31,
+              "oracle_A_H2_labelled": 0.264516129032258,
+              "regime": "R1",
+              "stratum": "[M-H]-|negative"
+            },
+            {
+              "A": 0.9073799505777065,
+              "G_any": 0.9073799505777065,
+              "G_top": 0.9357782898105479,
+              "H2": 0.9192908346134153,
+              "dimension": "answer_admitted",
+              "identities": 93,
+              "oracle_A_H2_labelled": 0.9357782898105479,
+              "regime": "R1",
+              "stratum": "admitted"
+            },
+            {
+              "A": 0.0,
+              "G_any": 0.0,
+              "G_top": 0.0,
+              "H2": 0.0,
+              "dimension": "answer_admitted",
+              "identities": 163,
+              "oracle_A_H2_labelled": 0.0,
+              "regime": "R1",
+              "stratum": "not_admitted"
+            },
+            {
+              "A": 0.3537190377022074,
+              "G_any": 0.3537190377022074,
+              "G_top": 0.3631941535167342,
+              "H2": 0.38685239491691104,
+              "dimension": "ion",
+              "identities": 155,
+              "oracle_A_H2_labelled": 0.39276637341153475,
+              "regime": "R2",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.23041474654377878,
+              "G_any": 0.23041474654377878,
+              "G_top": 0.23041474654377878,
+              "H2": 0.2465437788018433,
+              "dimension": "ion",
+              "identities": 31,
+              "oracle_A_H2_labelled": 0.2465437788018433,
+              "regime": "R2",
+              "stratum": "[M-H]-|negative"
+            },
+            {
+              "A": 0.8123939926885227,
+              "G_any": 0.8123939926885227,
+              "G_top": 0.8438668559636301,
+              "H2": 0.8940499464693012,
+              "dimension": "answer_admitted",
+              "identities": 93,
+              "oracle_A_H2_labelled": 0.9039065772936741,
+              "regime": "R2",
+              "stratum": "admitted"
+            },
+            {
+              "A": 0.0,
+              "G_any": 0.0,
+              "G_top": 0.0,
+              "H2": 0.0,
+              "dimension": "answer_admitted",
+              "identities": 163,
+              "oracle_A_H2_labelled": 0.0,
+              "regime": "R2",
+              "stratum": "not_admitted"
+            }
+          ],
           "taxonomy": [
             {
               "arm": "A",
@@ -103,19 +227,19 @@
             {
               "arm": "A",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R1"
             },
             {
               "arm": "A",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R1"
             },
             {
               "arm": "A",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R1"
             },
             {
@@ -145,19 +269,19 @@
             {
               "arm": "G_any",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R1"
             },
             {
               "arm": "G_any",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R1"
             },
             {
               "arm": "G_any",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R1"
             },
             {
@@ -187,19 +311,19 @@
             {
               "arm": "G_top",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R1"
             },
             {
               "arm": "G_top",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R1"
             },
             {
               "arm": "G_top",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R1"
             },
             {
@@ -229,19 +353,19 @@
             {
               "arm": "H2",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R1"
             },
             {
               "arm": "H2",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R1"
             },
             {
               "arm": "H2",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R1"
             },
             {
@@ -271,19 +395,19 @@
             {
               "arm": "A",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R2"
             },
             {
               "arm": "A",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R2"
             },
             {
               "arm": "A",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R2"
             },
             {
@@ -313,19 +437,19 @@
             {
               "arm": "G_any",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R2"
             },
             {
               "arm": "G_any",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R2"
             },
             {
               "arm": "G_any",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R2"
             },
             {
@@ -355,19 +479,19 @@
             {
               "arm": "G_top",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R2"
             },
             {
               "arm": "G_top",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R2"
             },
             {
               "arm": "G_top",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R2"
             },
             {
@@ -397,19 +521,19 @@
             {
               "arm": "H2",
               "bucket": "answer_absent_mass_window",
-              "identities": 5,
+              "identities": 6,
               "regime": "R2"
             },
             {
               "arm": "H2",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 137,
+              "identities": 142,
               "regime": "R2"
             },
             {
               "arm": "H2",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 20,
+              "identities": 14,
               "regime": "R2"
             },
             {
@@ -445,6 +569,10 @@
             "H2": {
               "mrr_at_25": 0.3306687127976191,
               "n": 256
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.33724423363095235,
+              "n": 256
             }
           },
           "R2": {
@@ -463,10 +591,32 @@
             "H2": {
               "mrr_at_25": 0.3223275726010101,
               "n": 256
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.32460621843434345,
+              "n": 256
             }
           }
         },
         "route_diagnostics": {
+          "answer_admitted_conditional": {
+            "R1": {
+              "A": 0.8919131057977938,
+              "G_any": 0.8919131057977938,
+              "G_top": 0.9340709109730849,
+              "H2": 0.9157738095238096,
+              "identities": 92,
+              "oracle_A_H2_labelled": 0.9340709109730849
+            },
+            "R2": {
+              "A": 0.8031800212494918,
+              "G_any": 0.8049916154523905,
+              "G_top": 0.839051304975218,
+              "H2": 0.8925636802810716,
+              "identities": 92,
+              "oracle_A_H2_labelled": 0.8989042599912165
+            }
+          },
           "routes": {
             "R1|G_any": {
               "A_count": 1037,
@@ -477,7 +627,9 @@
               "identities": 256,
               "route_decisions": 1280,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 0
+              "router_vs_A_wins": 0,
+              "router_vs_H2_losses": 10,
+              "router_vs_H2_wins": 4
             },
             "R1|G_top": {
               "A_count": 569,
@@ -488,7 +640,9 @@
               "identities": 256,
               "route_decisions": 1280,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 10
+              "router_vs_A_wins": 10,
+              "router_vs_H2_losses": 0,
+              "router_vs_H2_wins": 4
             },
             "R2|G_any": {
               "A_count": 996,
@@ -499,7 +653,9 @@
               "identities": 256,
               "route_decisions": 1280,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 1
+              "router_vs_A_wins": 1,
+              "router_vs_H2_losses": 20,
+              "router_vs_H2_wins": 2
             },
             "R2|G_top": {
               "A_count": 244,
@@ -510,9 +666,101 @@
               "identities": 256,
               "route_decisions": 1280,
               "router_vs_A_losses": 2,
-              "router_vs_A_wins": 12
+              "router_vs_A_wins": 12,
+              "router_vs_H2_losses": 11,
+              "router_vs_H2_wins": 0
             }
           },
+          "strata": [
+            {
+              "A": 0.3862285333713905,
+              "G_any": 0.3862285333713905,
+              "G_top": 0.4061688311688311,
+              "H2": 0.39675324675324675,
+              "dimension": "ion",
+              "identities": 154,
+              "oracle_A_H2_labelled": 0.4061688311688311,
+              "regime": "R1",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.2733333333333333,
+              "G_any": 0.2733333333333333,
+              "G_top": 0.2733333333333333,
+              "H2": 0.2722222222222222,
+              "dimension": "ion",
+              "identities": 30,
+              "oracle_A_H2_labelled": 0.2733333333333333,
+              "regime": "R1",
+              "stratum": "[M-H]-|negative"
+            },
+            {
+              "A": 0.8919131057977938,
+              "G_any": 0.8919131057977938,
+              "G_top": 0.9340709109730849,
+              "H2": 0.9157738095238096,
+              "dimension": "answer_admitted",
+              "identities": 92,
+              "oracle_A_H2_labelled": 0.9340709109730849,
+              "regime": "R1",
+              "stratum": "admitted"
+            },
+            {
+              "A": 0.0024390243902439024,
+              "G_any": 0.0024390243902439024,
+              "G_top": 0.0024390243902439024,
+              "H2": 0.0024390243902439024,
+              "dimension": "answer_admitted",
+              "identities": 164,
+              "oracle_A_H2_labelled": 0.0024390243902439024,
+              "regime": "R1",
+              "stratum": "not_admitted"
+            },
+            {
+              "A": 0.3471017731562621,
+              "G_any": 0.3471017731562621,
+              "G_top": 0.3589977230561646,
+              "H2": 0.3831739472648564,
+              "dimension": "ion",
+              "identities": 154,
+              "oracle_A_H2_labelled": 0.38696182605273516,
+              "regime": "R2",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.2351851851851852,
+              "G_any": 0.2351851851851852,
+              "G_top": 0.235513468013468,
+              "H2": 0.2588468013468013,
+              "dimension": "ion",
+              "identities": 30,
+              "oracle_A_H2_labelled": 0.2588468013468013,
+              "regime": "R2",
+              "stratum": "[M-H]-|negative"
+            },
+            {
+              "A": 0.8031800212494918,
+              "G_any": 0.8049916154523905,
+              "G_top": 0.839051304975218,
+              "H2": 0.8925636802810716,
+              "dimension": "answer_admitted",
+              "identities": 92,
+              "oracle_A_H2_labelled": 0.8989042599912165,
+              "regime": "R2",
+              "stratum": "admitted"
+            },
+            {
+              "A": 0.0024390243902439024,
+              "G_any": 0.0024390243902439024,
+              "G_top": 0.0024390243902439024,
+              "H2": 0.0024390243902439024,
+              "dimension": "answer_admitted",
+              "identities": 164,
+              "oracle_A_H2_labelled": 0.0024390243902439024,
+              "regime": "R2",
+              "stratum": "not_admitted"
+            }
+          ],
           "taxonomy": [
             {
               "arm": "A",
@@ -529,19 +777,19 @@
             {
               "arm": "A",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R1"
             },
             {
               "arm": "A",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R1"
             },
             {
               "arm": "A",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R1"
             },
             {
@@ -571,19 +819,19 @@
             {
               "arm": "G_any",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R1"
             },
             {
               "arm": "G_any",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R1"
             },
             {
               "arm": "G_any",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R1"
             },
             {
@@ -613,19 +861,19 @@
             {
               "arm": "G_top",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R1"
             },
             {
               "arm": "G_top",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R1"
             },
             {
               "arm": "G_top",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R1"
             },
             {
@@ -655,19 +903,19 @@
             {
               "arm": "H2",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R1"
             },
             {
               "arm": "H2",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R1"
             },
             {
               "arm": "H2",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R1"
             },
             {
@@ -697,19 +945,19 @@
             {
               "arm": "A",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R2"
             },
             {
               "arm": "A",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R2"
             },
             {
               "arm": "A",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R2"
             },
             {
@@ -739,19 +987,19 @@
             {
               "arm": "G_any",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R2"
             },
             {
               "arm": "G_any",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R2"
             },
             {
               "arm": "G_any",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R2"
             },
             {
@@ -781,19 +1029,19 @@
             {
               "arm": "G_top",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R2"
             },
             {
               "arm": "G_top",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R2"
             },
             {
               "arm": "G_top",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R2"
             },
             {
@@ -823,19 +1071,19 @@
             {
               "arm": "H2",
               "bucket": "answer_absent_mass_window",
-              "identities": 25,
+              "identities": 30,
               "regime": "R2"
             },
             {
               "arm": "H2",
               "bucket": "answer_excluded_candidate_source",
-              "identities": 685,
+              "identities": 710,
               "regime": "R2"
             },
             {
               "arm": "H2",
               "bucket": "no_usable_view_or_encoder",
-              "identities": 103,
+              "identities": 73,
               "regime": "R2"
             },
             {
@@ -873,6 +1121,10 @@
             "H2": {
               "mrr_at_25": 0.5610843521915335,
               "n": 250
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.8481288034188033,
+              "n": 250
             }
           },
           "R2": {
@@ -891,10 +1143,32 @@
             "H2": {
               "mrr_at_25": 0.6618572785668436,
               "n": 250
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.7597413611509264,
+              "n": 250
             }
           }
         },
         "route_diagnostics": {
+          "answer_admitted_conditional": {
+            "R1": {
+              "A": 0.8460128548381561,
+              "G_any": 0.8460128548381561,
+              "G_top": 0.8328062042821079,
+              "H2": 0.5633377030035477,
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.8515349431915696
+            },
+            "R2": {
+              "A": 0.669962865690574,
+              "G_any": 0.6685552745416645,
+              "G_top": 0.6230585525030771,
+              "H2": 0.6645153399265499,
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.7627925312760305
+            }
+          },
           "routes": {
             "R1|G_any": {
               "A_count": 250,
@@ -905,7 +1179,9 @@
               "identities": 250,
               "route_decisions": 250,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 0
+              "router_vs_A_wins": 0,
+              "router_vs_H2_losses": 5,
+              "router_vs_H2_wins": 127
             },
             "R1|G_top": {
               "A_count": 212,
@@ -916,7 +1192,9 @@
               "identities": 250,
               "route_decisions": 250,
               "router_vs_A_losses": 21,
-              "router_vs_A_wins": 5
+              "router_vs_A_wins": 5,
+              "router_vs_H2_losses": 0,
+              "router_vs_H2_wins": 106
             },
             "R2|G_any": {
               "A_count": 238,
@@ -927,7 +1205,9 @@
               "identities": 250,
               "route_decisions": 250,
               "router_vs_A_losses": 3,
-              "router_vs_A_wins": 2
+              "router_vs_A_wins": 2,
+              "router_vs_H2_losses": 64,
+              "router_vs_H2_wins": 54
             },
             "R2|G_top": {
               "A_count": 51,
@@ -938,9 +1218,101 @@
               "identities": 250,
               "route_decisions": 250,
               "router_vs_A_losses": 47,
-              "router_vs_A_wins": 34
+              "router_vs_A_wins": 34,
+              "router_vs_H2_losses": 32,
+              "router_vs_H2_wins": 10
             }
           },
+          "strata": [
+            {
+              "A": 0.8426288034188034,
+              "G_any": 0.8426288034188034,
+              "G_top": 0.8294749794649795,
+              "H2": 0.5610843521915335,
+              "dimension": "source",
+              "identities": 250,
+              "oracle_A_H2_labelled": 0.8481288034188033,
+              "regime": "R1",
+              "stratum": "enveda-np-examples"
+            },
+            {
+              "A": 0.6831944444444444,
+              "G_any": 0.6831944444444444,
+              "G_top": 0.6271527777777777,
+              "H2": 0.32529003267973855,
+              "dimension": "ion",
+              "identities": 40,
+              "oracle_A_H2_labelled": 0.6861111111111111,
+              "regime": "R1",
+              "stratum": "[M+CH2O2-H]-|negative"
+            },
+            {
+              "A": 0.8738429839391377,
+              "G_any": 0.8738429839391377,
+              "G_top": 0.8705639217315041,
+              "H2": 0.6385731381879255,
+              "dimension": "ion",
+              "identities": 182,
+              "oracle_A_H2_labelled": 0.8807569033530572,
+              "regime": "R1",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.8460128548381561,
+              "G_any": 0.8460128548381561,
+              "G_top": 0.8328062042821079,
+              "H2": 0.5633377030035477,
+              "dimension": "answer_admitted",
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.8515349431915696,
+              "regime": "R1",
+              "stratum": "admitted"
+            },
+            {
+              "A": 0.6672830142278117,
+              "G_any": 0.6658810534434979,
+              "G_top": 0.6205663182930647,
+              "H2": 0.6618572785668436,
+              "dimension": "source",
+              "identities": 250,
+              "oracle_A_H2_labelled": 0.7597413611509264,
+              "regime": "R2",
+              "stratum": "enveda-np-examples"
+            },
+            {
+              "A": 0.44165908029878614,
+              "G_any": 0.45268849206349204,
+              "G_top": 0.43243894993894993,
+              "H2": 0.42489774114774115,
+              "dimension": "ion",
+              "identities": 40,
+              "oracle_A_H2_labelled": 0.5242727411477411,
+              "regime": "R2",
+              "stratum": "[M+CH2O2-H]-|negative"
+            },
+            {
+              "A": 0.72732956586965,
+              "G_any": 0.7245823131223973,
+              "G_top": 0.6820336960814248,
+              "H2": 0.7311736923956227,
+              "dimension": "ion",
+              "identities": 182,
+              "oracle_A_H2_labelled": 0.8210133551748459,
+              "regime": "R2",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.669962865690574,
+              "G_any": 0.6685552745416645,
+              "G_top": 0.6230585525030771,
+              "H2": 0.6645153399265499,
+              "dimension": "answer_admitted",
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.7627925312760305,
+              "regime": "R2",
+              "stratum": "admitted"
+            }
+          ],
           "taxonomy": [
             {
               "arm": "A",
@@ -1155,6 +1527,10 @@
             "H2": {
               "mrr_at_25": 0.5502523991969503,
               "n": 250
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.8291926418026417,
+              "n": 250
             }
           },
           "R2": {
@@ -1173,10 +1549,32 @@
             "H2": {
               "mrr_at_25": 0.6526805771619685,
               "n": 250
+            },
+            "oracle_A_H2_labelled": {
+              "mrr_at_25": 0.7395608156963808,
+              "n": 250
             }
           }
         },
         "route_diagnostics": {
+          "answer_admitted_conditional": {
+            "R1": {
+              "A": 0.8263580740990379,
+              "G_any": 0.8263580740990379,
+              "G_top": 0.8112099631607073,
+              "H2": 0.5524622481897092,
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.8325227327335761
+            },
+            "R2": {
+              "A": 0.6456532583194013,
+              "G_any": 0.6426392414676808,
+              "G_top": 0.6107762641804536,
+              "H2": 0.6553017842991651,
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.7425309394541976
+            }
+          },
           "routes": {
             "R1|G_any": {
               "A_count": 1250,
@@ -1187,7 +1585,9 @@
               "identities": 250,
               "route_decisions": 1250,
               "router_vs_A_losses": 0,
-              "router_vs_A_wins": 0
+              "router_vs_A_wins": 0,
+              "router_vs_H2_losses": 7,
+              "router_vs_H2_wins": 137
             },
             "R1|G_top": {
               "A_count": 1029,
@@ -1198,7 +1598,9 @@
               "identities": 250,
               "route_decisions": 1250,
               "router_vs_A_losses": 34,
-              "router_vs_A_wins": 8
+              "router_vs_A_wins": 8,
+              "router_vs_H2_losses": 1,
+              "router_vs_H2_wins": 113
             },
             "R2|G_any": {
               "A_count": 1188,
@@ -1209,7 +1611,9 @@
               "identities": 250,
               "route_decisions": 1250,
               "router_vs_A_losses": 4,
-              "router_vs_A_wins": 2
+              "router_vs_A_wins": 2,
+              "router_vs_H2_losses": 74,
+              "router_vs_H2_wins": 60
             },
             "R2|G_top": {
               "A_count": 257,
@@ -1220,9 +1624,101 @@
               "identities": 250,
               "route_decisions": 1250,
               "router_vs_A_losses": 56,
-              "router_vs_A_wins": 42
+              "router_vs_A_wins": 42,
+              "router_vs_H2_losses": 40,
+              "router_vs_H2_wins": 10
             }
           },
+          "strata": [
+            {
+              "A": 0.8230526418026418,
+              "G_any": 0.8230526418026418,
+              "G_top": 0.8079651233080645,
+              "H2": 0.5502523991969503,
+              "dimension": "source",
+              "identities": 250,
+              "oracle_A_H2_labelled": 0.8291926418026417,
+              "regime": "R1",
+              "stratum": "enveda-np-examples"
+            },
+            {
+              "A": 0.6415656565656566,
+              "G_any": 0.6415656565656566,
+              "G_top": 0.5833573232323233,
+              "H2": 0.3107862448009507,
+              "dimension": "ion",
+              "identities": 40,
+              "oracle_A_H2_labelled": 0.6444823232323232,
+              "regime": "R1",
+              "stratum": "[M+CH2O2-H]-|negative"
+            },
+            {
+              "A": 0.8630554381515921,
+              "G_any": 0.8630554381515921,
+              "G_top": 0.8586229057698028,
+              "H2": 0.6290655632646498,
+              "dimension": "ion",
+              "identities": 182,
+              "oracle_A_H2_labelled": 0.8708484784446323,
+              "regime": "R1",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.8263580740990379,
+              "G_any": 0.8263580740990379,
+              "G_top": 0.8112099631607073,
+              "H2": 0.5524622481897092,
+              "dimension": "answer_admitted",
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.8325227327335761,
+              "regime": "R1",
+              "stratum": "admitted"
+            },
+            {
+              "A": 0.6430706452861238,
+              "G_any": 0.6400686845018101,
+              "G_top": 0.6083331591237318,
+              "H2": 0.6526805771619685,
+              "dimension": "source",
+              "identities": 250,
+              "oracle_A_H2_labelled": 0.7395608156963808,
+              "regime": "R2",
+              "stratum": "enveda-np-examples"
+            },
+            {
+              "A": 0.41708729791450383,
+              "G_any": 0.41811670967920966,
+              "G_top": 0.43466514041514037,
+              "H2": 0.4236175213675214,
+              "dimension": "ion",
+              "identities": 40,
+              "oracle_A_H2_labelled": 0.5037481199356199,
+              "regime": "R2",
+              "stratum": "[M+CH2O2-H]-|negative"
+            },
+            {
+              "A": 0.7078136998986757,
+              "G_any": 0.705066447151423,
+              "G_top": 0.6693212194621159,
+              "H2": 0.7216788711368263,
+              "dimension": "ion",
+              "identities": 182,
+              "oracle_A_H2_labelled": 0.8056736948351856,
+              "regime": "R2",
+              "stratum": "[M+H]+|positive"
+            },
+            {
+              "A": 0.6456532583194013,
+              "G_any": 0.6426392414676808,
+              "G_top": 0.6107762641804536,
+              "H2": 0.6553017842991651,
+              "dimension": "answer_admitted",
+              "identities": 249,
+              "oracle_A_H2_labelled": 0.7425309394541976,
+              "regime": "R2",
+              "stratum": "admitted"
+            }
+          ],
           "taxonomy": [
             {
               "arm": "A",
@@ -1511,9 +2007,9 @@
       }
     }
   },
-  "created_utc": "2026-09-24T16:52:09Z",
+  "created_utc": "2026-09-24T19:53:37Z",
   "diagnostic_interval_table": "experiments/exp005/tables/retrospective_intervals.csv",
-  "execution_commit": "ed7807dafb6a6da46cc98d1374cab45131a8ed06",
+  "execution_commit": "cf1f8c1c4c76d9b856b98ca5f23280990bb317df",
   "fresh_stages_authorized": false,
   "gates": {
     "G_any": {

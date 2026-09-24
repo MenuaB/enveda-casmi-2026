@@ -47,6 +47,13 @@ the tolerance. The complete metrics and descriptive paired intervals are in
 [retrospective metrics](../tables/retrospective_metrics.csv) and
 [intervals](../tables/retrospective_intervals.csv).
 
+Answer-admitted conditional metrics (which never control promotion), every
+source/ion/admitted stratum meeting the prespecified 30-identity minimum, and
+an explicitly labelled per-identity A/H2 oracle ceiling are in
+[conditional metrics](../tables/answer_admitted_conditional.csv) and
+[strata](../tables/retrospective_strata.csv). The oracle is diagnostic only:
+it is neither a route nor an eligible arm.
+
 ## Route and availability diagnostics
 
 On all-view broad R2, G_any chose A for 202/256 identities and G_top for 49/256;

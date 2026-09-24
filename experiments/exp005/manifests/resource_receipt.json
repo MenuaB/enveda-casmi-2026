@@ -1,12 +1,12 @@
 {
-  "created_utc": "2026-09-24T16:54:18Z",
+  "created_utc": "2026-09-24T19:55:27Z",
   "execution_scope": "S0 preflight and S1 cached retrospective only",
   "commands": [
     "PYTHONPATH=$PWD/experiments/exp005:$PWD .uv-analogue/bin/python -m casmi_exp005.run --stage preflight --config experiments/exp005/configs/exp005.yaml",
     "PYTHONPATH=$PWD/experiments/exp005:$PWD .uv-analogue/bin/python -m casmi_exp005.run --stage retrospective --config experiments/exp005/configs/exp005.yaml"
   ],
   "launch_and_terminal_receipts": "experiments/exp005/manifests/experiment_ledger.jsonl",
-  "final_retrospective_manifest_sha256": "b486818f2af2a663c93a5a2e5881c8f11e2463060c71be1699d1daa5308a7803",
+  "final_retrospective_manifest_sha256": "51397e788f7d91a68c206aba98a658eea66643d04c78f0bb06f7f79afd245ea5",
   "local_gpu_hours": 0.0,
   "scheduler_jobs_launched": [],
   "scheduler_job_wall_hours": 0.0,
@@ -16,6 +16,6 @@
   "fresh_predictions": 0,
   "notes": [
     "All S1 work reused verified EXP004 feature caches; no model fitting, encoder inference, cohort hydration, or sealed-confirmation access occurred.",
-    "One cache-evaluation implementation failure (a false assumption that a draw's route cannot vary with recomputed view features) was recorded, corrected without changing scientific definitions, and followed by four completed cache-only runs."
+    "One cache-evaluation implementation failure (a false assumption that a draw's route cannot vary with recomputed view features) was recorded, corrected without changing scientific definitions, and followed by five completed cache-only runs."
   ]
 }
