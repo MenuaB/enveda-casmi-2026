@@ -1,0 +1,171 @@
+experiment_id: casmi-exp004
+protocol_version: '0.1-design'
+implementation_status: design_only_no_runner
+protocol: docs/EXP004_PROTOCOL.md
+community_register: docs/COMMUNITY_INSIGHTS.md
+source_revision: e4ba5fa3a58397b3e1205df8b4fb554616c2c55a
+seed: 20260924
+seed_namespace: exp004-validation-factorial-v1
+
+scope:
+  current_task: design_and_documentation
+  local_execution_started: false
+  encoder_training: false
+  catalog_expansion: false
+  mass_window_search: false
+  feature_search: false
+  public_execution_in_core: false
+
+inheritance:
+  reference_config: configs/exp003.yaml
+  mode: explicit_resolution_before_execution_not_runtime_yaml_inheritance
+  freeze: [candidate_pool, encoder, shared_provider, reference_index, A, H2]
+  regenerate_if_exclusions_change: true
+  scorer_url: https://www.kaggle.com/code/metric/casmi-mean-reciprocal-rank
+  official_scorer_version: null
+  official_scorer_sha256: null
+  null_scorer_pin_blocks_new_accuracy_claims: true
+
+paths:
+  data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004
+  manifests: manifests/exp004
+  runs: runs/exp004
+  tables: tables/exp004
+  status: docs/EXP004_STATUS.md
+  report: reports/EXP004_REPORT.md
+
+cohorts:
+  retrospective_exp003: all_development_and_confirmation_exposed
+  np_diagnostic: enveda_np_examples_exposed_exclude_project_fit_ids
+  training: reuse_exp002_2048_identity_assignment
+  development_target: 256
+  confirmation_target: 512
+  exclude_all_prior_exposure_from_fresh: true
+  source_order: [enveda-180, drug_plus, gnps, massbank, mona, msdial, pluskal_ms2, riken, spectraverse]
+  source_assignment: ascending_identity_least_assigned_source_then_source_order_metadata_only
+  fresh_sampling: equal_source_quotas_hash_order_round_robin_remainder
+  sampling_uses_candidate_membership: false
+  max_raw_views: 16
+  grouping: inherit_exp003_source_identity_pseudogroup
+  source_membership_proves_np: false
+  fresh_timsTOF_np_availability: unresolved_do_not_substitute_broad_cohort
+  min_stratum_for_inference: 30
+  mass_bin_upper_edges_da: [200, 400, 600, 1200]
+  retained_view_bin_upper_edges: [1, 3, 8, 16]
+  bin_policy: right_closed_plus_overflow_and_missing
+
+references:
+  evaluation_regimes: [R1, R2]
+  R1: exclude_query_source_and_content_copies
+  R2: also_exclude_all_evaluation_cohort_canonical_identities
+  training_excludes: [fresh_development, fresh_confirmation, np_diagnostic]
+  training_R2_identity_folds: 5
+  public_encoder_training_exposure: unknown
+
+counts:
+  primary: up_to_3_anchor_preserving
+  primary_draws: 5
+  diagnostic_policies: [anchor_only, up_to_3_anchor_preserving, all_up_to_16]
+  keep_original_anchor: true
+  sample_without_replacement: true
+  restore_original_order_before_shared_provider: true
+  recompute_all_spectrum_dependent_features: true
+  diagnostic_exposed_subset_per_cohort: 128
+  fixed_all_view_candidates_diagnostic: true
+  treat_dummy_histogram_as_hidden_distribution: false
+  training_policy: all_up_to_16
+  confirmation_policies: [up_to_3_anchor_preserving, all_up_to_16]
+
+factorial:
+  arms:
+    B00: {mining: ordinary_hard, agreement: false}
+    B10: {mining: same_formula_preferred, agreement: false}
+    B01: {mining: ordinary_hard, agreement: true}
+    B11: {mining: same_formula_preferred, agreement: true}
+  frozen_anchors: [A, H2, F]
+  feature_dimension_base: 25
+  feature_dimension_augmented: 28
+  agreement_channels: [direct, analogue_power, fingerprint_raw]
+  agreement_pairs: [direct_analogue, direct_fingerprint, analogue_fingerprint]
+  agreement_transform: descending_average_tie_rank_q_then_pairwise_product
+  constant_or_single_candidate_q: 0.0
+  compute_on_full_candidate_list: true
+  hard_slots: 16
+  uniform_slots: 16
+  formula_preference_slots: 16
+  formula_shortfall: fill_with_ordinary_hard
+  formula_definition: rdkit_CalcMolFormula_on_canonical_structure_no_extra_cleanup
+  mining_score: frozen_fingerprint_raw
+  mining_tie_break: canonical_identity
+  uniform_seed_shared_across_feature_arms: true
+  inference_uses_answer_formula: false
+  train_only_naturally_present_positives: true
+  equal_total_weight_per_trainable_identity: true
+  positive_weight_per_query_regime: 0.5
+  negative_total_weight_per_query_regime: 0.5
+  redistribute_weight_over_available_regimes: true
+  max_model_fits: 4
+  extra_mining_rounds: 0
+  refit_after_selection: false
+  hyperparameters:
+    loss: log_loss
+    learning_rate: 0.03
+    max_iter: 500
+    max_leaf_nodes: 31
+    max_depth: 6
+    min_samples_leaf: 80
+    l2_regularization: 1.0
+    early_stopping: false
+    random_state: 20260918
+
+evaluation:
+  primary: R2_mrr_at_25_mean_over_5_three_view_draws_per_identity
+  safety: R1_same_count_policy
+  robustness: all_view_R1_R2
+  failures_receive_zero_credit: true
+  bootstrap_unit: canonical_identity_keep_all_arms_regimes_draws_together
+  bootstrap_resamples: 5000
+  bootstrap_seed: 20260924
+  development_intervals: descriptive_not_confirmatory
+  select_from: [B10, B01, B11]
+  min_R2_gain_vs_A: 0.010
+  min_R2_gain_vs_B00: 0.005
+  max_R1_loss_vs_A: 0.010
+  max_all_view_R2_loss_vs_A: 0.010
+  np_safety_min_nonfit_identities: 100
+  np_safety_max_R2_point_loss_vs_A: 0.010
+  selection_tie_margin: 0.002
+  selection_tie_order: [B10, B01, B11]
+  confirmation_superiority_ci_two_sided: 0.975
+  confirmation_superiority_contrasts: [selected_minus_A, selected_minus_B00]
+  confirmation_superiority_ci_lower_gt: 0.0
+  confirmation_R1_ci_two_sided: 0.95
+  confirmation_R1_ci_lower_gt: -0.010
+  confirmation_once_selected_only: true
+  skip_confirmation_if_no_eligible_arm: true
+  max_matched_inference_runtime_ratio_vs_A: 1.5
+
+resources:
+  status: proposed_execution_ceilings_not_measured_use
+  max_aggregate_cpu_workers: 8
+  max_ram_gib_per_job: 48
+  max_gpus: 1
+  gpu_gres: gpu:h100:1
+  excluded_gpu_models: [RTX_A6000]
+  max_local_gpu_hours: 8
+  max_sum_job_wall_hours: 32
+  max_job_walltime: '04:00:00'
+  max_incremental_disk_gib: 25
+  max_download_gib: 2
+  profile_queries: 64
+  score_driven_downscaling: false
+
+public_extension:
+  included_in_current_task: false
+  required_for_core_completion: false
+  requires_applicable_user_authorization: true
+  requires_local_gates_and_dynamic_parity: true
+  proposed_max_scientific_submissions: 2
+  proposed_arms: [A, selected]
+  proposed_max_kaggle_gpu_hours: 6
+  freeze_both_before_first_score: true

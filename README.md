@@ -1,5 +1,12 @@
 # CASMI experiment 001: establish the evidence for the next research decision
 
+Current planning: [EXP004 protocol](docs/EXP004_PROTOCOL.md),
+[planning configuration](configs/exp004.yaml), and
+[implementation status](docs/EXP004_STATUS.md).
+The reusable [community insights register](docs/COMMUNITY_INSIGHTS.md) preserves
+ideas and negative results across experiments, including deferred work.
+The original EXP001 handoff below is historical context.
+
 Prepared for Menua Bedrosian • 16 September 2026
 
 This is a server-agent handoff, not a report of experiments already run. It contains a detailed protocol, autonomous working instructions, configuration, documentation templates, two small inspection utilities, and snapshots of the two preceding research documents. The agent must implement and execute the actual analysis and baselines on your server.

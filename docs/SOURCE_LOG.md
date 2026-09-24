@@ -2,6 +2,11 @@
 
 Keep concise summaries with links, retrieval dates and versions. Do not commit full copied discussions or secrets. Add one row per consequential claim and its verification status.
 
+Cross-experiment research leads now live in `docs/COMMUNITY_INSIGHTS.md`.
+The dated rows below remain historical evidence. In particular, CI-001 records
+the host's September 23 link to an official metric notebook, superseding the
+earlier source-availability limitation; executable parity is still to be run.
+
 | Claim | Source | Evidence category | Locally checked? | Consequence |
 | --- | --- | --- | --- | --- |
 | Training file was corrected for water-loss adducts | https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741471 | Previously reviewed staff statement | Pending actual release audit | Pin refreshed file; check ion arithmetic |

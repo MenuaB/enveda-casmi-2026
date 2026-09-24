@@ -1,0 +1,234 @@
+# Community insights and research backlog
+
+Last reviewed: **2026-09-24**. This register belongs to the project, not to one
+experiment. Keep useful off-track ideas and negative results here. An entry is
+not an instruction to change the active experiment or evidence of reproduction.
+
+## Maintenance
+
+- Use stable `CI-NNN` IDs. Record the source, publication/comment date, access
+  date, evidence type, claim, limitation, relevance, and smallest useful check.
+- Separate host clarification, participant measurement, participant hypothesis,
+  local verification, and our proposed inference. Scores in titles are historical
+  author claims, not verified current leaderboard positions.
+- Preserve entries after rejection or deferral. Append dated updates, linking the
+  experiment/artifact that tested them; do not silently replace negative results.
+- Status vocabulary: `actionable`, `diagnostic`, `backlog`, `already addressed`,
+  `unverified lead`, `superseded`. Off-track does not mean unimportant.
+- Before designing another experiment, review this file. Promote a claim into a
+  frozen protocol only with explicit measurements, controls, and scope.
+- Store concise paraphrases, not copies of entire discussions. Link exact
+  comments where possible. Public discussion access does not authorize posting.
+
+All entries below were accessed on 2026-09-24. The main discussion bodies and
+comments were read through Kaggle's public discussion read endpoints where the
+web text extractor returned empty pages. Coverage is a targeted review, not a
+claim to have read every forum or Discord message.
+
+## Index
+
+| ID | Topic | Status | Current use |
+| --- | --- | --- | --- |
+| CI-001 | Official scorer and empty-entry ranks | actionable | EXP004 prerequisite |
+| CI-002 | Canonical identities differ from shipped keys | already addressed | Verify against official scorer |
+| CI-003 | Offline gains can reverse publicly | diagnostic | Validation design |
+| CI-004 | Spectra-per-molecule sensitivity | actionable | EXP004 count diagnostic |
+| CI-005 | Same-formula ranking failures | actionable | EXP004 mining factor |
+| CI-006 | Weak marginal gains from chemistry features | backlog | Avoid repeating uninformative tests |
+| CI-007 | Library adduct/precursor quality | diagnostic | EXP004 failure taxonomy; later training cleanup |
+| CI-008 | Four-channel ensemble and agreement features | actionable | EXP004 limited agreement factor |
+| CI-009 | Candidate expansion can dilute ranking | backlog | Future catalog/generator experiment |
+| CI-010 | Unknown novelty-class shares | diagnostic | No guessed validation weights |
+| CI-011 | Open weights and upstream data licenses | backlog | Future checkpoint selection |
+| CI-012 | Private external compute | backlog | Future infrastructure choice |
+| CI-013 | Hidden inputs and submission failures | already addressed | Preserve dynamic deployment gate |
+| CI-014 | MIST/ICEBERG and DreaMS leads | backlog | Later representation study |
+| CI-015 | Harmonized MassBank resource | unverified lead | Future reference-library inventory |
+
+## CI-001 — official scoring implementation is available
+
+- Source: [host reply, September 23](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742274#3527095);
+  [linked official metric notebook](https://www.kaggle.com/code/metric/casmi-mean-reciprocal-rank).
+- Evidence: host clarification. Empty list entries are removed before ranks are
+  assigned; the host links evaluation code. Class 3 is absent from both PubChem
+  and COCONUT, resolving an ambiguity in the data-page wording.
+- Limitation: the notebook implementation/version has not yet been downloaded
+  and executed in this review. This is not a local scorer-parity result.
+- Check/use: pin and run the official scorer against our normalizer and list
+  parser, including duplicate/invalid SMILES and tautomer cases. EXP004 stage S0.
+- Update: the September 16–17 entries in `SOURCE_LOG.md` saying executable scorer
+  parity was blocked describe that earlier inspection; they are now superseded
+  as a statement of source availability, not as a historical record.
+
+## CI-002 — shipped identity keys are not necessarily scorer identities
+
+- Source: [participant comment, September 24](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742042#3527520).
+- Claim: among 66,490 source-distinct NP-library structures, 2,904 keys changed
+  after tautomer canonicalization and the set collapsed to 63,449 identities.
+- Evidence/limit: participant measurement; its cohort and counts are not locally
+  reproduced. This affects exclusion, candidate deduplication, and scoring.
+- Local context: we already use canonicalized InChIKey14. The earlier local audit
+  recorded 71,341/2,539,608 row-key differences (`docs/SOURCE_LOG.md`); that is a
+  different denominator, not verification of the participant's numbers.
+- Check/use: scorer parity plus deliberate tautomer-overlap leakage fixtures.
+
+## CI-003 — stronger offline fingerprint prediction did not transfer
+
+- Source: [plateau thread, September 19](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055),
+  [fine-tuning update, September 22](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3526728).
+- Claim: timsTOF fine-tuning improved held-out hard-negative top-1 for both
+  encoders, but public MRR fell from 0.337 to 0.328.
+- Evidence/limit: participant measurement, not a controlled replication here.
+  Instrument matching also changes chemistry exposure because enveda-180
+  dominates timsTOF training rows. It does not identify the cause of EXP003.
+- Check/use: separate source/instrument, candidate survival, and view-count
+  effects before encoder fine-tuning. Keep fingerprint accuracy secondary to MRR.
+
+## CI-004 — spectrum-count matching changes aggregation effect sizes
+
+- Source: [participant reply, September 19](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3525963).
+- Claim: an aggregation gain decreased from +0.019 to +0.0065 after view-count
+  matching; one resampling draw was unstable. The author recommends at least
+  five draws and reporting realized counts after clipping to available spectra.
+- Evidence/limit: participant measurement. Their target came from the dummy
+  fixture; its exact histogram is not a verified hidden-test distribution.
+- Check/use: EXP004 uses fixed 1/3/all-available count stress tests and five
+  paired draws. Recompute every spectrum-dependent feature, not just logits.
+  Separate candidate/mass effects from fixed-candidate ranking effects.
+
+## CI-005 — same-formula blockers can dominate in-domain ranking errors
+
+- Source: [September 19 reply](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3525963),
+  [independent participant analysis, September 21](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3526586).
+- Claim: one 250-NP cohort had only four candidate-recall failures; another
+  oracle removed same-formula blockers and moved MRR from 0.7315 to 0.9869.
+  Many blockers had a different scaffold, despite sharing molecular formula.
+- Evidence/limit: participant measurements and explicitly oracle analyses;
+  highly covered common-NP cohorts do not represent hidden novelty proportions.
+  Our EXP003 candidate survival was 231/512, so their bottleneck cannot simply
+  be assumed for our broader cohort.
+- Check/use: local failure taxonomy first; test same-formula negative mining
+  against a matched ordinary-hard-negative refit. Answer formulas are permitted
+  only in training/post-hoc diagnostics, never query-time candidate filtering.
+
+## CI-006 — standalone chemical separation often adds little to the ranker
+
+- Source: [September 21 negative results](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3526586),
+  [September 22 fragmentation check](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3526728).
+- Claim: connectivity, formula gates, collision-energy depth, neutral-loss,
+  ring-cut, and lightweight fragmentation signals often had negligible or
+  negative marginal MRR despite apparently useful selected-pair discrimination.
+  A halogen-isotope negative control also failed to mimic the background peaks.
+- Evidence/limit: participant results, some small selected cohorts. They do not
+  rule out all fragmentation models or establish an immutable retrieval ceiling.
+- Future use: require an incremental comparison against the deployed ranker,
+  coverage denominators, and a plausible negative control. Do not prioritize
+  another broad hand-crafted chemistry-feature sweep without a new hypothesis.
+
+## CI-007 — external-library adduct quality may be a training issue
+
+- Source: [September 19 analysis and September 24 question](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742087).
+- Claim: many external-library mass inconsistencies could be reconciled with
+  another adduct, frequently formate; all 250 enveda-np-examples molecules
+  survived under their labeled adducts. A later commenter asks how much reflects
+  low-resolution measurements instead of mislabeling.
+- Evidence/limit: participant measurement; competing explanation unresolved.
+  Zero failures on those 250 does not guarantee clean hidden labels.
+- Check/use: stratify mass-filter misses by source, adduct, and instrument.
+  Defer relabeling/down-weighting training rows and alternative-adduct expansion
+  to a separate experiment; a ppm discrepancy alone is not proof of bad labels.
+
+## CI-008 — ensemble and evidence agreement are candidates, not reproduced gains
+
+- Source: [author method, September 17](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741745).
+- Claim: four evidence channels, fingerprint models, a 31-feature ranker ensemble,
+  and altered retrieval settings; title reports 0.339 at the time of posting.
+- Local source inspection already recorded in `docs/EXP002_WRAPUP_HANDOFF.md`:
+  six agreement features, encoder ensemble, four seeds/two regime weights,
+  8.5 ppm, 100 analogues, power four, candidate cap 80. Some prose claims were
+  not implemented in the inspected notebook; it was not reproduced here.
+- Check/use: EXP004 tests only three precisely specified pairwise agreement
+  features, with a matched refit and unchanged candidate/retrieval semantics.
+  This is our ablation, not a reproduction of that author's complete system.
+
+## CI-009 — broader catalogs and generated candidates can displace correct hits
+
+- Source: [author's negative results, September 17](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741745),
+  [derivative-candidate trial, September 19](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055).
+- Claim: indiscriminate PubChem expansion harmed ranking; derivative generation
+  did not improve one participant's public result. More candidates are not
+  automatically a better top-25 list.
+- Evidence/limit: participant experiments without a reproduced controlled
+  comparison here; no conclusion about all generators or all catalog extensions.
+- Future use: score added-answer coverage separately from displacement of
+  previously correct hits, recomputing all candidate-relative features.
+
+## CI-010 — neither novelty proportions nor a universal score noise floor are known
+
+- Source: [CV/LB discussion, September 16](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741597),
+  [plateau discussion, September 19–22](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055).
+- Claim: proposed class shares are inferred from leaderboard behavior; one
+  comment's simple Class-2 calculation does not produce its claimed proportion.
+  Other authors attribute roughly 0.006 variability to refitting/random seeds.
+- Evidence/limit: speculative mixture estimates and participant variability.
+  These do not estimate grader noise for our frozen deterministic models.
+- Use: report R1/R2 separately, never choose weights from guessed hidden shares,
+  and do not dismiss EXP003's -0.007 as noise. Mixing the two positive local
+  H2-minus-A point estimates alone cannot yield a negative expected difference.
+
+## CI-011 — public model weights do not settle upstream license compatibility
+
+- Source: [host clarification, September 20](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742193#3526290),
+  [related September 23 participant reply](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742275#3527137).
+- Evidence: host says open weights are not blanket-approved; distribution must
+  comply with training-data licenses. The later reply repeats this guidance.
+- Future use: when choosing new MIST/ICEBERG/other weights, inspect provenance and
+  applicable terms rather than treating an MIT/Apache label as a complete audit.
+  No checkpoint has been approved or rejected by this register.
+
+## CI-012 — private third-party compute has host clarification
+
+- Source: [host discussion, September 18–19](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/741876).
+- Evidence: host permits private cloud processing/training of competition data;
+  the discussion includes a private Hugging Face storage/compute example.
+- Future use: infrastructure option if local scheduling becomes limiting.
+  This is competition guidance, not authorization to create accounts, spend
+  money, or upload the user's files. Recheck current terms when applicable.
+
+## CI-013 — successful visible execution does not validate hidden execution
+
+- Source: [September 22 failure report and September 23 staff reply](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742463).
+- Claim: a participant's full pipeline failed hidden reruns despite interactive
+  success; staff linked general debugging guidance, not a diagnosed grader bug.
+- Local verification: EXP003 independently exposed fixture-only logits caches;
+  the dynamic repair scored. Preserve `docs/EXP003_DEPLOYMENT_LESSONS.md` gates.
+- Future use: synthetic new IDs/row counts, dynamic features, pinned assets,
+  exact local parity, completed notebook, and a recorded nonblank score.
+
+## CI-014 — alternative learned representations remain an open lead
+
+- Source: [DreaMS/ICEBERG tests, September 21](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3526586),
+  [MIST suggestion, September 22](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055#3526994).
+- Claim: one author found DreaMS weak on their actual blocked pairs and small
+  ICEBERG marginal gain; another reports limited MIST traction without a measured
+  ablation. A pairwise result is not an upper bound on every learned adaptation.
+- Status: backlog, not ruled out. Require checkpoint/source provenance, input
+  compatibility (including whether a formula is required), and a paired local
+  reranking evaluation before investing in a new representation pipeline.
+
+## CI-015 — harmonized MassBank spectra resource
+
+- Source: [discussion listing](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion?sort=undefined)
+  surfaced a Samar Talwar post titled “139K harmonized MassBank spectra + fingerprints”.
+- Evidence: listing-only lead; exact posting date, thread body, asset revision,
+  licenses, and extra identity coverage were not verified in this review.
+- Future use: locate the underlying release, deduplicate against our full
+  training/reference assets, and measure genuinely added spectra/identities.
+  Do not count 139K advertised rows as 139K new reference observations.
+
+## Update log
+
+- 2026-09-24: created a cross-experiment register from the targeted community
+  review. CI-001/003/004/005/008 inform EXP004; other leads remain available for
+  later work. No community model or scientific claim was reproduced in this
+  documentation task.

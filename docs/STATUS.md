@@ -262,3 +262,25 @@ Update with the exact environment activation, working directory, stage command, 
 - Start with `cat docs/EXP002_EXECUTION_HANDOFF.md`. Exact config is `configs/exp002.yaml`; verified/pinned inputs are in `manifests/exp002/input_snapshot.json`; ongoing execution status belongs in `docs/EXP002_STATUS.md`.
 - Source revision at preparation: 81e7654; this entry is contained in the subsequent handoff commit. No EXP002 runner/model exists yet. No compute jobs, downloads of data/models, new predictions or submissions were started; EXP001 remains unchanged.
 - Executor owns the implementation and first real pilot fit. No need to seek repeated authorization for the explicitly granted actions. Local Git only; no remote backup configured.
+
+## EXP004 design prepared (2026-09-24)
+
+- Current stage: design/documentation complete; EXP003 remains complete and
+  unchanged. Read `docs/EXP004_STATUS.md` for the new planning status.
+- Source revision: `e4ba5fa3a58397b3e1205df8b4fb554616c2c55a`; this entry is in
+  the subsequent local planning commit on `exp/004-design-20260924`.
+- New reusable record: `docs/COMMUNITY_INSIGHTS.md` (including deferred leads).
+- Planned experiment: failure taxonomy, view-count sensitivity, and a four-arm
+  factorial reranker comparison. `configs/exp004.yaml` is design-only; no runner.
+- Jobs, fits, predictions and submissions started here: none. Proposed unused
+  local ceilings: 8 H100 GPU-hours, 32 summed job-wall-hours, 25 GiB disk, 2 GiB
+  downloads. Historical resource budgets are not reinterpreted.
+- Preconditions for execution: official scorer version/parity, complete exposure
+  union, metadata-only cohort/draw freeze, scoped implementation and its tests.
+  No fresh target-domain NP cohort is established; exposed NP diagnostics do not
+  become confirmation by re-splitting.
+- Exact next command: `cat docs/EXP004_PROTOCOL.md`. Implement S0 next; do not
+  invoke an invented EXP004 command or pass its config to the EXP003 runner.
+- Validation: planning YAML, links, protocol/config consistency, and whitespace.
+  No executable code changed. Unrelated Slurm logs preserved; no Git remote or
+  remote backup configured.

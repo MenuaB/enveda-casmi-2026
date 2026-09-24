@@ -40,6 +40,12 @@ Treat context documents as hypotheses and background, not authoritative observat
 
 ## Documentation and scientific discipline
 
+- Keep cross-experiment community findings in `docs/COMMUNITY_INSIGHTS.md`.
+  Before designing a new experiment, review that register. When reading useful
+  public discussions, add dated, linked entries with evidence type, limitations,
+  verification status, and a possible future check, even when off-track for the
+  current experiment. Preserve deferred and negative findings; append local
+  validation results rather than silently rewriting the original claim.
 - Update `docs/STATUS.md` after every stage, major failure, scope change, and at least every 60 minutes of active work. It must contain the current stage, latest commit, running jobs, budget remaining, blockers, and the exact next command.
 - Append decisions and run records; never erase a negative result to present a cleaner story. Mark superseded or invalidated outputs and explain why.
 - Never use labels, answer formulas, structures, source-derived answer flags, or held-out candidate memberships to choose deployable predictions. Label access is allowed only for splitting, training where authorized, post-hoc scoring, and explicitly labelled oracle diagnostics.

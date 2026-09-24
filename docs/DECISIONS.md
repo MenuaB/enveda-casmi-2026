@@ -393,3 +393,26 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
   semantic-repair variant. Do not combine it silently with compiled scoring, refit the model, or
   consume an additional scored submission until its development candidate/feature/rank effects
   have been separately recorded.
+
+## EXP004 planning — keep a reusable community record and separate factor effects
+
+- Date: 2026-09-24; source revision `e4ba5fa3a58397b3e1205df8b4fb554616c2c55a`.
+- User requested a separate persistent record of community insights, including
+  ideas outside the active track, and an EXP004 design evaluating several things.
+- Decision: create `docs/COMMUNITY_INSIGHTS.md` and require maintenance in
+  `AGENTS.md`; preserve historical `SOURCE_LOG.md` entries and link updated facts.
+- Design: candidate-failure taxonomy and view-count/source diagnostics share
+  fixed inference assets with a four-fit 2x2 comparison of same-formula hard
+  negatives and three channel-agreement features. Use B00 as a matched refit;
+  measure interactions rather than assume the factors are uncorrelated.
+- Rationale: EXP003 has zero fresh source-defined test-like NP identities and
+  45.1% confirmation candidate survival, while new community examples often have
+  much higher coverage. Their ranking diagnosis is a hypothesis to test here.
+- Evidence: EXP003 report/manifests and community CI-001 through CI-015. The
+  official metric source is now linked by the host; executable parity is pending.
+- Scope: design/documents only. No fits, jobs, new predictive outcomes or public
+  submissions. Config `0.1-design` is not executable; S0 must resolve source pins
+  and the implementation must be committed before future comparisons.
+- Confirmation: all prior outcomes remain exposed; only a new canonical-identity
+  holdout may support new ranker confirmation. The existing NP set stays
+  exploratory. No guessed hidden novelty weights or universal score noise floor.
