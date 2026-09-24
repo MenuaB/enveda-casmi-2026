@@ -14,7 +14,12 @@ cd "$ROOT"; mkdir -p /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experimen
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8
 PYTHONPATH="$ROOT/experiments/exp004:$ROOT" .uv-analogue/bin/python - <<'PY'
 from pathlib import Path
-from casmi_exp004.run import load_config
+from casmi_exp004.run import load_config, ledger
 from casmi_exp004.compute import run
-run(load_config(Path('experiments/exp004/configs/exp004.yaml')))
+config = load_config(Path('experiments/exp004/configs/exp004.yaml'))
+try:
+    run(config)
+except Exception as exc:
+    ledger(config, 'S2_S4_core', 'failed', error=repr(exc))
+    raise
 PY

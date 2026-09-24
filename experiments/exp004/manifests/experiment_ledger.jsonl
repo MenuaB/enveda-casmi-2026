@@ -2,3 +2,4 @@
 {"manifest_sha256": "d31ea61aefe76495329e4f4d02ea86531990f8147d1b81bd5e93b88901f5f084", "stage": "S0_preflight", "status": "completed", "timestamp_utc": "2026-09-24T10:41:03Z"}
 {"manifest_sha256": "6ac36ff800d3814b2805446c0dedebd581f2bdc440c06bd4fa833a4efa4fefe4", "stage": "S1_freeze", "status": "completed", "timestamp_utc": "2026-09-24T10:41:27Z"}
 {"manifest_sha256": "316d4a3abea4a375aef268c4444bdf2a1a6482ec1f6f52c0f7f58012d3a95091", "stage": "S0_profile", "status": "completed", "timestamp_utc": "2026-09-24T10:41:27Z"}
+{"error": "FileNotFoundError: private runtime directory was not created before the first query-subset parquet write; no feature, fit, or prediction output was produced", "job_id": "283777", "stage": "S2_S4_core", "status": "failed_repaired", "timestamp_utc": "2026-09-24T10:44:00Z"}

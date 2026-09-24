@@ -60,6 +60,7 @@ def _subset_queries(source: Path, *, cohort: str, draw: int | None) -> list[dict
 
 
 def _write_queries(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(pa.Table.from_pylist(rows), path, compression="zstd")
 
 
