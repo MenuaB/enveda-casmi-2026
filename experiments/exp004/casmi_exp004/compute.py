@@ -11,6 +11,7 @@ import hashlib
 import json
 import time
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import joblib
@@ -256,4 +257,97 @@ def run_one_view_diagnostic(config: dict) -> dict:
     }
     atomic_json(mpath(config, "d2_one_view.json"), payload)
     ledger(config, "S2_D2_one_view", "completed", manifest_sha256=sha256(mpath(config, "d2_one_view.json")))
+    return payload
+
+
+def run_retrospective_d1(config: dict) -> dict:
+    """Classify every exposed EXP003 evaluation identity without refitting."""
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    from casmi_exp003.run import _candidate_pool
+    from casmi_exp003.shared import source_eligible
+    import joblib
+    import pyarrow.parquet as pq
+
+    exp3 = yaml.safe_load((repo() / "configs/exp003.yaml").read_text())
+    pool = _candidate_pool(exp3)
+    pool_index = pool["identity_to_index"]
+    split = json.loads((repo() / exp3["paths"]["manifests"] / "inventory_and_split.json").read_text())
+    query_source = {str(row["identity"]): str(row["query_source"])
+                    for row in pq.read_table(split["assignments_path"]).to_pylist()
+                    if row["cohort"] in {"development", "confirmation"}}
+
+    @lru_cache(maxsize=None)
+    def formula(identity: str) -> str | None:
+        index = pool_index.get(identity)
+        if index is None:
+            return None
+        molecule = Chem.MolFromSmiles(str(pool["smiles"][index]))
+        return CalcMolFormula(molecule) if molecule is not None else None
+
+    preflight = json.loads((repo() / "manifests/exp003/preflight.json").read_text())
+    models = {arm: joblib.load(spec["path"]) for arm, spec in preflight["models"].items() if arm in {"A", "H2"}}
+    taxonomy: dict[str, dict[str, Counter[str]]] = defaultdict(lambda: defaultdict(Counter))
+    strata: dict[str, Counter[str]] = defaultdict(Counter)
+    oracle: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    denominator: Counter[str] = Counter()
+
+    for cohort in ("development", "confirmation"):
+        details = json.loads((Path(exp3["paths"]["output_data_root"]) / "evaluations" / f"{cohort}.json").read_text())["details"]
+        feature_records = np.load(Path(exp3["paths"]["output_data_root"]) / "features" / f"{cohort}.npz", allow_pickle=True)["records"]
+        records = {(str(item[0]), str(item[1])): item for item in feature_records}
+        for detail in details:
+            if detail["regime"] != "R2":
+                continue
+            identity, regime = str(detail["identity"]), str(detail["regime"])
+            denominator[cohort] += 1
+            source = str(detail.get("anchor_adduct") or "missing_adduct")
+            for arm in models:
+                if detail.get("status") != "supported":
+                    bucket = "no_usable_view_or_encoder"
+                elif not detail.get("full_catalog_answer_present", False):
+                    bucket = "answer_absent_full_pool"
+                elif not source_eligible(pool["sources"][pool_index[identity]], query_source[identity]):
+                    bucket = "answer_excluded_candidate_source"
+                elif not detail.get("mass_filter_answer_present", False):
+                    bucket = "answer_absent_mass_window"
+                elif detail.get(f"{arm}_rank") is None or int(detail[f"{arm}_rank"]) > 25:
+                    bucket = "admitted_rank_over_25"
+                elif int(detail[f"{arm}_rank"]) == 1:
+                    bucket = "rank_1"
+                else:
+                    bucket = "rank_2_to_25"
+                taxonomy[cohort][arm][bucket] += 1
+                strata[f"{cohort}|{arm}|{source}|{bucket}"] += 1
+
+            record = records[(identity, regime)]
+            candidate_ids, features, positions = np.asarray(record[2], dtype=object), np.asarray(record[3]), np.asarray(record[4])
+            if len(positions) != 1:
+                continue
+            positive = int(positions[0]); truth_formula = formula(identity)
+            for arm, model in models.items():
+                scores = model.predict_proba(features)[:, 1]
+                order = np.lexsort((np.asarray(candidate_ids, str), -scores))
+                retained = [index for index in order if index == positive or formula(str(candidate_ids[index])) != truth_formula]
+                oracle_rank = retained.index(positive) + 1
+                observed = float(detail.get(f"{arm}_mrr", 0.0))
+                oracle_value = 1.0 / oracle_rank if oracle_rank <= 25 else 0.0
+                oracle[f"{cohort}|{arm}"]["observed"].append(observed)
+                oracle[f"{cohort}|{arm}"]["oracle"].append(oracle_value)
+
+    payload = {
+        "stage": "S2_D1_retrospective",
+        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "denominator_R2": dict(denominator),
+        "taxonomy_R2": {cohort: {arm: dict(counts) for arm, counts in arms.items()} for cohort, arms in taxonomy.items()},
+        "adduct_bucket_counts_R2": dict(strata),
+        "oracle_same_formula_removal_R2": {
+            key: {"n_candidate_present": len(values["observed"]), "observed_mrr_at_25": float(np.mean(values["observed"])),
+                  "oracle_mrr_at_25": float(np.mean(values["oracle"])), "headroom_mrr_at_25": float(np.mean(values["oracle"]) - np.mean(values["observed"]))}
+            for key, values in oracle.items()
+        },
+        "scope": "exposed EXP003 development and confirmation traces; post-hoc oracle never enters prediction or selection",
+    }
+    atomic_json(mpath(config, "d1_retrospective.json"), payload)
+    ledger(config, "S2_D1_retrospective", "completed", manifest_sha256=sha256(mpath(config, "d1_retrospective.json")))
     return payload
