@@ -1,0 +1,20 @@
+experiment_id: casmi-exp004-wrapup
+source_execution_commit: 0c8379851240e5abe2460da85a1db167ec338275
+seed: 20260924
+bootstrap_resamples: 5000
+paths:
+  experiment_root: experiments/exp004
+  data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004
+  manifests: experiments/exp004/manifests/wrapup
+  tables: experiments/exp004/tables/wrapup
+  private_wrapup: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/wrapup
+limits:
+  max_additional_h100_hours: 2
+  max_additional_job_wall_hours: 8
+  max_additional_disk_gib: 5
+  max_cpu_workers: 8
+boundaries:
+  confirmation_sealed: true
+  fitting: false
+  reselection: false
+  submissions: false
