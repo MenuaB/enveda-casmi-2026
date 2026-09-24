@@ -1,0 +1,5 @@
+cohort,arm,no_usable_view_or_encoder,answer_absent_full_pool,answer_excluded_candidate_source,answer_absent_mass_window,admitted_rank_over_25,rank_2_to_25,rank_1,total
+development,A,21,1,114,9,6,45,60,256
+development,H2,21,1,114,9,3,27,81,256
+confirmation,A,70,2,188,21,6,69,156,512
+confirmation,H2,70,2,188,21,4,49,178,512

@@ -38,10 +38,21 @@ ranks 2--25, and 67 at rank 1. They sum to the complete 256-identity
 denominator; see
 [`failure_taxonomy_development_r2_a.csv`](../tables/failure_taxonomy_development_r2_a.csv).
 
-The full end-to-end five-draw versus all-view comparison is reported above.
-The optional one-view/fixed-candidate diagnostic and retrospective exposed
-cohort expansion were not run after the primary factorial selection failed;
-they cannot alter the closed selection or justify opening confirmation.
+The full end-to-end count result is in
+[`d2_view_count_a_h2.csv`](../tables/d2_view_count_a_h2.csv). For R2, A moves
+from 0.28714 (one anchor view) to 0.29021 (five three-view draws) to 0.29513
+(all views); H2 is 0.32371, 0.32233, and 0.32479 respectively. Sixteen
+identities had no usable anchor view; the other 240 realized one retained view.
+The optional fixed-all-view-candidate isolation diagnostic was not run because
+it cannot alter the closed selection.
+
+Retrospective exposed EXP003 traces now have complete R2 A/H2 taxonomies across
+their 256 development and 512 confirmation identities; see
+[`retrospective_failure_taxonomy_r2.csv`](../tables/retrospective_failure_taxonomy_r2.csv).
+Candidate-source eligibility is the dominant failure class (114/256 development
+and 188/512 confirmation for both arms). A same-formula-removal oracle has been
+recorded only as post-hoc headroom in `d1_retrospective.json`; it never enters
+training, selection, or deployment.
 
 Source balancing was successful: development has 28--29 identities in each of
 the nine predeclared sources. It retained 88 one-view identities and 39 with
@@ -57,11 +68,11 @@ identities before predictive outcomes. EXP004 regenerated its feature caches
 instead of reusing EXP003 caches with incompatible exclusions.
 
 Slurm jobs 283777, 283782, 284296, 284421, 284465, 284500, 284510, and 284512
-used 2:10:56 summed job-wall time, including 1:37:36 for the cancelled
-resumable parent and 1:21 for failed setup/summary attempts. The four resumed
-draw jobs plus completed consolidation total 0:31:59. Each allocation requested
-one H100 and eight CPUs; no Kaggle GPU time, private notebook run, or accepted
-submission was used. The failed summary attempt was repaired by importing
+used 2:20:38 summed job-wall time, including 1:37:36 for the cancelled
+resumable parent and 1:30 for failed setup/summary/diagnostic attempts. The four resumed
+draw jobs plus completed consolidation total 0:31:59. GPU allocations requested
+one H100 and eight CPUs; retrospective jobs used the CPU partition. No Kaggle
+GPU time, private notebook run, or accepted submission was used. The failed summary attempt was repaired by importing
 `defaultdict`, tested, and rerun unchanged.
 
 These are local, pinned-rule results. They do not establish hidden-test

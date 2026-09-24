@@ -14,3 +14,4 @@
 {"error": "AttributeError(\"'int' object has no attribute 'items'\")", "slurm_job_id": "284770", "stage": "S2_D1_retrospective", "status": "failed", "timestamp_utc": "2026-09-24T13:40:17Z"}
 {"manifest_sha256": "9d31d1edb6cd2f495189c116349f892b0f1e951b6bd162a1c57d0f1fbbe626c2", "slurm_job_id": "284777", "stage": "S2_D1_retrospective", "status": "completed", "timestamp_utc": "2026-09-24T13:41:30Z"}
 {"reason": "H2 ranks were not present in the historical EXP003 confirmation detail file and must be recomputed from the pinned H2 model and frozen records", "stage": "S2_D1_retrospective", "status": "invalidated_before_interpretation", "timestamp_utc": "2026-09-24T13:42:37Z"}
+{"manifest_sha256": "619ea80700f3b7397a953d01ff1c2310bda34b7e1a78924fa3cd2e78db92f0d1", "slurm_job_id": "284789", "stage": "S2_D1_retrospective", "status": "completed", "timestamp_utc": "2026-09-24T13:43:11Z"}

@@ -1,0 +1,13 @@
+policy,regime,arm,n,mrr_at_25
+anchor_only,R1,A,256,0.3164458786
+anchor_only,R1,H2,256,0.3255905878
+anchor_only,R2,A,256,0.2871367437
+anchor_only,R2,H2,256,0.3237127131
+up_to_3_mean_of_5_draws,R1,A,256,0.3220937724
+up_to_3_mean_of_5_draws,R1,H2,256,0.3306687128
+up_to_3_mean_of_5_draws,R2,A,256,0.2902053201
+up_to_3_mean_of_5_draws,R2,H2,256,0.3223275726
+all_available_views,R1,A,256,0.3296341227
+all_available_views,R1,H2,256,0.3339611235
+all_available_views,R2,A,256,0.2951275052
+all_available_views,R2,H2,256,0.3247915821

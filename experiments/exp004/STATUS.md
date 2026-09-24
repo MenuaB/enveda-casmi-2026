@@ -27,12 +27,15 @@ closed S5--S7.**
   cancelled parent superseded by resumable draws, and `284510` failed before
   output (repaired `defaultdict` import). Diagnostic job `284598` completed the
   precommitted one-view A/H2 check in 9:03. One-view R2 MRR@25 is A 0.28714 and
-  H2 0.32371 (n=256); it does not open confirmation or alter the closed
-  factorial selection.
+  H2 0.32371 (n=256). CPU jobs `284777` and `284789` completed the exposed
+  retrospective D1 taxonomy after `284770` failed before output and was repaired.
+  None of these diagnostics opens confirmation or alters the closed selection.
 - Accounted Slurm job-wall time across `283777`, `283782`, `284296`, `284421`,
-  `284465`, `284500`, `284510`, and `284512` is 2:10:56. The four resumed draw
-  jobs plus consolidation total 0:31:59; each job requested one H100 and eight
-  CPUs. No Kaggle GPU allocation was used.
+  `284465`, `284500`, `284510`, and `284512`, plus `284598`, `284770`, `284777`,
+  and `284789`, is 2:20:38. The four resumed draw
+  jobs plus consolidation total 0:31:59. GPU jobs requested one H100 and eight
+  CPUs; retrospective jobs used the CPU partition. No Kaggle GPU allocation was
+  used.
 - Results: `manifests/core_results.json`, `tables/development_matrix.csv`, and
   `reports/REPORT.md`. The ledger is append-only at
   `manifests/experiment_ledger.jsonl`.

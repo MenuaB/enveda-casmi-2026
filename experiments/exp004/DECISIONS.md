@@ -61,6 +61,7 @@ outcomes; no post-confirmation tuning belongs to this experiment.
 - The fresh-development all-view taxonomy places 142/256 identities in actual
   mass-window answer absence. This is diagnostic context, not authorization to
   change candidate or mass handling in this closed factorial study.
-- Optional one-view/fixed-candidate and expanded retrospective diagnostics were
-  not run after the primary stopping gate. Their omission is retained in the
-  report rather than represented as negative evidence.
+- The precommitted one-view and retrospective exposed-trace diagnostics were
+  subsequently completed without changing the closed selection. The optional
+  fixed-all-view-candidate isolation diagnostic remains unrun because it cannot
+  open confirmation or alter a deployment decision.
