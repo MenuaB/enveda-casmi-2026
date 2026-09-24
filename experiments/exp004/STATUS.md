@@ -25,7 +25,10 @@ closed S5--S7.**
 - Completed jobs: `284296`, `284421`, `284465`, `284500`, `284512`. `283777`
   failed before output (missing private runtime directory), `283782` was the
   cancelled parent superseded by resumable draws, and `284510` failed before
-  output (repaired `defaultdict` import). No owned jobs remain running.
+  output (repaired `defaultdict` import). Diagnostic job `284598` is pending
+  resource allocation for the precommitted one-view A/H2 check; expected output
+  is `manifests/d2_one_view.json`. It does not open confirmation or alter the
+  closed factorial selection.
 - Accounted Slurm job-wall time across `283777`, `283782`, `284296`, `284421`,
   `284465`, `284500`, `284510`, and `284512` is 2:10:56. The four resumed draw
   jobs plus consolidation total 0:31:59; each job requested one H100 and eight
