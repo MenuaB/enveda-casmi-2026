@@ -6,3 +6,4 @@
 {"draw": 1, "manifest_sha256": "f2f811a0a73235c509b01a720366faeb9be96fc91538c4a83af85f2fa2a878cd", "slurm_job_id": "284296", "stage": "S2_S4_draw", "status": "completed", "timestamp_utc": "2026-09-24T12:31:43Z"}
 {"draw": 2, "manifest_sha256": "6e096aabbef54584c20114125b937cdd12150b2a1d557701e7c4cac6746bb0e5", "slurm_job_id": "284421", "stage": "S2_S4_draw", "status": "completed", "timestamp_utc": "2026-09-24T12:40:00Z"}
 {"draw": 3, "manifest_sha256": "7125280aaafeefa4ca9d32f1e0c70df5f2984159d9564ed2f614e8a30e063bb7", "slurm_job_id": "284465", "stage": "S2_S4_draw", "status": "completed", "timestamp_utc": "2026-09-24T12:47:33Z"}
+{"draw": 4, "manifest_sha256": "e7fd964ca9c065a558c1c7aa089575b4cad9142ebf1c8161340df9583b5dd5a7", "slurm_job_id": "284500", "stage": "S2_S4_draw", "status": "completed", "timestamp_utc": "2026-09-24T12:55:18Z"}
