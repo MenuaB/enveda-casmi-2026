@@ -302,6 +302,15 @@ def run_retrospective_d1(config: dict) -> dict:
             identity, regime = str(detail["identity"]), str(detail["regime"])
             denominator[cohort] += 1
             source = str(detail.get("anchor_adduct") or "missing_adduct")
+            record = records[(identity, regime)]
+            candidate_ids, features, positions = np.asarray(record[2], dtype=object), np.asarray(record[3]), np.asarray(record[4])
+            computed_rank: dict[str, int | None] = {arm: None for arm in models}
+            if len(positions) == 1:
+                positive = int(positions[0])
+                for arm, model in models.items():
+                    scores = model.predict_proba(features)[:, 1]
+                    order = np.lexsort((np.asarray(candidate_ids, str), -scores))
+                    computed_rank[arm] = int(np.flatnonzero(order == positive)[0]) + 1
             for arm in models:
                 if detail.get("status") != "supported":
                     bucket = "no_usable_view_or_encoder"
@@ -311,17 +320,15 @@ def run_retrospective_d1(config: dict) -> dict:
                     bucket = "answer_excluded_candidate_source"
                 elif not detail.get("mass_filter_answer_present", False):
                     bucket = "answer_absent_mass_window"
-                elif detail.get(f"{arm}_rank") is None or int(detail[f"{arm}_rank"]) > 25:
+                elif computed_rank[arm] is None or computed_rank[arm] > 25:
                     bucket = "admitted_rank_over_25"
-                elif int(detail[f"{arm}_rank"]) == 1:
+                elif computed_rank[arm] == 1:
                     bucket = "rank_1"
                 else:
                     bucket = "rank_2_to_25"
                 taxonomy[cohort][arm][bucket] += 1
                 strata[f"{cohort}|{arm}|{source}|{bucket}"] += 1
 
-            record = records[(identity, regime)]
-            candidate_ids, features, positions = np.asarray(record[2], dtype=object), np.asarray(record[3]), np.asarray(record[4])
             if len(positions) != 1:
                 continue
             positive = int(positions[0]); truth_formula = formula(identity)
@@ -330,7 +337,7 @@ def run_retrospective_d1(config: dict) -> dict:
                 order = np.lexsort((np.asarray(candidate_ids, str), -scores))
                 retained = [index for index in order if index == positive or formula(str(candidate_ids[index])) != truth_formula]
                 oracle_rank = retained.index(positive) + 1
-                observed = float(detail.get(f"{arm}_mrr", 0.0))
+                observed = 1.0 / computed_rank[arm] if computed_rank[arm] is not None and computed_rank[arm] <= 25 else 0.0
                 oracle_value = 1.0 / oracle_rank if oracle_rank <= 25 else 0.0
                 oracle[f"{cohort}|{arm}"]["observed"].append(observed)
                 oracle[f"{cohort}|{arm}"]["oracle"].append(oracle_value)
