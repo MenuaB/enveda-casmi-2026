@@ -1,6 +1,6 @@
 # Experiment 003 status
 
-Status: **local gates and static Kaggle parity complete; both scientific scoring runs failed unscored and require a dynamic-input deployment repair**.
+Status: **complete — local gates, dynamic Kaggle parity, and both preregistered public comparisons completed and recorded**.
 
 - Started: 2026-09-21 (Asia/Yerevan); development and one-time confirmation outcomes opened under the frozen protocol.
 - Branch: `exp/003-shared-inference-20260921` from handoff commit `b19a550`.

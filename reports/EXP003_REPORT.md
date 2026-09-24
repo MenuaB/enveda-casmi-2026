@@ -1,7 +1,7 @@
 # Experiment 003 report
 
-Status: **local gates passed; static Kaggle parity completed, but both
-scientific scoring runs failed unscored and need dynamic-input deployment repair.**
+Status: **complete — local gates passed, dynamic-input deployment parity passed,
+and both preregistered public comparisons scored.**
 
 This report is a compact, auditable record of the frozen shared-inference
 experiment. It will be completed only from saved stage artifacts; no result in
