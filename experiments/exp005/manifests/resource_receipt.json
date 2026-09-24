@@ -16,6 +16,6 @@
   "fresh_predictions": 0,
   "notes": [
     "All S1 work reused verified EXP004 feature caches; no model fitting, encoder inference, cohort hydration, or sealed-confirmation access occurred.",
-    "One cache-evaluation implementation failure (a false assumption that a draw's route cannot vary with recomputed view features) was recorded, corrected without changing scientific definitions, and followed by three completed cache-only runs."
+    "One cache-evaluation implementation failure (a false assumption that a draw's route cannot vary with recomputed view features) was recorded, corrected without changing scientific definitions, and followed by four completed cache-only runs."
   ]
 }
