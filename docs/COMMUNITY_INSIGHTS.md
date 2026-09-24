@@ -232,3 +232,10 @@ claim to have read every forum or Discord message.
   review. CI-001/003/004/005/008 inform EXP004; other leads remain available for
   later work. No community model or scientific claim was reproduced in this
   documentation task.
+- 2026-09-24: EXP004 local update to CI-004/005/008. On 256 fresh broad-cohort
+  identities, five three-view draws gave B00 R2 MRR@25 0.31445 versus B10
+  0.31266, B01 0.31400, and B11 0.31208; no factorial challenger met the
+  preregistered gain-over-B00 gate. Fresh all-view A had 142/256 actual
+  mass-window answer absences. This is a pinned local broad-cohort result, not
+  verification of the community NP claims or evidence about public scores; see
+  `experiments/exp004/manifests/core_results.json`.

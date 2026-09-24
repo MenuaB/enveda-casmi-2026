@@ -1,0 +1,11 @@
+{
+  "draw": 0,
+  "feature_completed_before_parent_cancellation": true,
+  "feature_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/features/development_draw0.npz",
+  "feature_sha256": "26009a407865c1398f90a484bd5705cb5fcc6743323c466373a7bdf2b521f4d4",
+  "reconciled_utc": "2026-09-24T13:04:21Z",
+  "records": 512,
+  "source_job_id": "283782",
+  "source_job_terminal_state": "CANCELLED",
+  "stage": "S2_S4_draw"
+}

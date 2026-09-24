@@ -1,0 +1,16 @@
+{
+  "code_commit": "2003772a9075c57b08c3d58ef9e20cd87068b6f9",
+  "completed_job_id": "284512",
+  "core_results_path": "experiments/exp004/manifests/core_results.json",
+  "core_results_sha256": "054f8812592b169940cd198166b9eb47191e092b2f3d22a8a56456ddd34a053d",
+  "draw_0_reconciled_after_parent_cancellation": true,
+  "draw_manifests": [
+    "draw_0.json",
+    "draw_1.json",
+    "draw_2.json",
+    "draw_3.json",
+    "draw_4.json"
+  ],
+  "reconciled_utc": "2026-09-24T13:04:21Z",
+  "stage": "S2_S4_core"
+}

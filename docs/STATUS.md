@@ -301,3 +301,14 @@ Update with the exact environment activation, working directory, stage command, 
   Future routine updates go to the experiment status/ledger rather than here.
 - Validation: YAML/links/paths/scientific-config invariance/ignore rules/whitespace.
   Local Git only; no remote backup configured; unrelated files preserved.
+
+## EXP004 local selection closed (2026-09-24)
+
+- EXP004 S0--S4 completed in `experiments/exp004/`. The predeclared local
+  development gate selected no challenger: three-view R2 MRR@25 was A 0.29021,
+  B00 0.31445, B10 0.31266, B01 0.31400, B11 0.31208, H2 0.32233 (n=256).
+  Each selectable arm missed the required +0.005 gain over B00.
+- Confirmation remains sealed; no deployment notebook, Kaggle run, or public
+  submission was started. Full receipts and the report are under
+  `experiments/exp004/`. The local resource ledger records 2:10:56 allocated
+  job-wall time including a cancelled resumable parent and failed repairs.

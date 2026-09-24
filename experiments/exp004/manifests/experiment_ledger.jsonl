@@ -8,3 +8,5 @@
 {"draw": 3, "manifest_sha256": "7125280aaafeefa4ca9d32f1e0c70df5f2984159d9564ed2f614e8a30e063bb7", "slurm_job_id": "284465", "stage": "S2_S4_draw", "status": "completed", "timestamp_utc": "2026-09-24T12:47:33Z"}
 {"draw": 4, "manifest_sha256": "e7fd964ca9c065a558c1c7aa089575b4cad9142ebf1c8161340df9583b5dd5a7", "slurm_job_id": "284500", "stage": "S2_S4_draw", "status": "completed", "timestamp_utc": "2026-09-24T12:55:18Z"}
 {"error": "NameError(\"name 'defaultdict' is not defined\")", "slurm_job_id": "284510", "stage": "S2_S4_core", "status": "failed", "timestamp_utc": "2026-09-24T12:57:14Z"}
+{"manifest_sha256": "054f8812592b169940cd198166b9eb47191e092b2f3d22a8a56456ddd34a053d", "slurm_job_id": "284512", "stage": "S2_S4_core", "status": "completed", "timestamp_utc": "2026-09-24T12:59:26Z"}
+{"draw": 0, "feature_sha256": "26009a407865c1398f90a484bd5705cb5fcc6743323c466373a7bdf2b521f4d4", "source_job_id": "283782", "stage": "S2_S4_draw", "status": "reconciled_completed_before_parent_cancellation", "timestamp_utc": "2026-09-24T13:04:21Z"}

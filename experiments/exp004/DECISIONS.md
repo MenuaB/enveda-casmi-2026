@@ -47,3 +47,20 @@ outcomes; no post-confirmation tuning belongs to this experiment.
   failure), four non-submitting notebook executions, two scored scientific arms.
 - Scientific cohort sizes, factorial definitions, endpoints, seeds and gates
   are unchanged from `c677734`. No experimental outcomes were generated here.
+
+## 2026-09-24 — development gate closes EXP004
+
+- The committed, pinned five-draw development receipt is
+  `manifests/core_results.json` (execution revision `2003772`). All selectable
+  factorial arms beat A in primary R2 but each was below the matched B00 refit:
+  B10 -0.00179, B01 -0.00045, B11 -0.00237 MRR@25. The precommitted +0.005
+  versus-B00 condition fails for every challenger.
+- Leave the 512-identity confirmation cohort sealed. Do not select H2, refit an
+  arm, change a threshold, or use the public leaderboard to choose a model.
+  Skip packaging and submission because there is no eligible challenger.
+- The fresh-development all-view taxonomy places 142/256 identities in actual
+  mass-window answer absence. This is diagnostic context, not authorization to
+  change candidate or mass handling in this closed factorial study.
+- Optional one-view/fixed-candidate and expanded retrospective diagnostics were
+  not run after the primary stopping gate. Their omission is retained in the
+  report rather than represented as negative evidence.
