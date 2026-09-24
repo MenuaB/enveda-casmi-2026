@@ -34,6 +34,31 @@ def test_top_support_and_empty_list() -> None:
     assert choose_route("G_top", np.empty(0), np.empty(0, dtype=int)) == "H2"
 
 
+def test_supported_a_winner_keeps_a_ranking() -> None:
+    features = np.zeros((2, 25), dtype=float)
+    features[0, 0] = 1.0
+    record = ("answer", "R1", np.array(["answer", "other"], dtype=object), features, np.array([0]), {"status": "supported"})
+    result = score_record(record, {"A": FixedModel([.9, .1]), "H2": FixedModel([.1, .9])})
+    assert result["route"] == {"G_any": "A", "G_top": "A"}
+    assert result["rank"]["G_any"] == result["rank"]["G_top"] == result["rank"]["A"] == 1
+
+
+def test_route_is_independent_of_regime_and_identity_labels() -> None:
+    features = np.zeros((2, 25), dtype=float)
+    features[:, 0] = [0.0, .5]
+    models = {"A": FixedModel([.8, .2]), "H2": FixedModel([.2, .8])}
+    first = score_record(("first", "R1", np.array(["first", "other"], object), features, np.array([0]), {"status": "supported"}), models)
+    second = score_record(("other", "R2", np.array(["first", "other"], object), features, np.array([1]), {"status": "supported"}), models)
+    assert first["route"] == second["route"] == {"G_any": "A", "G_top": "H2"}
+
+
+def test_empty_candidates_are_zero_credit() -> None:
+    record = ("answer", "R1", np.array([], dtype=object), np.empty((0, 25)), np.array([], dtype=int), {"status": "unsupported_encoder"})
+    result = score_record(record, {"A": FixedModel([]), "H2": FixedModel([])})
+    assert result["mrr"] == {"A": 0.0, "H2": 0.0, "G_any": 0.0, "G_top": 0.0}
+    assert result["route"] == {"G_any": "H2", "G_top": "H2"}
+
+
 def test_rank_tie_order_is_canonical_identity() -> None:
     value, result_rank, order = rank(["z", "a", "m"], np.array([.4, .4, .2]), "z")
     assert order.tolist() == [1, 0, 2]

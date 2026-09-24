@@ -138,7 +138,7 @@ def _load_and_score(paths: list[Path], models: dict[str, Any]) -> list[list[dict
     return result
 
 
-def _aggregate(chunks: list[list[dict[str, Any]]], *, expected_n: int, availability: dict[str, str]) -> tuple[dict[str, Any], dict[tuple[str, str], dict[str, float]], dict[str, Any]]:
+def _aggregate(chunks: list[list[dict[str, Any]]], *, expected_n: int, availability: dict[str, str], source_by_identity: dict[str, str]) -> tuple[dict[str, Any], dict[tuple[str, str], dict[str, float]], dict[str, Any]]:
     per_id: dict[tuple[str, str], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     route: dict[tuple[str, str], dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     support: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -152,7 +152,7 @@ def _aggregate(chunks: list[list[dict[str, Any]]], *, expected_n: int, availabil
             detail = row["detail"]
             for arm in ("A", "H2", "G_any", "G_top"):
                 rank_value = row["rank"][arm]
-                if detail.get("status") != "supported": bucket = "no_usable_view_or_encoder"
+                if detail.get("status") in {"unsupported_views", "unsupported_encoder", "no_usable_views"}: bucket = "no_usable_view_or_encoder"
                 elif not detail.get("full_catalog_answer_present", False): bucket = "answer_absent_full_pool"
                 elif availability.get(row["identity"]) == "answer_excluded_candidate_source": bucket = "answer_excluded_candidate_source"
                 elif not detail.get("mass_filter_answer_present", False): bucket = "answer_absent_mass_window"
@@ -162,12 +162,15 @@ def _aggregate(chunks: list[list[dict[str, Any]]], *, expected_n: int, availabil
                 taxonomy[(row["regime"], arm, bucket)] += 1
     values: dict[tuple[str, str], dict[str, float]] = {}
     metrics: dict[str, Any] = {}
-    diagnostics: dict[str, Any] = {"routes": {}, "taxonomy": []}
+    diagnostics: dict[str, Any] = {"routes": {}, "taxonomy": [], "answer_admitted_conditional": {}, "strata": []}
     for regime in ("R1", "R2"):
         keys = sorted(key for key in per_id if key[1] == regime)
         if len(keys) != expected_n or any(len(per_id[key]["A"]) != len(chunks) for key in keys):
             raise Exp005Error(f"incomplete {regime} identity/draw coverage")
         vectors = {arm: np.asarray([np.mean(per_id[key][arm]) for key in keys]) for arm in ("A", "H2", "G_any", "G_top")}
+        # Explicit labelled diagnostic ceiling: it is never routed, gated, or
+        # written as a candidate for selection.
+        vectors["oracle_A_H2_labelled"] = np.maximum(vectors["A"], vectors["H2"])
         metrics[regime] = {arm: {"n": len(vector), "mrr_at_25": float(vector.mean())} for arm, vector in vectors.items()}
         for key, index in zip(keys, range(len(keys))): values[key] = {arm: float(vector[index]) for arm, vector in vectors.items()}
         for policy in ("G_any", "G_top"):
@@ -185,13 +188,35 @@ def _aggregate(chunks: list[list[dict[str, Any]]], *, expected_n: int, availabil
                 "expert_disagreement_identities": int(sum(values[key]["A"] != values[key]["H2"] for key in keys)),
                 "router_vs_A_wins": int(sum(values[key][policy] > values[key]["A"] for key in keys)),
                 "router_vs_A_losses": int(sum(values[key][policy] < values[key]["A"] for key in keys)),
+                "router_vs_H2_wins": int(sum(values[key][policy] > values[key]["H2"] for key in keys)),
+                "router_vs_H2_losses": int(sum(values[key][policy] < values[key]["H2"] for key in keys)),
             }
+        admitted_keys = [key for key in keys if all(bool(row["detail"].get("mass_filter_answer_present", False)) for row in support[key])]
+        diagnostics["answer_admitted_conditional"][regime] = {
+            "identities": len(admitted_keys),
+            **{arm: float(np.mean([values[key][arm] for key in admitted_keys])) if admitted_keys else 0.0 for arm in vectors},
+        }
+        for dimension in ("source", "ion", "answer_admitted"):
+            groups: dict[str, list[tuple[str, str]]] = defaultdict(list)
+            for key in keys:
+                rows = support[key]
+                if dimension == "source": value = source_by_identity.get(key[0], "missing")
+                elif dimension == "ion":
+                    labels = {f"{row['detail'].get('anchor_adduct', 'missing')}|{row['detail'].get('anchor_polarity', 'missing')}" for row in rows}
+                    value = next(iter(labels)) if len(labels) == 1 else "mixed"
+                else:
+                    value = "admitted" if key in admitted_keys else "not_admitted"
+                groups[value].append(key)
+            for value, group_keys in sorted(groups.items()):
+                if len(group_keys) < 30: continue
+                diagnostics["strata"].append({"regime": regime, "dimension": dimension, "stratum": value, "identities": len(group_keys),
+                                                **{arm: float(np.mean([values[key][arm] for key in group_keys])) for arm in vectors}})
     for (regime, arm, bucket), count in sorted(taxonomy.items()):
         diagnostics["taxonomy"].append({"regime": regime, "arm": arm, "bucket": bucket, "identities": int(count)})
     return metrics, values, diagnostics
 
 
-def _availability_by_identity(cohort: str) -> dict[str, str]:
+def _source_and_availability_by_identity(cohort: str) -> tuple[dict[str, str], dict[str, str]]:
     """Separate source eligibility from true mass-window absence before ranking."""
     from casmi_exp003.run import _candidate_pool
     from casmi_exp003.shared import source_eligible
@@ -208,7 +233,7 @@ def _availability_by_identity(cohort: str) -> dict[str, str]:
         index = pool["identity_to_index"].get(identity)
         if index is not None and not source_eligible(pool["sources"][index], query_source):
             result[identity] = "answer_excluded_candidate_source"
-    return result
+    return source, result
 
 
 def _control_target(cohort: str, policy: str) -> dict[str, dict[str, float]]:
@@ -243,11 +268,11 @@ def stage_retrospective(config: dict[str, Any]) -> dict[str, Any]:
     cache = _expected_cache_paths(); results: dict[str, Any] = {"stage": "S1_retrospective", "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "execution_commit": _git(), "cohorts": {}, "control_reproduction": {}, "gates": {}}
     all_values: dict[tuple[str, str, str], dict[tuple[str, str], dict[str, float]]] = {}
     for cohort, expected_n in (("broad", 256), ("np", 250)):
-        availability = _availability_by_identity(cohort)
+        source_by_identity, availability = _source_and_availability_by_identity(cohort)
         all_chunks = _load_and_score(cache[f"{cohort}_all"], models)
         three_chunks = _load_and_score(cache[f"{cohort}_three"], models)
         for policy, chunks in (("all_view", all_chunks), ("three_view_mean_5", three_chunks)):
-            metrics, vectors, diagnostics = _aggregate(chunks, expected_n=expected_n, availability=availability)
+            metrics, vectors, diagnostics = _aggregate(chunks, expected_n=expected_n, availability=availability, source_by_identity=source_by_identity)
             reproduction = _reproduce(metrics, cohort, policy)
             results["cohorts"].setdefault(cohort, {})[policy] = {"metrics": metrics, "route_diagnostics": diagnostics}
             results["control_reproduction"][f"{cohort}|{policy}"] = reproduction
@@ -271,6 +296,8 @@ def stage_retrospective(config: dict[str, Any]) -> dict[str, Any]:
     metric_rows = []
     route_rows = []
     taxonomy_rows = []
+    conditional_rows = []
+    stratum_rows = []
     for cohort, policies in results["cohorts"].items():
         for view, value in policies.items():
             for regime, arms in value["metrics"].items():
@@ -278,7 +305,10 @@ def stage_retrospective(config: dict[str, Any]) -> dict[str, Any]:
             for label, diagnostic in value["route_diagnostics"]["routes"].items():
                 regime, policy = label.split("|", 1); route_rows.append({"cohort": cohort, "view_policy": view, "regime": regime, "router": policy, **diagnostic})
             taxonomy_rows.extend({"cohort": cohort, "view_policy": view, **row} for row in value["route_diagnostics"]["taxonomy"])
-    for name, rows in (("retrospective_metrics.csv", metric_rows), ("route_diagnostics.csv", route_rows), ("cache_failure_taxonomy.csv", taxonomy_rows)):
+            conditional_rows.extend({"cohort": cohort, "view_policy": view, "regime": regime, **row} for regime, row in value["route_diagnostics"]["answer_admitted_conditional"].items())
+            stratum_rows.extend({"cohort": cohort, "view_policy": view, **row} for row in value["route_diagnostics"]["strata"])
+    for name, rows in (("retrospective_metrics.csv", metric_rows), ("route_diagnostics.csv", route_rows), ("cache_failure_taxonomy.csv", taxonomy_rows),
+                       ("answer_admitted_conditional.csv", conditional_rows), ("retrospective_strata.csv", stratum_rows)):
         with (table_dir / name).open("w", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n"); writer.writeheader(); writer.writerows(rows)
     # A compact diagnostic-only interval table; it cannot alter fixed selection gates.
