@@ -414,8 +414,58 @@ def _exact_shared_pool():
 pool = _exact_shared_pool()
 library = IndexedReferenceLibrary.load(train_path=TRAIN, row_metadata_path=find('exp003_row_metadata.parquet'))
 test = pq.read_table(TEST).to_pandas(); sample = pd.read_csv(SAMPLE)
-rows, diagnostics = [], []
-for group_index, (molecule_id, sub) in enumerate(test.groupby('molecule_id', sort=True)):
+
+# Keep the frozen encoder's batching identical to the local deployment encoder:
+# the same globally sorted 32-spectrum batches, not one GPU kernel per molecule.
+# This is dynamic with respect to the supplied interface; no molecule IDs/logits
+# are persisted in the notebook.
+def _exact_encoder_prep(mz, intensity, precursor):
+    mz = np.asarray(mz, dtype=float); intensity = np.nan_to_num(np.asarray(intensity, dtype=float), nan=0., posinf=0., neginf=0.)
+    keep = mz <= float(precursor) + 1.5; mz, intensity = mz[keep], intensity[keep]
+    if not len(mz) or intensity.max() <= 0: return np.zeros(0, np.float32), np.zeros(0, np.float32)
+    keep = intensity >= 1e-3 * intensity.max(); mz, intensity = mz[keep], intensity[keep]
+    if len(mz) > 128:
+        order = np.argsort(-intensity); selected = []; counts = {{}}
+        for index in order:
+            bucket = int(mz[index] // 50.)
+            if counts.get(bucket, 0) < 8: counts[bucket] = counts.get(bucket, 0) + 1; selected.append(int(index))
+        if len(selected) < 128: selected.extend(int(index) for index in order if int(index) not in set(selected))
+        selected = np.asarray(selected[:128]); mz, intensity = mz[selected], intensity[selected]
+    order = np.argsort(mz); mz, intensity = mz[order], intensity[order]
+    return mz.astype(np.float32), np.sqrt(intensity / intensity.max()).astype(np.float32)
+
+def _exact_encoder_forward(entries):
+    nets, device, _ = _MODEL; prepared = []
+    for key, row in entries:
+        mz, intensity = _exact_encoder_prep(row['ms2_mzs'], row['ms2_normalized_intensities'], row['precursor_mz'])
+        if not len(mz): raise RuntimeError(f'{{key}}: frozen encoder retained no peaks')
+        prepared.append((key, row, mz, intensity))
+    output = {{}}
+    for start in range(0, len(prepared), 32):
+        chunk = prepared[start:start + 32]; width = max(len(item[2]) for item in chunk)
+        mz = np.zeros((len(chunk), width), np.float32); intensity = np.zeros_like(mz); padding = np.ones((len(chunk), width), bool)
+        for index, (_, _, peaks, values) in enumerate(chunk): mz[index, :len(peaks)] = peaks; intensity[index, :len(values)] = values; padding[index, :len(peaks)] = False
+        tensor = lambda value: torch.as_tensor(value, device=device)
+        args = (tensor(mz), tensor(intensity), tensor(padding),
+                tensor(np.asarray([float(item[1]['precursor_mz']) for item in chunk], np.float32)),
+                tensor(np.asarray([ADDUCT_IX.get(str(item[1]['adduct']), ADDUCT_IX['<unk>']) for item in chunk])),
+                tensor(np.asarray([instr_family(item[1]['instrument_type']) for item in chunk])),
+                tensor(np.asarray([_exp003_view_collision_energy(type('R', (), item[1])) for item in chunk], np.float32)),
+                tensor(np.asarray([1. if _exp003_polarity(item[1]['ionization_mode']) == 'positive' else -1. for item in chunk], np.float32)))
+        value = np.mean([network(*args).float().cpu().numpy() for network in nets], axis=0)
+        output.update({{key: row.astype(np.float32) for (key, _, _, _), row in zip(chunk, value, strict=True)}})
+    return output
+
+def _exact_merged_row(views):
+    anchor = views[0]; mz = np.concatenate([np.asarray(view['ms2_mzs'], float) for view in views]); intensity = np.concatenate([np.asarray(view['ms2_normalized_intensities'], float) / max(float(np.asarray(view['ms2_normalized_intensities'], float).max()), 1e-9) for view in views])
+    order = np.argsort(mz, kind='mergesort'); mz, intensity = mz[order], intensity[order]; keep = np.ones(len(mz), bool)
+    for index in range(1, len(mz)):
+        if mz[index] - mz[index - 1] < 0.005: keep[index - 1 if intensity[index] >= intensity[index - 1] else index] = False
+    return {{**anchor, 'ms2_mzs': mz[keep], 'ms2_normalized_intensities': intensity[keep], 'precursor_mz': float(np.median([view['precursor_mz'] for view in views])), 'collision_energy_ev': _exp003_group_collision_energy([type('R', (), view) for view in views])}}
+
+groups = []
+per_view_entries = []; merged_entries = []; view_keys = {{}}
+for molecule_id, sub in test.groupby('molecule_id', sort=True):
     query_rows = []
     for view_rank, row in enumerate(sub.itertuples(index=False)):
         value = row._asdict(); value.update(identity=str(molecule_id), query_source='__hidden_deployment__', row_index=view_rank, view_rank=view_rank)
@@ -423,11 +473,16 @@ for group_index, (molecule_id, sub) in enumerate(test.groupby('molecule_id', sor
     views, audit = shared_usable_views(query_rows)
     if not views:
         raise RuntimeError(f'{{molecule_id}}: no shared-semantics-compatible spectral view')
-    encoder_views = pd.DataFrame(views)
-    encoder_views['_exp003_neutral_mass'] = [float(view['neutral_mass']) for view in views]
-    logits = model_logits(encoder_views)
-    if logits is None:
-        raise RuntimeError(f'{{molecule_id}}: frozen encoder did not support retained views')
+    keys = []
+    for index, view in enumerate(views):
+        key = f'{{molecule_id}}:view:{{index}}'; keys.append(key); per_view_entries.append((key, view))
+    view_keys[str(molecule_id)] = keys; merged_entries.append((f'{{molecule_id}}:merged', _exact_merged_row(views))); groups.append((str(molecule_id), query_rows, audit))
+per_view_logits = _exact_encoder_forward(per_view_entries); merged_logits = _exact_encoder_forward(merged_entries)
+dynamic_logits = {{molecule_id: (np.mean(np.stack([per_view_logits[key] for key in view_keys[molecule_id]]), axis=0) + merged_logits[f'{{molecule_id}}:merged']) / 2. for molecule_id, _, _ in groups}}
+
+rows, diagnostics = [], []
+for group_index, (molecule_id, query_rows, audit) in enumerate(groups):
+    logits = dynamic_logits[molecule_id]
     identities, features, detail = features_for_query(pool=pool, library=library, query_source='__hidden_deployment__',
         query_rows=query_rows, logits=logits, reference_excluded_identities=set(), query_content_hashes=set())
     if detail.get('status') != 'supported' or not len(identities):
