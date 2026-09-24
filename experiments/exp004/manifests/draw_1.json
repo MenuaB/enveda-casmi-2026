@@ -1,0 +1,8 @@
+{
+  "created_utc": "2026-09-24T12:31:43Z",
+  "draw": 1,
+  "feature_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/features/development_draw1.npz",
+  "feature_sha256": "e1eadbe495a00692a058f713f0d4386dd67d0f727bb1b3f48bfbd8a0aaf144d4",
+  "records": 512,
+  "stage": "S2_S4_draw"
+}
