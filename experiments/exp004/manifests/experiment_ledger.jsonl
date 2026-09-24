@@ -11,3 +11,4 @@
 {"manifest_sha256": "054f8812592b169940cd198166b9eb47191e092b2f3d22a8a56456ddd34a053d", "slurm_job_id": "284512", "stage": "S2_S4_core", "status": "completed", "timestamp_utc": "2026-09-24T12:59:26Z"}
 {"draw": 0, "feature_sha256": "26009a407865c1398f90a484bd5705cb5fcc6743323c466373a7bdf2b521f4d4", "source_job_id": "283782", "stage": "S2_S4_draw", "status": "reconciled_completed_before_parent_cancellation", "timestamp_utc": "2026-09-24T13:04:21Z"}
 {"manifest_sha256": "726c26d44192a5056aa7695f0164588c1d779f80f6fce4b07ae955bd820e3a7f", "slurm_job_id": "284598", "stage": "S2_D2_one_view", "status": "completed", "timestamp_utc": "2026-09-24T13:27:04Z"}
+{"error": "AttributeError(\"'int' object has no attribute 'items'\")", "slurm_job_id": "284770", "stage": "S2_D1_retrospective", "status": "failed", "timestamp_utc": "2026-09-24T13:40:17Z"}

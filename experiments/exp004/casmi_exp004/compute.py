@@ -288,7 +288,7 @@ def run_retrospective_d1(config: dict) -> dict:
     preflight = json.loads((repo() / "manifests/exp003/preflight.json").read_text())
     models = {arm: joblib.load(spec["path"]) for arm, spec in preflight["models"].items() if arm in {"A", "H2"}}
     taxonomy: dict[str, dict[str, Counter[str]]] = defaultdict(lambda: defaultdict(Counter))
-    strata: dict[str, Counter[str]] = defaultdict(Counter)
+    strata: Counter[str] = Counter()
     oracle: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     denominator: Counter[str] = Counter()
 
