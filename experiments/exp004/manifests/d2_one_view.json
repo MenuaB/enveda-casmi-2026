@@ -1,0 +1,49 @@
+{
+  "created_utc": "2026-09-24T13:27:04Z",
+  "feature_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/features/development_one_view.npz",
+  "feature_sha256": "d1ca8c9f39fcde093a21ae56ed17c6d9a3003612a19209b5eba75cd06cd58dcd",
+  "metrics": {
+    "R1": {
+      "comparisons": {},
+      "metrics": {
+        "A": {
+          "mrr_at_25": 0.3164458786231884,
+          "n": 256
+        },
+        "F": {
+          "mrr_at_25": 0.28458542137210613,
+          "n": 256
+        },
+        "H2": {
+          "mrr_at_25": 0.32559058779761907,
+          "n": 256
+        }
+      }
+    },
+    "R2": {
+      "comparisons": {},
+      "metrics": {
+        "A": {
+          "mrr_at_25": 0.2871367437476473,
+          "n": 256
+        },
+        "F": {
+          "mrr_at_25": 0.28458542137210613,
+          "n": 256
+        },
+        "H2": {
+          "mrr_at_25": 0.32371271306818183,
+          "n": 256
+        }
+      }
+    }
+  },
+  "realized_input_and_retained_views": {
+    "0->0": 16,
+    "1->1": 240
+  },
+  "records": 512,
+  "requested_policy": "anchor_only",
+  "selection_impact": "diagnostic only; no selected challenger exists and confirmation remains sealed",
+  "stage": "S2_D2_one_view"
+}
