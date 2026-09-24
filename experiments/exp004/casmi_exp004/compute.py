@@ -39,7 +39,7 @@ def _runtime_manifest(cfg: dict, assignments: Path, queries: Path) -> None:
     path.write_text(json.dumps({"assignments_path": str(assignments), "query_spectra_path": str(queries)}) + "\n")
 
 
-def _subset_queries(source: Path, *, cohort: str, draw: int | None) -> list[dict]:
+def _subset_queries(source: Path, *, cohort: str, draw: int | None, max_views: int | None = None) -> list[dict]:
     rows = pq.read_table(source).to_pylist()
     if cohort == "training":
         return [row for row in rows if row["cohort"] == "training"]
@@ -54,8 +54,12 @@ def _subset_queries(source: Path, *, cohort: str, draw: int | None) -> list[dict
             result.extend(values)
             continue
         anchor, rest = values[0], values[1:]
+        if max_views == 1:
+            result.append(anchor)
+            continue
         rest.sort(key=lambda x: stable_hash(f"20260924|{identity}|{draw}|{x['row_index']}"))
-        result.extend([anchor, *rest[:2]])
+        limit = 3 if max_views is None else max_views
+        result.extend([anchor, *rest[:max(0, limit - 1)]])
     return result
 
 
@@ -64,11 +68,12 @@ def _write_queries(path: Path, rows: list[dict]) -> None:
     pq.write_table(pa.Table.from_pylist(rows), path, compression="zstd")
 
 
-def _produce_records(cfg: dict, *, assignments: Path, source_queries: Path, cohort: str, draw: int | None) -> np.ndarray:
+def _produce_records(cfg: dict, *, assignments: Path, source_queries: Path, cohort: str, draw: int | None,
+                     max_views: int | None = None) -> np.ndarray:
     """Re-run encoder fusion and every feature channel for one actual selected view set."""
     from casmi_exp003.run import _feature_records, stage_encoder_logits
     temporary = outroot(EXP4) / "runtime" / f"{cohort}-{'all' if draw is None else f'draw{draw}'}.parquet"
-    rows = _subset_queries(source_queries, cohort=cohort, draw=draw)
+    rows = _subset_queries(source_queries, cohort=cohort, draw=draw, max_views=max_views)
     _write_queries(temporary, rows)
     _runtime_manifest(cfg, assignments, temporary)
     stage_encoder_logits(cfg, repo() / "configs/exp003.yaml", confirmation=False)
@@ -215,4 +220,40 @@ def run(config: dict, *, only_draw: int | None = None) -> dict:
     selected=max(eligible,key=lambda x:primary["R2"]["metrics"][x["arm"]]["mrr_at_25"])["arm"] if eligible else None
     payload={"stage":"S2_S4_core","created_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"training":audits,"development_primary":primary,"development_all_views":all_summary,"failure_taxonomy_R2_A":dict(taxonomy),"selection": {"gates":gates,"selected_arm":selected,"confirmation_opened":False,"reason": "no eligible development challenger" if selected is None else "selection frozen; confirmation not implemented by this job"},"actual_feature_cache":"fresh EXP004 generation","np_safety":"untested: no non-fit NP identities available after exposure union"}
     atomic_json(mpath(config,"core_results.json"),payload); ledger(config,"S2_S4_core","completed",manifest_sha256=sha256(mpath(config,"core_results.json")))
+    return payload
+
+
+def run_one_view_diagnostic(config: dict) -> dict:
+    """Run the frozen A/H2 one-view endpoint without fitting or selection."""
+    global EXP4
+    EXP4 = config
+    cohorts = json.loads(mpath(config, "cohorts.json").read_text())
+    assignments, queries = Path(cohorts["assignments_path"]), Path(cohorts["query_spectra_path"])
+    runtime = _runtime_config()
+    (repo() / runtime["paths"]["manifests"]).mkdir(parents=True, exist_ok=True)
+    store = outroot(config) / "features"; store.mkdir(parents=True, exist_ok=True)
+    path = store / "development_one_view.npz"
+    records = (np.load(path, allow_pickle=True)["records"] if path.is_file() else _produce_records(
+        runtime, assignments=assignments, source_queries=queries, cohort="development", draw=0, max_views=1))
+    if not path.is_file():
+        np.savez_compressed(path, records=records)
+    frozen = json.loads(mpath(config, "preflight.json").read_text())["frozen_exp003_assets"]
+    models = {"A": joblib.load(frozen["A"]["path"]), "H2": joblib.load(frozen["H2"]["path"]), "F": None}
+    rows = _evaluate(records, models)
+    summary = _aggregate({"one": rows}, list(models))
+    realized = Counter()
+    for row in rows:
+        if row["regime"] == "R1":
+            realized[(int(row.get("input_views", 0)), int(row.get("retained_views", 0)))] += 1
+    payload = {
+        "stage": "S2_D2_one_view",
+        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "feature_path": str(path), "feature_sha256": sha256(path), "records": len(records),
+        "metrics": summary,
+        "requested_policy": "anchor_only",
+        "realized_input_and_retained_views": {f"{requested}->{retained}": count for (requested, retained), count in sorted(realized.items())},
+        "selection_impact": "diagnostic only; no selected challenger exists and confirmation remains sealed",
+    }
+    atomic_json(mpath(config, "d2_one_view.json"), payload)
+    ledger(config, "S2_D2_one_view", "completed", manifest_sha256=sha256(mpath(config, "d2_one_view.json")))
     return payload
