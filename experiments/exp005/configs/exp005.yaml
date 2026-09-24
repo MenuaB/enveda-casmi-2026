@@ -1,0 +1,162 @@
+experiment_id: casmi-exp005
+protocol_version: '1.0'
+implementation_status: design_only
+protocol: experiments/exp005/PROTOCOL.md
+seed: 20260925
+seed_namespace: exp005-frozen-reference-routing-v1
+
+paths:
+  relative_paths_base: git_repository_root
+  experiment_root: experiments/exp005
+  data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_005
+  package: experiments/exp005/casmi_exp005
+  scripts: experiments/exp005/scripts
+  tests: experiments/exp005/tests
+  manifests: experiments/exp005/manifests
+  runs: experiments/exp005/runs
+  tables: experiments/exp005/tables
+  kaggle: experiments/exp005/kaggle
+  status: experiments/exp005/STATUS.md
+  ledger: experiments/exp005/manifests/experiment_ledger.jsonl
+
+inheritance:
+  model_and_asset_config: configs/exp003.yaml
+  view_and_source_sampling_reference: experiments/exp004/configs/exp004.yaml
+  resolution: explicit_manifest_before_predictions_not_runtime_yaml_inheritance
+  freeze: [A, H2, encoder, candidate_pool, shared_provider, reference_index, scorer]
+  official_scorer_path: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/official_scorer/casmi-mean-reciprocal-rank.ipynb
+  official_scorer_sha256: 3ae26d3b9664679ac4c93d356b353a90499ceb0af8162923cb5c9cee75318a25
+  missing_pin_blocks_execution: true
+
+scope:
+  fitting: false
+  encoder_training: false
+  candidate_expansion: false
+  source_filter_changes_in_scored_arms: false
+  threshold_search: false
+  exp004_confirmation_prediction: false
+  max_router_policies: 2
+
+arms:
+  controls: [A, H2]
+  selectable: [G_any, G_top]
+  G_any: A_if_any_candidate_direct_gt_zero_else_H2
+  G_top: A_if_A_top_candidate_direct_gt_zero_else_H2
+  direct_feature_column_zero_based: 0
+  direct_threshold: 0.0
+  tie_order: descending_model_score_then_ascending_canonical_identity
+  output: complete_unchanged_chosen_expert_ranking_truncated_at_25
+  route_uses_labels_or_regime: false
+
+cohorts:
+  retrospective_broad: exp004_development_256_exposed
+  retrospective_np: exp004_wrapup_250_exposed_non_project_fit
+  retrospective_cache_policy: require_hashes_exclusions_schema_and_control_metric_reproduction
+  control_reproduction_absolute_tolerance: 1.0e-10
+  fresh_development_target: 512
+  fresh_confirmation_target: 512
+  exclude: [all_prior_exposure, all_project_fit, np_diagnostic, exp004_sealed_confirmation]
+  source_order: [enveda-180, drug_plus, gnps, massbank, mona, msdial, pluskal_ms2, riken, spectraverse]
+  assignment: ascending_identity_least_assigned_source_then_source_order_metadata_only
+  sampling: equal_source_quotas_hash_order_round_robin_remainder
+  sampling_uses_candidate_membership: false
+  checkpoint_training_exposure: unknown
+  min_descriptive_stratum: 30
+
+references:
+  candidate_policy: frozen_source_eligible_10ppm_else30ppm_only_when_tight_empty
+  retrospective: preserve_each_original_cache_exclusion_contract
+  fresh_R1_excludes: [query_source, content_copies, exp004_sealed_confirmation_identities]
+  fresh_R2_additionally_excludes: [exp005_development, exp005_confirmation, np_diagnostic, exp004_development]
+  apply_to_all_spectral_reference_channels: true
+
+counts:
+  primary: all_compatible_views_inherit_max16_raw_view_cap
+  deployment: same_as_primary
+  stress: up_to_3_compatible_views_anchor_preserving
+  stress_draws: 5
+  restore_original_order: true
+  recompute_all_spectrum_dependent_channels: true
+  deduplicate_only_identical_input_and_exclusion_hashes: true
+
+evaluation:
+  metric: full_cohort_identity_mean_mrr_at_25
+  failures_and_missing_answers: zero_credit
+  regimes: [R1, R2]
+  bootstrap_resamples: 5000
+  bootstrap_seed: 20260925
+  bootstrap_unit: canonical_identity_mean_across_draws_first
+  shared_resamples: true
+  interval: two_sided_percentile_95
+  np_and_development_intervals: descriptive
+  confirmation_once_selected_only: true
+
+gates:
+  retrospective:
+    np_max_loss_vs_A_each_regime_each_policy: 0.010
+    broad_all_view_R2_min_gain_vs_A: 0.005
+    broad_all_view_R1_max_loss_vs_A: 0.010
+    no_survivor_action: complete_negative_result_no_fresh_inference
+  fresh_development:
+    all_view_R2_min_gain_vs_A: 0.010
+    all_view_R2_max_loss_vs_H2: 0.005
+    all_view_R1_max_loss_vs_A: 0.010
+    three_view_max_loss_vs_A_each_regime: 0.010
+    require_retrospective_gates: true
+    max_median_end_to_end_runtime_ratio_vs_A: 1.20
+    select: largest_all_view_R2_mrr
+    tie_margin: 0.002
+    tie_preference: G_any
+  confirmation:
+    all_view_R2_min_gain_vs_A: 0.010
+    all_view_R2_vs_A_ci95_lower_gt: 0.0
+    all_view_R1_vs_A_ci95_lower_gt: -0.010
+    all_view_R2_vs_H2_ci95_lower_gt: -0.010
+    three_view_max_loss_vs_A_each_regime: 0.010
+    all_requirements_must_pass: true
+    no_refit_or_reselection: true
+
+resources:
+  max_gpus: 1
+  gpu_gres: gpu:h100:1
+  excluded_gpu_models: [RTX_A6000]
+  max_local_gpu_hours: 8
+  max_sum_job_wall_hours: 32
+  max_cpu_workers_aggregate: 8
+  max_ram_gib_per_job: 48
+  max_job_walltime: '04:00:00'
+  max_incremental_disk_gib: 25
+  max_download_gib: 2
+  profile_exposed_queries: 64
+  optional_work: [source_filter_disabled_metadata_counterfactual]
+
+public_comparison:
+  required_if_all_gates_pass: true
+  authorization: standing_user_instruction_for_autonomous_gated_experiment_submissions
+  arms: [A, selected]
+  freeze_both_before_any_score: true
+  require_dynamic_and_exact_output_parity: true
+  private_artifacts_only: true
+  max_scored_arms: 2
+  max_accepted_attempts_total: 4
+  max_accepted_attempts_per_arm: 2
+  retry_only_verified_unscored_infrastructure_failure: true
+  max_non_submitting_notebook_runs: 4
+  max_gpu_hours: 6
+
+operations:
+  queued_poll_seconds: 300
+  running_poll_seconds: 120
+  kaggle_poll_seconds: 300
+  transient_retry_max: 3
+  retry_backoff_seconds: [30, 120, 300]
+  no_progress_inspect_minutes: 20
+  pending_submission_review_hours: 12
+  agent_snapshot_max_tokens: 1000
+  failure_log_tail_lines: 80
+  file_status_update_minutes: 60
+  monitoring: persistent_lightweight_watcher_with_state_and_event_cursor
+  launch_intent_receipts_and_duplicate_reconciliation: required
+  notify: [major_result, material_failure_or_budget_risk, essential_user_action, completion]
+  routine_unchanged_chat_updates: false
+  obey_higher_priority_host_communication: true

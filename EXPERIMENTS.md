@@ -11,7 +11,8 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP001 | `EXPERIMENT_001.md` | Historical root package/config/docs layout |
 | EXP002 | `EXPERIMENT_002.md` | Historical `casmi_exp002/`, `configs/exp002.yaml`, `docs/EXP002*` |
 | EXP003 | `reports/EXP003_REPORT.md` | Historical `casmi_exp003/`, `configs/exp003.yaml`, `docs/EXP003*` |
-| EXP004 | [Finish diagnostics](experiments/exp004/START_WRAPUP.md) | [Contained experiment directory](experiments/exp004/README.md) |
+| EXP004 | [Completed report](experiments/exp004/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp004/README.md) |
+| EXP005 | [Execute frozen-ranker routing](experiments/exp005/START_AGENT.md) | [Design ready; execution not started](experiments/exp005/README.md) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

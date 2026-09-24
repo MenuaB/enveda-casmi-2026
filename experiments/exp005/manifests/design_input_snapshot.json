@@ -1,0 +1,23 @@
+{
+  "purpose": "retrospective EXP004 analysis only; no new model predictions or fitting",
+  "source_revision": "4875f19da60c56c2aa2cdea593eb025c58b7639f",
+  "bootstrap": {
+    "unit": "canonical_identity",
+    "resamples": 5000,
+    "seed": 20260925,
+    "interval": "two-sided percentile 95%; descriptive; no multiplicity correction",
+    "pairing": "same indices across arms, regimes, policies; average five draws within identity before resampling"
+  },
+  "input_sha256": {
+    "experiments/exp004/manifests/core_results.json": "054f8812592b169940cd198166b9eb47191e092b2f3d22a8a56456ddd34a053d",
+    "experiments/exp004/manifests/cohorts.json": "6ac36ff800d3814b2805446c0dedebd581f2bdc440c06bd4fa833a4efa4fefe4",
+    "experiments/exp004/manifests/wrapup/np_results.json": "61af7f306bd1ff632489c60d3ab182ebbf1c0aac4bccae763020511d68053fbe",
+    "experiments/exp004/tables/wrapup/factorial_effects.csv": "628757364cecda967d591301741f1bcb8a6aa5b12000461d4bc1c51b356683c3",
+    "experiments/exp004/tables/wrapup/failure_taxonomy.csv": "46f80de65ccf1751a233776e3e4d29ef15d5ce5825822553619b2f0b021877ff",
+    "configs/exp003.yaml": "4c59a4b5d86d48ee1b6e6c86925ce2630a958f57de68848400ffa4e49c2fe9f2",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/wrapup/np_predictions.json": "0b6f709f2a80b285fac80c654f559c140a5dd77ba9d1756329109815c082fc4b"
+  },
+  "output": "experiments/exp005/tables/exp004_np_paired_review.csv",
+  "fresh_confirmation_opened": false,
+  "output_sha256": "c4d692904738452396e5cc61ca0a3490b0e8d8ad3675e023e8b689fab8080a7a"
+}

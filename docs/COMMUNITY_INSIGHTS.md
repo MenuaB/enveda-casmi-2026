@@ -247,3 +247,22 @@ claim to have read every forum or Discord message.
   scored only as a sealed frozen-model diagnostic. Neither result changes the
   failed local selection or validates community/public-score claims; see
   `experiments/exp004/tables/wrapup/`.
+- 2026-09-24 EXP005 design review of CI-003/004/008: completed NP diagnostics
+  reveal a large regime-specific reversal. All-view NP R1 MRR is A .84263,
+  H2 .56108 and B00 .63516; H2-minus-A descriptive paired 95% interval is
+  [−.32639, −.23798]. NP R2 H2-minus-A changes from +.00961 with three views
+  to −.00543 with all views; both intervals include zero. These are 250
+  previously exposed, non-project-fit identities, not new independent NP
+  confirmation or evidence of hidden-class proportions. Broad-source validation
+  alone missed a substantial reference-rich NP failure. EXP005 tests two fixed
+  label-free routes between A/H2 using direct evidence, with all-view primary
+  and NP vetoes; no router has yet been evaluated. See
+  [review and paired evidence](../experiments/exp005/reports/EXP004_REVIEW.md).
+- 2026-09-24 source-policy clarification for CI-003/009: our pinned pool always
+  admits COCONUT structures subject to mass filtering; extra training-derived
+  structures require a source other than the local query source. Hidden
+  deployment uses a sentinel query source. Therefore the 142 local source
+  exclusions are not evidence that deployment can gain 142 answers by removing
+  a filter. Doing so locally can expose held-out-source-only training structures.
+  Keep spectral exclusion and structure-catalog availability distinct in future
+  studies. EXP005 preserves the scored policy and audits provenance separately.
