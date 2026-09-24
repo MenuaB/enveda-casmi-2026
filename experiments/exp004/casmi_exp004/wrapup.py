@@ -181,9 +181,57 @@ def stage_cpu(config: dict[str, Any], wrap: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def stage_np(config: dict[str, Any], wrap: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate the frozen models on the precommitted exposed, non-fit NP set."""
+    from . import compute
+    manifest_dir, table_dir, private_dir = _paths(wrap); private_dir.mkdir(parents=True, exist_ok=True)
+    plan = json.loads((private_dir / "np_rows.json").read_text()); identities = set(plan["identities"])
+    if not identities:
+        raise RuntimeError("NP plan has no eligible identities")
+    cohort = json.loads(mpath(config, "cohorts.json").read_text()); original = pq.read_table(cohort["assignments_path"]).to_pylist()
+    # Include the sealed fresh identities in the R2 reference exclusion only; never hydrate their spectra.
+    assignments = [{**row, "cohort": "training" if row["cohort"] == "training" else "confirmation"} for row in original]
+    audit = json.loads((repo() / "manifests/audit_manifest.json").read_text())["paths"]
+    index = {str(row["identity"]): row for row in pq.read_table(audit["identity_index"], columns=["identity", "neutral_mass"]).to_pylist()}
+    np_rows = [row for row in plan["rows"] if str(row["identity"]) in identities]
+    for identity in sorted(identities):
+        assignments.append({"identity": identity, "cohort": "development", "query_source": "enveda-np-examples", "neutral_mass": float(index[identity]["neutral_mass"]), "is_np": True})
+    query_rows = []
+    for identity in sorted(identities):
+        values = sorted((row for row in np_rows if str(row["identity"]) == identity), key=lambda row: int(row["row_index"]))
+        query_rows.extend({"identity": identity, "cohort": "development", "query_source": "enveda-np-examples", "row_index": int(row["row_index"]), "view_rank": rank, "content_hash": str(row["content_hash"])} for rank, row in enumerate(values))
+    assignments_path, queries_path = private_dir / "np_assignments.parquet", private_dir / "np_queries.parquet"
+    import pyarrow as pa
+    pq.write_table(pa.Table.from_pylist(assignments), assignments_path, compression="zstd")
+    pq.write_table(pa.Table.from_pylist(query_rows), queries_path, compression="zstd")
+    compute.EXP4 = config; runtime = compute._runtime_config(); store = private_dir / "features"; store.mkdir(parents=True, exist_ok=True)
+    def records(label: str, draw: int | None) -> np.ndarray:
+        path = store / f"{label}.npz"
+        if path.is_file(): return np.load(path, allow_pickle=True)["records"]
+        value = compute._produce_records(runtime, assignments=assignments_path, source_queries=queries_path, cohort="development", draw=draw)
+        np.savez_compressed(path, records=value); return value
+    all_records = records("all", None); draws = {draw: records(f"draw{draw}", draw) for draw in range(5)}
+    models = _models(config); rows = {"all": [_score_record(row, models) for row in all_records], **{str(draw): [_score_record(row, models) for row in values] for draw, values in draws.items()}}
+    aggregate = {}
+    for policy, chunks in (("all_view", [rows["all"]]), ("three_view_mean_5", [rows[str(draw)] for draw in range(5)])):
+        for regime in ("R1", "R2"):
+            per_id: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+            for chunk in chunks:
+                for row in chunk:
+                    if row["regime"] == regime:
+                        for arm in models: per_id[row["identity"]][arm].append(float(row[f"{arm}_mrr"]))
+            if set(per_id) != identities or any(len(value["A"]) != len(chunks) for value in per_id.values()): raise RuntimeError("NP draw coverage invalid")
+            aggregate[f"{policy}|{regime}"] = {arm: float(np.mean([np.mean(value[arm]) for value in per_id.values()])) for arm in models}
+    output = {"stage": "wrapup_np", "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "identities": len(identities), "source": "enveda-np-examples", "fit_overlap": 0, "prior_exposure": "all identities previously inspected/exposed; descriptive only", "metrics": aggregate, "feature_files": {path.name: sha256(path) for path in store.glob("*.npz")}, "fresh_confirmation_hydrated": False}
+    atomic_json(manifest_dir / "np_results.json", output); atomic_json(private_dir / "np_predictions.json", rows)
+    _write_csv(table_dir / "np_metrics.csv", [{"policy": key.split("|")[0], "regime": key.split("|")[1], "arm": arm, "mrr_at_25": value, "identities": len(identities)} for key, metrics in aggregate.items() for arm, value in metrics.items()])
+    return output
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(); parser.add_argument("--config", type=Path, required=True); parser.add_argument("--wrapup-config", type=Path, required=True)
-    args = parser.parse_args(); result = stage_cpu(load_config(args.config.resolve()), load_wrapup(args.wrapup_config.resolve())); print(json.dumps({"stage": result["stage"], "np_eligible": result["np"]["eligible_nonfit"]}))
+    parser = argparse.ArgumentParser(); parser.add_argument("--stage", choices=("cpu", "np"), required=True); parser.add_argument("--config", type=Path, required=True); parser.add_argument("--wrapup-config", type=Path, required=True)
+    args = parser.parse_args(); config, wrap = load_config(args.config.resolve()), load_wrapup(args.wrapup_config.resolve())
+    result = stage_cpu(config, wrap) if args.stage == "cpu" else stage_np(config, wrap); print(json.dumps({"stage": result["stage"]}))
 
 
 if __name__ == "__main__":
