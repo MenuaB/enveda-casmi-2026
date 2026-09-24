@@ -1,0 +1,32 @@
+# Experiment directory map
+
+The current Git project root is
+`/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
+Its historical directory name does not mean all subsequent work belongs to
+EXP001. Do not relocate `.git`, environments, old results, or pinned assets just
+to rename the project. New experiments live under `experiments/expNNN/` here.
+
+| Experiment | Entry point | Layout |
+| --- | --- | --- |
+| EXP001 | `EXPERIMENT_001.md` | Historical root package/config/docs layout |
+| EXP002 | `EXPERIMENT_002.md` | Historical `casmi_exp002/`, `configs/exp002.yaml`, `docs/EXP002*` |
+| EXP003 | `reports/EXP003_REPORT.md` | Historical `casmi_exp003/`, `configs/exp003.yaml`, `docs/EXP003*` |
+| EXP004 | [Start agent](experiments/exp004/START_AGENT.md) | [Contained experiment directory](experiments/exp004/README.md) |
+
+Keep root-level `AGENTS.md`, this index, and shared/master plans at project
+scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;
+`docs/SOURCE_LOG.md` preserves source history. Shared reusable code and pinned
+legacy assets stay in place and are imported/referenced rather than copied.
+
+Within each new experiment, keep its protocol, execution handoff, configuration,
+Python package, thin launchers, tests, status, decisions, compact manifests,
+aggregate tables, reports and notebook source together. Runtime logs, model
+weights, raw data and row-level predictions are ignored and recorded by hash.
+Large private artifacts remain under the corresponding dedicated Weka data
+directory; a local ignored `data` symlink is optional, not a second dataset copy.
+
+Do not rewrite historical run paths or commit SHAs. EXP004 planning documents
+moved in Git from `docs/EXP004_PROTOCOL.md`, `docs/EXP004_STATUS.md`, and
+`configs/exp004.yaml` to `experiments/exp004/`. The old Markdown paths are short
+pointers; there is only one canonical EXP004 YAML. Future EXP005/EXP006 should
+follow this directory convention without another legacy migration.

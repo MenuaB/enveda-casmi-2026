@@ -1,0 +1,20 @@
+# Private/generated experiment artifacts; source and compact aggregates stay tracked.
+/data
+/runs/
+/cache/
+/logs/
+/artifacts/
+/models/
+/checkpoints/
+/kaggle/assets/
+/kaggle/outputs/
+/.venv/
+/.venv-*/
+*.npz
+*.npy
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.safetensors
+submission.csv

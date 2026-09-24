@@ -1,8 +1,10 @@
 # CASMI experiment 001: establish the evidence for the next research decision
 
-Current planning: [EXP004 protocol](docs/EXP004_PROTOCOL.md),
-[planning configuration](configs/exp004.yaml), and
-[implementation status](docs/EXP004_STATUS.md).
+Current work: [EXP004 agent kickoff](experiments/exp004/START_AGENT.md),
+[protocol](experiments/exp004/PROTOCOL.md),
+[configuration](experiments/exp004/configs/exp004.yaml), and
+[status](experiments/exp004/STATUS.md).
+New experiments follow the [contained directory layout](EXPERIMENTS.md).
 The reusable [community insights register](docs/COMMUNITY_INSIGHTS.md) preserves
 ideas and negative results across experiments, including deferred work.
 The original EXP001 handoff below is historical context.

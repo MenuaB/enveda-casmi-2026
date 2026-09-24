@@ -416,3 +416,15 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - Confirmation: all prior outcomes remain exposed; only a new canonical-identity
   holdout may support new ranker confirmation. The existing NP set stays
   exploratory. No guessed hidden novelty weights or universal score noise floor.
+
+## 2026-09-24 — EXP004 execution handoff moved into its experiment directory
+
+- Per the user's follow-up, canonical EXP004 documents/config and future source,
+  tests, scripts and outputs live in `experiments/exp004/`; `EXPERIMENTS.md` maps
+  legacy experiments. Root/shared scientific artifacts remain in place.
+- Execution and gated submissions are now authorized; handoff-writing itself
+  starts no jobs. Routine decisions/progress move to the experiment's own
+  `DECISIONS.md`/`STATUS.md`. Scientific factors/gates remain those in `c677734`.
+- See `experiments/exp004/EXECUTION_HANDOFF.md` for job/submission idempotency,
+  quiet monitoring, retry caps and completion conditions. No repeated routine
+  user permission is needed for the described authorized execution.

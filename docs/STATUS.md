@@ -284,3 +284,20 @@ Update with the exact environment activation, working directory, stage command, 
 - Validation: planning YAML, links, protocol/config consistency, and whitespace.
   No executable code changed. Unrelated Slurm logs preserved; no Git remote or
   remote backup configured.
+
+## EXP004 execution handoff and directory organization (2026-09-24)
+
+- Current stage: handoff ready, execution not started. Canonical entry point:
+  `experiments/exp004/START_AGENT.md`; current state is in that directory's
+  `STATUS.md`. Plan/config moved there; the old Markdown paths are pointers.
+- User authorized the executor to implement, run, monitor and submit gated
+  A/challenger comparisons autonomously, with only major chat updates.
+- Shared source/evidence unchanged; design commit `c677734`. The subsequent
+  organization/handoff commit records this update. No EXP004 jobs or submissions
+  were launched and no experimental outcomes examined during handoff preparation.
+- Limits and future exact resume/status commands are recorded in the contained
+  config/handoff. Community memory remains `docs/COMMUNITY_INSIGHTS.md`.
+- Exact next command: `cat experiments/exp004/START_AGENT.md`.
+  Future routine updates go to the experiment status/ledger rather than here.
+- Validation: YAML/links/paths/scientific-config invariance/ignore rules/whitespace.
+  Local Git only; no remote backup configured; unrelated files preserved.

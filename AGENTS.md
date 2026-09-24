@@ -1,5 +1,20 @@
 # Autonomous research execution instructions
 
+## Current experiment organization and authorization
+
+- Use `EXPERIMENTS.md` to locate the active experiment. New experiments keep
+  their own plan, config, source, scripts, tests, status, decisions, manifests
+  and reports in `experiments/expNNN/`; shared code/community memory stays at
+  project scope. Do not relocate historical assets or initialize nested Git.
+- For EXP004, read `experiments/exp004/START_AGENT.md` and its execution handoff.
+  The user's September 24 instruction authorizes autonomous implementation,
+  scheduled execution, private Kaggle packaging, gated submissions and monitoring.
+  It supersedes the EXP001-only mission and submission prohibition below for
+  EXP004, while preserving resource limits, scientific gates and privacy rules.
+- Detailed EXP004 progress and routine decisions belong in its own directory;
+  root status needs only pointers/major milestones. Keep user-facing updates
+  to major events as requested, subject to higher-priority platform instructions.
+
 ## Mission and precedence
 
 Complete the narrow experiment in `EXPERIMENT_001.md` and produce decision evidence. Follow user instructions and applicable higher-level repository policies. Never replace existing `AGENTS.md` content to evade its requirements. When integrating this pack into an existing repo, preserve existing instructions and place these project-specific rules at the appropriate scope.

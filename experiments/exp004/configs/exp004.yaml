@@ -1,20 +1,33 @@
 experiment_id: casmi-exp004
-protocol_version: '0.1-design'
-implementation_status: design_only_no_runner
-protocol: docs/EXP004_PROTOCOL.md
+protocol_version: '0.2-execution-handoff'
+implementation_status: authorized_not_implemented
+protocol: experiments/exp004/PROTOCOL.md
+execution_handoff: experiments/exp004/EXECUTION_HANDOFF.md
 community_register: docs/COMMUNITY_INSIGHTS.md
 source_revision: e4ba5fa3a58397b3e1205df8b4fb554616c2c55a
 seed: 20260924
 seed_namespace: exp004-validation-factorial-v1
 
 scope:
-  current_task: design_and_documentation
+  current_task: execution_handoff_preparation
+  executor_task: implement_run_monitor_and_submit_if_gates_pass
   local_execution_started: false
   encoder_training: false
   catalog_expansion: false
   mass_window_search: false
   feature_search: false
-  public_execution_in_core: false
+  public_execution_if_gates_pass: true
+
+authorization:
+  source: user_followup_2026_09_24_autonomous_execution_and_submissions
+  local_implementation_training_and_inference: true
+  scheduled_jobs_and_monitoring: true
+  isolated_dependencies_and_bounded_downloads: true
+  private_kaggle_notebooks_and_model_code_assets: true
+  gated_competition_submissions: true
+  repeat_routine_permission_requests: false
+  public_artifact_publication: false
+  purchases_new_accounts_or_legal_terms: false
 
 inheritance:
   reference_config: configs/exp003.yaml
@@ -27,12 +40,21 @@ inheritance:
   null_scorer_pin_blocks_new_accuracy_claims: true
 
 paths:
+  relative_paths_base: git_repository_root
+  experiment_root: experiments/exp004
   data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004
-  manifests: manifests/exp004
-  runs: runs/exp004
-  tables: tables/exp004
-  status: docs/EXP004_STATUS.md
-  report: reports/EXP004_REPORT.md
+  package: experiments/exp004/casmi_exp004
+  scripts: experiments/exp004/scripts
+  tests: experiments/exp004/tests
+  manifests: experiments/exp004/manifests
+  runs: experiments/exp004/runs
+  tables: experiments/exp004/tables
+  status: experiments/exp004/STATUS.md
+  decisions: experiments/exp004/DECISIONS.md
+  ledger: experiments/exp004/manifests/experiment_ledger.jsonl
+  report: experiments/exp004/reports/REPORT.md
+  short_report: experiments/exp004/reports/SHORT_REPORT.md
+  kaggle_packages: experiments/exp004/kaggle
 
 cohorts:
   retrospective_exp003: all_development_and_confirmation_exposed
@@ -146,7 +168,7 @@ evaluation:
   max_matched_inference_runtime_ratio_vs_A: 1.5
 
 resources:
-  status: proposed_execution_ceilings_not_measured_use
+  status: execution_ceilings_not_measured_use
   max_aggregate_cpu_workers: 8
   max_ram_gib_per_job: 48
   max_gpus: 1
@@ -160,12 +182,35 @@ resources:
   profile_queries: 64
   score_driven_downscaling: false
 
-public_extension:
-  included_in_current_task: false
-  required_for_core_completion: false
-  requires_applicable_user_authorization: true
+public_comparison:
+  authorization_recorded: true
+  required_if_local_gates_pass: true
   requires_local_gates_and_dynamic_parity: true
-  proposed_max_scientific_submissions: 2
-  proposed_arms: [A, selected]
-  proposed_max_kaggle_gpu_hours: 6
+  max_scored_scientific_arms: 2
+  max_accepted_submission_attempts_total: 4
+  max_accepted_submission_attempts_per_arm: 2
+  retry_only_unscored_execution_failure: true
+  max_non_submitting_notebook_executions: 4
+  arms: [A, selected]
+  inference_view_policy: all_available_inherit_exp003_max16_shared_physical_state
+  max_kaggle_gpu_hours: 6
   freeze_both_before_first_score: true
+
+operations:
+  resume_from_validated_manifests: true
+  monitoring_mode: persistent_lightweight_watcher_compact_state_changes
+  queued_poll_seconds: 300
+  running_poll_seconds: 120
+  kaggle_poll_seconds: 300
+  remote_transient_max_retries: 3
+  remote_backoff_seconds: [30, 120, 300]
+  max_no_progress_minutes_before_inspection: 20
+  kaggle_pending_review_hours: 12
+  log_tail_lines_on_failure: 80
+  agent_snapshot_max_tokens: 1000
+  file_status_update_minutes: 60
+  user_notifications: [major_result_or_stage_transition, material_failure_or_budget_risk, essential_user_action, completion]
+  routine_unchanged_user_updates: false
+  respect_higher_priority_host_communication_requirements: true
+  submission_intent_and_receipt_required: true
+  duplicate_job_and_submission_reconciliation_required: true
