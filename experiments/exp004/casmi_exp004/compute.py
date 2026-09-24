@@ -154,27 +154,45 @@ def _aggregate(draws: dict[str, list[dict]], arms: list[str]) -> dict:
     return result
 
 
-def run(config: dict) -> dict:
+def run(config: dict, *, only_draw: int | None = None) -> dict:
     global EXP4
     EXP4 = config
     cohorts=json.loads(mpath(config, "cohorts.json").read_text()); assignments=Path(cohorts["assignments_path"]); queries=Path(cohorts["query_spectra_path"])
     runtime=_runtime_config(); runtime_dir=repo()/runtime["paths"]["manifests"]; runtime_dir.mkdir(parents=True, exist_ok=True)
     # Training uses the all-view policy once; fresh exclusions are active in both regimes.
-    training=_produce_records(runtime, assignments=assignments, source_queries=queries, cohort="training", draw=None)
-    store=outroot(config)/"features"; store.mkdir(parents=True, exist_ok=True); np.savez_compressed(store/"training.npz", records=training)
+    store=outroot(config)/"features"; store.mkdir(parents=True, exist_ok=True)
+    training_path=store/"training.npz"
+    training=(np.load(training_path,allow_pickle=True)["records"] if training_path.is_file() else _produce_records(runtime, assignments=assignments, source_queries=queries, cohort="training", draw=None))
+    if not training_path.is_file(): np.savez_compressed(training_path, records=training)
     models={}; audits={}
     for arm, formula, agree in (("B00", False, False), ("B10", True, False), ("B01", False, True), ("B11", True, True)):
-        model, audit=_fit(training, formula_preferred=formula, agreement=agree); path=outroot(config)/"models"/f"{arm}.joblib"; path.parent.mkdir(parents=True, exist_ok=True); joblib.dump(model,path)
+        path=outroot(config)/"models"/f"{arm}.joblib"; path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_file():
+            model=joblib.load(path); audit={"resumed_existing_model": True}
+        else:
+            model, audit=_fit(training, formula_preferred=formula, agreement=agree); joblib.dump(model,path)
         models[arm]=model; audits[arm]={**audit,"path":str(path),"sha256":sha256(path)}
     frozen=json.loads(mpath(config,"preflight.json").read_text())["frozen_exp003_assets"]
     models={"A":joblib.load(frozen["A"]["path"]), "H2":joblib.load(frozen["H2"]["path"]), "F":None, **models}
-    all_records=_produce_records(runtime, assignments=assignments, source_queries=queries, cohort="development", draw=None)
-    np.savez_compressed(store/"development_all.npz",records=all_records)
+    all_path=store/"development_all.npz"
+    all_records=(np.load(all_path,allow_pickle=True)["records"] if all_path.is_file() else _produce_records(runtime, assignments=assignments, source_queries=queries, cohort="development", draw=None))
+    if not all_path.is_file(): np.savez_compressed(all_path,records=all_records)
     draw_rows={"all":_evaluate(all_records,models)}
-    for draw in range(5):
-        records=_produce_records(runtime,assignments=assignments,source_queries=queries,cohort="development",draw=draw)
-        np.savez_compressed(store/f"development_draw{draw}.npz",records=records)
+    requested=range(5) if only_draw is None else (only_draw,)
+    for draw in requested:
+        path=store/f"development_draw{draw}.npz"
+        records=(np.load(path,allow_pickle=True)["records"] if path.is_file() else _produce_records(runtime,assignments=assignments,source_queries=queries,cohort="development",draw=draw))
+        if not path.is_file(): np.savez_compressed(path,records=records)
         draw_rows[str(draw)]=_evaluate(records,models)
+    if only_draw is not None:
+        payload={"stage":"S2_S4_draw","draw":only_draw,"created_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"records":len(draw_rows[str(only_draw)]),"feature_path":str(store/f"development_draw{only_draw}.npz"),"feature_sha256":sha256(store/f"development_draw{only_draw}.npz")}
+        atomic_json(mpath(config,f"draw_{only_draw}.json"),payload); ledger(config,"S2_S4_draw","completed",draw=only_draw,manifest_sha256=sha256(mpath(config,f"draw_{only_draw}.json")))
+        return payload
+    # Refuse to summarize a partially regenerated primary endpoint.
+    for draw in range(5):
+        if str(draw) not in draw_rows:
+            records=np.load(store/f"development_draw{draw}.npz",allow_pickle=True)["records"]
+            draw_rows[str(draw)]=_evaluate(records,models)
     primary=_aggregate({key:value for key,value in draw_rows.items() if key != "all"}, list(models))
     all_summary=_aggregate({"all":draw_rows["all"]}, list(models))
     # First-failure taxonomy for A on the all-view fresh development cohort.
