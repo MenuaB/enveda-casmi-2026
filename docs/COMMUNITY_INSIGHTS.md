@@ -258,6 +258,16 @@ claim to have read every forum or Discord message.
   label-free routes between A/H2 using direct evidence, with all-view primary
   and NP vetoes; no router has yet been evaluated. See
   [review and paired evidence](../experiments/exp005/reports/EXP004_REVIEW.md).
+- 2026-09-24 EXP005 local routing result for CI-008: on verified exposed caches,
+  a fixed G_any route (A if any admitted candidate has positive raw direct
+  evidence) retained NP safety but produced exactly zero broad all-view R2 lift
+  over A; G_top (A only when A's top candidate had positive direct evidence)
+  gained +.01143 on broad all-view R2 but failed all four NP loss vetoes
+  (all-view R1/R2 −.01315/−.04672; three-view −.01509/−.03474). These are
+  exploratory exposed cohorts, not a hidden-score result or evidence that
+  direct support identifies a regime. The preregistered S1 gate therefore
+  stopped EXP005 before fresh development, confirmation, or submission; see
+  [EXP005 report](../experiments/exp005/reports/REPORT.md).
 - 2026-09-24 source-policy clarification for CI-003/009: our pinned pool always
   admits COCONUT structures subject to mass filtering; extra training-derived
   structures require a source other than the local query source. Hidden

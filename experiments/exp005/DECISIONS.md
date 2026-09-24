@@ -20,3 +20,21 @@
 - This turn prepares the next experiment and executor prompt; it does not launch
   predictive jobs. Standing user instructions support later gated execution and
   submissions without another permission loop.
+
+## 2026-09-24 — S1 retrospective decision: stop EXP005
+
+- S0 validated frozen A/H2/scorer pins, cache hashes where recorded, 25-column
+  semantics, historical control reproduction, and retrospective/sealed-split
+  disjointness. EXP004 confirmation was not opened.
+- G_any met the NP veto but its broad all-view R2 delta versus A was exactly
+  zero, below the +.005 gate. G_top met the broad all-view comparison but failed
+  every NP loss check (all-view R1 −.01315, all-view R2 −.04672; three-view R1
+  −.01509, three-view R2 −.03474).
+- No router is eligible for fresh development. Preserve the negative result;
+  do not fit, tune a route cutoff, alter candidate semantics, access EXP004's
+  sealed confirmation, or submit a Kaggle arm under EXP005.
+- During implementation, the route evaluator initially assumed a route must be
+  invariant across independently recomputed three-view draws. That is false:
+  view-dependent direct evidence may differ by draw. The correction retains
+  each draw's deterministic route and averages MRR only at identity aggregation;
+  it does not alter either frozen route or any gate. The failed receipt remains.

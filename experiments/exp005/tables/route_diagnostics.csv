@@ -1,0 +1,17 @@
+cohort,view_policy,regime,router,identities,route_decisions,A_count,H2_count,A_fraction,false_positive_direct_support_identities,expert_disagreement_identities,router_vs_A_wins,router_vs_A_losses
+broad,all_view,R1,G_any,256,256,209,47,0.81640625,122,10,0,0
+broad,all_view,R1,G_top,256,256,116,140,0.453125,122,10,7,0
+broad,all_view,R2,G_any,256,256,202,54,0.7890625,202,20,0,0
+broad,all_view,R2,G_top,256,256,49,207,0.19140625,202,20,8,2
+broad,three_view_mean_5,R1,G_any,256,1280,1037,243,0.81015625,605,14,0,0
+broad,three_view_mean_5,R1,G_top,256,1280,569,711,0.44453125,605,14,10,0
+broad,three_view_mean_5,R2,G_any,256,1280,996,284,0.778125,996,23,1,0
+broad,three_view_mean_5,R2,G_top,256,1280,244,1036,0.190625,996,23,12,2
+np,all_view,R1,G_any,250,250,250,0,1.0,1,132,0,0
+np,all_view,R1,G_top,250,250,212,38,0.848,1,132,5,21
+np,all_view,R2,G_any,250,250,238,12,0.952,238,123,2,3
+np,all_view,R2,G_top,250,250,51,199,0.204,238,123,34,47
+np,three_view_mean_5,R1,G_any,250,1250,1250,0,1.0,5,144,0,0
+np,three_view_mean_5,R1,G_top,250,1250,1029,221,0.8232,5,144,8,34
+np,three_view_mean_5,R2,G_any,250,1250,1188,62,0.9504,1188,139,2,4
+np,three_view_mean_5,R2,G_top,250,1250,257,993,0.2056,1188,139,42,56

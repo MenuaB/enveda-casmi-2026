@@ -1,25 +1,29 @@
 # EXP005 status
 
-2026-09-24: **design ready; no EXP005 execution started**.
+2026-09-24: **completed negative result at S1; no fresh inference authorized**.
 
-- Evidence base: completed EXP004 revision `4875f19`, its frozen results and
-  retrospective paired analysis saved in this directory. No router outcomes read.
+- Evidence base: completed EXP004 revision `4875f19`, verified frozen A/H2
+  caches, and the EXP005 retrospective receipt.
 - Design branch: `exp/005-reference-routing-design-20260924`.
-- Current decision: test G_any/G_top between existing A/H2; all-view primary,
-  NP safety veto, new 512 development and 512 confirmation only if justified.
+- S1 decision: G_any failed the broad all-view R2 +.005 gain gate (+.00000);
+  G_top passed broad (+.01143) but failed all four NP safety comparisons. No
+  router survived, so S2–S5 are closed by protocol.
 - EXP004 confirmation remains sealed and is excluded from new cohorts.
-- No jobs or submissions launched by the design task; no GPU time consumed.
+- No Slurm jobs, fresh predictions, Kaggle notebooks, or submissions were
+  launched. Actual GPU usage is 0.0 hours.
 - Execution budget remaining: 8 local H100-hours / 32 summed job-wall-hours;
   6 Kaggle GPU-hours / two scored arms. Other caps are in the config.
-- Runner, watcher and EXP005 tests are **not implemented yet**. Config is a
-  frozen design specification, not something the EXP003 runner can execute.
-- Design validation passed: YAML bounds, local Markdown links, input hashes,
-  NP aggregate/delta reconciliation, paired counts, failure-taxonomy total and
-  Git whitespace checks. No scientific implementation changed; pytest was not
-  run for this documentation/aggregate-analysis task.
-- Blockers: none for implementation; scientific gates have not been tested.
-- Next action: execute [START_AGENT.md](START_AGENT.md). First shell inspection:
-  `git status --short`, then inspect existing job receipts before starting work.
-- Record actual runnable commands and job IDs here once implemented.
-- Latest design commit: resolve with `git log -1 --format='%h %s' -- experiments/exp005`.
+- Implemented `casmi_exp005.run` S0/S1 cache evaluator, immutable routing
+  primitives, persistent watcher, and routing tests. The S1 control metrics
+  reproduced historical A/H2 values within 1e-10.
+- A first cache evaluator attempt failed due to a corrected draw-route
+  invariance assumption; its ledger receipt is retained. No scientific outcome
+  was reused from that attempt.
+- Required result: [short report](reports/SHORT_REPORT.md),
+  [full report](reports/REPORT.md), [S1 manifest](manifests/retrospective.json),
+  and [resource receipt](manifests/resource_receipt.json).
+- Blockers: none; the protocol gate, not infrastructure, terminates the work.
+- Next command: `PYTHONPATH="$PWD/experiments/exp005:$PWD" .venv/bin/python -m pytest -q tests experiments/exp004/tests experiments/exp005/tests`
+- Latest execution commit is recorded in the S1 manifest; final reporting commit
+  follows this status update.
 - Remote backup: none configured; local commits only.
