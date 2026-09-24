@@ -1,5 +1,10 @@
 # Execute EXP004
 
+**Current entry point: [START_WRAPUP.md](START_WRAPUP.md).** The original
+development run has selected no challenger. Finish the diagnostic/reporting
+wrap-up without restarting selection, opening confirmation or submitting.
+The original kickoff below is historical execution context.
+
 Work in `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
 Implement and execute EXP004 to completion. Do not just produce another plan.
 

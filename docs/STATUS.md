@@ -312,3 +312,13 @@ Update with the exact environment activation, working directory, stage command, 
   submission was started. Full receipts and the report are under
   `experiments/exp004/`. The local resource ledger records 2:10:56 allocated
   job-wall time including a cancelled resumable parent and failed repairs.
+
+## EXP004 diagnostic closure handoff (2026-09-24)
+
+- Current entry point: `experiments/exp004/START_WRAPUP.md`. The model-selection
+  result is closed; remaining work corrects failure attribution/NP eligibility
+  and completes saved-result analysis and reporting. Fresh confirmation stays
+  sealed; no refit or submission. See the contained status/handoff for limits.
+- Handoff prepared from `0c83798` without launching jobs or changing scientific
+  inputs/outcomes. Runtime resource totals will be reconciled by the executor.
+- Exact next command: `cat experiments/exp004/START_WRAPUP.md`.

@@ -1,5 +1,10 @@
 # EXP004 execution instructions
 
+Current task: finish diagnostics under `START_WRAPUP.md` and
+`WRAPUP_HANDOFF.md`. The completed development gate selected no arm; keep fresh
+confirmation sealed and do not restart fitting/selection or submit. The scoped
+wrap-up handoff supersedes the initial execution workflow for this task.
+
 Read `START_AGENT.md`, `EXECUTION_HANDOFF.md`, `PROTOCOL.md`, and
 `configs/exp004.yaml` in this directory. Project-wide instructions still apply;
 the user's September 24 execution/submission authorization supersedes the old

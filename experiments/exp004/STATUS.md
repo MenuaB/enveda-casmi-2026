@@ -1,5 +1,29 @@
 # EXP004 status
 
+## Pending diagnostic/reporting wrap-up
+
+The model-selection run is closed; diagnostic closure needs the focused work in
+`WRAPUP_HANDOFF.md`. Start with `START_WRAPUP.md`. This handoff was prepared from
+`0c83798`; it launched no jobs and generated no new scores.
+
+- Correct the fresh-development taxonomy: its current mass-window bucket lacks
+  a separate source-eligibility check. The historical counts below are retained
+  pending reconciliation, not newly verified mass-error counts.
+- Reconstruct NP eligibility outside project fitting, not outside the entire
+  prior-inspection union. The existing zero-eligible statement needs that audit.
+- Finish factorial/interaction/paired uncertainty summaries from saved results,
+  reconcile resources, and correct reports/community evidence with provenance.
+- Confirmation stays sealed; no fit, reselection, deployment or submission.
+- Wrap-up budget: remaining original budget, additionally capped at 2 H100
+  GPU-hours, 8 summed job-wall-hours and 5 GiB incremental disk. Reconcile use
+  before launching. No allocation has been consumed by handoff preparation.
+- Exact next command from Git root:
+  `cat experiments/exp004/START_WRAPUP.md`.
+- Handoff branch: `exp/004-wrapup-handoff-20260924`; obtain its commit with
+  `git log -1 --format=%H -- experiments/exp004/WRAPUP_HANDOFF.md`.
+
+## Recorded original execution status
+
 Updated 2026-09-24. **S0--S4 completed; the frozen development selection gate
 closed S5--S7.**
 

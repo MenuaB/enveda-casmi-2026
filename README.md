@@ -1,6 +1,6 @@
 # CASMI experiment 001: establish the evidence for the next research decision
 
-Current work: [EXP004 agent kickoff](experiments/exp004/START_AGENT.md),
+Current work: [EXP004 wrap-up kickoff](experiments/exp004/START_WRAPUP.md),
 [protocol](experiments/exp004/PROTOCOL.md),
 [configuration](experiments/exp004/configs/exp004.yaml), and
 [status](experiments/exp004/STATUS.md).

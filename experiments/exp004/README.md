@@ -1,14 +1,19 @@
 # EXP004 — validation sensitivity and controlled reranking
 
-**Execution authorized; implementation not started.**
+**Model comparison closed with no selected challenger; diagnostic wrap-up pending.**
 
-- [START_AGENT.md](START_AGENT.md): ready-to-use execution instruction.
+- [START_WRAPUP.md](START_WRAPUP.md): current ready-to-use agent instruction.
+- [WRAPUP_HANDOFF.md](WRAPUP_HANDOFF.md): diagnostic corrections, remaining
+  analysis, budgets and closure criteria; confirmation remains sealed.
+
+- [START_AGENT.md](START_AGENT.md): original execution instruction, now superseded
+  by the wrap-up entry point.
 - [EXECUTION_HANDOFF.md](EXECUTION_HANDOFF.md): autonomy, stage execution,
   monitoring, resource limits and actual Kaggle submission workflow.
 - [PROTOCOL.md](PROTOCOL.md): scientific questions, cohorts, 2x2 comparisons,
   fixed selection/confirmation gates and evidence limits.
-- [configs/exp004.yaml](configs/exp004.yaml): execution settings; the executor
-  must implement and validate the runner before using them.
+- [configs/exp004.yaml](configs/exp004.yaml): frozen original run settings;
+  preserve these while adding separately versioned wrap-up configuration.
 - [STATUS.md](STATUS.md): current state and exact next action.
 - [DECISIONS.md](DECISIONS.md): experiment-specific decisions and deviations.
 - [Shared community register](../../docs/COMMUNITY_INSIGHTS.md): useful leads

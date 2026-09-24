@@ -65,3 +65,19 @@ outcomes; no post-confirmation tuning belongs to this experiment.
   subsequently completed without changing the closed selection. The optional
   fixed-all-view-candidate isolation diagnostic remains unrun because it cannot
   open confirmation or alter a deployment decision.
+
+## 2026-09-24 — focused diagnostic closure handoff
+
+- Following report review, the user requested instructions to finish up.
+  `WRAPUP_HANDOFF.md` and `START_WRAPUP.md` define the remaining work.
+- Correct classification of candidate-source versus mass-window failures;
+  distinguish prior inspection from project fitting for NP diagnostic eligibility;
+  complete factorial effects/interaction and paired uncertainty from saved data.
+- The original no-selection result remains closed. No new fit, confirmation,
+  model selection, deployment package or submission is part of this wrap-up.
+- Preserve historical artifacts and append correction receipts. The original
+  142-mass-window and no-non-fit-NP interpretations need reconciliation, not
+  silent replacement or an unsupported new causal explanation.
+- Use remaining original resources within additional wrap-up caps of 2 H100
+  GPU-hours, 8 job-wall-hours and 5 GiB. Handoff preparation starts no jobs and
+  leaves the frozen scientific configuration unchanged.
