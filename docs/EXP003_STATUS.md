@@ -103,3 +103,10 @@ Status: **local gates and static Kaggle parity complete; both scientific scoring
   As with H2, Kaggle rejected a full
   local path before submission creation; the successful request used the
   verified kernel output filename and version.
+- The repaired dynamic deployments completed exact visible-fixture parity: H2
+  version 9 and A version 4 each regenerated encoder logits from supplied rows
+  in global batches instead of relying on a fixed ID cache. Both
+  preregistered scoring submissions completed successfully: H2 ref `56516507`
+  scored 0.271, and A ref `56516531` scored 0.278. H2 is 0.007 below the
+  matched shared-path author control on the public score; this descriptive
+  outcome provides no paired hidden-score interval.

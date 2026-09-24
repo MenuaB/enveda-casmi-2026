@@ -94,10 +94,12 @@ notebooks embedded a static 400-ID encoder-logit cache. The scoring interface
 uses hidden rows, which triggered the cache-coverage failure. Kaggle’s
 submission UI reports “Notebook Threw Exception” for H2 ref `56488808` and A
 ref `56499331`; neither has a score and neither is a valid public comparison.
-The repair must calculate encoder logits dynamically from the scoring rows, then
-repeat local-versus-notebook parity before resubmitting. The complete
-submission/provenance record, including rejected API requests that created no
-server entry, is
+The repair dynamically calculated encoder logits from supplied scoring rows in
+the same global batches as local inference. H2 version 9 and A version 4 each
+repeated exact 400-row local-versus-notebook parity before resubmission. The
+new scoring submissions completed: H2 ref `56516507` scored 0.271 and A ref
+`56516531` scored 0.278. The complete submission/provenance record, including
+rejected API requests that created no server entry, is
 `manifests/exp003/kaggle_submissions.jsonl`.
 
 ## Final decision
@@ -105,11 +107,13 @@ server entry, is
 Shared inference fixed 31 measured historical semantic discrepancies and the
 exact indexed implementation met the runtime target. On fresh local evidence,
 the frozen project H2 model beat the shared author control in R2 confirmation by
-+0.03309 MRR@25 (95% paired interval +0.01895 to +0.04779). Public transfer is
-currently unknown: the two attempted scoring runs are invalid because their
-static cache violated the dynamic hidden-row deployment requirement. Repairing
-the encoder execution is deployment work, not a model or threshold change; no
-new scored comparison is valid until dynamic parity succeeds.
++0.03309 MRR@25 (95% paired interval +0.01895 to +0.04779). The dynamically
+corrected public comparison transferred in the opposite direction: H2 scored
+0.271 and the shared-path author control scored 0.278, a descriptive H2-minus-A
+difference of -0.007. No hidden labels or paired public interval are available,
+so this does not explain the reversal. EXP003 therefore retains the stronger
+shared author baseline for public deployment and records the local-to-public
+domain/exposure mismatch as the remaining uncertainty.
 
 ## Reproduction commands
 
