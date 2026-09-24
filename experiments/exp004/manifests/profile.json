@@ -1,0 +1,12 @@
+{
+  "budget_wall_hours": 32,
+  "core_queries_before_confirmation": 7168,
+  "created_utc": "2026-09-24T10:41:27Z",
+  "decision": "feature generation remains feasible under the conservative serial estimate; run only one 8-CPU scheduled job at a time",
+  "feasible": true,
+  "fixture_queries": 64,
+  "indexed_seconds": 52.04,
+  "profile_source": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/parity/engineering_parity_optimized_64.json",
+  "projected_exact_serial_cpu_hours": 1.6190222222222221,
+  "stage": "S0_profile"
+}

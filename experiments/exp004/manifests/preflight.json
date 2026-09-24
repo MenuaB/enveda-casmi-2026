@@ -1,0 +1,53 @@
+{
+  "created_utc": "2026-09-24T10:41:03Z",
+  "encoder": {
+    "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/data/external/public_analogue/2026-09-17/fp_model/fp_model_s2.pt",
+    "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147"
+  },
+  "frozen_exp003_assets": {
+    "A": {
+      "bytes": 1719648,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib",
+      "sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+    },
+    "H2": {
+      "bytes": 1522544,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_hard_negative.joblib",
+      "sha256": "965f1f8005fbe293d86e404ea70abff698a93008218eb2b02fbf84c5a81fec97"
+    },
+    "U2": {
+      "bytes": 1515984,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/full_uniform.joblib",
+      "sha256": "47f25ea32d85fae1eb696b4ebe9f069f9ffac24fc76ab191f5ae7c2fb9d69a66"
+    }
+  },
+  "git_head": "305263ecbe26d8c962500dfe9e83dc68c868c9b8",
+  "implementation": "fresh EXP004 feature generation required; EXP003 feature caches are rejected because their exclusion union differs",
+  "normalizer": {
+    "identities": {
+      "CC(N)C(=O)O": "QNAYBMKLOCPYGJ",
+      "CCO": "LFQSCWFLJHTTHZ",
+      "C[C@H](N)C(=O)O": "QNAYBMKLOCPYGJ"
+    },
+    "stereo_equivalent": true
+  },
+  "platform": "Linux-6.8.0-101-generic-x86_64-with-glibc2.39",
+  "python": "3.13.12 | packaged by conda-forge | (main, Feb  5 2026, 05:53:46) [GCC 14.3.0]",
+  "scorer": {
+    "host_kernel": "metric/casmi-mean-reciprocal-rank",
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/official_scorer/casmi-mean-reciprocal-rank.ipynb",
+    "rejections": {
+      "duplicate_id": "ParticipantVisibleError: Each molecule_id must appear exactly once",
+      "nan": "ParticipantVisibleError: NaN in required columns",
+      "too_many": "ParticipantVisibleError: At most 25 semicolon-separated guesses per molecule_id, got 26 for a"
+    },
+    "sha256": "3ae26d3b9664679ac4c93d356b353a90499ceb0af8162923cb5c9cee75318a25",
+    "synthetic_score": 0.75
+  },
+  "shared_code": {
+    "casmi_exp003/provider.py": "093c1f67debc542b563780a573ff119de239d681dc7a5b8d7f171ceec8a9716c",
+    "casmi_exp003/reference.py": "91360e54dc22308416d695792d98c29db4abcb698306373d972f1ad7488738cd",
+    "casmi_exp003/shared.py": "27a73accce6110c3813e2a39677defd16868d94708aea4e70fc96ac3dc64d68d"
+  },
+  "stage": "S0_preflight"
+}

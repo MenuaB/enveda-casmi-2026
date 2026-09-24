@@ -1,6 +1,6 @@
 experiment_id: casmi-exp004
 protocol_version: '0.2-execution-handoff'
-implementation_status: authorized_not_implemented
+implementation_status: execution_frozen
 protocol: experiments/exp004/PROTOCOL.md
 execution_handoff: experiments/exp004/EXECUTION_HANDOFF.md
 community_register: docs/COMMUNITY_INSIGHTS.md
@@ -35,8 +35,9 @@ inheritance:
   freeze: [candidate_pool, encoder, shared_provider, reference_index, A, H2]
   regenerate_if_exclusions_change: true
   scorer_url: https://www.kaggle.com/code/metric/casmi-mean-reciprocal-rank
-  official_scorer_version: null
-  official_scorer_sha256: null
+  official_scorer_version: metric/casmi-mean-reciprocal-rank (pulled 2026-09-24)
+  official_scorer_local_path: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/official_scorer/casmi-mean-reciprocal-rank.ipynb
+  official_scorer_sha256: 3ae26d3b9664679ac4c93d356b353a90499ceb0af8162923cb5c9cee75318a25
   null_scorer_pin_blocks_new_accuracy_claims: true
 
 paths:

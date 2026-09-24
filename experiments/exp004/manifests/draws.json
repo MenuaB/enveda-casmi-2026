@@ -1,0 +1,7 @@
+{
+  "draws": 5,
+  "identity_count": 768,
+  "note": "subset membership is determined later from frozen row_index/content_hash only; no candidate or outcome field is read",
+  "policy": "anchor_preserving_hash_without_replacement",
+  "seed": 20260924
+}
