@@ -1,0 +1,10 @@
+{
+  "stage": "S2_S4_core",
+  "job_id": "283777",
+  "submitted_utc": "2026-09-24T10:43:43Z",
+  "script": "experiments/exp004/scripts/slurm_exp004_core.sh",
+  "watcher_pid": null,
+  "watcher_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/watch/core_283777.json",
+  "monitor_command": "sacct -n -X -j 283777 --format=JobIDRaw,State,ExitCode,Elapsed,AllocTRES",
+  "intent": "fresh EXP004 all-view training plus five fresh-development three-view draws and matched B00/B10/B01/B11 fits"
+}
