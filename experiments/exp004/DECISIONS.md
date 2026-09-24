@@ -1,5 +1,27 @@
 # EXP004 decisions
 
+## 2026-09-24 — S0 pin and fresh-cohort freeze
+
+- Pinned the host-linked `metric/casmi-mean-reciprocal-rank` notebook at
+  SHA-256 `3ae26d3b9664679ac4c93d356b353a90499ceb0af8162923cb5c9cee75318a25`
+  in the private EXP004 data root. Executed its actual scorer source against
+  synthetic fixtures. It strips empty list entries, rejects duplicate IDs/NaNs
+  and >25 entries, and agrees with the RDKit 2026.03.3 project identity on the
+  stereo fixture. This resolves the prior null scorer pin without changing the
+  historical EXP003 result.
+- Locked new source-balanced fresh cohorts after unioning EXP001/manual,
+  EXP002 and EXP003 identities (4,602 identities). The selection used only
+  audited source/identity metadata and deterministic hashes; it did not read
+  candidate survival, formulas or prediction outcomes. Confirmation remains
+  sealed.
+- The union leaves no non-fit source-metadata NP identity. The configured
+  target-domain safety condition cannot be evaluated, and will be reported as
+  untested rather than substituted with broad data.
+- Existing EXP003 feature files are not reused: their reference-exclusion set
+  differs. The scheduled core regenerates the frozen shared feature path for
+  EXP004. The profile's 1.619 serial CPU-hour conservative estimate fits the
+  32-hour ceiling, so the frozen core was not downscaled.
+
 Append dated entries with evidence, reason, consequences and artifact/run links.
 Preserve superseded choices. Scientific changes must be committed before their
 outcomes; no post-confirmation tuning belongs to this experiment.
