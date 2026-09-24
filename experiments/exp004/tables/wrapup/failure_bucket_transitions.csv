@@ -1,0 +1,10 @@
+corrected_bucket,identities,old_bucket
+admitted_rank_over_25,2,admitted_rank_over_25
+answer_absent_full_pool,1,answer_absent_full_pool
+answer_absent_mass_window,5,answer_absent_mass_window
+answer_excluded_candidate_source,137,answer_absent_mass_window
+answer_absent_mass_window,1,no_usable_view_or_encoder
+answer_excluded_candidate_source,5,no_usable_view_or_encoder
+no_usable_view_or_encoder,14,no_usable_view_or_encoder
+rank_1,67,rank_1
+rank_2_to_25,24,rank_2_to_25

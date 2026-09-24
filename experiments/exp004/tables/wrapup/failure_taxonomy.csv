@@ -1,0 +1,17 @@
+arm,bucket,cohort,identities,subreason
+A,admitted_rank_over_25,fresh_development,2,
+A,answer_absent_full_pool,fresh_development,1,
+A,answer_absent_mass_window,fresh_development,4,mass_beyond_fallback_30ppm
+A,answer_absent_mass_window,fresh_development,2,mass_within_fallback_tight_decoys_prevent_fallback
+A,answer_excluded_candidate_source,fresh_development,142,
+A,no_usable_view_or_encoder,fresh_development,14,unsupported_encoder
+A,rank_1,fresh_development,67,
+A,rank_2_to_25,fresh_development,24,
+H2,admitted_rank_over_25,fresh_development,1,
+H2,answer_absent_full_pool,fresh_development,1,
+H2,answer_absent_mass_window,fresh_development,4,mass_beyond_fallback_30ppm
+H2,answer_absent_mass_window,fresh_development,2,mass_within_fallback_tight_decoys_prevent_fallback
+H2,answer_excluded_candidate_source,fresh_development,142,
+H2,no_usable_view_or_encoder,fresh_development,14,unsupported_encoder
+H2,rank_1,fresh_development,78,
+H2,rank_2_to_25,fresh_development,14,

@@ -1,26 +1,18 @@
 # EXP004 status
 
-## Pending diagnostic/reporting wrap-up
+## Wrap-up complete
 
-The model-selection run is closed; diagnostic closure needs the focused work in
-`WRAPUP_HANDOFF.md`. Start with `START_WRAPUP.md`. This handoff was prepared from
-`0c83798`; it launched no jobs and generated no new scores.
+The frozen-model reporting correction is complete. Confirmation remains sealed;
+no model was fit/refit/reselected, no threshold changed, and no Kaggle action
+was taken. Corrected receipts are in `manifests/wrapup/` and `tables/wrapup/`.
 
-- Correct the fresh-development taxonomy: its current mass-window bucket lacks
-  a separate source-eligibility check. The historical counts below are retained
-  pending reconciliation, not newly verified mass-error counts.
-- Reconstruct NP eligibility outside project fitting, not outside the entire
-  prior-inspection union. The existing zero-eligible statement needs that audit.
-- Finish factorial/interaction/paired uncertainty summaries from saved results,
-  reconcile resources, and correct reports/community evidence with provenance.
-- Confirmation stays sealed; no fit, reselection, deployment or submission.
-- Wrap-up budget: remaining original budget, additionally capped at 2 H100
-  GPU-hours, 8 summed job-wall-hours and 5 GiB incremental disk. Reconcile use
-  before launching. No allocation has been consumed by handoff preparation.
-- Exact next command from Git root:
-  `cat experiments/exp004/START_WRAPUP.md`.
-- Handoff branch: `exp/004-wrapup-handoff-20260924`; obtain its commit with
-  `git log -1 --format=%H -- experiments/exp004/WRAPUP_HANDOFF.md`.
+- Candidate-source exclusions account for 142 fresh R2/A identities; true
+  mass-window misses are 6 and true encoder/view failures are 14.
+- The independent NP audit found 250 exposed-but-non-fit canonical identities
+  (zero project-training overlap); their frozen diagnostic did not reopen selection.
+- Five-draw factorial effects and 5,000-resample paired uncertainty are in
+  `tables/wrapup/factorial_effects.csv`.
+- Wrap-up jobs 284924 (CPU 2:58) and 284967 (one H100 1:24:20) completed.
 
 ## Recorded original execution status
 

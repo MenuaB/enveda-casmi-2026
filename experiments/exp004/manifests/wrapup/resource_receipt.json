@@ -1,0 +1,15 @@
+{
+  "created_utc": "2026-09-24T15:40:32Z",
+  "wrapup_jobs": [
+    {"job_id": "284924", "partition": "cpu", "state": "COMPLETED", "elapsed": "00:02:58"},
+    {"job_id": "284947", "partition": "gpu", "state": "CANCELLED", "elapsed": "00:00:00", "note": "pending only; no allocation consumed"},
+    {"job_id": "284967", "partition": "gpu", "gpu": "H100", "state": "COMPLETED", "elapsed": "01:24:20"}
+  ],
+  "wrapup_job_wall_seconds": 5238,
+  "wrapup_h100_seconds": 5060,
+  "wrapup_h100_hours": 1.4055555556,
+  "limits": {"max_job_wall_hours": 8, "max_h100_hours": 2},
+  "confirmation_hydrated": false,
+  "fitting_or_reselection": false,
+  "kaggle_submission": false
+}

@@ -81,3 +81,13 @@ outcomes; no post-confirmation tuning belongs to this experiment.
 - Use remaining original resources within additional wrap-up caps of 2 H100
   GPU-hours, 8 job-wall-hours and 5 GiB. Handoff preparation starts no jobs and
   leaves the frozen scientific configuration unchanged.
+
+## 2026-09-24 — wrap-up correction complete
+
+- Preserve the original no-selection decision and sealed confirmation cohort.
+- Use the corrected fresh R2/A taxonomy: 142 candidate-source exclusions, 6
+  true mass-window misses, and 14 true encoder/view failures.
+- Treat 250 NP identities as exposed-but-non-fit diagnostic evidence only;
+  their frozen scores do not enter selection or confirmation.
+- The factorial intervals are descriptive and do not support a new arm,
+  threshold, or causal claim.

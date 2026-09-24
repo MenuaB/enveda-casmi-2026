@@ -31,12 +31,16 @@ frozen anchor, not a candidate for selection under this protocol.
 
 ## Failure and view diagnostics
 
-For A on fresh-development R2/all-view, the mutually exclusive first-failure
-counts are 20 no usable encoder/view, 1 absent from the full structure pool,
-142 absent from the actual mass window, 2 admitted but ranked beyond 25, 24 at
-ranks 2--25, and 67 at rank 1. They sum to the complete 256-identity
-denominator; see
-[`failure_taxonomy_development_r2_a.csv`](../tables/failure_taxonomy_development_r2_a.csv).
+### Wrap-up correction
+
+The original 142 “actual mass-window absence” count omitted the candidate-source
+eligibility check. Recomputing only classification from the frozen all-view
+records/model bytes gives 142 answer exclusions by candidate source, 6 true
+mass-window misses, 14 true encoder/view failures, 1 full-pool absence, 2 ranks
+beyond 25, 24 ranks 2--25, and 67 rank-1 hits. These exhaustive buckets sum to
+256. No score, model, threshold, or selection artifact changed. See
+[`failure_taxonomy.csv`](../tables/wrapup/failure_taxonomy.csv) and
+[`failure_bucket_transitions.csv`](../tables/wrapup/failure_bucket_transitions.csv).
 
 The full end-to-end count result is in
 [`d2_view_count_a_h2.csv`](../tables/d2_view_count_a_h2.csv). For R2, A moves
@@ -56,9 +60,23 @@ training, selection, or deployment.
 
 Source balancing was successful: development has 28--29 identities in each of
 the nine predeclared sources. It retained 88 one-view identities and 39 with
-16 views (with the remaining distribution frozen in `cohorts.json`). The
-planned NP safety gate is explicitly untested: after the 4,602-identity prior
-exposure union, no non-fit source-metadata NP identity remained.
+16 views (with the remaining distribution frozen in `cohorts.json`).
+
+### Exposed, non-fit NP diagnostic and factorial uncertainty
+
+The prior-exposure union was not a fit-membership test. An independent audit
+found 250 usable `enveda-np-examples` identities, all prior-exposed but with
+zero project-training overlap. Frozen-model diagnostic five-three-view R2
+MRR@25 was A 0.64307, B00 0.61095, B10 0.60667, B01 0.61219, B11 0.61610,
+H2 0.65268. It is not confirmation or a new selection result; no confirmation
+spectrum was hydrated. See [`np_overlap.csv`](../tables/wrapup/np_overlap.csv)
+and [`np_metrics.csv`](../tables/wrapup/np_metrics.csv).
+
+Paired 5,000-resample identity bootstraps on frozen fresh development records
+give five-three-view R2 average mining -0.00185 [-0.00457, 0.00023], average
+agreement -0.00051 [-0.00648, 0.00466], and interaction -0.00013
+[-0.00554, 0.00454]. These descriptive intervals do not prove equivalence or
+support a causal/generalization claim. Full contrasts: [`factorial_effects.csv`](../tables/wrapup/factorial_effects.csv).
 
 ## Integrity, resources, and limitations
 
@@ -75,6 +93,7 @@ one H100 and eight CPUs; retrospective jobs used the CPU partition. No Kaggle
 GPU time, private notebook run, or accepted submission was used. The failed summary attempt was repaired by importing
 `defaultdict`, tested, and rerun unchanged.
 
-These are local, pinned-rule results. They do not establish hidden-test
+The wrap-up used 1:27:18 job-wall (1:24:20 one H100, 2:58 CPU), within its
+2-H100-hour/8-wall-hour caps. These are local, pinned-rule results. They do not establish hidden-test
 transfer; target-domain safety remains unavailable, and no public result may be
 inferred from this failed local selection gate.

@@ -1,0 +1,7 @@
+category,identities
+canonical_np_identities,250
+usable_np_identities,250
+prior_inspection_or_eval_exposed,250
+project_training_assignment_overlap,0
+eligible_nonfit_common,250
+unknown_public_A_or_encoder_exposure,unknown

@@ -1,0 +1,79 @@
+{
+  "cohorts_sha256": "6ac36ff800d3814b2805446c0dedebd581f2bdc440c06bd4fa833a4efa4fefe4",
+  "confirmation_hydrated": false,
+  "core_results_sha256": "054f8812592b169940cd198166b9eb47191e092b2f3d22a8a56456ddd34a053d",
+  "created_utc": "2026-09-24T14:09:43Z",
+  "draw_cache": [
+    {
+      "artifact": "development_draw0.npz",
+      "records": 512,
+      "sha256": "26009a407865c1398f90a484bd5705cb5fcc6743323c466373a7bdf2b521f4d4",
+      "validated": true
+    },
+    {
+      "artifact": "development_draw1.npz",
+      "records": 512,
+      "sha256": "e1eadbe495a00692a058f713f0d4386dd67d0f727bb1b3f48bfbd8a0aaf144d4",
+      "validated": true
+    },
+    {
+      "artifact": "development_draw2.npz",
+      "records": 512,
+      "sha256": "efe4582d0217ebdadfaaa49ea5ebd6d94e249c509d9f035f7367b4e747638417",
+      "validated": true
+    },
+    {
+      "artifact": "development_draw3.npz",
+      "records": 512,
+      "sha256": "aa4bec766910b75260cc1750165aa90fc8551710f452b41839a001e1f2c42269",
+      "validated": true
+    },
+    {
+      "artifact": "development_draw4.npz",
+      "records": 512,
+      "sha256": "cb09acde76daf2a6f031795574ecd865c2d70795cbdfe5a7e1a4bd2a2a6c97b0",
+      "validated": true
+    },
+    {
+      "artifact": "development_all.npz",
+      "records": 512,
+      "sha256": "037976d74febb7dc30ef1ce4e1570c15db0648dfceb4b5ea81720939f6fa59cf",
+      "validated": "no historical feature hash recorded"
+    }
+  ],
+  "models": {
+    "B00": "5d305fdbb39e8bec13bd85945a33a7e9957e6d091b3e8b6b2ce8719366416f87",
+    "B01": "fb5434c5e3fcbf2b35d5175f45ad3c30d9fbef58686c08055fb7c0aa12ef7a23",
+    "B10": "c6f85c3553e0637789b20a1690664d5452f75578d45d8e58e0cd6d02b1159a00",
+    "B11": "d6eef4ac122856adb5858a45bd0b52f7df79b346c8629f50cee59f7c17359fbb"
+  },
+  "selection": {
+    "confirmation_opened": false,
+    "gates": [
+      {
+        "all_r2": true,
+        "arm": "B10",
+        "r1": true,
+        "r2_vs_a": true,
+        "r2_vs_b00": false
+      },
+      {
+        "all_r2": true,
+        "arm": "B01",
+        "r1": true,
+        "r2_vs_a": true,
+        "r2_vs_b00": false
+      },
+      {
+        "all_r2": true,
+        "arm": "B11",
+        "r1": true,
+        "r2_vs_a": true,
+        "r2_vs_b00": false
+      }
+    ],
+    "reason": "no eligible development challenger",
+    "selected_arm": null
+  },
+  "starting_revision": "0c8379851240e5abe2460da85a1db167ec338275"
+}

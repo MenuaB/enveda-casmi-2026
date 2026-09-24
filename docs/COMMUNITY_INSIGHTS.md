@@ -239,3 +239,11 @@ claim to have read every forum or Discord message.
   mass-window answer absences. This is a pinned local broad-cohort result, not
   verification of the community NP claims or evidence about public scores; see
   `experiments/exp004/manifests/core_results.json`.
+- 2026-09-24 correction: the preceding “142/256 actual mass-window” wording was
+  false because it omitted frozen candidate-source eligibility. The corrected
+  local taxonomy is 142 candidate-source exclusions, 6 true mass-window misses,
+  and 14 true encoder/view failures. Separately, all 250 `enveda-np-examples`
+  canonical identities were prior-exposed but outside project fitting and were
+  scored only as a sealed frozen-model diagnostic. Neither result changes the
+  failed local selection or validates community/public-score claims; see
+  `experiments/exp004/tables/wrapup/`.
