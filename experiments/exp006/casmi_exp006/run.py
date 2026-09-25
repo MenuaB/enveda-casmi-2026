@@ -422,6 +422,31 @@ def _custom_records(config: dict[str, Any], *, cohort: str, draw: int | None, sc
     return np.asarray(records, object)
 
 
+def _reconcile_restoration(records: np.ndarray, shared: np.ndarray, arm: str) -> np.ndarray:
+    """Remove unrelated shared-encoder recomputation noise from restoration arms.
+
+    Candidate-changing interventions must recompute candidate-relative features.
+    When membership is unchanged, however, the fallback arm is exactly S and the
+    view arm must retain S's exact fingerprint columns.
+    """
+    baseline = {(str(row[0]), str(row[1])): row for row in shared}
+    output = []
+    for row in records:
+        key = (str(row[0]), str(row[1]))
+        source = baseline[key]
+        same_candidates = np.array_equal(np.asarray(row[2], str), np.asarray(source[2], str))
+        if arm == "R_fallback" and same_candidates:
+            output.append(source)
+            continue
+        if arm == "R_view" and same_candidates and len(row[2]):
+            values = np.asarray(row[3]).copy()
+            values[:, 15:21] = np.asarray(source[3])[:, 15:21]
+            output.append((row[0], row[1], row[2], values, row[4], row[5]))
+            continue
+        output.append(row)
+    return np.asarray(output, object)
+
+
 def _merge_scored(target: dict[tuple[str, str, int | None, str], dict[str, Any]], *, cohort: str,
                   draw: int | None, rows: list[dict[str, Any]]) -> None:
     for row in rows:
@@ -508,6 +533,10 @@ def _execute_comparison(config: dict[str, Any], *, scope: str, limit: int | None
                 records = _custom_records(config, cohort=cohort, draw=draw, scope=scope, arm=arm,
                     assignments=assignments, metadata=metadata, hydrated=hydrated, pool=pool, library=library,
                     logits=logits_by_mode[encoder_mode], view_mode=view_mode, candidate_mode=candidate_mode)
+                if arm in {"R_view", "R_fallback"}:
+                    records = _reconcile_restoration(records, s_records, arm)
+                    cache = data_root(config) / scope / "features" / f"{cohort}_{'all' if draw is None else f'draw{draw}'}_{arm}.npz"
+                    np.savez_compressed(cache, records=records)
                 _merge_scored(scored, cohort=cohort, draw=draw,
                               rows=[_score_record(record, model, arm) for record in records])
     rows = list(scored.values())
@@ -585,12 +614,49 @@ def stage_status(config: dict[str, Any]) -> dict[str, Any]:
 
 
 def stage_report(config: dict[str, Any]) -> dict[str, Any]:
+    import joblib
+
+    model = joblib.load("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib")
+    channel_slices = {"direct": slice(0, 5), "analogue": slice(5, 14), "candidate_count": slice(14, 15),
+                      "fingerprint": slice(15, 21), "fragment": slice(21, 25)}
+    disagreement_rows = []
+    for cohort in ("broad", "np"):
+        shared = {(str(row[0]), str(row[1])): row for row in _s_records(cohort, None)}
+        for arm in ("L_adapter", "R_encoder_fusion", "R_view", "R_fallback"):
+            path = data_root(config) / "local/features" / f"{cohort}_all_{arm}.npz"
+            changed = {(str(row[0]), str(row[1])): row for row in np.load(path, allow_pickle=True)["records"]}
+            for regime in ("R1", "R2"):
+                counts = {"candidate_set_changed": 0, "top1_changed": 0, "top25_order_changed": 0,
+                          **{f"{name}_changed": 0 for name in channel_slices}}
+                for key in sorted(key for key in shared if key[1] == regime):
+                    left, right = shared[key], changed[key]
+                    left_ids, right_ids = np.asarray(left[2], str), np.asarray(right[2], str)
+                    left_score = model.predict_proba(left[3])[:, 1] if len(left_ids) else np.empty(0)
+                    right_score = model.predict_proba(right[3])[:, 1] if len(right_ids) else np.empty(0)
+                    left_ranked = left_ids[np.lexsort((left_ids, -left_score))][:25].tolist() if len(left_ids) else []
+                    right_ranked = right_ids[np.lexsort((right_ids, -right_score))][:25].tolist() if len(right_ids) else []
+                    counts["candidate_set_changed"] += int(set(left_ids) != set(right_ids))
+                    counts["top1_changed"] += int((left_ranked[:1] or [None]) != (right_ranked[:1] or [None]))
+                    counts["top25_order_changed"] += int(left_ranked != right_ranked)
+                    common = sorted(set(left_ids) & set(right_ids))
+                    if common:
+                        li = {value: index for index, value in enumerate(left_ids)}
+                        ri = {value: index for index, value in enumerate(right_ids)}
+                        lx = np.asarray([left[3][li[value]] for value in common])
+                        rx = np.asarray([right[3][ri[value]] for value in common])
+                        for name, columns in channel_slices.items():
+                            counts[f"{name}_changed"] += int(not np.allclose(lx[:, columns], rx[:, columns], atol=1e-8, rtol=1e-8))
+                disagreement_rows.append({"cohort": cohort, "policy": "all_view", "regime": regime,
+                                          "arm": arm, "identities": 256 if cohort == "broad" else 250, **counts})
+    write_csv(EXP / "tables/local_disagreements.csv", disagreement_rows)
     local = json.loads(manifest("local.json").read_text()) if manifest("local.json").is_file() else {}
     gate = json.loads(manifest("replay_gate.json").read_text()) if manifest("replay_gate.json").is_file() else stage_package(config)
     submissions = json.loads(manifest("submissions.json").read_text()) if manifest("submissions.json").is_file() else stage_submit(config)
     payload = {"stage": "report", "created_utc": utc(), "local_complete": bool(local), "replay_gate": gate,
                "submissions": submissions, "metrics_rows": len(local.get("metrics", [])),
-               "comparison_rows": len(local.get("comparisons", []))}
+               "comparison_rows": len(local.get("comparisons", [])),
+               "disagreement_rows": len(disagreement_rows),
+               "disagreements_sha256": sha256(EXP / "tables/local_disagreements.csv")}
     atomic_json(manifest("report_validation.json"), payload)
     ledger("report", "completed", validation_sha256=sha256(manifest("report_validation.json")))
     return payload

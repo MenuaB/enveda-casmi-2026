@@ -1,0 +1,11 @@
+{
+  "accepted_attempts": 0,
+  "created_utc": "2026-09-25T13:31:22Z",
+  "reasons": [
+    "L historical fitted ranker bytes/output parity are unavailable",
+    "L v2 original CSV bytes or archived predictions are unavailable"
+  ],
+  "scored_controls": 0,
+  "stage": "submit",
+  "status": "not_submitted_gate_failed"
+}

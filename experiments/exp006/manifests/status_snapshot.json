@@ -1,0 +1,20 @@
+{
+  "created_utc": "2026-09-25T13:46:36Z",
+  "exp006_submissions": [],
+  "owned_jobs": [],
+  "replay_gate": {
+    "blocking_reasons": [
+      "L historical fitted ranker bytes/output parity are unavailable",
+      "L v2 original CSV bytes or archived predictions are unavailable"
+    ],
+    "bundles_created": [],
+    "created_utc": "2026-09-25T13:31:22Z",
+    "eligible": false,
+    "private_notebook_runs": 0,
+    "single_arm_fallback": false,
+    "stage": "package",
+    "submission_authorized": false
+  },
+  "stage": "status",
+  "submission_query_ok": true
+}

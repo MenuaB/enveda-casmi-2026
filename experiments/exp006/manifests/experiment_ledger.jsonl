@@ -1,3 +1,12 @@
 {"baselines_sha256": "087748f4c70cba85a8da7a53b2d8937cc5a831fbfcdf7df3aa8307e739ac33e0", "replay_eligible": false, "stage": "audit", "status": "completed", "timestamp_utc": "2026-09-25T11:08:41Z"}
 {"arms_sha256": "80ac585b0d99c7d36b0657b500232656ea94401fc248b7c63e3121c643cc6210", "differences_sha256": "ade16b4b04bc908896cedb51053765f7bd402014b247c68272b641699d2767cc", "stage": "freeze", "status": "completed", "timestamp_utc": "2026-09-25T11:08:41Z"}
 {"manifest_sha256": "ddf5037ff3b99c28305507176103a5f7edd42379befa1be1a492ad5649134087", "rows": 256, "slurm_job_id": "288637", "stage": "profile", "status": "completed", "timestamp_utc": "2026-09-25T11:21:44Z", "wall_seconds": 749.3318401947618}
+{"manifest_sha256": "ee1a80810c7afc3398bed8174a3d298774ace75ccc69a9b0f26be85d5ff9c25f", "rows": 6072, "slurm_job_id": "288713", "stage": "local", "status": "completed", "timestamp_utc": "2026-09-25T13:30:21Z", "wall_seconds": 7482.749249320477}
+{"reasons": ["L historical fitted ranker bytes/output parity are unavailable", "L v2 original CSV bytes or archived predictions are unavailable"], "stage": "package", "status": "gated_out", "timestamp_utc": "2026-09-25T13:31:22Z"}
+{"reasons": ["L historical fitted ranker bytes/output parity are unavailable", "L v2 original CSV bytes or archived predictions are unavailable"], "stage": "submit", "status": "not_submitted_gate_failed", "timestamp_utc": "2026-09-25T13:31:22Z"}
+{"stage": "report", "status": "completed", "timestamp_utc": "2026-09-25T13:31:24Z", "validation_sha256": "3c88fc44f01a1571ec084f52a41b1642f13f605a6fa96bbda0c4170cbbabadb3"}
+{"stage": "report", "status": "completed", "timestamp_utc": "2026-09-25T13:33:36Z", "validation_sha256": "db262e27a9b8daab0da7d1fef3b5b951402bc85028f9ab9bab01e6c7c84f0fa5"}
+{"stage": "report", "status": "completed", "timestamp_utc": "2026-09-25T13:34:20Z", "validation_sha256": "f2a1027ea757b01caf211e1763543f1fc7ba0d64b6e86a985f6c81aa2f691303"}
+{"manifest_sha256": "b5d793cd262035489c85235fa94620c4584eb96e8ab246ed92427f169e4349d4", "rows": 6072, "slurm_job_id": "289223", "stage": "local", "status": "completed", "timestamp_utc": "2026-09-25T13:41:03Z", "wall_seconds": 294.9342295508832}
+{"stage": "report", "status": "completed", "timestamp_utc": "2026-09-25T13:42:55Z", "validation_sha256": "7f89c05f2ac8e0f95e0259801439d34c60ece184809c466ec949c6c484d78308"}
+{"stage": "report", "status": "completed", "timestamp_utc": "2026-09-25T13:48:53Z", "validation_sha256": "afc5264912930b936d396e17cb0bc6a05abf43b667fda1840b990fbef4d2953b"}

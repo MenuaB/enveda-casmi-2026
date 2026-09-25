@@ -1,0 +1,33 @@
+{
+  "comparison_rows": 20,
+  "created_utc": "2026-09-25T13:48:53Z",
+  "disagreement_rows": 16,
+  "disagreements_sha256": "efa88f2f1ab511a3efa533d1968347cb32cfd7db35958a1f1f17a4d0f5143213",
+  "local_complete": true,
+  "metrics_rows": 28,
+  "replay_gate": {
+    "blocking_reasons": [
+      "L historical fitted ranker bytes/output parity are unavailable",
+      "L v2 original CSV bytes or archived predictions are unavailable"
+    ],
+    "bundles_created": [],
+    "created_utc": "2026-09-25T13:31:22Z",
+    "eligible": false,
+    "private_notebook_runs": 0,
+    "single_arm_fallback": false,
+    "stage": "package",
+    "submission_authorized": false
+  },
+  "stage": "report",
+  "submissions": {
+    "accepted_attempts": 0,
+    "created_utc": "2026-09-25T13:31:22Z",
+    "reasons": [
+      "L historical fitted ranker bytes/output parity are unavailable",
+      "L v2 original CSV bytes or archived predictions are unavailable"
+    ],
+    "scored_controls": 0,
+    "stage": "submit",
+    "status": "not_submitted_gate_failed"
+  }
+}

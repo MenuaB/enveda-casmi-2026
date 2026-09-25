@@ -1,0 +1,26 @@
+{
+  "created_utc": "2026-09-25T13:45:00Z",
+  "local_h100_seconds": 8537,
+  "local_h100_hours": 2.371388888888889,
+  "scheduled_job_wall_seconds": 15414,
+  "scheduled_job_wall_hours": 4.281666666666666,
+  "jobs": [
+    {"job_id": 288637, "role": "profile", "state": "COMPLETED", "elapsed_seconds": 753, "gpus": 1},
+    {"job_id": 288713, "role": "full_local", "state": "COMPLETED", "elapsed_seconds": 7485, "gpus": 1},
+    {"job_id": 288750, "role": "watcher_failed_path", "state": "FAILED", "elapsed_seconds": 1, "gpus": 0},
+    {"job_id": 288762, "role": "watcher", "state": "COMPLETED", "elapsed_seconds": 6876, "gpus": 0},
+    {"job_id": 289223, "role": "purity_reconciliation", "state": "COMPLETED", "elapsed_seconds": 299, "gpus": 1}
+  ],
+  "peak_runner_rss_gib": 18.31995391845703,
+  "incremental_private_bytes": 135087644,
+  "incremental_private_gib": 0.1258101724088192,
+  "kaggle_gpu_hours": 0.0,
+  "private_notebook_runs": 0,
+  "accepted_submission_attempts": 0,
+  "scored_submissions": 0,
+  "notes": [
+    "Job 288713 was initially requeued-held for user environment retrieval; it consumed zero elapsed allocation before release.",
+    "Job 288750 failed in one second because the watcher used a login-node Python symlink unavailable on compute; 288762 used the pinned experiment environment.",
+    "A local unscheduled reconciliation attempt was killed before producing an artifact; the bounded scheduled retry 289223 completed from caches."
+  ]
+}

@@ -293,3 +293,12 @@ claim to have read every forum or Discord message.
   runtime assets and then tests only verified differences. Do not interpret
   this lead as reproduction of the community ensemble claim. See
   [EXP006 protocol](../experiments/exp006/EXECUTION_HANDOFF.md).
+- 2026-09-25 EXP006 closure for CI-004/008: the original v2 checkpoint dataset
+  has one version containing only `fp_model_s2.pt`, so no checkpoint ensemble
+  ran. Under fixed shared-A ranker bytes and leakage controls, legacy all-view
+  state handling was strongly positive on exposed NP R2 (+.04909) but negative
+  on broad R2 (−.01687); the combined L adapter was +.06463 NP R2 and −.01683
+  broad R2. Five three-view draws preserved the domain reversal. This does not
+  explain the historical public +.018 because L's fitted ranker/output parity is
+  unrecovered. The matched replay gate failed and no submission ran; see
+  [EXP006 report](../experiments/exp006/reports/REPORT.md).

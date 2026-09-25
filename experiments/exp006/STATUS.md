@@ -1,38 +1,40 @@
 # EXP006 status
 
-2026-09-25 15:24 +04: **64-identity profile passed; full local comparison ready**.
+2026-09-25: **complete — audit and controlled comparisons finished; public
+replay correctly gated out**.
 
 - Branch: `exp/006-baseline-audit-plan-20260925`.
-- Objective: explain and reproduce historical EXP001 .296 versus shared A .278.
-- The original checkpoint dataset is immutable version 1 and contains only
-  `fp_model_s2.pt` (SHA-256 `d193f7...5147`); versions 2/3 do not exist. The
-  historical glob therefore loaded one checkpoint. The ensemble explanation is
-  excluded before local outcomes.
-- The v2 notebook/source, rank-training archive and score receipt are recovered.
-  Its fitted ranker bytes and original v2 CSV/predictions are not: the notebook
-  fit used default automatic early stopping with no random seed and emitted no
-  model, while Kaggle's CLI silently ignores `/version` for output downloads.
-  The downloaded EXP001 output was identified as latest v5 and is quarantined
-  as a negative control, not mislabelled v2.
-- `baselines.json`, the implementation-difference table, three one-component
-  restoration arms, code and focused tests are frozen before predictive reads.
-  Four focused tests pass. EXP004 confirmation remains sealed.
-- EXP004's confirmation stays sealed. No fresh cohort is planned.
-- Resource use so far: 0 local H100-hours, 0 scheduled job-wall-hours, 0 Kaggle
-  GPU-hours, 0 scored submissions; small metadata/output retrieval only.
-- Runner stages are implemented. Replay is provisionally gated out because L
-  lacks independent ranker/output parity; local controlled adapters still run.
-- Slurm profile job 288637 completed in 00:12:33 on one H100 (runner wall
-  749.33 s, peak RSS 9.56 GiB). It covered 32 broad + 32 NP identities, both
-  regimes, all-view controls/restorations and one three-view draw. All expected
-  artifacts and zero-credit rows were produced. Preliminary values are profile
-  diagnostics only; full-cohort results will be primary.
-- Planning validation passed: config bounds, local document links, historical
-  full-v2 notebook hash against its recorded evidence, and whitespace checks.
-  No runtime code changed, so no predictive jobs or pytest run was needed here.
-- Next action: `sbatch --export=ALL,EXP006_STAGE=local
-  experiments/exp006/scripts/slurm_exp006.sh`, with the EXP006 watcher attached.
-- No jobs are running. Public matched replay is blocked unless independent L
-  parity evidence is recovered; a one-arm S submission is prohibited.
-- Latest planning commit: `git log -1 --format='%h %s' -- experiments/exp006`.
-- No Git remote backup configured; local commits only.
+- The historical EXP001 v2 checkpoint attachment has one version containing
+  only `fp_model_s2.pt` (SHA-256 `d193f7...5147`). The notebook glob loaded one
+  checkpoint, not an ensemble.
+- The v2 notebook/source, exact rank-training archive, and public-score receipt
+  were recovered. Its fitted in-process ranker and original v2 predictions/CSV
+  were not archived. A version-qualified Kaggle output request returned latest
+  v5 and was detected and quarantined rather than relabelled.
+- Frozen controlled comparisons completed on all 256 broad and 250 exposed NP
+  identities, using all views plus five anchor-preserving up-to-three-view
+  draws. S reproduced frozen reference metrics within `1e-10`.
+- With the fixed shared-A ranker, L adapter R2 changed broad all-view MRR by
+  -0.01683 and NP all-view MRR by +0.06463. Legacy view/state handling was the
+  main NP-local effect; encoder fusion was smaller; fallback ordering had zero
+  MRR effect. These domain-dependent adapters do not reproduce the public gap.
+- The locked two-arm replay failed its provenance/parity gate because exact L
+  ranker bytes and an independent v2 output target are unavailable. No bundle
+  was created, no one-arm fallback was used, and no private run or submission
+  occurred.
+- EXP004 confirmation remained sealed throughout.
+- Jobs 288637, 288713, 288750, 288762, and 289223 are terminal. Resource use:
+  2.371 H100-hours, 4.282 summed scheduled wall-hours, 18.32 GiB peak runner
+  RSS, 0.126 GiB incremental private disk, zero Kaggle GPU-hours, and zero
+  submissions.
+- Recommendation: retain S / EXP003 shared A as the baseline. Treat the NP
+  view/state result only as a lead for a new preregistered experiment.
+- Final evidence: `reports/REPORT.md`, `reports/SHORT_REPORT.md`,
+  `manifests/resource_receipt.json`, and the local comparison/disagreement
+  tables.
+- Validation passed for the scoped project plus EXP006 suite (112 tests and 10
+  subtests) and for the focused EXP006 suite (4 tests); artifact consistency,
+  syntax, and whitespace checks also passed. Unscoped repository discovery is
+  blocked by duplicate historical test-module basenames and missing optional
+  external `torch`, as recorded in the full report.
+- No jobs are running and no Git remote backup is configured.
