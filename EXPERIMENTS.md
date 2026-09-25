@@ -1,5 +1,7 @@
 # Experiment directory map
 
+Project overview: [competition, results and structure through EXP005](reports/PROJECT_SUMMARY_THROUGH_EXP005.md).
+
 The current Git project root is
 `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
 Its historical directory name does not mean all subsequent work belongs to
@@ -12,7 +14,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP002 | `EXPERIMENT_002.md` | Historical `casmi_exp002/`, `configs/exp002.yaml`, `docs/EXP002*` |
 | EXP003 | `reports/EXP003_REPORT.md` | Historical `casmi_exp003/`, `configs/exp003.yaml`, `docs/EXP003*` |
 | EXP004 | [Completed report](experiments/exp004/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp004/README.md) |
-| EXP005 | [Execute frozen-ranker routing](experiments/exp005/START_AGENT.md) | [Design ready; execution not started](experiments/exp005/README.md) |
+| EXP005 | [Completed report: neither router passed](experiments/exp005/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp005/README.md) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

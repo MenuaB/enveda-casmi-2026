@@ -2,12 +2,13 @@
 
 ## Current experiment organization and authorization
 
-- Current continuation is EXP005, designed from completed EXP004. Read
-  `experiments/exp005/START_AGENT.md` and its handoff to execute it. The user's
-  standing autonomous-execution and gated-submission instructions apply within
+- EXP005 is complete: neither router passed its retrospective gate. See
+  `reports/PROJECT_SUMMARY_THROUGH_EXP005.md` and experiment status before
+  using historical execution handoffs; do not restart the failed selection.
+  The user's standing autonomous-execution and gated-submission instructions apply within
   that protocol's scope and budgets; they supersede the legacy EXP001-only
-  mission/submission restriction for EXP005. The design task itself launches
-  no jobs. Preserve EXP004 and keep its confirmation sealed.
+  mission/submission restriction for EXP005. The summary does not launch a new
+  experiment. Preserve EXP004 and keep its confirmation sealed.
 - Use `EXPERIMENTS.md` to locate the active experiment. New experiments keep
   their own plan, config, source, scripts, tests, status, decisions, manifests
   and reports in `experiments/expNNN/`; shared code/community memory stays at

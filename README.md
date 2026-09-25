@@ -1,9 +1,8 @@
 # CASMI experiment 001: establish the evidence for the next research decision
 
-Current work: [EXP004 wrap-up kickoff](experiments/exp004/START_WRAPUP.md),
-[protocol](experiments/exp004/PROTOCOL.md),
-[configuration](experiments/exp004/configs/exp004.yaml), and
-[status](experiments/exp004/STATUS.md).
+Current overview: [competition, findings and project structure through EXP005](reports/PROJECT_SUMMARY_THROUGH_EXP005.md).
+EXP005 is complete: [report](experiments/exp005/reports/SHORT_REPORT.md) and
+[status](experiments/exp005/STATUS.md). Neither router passed its first gate.
 New experiments follow the [contained directory layout](EXPERIMENTS.md).
 The reusable [community insights register](docs/COMMUNITY_INSIGHTS.md) preserves
 ideas and negative results across experiments, including deferred work.

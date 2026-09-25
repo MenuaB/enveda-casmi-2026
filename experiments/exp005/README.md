@@ -1,6 +1,8 @@
 # EXP005 — preserve direct-library evidence when combining frozen rankers
 
-Status: **designed; execution has not started**.
+Status: **completed negative result at the retrospective gate**. Neither router
+passed; no fresh inference or submissions followed. See the
+[short report](reports/SHORT_REPORT.md) and [full report](reports/REPORT.md).
 
 - [What EXP004 established](reports/EXP004_REVIEW.md)
 - [Scientific protocol](PROTOCOL.md) and [configuration](configs/exp005.yaml)

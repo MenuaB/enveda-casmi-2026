@@ -1,11 +1,13 @@
 # Experiment 001 execution status
 
-Current project continuation (2026-09-24): EXP004 and its diagnostic wrap-up are
-complete with no selected challenger. EXP005 frozen-ranker routing is designed
-on branch `exp/005-reference-routing-design-20260924`; execution has not started.
-See [EXP005 status](../experiments/exp005/STATUS.md) and
-[agent prompt](../experiments/exp005/START_AGENT.md). This design task launched
-no jobs. The EXP001 record below remains historical and is not rewritten.
+Current project state (2026-09-25): EXP005 completed with neither router passing
+its retrospective gate; no fresh inference or submissions followed. See
+[project summary through EXP005](../reports/PROJECT_SUMMARY_THROUGH_EXP005.md)
+and [EXP005 status](../experiments/exp005/STATUS.md). Reviewed execution revision:
+`b7c943f`. This reporting task launched no jobs and used no GPU allocation;
+experiment budgets are unchanged. No reporting blocker remains. Next read:
+`cat reports/PROJECT_SUMMARY_THROUGH_EXP005.md`. No next experiment is launched
+by this summary. The EXP001 record below remains historical and is not rewritten.
 
 Status: **complete — learned fingerprint/reranker bridge extension completed; no submission made**.
 

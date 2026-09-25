@@ -276,3 +276,12 @@ claim to have read every forum or Discord message.
   a filter. Doing so locally can expose held-out-source-only training structures.
   Keep spectral exclusion and structure-catalog availability distinct in future
   studies. EXP005 preserves the scored policy and audits provenance separately.
+- 2026-09-25 synthesis of completed EXP005 (local evidence for CI-003/008):
+  all-view answer admission was 93/256 broad versus 249/250 NP. An explicitly
+  answer-aware A/H2 oracle reached NP R2 .75974 versus A .66728; on broad R2
+  it exceeded H2 by only .00358. Thus complementarity depends on the cohort,
+  and the failed direct-support routes do not exhaust NP ranking headroom.
+  This is an exposed-cohort diagnostic ceiling, not a deployable gain or
+  evidence validating a community method. See
+  [project summary](../reports/PROJECT_SUMMARY_THROUGH_EXP005.md) and
+  [saved metrics](../experiments/exp005/tables/retrospective_metrics.csv).
