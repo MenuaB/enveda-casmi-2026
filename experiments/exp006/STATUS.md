@@ -1,6 +1,6 @@
 # EXP006 status
 
-2026-09-25 15:10 +04: **audit and source-driven arm freeze complete; profile not started**.
+2026-09-25 15:24 +04: **64-identity profile passed; full local comparison ready**.
 
 - Branch: `exp/006-baseline-audit-plan-20260925`.
 - Objective: explain and reproduce historical EXP001 .296 versus shared A .278.
@@ -22,11 +22,16 @@
   GPU-hours, 0 scored submissions; small metadata/output retrieval only.
 - Runner stages are implemented. Replay is provisionally gated out because L
   lacks independent ranker/output parity; local controlled adapters still run.
+- Slurm profile job 288637 completed in 00:12:33 on one H100 (runner wall
+  749.33 s, peak RSS 9.56 GiB). It covered 32 broad + 32 NP identities, both
+  regimes, all-view controls/restorations and one three-view draw. All expected
+  artifacts and zero-credit rows were produced. Preliminary values are profile
+  diagnostics only; full-cohort results will be primary.
 - Planning validation passed: config bounds, local document links, historical
   full-v2 notebook hash against its recorded evidence, and whitespace checks.
   No runtime code changed, so no predictive jobs or pytest run was needed here.
-- Next action after the freeze commit: `EXP006_STAGE=profile sbatch
-  experiments/exp006/scripts/slurm_exp006.sh`, then validate the 64-query profile.
+- Next action: `sbatch --export=ALL,EXP006_STAGE=local
+  experiments/exp006/scripts/slurm_exp006.sh`, with the EXP006 watcher attached.
 - No jobs are running. Public matched replay is blocked unless independent L
   parity evidence is recovered; a one-arm S submission is prohibited.
 - Latest planning commit: `git log -1 --format='%h %s' -- experiments/exp006`.

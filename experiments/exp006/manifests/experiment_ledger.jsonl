@@ -1,2 +1,3 @@
 {"baselines_sha256": "087748f4c70cba85a8da7a53b2d8937cc5a831fbfcdf7df3aa8307e739ac33e0", "replay_eligible": false, "stage": "audit", "status": "completed", "timestamp_utc": "2026-09-25T11:08:41Z"}
 {"arms_sha256": "80ac585b0d99c7d36b0657b500232656ea94401fc248b7c63e3121c643cc6210", "differences_sha256": "ade16b4b04bc908896cedb51053765f7bd402014b247c68272b641699d2767cc", "stage": "freeze", "status": "completed", "timestamp_utc": "2026-09-25T11:08:41Z"}
+{"manifest_sha256": "ddf5037ff3b99c28305507176103a5f7edd42379befa1be1a492ad5649134087", "rows": 256, "slurm_job_id": "288637", "stage": "profile", "status": "completed", "timestamp_utc": "2026-09-25T11:21:44Z", "wall_seconds": 749.3318401947618}
