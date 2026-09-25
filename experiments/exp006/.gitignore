@@ -1,0 +1,10 @@
+.runtime/
+runs/
+archive/
+data
+*.npz
+*.npy
+*.pkl
+*.joblib
+*.pt
+*.pth

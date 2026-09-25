@@ -1,0 +1,107 @@
+experiment_id: casmi-exp006
+protocol_version: '1.0'
+implementation_status: design_only
+protocol: experiments/exp006/EXECUTION_HANDOFF.md
+seed: 20260925
+paths:
+  relative_paths_base: git_repository_root
+  experiment_root: experiments/exp006
+  data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006
+  package: experiments/exp006/casmi_exp006
+  ledger: experiments/exp006/manifests/experiment_ledger.jsonl
+controls:
+  L:
+    name: historical_full_v2
+    submission_id: 56300153
+    notebook_version: 2
+    historical_public_score: 0.296
+    source_commit: ec8487169405a226242fd7a3b99eaa34fe92347c
+    evidence: manifests/exp001_evidence_review_20260917.json
+  S:
+    name: exp003_shared_A
+    submission_id: 56516531
+    notebook_version: 4
+    historical_public_score: 0.278
+    model_config: configs/exp003.yaml
+    evidence: manifests/exp003/kaggle_submissions.jsonl
+resolution:
+  manifest: experiments/exp006/manifests/baselines.json
+  arms_manifest: experiments/exp006/manifests/arm_matrix.json
+  before_new_predictive_outcomes: true
+  provenance_states: [verified_runtime, verified_source_only, unresolved]
+  checkpoint_membership: unresolved_do_not_infer_multiple_models_from_glob
+  missing_historical_asset: no_latest_version_substitution
+  provenance_recovery_max_active_hours: 4
+scope:
+  new_model_training: false
+  historical_deterministic_ranker_reconstruction_max: 1
+  reconstruction_requires_exact_recipe_data_and_original_output_parity: true
+  new_checkpoint_ensembles: false
+  new_catalogs: false
+  threshold_search: false
+  confirmation_queries: false
+  exp004_confirmation_sealed: true
+local:
+  cohorts: {broad: exp004_development_256_exposed, np: exp004_wrapup_250_exposed_nonfit}
+  reference_and_candidate_exclusions: inherit_each_validated_exp004_cohort_contract
+  controls: [S, L_evaluation_adapter]
+  max_restoration_arms: 3
+  max_per_category: 1
+  category_order: [encoder_checkpoint_or_fusion, view_or_preprocessing, reference_retrieval_or_mass_fallback]
+  restoration_base: S
+  restoration_ranker: frozen_S_A_bytes
+  within_category_selection: smallest_independently_executable_change_then_component_name
+  outcome_driven_arm_choice: false
+  combined_restorations: false
+  primary: all_recorded_raw_views_up_to_inherited_16_cap
+  stress: five_existing_exp004_anchor_preserving_three_view_draws
+  required_stress_arms: [S, L_evaluation_adapter]
+  optional_stress_arms: preregistered_restorations_only
+  control_reproduction_absolute_tolerance: 1.0e-10
+  regimes: [R1, R2]
+  bootstrap_resamples: 5000
+  bootstrap_seed: 20260925
+  bootstrap_unit: canonical_identity_average_draws_first
+  intervals: descriptive_two_sided_percentile_95
+  failed_or_missing_predictions: zero_credit_full_denominator
+public:
+  purpose: paired_fixed_baseline_reproduction_not_new_variant_selection
+  controls: [S, L]
+  local_restoration_submissions: false
+  require_both_reconstructed_and_independently_validated: true
+  require_complete_local_controls_and_exclusion_integrity: true
+  require_dynamic_input_and_exact_private_notebook_parity: true
+  require_committed_pair_before_any_new_score: true
+  superiority_gate: not_applicable_to_fixed_baseline_replay
+  no_single_arm_fallback: true
+  max_scored_arms: 2
+  max_accepted_attempts_total: 4
+  max_accepted_attempts_per_arm: 2
+  retry_only_verified_unscored_infrastructure_failure: true
+  max_non_submitting_notebook_runs: 4
+  max_gpu_hours: 6
+resources:
+  max_gpus: 1
+  gpu_gres: gpu:h100:1
+  excluded_gpu_models: [RTX_A6000]
+  max_local_gpu_hours: 8
+  max_sum_job_wall_hours: 32
+  max_cpu_workers_aggregate: 8
+  max_ram_gib_per_job: 48
+  max_job_walltime: '04:00:00'
+  max_incremental_disk_gib: 25
+  max_download_gib: 2
+  profile_exposed_queries: 64
+operations:
+  queued_poll_seconds: 300
+  running_poll_seconds: 120
+  kaggle_poll_seconds: 300
+  transient_retry_max: 3
+  retry_backoff_seconds: [30, 120, 300]
+  no_progress_inspect_minutes: 20
+  pending_submission_review_hours: 12
+  snapshot_max_tokens: 1000
+  failure_log_tail_lines: 80
+  file_status_update_minutes: 60
+  notify: [major_result, material_failure_or_budget_risk, essential_user_action, completion]
+  obey_higher_priority_host_communication: true

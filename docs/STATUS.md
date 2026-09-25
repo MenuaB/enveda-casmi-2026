@@ -1,5 +1,13 @@
 # Experiment 001 execution status
 
+Current continuation (2026-09-25): EXP006 baseline reconstruction instructions
+are ready on branch `exp/006-baseline-audit-plan-20260925`; no execution started.
+See [EXP006 status](../experiments/exp006/STATUS.md) and
+[agent prompt](../experiments/exp006/START_AGENT.md). No jobs or GPU allocation
+were used for this instructions task; budgets are unspent, with no planning
+blocker. Next action: read that prompt and reconcile Git/jobs before execution.
+Latest planning commit: `git log -1 --oneline -- experiments/exp006`.
+
 Current project state (2026-09-25): EXP005 completed with neither router passing
 its retrospective gate; no fresh inference or submissions followed. See
 [project summary through EXP005](../reports/PROJECT_SUMMARY_THROUGH_EXP005.md)

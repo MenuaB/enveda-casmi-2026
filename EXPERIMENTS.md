@@ -15,6 +15,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP003 | `reports/EXP003_REPORT.md` | Historical `casmi_exp003/`, `configs/exp003.yaml`, `docs/EXP003*` |
 | EXP004 | [Completed report](experiments/exp004/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp004/README.md) |
 | EXP005 | [Completed report: neither router passed](experiments/exp005/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp005/README.md) |
+| EXP006 | [Execute baseline reconstruction](experiments/exp006/START_AGENT.md) | [Planned; not executed](experiments/exp006/README.md) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

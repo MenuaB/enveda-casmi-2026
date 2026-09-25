@@ -285,3 +285,11 @@ claim to have read every forum or Discord message.
   evidence validating a community method. See
   [project summary](../reports/PROJECT_SUMMARY_THROUGH_EXP005.md) and
   [saved metrics](../experiments/exp005/tables/retrospective_metrics.csv).
+- 2026-09-25 baseline-audit lead for CI-008: historical EXP001 v2 discovers
+  `fp_model_*.pt` and averages the loaded networks, whereas the shared EXP003
+  config pins s2. Actual historical checkpoint count/membership is still
+  unverified; this is source inspection, not evidence an ensemble ran or caused
+  the .296 versus .278 public-score difference. EXP006 first recovers immutable
+  runtime assets and then tests only verified differences. Do not interpret
+  this lead as reproduction of the community ensemble claim. See
+  [EXP006 protocol](../experiments/exp006/EXECUTION_HANDOFF.md).

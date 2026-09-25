@@ -2,6 +2,11 @@
 
 ## Current experiment organization and authorization
 
+- EXP006 baseline reconstruction is planned; start with
+  `experiments/exp006/START_AGENT.md` and its protocol/handoff. Standing user
+  authorization covers its bounded autonomous execution and gated two-baseline
+  replay. The instructions task itself launches no jobs. EXP004/005 failed
+  selection decisions remain closed, and EXP004 confirmation remains sealed.
 - EXP005 is complete: neither router passed its retrospective gate. See
   `reports/PROJECT_SUMMARY_THROUGH_EXP005.md` and experiment status before
   using historical execution handoffs; do not restart the failed selection.
