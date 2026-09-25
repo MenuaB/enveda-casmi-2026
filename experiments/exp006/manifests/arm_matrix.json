@@ -1,0 +1,41 @@
+{
+  "controls": {
+    "L_adapter": "verified legacy view/fusion/fallback semantics under shared leakage exclusions, scored by frozen S A ranker; not the unrecovered historical L ranker",
+    "S": "frozen shared A feature records and ranker bytes"
+  },
+  "created_utc": "2026-09-25T11:08:41Z",
+  "omitted": [
+    "checkpoint ensemble: verified absent",
+    "reference leakage: prohibited",
+    "ranker: inseparable/unrecovered",
+    "tie/output changes: lower-priority operational differences"
+  ],
+  "required_stress": [
+    "S",
+    "L_adapter"
+  ],
+  "restorations": [
+    {
+      "arm": "R_encoder_fusion",
+      "category": "encoder_checkpoint_or_fusion",
+      "change": "legacy per-view-plus-merged logits",
+      "ranker": "S A fixed",
+      "stress": false
+    },
+    {
+      "arm": "R_view",
+      "category": "view_or_preprocessing",
+      "change": "legacy all-view physical-state admission for mass/direct/analogue/fragment",
+      "ranker": "S A fixed",
+      "stress": false
+    },
+    {
+      "arm": "R_fallback",
+      "category": "reference_retrieval_or_mass_fallback",
+      "change": "legacy fallback decision before source eligibility",
+      "ranker": "S A fixed",
+      "stress": false
+    }
+  ],
+  "source_driven_before_outcomes": true
+}

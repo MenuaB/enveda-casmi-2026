@@ -1,0 +1,13 @@
+{
+  "S_ranker": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5",
+  "broad": {
+    "cohort": "6ac36ff800d3814b2805446c0dedebd581f2bdc440c06bd4fa833a4efa4fefe4",
+    "draws": "7a00b90e567f0b1762e49226e8e03b3c701ddc1e07d28ff20cdbe60a3007dba3"
+  },
+  "config_sha256": "a145769b049c085cbaaa76cd0270f23176810436fbe82797df45fdd7e466010c",
+  "exp004_confirmation_hydrated": false,
+  "np": {
+    "assignments": "fb6aa7a7a23da0cfce1456f0bf448ee0a63a88f090e78da7f233e4be6da1baed",
+    "queries": "ed319eb1ce71f98ec35a41b6389e75b4db7f1de918fb1169f27e6eff38ec5cf6"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "L": {
+    "checkpoint_ensemble": {
+      "evidence": "the sole existing attached dataset version contains one matching checkpoint; the source glob therefore resolved one file",
+      "value": false,
+      "verification": "verified_runtime"
+    },
+    "checkpoint_membership": {
+      "evidence": "v2 metadata attaches prvsiyan/casmi26-fp-model-best; dataset has only version 1, whose only file is fp_model_s2.pt; versions 2 and 3 return 404",
+      "value": [
+        {
+          "file": "fp_model_s2.pt",
+          "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147"
+        }
+      ],
+      "verification": "verified_runtime"
+    },
+    "environment": {
+      "evidence": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/archive/git_ec84871/kaggle_submission/kernel-metadata.json",
+      "value": "gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
+      "verification": "verified_source_only"
+    },
+    "latest_output_warning": {
+      "evidence": "negative control only: this is latest v5, not v2",
+      "value": {
+        "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/archive/kaggle_l_v2/submission.csv",
+        "sha256": "8af7f32cc81ab9f88bd5fba2967b19fa72bda4b75f50290b69fc64f89d87f6fe"
+      },
+      "verification": "verified_runtime"
+    },
+    "name": "historical_full_v2",
+    "original_csv": {
+      "evidence": "Kaggle CLI output endpoint ignores /version and returned latest v5 output; no archived v2 CSV hash exists",
+      "value": null,
+      "verification": "unresolved"
+    },
+    "rank_training": {
+      "evidence": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/archive/git_ec84871/kaggle_submission/exp001_public_analogue_reproduction.ipynb",
+      "value": {
+        "archive": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/kaggle_exp001_ranker_features_v1/rank_train.npz",
+        "archive_sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d",
+        "recipe": "HistGradientBoostingClassifier notebook defaults plus explicit depth/iterations/rate/min_leaf/l2; no random_state",
+        "shape": [
+          142762,
+          25
+        ]
+      },
+      "verification": "verified_source_only"
+    },
+    "ranker_bytes": {
+      "evidence": "v2 fitted in-notebook and emitted no ranker artifact; notebook uses early_stopping='auto' and random_state=None, so the later deterministic author_derived.joblib is not byte-equivalent evidence",
+      "value": null,
+      "verification": "unresolved"
+    },
+    "source": {
+      "evidence": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/archive/git_ec84871/kaggle_submission/exp001_public_analogue_reproduction.ipynb",
+      "value": {
+        "commit": "ec8487169405a226242fd7a3b99eaa34fe92347c",
+        "notebook_sha256": "72f8d048e977900cea0a44fb1b55c79abae1d5122ac203dcff2ad028e810b580"
+      },
+      "verification": "verified_source_only"
+    },
+    "submission": {
+      "evidence": "manifests/experiment_ledger.jsonl:61-62",
+      "value": {
+        "id": 56300153,
+        "public_mrr_at_25": 0.296
+      },
+      "verification": "verified_runtime"
+    }
+  },
+  "S": {
+    "checkpoint_membership": {
+      "evidence": "configs/exp003.yaml plus deployment bundle hash checks",
+      "value": [
+        {
+          "file": "fp_model_s2.pt",
+          "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147"
+        }
+      ],
+      "verification": "verified_runtime"
+    },
+    "environment": {
+      "evidence": "manifests/exp003/kaggle_a_parity_v4.json",
+      "value": "EXP003 v4 private dynamic notebook",
+      "verification": "verified_runtime"
+    },
+    "name": "exp003_shared_A",
+    "original_csv": {
+      "evidence": "manifests/exp003/kaggle_a_parity_v4.json",
+      "value": {
+        "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runs/kaggle_a_v4/submission.csv",
+        "rows": 400,
+        "sha256": "cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd"
+      },
+      "verification": "verified_runtime"
+    },
+    "ranker_bytes": {
+      "evidence": "manifests/exp003/deployment_submission_a.json",
+      "value": {
+        "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib",
+        "sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+      },
+      "verification": "verified_runtime"
+    },
+    "submission": {
+      "evidence": "manifests/exp003/kaggle_submissions.jsonl",
+      "value": {
+        "id": 56516531,
+        "public_mrr_at_25": 0.278
+      },
+      "verification": "verified_runtime"
+    }
+  },
+  "created_utc": "2026-09-25T11:08:41Z",
+  "integrity": {
+    "checked_files": {
+      "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/data/external/public_analogue/2026-09-17/fp_model/fp_model_s2.pt": {
+        "bytes": 144110162,
+        "sha256": "d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147"
+      },
+      "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/external/kaggle_exp001_ranker_features_v1/rank_train.npz": {
+        "bytes": 8560230,
+        "sha256": "f90adc996857698b54219fba0979ac6a32b63b63926bbbd64088efe37f57f04d"
+      },
+      "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_002/models/author_derived.joblib": {
+        "bytes": 1719648,
+        "sha256": "0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5"
+      },
+      "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/runs/kaggle_a_v4/submission.csv": {
+        "bytes": 396085,
+        "sha256": "cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd"
+      },
+      "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/archive/git_ec84871/kaggle_submission/exp001_public_analogue_reproduction.ipynb": {
+        "bytes": 67326,
+        "sha256": "72f8d048e977900cea0a44fb1b55c79abae1d5122ac203dcff2ad028e810b580"
+      },
+      "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/archive/git_ec84871/kaggle_submission/kernel-metadata.json": {
+        "bytes": 852,
+        "sha256": "d93f403442634025bbd76df77dda14bef7bf661af2489c383833e4cd0cfbeeb2"
+      }
+    },
+    "rank_arrays": {
+      "G": [
+        142762
+      ],
+      "M": [
+        142762
+      ],
+      "X": [
+        142762,
+        25
+      ],
+      "Y": [
+        142762
+      ]
+    }
+  },
+  "replay_gate": {
+    "blocking_reasons": [
+      "L historical fitted ranker bytes/output parity are unavailable",
+      "L v2 original CSV bytes or archived predictions are unavailable"
+    ],
+    "eligible": false,
+    "single_arm_replay_allowed": false
+  }
+}

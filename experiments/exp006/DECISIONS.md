@@ -1,5 +1,29 @@
 # EXP006 decisions
 
+## 2026-09-25 — close the checkpoint-ensemble lead
+
+The exact v2 metadata attaches `prvsiyan/casmi26-fp-model-best`. Kaggle exposes
+only dataset version 1; its sole file is `fp_model_s2.pt`, hash-identical to the
+local pinned checkpoint. Requests for versions 2 and 3 return 404. Therefore the
+v2 glob resolved one checkpoint. No encoder-count restoration arm is permitted;
+the verified fusion difference is tested instead.
+
+## 2026-09-25 — do not call the later author model the historical L ranker
+
+The v2 notebook fit `rank_train.npz` at runtime with automatic early stopping
+and no random state, then emitted only a CSV. The later `author_derived.joblib`
+disabled early stopping and fixed seed 20260918. It is the pinned S ranker and a
+safe common ranker for local attribution, but not byte evidence for L. L's local
+adapter is explicitly named and the matched public replay gate fails closed.
+
+## 2026-09-25 — freeze three independent restorations
+
+Before opening new outcomes, select legacy encoder fusion, legacy all-view
+physical-state admission, and legacy fallback-before-source-filter ordering.
+Each starts from S and keeps S A ranker bytes fixed. Only S and the combined
+L-labelled evaluation adapter receive five-draw diagnostics; restoration-arm
+stress runs are omitted under the preregistered optional-work rule.
+
 2026-09-25, before execution:
 
 - Investigate the historical baseline gap before another ranking intervention.
