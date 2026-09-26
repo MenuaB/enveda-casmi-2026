@@ -1,6 +1,20 @@
 # EXP008 status
 
-2026-09-26: implementation. EXP007 paused by latest user instruction. No jobs or
-submissions yet. GPU budgets unspent. Branch exp/008-submission-sprint-20260926.
-Next: build and integrity-check paired notebooks, run/push/submit, then reproduce
-an accessible strong public notebook. Monitor scores to completion.
+2026-09-26: deployment checks and notebook execution. Frozen sources committed
+at 1887aaa; local runner fix e8dc0bf. No public accuracy results inspected yet.
+
+- Public reproduction: menoobedrosian/exp008-public-dynamic-reproduction v1,
+  running on Kaggle; source frozen before launch. Title-derived URL reconciled.
+- A baseline: menoobedrosian/exp008-a-20260926 v1, running on Kaggle.
+- Adapter: H100 job 292075 running unseen-ID/variable-count smoke then full
+  400-molecule deployment parity. Prior job 292069 failed after 3 seconds because
+  local notebook cell paths lacked a Numba cache locator; runner-only fix committed.
+- 127 project tests and 10 subtests passed. Unqualified root pytest also collected
+  downloaded FRIGID code and missed experiment package paths; targeted project
+  run used all owned tests with explicit import paths, excluding external code.
+- No scored submissions yet; official API allows five today. Kaggle quota was
+  30 GPU-hours, sprint cap 12. Local budget four H100-hours, one GPU at a time.
+- Next: inspect local-292075.out; after smoke push adapter; fetch completed Kaggle
+  outputs, verify IDs/schema/source receipts and A parity, submit exact versions.
+- Monitoring: `.venv/bin/kaggle kernels status menoobedrosian/exp008-a-20260926`
+  and corresponding public slug; `squeue -j 292075`.

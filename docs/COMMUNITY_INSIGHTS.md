@@ -1,6 +1,6 @@
 # Community insights and research backlog
 
-Last reviewed: **2026-09-24**. This register belongs to the project, not to one
+Last reviewed: **2026-09-26**. This register belongs to the project, not to one
 experiment. Keep useful off-track ideas and negative results here. An entry is
 not an instruction to change the active experiment or evidence of reproduction.
 
@@ -20,7 +20,7 @@ not an instruction to change the active experiment or evidence of reproduction.
 - Store concise paraphrases, not copies of entire discussions. Link exact
   comments where possible. Public discussion access does not authorize posting.
 
-All entries below were accessed on 2026-09-24. The main discussion bodies and
+Initial entries were accessed on 2026-09-24; later dated entries record their own access dates. The main discussion bodies and
 comments were read through Kaggle's public discussion read endpoints where the
 web text extractor returned empty pages. Coverage is a targeted review, not a
 claim to have read every forum or Discord message.
@@ -313,3 +313,28 @@ claim to have read every forum or Discord message.
   first draw; corrected summaries preserve its correctly averaged MRR. One NP
   identity also had 17 raw views despite the planned cap16. See the
   [review and corrected auxiliary metrics](../experiments/exp007/reports/EXP006_REVIEW.md).
+
+## CI-016 — September 25 submission lessons: connectivity and conflicting proxies
+
+- Source: [Lessons from ~30 submissions](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743254), Udam Liyanage, posted September 25, accessed September 26 via Kaggle API.
+- Evidence: participant measurements, not independently reproduced. Reports that most candidate-present mistakes are same-formula isomers; suggests a focused isomer panel and structure-dependent fragmentation. Broad-library and timsTOF NP proxies predicted different improvements. Tautomer-aware deduplication recovered wasted slots in their pool.
+- Caveats: their percentages, seed variation and claimed per-molecule score increment are not universal constants or confirmed hidden-set composition. Their generated-candidate gains did not transfer publicly; deleting known answers overstated recovery of genuinely absent structures.
+- Status: actionable/backlog. EXP008 obtains actual scores now. A later targeted improvement should test connectivity-sensitive evidence on candidate-present NP isomers; retain both proxies without requiring every domain to improve. Do not infer efficacy from the visible placeholder.
+
+## CI-017 — possible sub-millidalton positive-mode calibration offset
+
+- Source: [Possible one-electron offset](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743395), September 25, accessed September 26.
+- Evidence: participant hypothesis and measurement, pointing to Enveda-180 calibration source. Reports roughly +0.5 mDa in positive-mode fragments and asks whether hidden spectra share that calibration. No host reply was present at access.
+- Limitation/status: unverified lead; immaterial to our 0.01-Da matcher, potentially useful for tight fragment-formula scoring. Do not adjust EXP008 masses. Future check: independently quantify polarity offsets on public calibrants before changing tight-tolerance chemistry features.
+
+## CI-018 — Enveda-180 and ion mobility eligibility questions remain unanswered
+
+- Source: [Enveda-180 external-data question](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743569), September 26, accessed same day.
+- Evidence: participant asks whether the public Zenodo Enveda-180 library is allowed for training/reference inference and whether hidden inputs expose ion mobility. No organizer answer was present.
+- Status: backlog, not a rule clarification. Do not treat the question as permission or assume additional input columns. Revisit host responses if this dataset or mobility evidence becomes part of a future implementation.
+
+## CI-019 — public notebook ranking does not establish reproducibility
+
+- September 26 source review: [Ahmed's v3](https://www.kaggle.com/code/ahmedberatozer/casmi26-v3-inference) ranked first in the score-descending notebook API listing, but four dataset references were inaccessible/blank in downloaded metadata. Numeric notebook score was not returned. [Denpugovkin's notebook](https://www.kaggle.com/code/denpugovkin/casmi-2026-protected-bio-db-tail), fourth in that listing, had accessible dynamic source and public dependencies.
+- Verified source fact: the latter's current executable code is a two-ranker blend with weak-direct-evidence routing, despite a title suggesting a biological-database tail. EXP008 reproduces that exact executable source, with a worker cap and provenance receipt only. Do not describe its title or another author's claimed score as our result.
+- Status: reproduction running in EXP008; append measured score when available. Private source hashes and exact derivative are in EXP008 manifests. The current leaderboard leader was .425 when read; that is not the notebook's verified score.
