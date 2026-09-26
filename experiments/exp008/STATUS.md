@@ -55,3 +55,7 @@ one single-view and one merged-view encoder, four 51-feature rankers and eight
 is expected for a train-derived placeholder and is not hidden accuracy evidence.
 Adapter is running past 100/400. A score is still pending. Two accepted scored
 attempts used; the third fixed arm will submit after exact local/Kaggle parity.
+
+10:22 UTC: A submission 56576174 COMPLETE, public score **0.278**, exactly
+reproducing the historical shared-A result. Public reproduction score pending;
+adapter notebook continues past 300/400. No settings changed after this score.

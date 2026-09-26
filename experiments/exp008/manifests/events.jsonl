@@ -8,3 +8,5 @@
 {"utc": "2026-09-26T10:08:46.188673+00:00", "event": "kernel_status", "arm": "public", "status": "COMPLETE", "failureMessage": null}
 {"utc": "2026-09-26T10:08:51.041683+00:00", "event": "submitted", "arm": "public", "message": "", "ref": 56576504}
 {"utc": "2026-09-26T10:09:36.908197+00:00", "event": "submission_status", "arm": "public", "ref": 56576504, "status": "PENDING", "publicScore": null, "errorDescription": null}
+{"utc": "2026-09-26T10:22:38.452168+00:00", "event": "submission_status", "arm": "a", "ref": 56576174, "status": "COMPLETE", "publicScore": "0.278", "errorDescription": null}
+{"utc": "2026-09-26T10:22:38.454211+00:00", "event": "score", "arm": "a", "score": 0.278, "submission_id": 56576174}

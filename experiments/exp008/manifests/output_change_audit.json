@@ -1,0 +1,7 @@
+{
+  "purpose": "deployment change audit only; visible fixture is not an accuracy proxy",
+  "rows": 400,
+  "adapter_changed_rankings": 272,
+  "adapter_changed_first_guess": 0,
+  "public_changed_rankings": 400
+}
