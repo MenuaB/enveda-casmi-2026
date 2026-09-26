@@ -1,0 +1,152 @@
+experiment_id: casmi-exp007
+protocol_version: '1.0'
+implementation_status: design_only
+protocol: experiments/exp007/PROTOCOL.md
+execution_handoff: experiments/exp007/EXECUTION_HANDOFF.md
+seed: 20260926
+seed_namespace: exp007-fixed-candidates-multiview-v1
+paths:
+  relative_paths_base: git_repository_root
+  experiment_root: experiments/exp007
+  data_root: /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_007
+  package: experiments/exp007/casmi_exp007
+  ledger: experiments/exp007/manifests/experiment_ledger.jsonl
+inheritance:
+  assets_config: configs/exp003.yaml
+  resolution: explicit_hashed_manifest_before_new_outcomes
+  frozen: [A, fp_model_s2, feature_schema_25, candidate_pool, reference_index, scorer]
+  encoder_sha256: d193f7ef1489b3a5605baa03c980722208667c67656adf2481238d0c38365147
+  ranker_sha256: 0e250528200f1bf73ca9f0b73c505b59d4cd1db214ff0ece6377e1e0762f87d5
+scope:
+  model_fitting: false
+  new_checkpoints: false
+  catalog_expansion: false
+  mass_or_fallback_changes: false
+  threshold_search: false
+  historical_L_reconstruction: false
+  exp004_confirmation_query_access: false
+views:
+  max_raw: 16
+  cap_before_filtering: true
+  baseline_group_and_mass: frozen_shared_usable_views
+  supplemental_mass_consistency_ppm: 10.0
+  consistency_denominator: baseline_neutral_mass
+  group_keys: [exact_adduct, normalized_polarity, stripped_instrument_string]
+  preserve_baseline_group_intact: true
+  cross_group_peak_merging: false
+  cross_group_metadata_averaging: false
+  unsupported_baseline: same_zero_credit_for_all_arms
+  primary: all_under_cap
+  robustness_draws: 5
+  robustness_max_raw_views: 3
+  fresh_draw_seed: 20260926
+  retrospective_draws: retain_historical_except_cap_affected_then_refreeze
+arms:
+  E00: {encoder_extra_groups: false, spectral_extra_views: false}
+  E10: {encoder_extra_groups: true, spectral_extra_views: false}
+  E01: {encoder_extra_groups: false, spectral_extra_views: true}
+  E11: {encoder_extra_groups: true, spectral_extra_views: true}
+  selectable: [E10, E01, E11]
+  diagnostic_only: D_CE25
+encoder:
+  within_group: half_mean_per_view_logits_plus_half_merged_logits
+  across_groups: equal_weight_mean
+  group_order: anchor_first_then_lexicographic_group_key
+  merged_collision_energy: group_median_shared_parser_default25_if_unavailable
+  no_extra_group: exact_baseline_vector
+  changed_columns_zero_based: [15, 16, 17, 18, 19, 20]
+spectral:
+  target_mass: baseline_M0_unchanged
+  direct: max_over_individual_query_spectra
+  analogue: max_per_reference_identity_then_original_global_top80
+  analogue_power: 3
+  reference_exclusions_and_representatives: unchanged
+  fragment: max_per_view_using_own_discrete_polarity
+  changed_columns_zero_based: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 21, 22, 23, 24]
+diagnostic:
+  D_CE25: E00_only_merged_anchor_collision_energy_set_to25
+  cohorts: retrospective_only
+  count_policy: all_view_only
+  selectable: false
+cohorts:
+  retrospective_broad: exp004_development_256_exposed
+  retrospective_np: exp004_wrapup_250_exposed
+  fresh_development: 256
+  fresh_confirmation: 512
+  exclude_from_fresh: [all_prior_exposure, known_project_fit_ids, NP, exp004_sealed_confirmation]
+  sampling: exp004_nine_source_metadata_quota_algorithm_new_hash_namespace
+  source_order: [enveda-180, drug_plus, gnps, massbank, mona, msdial, pluskal_ms2, riken, spectraverse]
+  selection_uses_candidate_support: false
+  public_archive_and_encoder_training_exposure: unknown
+references:
+  retrospective: unchanged_per_exp004_cohort_contract
+  fresh_R1_excludes: [query_source, content_copies, exp004_sealed_confirmation_ids]
+  fresh_R2_additional: [exp007_development, exp007_confirmation, exp004_broad_development, NP]
+  candidate_source_rule: unchanged_separate_from_reference_exclusions
+evaluation:
+  metric: full_cohort_molecule_mrr_at25
+  bootstrap_unit: identity_average_draws_first
+  bootstrap_resamples: 5000
+  bootstrap_seed: 20260926
+  interval: two_sided_percentile_95
+  development_intervals: descriptive
+  hit_and_survival_aggregation: average_indicators_over_draws_then_identities
+  conditional_mrr: sum_rr_divided_by_sum_admission_over_identity_draws
+  min_descriptive_stratum: 30
+  required_candidate_order_invariance_across_arms: true
+gates:
+  retrospective:
+    NP_all_R2_min_gain: 0.015
+    NP_all_R1_max_loss: 0.005
+    NP_three_R2_min_gain: 0.0
+    NP_three_R1_max_loss: 0.005
+    broad_each_regime_each_policy_max_loss: 0.005
+  fresh_development:
+    each_regime_each_policy_max_loss: 0.005
+    max_median_end_to_end_runtime_ratio: 2.0
+    selection_objective: retrospective_NP_all_R2_among_safety_eligible_survivors
+    tie_margin: 0.002
+    tie_preference: [E10, E01, E11]
+  fresh_confirmation:
+    all_R1_ci95_lower_gt: -0.010
+    all_R2_ci95_lower_gt: -0.010
+    three_each_regime_max_point_loss: 0.010
+    both_noninferiority_tests_required: true
+    selected_once_no_reselection: true
+    interpretation: fresh_broad_safety_not_fresh_NP_efficacy
+resources:
+  max_gpus: 1
+  gpu_gres: gpu:h100:1
+  excluded_gpu_models: [RTX_A6000]
+  max_local_gpu_hours: 8
+  max_sum_job_wall_hours: 32
+  max_cpu_workers_aggregate: 8
+  max_ram_gib_per_job: 48
+  max_job_walltime: '04:00:00'
+  max_incremental_disk_gib: 25
+  max_download_gib: 2
+  profile_exposed_queries: 64
+public:
+  required_if_all_gates_pass: true
+  arms: [E00, selected]
+  require_dynamic_input_and_exact_private_notebook_parity: true
+  freeze_both_before_any_score: true
+  max_scored_arms: 2
+  max_accepted_attempts_total: 4
+  max_accepted_attempts_per_arm: 2
+  retry_only_verified_unscored_execution_failure: true
+  max_non_submitting_notebook_runs: 4
+  max_gpu_hours: 6
+operations:
+  queued_poll_seconds: 300
+  running_poll_seconds: 120
+  kaggle_poll_seconds: 300
+  transient_retry_max: 3
+  retry_backoff_seconds: [30, 120, 300]
+  no_progress_inspect_minutes: 20
+  pending_submission_review_hours: 12
+  snapshot_max_tokens: 1000
+  failure_log_tail_lines: 80
+  file_status_update_minutes: 60
+  notify: [major_result, material_failure_or_budget_risk, essential_user_action, completion]
+  obey_higher_priority_host_communication: true

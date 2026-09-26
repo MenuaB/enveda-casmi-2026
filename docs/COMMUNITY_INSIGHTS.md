@@ -302,3 +302,14 @@ claim to have read every forum or Discord message.
   explain the historical public +.018 because L's fitted ranker/output parity is
   unrecovered. The matched replay gate failed and no submission ran; see
   [EXP006 report](../experiments/exp006/reports/REPORT.md).
+- 2026-09-26 review of CI-004/008: both shared and legacy encoders already use
+  the same half-per-view/half-merged logit formula. EXP006's encoder restoration
+  also changes admitted views and merged collision-energy/polarity metadata;
+  its +.02735 NP R2 effect is not an isolated averaging-method gain. The view
+  restoration changes mass and candidates as well as evidence. EXP007 will test
+  encoder and spectral view coverage separately with fixed candidates and
+  per-group metadata, plus a non-selectable constant-25-eV diagnostic.
+  Separately, EXP006's auxiliary three-view Hit/survival columns use only the
+  first draw; corrected summaries preserve its correctly averaged MRR. One NP
+  identity also had 17 raw views despite the planned cap16. See the
+  [review and corrected auxiliary metrics](../experiments/exp007/reports/EXP006_REVIEW.md).

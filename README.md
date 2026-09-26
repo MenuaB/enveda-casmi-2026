@@ -3,8 +3,9 @@
 Current overview: [competition, findings and project structure through EXP005](reports/PROJECT_SUMMARY_THROUGH_EXP005.md).
 EXP005 is complete: [report](experiments/exp005/reports/SHORT_REPORT.md) and
 [status](experiments/exp005/STATUS.md). Neither router passed its first gate.
-Next: [EXP006 baseline audit and reproduction instructions](experiments/exp006/START_AGENT.md),
-planned but not executed.
+Latest completed work: [EXP006 baseline audit](experiments/exp006/reports/SHORT_REPORT.md).
+Next: [EXP007 plan and agent instructions](experiments/exp007/START_AGENT.md),
+planned but not executed; [analysis motivating it](experiments/exp007/reports/EXP006_REVIEW.md).
 New experiments follow the [contained directory layout](EXPERIMENTS.md).
 The reusable [community insights register](docs/COMMUNITY_INSIGHTS.md) preserves
 ideas and negative results across experiments, including deferred work.

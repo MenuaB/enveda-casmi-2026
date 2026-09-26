@@ -1,0 +1,20 @@
+{
+  "purpose": "EXP006 retrospective analysis only; no EXP007 outcomes computed",
+  "source_revision": "c06589ee65a621d97ecd18824cf0a525bfdf224a",
+  "input_sha256": {
+    "experiments/exp006/manifests/local.json": "b5d793cd262035489c85235fa94620c4584eb96e8ab246ed92427f169e4349d4",
+    "experiments/exp006/manifests/arm_matrix.json": "80ac585b0d99c7d36b0657b500232656ea94401fc248b7c63e3121c643cc6210",
+    "experiments/exp006/manifests/baselines.json": "087748f4c70cba85a8da7a53b2d8937cc5a831fbfcdf7df3aa8307e739ac33e0",
+    "experiments/exp006/tables/local_metrics.csv": "a181234c473a3257dd243d481c00f36bc715fc729763311a773637001bba8547",
+    "experiments/exp006/tables/local_paired_comparisons.csv": "b6cc00d1be4f384dc167e6ca789d567719a5cd8315ffef411478a7a365768577",
+    "experiments/exp006/casmi_exp006/core.py": "f60e87dac496587c9923f8cf5e54cc19be6bd04aa079b57702755e0aee75c9e3",
+    "experiments/exp006/casmi_exp006/run.py": "a54c4deb405686c77be8c6145ccd20e06e3c9e2d8b73f8b3adfc7633523b591a",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_006/local/scored_rows.json": "981c005f8d4acb47be8872350d45f86195a945189db3f33efc9e2b820b462ee2",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/splits/query_spectra.parquet": "ed1525e1ca5bbb4fac2fb7a83eb913feeb423214110dec2e1e6b5592e3397986",
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/wrapup/np_queries.parquet": "ed319eb1ce71f98ec35a41b6389e75b4db7f1de918fb1169f27e6eff38ec5cf6"
+  },
+  "method": "For every identity average all five draw indicators for Hit@1, Hit@25, survival; cohort means use all identities. Conditional MRR is sum(mean_draw_RR)/sum(mean_draw_survival), an admitted identity-draw ratio, not a first-draw-defined identity subset. Original MRR reproduced to <1e-12.",
+  "output": "experiments/exp007/tables/exp006_draw_metric_review.csv",
+  "sealed_confirmation_opened": false,
+  "output_sha256": "d4bddf4b5943dc4d4fc2525a281b952d07a9e726229c41a1eeb5413581f36cf8"
+}

@@ -1,5 +1,13 @@
 # Experiment 001 execution status
 
+Current continuation (2026-09-26): EXP006 is complete at `c06589e`; no historical
+replay was eligible. EXP007 is planned on `exp/007-multiview-plan-20260926`, with
+no new experiment jobs or GPU use. See [EXP006 analysis](../experiments/exp007/reports/EXP006_REVIEW.md)
+and [EXP007 status](../experiments/exp007/STATUS.md). Planning budgets are unspent;
+there is no planning blocker. Next action: read `experiments/exp007/START_AGENT.md`.
+Latest planning commit: `git log -1 --oneline -- experiments/exp007`.
+The dated entries below are historical, not active execution instructions.
+
 Current continuation (2026-09-25): EXP006 baseline reconstruction instructions
 are ready on branch `exp/006-baseline-audit-plan-20260925`; no execution started.
 See [EXP006 status](../experiments/exp006/STATUS.md) and

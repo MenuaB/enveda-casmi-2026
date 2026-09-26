@@ -2,11 +2,12 @@
 
 ## Current experiment organization and authorization
 
-- EXP006 baseline reconstruction is planned; start with
-  `experiments/exp006/START_AGENT.md` and its protocol/handoff. Standing user
-  authorization covers its bounded autonomous execution and gated two-baseline
-  replay. The instructions task itself launches no jobs. EXP004/005 failed
-  selection decisions remain closed, and EXP004 confirmation remains sealed.
+- EXP006 is complete and its historical replay was gated out. Current plan:
+  EXP007 additional-spectrum evidence with fixed candidates; start with
+  `experiments/exp007/START_AGENT.md` and its protocol/handoff. Standing user
+  authorization covers bounded autonomous execution and gated paired submissions.
+  The planning task launches no jobs. Earlier failed selections stay closed,
+  and EXP004 confirmation remains sealed.
 - EXP005 is complete: neither router passed its retrospective gate. See
   `reports/PROJECT_SUMMARY_THROUGH_EXP005.md` and experiment status before
   using historical execution handoffs; do not restart the failed selection.
