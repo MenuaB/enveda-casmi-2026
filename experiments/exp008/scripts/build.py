@@ -66,7 +66,7 @@ def build_pair():
         path = folder / f'exp008_{arm}.ipynb'
         path.write_text(json.dumps(nb, indent=1) + '\n')
         m = dict(meta, id=f'menoobedrosian/exp008-{arm}-20260926',
-                 title=f'EXP008 {arm} frozen sprint', code_file=path.name)
+                 title=f'EXP008 {arm} 20260926', code_file=path.name)
         (folder / 'kernel-metadata.json').write_text(json.dumps(m, indent=2) + '\n')
         result[arm] = {'notebook': str(path.relative_to(ROOT)), 'sha256': digest(path), 'kernel': m['id']}
     result['parent'] = {'path': str(source.relative_to(ROOT)), 'sha256': digest(source)}
@@ -99,7 +99,7 @@ def build_public():
     # Keep downloaded third-party source out of Git, recorded by hash and URL.
     folder = PRIVATE / 'notebooks/public'; folder.mkdir(parents=True, exist_ok=True)
     path = folder / 'exp008_public.ipynb'; path.write_text(json.dumps(nb, indent=1) + '\n')
-    meta.update(id='menoobedrosian/exp008-public-20260926', title='EXP008 public dynamic reproduction',
+    meta.update(id='menoobedrosian/exp008-public-dynamic-reproduction', title='EXP008 public dynamic reproduction',
                 is_private=True, code_file=path.name)
     meta.pop('id_no', None)
     (folder / 'kernel-metadata.json').write_text(json.dumps(meta, indent=2) + '\n')

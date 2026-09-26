@@ -5,11 +5,13 @@
   "source_metadata_sha256": "5c969b98cf178cb0b0dba83f61934fd6a4920ad45aac44738345159a2bd06b98",
   "notebook_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/notebooks/public/exp008_public.ipynb",
   "notebook_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
-  "kernel": "menoobedrosian/exp008-public-20260926",
+  "kernel": "menoobedrosian/exp008-public-dynamic-reproduction",
   "changes": [
     "cap workers at 8",
     "add attribution and output receipt"
   ],
   "selection": "fourth in score-descending public listing; higher-listed source has inaccessible model attachments or unrelated unverified narrative; no numeric notebook score verified",
-  "source_behavior": "dynamic two-ranker adaptive blend; title says bio-db tail but executed code must take precedence; no fixed test prediction lookup"
+  "source_behavior": "dynamic two-ranker adaptive blend; title says bio-db tail but executed code must take precedence; no fixed test prediction lookup",
+  "version": 1,
+  "push_commit": "1887aaa"
 }
