@@ -1,6 +1,14 @@
 # Experiment 001 execution status
 
-Current continuation (2026-09-26, 11:05 UTC): **EXP008 complete.** Public
+Current continuation (2026-09-26): **EXP009 design ready; not executed.**
+Plan: `experiments/exp009/PLAN.md`; handoff: `experiments/exp009/START_AGENT.md`.
+Test frozen learned fragmentation, then competition adaptation, on the exact
+.341 champion. No jobs, model downloads or submissions launched during design;
+all proposed budgets unused. Next action: invoke the contained agent handoff.
+Planning commit: `git log -1 --oneline -- experiments/exp009`. Earlier entries
+below are historical. Local Git only; no remote backup configured.
+
+Previous continuation (2026-09-26, 11:05 UTC): **EXP008 complete.** Public
 reproduction scored .341 (new best; prior .296), legacy adapter .293 and A .278.
 All three submissions completed; no jobs, pending scores or blockers remain.
 EXP007 is paused. See [short report](../experiments/exp008/reports/SHORT_REPORT.md)

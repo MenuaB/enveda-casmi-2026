@@ -39,11 +39,19 @@ claim to have read every forum or Discord message.
 | CI-008 | Four-channel ensemble and agreement features | actionable | EXP004 limited agreement factor |
 | CI-009 | Candidate expansion can dilute ranking | backlog | Future catalog/generator experiment |
 | CI-010 | Unknown novelty-class shares | diagnostic | No guessed validation weights |
-| CI-011 | Open weights and upstream data licenses | backlog | Future checkpoint selection |
+| CI-011 | Open weights and upstream data licenses | clarified for MSG; see CI-020 | Check exact checkpoint provenance |
 | CI-012 | Private external compute | backlog | Future infrastructure choice |
 | CI-013 | Hidden inputs and submission failures | already addressed | Preserve dynamic deployment gate |
 | CI-014 | MIST/ICEBERG and DreaMS leads | backlog | Later representation study |
 | CI-015 | Harmonized MassBank resource | unverified lead | Future reference-library inventory |
+| CI-016 | September 25 submission lessons | diagnostic | Structure-dependent ranking; conflicting proxies |
+| CI-017 | Possible fragment calibration offset | unverified lead | Future tight-tolerance scoring |
+| CI-018 | Enveda-180 eligibility and mobility | unanswered | Revisit before use |
+| CI-019 | Public notebook reproducibility | measured .341 | EXP008 champion |
+| CI-020 | Host permits open MSG-trained models | actionable | EXP009 checkpoint selection |
+| CI-021 | GLACIER MSG model and adaptation | source verified; unexecuted | EXP009 primary model |
+| CI-022 | FIORA-OS instrument limitations | deferred | Later complementary evidence |
+| CI-023 | PubChemLite bounded catalog | deferred | Candidate-absent recovery |
 
 ## CI-001 — official scoring implementation is available
 
@@ -185,6 +193,8 @@ claim to have read every forum or Discord message.
 - Future use: when choosing new MIST/ICEBERG/other weights, inspect provenance and
   applicable terms rather than treating an MIT/Apache label as a complete audit.
   No checkpoint has been approved or rejected by this register.
+- September 26 update: see CI-020 for the host's specific MassSpecGym clarification;
+  the general requirement to check exact checkpoint provenance remains.
 
 ## CI-012 — private third-party compute has host clarification
 
@@ -357,3 +367,61 @@ claim to have read every forum or Discord message.
   improvement requirement as established science. No isolated causal effect or
   private-score guarantee follows. All three frozen entries scored; see
   [EXP008 report](../experiments/exp008/reports/SHORT_REPORT.md).
+
+## CI-020 — organizer permits MassSpecGym-trained open models
+
+- Accessed September 26 via authenticated discussion API. In the
+  [MassSpecGym thread](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742991#3527946),
+  the host explicitly permits MassSpecGym and permissively released models trained
+  on it. Restricted NIST/METLIN/commercial instrument data are counterexamples.
+- Evidence type: organizer clarification, superseding CI-011's unresolved MSG
+  question specifically. It does not license every downloadable checkpoint.
+  Exact training lineage and redistribution terms still identify the usable asset.
+- Related host reply: [competition training models may be open-sourced](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743236#3528347).
+  This makes competition adaptation a practical path to a reproducible component.
+- Status: actionable for EXP009 acquisition, not a completed license/weight audit.
+
+## CI-021 — GLACIER MSG is a concrete learned-fragmentation lead
+
+- [Official ms-pred repository](https://github.com/coleygroup/ms-pred), accessed
+  September 26 at `708148c2a8eb0c32120644436fefd2fe90cd2214`, provides MIT code
+  and explicitly links open MassSpecGym GLACIER weights alongside ICEBERG weights.
+  [GLACIER paper](https://arxiv.org/abs/2606.29161) describes a single-stage learned
+  fragment-level spectrum predictor. Performance/speed claims are the authors',
+  not our CASMI measurements.
+- Verified from source: single-device inference, cached molecular featurization,
+  MSG training/contrastive configurations. Dangerous integration defaults include
+  NIST checkpoint paths, high worker counts and unknown-instrument→Orbitrap fallback.
+  The CE parser does not itself convert energy units.
+- Status: EXP009 primary model. Checkpoint bytes/access, fit, runtime and
+  incremental ranking gains remain unverified; actual acquisition is the first
+  execution step. This is not evidence that spectrum simulation will win.
+- Counterevidence: [NP diagnostics discussion](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055)
+  contains a participant's small ICEBERG feature gain and offline/public reversal
+  for a fingerprint fine-tune. Their result motivates full-list marginal MRR
+  and early submissions rather than isolated-pair accuracy. GLACIER and task-
+  adapted GLACIER are different hypotheses, not proven fixes.
+
+## CI-022 — FIORA-OS is open, but exact instrument support matters
+
+- [Official FIORA repository](https://github.com/BAMeScience/fiora), September 26
+  revision `e19ef82c9a6cb9dbac92bce23e914008f1aeb44e`. Packaged OS v1.0.0 parameters
+  identify MSnLib v7 as training data, HCD as the sole training instrument category,
+  and [M+H]+/[M-H]-/[M]+/[M]- as supported precursor types.
+- Evidence: source/model metadata inspection, no inference. Generic encoder
+  support for Q-TOF is not proof these checkpoint weights learned that domain.
+  Earlier FIORA versions/paper models may have different data provenance.
+- Status: deferred complementary model; investigate genuine transfer or supported
+  HCD strata later. Do not label timsTOF spectra HCD to force this checkpoint to run.
+
+## CI-023 — bounded PubChemLite expansion remains available
+
+- [August 28, 2026 release](https://zenodo.org/records/22143400), inspected
+  September 26, provides a public exposomics-oriented structure table. It is a
+  much smaller acquisition than full PubChem. Public Kaggle fingerprint mirrors
+  also exist, but their completeness and selection policy need inspection.
+- Evidence: source availability, not improved coverage or competition score.
+  A visible-test-filtered mirror cannot serve arbitrary hidden mass queries.
+- Status: backlog for candidate-absent failures. NP249/250 admission makes this
+  lower priority for EXP009; that diagnostic does not settle hidden coverage.
+  Keep the lead even though this experiment changes ranking only.

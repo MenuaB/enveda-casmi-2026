@@ -2,6 +2,14 @@
 
 ## Current experiment organization and authorization
 
+- 2026-09-26: EXP009 is designed at `experiments/exp009/PLAN.md`; start/resume
+  instructions are `experiments/exp009/START_AGENT.md`. Design preparation starts
+  no jobs or submissions. When invoked for execution, follow its bounded G/T
+  comparison and the user's standing autonomous submission preference; do not
+  reinstate historical reconstruction or all-cohort-superiority gates. EXP008's
+  pinned .341 artifact remains champion until a measured improvement. EXP007
+  remains paused; EXP004 confirmation remains sealed.
+
 - EXP008 completed on 2026-09-26: current working deployment baseline is the
   public reproduction at .341 (submission 56576504, private notebook v1). See
   `experiments/exp008/reports/SHORT_REPORT.md` and

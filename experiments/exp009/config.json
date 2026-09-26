@@ -1,0 +1,63 @@
+{
+  "experiment": "exp009",
+  "state": "design_only_no_runner",
+  "baseline_manifest": "experiments/exp008/manifests/champion.json",
+  "baseline_score": 0.341,
+  "arms": ["B", "G", "T"],
+  "new_submission_arms": ["G", "T"],
+  "model": {
+    "name": "GLACIER",
+    "repository": "https://github.com/coleygroup/ms-pred",
+    "commit": "708148c2a8eb0c32120644436fefd2fe90cd2214",
+    "training_provenance_required": "MassSpecGym",
+    "checkpoint_sha256": null,
+    "checkpoint_state": "official_link_located_not_downloaded_or_executed"
+  },
+  "ranking": {
+    "shortlist_k": 64,
+    "runtime_only_fallback_k": 32,
+    "energy_grid_native": [10, 20, 40],
+    "peak_tolerance_da": 0.01,
+    "precursor_exclusion_da": 0.01,
+    "intensity_power": 0.5,
+    "fusion": "reciprocal_rank",
+    "rrf_k": 10,
+    "learned_weight": 0.25,
+    "missing_evidence": "preserve_unsupported_positions_rerank_supported_subsequence",
+    "tail": "unchanged_baseline_order"
+  },
+  "adaptation": {
+    "seed": 41,
+    "validation_fraction": 0.1,
+    "max_train_identities": 2048,
+    "max_validation_identities": 256,
+    "max_spectra_per_identity": 2,
+    "hard_negatives": 5,
+    "learning_rate": 0.00001,
+    "effective_batch_size": 16,
+    "max_epochs": 10,
+    "early_stopping_validation_checks": 3,
+    "checkpoint_metric": "internal_validation_total_loss",
+    "training_h100_hours": 6,
+    "preprocessing_cpu_wall_hours": 8,
+    "pre_fit_downscale_identities": [1024, 512]
+  },
+  "limits": {
+    "first_submission_target_active_hours": 24,
+    "cycle_target_active_hours": 48,
+    "environment_repair_hours": 2,
+    "local_h100_hours": 12,
+    "concurrent_local_gpus": 1,
+    "cpu_workers": 8,
+    "ram_gib": 48,
+    "cpu_only_summed_wall_hours": 24,
+    "download_gib": 20,
+    "incremental_disk_gib": 50,
+    "kaggle_gpu_hours": 12,
+    "kaggle_notebook_executions": 6,
+    "accepted_submission_attempts": 4,
+    "infrastructure_retries": 2,
+    "monitor_poll_seconds": 60
+  },
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009"
+}
