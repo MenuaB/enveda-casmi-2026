@@ -1,0 +1,34 @@
+{
+  "smoke": {
+    "arm": "adapter",
+    "rows": 7,
+    "spectra": 11,
+    "submission_sha256": "dad8f985abe86e866faae5bf6134336468143df2d1473a222cc9394443f19ce0",
+    "notebook_sha256": "1683ae6c8be0978233df0d7e9c68447ebf68d315fbe5b32727dbfe18caf06350",
+    "smoke": true,
+    "job_id": "292075",
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/runs/adapter_smoke_292075/local_receipt.json"
+  },
+  "full": {
+    "arm": "adapter",
+    "rows": 400,
+    "spectra": 1213,
+    "submission_sha256": "9ffbd55ab8d0ad2fd894e8f8a388612e639e9eb1a601b3d8766581209de90f73",
+    "notebook_sha256": "1683ae6c8be0978233df0d7e9c68447ebf68d315fbe5b32727dbfe18caf06350",
+    "smoke": false,
+    "job_id": "292075",
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/runs/adapter_full_292075/local_receipt.json"
+  },
+  "local_job": {
+    "id": 292075,
+    "status": "COMPLETED",
+    "elapsed_seconds": 1137,
+    "gpu_hours": 0.31583333333333335,
+    "max_rss_kib": 24996740
+  },
+  "failed_job": {
+    "id": 292069,
+    "elapsed_seconds": 3,
+    "reason": "local Numba filename cache locator; repaired without model change"
+  }
+}

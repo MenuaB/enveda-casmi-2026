@@ -30,3 +30,10 @@ its compact events and submission IDs are saved in `manifests/events.jsonl` and
 `manifests/live.json`. `scripts/enqueue_adapter.py` waits for a GPU slot and only
 writes the push marker after an API-confirmed version-1 creation. Neither
 script changes model settings from scores. Latest full local progress: 100/400.
+
+09:46 UTC: job 292075 COMPLETED in 18m57s, max RSS 23.84 GiB.
+Adapter full fixture: 400 molecules / 1,213 spectra, valid output; changed-input
+smoke: 7 new IDs / 11 spectra. No visible accuracy measured. Local GPU use
+including failed harness start: 0.3167 hours. A and public Kaggle logs show
+steady progress. Adapter still waits for a batch GPU slot. Live log streams
+are saved under the private EXP008 logs directory.
