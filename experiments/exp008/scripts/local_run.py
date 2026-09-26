@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
     nb_path = ROOT / f'experiments/exp008/notebooks/{args.arm}/exp008_{args.arm}.ipynb'
     notebook = json.loads(nb_path.read_text())
-    output = PRIVATE / 'runs' / (args.arm + ('_smoke' if args.smoke else '_full'))
+    output = PRIVATE / 'runs' / (args.arm + ('_smoke' if args.smoke else '_full') + '_' + os.environ.get('SLURM_JOB_ID', 'manual'))
     output.mkdir(parents=True, exist_ok=False)
     os.chdir(output)
     roots = [Path('/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/kaggle_private_deployment_assets'),
@@ -59,7 +59,9 @@ def main():
             assert old in code
             code = code.replace(old, 'paths = [' + repr(checkpoint) + ']')
         print(f'Executing cell {index}', flush=True)
-        exec(compile(code, f'{nb_path}:cell{index}', 'exec'), ns)
+        cell_path = output / f'cell_{index}.py'
+        cell_path.write_text(code)
+        exec(compile(code, str(cell_path), 'exec'), ns)
     receipt = json.loads((output / 'exp008_receipt.json').read_text())
     receipt.update(notebook_sha256=hashlib.sha256(nb_path.read_bytes()).hexdigest(), smoke=args.smoke,
                    job_id=os.environ.get('SLURM_JOB_ID'))
