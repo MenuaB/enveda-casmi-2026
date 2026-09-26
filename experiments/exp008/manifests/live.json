@@ -3,13 +3,32 @@
     "slug": "menoobedrosian/exp008-a-20260926",
     "version": 1,
     "kernel_status": {
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "failureMessage": null
+    },
+    "validation": {
+      "rows": 400,
+      "sha256": "cfa3dfe35783253a33e4c5d958937d5ee639dd02a78f6e5291c58c081414a1fd"
+    },
+    "submit_requested": true,
+    "submit_response": {
+      "message": "",
+      "ref": 56576174
+    },
+    "submission": {
+      "ref": 56576174,
+      "status": "PENDING",
+      "publicScore": null,
+      "errorDescription": null
     }
   },
   "adapter": {
     "slug": "menoobedrosian/exp008-adapter-20260926",
-    "version": 1
+    "version": 1,
+    "kernel_status": {
+      "status": "QUEUED",
+      "failureMessage": null
+    }
   },
   "public": {
     "slug": "menoobedrosian/exp008-public-dynamic-reproduction",

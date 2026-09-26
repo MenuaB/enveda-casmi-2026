@@ -37,3 +37,8 @@ smoke: 7 new IDs / 11 spectra. No visible accuracy measured. Local GPU use
 including failed harness start: 0.3167 hours. A and public Kaggle logs show
 steady progress. Adapter still waits for a batch GPU slot. Live log streams
 are saved under the private EXP008 logs directory.
+
+09:54 UTC: A v1 completed; output SHA exactly equals the verified EXP003/local
+reference. Submission 56576174 accepted, status PENDING, no score yet. Adapter
+v1 was successfully pushed after A released its GPU slot; initially QUEUED.
+Public reproduction is still running, past 300/400 channel evaluations.

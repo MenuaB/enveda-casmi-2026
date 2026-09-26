@@ -1,2 +1,6 @@
 {"utc": "2026-09-26T09:30:01.357194+00:00", "event": "kernel_status", "arm": "a", "status": "RUNNING", "failureMessage": null}
 {"utc": "2026-09-26T09:30:01.775008+00:00", "event": "kernel_status", "arm": "public", "status": "RUNNING", "failureMessage": null}
+{"utc": "2026-09-26T09:53:13.092014+00:00", "event": "kernel_status", "arm": "a", "status": "COMPLETE", "failureMessage": null}
+{"utc": "2026-09-26T09:53:17.118706+00:00", "event": "submitted", "arm": "a", "message": "", "ref": 56576174}
+{"utc": "2026-09-26T09:54:03.001481+00:00", "event": "submission_status", "arm": "a", "ref": 56576174, "status": "PENDING", "publicScore": null, "errorDescription": null}
+{"utc": "2026-09-26T09:54:03.740766+00:00", "event": "kernel_status", "arm": "adapter", "status": "QUEUED", "failureMessage": null}
