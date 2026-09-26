@@ -1,0 +1,25 @@
+{
+  "code_file": "exp008_a.ipynb",
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-model-best",
+    "prvsiyan/coconut-casmi26-candidates",
+    "prvsiyan/rdkit-wheel-offline",
+    "menoobedrosian/casmi-exp002-ranker-v1",
+    "menoobedrosian/casmi-exp003-deployment-assets-v1"
+  ],
+  "enable_gpu": true,
+  "enable_internet": false,
+  "enable_tpu": false,
+  "id": "menoobedrosian/exp008-a-20260926",
+  "is_private": true,
+  "kernel_sources": [],
+  "kernel_type": "notebook",
+  "language": "python",
+  "keywords": [],
+  "machine_shape": "NvidiaTeslaT4",
+  "model_sources": [],
+  "title": "EXP008 a frozen sprint"
+}

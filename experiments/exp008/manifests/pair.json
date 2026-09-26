@@ -1,0 +1,17 @@
+{
+  "a": {
+    "notebook": "experiments/exp008/notebooks/a/exp008_a.ipynb",
+    "sha256": "7425850e7ed26145d29e489e3ebeb75ec790e14100a79708646b4ba379848252",
+    "kernel": "menoobedrosian/exp008-a-20260926"
+  },
+  "adapter": {
+    "notebook": "experiments/exp008/notebooks/adapter/exp008_adapter.ipynb",
+    "sha256": "1683ae6c8be0978233df0d7e9c68447ebf68d315fbe5b32727dbfe18caf06350",
+    "kernel": "menoobedrosian/exp008-adapter-20260926"
+  },
+  "parent": {
+    "path": "kaggle_submission_exp003_a/exp003_shared_a_reranker.ipynb",
+    "sha256": "7bc0405272b94fc83f45d835efc4ee38982155d847eda2242a65e53f6ccfcd89"
+  },
+  "exp006_feature_source_sha256": "a54c4deb405686c77be8c6145ccd20e06e3c9e2d8b73f8b3adfc7633523b591a"
+}
