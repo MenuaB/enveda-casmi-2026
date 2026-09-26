@@ -24,3 +24,9 @@ push was refused because this account permits two concurrent batch GPU
 sessions. No adapter notebook/version was created and no quota/submission slot
 was consumed. Retry once either A or public notebook completes; local full
 parity continues in job 292075. Do not set adapter_pushed marker until success.
+
+Monitoring is running in the persisted process `experiments/exp008/scripts/monitor.py`;
+its compact events and submission IDs are saved in `manifests/events.jsonl` and
+`manifests/live.json`. `scripts/enqueue_adapter.py` waits for a GPU slot and only
+writes the push marker after an API-confirmed version-1 creation. Neither
+script changes model settings from scores. Latest full local progress: 100/400.

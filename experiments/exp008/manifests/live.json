@@ -1,0 +1,22 @@
+{
+  "a": {
+    "slug": "menoobedrosian/exp008-a-20260926",
+    "version": 1,
+    "kernel_status": {
+      "status": "RUNNING",
+      "failureMessage": null
+    }
+  },
+  "adapter": {
+    "slug": "menoobedrosian/exp008-adapter-20260926",
+    "version": 1
+  },
+  "public": {
+    "slug": "menoobedrosian/exp008-public-dynamic-reproduction",
+    "version": 1,
+    "kernel_status": {
+      "status": "RUNNING",
+      "failureMessage": null
+    }
+  }
+}
