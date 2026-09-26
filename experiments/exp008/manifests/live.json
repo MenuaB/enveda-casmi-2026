@@ -27,8 +27,17 @@
     "slug": "menoobedrosian/exp008-adapter-20260926",
     "version": 1,
     "kernel_status": {
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "failureMessage": null
+    },
+    "validation": {
+      "rows": 400,
+      "sha256": "9ffbd55ab8d0ad2fd894e8f8a388612e639e9eb1a601b3d8766581209de90f73"
+    },
+    "submit_requested": true,
+    "submit_response": {
+      "message": "",
+      "ref": 56576882
     }
   },
   "public": {

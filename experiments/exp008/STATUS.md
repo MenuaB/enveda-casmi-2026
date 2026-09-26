@@ -59,3 +59,9 @@ attempts used; the third fixed arm will submit after exact local/Kaggle parity.
 10:22 UTC: A submission 56576174 COMPLETE, public score **0.278**, exactly
 reproducing the historical shared-A result. Public reproduction score pending;
 adapter notebook continues past 300/400. No settings changed after this score.
+
+10:28 UTC: adapter v1 completed; its 400-row CSV hash exactly matches the local
+full run (9ffbd55a…de90f73). Submission 56576882 accepted. All three frozen
+arms have now been submitted, with no additional fitting/tuning from outcomes.
+A scored .278; adapter and public scores remain pending. No notebooks or local
+jobs remain running; Kaggle hidden scoring is the only remaining execution.
