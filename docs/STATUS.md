@@ -2,7 +2,12 @@
 
 Current continuation (2026-09-26): EXP008 submission sprint is active; EXP007
 is paused by latest user instruction. See `experiments/exp008/STATUS.md` for jobs,
-budgets and exact next steps. Earlier continuation entries below are historical.
+budgets and exact next steps. At 10:10 UTC, A (56576174) and public reproduction
+(56576504) are submitted and pending; adapter runs on Kaggle, local checks passed.
+Local GPU usage is 0.3167 hours, no local jobs remain; no blocker requiring the
+user. Monitor: `.venv/bin/python experiments/exp008/scripts/monitor.py` (already
+running; inspect saved state before starting another copy). Latest committed
+milestone: `git log -1 --oneline -- experiments/exp008`. Earlier entries are historical.
 
 Current continuation (2026-09-26): EXP006 is complete at `c06589e`; no historical
 replay was eligible. EXP007 is planned on `exp/007-multiview-plan-20260926`, with

@@ -26,7 +26,7 @@
     "slug": "menoobedrosian/exp008-adapter-20260926",
     "version": 1,
     "kernel_status": {
-      "status": "QUEUED",
+      "status": "RUNNING",
       "failureMessage": null
     }
   },
@@ -34,8 +34,23 @@
     "slug": "menoobedrosian/exp008-public-dynamic-reproduction",
     "version": 1,
     "kernel_status": {
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "failureMessage": null
+    },
+    "validation": {
+      "rows": 400,
+      "sha256": "d5d2cec50d0f1cac49b8c957a6c1fdbe83cbb04abef11538d0b133a4383fe61f"
+    },
+    "submit_requested": true,
+    "submit_response": {
+      "message": "",
+      "ref": 56576504
+    },
+    "submission": {
+      "ref": 56576504,
+      "status": "PENDING",
+      "publicScore": null,
+      "errorDescription": null
     }
   }
 }

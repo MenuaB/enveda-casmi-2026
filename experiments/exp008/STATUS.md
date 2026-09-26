@@ -42,3 +42,16 @@ are saved under the private EXP008 logs directory.
 reference. Submission 56576174 accepted, status PENDING, no score yet. Adapter
 v1 was successfully pushed after A released its GPU slot; initially QUEUED.
 Public reproduction is still running, past 300/400 channel evaluations.
+
+10:01 UTC: adapter v1 is RUNNING after Kaggle queue delay. Public reproduction
+has completed channels for all 400 molecules and is computing fragments for
+47,427 candidates. A submission 56576174 remains pending; no numeric score yet.
+All work is within budget; no local jobs remain. Monitor command unchanged.
+
+10:10 UTC: public v1 completed in about 42 minutes; validation passed for all
+400 fixture rows. Submission 56576504 accepted and pending. Runtime confirms
+one single-view and one merged-view encoder, four 51-feature rankers and eight
+31-feature rankers. The visible fixture activated no weak-direct routes; this
+is expected for a train-derived placeholder and is not hidden accuracy evidence.
+Adapter is running past 100/400. A score is still pending. Two accepted scored
+attempts used; the third fixed arm will submit after exact local/Kaggle parity.
