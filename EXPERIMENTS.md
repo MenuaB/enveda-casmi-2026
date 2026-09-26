@@ -17,7 +17,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP005 | [Completed report: neither router passed](experiments/exp005/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp005/README.md) |
 | EXP006 | [Completed baseline audit](experiments/exp006/reports/SHORT_REPORT.md) | [Analysis and reporting caveats](experiments/exp007/reports/EXP006_REVIEW.md) |
 | EXP007 | Multiview comparison paused by user on 2026-09-26 | [Unexecuted plan](experiments/exp007/README.md) |
-| EXP008 | [Submission sprint](experiments/exp008/README.md) | [Current status](experiments/exp008/STATUS.md) |
+| EXP008 | [Completed: new public best .341](experiments/exp008/reports/SHORT_REPORT.md) | [Working baseline](experiments/exp008/manifests/champion.json) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

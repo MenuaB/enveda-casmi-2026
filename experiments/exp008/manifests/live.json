@@ -41,10 +41,11 @@
     },
     "submission": {
       "ref": 56576882,
-      "status": "PENDING",
-      "publicScore": null,
+      "status": "COMPLETE",
+      "publicScore": "0.293",
       "errorDescription": null
-    }
+    },
+    "score": 0.293
   },
   "public": {
     "slug": "menoobedrosian/exp008-public-dynamic-reproduction",

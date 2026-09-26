@@ -1,0 +1,15 @@
+{
+  "local_h100_hours": 0.31666666666666665,
+  "local_jobs": [
+    292069,
+    292075
+  ],
+  "kaggle_visible_notebook_seconds": {
+    "a": 1570,
+    "adapter": 1632,
+    "public": 2537
+  },
+  "successful_notebook_versions": 3,
+  "accepted_submissions": 3,
+  "kaggle_hidden_compute_usage": "not exposed by quota API; do not equate quota usage with all grading compute"
+}

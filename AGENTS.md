@@ -2,6 +2,12 @@
 
 ## Current experiment organization and authorization
 
+- EXP008 completed on 2026-09-26: current working deployment baseline is the
+  public reproduction at .341 (submission 56576504, private notebook v1). See
+  `experiments/exp008/reports/SHORT_REPORT.md` and
+  `experiments/exp008/manifests/champion.json`. A reproduced .278; the EXP006 adapter scored .293.
+  EXP007 stays paused. No new experiment is authorized by this completion note.
+
 - 2026-09-26 latest user instruction authorizes EXP008 submission sprint; see
   `experiments/exp008/README.md`. EXP007 is paused. Submit the new EXP006 adapter
   against shared A and reproduce an accessible competitive public implementation.

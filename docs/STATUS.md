@@ -1,14 +1,14 @@
 # Experiment 001 execution status
 
-Current continuation (2026-09-26): EXP008 submission sprint is active; EXP007
-is paused by latest user instruction. See `experiments/exp008/STATUS.md` for jobs,
-budgets and exact next steps. At 11:01 UTC, public reproduction
-56576504 scored .341 (new best; prior .296), A 56576174 scored .278, and
-adapter 56576882 is submitted with score pending. All deployment checks passed.
-Local GPU usage is 0.3167 hours, no local jobs remain; no blocker requiring the
-user. Monitor: `.venv/bin/python experiments/exp008/scripts/monitor.py` (already
-running; inspect saved state before starting another copy). Latest committed
-milestone: `git log -1 --oneline -- experiments/exp008`. Earlier entries are historical.
+Current continuation (2026-09-26, 11:05 UTC): **EXP008 complete.** Public
+reproduction scored .341 (new best; prior .296), legacy adapter .293 and A .278.
+All three submissions completed; no jobs, pending scores or blockers remain.
+EXP007 is paused. See [short report](../experiments/exp008/reports/SHORT_REPORT.md)
+and [working baseline](../experiments/exp008/manifests/champion.json).
+Local GPU use: 0.3167 H100-hours; Kaggle quota used: 1.62 hours, within the
+12-hour sprint cap. Two daily submission slots remain. Latest commit:
+`git log -1 --oneline -- experiments/exp008`. Next action: read the report and
+baseline manifest; no further runs are launched. Earlier entries are historical.
 
 Current continuation (2026-09-26): EXP006 is complete at `c06589e`; no historical
 replay was eligible. EXP007 is planned on `exp/007-multiview-plan-20260926`, with

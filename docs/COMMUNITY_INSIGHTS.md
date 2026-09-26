@@ -348,3 +348,12 @@ claim to have read every forum or Discord message.
   EXP001 dataset still contained only s2; the EXP006 finding remains intact.
   The accessible modern pipeline is now a demonstrated stronger baseline.
   Source, exact version, integrity checks and scores are recorded in EXP008.
+
+- 2026-09-26 EXP008 closure for CI-003/004/008: submitting the frozen EXP006
+  legacy adapter produced **.293**, versus matched shared-A **.278**. Its exposed
+  NP gain transferred directionally despite a broad-source local regression,
+  but it stayed below the old .296 best and the new public reproduction .341.
+  Keep broad/NP disagreements as diagnostics rather than treating a universal
+  improvement requirement as established science. No isolated causal effect or
+  private-score guarantee follows. All three frozen entries scored; see
+  [EXP008 report](../experiments/exp008/reports/SHORT_REPORT.md).

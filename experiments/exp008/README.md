@@ -1,5 +1,9 @@
 # EXP008 — submission sprint
 
+**Complete:** A .278, legacy adapter .293, public reproduction **.341** (new
+project best; previous .296). See [short report](reports/SHORT_REPORT.md) and
+[working baseline manifest](manifests/champion.json). No jobs remain.
+
 Authorized 2026-09-26 by the user's “do this” after the proposal to stop EXP007,
 submit the EXP006 legacy adapter against shared A, and reproduce a strong public
 implementation. This supersedes earlier retrospective superiority/reconstruction

@@ -1,5 +1,14 @@
 # EXP008 status
 
+**COMPLETE — 2026-09-26 11:05 UTC.** Public reproduction .341 is the new working
+baseline; adapter .293; A .278. All three submissions scored successfully.
+No running jobs, pending scores or blockers. Local use 0.3167 H100-hours;
+Kaggle quota used 1.62/12 sprint hours, with 28.38 account hours remaining.
+Three accepted attempts used; two daily slots remain. Next action: read
+`experiments/exp008/reports/SHORT_REPORT.md` and `manifests/champion.json`; no
+further experiment is launched. Latest commit: `git log -1 --oneline -- experiments/exp008`.
+Earlier progress entries below are historical.
+
 2026-09-26: deployment checks and notebook execution. Frozen sources committed
 at 1887aaa; local runner fix e8dc0bf. No public accuracy results inspected yet.
 
@@ -71,3 +80,7 @@ This exceeds the previous project best .296 by .045 and matched A .278 by .063.
 It is the new best scored artifact. Adapter remains pending; do not close the
 sprint until its numeric result or terminal error arrives. Public-source knobs
 remain unchanged, and no follow-up model run has been launched.
+
+11:05 UTC: adapter submission 56576882 COMPLETE at **.293** (+.015 vs A).
+Monitor exited successfully after all three numeric scores. Re-read official
+submission records to verify results; preserved final records in manifests.
