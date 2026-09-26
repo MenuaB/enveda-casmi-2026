@@ -1,0 +1,32 @@
+{
+  "access_date": "2026-09-26",
+  "sources": [
+    {
+      "source": "megayak/casmi26-two-rankers-one-engine",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/megayak/casmi26-two-rankers-one-engine.ipynb",
+      "sha256": "b4382783bbaeaef7ed7e8b80a006dd8f66d78ef276cb533b6948da2fb7fc3e25"
+    },
+    {
+      "source": "evgendvorkin/enveda-casmi-2026",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/evgendvorkin/enveda-casmi-2026.ipynb",
+      "sha256": "d945c521c6b967122359572f9f3ac0e6c476b427d3a31aa5c5cfe32680fe4e5b"
+    },
+    {
+      "source": "denpugovkin/casmi-2026-protected-bio-db-tail",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/denpugovkin/casmi-2026-protected-bio-db-tail.ipynb",
+      "sha256": "7cd0aeb223912b0e37121112bf5b5eb7f1ed6b1e9502d72ae5edf0a3fe4dde6c"
+    },
+    {
+      "source": "ahmedberatozer/casmi26-v3-inference",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/ahmedberatozer/casmi26-v3-inference.ipynb",
+      "sha256": "70ad1b076ac1142a5ce04c080cb65a2b5bc63a33511b0ec766ab95ab33bcac55"
+    },
+    {
+      "source": "haideptry/0-350-casmi-2026-v32-ensemble",
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/haideptry/0-350-casmi-2026-v32-ensemble.ipynb",
+      "sha256": "edea80e9091ebfe2f4d2690e33c73c4cd6e19952cb5d340c1826e69efff90580"
+    }
+  ],
+  "leaderboard_snapshot": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/leaderboard.json",
+  "leaderboard_snapshot_sha256": "7fc768ae82445e7fd89c8168a80d6a05ecaf21abc34a843198a2fe45cc27c58b"
+}
