@@ -1,5 +1,9 @@
 # Experiment 001 execution status
 
+Current continuation (2026-09-26): EXP008 submission sprint is active; EXP007
+is paused by latest user instruction. See `experiments/exp008/STATUS.md` for jobs,
+budgets and exact next steps. Earlier continuation entries below are historical.
+
 Current continuation (2026-09-26): EXP006 is complete at `c06589e`; no historical
 replay was eligible. EXP007 is planned on `exp/007-multiview-plan-20260926`, with
 no new experiment jobs or GPU use. See [EXP006 analysis](../experiments/exp007/reports/EXP006_REVIEW.md)

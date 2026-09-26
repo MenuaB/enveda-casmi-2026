@@ -2,6 +2,13 @@
 
 ## Current experiment organization and authorization
 
+- 2026-09-26 latest user instruction authorizes EXP008 submission sprint; see
+  `experiments/exp008/README.md`. EXP007 is paused. Submit the new EXP006 adapter
+  against shared A and reproduce an accessible competitive public implementation.
+  This supersedes earlier scientific/reconstruction submission gates for EXP008;
+  retain deployment integrity checks, resource limits and privacy protections.
+  The earlier continuation entries below are historical.
+
 - EXP006 is complete and its historical replay was gated out. Current plan:
   EXP007 additional-spectrum evidence with fixed candidates; start with
   `experiments/exp007/START_AGENT.md` and its protocol/handoff. Standing user
