@@ -65,3 +65,9 @@ full run (9ffbd55a…de90f73). Submission 56576882 accepted. All three frozen
 arms have now been submitted, with no additional fitting/tuning from outcomes.
 A scored .278; adapter and public scores remain pending. No notebooks or local
 jobs remain running; Kaggle hidden scoring is the only remaining execution.
+
+11:01 UTC: public reproduction submission 56576504 COMPLETE at **0.341**.
+This exceeds the previous project best .296 by .045 and matched A .278 by .063.
+It is the new best scored artifact. Adapter remains pending; do not close the
+sprint until its numeric result or terminal error arrives. Public-source knobs
+remain unchanged, and no follow-up model run has been launched.

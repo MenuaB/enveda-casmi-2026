@@ -12,3 +12,6 @@
 {"utc": "2026-09-26T10:22:38.454211+00:00", "event": "score", "arm": "a", "score": 0.278, "submission_id": 56576174}
 {"utc": "2026-09-26T10:28:00.304920+00:00", "event": "kernel_status", "arm": "adapter", "status": "COMPLETE", "failureMessage": null}
 {"utc": "2026-09-26T10:28:05.037899+00:00", "event": "submitted", "arm": "adapter", "message": "", "ref": 56576882}
+{"utc": "2026-09-26T10:28:50.502664+00:00", "event": "submission_status", "arm": "adapter", "ref": 56576882, "status": "PENDING", "publicScore": null, "errorDescription": null}
+{"utc": "2026-09-26T11:01:26.873343+00:00", "event": "submission_status", "arm": "public", "ref": 56576504, "status": "COMPLETE", "publicScore": "0.341", "errorDescription": null}
+{"utc": "2026-09-26T11:01:26.874128+00:00", "event": "score", "arm": "public", "score": 0.341, "submission_id": 56576504}

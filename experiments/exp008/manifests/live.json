@@ -38,6 +38,12 @@
     "submit_response": {
       "message": "",
       "ref": 56576882
+    },
+    "submission": {
+      "ref": 56576882,
+      "status": "PENDING",
+      "publicScore": null,
+      "errorDescription": null
     }
   },
   "public": {
@@ -58,9 +64,10 @@
     },
     "submission": {
       "ref": 56576504,
-      "status": "PENDING",
-      "publicScore": null,
+      "status": "COMPLETE",
+      "publicScore": "0.341",
       "errorDescription": null
-    }
+    },
+    "score": 0.341
   }
 }

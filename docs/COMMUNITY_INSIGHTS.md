@@ -338,3 +338,13 @@ claim to have read every forum or Discord message.
 - September 26 source review: [Ahmed's v3](https://www.kaggle.com/code/ahmedberatozer/casmi26-v3-inference) ranked first in the score-descending notebook API listing, but four dataset references were inaccessible/blank in downloaded metadata. Numeric notebook score was not returned. [Denpugovkin's notebook](https://www.kaggle.com/code/denpugovkin/casmi-2026-protected-bio-db-tail), fourth in that listing, had accessible dynamic source and public dependencies.
 - Verified source fact: the latter's current executable code is a two-ranker blend with weak-direct-evidence routing, despite a title suggesting a biological-database tail. EXP008 reproduces that exact executable source, with a worker cap and provenance receipt only. Do not describe its title or another author's claimed score as our result.
 - Status: reproduction running in EXP008; append measured score when available. Private source hashes and exact derivative are in EXP008 manifests. The current leaderboard leader was .425 when read; that is not the notebook's verified score.
+
+- 2026-09-26 EXP008 measured update for CI-008/019: the privately reproduced
+  Denpugovkin dynamic two-ranker source scored **.341** (submission 56576504),
+  versus a fresh shared-A **.278** and our previous project best **.296**.
+  Runtime verified one single-view plus one merged-view fingerprint encoder,
+  four 51-feature rankers and eight 31-feature rankers. This is a combined
+  pipeline result, not an isolated encoder/ensemble/route effect. The earlier
+  EXP001 dataset still contained only s2; the EXP006 finding remains intact.
+  The accessible modern pipeline is now a demonstrated stronger baseline.
+  Source, exact version, integrity checks and scores are recorded in EXP008.
