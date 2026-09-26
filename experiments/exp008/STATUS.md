@@ -18,3 +18,9 @@ at 1887aaa; local runner fix e8dc0bf. No public accuracy results inspected yet.
   outputs, verify IDs/schema/source receipts and A parity, submit exact versions.
 - Monitoring: `.venv/bin/kaggle kernels status menoobedrosian/exp008-a-20260926`
   and corresponding public slug; `squeue -j 292075`.
+
+09:33 UTC: adapter dynamic smoke passed (7 new IDs / 11 spectra). Its Kaggle
+push was refused because this account permits two concurrent batch GPU
+sessions. No adapter notebook/version was created and no quota/submission slot
+was consumed. Retry once either A or public notebook completes; local full
+parity continues in job 292075. Do not set adapter_pushed marker until success.
