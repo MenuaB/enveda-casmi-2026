@@ -27,5 +27,14 @@
       "sha256": "c19ae76f69c7a3f23e67d2e27441830213eee941aa5658b47b1798872a61a7e9"
     }
   ],
-  "slurm_negative_mining_job": "297814"
+  "slurm_negative_mining_jobs": [
+    {
+      "job_id": "297814",
+      "status": "failed after all scientific feature computation; shared ranker path omitted the private data root"
+    },
+    {
+      "job_id": "pending",
+      "status": "bounded infrastructure retry with identical scientific settings"
+    }
+  ]
 }

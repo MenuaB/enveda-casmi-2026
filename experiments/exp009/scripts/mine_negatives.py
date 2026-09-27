@@ -133,7 +133,7 @@ def main() -> None:
     del index, library, single, merged
     engine.compute_frag(records, workers=8)
     rank_rows = next(ASSETS.rglob("sim_rank_rows_nofp.npz"))
-    pv_rows = ROOT / "external/kaggle_exp001_ranker_features_v1/rank_train.npz"
+    pv_rows = ROOT / "data/external/kaggle_exp001_ranker_features_v1/rank_train.npz"
     rankers, blocks = engine.fit_rankers(rank_rows)
     score_ours = engine.score_molecules(records, rankers, blocks, use_fp=False)
     del rankers
