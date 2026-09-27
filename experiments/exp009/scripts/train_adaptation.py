@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import time
+import types
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,6 +26,7 @@ CHECKPOINT = PRIVATE / "models/msg_glacier/best.ckpt"
 OUTPUT = PRIVATE / "adaptation/training"
 sys.modules.setdefault("torch_scatter", torch_scatter_compat)
 sys.modules.setdefault("pygmtools", pygmtools_compat)
+sys.modules.setdefault("rdkit.Chem.Draw", types.ModuleType("rdkit.Chem.Draw"))
 sys.path.insert(0, str(SOURCE / "src"))
 
 import pytorch_lightning as pl  # noqa: E402
