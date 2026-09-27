@@ -11,6 +11,7 @@ set -euo pipefail
 export OMP_NUM_THREADS=8
 export OPENBLAS_NUM_THREADS=8
 export MKL_NUM_THREADS=8
+export PYTHONUNBUFFERED=1
 export PYTHONPATH=/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/experiments/exp009/compat:/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/experiments/exp009:/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/deps:/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/sources/ms-pred/src
 cd /mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 .uv-analogue/bin/python experiments/exp009/scripts/train_adaptation.py
