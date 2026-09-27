@@ -1,0 +1,16 @@
+{
+  "completed": true,
+  "final_job_id": 297809,
+  "input_supported_rows": 4305,
+  "magma_trees": 4289,
+  "rows_without_magma_tree": 16,
+  "magma_tree_sha256": "9e3598c335f4b6cd614dd7e166d65dbc20db080290f125cd90cea6e989e86aba",
+  "subformulae_sha256": "5b99e6cd274d1dcf4912d041efc315ec7ece3b38bb031f5dc6846170328dbefb",
+  "training_tree_sha256": "f3c56fd58f74fab1443c213c16a1310bc556f57c3ccbd9d49e154ff38266dba1",
+  "limits": {
+    "workers": 8,
+    "max_peaks": 50,
+    "ppm_difference": 20
+  },
+  "notes": "The completed MAGMA output was resumed exactly for subformula/intensity attachment after a worker import-path fault. Unsupported adduct rows were excluded before this final materialization."
+}
