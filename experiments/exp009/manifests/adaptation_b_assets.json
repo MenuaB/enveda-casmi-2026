@@ -1,0 +1,31 @@
+{
+  "purpose": "Frozen EXP008 B assets used only to mine fixed adaptation negatives",
+  "sources": [
+    {
+      "dataset": "prvsiyan/casmi26-fp-models-v2",
+      "file": "fp_merged_m1.pt",
+      "bytes": 144110255,
+      "sha256": "261529c823825cbe2028684bbf7214a95a7e631ca9f656336d577c507cce8294"
+    },
+    {
+      "dataset": "prvsiyan/casmi26-fp-models-v2",
+      "file": "fp_single_s2.pt",
+      "bytes": 144110255,
+      "sha256": "c19aa29016ed4d7a67bac38105b8fa5076c696c29eb66a504558c9b2e52b614a"
+    },
+    {
+      "dataset": "megayak/casmi26-simulated-ranker-rows",
+      "file": "casmi26-simulated-ranker-rows.fast.zip",
+      "bytes": 341319392,
+      "md5": "3332606e085d9ee2d69c597632473a74",
+      "sha256": "ded0a8c8d5ccc36ce0608cbd05865886f61599f44eed3ebd18e34056db93c50b"
+    },
+    {
+      "dataset": "megayak/casmi26-simulated-ranker-rows",
+      "file": "sim_rank_rows_nofp.npz",
+      "bytes": 26872207,
+      "sha256": "c19ae76f69c7a3f23e67d2e27441830213eee941aa5658b47b1798872a61a7e9"
+    }
+  ],
+  "slurm_negative_mining_job": "297814"
+}
