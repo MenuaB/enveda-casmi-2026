@@ -18,9 +18,11 @@ PYTHON="$REPO/.uv-analogue/bin/python"
 ENTRY="$REPO/experiments/exp009/scripts/upstream_entry.py"
 cd "$REPO"
 
-"$PYTHON" "$ENTRY" "$UPSTREAM/src/ms_pred/magma/run_magma.py" \
-  --spectra-dir "$DATA/spec_files.hdf5" --spec-labels "$DATA/labels.tsv" \
-  --output-dir "$DATA/magma_outputs" --max-peaks 50 --ppm-diff 20 --workers 8
+if [ ! -f "$DATA/magma_outputs/magma_tree.hdf5" ]; then
+  "$PYTHON" "$ENTRY" "$UPSTREAM/src/ms_pred/magma/run_magma.py" \
+    --spectra-dir "$DATA/spec_files.hdf5" --spec-labels "$DATA/labels.tsv" \
+    --output-dir "$DATA/magma_outputs" --max-peaks 50 --ppm-diff 20 --workers 8
+fi
 "$PYTHON" "$ENTRY" "$UPSTREAM/data_scripts/forms/01_assign_subformulae.py" \
   --data-dir "$DATA" --labels-file "$DATA/labels.tsv" --use-all \
   --collision-source labels --output-dir-name no_subform.hdf5 --num-workers 8
