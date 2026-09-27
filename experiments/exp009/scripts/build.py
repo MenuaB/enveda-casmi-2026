@@ -48,10 +48,6 @@ def build(arm: str, checkpoint_name: str, checkpoint_sha256: str) -> dict:
     install += '''
 # EXP009 pinned offline runtime
 import tarfile
-ms_archive = sorted(glob.glob('/kaggle/input/**/ms-pred.tar.gz', recursive=True))
-assert len(ms_archive) == 1, ms_archive
-with tarfile.open(ms_archive[0]) as archive:
-    archive.extractall('/kaggle/working/ms-pred')
 wheel_roots = sorted(glob.glob('/kaggle/input/**/wheels', recursive=True))
 assert len(wheel_roots) == 1, wheel_roots
 wanted = ('dgl-2.5.0+', 'torch_scatter-', 'torch_sparse-', 'LinSATNet-', 'pygmtools-',
@@ -63,7 +59,13 @@ for prefix in wanted:
     assert len(match) == 1, (prefix, match)
     wheels.append(match[0])
 subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--quiet'] + wheels)
-source_roots = glob.glob('/kaggle/working/ms-pred/*/src')
+source_roots = glob.glob('/kaggle/input/**/ms-pred-*/src', recursive=True)
+if not source_roots:
+    ms_archive = sorted(glob.glob('/kaggle/input/**/ms-pred.tar.gz', recursive=True))
+    assert len(ms_archive) == 1, ms_archive
+    with tarfile.open(ms_archive[0]) as archive:
+        archive.extractall('/kaggle/working/ms-pred')
+    source_roots = glob.glob('/kaggle/working/ms-pred/*/src')
 assert len(source_roots) == 1, source_roots
 sys.path.insert(0, source_roots[0])
 import torch

@@ -1,0 +1,19 @@
+{
+  "dataset": "menoobedrosian/exp009-glacier-msg-runtime",
+  "version": 1,
+  "visibility": "private",
+  "created_utc": "2026-09-27T15:34:14.440000Z",
+  "reported_size_bytes": 433370855,
+  "checkpoint": {
+    "name": "glacier_msg_best.ckpt",
+    "sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11"
+  },
+  "source": {
+    "uploaded_name": "ms-pred.tar.gz",
+    "kaggle_layout": "ms-pred/ms-pred-708148c2a8eb0c32120644436fefd2fe90cd2214",
+    "commit": "708148c2a8eb0c32120644436fefd2fe90cd2214",
+    "archive_sha256": "9051b3296186fba56c76b977e2d63ba4bb4d049c3cc7e6cdd98c8e7417645a1e"
+  },
+  "offline_wheels": 16,
+  "verification": "Kaggle datasets list and datasets files APIs returned the dataset and expanded source contents."
+}
