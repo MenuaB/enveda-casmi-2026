@@ -1,6 +1,28 @@
 # EXP009 status
 
-2026-09-26 — **DESIGN COMPLETE; EXECUTION NOT STARTED.**
+2026-09-27 15:10 UTC — **EXECUTION STARTED; ACQUISITION IN PROGRESS.**
+
+- Branch: `exp/009-learned-fragmentation-20260926`; unrelated untracked Slurm
+  logs are preserved.
+- EXP008 champion manifest and immutable notebook bytes were verified by read;
+  B remains .341 (submission 56576504).
+- Official MassSpecGym GLACIER archive is reachable at the README's distinct
+  Dropbox link (reported 181,602,669 bytes). The immutable source commit archive
+  is 20,590,469 bytes; its first transfer was archived after repeated resets and
+  a resumable transfer is active. No NIST weights were selected.
+- Kaggle API: 5 submissions currently allowed; accelerator quota reports
+  5,815.30 seconds used of 21,600 seconds, leaving about 4.38 hours before the
+  2026-10-03 reset. This remaining quota is below the experiment cap and is the
+  operative limit.
+- Local scheduler: research H100 partition available; no owned jobs yet.
+- Pure G scoring implementation and five consequential tests pass. Acquisition,
+  model compatibility, profiling, notebooks, fitting and submissions are not yet
+  complete; no accuracy outcome has been read.
+- Budget used so far: 0 local H100-hours, 0 new Kaggle executions, 0 accepted
+  EXP009 submissions; download currently under 0.02 GiB completed.
+- Exact resume after acquisition:
+  `.venv/bin/python experiments/exp009/scripts/run.py --stage acquire`.
+- Current monitoring: `ps -fu "$(id -un)" | grep '[w]get.*ms-pred.tar.gz'`.
 
 - Current measured champion: EXP008 public reproduction .341, submission 56576504.
 - Planned arms: frozen GLACIER evidence G; same integration with adapted weights T.
