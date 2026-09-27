@@ -1,0 +1,10 @@
+{
+  "owned_test_command": "PYTHONPATH=.:experiments/exp004:experiments/exp005:experiments/exp006:experiments/exp009 .venv/bin/pytest -q --import-mode=importlib tests experiments/exp004/tests experiments/exp005/tests experiments/exp006/tests experiments/exp008/tests experiments/exp009/tests",
+  "result": "passed",
+  "tests_passed": 133,
+  "subtests_passed": 10,
+  "elapsed_seconds": 1.72,
+  "exp009_tests_passed": 6,
+  "collection_boundary": "Owned repository tests only; downloaded external/FRIGID upstream tests are excluded.",
+  "unqualified_pytest": "collection failed as expected because it includes external FRIGID without torch and omits nested experiment package paths; no owned test executed or failed in that attempt"
+}
