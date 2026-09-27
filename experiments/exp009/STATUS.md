@@ -6,10 +6,12 @@
   logs are preserved.
 - EXP008 champion manifest and immutable notebook bytes were verified by read;
   B remains .341 (submission 56576504).
-- Official MassSpecGym GLACIER archive is reachable at the README's distinct
-  Dropbox link (reported 181,602,669 bytes). The immutable source commit archive
-  is 20,590,469 bytes; its first transfer was archived after repeated resets and
-  a resumable transfer is active. No NIST weights were selected.
+- Official MassSpecGym GLACIER archive and immutable source commit are acquired.
+  Checkpoint SHA-256 is
+  `5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11`
+  (181,602,423 bytes); source archive SHA-256 is
+  `9051b3296186fba56c76b977e2d63ba4bb4d049c3cc7e6cdd98c8e7417645a1e`.
+  No NIST weights were selected. Compatibility execution remains pending.
 - Kaggle API: 5 submissions currently allowed; accelerator quota reports
   5,815.30 seconds used of 21,600 seconds, leaving about 4.38 hours before the
   2026-10-03 reset. This remaining quota is below the experiment cap and is the
@@ -32,7 +34,8 @@
   `.venv/bin/python experiments/exp009/scripts/run.py --stage freeze-split`.
 - Exact resume after acquisition:
   `.venv/bin/python experiments/exp009/scripts/run.py --stage acquire`.
-- Current monitoring: `ps -fu "$(id -un)" | grep '[w]get.*ms-pred.tar.gz'`.
+- Environment setup is active. Current monitoring:
+  `ps -fu "$(id -un)" | grep '[u]v pip install.*torch==2.6.0'`.
 
 - Current measured champion: EXP008 public reproduction .341, submission 56576504.
 - Planned arms: frozen GLACIER evidence G; same integration with adapted weights T.

@@ -1,6 +1,6 @@
 {
   "experiment": "exp009",
-  "state": "design_only_no_runner",
+  "state": "execution_acquired_split_frozen",
   "baseline_manifest": "experiments/exp008/manifests/champion.json",
   "baseline_score": 0.341,
   "arms": ["B", "G", "T"],
@@ -10,8 +10,8 @@
     "repository": "https://github.com/coleygroup/ms-pred",
     "commit": "708148c2a8eb0c32120644436fefd2fe90cd2214",
     "training_provenance_required": "MassSpecGym",
-    "checkpoint_sha256": null,
-    "checkpoint_state": "official_link_located_not_downloaded_or_executed"
+    "checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+    "checkpoint_state": "official_massspecgym_bytes_acquired_not_yet_executed"
   },
   "ranking": {
     "shortlist_k": 64,

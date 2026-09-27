@@ -1,0 +1,23 @@
+{
+  "stage": "acquire",
+  "completed_utc": "2026-09-27T15:18:40.821880+00:00",
+  "source_commit": "708148c2a8eb0c32120644436fefd2fe90cd2214",
+  "source_archive": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/sources/ms-pred.tar.gz",
+    "sha256": "9051b3296186fba56c76b977e2d63ba4bb4d049c3cc7e6cdd98c8e7417645a1e",
+    "bytes": 20590469
+  },
+  "checkpoint_archive": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/GLACIER_checkpoint.zip",
+    "sha256": "7e0fa24a19163513fe7cbeea3bf51a48cdd33bf2dbe8ac7a0457cbbf28d1258b",
+    "bytes": 181602669,
+    "provenance": "official README MassSpecGym GLACIER Dropbox folder"
+  },
+  "checkpoint_files": [
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/msg_glacier/best.ckpt",
+      "sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+      "bytes": 181602423
+    }
+  ]
+}
