@@ -1,0 +1,14 @@
+{
+  "decision": "apply_runtime_fallback_k32",
+  "decided_before_public_outcome": true,
+  "profile_job_id": 297804,
+  "profile_molecules": 32,
+  "profile_entries": 96,
+  "profile_wall_seconds": 1.9439114797860384,
+  "profile_gpu": "NVIDIA H100 80GB HBM3",
+  "projected_k64_h100_hours": 0.43198032884134185,
+  "kaggle_machine": "single NvidiaTeslaT4",
+  "kaggle_remaining_accelerator_hours_at_start": 4.38,
+  "frozen_shortlist_k_for_g_and_t": 32,
+  "reason": "Single-T4 execution plus the unchanged approximately one-hour baseline must retain 25% headroom under the actual remaining Kaggle accelerator quota."
+}

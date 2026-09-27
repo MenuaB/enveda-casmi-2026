@@ -1,5 +1,27 @@
 # EXP009 status
 
+2026-09-27 16:21 UTC — **G REPAIRED AND FROZEN AT K=32; T PREPROCESSING ACTIVE.**
+
+- Kaggle G version 1 failed before scientific execution because the platform now
+  provides torch 2.10 rather than the anticipated 2.6. No submission was made.
+  The repair uses torch-native scatter reductions and DGL 2.1 core operations;
+  the unused version-coupled GraphBolt/dataloader imports are disabled.
+- Slurm H100 profile job 297804 completed: 32 molecules / 96 energy entries in
+  1.944 seconds, all finite, 2.04 GiB peak RSS. K=32 is frozen for G and T before
+  any public outcome because the one-T4 Kaggle runtime must retain 25% headroom
+  within the actual remaining 4.38 accelerator-hours.
+- The private runtime dataset is version 2. Kaggle's paginated files API verified
+  411 files including the exact checkpoint/source and DGL 2.1 wheel; dataset list
+  metadata temporarily reports zero size while processing.
+- Adaptation materialization retained 4,305 supported spectra / 2,193 identities
+  from the frozen split and explicitly excluded 270 unsupported-adduct spectra.
+  MAGMA preprocessing job 297806 is active. Failed setup attempts are preserved
+  in Slurm logs; they produced no model or accuracy outcome.
+- G version 2 notebook SHA-256:
+  `085e5efc200ee3f8b3a36bba10a501d0878e2245e10cab4be6c98cdd41e12940`.
+  Next: commit and push this exact repaired version, then let the persistent
+  monitor validate and submit it while T preprocessing/training proceeds.
+
 2026-09-27 15:10 UTC — **EXECUTION STARTED; ACQUISITION IN PROGRESS.**
 
 - Branch: `exp/009-learned-fragmentation-20260926`; unrelated untracked Slurm

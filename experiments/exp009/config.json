@@ -14,8 +14,9 @@
     "checkpoint_state": "official_massspecgym_bytes_acquired_not_yet_executed"
   },
   "ranking": {
-    "shortlist_k": 64,
+    "shortlist_k": 32,
     "runtime_only_fallback_k": 32,
+    "runtime_fallback_applied": true,
     "energy_grid_native": [10, 20, 40],
     "peak_tolerance_da": 0.01,
     "precursor_exclusion_da": 0.01,

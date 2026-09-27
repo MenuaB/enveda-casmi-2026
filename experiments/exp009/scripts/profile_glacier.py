@@ -8,6 +8,7 @@ import os
 import resource
 import sys
 import time
+import types
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,14 +18,21 @@ import torch
 from rdkit import Chem
 from torch.utils.data import DataLoader
 
+from casmi_exp009 import pygmtools_compat, torch_scatter_compat
+
 ROOT = Path(__file__).resolve().parents[3]
 PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009")
 SOURCE = PRIVATE / "sources/ms-pred"
 CHECKPOINT = PRIVATE / "models/msg_glacier/best.ckpt"
 sys.path.insert(0, str(SOURCE / "src"))
+sys.modules.setdefault("torch_scatter", torch_scatter_compat)
+sys.modules.setdefault("pygmtools", pygmtools_compat)
+# Plotting is not used by the profile; avoid loading RDKit's optional X11 renderer.
+sys.modules.setdefault("rdkit.Chem.Draw", types.ModuleType("rdkit.Chem.Draw"))
 
 from ms_pred.glacier import dataset as glacier_dataset  # noqa: E402
 from ms_pred.glacier import joint_model  # noqa: E402
+import ms_pred.common as common  # noqa: E402
 from ms_pred.glacier.predict_smis_joint import (  # noqa: E402
     GraphormerFeatDataset,
     _batch_to_device,
@@ -43,7 +51,8 @@ def digest(path: Path) -> str:
 def main() -> None:
     assert torch.cuda.is_available(), "Slurm H100 allocation is required"
     split = pq.read_table(PRIVATE / "adaptation/split_rows.parquet").to_pandas()
-    unique = split.drop_duplicates("identity").copy()
+    supported = split.adduct.isin(common.ion2mass)
+    unique = split[supported].drop_duplicates("identity").copy()
     unique["atoms"] = unique.smiles.map(lambda value: Chem.MolFromSmiles(value).GetNumAtoms())
     unique = unique.sort_values(["atoms", "identity"], kind="mergesort")
     pilot = unique.iloc[np.linspace(0, len(unique) - 1, 32, dtype=int)]

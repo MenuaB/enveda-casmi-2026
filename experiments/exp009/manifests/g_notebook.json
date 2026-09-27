@@ -1,7 +1,7 @@
 {
   "arm": "G",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/g/exp009_g.ipynb",
-  "notebook_sha256": "dfe2266bb43a34ba9b4149b01bffda7720a88d0e146244713cdb604626e91891",
+  "notebook_sha256": "085e5efc200ee3f8b3a36bba10a501d0878e2245e10cab4be6c98cdd41e12940",
   "kernel": "menoobedrosian/exp009-g-glacier",
   "checkpoint_name": "glacier_msg_best.ckpt",
   "checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",

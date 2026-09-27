@@ -1,0 +1,36 @@
+{
+  "rows": 4305,
+  "identities": 2193,
+  "fold_rows": {
+    "train": 3823,
+    "validation": 482
+  },
+  "energy_units": [
+    "eV"
+  ],
+  "instruments": {
+    "QTOF": 4294,
+    "IT-FT": 11
+  },
+  "adducts": {
+    "[M+H]+": 3799,
+    "[M-H]-": 419,
+    "[M+Na]+": 46,
+    "[M+NH4]+": 32,
+    "[M+K]+": 4,
+    "[M]+": 3,
+    "[M+Cl]-": 2
+  },
+  "source_row_index_min_max": [
+    2817,
+    2517502
+  ],
+  "unsupported_rows_excluded": 270,
+  "unsupported_adducts": {
+    "[2M+Na]+": 125,
+    "[2M-H]-": 69,
+    "[2M+H]+": 37,
+    "[M+CH2O2-H]-": 36,
+    "[M+C2H4O2-H]-": 3
+  }
+}

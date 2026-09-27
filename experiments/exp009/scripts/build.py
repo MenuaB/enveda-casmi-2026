@@ -50,7 +50,7 @@ def build(arm: str, checkpoint_name: str, checkpoint_sha256: str) -> dict:
 import tarfile
 wheel_roots = sorted(glob.glob('/kaggle/input/**/wheels', recursive=True))
 assert len(wheel_roots) == 1, wheel_roots
-wanted = ('dgl-2.5.0+', 'torch_scatter-', 'torch_sparse-', 'LinSATNet-', 'pygmtools-',
+wanted = ('dgl-2.1.0-', 'LinSATNet-',
           'pytorch_lightning-', 'lightning_utilities-', 'torchmetrics-', 'omegaconf-',
           'antlr4_python3_runtime-', 'pathos-', 'multiprocess-', 'dill-', 'pox-', 'ppft-', 'torchdata-')
 wheels = []
@@ -59,6 +59,62 @@ for prefix in wanted:
     assert len(match) == 1, (prefix, match)
     wheels.append(match[0])
 subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--quiet'] + wheels)
+# DGL 2.1 core graph operations are torch-version agnostic, but its unused
+# GraphBolt extension is named for the torch minor version it was built with.
+for graphbolt_init in glob.glob('/usr/local/lib/python*/dist-packages/dgl/graphbolt/__init__.py'):
+    text = open(graphbolt_init).read()
+    assert '\nload_graphbolt()\n' in text
+    open(graphbolt_init, 'w').write(text.replace('\nload_graphbolt()\n', '\n# GraphBolt is unused by GLACIER.\n', 1))
+for dgl_init in glob.glob('/usr/local/lib/python*/dist-packages/dgl/__init__.py'):
+    text = open(dgl_init).read()
+    text = text.replace('if backend_name == "pytorch":\n    from . import distributed\n',
+                        '# distributed/GraphBolt unused by GLACIER\n')
+    open(dgl_init, 'w').write(text)
+for loader_init in glob.glob('/usr/local/lib/python*/dist-packages/dgl/dataloading/__init__.py'):
+    text = open(loader_init).read()
+    text = text.replace('    from .dataloader import *\n', '')
+    text = text.replace('    from .dist_dataloader import *\n', '')
+    open(loader_init, 'w').write(text)
+# GLACIER only needs reductions from torch_scatter. Native torch reductions
+# avoid loading a binary extension compiled for a different torch minor.
+open('/kaggle/working/torch_scatter.py', 'w').write(r"""import torch
+def _index(index, src, dim):
+    if dim < 0: dim += src.dim()
+    while index.dim() < src.dim(): index = index.unsqueeze(-1)
+    return index.expand_as(src), dim
+def scatter(src, index, dim=-1, out=None, dim_size=None, reduce='sum'):
+    index, dim = _index(index, src, dim)
+    if dim_size is None: dim_size = int(index.max()) + 1 if index.numel() else 0
+    shape = list(src.shape); shape[dim] = dim_size
+    if out is None:
+        if reduce in ('min', 'amin'): out = torch.full(shape, torch.inf, dtype=src.dtype, device=src.device)
+        else: out = torch.zeros(shape, dtype=src.dtype, device=src.device)
+    name = {'sum':'sum', 'add':'sum', 'max':'amax', 'min':'amin', 'mean':'mean'}.get(reduce, reduce)
+    out = out.scatter_reduce(dim, index, src, reduce=name, include_self=True)
+    if name == 'amin': out = torch.where(torch.isinf(out), torch.zeros_like(out), out)
+    return out
+def scatter_max(src, index, dim=-1, out=None, dim_size=None):
+    value = scatter(src, index, dim, out, dim_size, 'max')
+    return value, torch.full(value.shape, -1, dtype=torch.long, device=value.device)
+def scatter_min(src, index, dim=-1, out=None, dim_size=None):
+    value = scatter(src, index, dim, out, dim_size, 'min')
+    return value, torch.full(value.shape, -1, dtype=torch.long, device=value.device)
+""")
+open('/kaggle/working/pygmtools.py', 'w').write(r"""import torch
+def sinkhorn(scores, n1=None, n2=None, tau=1., backend='pytorch', max_iter=20, **_):
+    x = scores / tau
+    r, c = x.shape[-2:]
+    ri = torch.arange(r, device=x.device)[None,:,None]
+    ci = torch.arange(c, device=x.device)[None,None,:]
+    if n1 is None: n1 = torch.full((x.shape[0],), r, device=x.device)
+    if n2 is None: n2 = torch.full((x.shape[0],), c, device=x.device)
+    valid = (ri < n1[:,None,None]) & (ci < n2[:,None,None])
+    x = x.masked_fill(~valid, -torch.inf)
+    for _ in range(max_iter):
+        x = (x - torch.logsumexp(x, -1, keepdim=True)).masked_fill(~valid, -torch.inf)
+        x = (x - torch.logsumexp(x, -2, keepdim=True)).masked_fill(~valid, -torch.inf)
+    return x.exp().masked_fill(~valid, 0)
+""")
 source_roots = glob.glob('/kaggle/input/**/ms-pred-*/src', recursive=True)
 if not source_roots:
     ms_archive = sorted(glob.glob('/kaggle/input/**/ms-pred.tar.gz', recursive=True))
@@ -69,7 +125,7 @@ if not source_roots:
 assert len(source_roots) == 1, source_roots
 sys.path.insert(0, source_roots[0])
 import torch
-assert torch.__version__.startswith('2.6.'), torch.__version__
+assert tuple(map(int, torch.__version__.split('+')[0].split('.')[:2])) >= (2, 6), torch.__version__
 '''
     notebook["cells"][4]["source"] = install.splitlines(keepends=True)
 
@@ -88,7 +144,7 @@ assert torch.__version__.startswith('2.6.'), torch.__version__
         "adaptive, weights = adaptive_blend_scores(s_pv, s_ours, recs)\n"
         "    import glacier_runtime as exp009_glacier\n"
         f"    exp009_scores, glacier_diagnostics = exp009_glacier.rerank(\n"
-        f"        recs, adaptive, POOL, find({checkpoint_name!r}), shortlist_k=64, batch_size=32, workers=6)" ,
+        f"        recs, adaptive, POOL, find({checkpoint_name!r}), shortlist_k=32, batch_size=32, workers=6)" ,
     )
     engine = replace_once(
         engine,
