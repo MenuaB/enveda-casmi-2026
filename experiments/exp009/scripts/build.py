@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import copy
 import hashlib
 import json
@@ -35,7 +36,15 @@ def source_cell(path: Path, target: str, replacements: tuple[tuple[str, str], ..
     }
 
 
-def build(arm: str, checkpoint_name: str, checkpoint_sha256: str) -> dict:
+def build(
+    arm: str,
+    checkpoint_name: str,
+    checkpoint_sha256: str,
+    checkpoint_dataset: str | None = None,
+) -> dict:
+    arm = arm.upper()
+    if arm not in {"G", "T"}:
+        raise ValueError(f"unknown experimental arm: {arm}")
     if digest(PARENT) != PARENT_SHA:
         raise RuntimeError("EXP008 champion notebook bytes changed")
     notebook = json.loads(PARENT.read_text())
@@ -187,7 +196,11 @@ assert tuple(map(int, torch.__version__.split('+')[0].split('.')[:2])) >= (2, 6)
         title=f"EXP009 {arm} GLACIER",
         code_file=path.name,
         is_private=True,
-        dataset_sources=list(dict.fromkeys(metadata["dataset_sources"] + [RUNTIME_DATASET])),
+        dataset_sources=list(dict.fromkeys(
+            metadata["dataset_sources"]
+            + [RUNTIME_DATASET]
+            + ([checkpoint_dataset] if checkpoint_dataset else [])
+        )),
     )
     metadata.pop("id_no", None)
     (folder / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
@@ -195,11 +208,26 @@ assert tuple(map(int, torch.__version__.split('+')[0].split('.')[:2])) >= (2, 6)
         "arm": arm, "notebook": str(path), "notebook_sha256": digest(path),
         "kernel": metadata["id"], "checkpoint_name": checkpoint_name,
         "checkpoint_sha256": checkpoint_sha256, "parent_sha256": PARENT_SHA,
+        "checkpoint_dataset": checkpoint_dataset or RUNTIME_DATASET,
     }
 
 
 if __name__ == "__main__":
-    manifest = build("G", "glacier_msg_best.ckpt", "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11")
-    path = EXP / "manifests/g_notebook.json"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--arm", choices=("g", "t"), default="g")
+    parser.add_argument("--checkpoint-name", default="glacier_msg_best.ckpt")
+    parser.add_argument(
+        "--checkpoint-sha256",
+        default="5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+    )
+    parser.add_argument("--checkpoint-dataset")
+    args = parser.parse_args()
+    manifest = build(
+        args.arm,
+        args.checkpoint_name,
+        args.checkpoint_sha256,
+        args.checkpoint_dataset,
+    )
+    path = EXP / "manifests" / f"{args.arm}_notebook.json"
     path.write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))
