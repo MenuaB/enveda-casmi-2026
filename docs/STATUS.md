@@ -1,12 +1,13 @@
 # Experiment 001 execution status
 
-Current continuation (2026-09-26): **EXP009 design ready; not executed.**
-Plan: `experiments/exp009/PLAN.md`; handoff: `experiments/exp009/START_AGENT.md`.
-Test frozen learned fragmentation, then competition adaptation, on the exact
-.341 champion. No jobs, model downloads or submissions launched during design;
-all proposed budgets unused. Next action: invoke the contained agent handoff.
-Planning commit: `git log -1 --oneline -- experiments/exp009`. Earlier entries
-below are historical. Local Git only; no remote backup configured.
+Current continuation (2026-09-27): **EXP009 execution active.** The exact .341
+EXP008 champion remains the measured baseline. Frozen G version 2 is queued on
+Kaggle after one pre-scientific torch-runtime repair; a persistent monitor owns
+validation and submission. T preprocessing completed, and Slurm job 297814 is
+mining fixed B-ranked negatives before the bounded adaptation job. See
+`experiments/exp009/STATUS.md` for hashes, job history, budgets and resume state.
+No EXP009 score is claimed yet. Earlier entries below are historical. Local Git
+only; no remote backup configured.
 
 Previous continuation (2026-09-26, 11:05 UTC): **EXP008 complete.** Public
 reproduction scored .341 (new best; prior .296), legacy adapter .293 and A .278.
