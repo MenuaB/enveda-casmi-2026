@@ -12,6 +12,7 @@ from casmi_exp009.scoring import (  # noqa: E402
     unique_by_key,
 )
 from casmi_exp009.glacier_runtime import instrument_family  # noqa: E402
+from casmi_exp009.diagnostics import paired_delta, rank_metrics  # noqa: E402
 
 
 def test_one_to_one_match_and_precursor_removal():
@@ -53,3 +54,17 @@ def test_instrument_mapping_is_explicit_and_unknown_fails_closed():
     assert instrument_family("Orbitrap Exploris") == "Orbitrap"
     assert instrument_family(None) is None
     assert instrument_family("ion trap") is None
+
+
+def test_diagnostics_keep_missing_queries_in_full_denominator():
+    metrics = rank_metrics([1, 5, 26, None])
+    assert metrics["queries"] == 4
+    assert metrics["mrr_at_25"] == (1 + 0.2) / 4
+    assert metrics["top5"] == 0.5
+    assert metrics["missing_or_over_25"] == 2
+
+
+def test_paired_diagnostic_counts_gains_losses_and_ties():
+    result = paired_delta([2, 1, None], [1, 2, None], resamples=100)
+    assert result["delta_mrr_at_25"] == 0.0
+    assert (result["improved"], result["worsened"], result["tied"]) == (1, 1, 1)
