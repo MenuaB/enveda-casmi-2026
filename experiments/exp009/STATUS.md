@@ -1,5 +1,22 @@
 # EXP009 status
 
+2026-09-27 16:45 UTC — **G V2 QUEUED; T PREPROCESSING COMPLETE.**
+
+- Frozen G version 2 remains queued on Kaggle. Its persistent monitor will
+  validate the receipt and exact output before making the submission; the queue
+  is not consuming accelerator quota.
+- Adaptation preprocessing completed in Slurm job 297809. Of 4,305 supported
+  rows / 2,193 identities, MAGMA produced 4,289 trees; 16 rows without a tree
+  are retained in the materialization receipt and omitted by the upstream
+  dataset implementation. Frozen train/validation availability is 3,823/482
+  rows and 1,949/244 identities.
+- Exact B negative-mining assets are being transferred. The miner excludes each
+  target identity from direct and analog reference search and will run on one
+  research-partition H100 after the archive validates. T training remains
+  unstarted and cannot begin until the fixed-negative receipt exists.
+- T's notebook builder is parameterized for a distinct immutable adapted
+  checkpoint dataset while keeping the G integration and K=32 scorer identical.
+
 2026-09-27 16:21 UTC — **G REPAIRED AND FROZEN AT K=32; T PREPROCESSING ACTIVE.**
 
 - Kaggle G version 1 failed before scientific execution because the platform now
