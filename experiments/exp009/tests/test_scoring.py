@@ -11,6 +11,7 @@ from casmi_exp009.scoring import (  # noqa: E402
     rerank_supported_positions,
     unique_by_key,
 )
+from casmi_exp009.glacier_runtime import instrument_family  # noqa: E402
 
 
 def test_one_to_one_match_and_precursor_removal():
@@ -44,3 +45,11 @@ def test_ties_and_less_than_two_supported_are_exact_noops():
 
 def test_stable_unique_before_limit():
     assert unique_by_key([2, 0, 1, 3], ["a", "b", "a", "c"], limit=3) == [2, 1, 3]
+
+
+def test_instrument_mapping_is_explicit_and_unknown_fails_closed():
+    assert instrument_family("timsTOF") == "QTOF"
+    assert instrument_family("LC-ESI-QFT") == "IT-FT"
+    assert instrument_family("Orbitrap Exploris") == "Orbitrap"
+    assert instrument_family(None) is None
+    assert instrument_family("ion trap") is None
