@@ -169,6 +169,11 @@ def main() -> None:
         audit["identities"] += 1
         audit["with_five"] += int(len(chosen) == 5)
         audit["same_formula_selected"] += min(5, len(same_formula))
+    expected_identities = len(target_by_identity)
+    if audit["identities"] != expected_identities or audit["with_five"] != expected_identities:
+        raise RuntimeError(
+            f"fixed-negative coverage failed: {audit}, expected={expected_identities}"
+        )
     output.write_text(json.dumps({"decoys": fixed, "audit": audit}, indent=2) + "\n")
     print(json.dumps(audit, indent=2))
 
