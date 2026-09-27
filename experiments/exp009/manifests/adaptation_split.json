@@ -1,0 +1,56 @@
+{
+  "stage": "freeze_split",
+  "completed_utc": "2026-09-27T15:13:53.374770+00:00",
+  "seed": 41,
+  "validation_rule": "sha256('41:'+identity) fraction < 0.1",
+  "eligibility": "known explicit instrument family; exactly one numeric released eV value; supported structure",
+  "selection": "most peaks; then most-peaks different adduct or energy state; stable row index",
+  "counts": {
+    "train": {
+      "identities": 2048,
+      "spectra": 4064
+    },
+    "validation": {
+      "identities": 256,
+      "spectra": 511
+    }
+  },
+  "excluded_identities": 1018,
+  "exclusion_sources": {
+    "broad_assignments": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/splits/assignments.parquet",
+      "sha256": "07f8eb3463fc66c841552bf0effa7e8f4be7193f6f650fe5068dc62f02ff4429"
+    },
+    "np_assignments": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/wrapup/np_assignments.parquet",
+      "sha256": "fb6aa7a7a23da0cfce1456f0bf448ee0a63a88f090e78da7f233e4be6da1baed"
+    }
+  },
+  "train_release": {
+    "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/data/raw/release-9423f90ec08b941a/train.parquet",
+    "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98"
+  },
+  "rows": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/adaptation/split_rows.parquet",
+    "sha256": "5f1be4a621917af2a783ebe6505b029f49ea10435a1ee0ddbbb5d5e9b43a3182",
+    "bytes": 148371
+  },
+  "instrument_counts": {
+    "IT-FT": 11,
+    "QTOF": 4564
+  },
+  "adduct_counts": {
+    "[2M+H]+": 37,
+    "[2M+Na]+": 125,
+    "[2M-H]-": 69,
+    "[M+C2H4O2-H]-": 3,
+    "[M+CH2O2-H]-": 36,
+    "[M+Cl]-": 2,
+    "[M+H]+": 3799,
+    "[M+K]+": 4,
+    "[M+NH4]+": 32,
+    "[M+Na]+": 46,
+    "[M-H]-": 419,
+    "[M]+": 3
+  }
+}

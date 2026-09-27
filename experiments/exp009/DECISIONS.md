@@ -18,3 +18,14 @@
   25% deployment headroom is unavailable; any reduction will be recorded before
   either G or T is submitted.
 
+## 2026-09-27 — adaptation split freeze
+
+- Use the existing documented-rule identity field and freeze validation by
+  SHA-256 fraction with seed 41 before fitting.
+- Exclude the full exposed broad development cohort, exposed NP cohort, and
+  sealed EXP004 confirmation identity list without opening confirmation answers.
+- Retain only records whose released energy unit is exactly `eV` and contains
+  one numeric energy. NCE and unknown units are excluded rather than treated as
+  equivalent. Explicitly map timsTOF/TOF names to the checkpoint's QTOF family;
+  retain Orbitrap and IT-FT families only where the acquisition label supports
+  that mapping. Unknown instruments are excluded rather than silently mapped.

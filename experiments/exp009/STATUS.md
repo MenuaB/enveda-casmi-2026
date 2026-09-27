@@ -18,8 +18,18 @@
 - Pure G scoring implementation and five consequential tests pass. Acquisition,
   model compatibility, profiling, notebooks, fitting and submissions are not yet
   complete; no accuracy outcome has been read.
+- T's structure-grouped split is frozen before fitting: 2,048 train identities
+  / 4,064 spectra and 256 validation identities / 511 spectra. It excludes the
+  1,018-identity union of exposed NP250, broad256 and sealed EXP004 confirmation
+  identities. Only explicit one-value eV spectra with supported instrument
+  mapping were retained; NCE was not treated as eV. The first six-second split
+  attempt selected zero rows because Arrow list values were NumPy arrays; that
+  implementation-only type check was corrected before any split artifact or
+  model outcome existed.
 - Budget used so far: 0 local H100-hours, 0 new Kaggle executions, 0 accepted
   EXP009 submissions; download currently under 0.02 GiB completed.
+- Exact split reproduction:
+  `.venv/bin/python experiments/exp009/scripts/run.py --stage freeze-split`.
 - Exact resume after acquisition:
   `.venv/bin/python experiments/exp009/scripts/run.py --stage acquire`.
 - Current monitoring: `ps -fu "$(id -un)" | grep '[w]get.*ms-pred.tar.gz'`.
