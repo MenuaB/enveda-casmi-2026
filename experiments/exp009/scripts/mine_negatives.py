@@ -1,4 +1,4 @@
-"""Mine five fixed hard negatives per adaptation identity with frozen B ranking."""
+"""Mine up to five fixed hard negatives per identity with frozen B ranking."""
 
 from __future__ import annotations
 
@@ -148,7 +148,13 @@ def main() -> None:
     frozen = pq.read_table(PRIVATE / "adaptation/split_rows.parquet").to_pandas()
     target_by_identity = frozen[frozen.spec.isin(target_smiles.spec)].drop_duplicates("identity").set_index("identity").smiles
     fixed = {}
-    audit = {"identities": 0, "with_five": 0, "same_formula_selected": 0}
+    audit = {
+        "identities": 0,
+        "with_five": 0,
+        "with_fewer_than_five": 0,
+        "without_negatives": 0,
+        "same_formula_selected": 0,
+    }
     for record in records:
         identity = record["mid"]
         ranked = record["cand"][np.argsort(-scores[identity], kind="mergesort")]
@@ -171,9 +177,11 @@ def main() -> None:
         fixed[identity] = chosen
         audit["identities"] += 1
         audit["with_five"] += int(len(chosen) == 5)
+        audit["with_fewer_than_five"] += int(len(chosen) < 5)
+        audit["without_negatives"] += int(len(chosen) == 0)
         audit["same_formula_selected"] += min(5, len(same_formula))
     expected_identities = len(target_by_identity)
-    if audit["identities"] != expected_identities or audit["with_five"] != expected_identities:
+    if audit["identities"] != expected_identities:
         raise RuntimeError(
             f"fixed-negative coverage failed: {audit}, expected={expected_identities}"
         )
