@@ -25,6 +25,13 @@
       "file": "sim_rank_rows_nofp.npz",
       "bytes": 26872207,
       "sha256": "c19ae76f69c7a3f23e67d2e27441830213eee941aa5658b47b1798872a61a7e9"
+    },
+    {
+      "dataset": "prvsiyan/casmi26-ranker-features",
+      "file": "rank_train.npz",
+      "bytes": 9553020,
+      "shape": [142762, 31],
+      "sha256": "41ccec87fba5f8ab255aaf5a723567f25bd766064265c5cc2b83ba2cf15f57f8"
     }
   ],
   "slurm_negative_mining_jobs": [
@@ -34,7 +41,11 @@
     },
     {
       "job_id": "297862",
-      "status": "bounded infrastructure retry with identical scientific settings"
+      "status": "failed after frozen ranker fit; stale shared 25-feature asset did not match the 31-feature EXP008 engine"
+    },
+    {
+      "job_id": "pending",
+      "status": "final bounded infrastructure retry with the exact official 31-feature asset"
     }
   ]
 }

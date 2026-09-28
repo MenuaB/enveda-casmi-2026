@@ -111,6 +111,10 @@ def main() -> None:
     output = PRIVATE / "adaptation/fixed_negatives.json"
     if output.exists():
         raise FileExistsError(output)
+    pv_rows = ASSETS / "rank_train.npz"
+    with np.load(pv_rows) as frozen_rank_rows:
+        if frozen_rank_rows["X"].shape != (142_762, 31):
+            raise RuntimeError(f"unexpected EXP008 ranker features: {frozen_rank_rows['X'].shape}")
     materialize_engine()
     sys.path.insert(0, str(WORK))
     engine = importlib.import_module("casmi_engine")
@@ -133,7 +137,6 @@ def main() -> None:
     del index, library, single, merged
     engine.compute_frag(records, workers=8)
     rank_rows = next(ASSETS.rglob("sim_rank_rows_nofp.npz"))
-    pv_rows = ROOT / "data/external/kaggle_exp001_ranker_features_v1/rank_train.npz"
     rankers, blocks = engine.fit_rankers(rank_rows)
     score_ours = engine.score_molecules(records, rankers, blocks, use_fp=False)
     del rankers

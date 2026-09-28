@@ -54,7 +54,7 @@ def build(
         "Source/model provenance and comparison contract are recorded in the repository EXP009 manifests.\n",
     ]
     install = "".join(notebook["cells"][4]["source"])
-    install += '''
+    install += r'''
 # EXP009 pinned offline runtime
 import tarfile
 wheel_roots = sorted(glob.glob('/kaggle/input/**/wheels', recursive=True))

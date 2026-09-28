@@ -1,1 +1,4 @@
 {"utc": "2026-09-27T16:21:56.857879+00:00", "event": "kernel_status", "status": "QUEUED", "failureMessage": null}
+{"utc": "2026-09-27T18:31:14.503830+00:00", "event": "kernel_status", "status": "RUNNING", "failureMessage": null}
+{"utc": "2026-09-27T18:32:46.328311+00:00", "event": "kernel_status", "status": "ERROR", "failureMessage": null}
+{"utc": "2026-09-27T18:32:46.330354+00:00", "event": "kernel_failed", "status": "ERROR", "failureMessage": null}
