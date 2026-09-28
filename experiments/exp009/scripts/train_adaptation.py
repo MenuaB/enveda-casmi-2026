@@ -140,7 +140,7 @@ def main() -> None:
         gradient_clip_val=5,
         gradient_clip_algorithm="value",
         callbacks=[every_epoch, best, EarlyStopping("val_loss", patience=3, mode="min"),
-                   Timer(duration="05:45:00", interval="step")],
+                   Timer(duration="00:05:45:00", interval="step")],
         default_root_dir=OUTPUT,
         logger=False,
         enable_progress_bar=True,
