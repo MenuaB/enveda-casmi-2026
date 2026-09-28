@@ -44,7 +44,7 @@
       "status": "failed after frozen ranker fit; stale shared 25-feature asset did not match the 31-feature EXP008 engine"
     },
     {
-      "job_id": "pending",
+      "job_id": "298597",
       "status": "final bounded infrastructure retry with the exact official 31-feature asset"
     }
   ]
