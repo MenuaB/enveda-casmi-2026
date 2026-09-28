@@ -73,6 +73,15 @@ def make_dataset(frame, magma_path, magma_map, processor, decoys):
     )
 
 
+def restore_trainable_parameters(model, trainable_names: set[str]) -> None:
+    """Undo the freeze performed by the checkpoint prediction helper."""
+    for name, parameter in model.named_parameters():
+        parameter.requires_grad_(name in trainable_names)
+    restored = {name for name, parameter in model.named_parameters() if parameter.requires_grad}
+    if restored != trainable_names:
+        raise RuntimeError("Failed to restore the checkpoint's trainable parameter set")
+
+
 def main() -> None:
     pl.seed_everything(41, workers=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -88,6 +97,9 @@ def main() -> None:
     magma_map = {Path(name).stem: name for name in magma_h5.get_all_names()}
     magma_h5.close()
     model = JointModel.load_from_checkpoint(CHECKPOINT, map_location="cpu")
+    trainable_names = {name for name, parameter in model.named_parameters() if parameter.requires_grad}
+    if not trainable_names:
+        raise RuntimeError("Warm-start checkpoint has no trainable parameters")
     model.lr = 1e-5
     model.step = 0
     processor = TreeProcessor(
@@ -122,6 +134,7 @@ def main() -> None:
         assert torch.equal(torch.as_tensor(expected[key]), torch.as_tensor(observed[key])), key
     del reference, expected, observed, batch
     torch.cuda.empty_cache()
+    restore_trainable_parameters(model, trainable_names)
     model.train()
 
     every_epoch = ModelCheckpoint(
@@ -172,6 +185,7 @@ def main() -> None:
         "microbatch": 4,
         "gradient_accumulation": 4,
         "effective_batch": 16,
+        "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
         "negative_audit": fixed["audit"],
         "torch": torch.__version__,
         "gpu": torch.cuda.get_device_name(0),
