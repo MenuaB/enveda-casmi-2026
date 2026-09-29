@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-09-30 EXP010 execution update: **blocked before C fitting; G .357 retained.**
+The frozen 32-query parent profile reached B ranker prediction but the locally
+pinned ranker expects 25 features while the exact dynamic B feature path emits
+31. No padding, ranker substitution, C fit, confirmation read, Kaggle execution
+or submission occurred. The complete failure receipt and exact resume dependency
+are in [EXP010's short report](../experiments/exp010/reports/SHORT_REPORT.md).
+Resource use was 0.0875 local H100-hours; 23.9125 hours remain in EXP010's
+budget. Recover the hash-verifiable EXP008 v1 ranker attachment before rerunning
+the profile. This supersedes the following planning-only note.
+
 2026-09-29 design update: **EXP010 ready for implementation, not executed.**
 The [plan](../experiments/exp010/PLAN.md), [configuration](../experiments/exp010/config.json)
 and [execution handoff](../experiments/exp010/START_AGENT.md) define one learned

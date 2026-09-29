@@ -1,6 +1,6 @@
 # EXP010 status
 
-2026-09-30 — **EXECUTION ACTIVE; frozen-parent profile running.**
+2026-09-30 — **BLOCKED BEFORE FEATURE EXTRACTION; no C fit or submission.**
 
 - Parent: EXP009 G .357, submission 56675553, v4.
 - Scope: one learned candidate scorer; fixed B candidates and GLACIER weights.
@@ -15,23 +15,38 @@
 - Metadata-only cohort lock: 8,192 training, 512 development and 512
   confirmation identities. Recorded exposure union: 7,665 identities. The
   unknown EXP008 public fitted-asset memberships remain explicitly unknown.
-- Job `302587` is the only owned active job: one H100, 8 CPUs, 48 GiB, 2-hour
-  limit. It runs the exact frozen EXP009 G notebook bytes on the first 32
-  lexicographic frozen development identities only to measure B/G runtime and
-  memory. It reads no answers and reports no score. Monitor with
-  `squeue -j 302587` and inspect
-  `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs/profile-302587.out`.
+- All owned profile jobs are terminal. Jobs `302587` and `302589` failed before
+  model loading due to local harness ABI/setup repairs. Job `302591` reached
+  the parent input interface but exposed missing private-asset binding. The
+  final job `302593` loaded the frozen 2,539,608-spectrum library, 712,199
+  candidate pool, both pinned FP weights, and reached the ranker prediction
+  call after 315 seconds on one H100 (peak RSS 7.25 GiB).
+- Terminal blocker: the locally pinned public ranker training asset is
+  25-feature, but the exact EXP008 dynamic B path produced a 31-feature matrix
+  at the `prvsiyan` ranker call. Scikit-learn rejected it rather than silently
+  padding/truncating: `X has 31 features, but HistGradientBoostingClassifier
+  is expecting 25 features`. The saved output parity required by PLAN S3 has
+  therefore not been established. It is not valid to fit C from these outputs
+  or substitute a legacy ranker.
 - Design validation: JSON/schema invariants, all local documentation links,
   referenced manifest paths and exact parent notebook/checkpoint hashes passed.
   No executable code changed; pytest and predictive runs were not needed here.
-- Budget used: no completed GPU allocation, no fit, no C predictions and no
-  Kaggle execution/submission. Execution ceilings are in config.json.
+- Budget used: 0.0875 local H100-hours across four terminal profile attempts;
+  no C fit, C predictions, Kaggle execution, or Kaggle submission. GPU budget
+  remaining: 23.9125 of 24 local H100-hours. Execution ceilings remain in
+  config.json.
 - Execution prerequisites: isolated XGBoost environment, reference-safe B feature
   extraction, frozen cohorts and measured cost. Configuration is a specification,
   not an implemented runner.
 - No design blocker. Fresh NP250 confirmation is unavailable by prior audit;
   use it as exposed diagnostics, not as a reason to halt the fresh broad split.
-- Exact next command at Git root after profile terminal state:
-  `sacct -j 302587 --format=JobID,State,Elapsed,MaxRSS%20 -P; cat /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs/profile-302587.out`.
+- Exact unblock/resume procedure: obtain the two exact EXP008 v1 ranker assets
+  (including the 31-column ranker feature contract) from the private Kaggle
+  notebook attachment or an archived, hash-verifiable local copy; record their
+  SHA-256 values in a new manifest; rerun the frozen 32-query profile with
+  `sbatch experiments/exp010/scripts/profile_parent.slurm`; require byte-level
+  B output parity before adding the R1/R2 feature extractor. Do not change
+  ranker dimensionality, pad features, or use the EXP009 adaptation asset as a
+  substitute.
 - EXP001–009 stay closed; EXP004 confirmation stays sealed.
 - Local Git only; no remote backup configured. Unrelated Slurm logs preserved.

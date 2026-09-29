@@ -1,0 +1,31 @@
+{
+  "stage": "profile",
+  "status": "blocked_parent_ranker_asset_contract",
+  "created_utc": "2026-09-30T00:16:00Z",
+  "final_job": {
+    "job_id": "302593",
+    "state": "FAILED",
+    "elapsed_seconds": 315,
+    "max_rss_kib": 7255244,
+    "gpu_type": "H100",
+    "cpus": 8,
+    "ram_gib_requested": 48
+  },
+  "prior_infrastructure_failures": [
+    {"job_id": "302587", "elapsed_seconds": 6, "reason": "Python 3.13 package path crossed into Python 3.12 GPU runtime"},
+    {"job_id": "302589", "elapsed_seconds": 8, "reason": "Kaggle setup globals absent from local harness"},
+    {"job_id": "302591", "elapsed_seconds": 32, "reason": "Kaggle asset finder was not bound to private local files"}
+  ],
+  "valid_execution_reached": [
+    "loaded 2539608 spectrum reference library",
+    "loaded 712199 candidate pool",
+    "loaded frozen single and merged fingerprint weights",
+    "constructed 31-column dynamic B ranker input"
+  ],
+  "stop": {
+    "error": "X has 31 features, but HistGradientBoostingClassifier is expecting 25 features as input",
+    "reason": "exact EXP008 parent ranker output parity unavailable",
+    "prohibited_repair": ["feature padding", "feature truncation", "legacy ranker substitution", "using EXP009 adaptation assets"]
+  },
+  "resume_dependency": "Recover hash-verifiable exact EXP008 v1 ranker assets and their 31-column feature contract from the private Kaggle attachment/archive, then rerun the 32-query profile before R1/R2 extraction."
+}

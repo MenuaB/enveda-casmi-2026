@@ -18,3 +18,19 @@
 - Keep K32 for the first controlled comparison. Coverage accounting determines
   whether expanded scoring or catalog recovery deserves the next investment.
 - This task prepared documents/configuration only. No model/result was generated.
+
+## Execution decision — 2026-09-30
+
+- Closed before C fitting under the S3 hash/source/parity stop. A 32-query
+  metadata-only frozen-parent runtime profile reached the exact dynamic B
+  ranker interface, but its local 25-column ranker asset rejected the exact
+  31-column dynamic feature matrix. Neither feature padding nor an alternate
+  ranker preserves the frozen B contract, so no synthetic parity or C feature
+  cache is acceptable.
+- Preserve EXP009 G .357. No confirmation labels were opened, no C model was
+  fitted, and no Kaggle notebook/version/submission was created.
+- Next dependency is archival rather than modelling: recover the exact EXP008
+  v1 ranker attachment(s), including their feature-dimension provenance and
+  hashes, then restart from the profile harness. Candidate coverage has not
+  been measured in this cycle because the B shortlist itself was not validly
+  available.
