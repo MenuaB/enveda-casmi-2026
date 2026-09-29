@@ -153,7 +153,7 @@ assert tuple(map(int, torch.__version__.split('+')[0].split('.')[:2])) >= (2, 6)
         "adaptive, weights = adaptive_blend_scores(s_pv, s_ours, recs)\n"
         "    import glacier_runtime as exp009_glacier\n"
         f"    exp009_scores, glacier_diagnostics = exp009_glacier.rerank(\n"
-        f"        recs, adaptive, POOL, find({checkpoint_name!r}), shortlist_k=32, batch_size=32, workers=6)" ,
+        f"        recs, adaptive, POOL, find({checkpoint_name!r}), shortlist_k=32, batch_size=32, workers=0)" ,
     )
     engine = replace_once(
         engine,
@@ -163,7 +163,12 @@ assert tuple(map(int, torch.__version__.split('+')[0].split('.')[:2])) >= (2, 6)
     engine = replace_once(
         engine,
         'diagnostics["changed_submission_rows"] = int(',
-        'diagnostics["glacier"] = glacier_diagnostics\n    diagnostics["changed_submission_rows"] = int(',
+        'diagnostics["glacier"] = glacier_diagnostics\n    diagnostics["changed_submission_rows"] = int(\n'
+        '        (subs["exp009"].smiles != subs["adaptive"].smiles).sum())\n'
+        '    diagnostics["changed_submission_top1"] = int(\n'
+        '        (subs["exp009"].smiles.str.split(";").str[0] !=\n'
+        '         subs["adaptive"].smiles.str.split(";").str[0]).sum())\n'
+        '    diagnostics["legacy_control_changed_rows"] = int(',
     )
     notebook["cells"][10]["source"] = engine.splitlines(keepends=True)
 

@@ -61,7 +61,12 @@ def _predict(
         for energy in ENERGIES:
             name = f"exp009|{candidate}|{adduct}|{instrument}|{energy:g}"
             entries.append((smiles, name, energy, adduct, instrument, f"candidate {candidate}"))
-    data = GraphormerFeatDataset(entries, processor, sort_for_batching=True, feat_cache_size=max(len(requests), 64))
+    # Keep this cache deliberately small.  The first scored notebooks used one
+    # cache of every requested molecule in each of six DataLoader workers.  The
+    # notebook run completed, but Kaggle's stricter code-submission runner
+    # rejected that peak host-RAM request.  Entries are sorted by structure, so
+    # a bounded cache still reuses the three adjacent collision-energy views.
+    data = GraphormerFeatDataset(entries, processor, sort_for_batching=True, feat_cache_size=512)
     loader_args = dict(batch_size=batch_size, num_workers=workers, collate_fn=collate_predict, shuffle=False)
     if workers:
         loader_args.update(multiprocessing_context="fork", prefetch_factor=2, persistent_workers=False)
@@ -176,4 +181,3 @@ def rerank(
         "changed_rows": changed_rows,
     })
     return output, diagnostics
-
