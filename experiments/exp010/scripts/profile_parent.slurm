@@ -12,7 +12,7 @@ ROOT=/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 cd "$ROOT"
 mkdir -p /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
-export PYTHONPATH="$ROOT:$ROOT/experiments/exp010:$ROOT/.venv/lib/python3.13/site-packages"
+export PYTHONPATH="$ROOT:$ROOT/experiments/exp010"
 exec .uv-analogue/bin/python experiments/exp010/scripts/profile_parent.py \
   --test /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/profile/test.parquet \
   --sample /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/profile/sample_submission.csv \
