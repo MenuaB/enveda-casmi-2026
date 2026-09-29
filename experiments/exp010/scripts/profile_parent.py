@@ -10,6 +10,9 @@ import hashlib
 import json
 import os
 import sys
+import glob
+import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -40,7 +43,11 @@ def main() -> None:
             for path in root.rglob("*"):
                 if path.is_file(): lookup.setdefault(path.name, str(path.resolve()))
     sys.path.insert(0, str(output)); sys.path.insert(0, str(ROOT))
-    namespace = {"__name__": "__main__"}
+    # Cell 4 is Kaggle-only installation/setup.  Its local replacement supplies
+    # precisely the names used by later frozen cells and the private-asset lookup.
+    namespace = {"__name__": "__main__", "os": os, "sys": sys, "glob": glob,
+                 "subprocess": subprocess, "time": time, "T_START": time.time(),
+                 "find": lambda name: lookup[name]}
     for index, cell in enumerate(notebook["cells"]):
         if cell["cell_type"] != "code" or index == 4:
             continue
@@ -49,10 +56,8 @@ def main() -> None:
             target, body = code.split("\n", 1)
             (output / Path(target.split(maxsplit=1)[1]).name).write_text(body)
             continue
-        if index == 3:
+        if "def find(name):" in code:
             marker = "def find(name):"
-            if marker not in code:
-                raise RuntimeError("frozen notebook setup cell changed")
             code = code[:code.index(marker)] + "def find(name):\n    return " + repr(lookup) + "[name]\n"
             code += "TRAIN=find('train.parquet'); TEST=find('test.parquet'); SAMPLE=find('sample_submission.csv')\n"
         path = output / f"cell_{index}.py"; path.write_text(code)
