@@ -1,7 +1,7 @@
 {
   "experiment": "exp010",
   "protocol_version": "1.0-design",
-  "state": "planned_not_started",
+  "state": "execution_active",
   "plan": "experiments/exp010/PLAN.md",
   "entrypoint": "experiments/exp010/START_AGENT.md",
   "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010",
