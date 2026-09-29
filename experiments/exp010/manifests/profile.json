@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "confirmation": 512,
+    "development": 512,
+    "training": 8192
+  },
+  "created_utc": "2026-09-29T20:05:35Z",
+  "decision": "do not start full feature extraction until instrumented actual B/G 32-query profile records runtime/RAM",
+  "frozen_split_sha256": "67555b7b8161e01b30a362dd86936dbb8fd1c9f1a79e19863e75051e7b90abb5",
+  "git_head": "f663adf49fee8780921907dca822e49e362f5e3c",
+  "profile_queries": 32,
+  "stage": "profile",
+  "status": "awaiting_actual_parent_profile",
+  "stress_queries": 16
+}
