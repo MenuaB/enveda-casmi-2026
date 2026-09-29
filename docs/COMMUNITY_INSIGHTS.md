@@ -1,6 +1,6 @@
 # Community insights and research backlog
 
-Last reviewed: **2026-09-26**. This register belongs to the project, not to one
+Last reviewed: **2026-09-29**. This register belongs to the project, not to one
 experiment. Keep useful off-track ideas and negative results here. An entry is
 not an instruction to change the active experiment or evidence of reproduction.
 
@@ -44,14 +44,16 @@ claim to have read every forum or Discord message.
 | CI-013 | Hidden inputs and submission failures | already addressed | Preserve dynamic deployment gate |
 | CI-014 | MIST/ICEBERG and DreaMS leads | backlog | Later representation study |
 | CI-015 | Harmonized MassBank resource | unverified lead | Future reference-library inventory |
-| CI-016 | September 25 submission lessons | diagnostic | Structure-dependent ranking; conflicting proxies |
+| CI-016 | Submission and fragmentation lessons | locally supported | Structure-dependent ranking; conflicting proxies |
 | CI-017 | Possible fragment calibration offset | unverified lead | Future tight-tolerance scoring |
-| CI-018 | Enveda-180 eligibility and mobility | unanswered | Revisit before use |
+| CI-018 | Enveda-180 eligibility and mobility | host clarified | Enveda-180 allowed; CCS unavailable |
 | CI-019 | Public notebook reproducibility | measured .341 | EXP008 champion |
-| CI-020 | Host permits open MSG-trained models | actionable | EXP009 checkpoint selection |
-| CI-021 | GLACIER MSG model and adaptation | source verified; unexecuted | EXP009 primary model |
+| CI-020 | Host permits open MSG-trained models | actionable; exact checkpoint question pending | EXP009 checkpoint selection |
+| CI-021 | GLACIER MSG model and adaptation | measured .353 for adapted T | EXP009 new champion |
 | CI-022 | FIORA-OS instrument limitations | deferred | Later complementary evidence |
 | CI-023 | PubChemLite bounded catalog | deferred | Candidate-absent recovery |
+| CI-024 | Ranker-first error visualization | diagnostic | Candidate-present failure analysis |
+| CI-025 | Visible-test metadata shift | diagnostic only | Do not infer hidden composition |
 
 ## CI-001 — official scoring implementation is available
 
@@ -324,12 +326,31 @@ claim to have read every forum or Discord message.
   identity also had 17 raw views despite the planned cap16. See the
   [review and corrected auxiliary metrics](../experiments/exp007/reports/EXP006_REVIEW.md).
 
-## CI-016 — September 25 submission lessons: connectivity and conflicting proxies
+## CI-016 — submission lessons: connectivity, parsimony and conflicting proxies
 
 - Source: [Lessons from ~30 submissions](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743254), Udam Liyanage, posted September 25, accessed September 26 via Kaggle API.
 - Evidence: participant measurements, not independently reproduced. Reports that most candidate-present mistakes are same-formula isomers; suggests a focused isomer panel and structure-dependent fragmentation. Broad-library and timsTOF NP proxies predicted different improvements. Tautomer-aware deduplication recovered wasted slots in their pool.
 - Caveats: their percentages, seed variation and claimed per-molecule score increment are not universal constants or confirmed hidden-set composition. Their generated-candidate gains did not transfer publicly; deleting known answers overstated recovery of genuinely absent structures.
 - Status: actionable/backlog. EXP008 obtains actual scores now. A later targeted improvement should test connectivity-sensitive evidence on candidate-present NP isomers; retain both proxies without requiring every domain to improve. Do not infer efficacy from the visible placeholder.
+
+- September 29 update: a [participant ablation and author reply](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743254#3530027)
+  report that, on a 241-molecule same-formula panel, down-weighting two-bond
+  cleavages, linear rather than square-root intensity, a tighter 0.005-Da
+  tolerance and a wider hydrogen-shift range combined for +.065 panel MRR.
+  Three-bond cleavages, hand-written bond propensities and path-multiplicity
+  penalties were neutral or harmful. The thread author says parsimony mattered
+  more than hand-written cleavage chemistry and that only large fragmentation
+  gains replicated on multiple held-out panels were visible publicly.
+- Evidence/limit: participant measurements on a selected isomer panel. The
+  reporter's corresponding public submission moved from .341 to .336, so the
+  +.065 panel gain did not transfer for that pipeline. The thread author's
+  transfer claim has no disclosed submission IDs or exact effect size. Treat
+  the individual heuristic settings as leads, not established improvements.
+- Local update: EXP009's competition-adapted GLACIER arm changed 388/400
+  visible-fixture top-25 rows and scored **.353**, +.012 over the frozen .341
+  EXP008 baseline (submission 56672232). This independently supports the broad
+  connectivity-sensitive learned-fragmentation direction, not the participant's
+  specific hand-crafted ablation or any claimed universal offline threshold.
 
 ## CI-017 — possible sub-millidalton positive-mode calibration offset
 
@@ -337,11 +358,19 @@ claim to have read every forum or Discord message.
 - Evidence: participant hypothesis and measurement, pointing to Enveda-180 calibration source. Reports roughly +0.5 mDa in positive-mode fragments and asks whether hidden spectra share that calibration. No host reply was present at access.
 - Limitation/status: unverified lead; immaterial to our 0.01-Da matcher, potentially useful for tight fragment-formula scoring. Do not adjust EXP008 masses. Future check: independently quantify polarity offsets on public calibrants before changing tight-tolerance chemistry features.
 
-## CI-018 — Enveda-180 and ion mobility eligibility questions remain unanswered
+## CI-018 — Enveda-180 is allowed and hidden inputs have no CCS
 
-- Source: [Enveda-180 external-data question](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743569), September 26, accessed same day.
-- Evidence: participant asks whether the public Zenodo Enveda-180 library is allowed for training/reference inference and whether hidden inputs expose ion mobility. No organizer answer was present.
-- Status: backlog, not a rule clarification. Do not treat the question as permission or assume additional input columns. Revisit host responses if this dataset or mobility evidence becomes part of a future implementation.
+- Sources: [Enveda-180 reply](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743569#3529232)
+  and [CCS reply](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743368#3529239),
+  posted September 27 and accessed September 29.
+- Evidence: the host says the public Enveda-180 Zenodo release may be used and
+  separately says ion mobility/CCS was deliberately excluded; the test set has
+  no CCS values.
+- Use: do not invest in a query-time CCS tie-breaker. Before importing the
+  Zenodo release, measure its exact overlap with the enveda-180 source already
+  present in `train.parquet`; permission does not imply added spectra or
+  identities. The reply permits use but does not establish that a second copy
+  improves retrieval or model fitting.
 
 ## CI-019 — public notebook ranking does not establish reproducibility
 
@@ -380,8 +409,13 @@ claim to have read every forum or Discord message.
 - Related host reply: [competition training models may be open-sourced](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743236#3528347).
   This makes competition adaptation a practical path to a reproducible component.
 - Status: actionable for EXP009 acquisition, not a completed license/weight audit.
+- September 29 update: a new [checkpoint-specific GLACIER eligibility question](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/744338)
+  identifies the official repository's MassSpecGym weights as distinct from its
+  NIST checkpoints. It had no organizer reply when accessed. CI-020 remains the
+  applicable general host guidance, but retain the exact-checkpoint question as
+  pending rather than presenting the unanswered thread as new permission.
 
-## CI-021 — GLACIER MSG is a concrete learned-fragmentation lead
+## CI-021 — adapted GLACIER produced a measured public gain
 
 - [Official ms-pred repository](https://github.com/coleygroup/ms-pred), accessed
   September 26 at `708148c2a8eb0c32120644436fefd2fe90cd2214`, provides MIT code
@@ -393,9 +427,21 @@ claim to have read every forum or Discord message.
   MSG training/contrastive configurations. Dangerous integration defaults include
   NIST checkpoint paths, high worker counts and unknown-instrument→Orbitrap fallback.
   The CE parser does not itself convert energy units.
-- Status: EXP009 primary model. Checkpoint bytes/access, fit, runtime and
-  incremental ranking gains remain unverified; actual acquisition is the first
-  execution step. This is not evidence that spectrum simulation will win.
+- September 29 local result: EXP009 pinned the official MSG checkpoint and
+  source, then trained a competition-adapted T checkpoint on 3,823 spectra from
+  1,949 identities after excluding exposed diagnostic/confirmation identities.
+  T fused predicted spectra at 10/20/40 eV with the frozen .341 baseline and
+  scored **.353** (submission 56672232). This is a +.012 full-pipeline public
+  gain and clears the preregistered +.010 investment target.
+- Attribution limit: T simultaneously adds learned graph fragmentation,
+  adduct/instrument/energy conditioning and competition adaptation. The
+  pretrained G arm must score before adaptation can be isolated. Validation
+  loss and visible-fixture changes are not substitutes for that G/T comparison.
+- Deployment lesson: six workers each holding an effectively unbounded graph
+  cache caused two code-grader RAM failures. A single worker with a bounded
+  512-structure cache completed and scored. A diagnostic bug also compared two
+  baseline controls and falsely reported zero changed rows; the corrected T
+  comparison is 388 changed rows and six changed top candidates.
 - Counterevidence: [NP diagnostics discussion](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055)
   contains a participant's small ICEBERG feature gain and offline/public reversal
   for a fingerprint fine-tune. Their result motivates full-list marginal MRR
@@ -425,3 +471,49 @@ claim to have read every forum or Discord message.
 - Status: backlog for candidate-absent failures. NP249/250 admission makes this
   lower priority for EXP009; that diagnostic does not settle hidden coverage.
   Keep the lead even though this experiment changes ranking only.
+
+## CI-024 — ranker-first visualization is a useful diagnostic, not a general bottleneck result
+
+- Source: [All you need is a good ranker](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743974),
+  posted September 28 and accessed September 29.
+- Claim/evidence: a participant reports CV MRR@25 of .846 in their regime A and
+  .584 in regime B, says few answers are absent from their top 25, and shares an
+  early interactive ranker for inspecting close structural mistakes. This is a
+  participant report; the screenshots do not provide a machine-readable cohort,
+  denominator, candidate policy or public ablation.
+- Use/limit: molecule-level inspection can reveal whether errors are absent
+  candidates, same-formula isomers or lower-rank ordering failures. Do not
+  generalize “the bottleneck is the ranker” to our broader cohorts: EXP002 had
+  only 232/512 confirmation answers survive, while the exposed NP cohort had
+  249/250 admission. Coverage versus ranking remains cohort-dependent.
+
+## CI-025 — visible-test timsTOF metadata must not be treated as hidden-test composition
+
+- Source: [visible-test metadata checklist](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/744011),
+  posted September 28 and accessed September 29.
+- Participant measurement: `train.parquet` is reported as 46% timsTOF while the
+  400-molecule visible fixture is 100% timsTOF; the post also reports large
+  adduct, precursor-range and collision-energy-format differences. Suggestions
+  include instrument weighting, removing dimer adducts, parsing energy values
+  and constructing timsTOF-like CV splits.
+- Critical limitation: the visible `test.parquet` is a placeholder sampled from
+  training data, while submissions run on a hidden file. The post's statement
+  that hidden data are likely drawn the same way is unsupported and conflicts
+  with the host clarification already recorded in CI-013/016. It is not evidence
+  that hidden test is 100% timsTOF or contains no dimers.
+- Use: normalize instrument and collision-energy spelling and audit malformed
+  precursor values because those are training-data quality issues. Test
+  instrument-weighting and adduct filtering as controlled sensitivity analyses;
+  never delete candidates or reference rows solely to mimic the visible fixture.
+
+## September 29 review log
+
+- Scanned the current competition discussion index and fully read all newly
+  surfaced or updated technical threads since the September 26 review:
+  743254, 743368, 743569, 743974, 744011 and 744338. Nontechnical replies and
+  generic dashboard/UI praise were not promoted into research claims.
+- The strongest new external evidence is the host's CCS exclusion and
+  Enveda-180 permission. The strongest new scientific lead is fragmentation
+  parsimony, but its reported offline gain failed publicly in the reporting
+  participant's pipeline. EXP009's independently scored .353 result is stronger
+  evidence for learned fragmentation in our own pipeline.
