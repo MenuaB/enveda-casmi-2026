@@ -34,6 +34,7 @@ import ms_pred.common as common  # noqa: E402
 from ms_pred.glacier.dataset import IntenContrDataset, TreeProcessor  # noqa: E402
 from ms_pred.glacier.joint_model import JointModel  # noqa: E402
 from ms_pred.glacier.predict_smis_joint import _batch_to_device  # noqa: E402
+from ms_pred.magma.fragmentation import FragmentEngine  # noqa: E402
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint, Timer  # noqa: E402
 
 
@@ -82,6 +83,37 @@ def restore_trainable_parameters(model, trainable_names: set[str]) -> None:
         raise RuntimeError("Failed to restore the checkpoint's trainable parameter set")
 
 
+def filter_fragmentable_decoys(decoys_by_identity: dict[str, list[str]]):
+    """Remove decoys unsupported by the upstream fixed-width bond representation."""
+    compatible: dict[str, bool] = {}
+    filtered: dict[str, list[str]] = {}
+    removed = 0
+    for identity, smiles_values in decoys_by_identity.items():
+        kept = []
+        for smiles in smiles_values:
+            if smiles not in compatible:
+                try:
+                    FragmentEngine(
+                        mol_str=smiles,
+                        mol_str_type="smiles",
+                        mol_str_canonicalized=True,
+                    )
+                    compatible[smiles] = True
+                except (IndexError, ValueError):
+                    compatible[smiles] = False
+            if compatible[smiles]:
+                kept.append(smiles)
+            else:
+                removed += 1
+        filtered[identity] = kept
+    audit = {
+        "unique_decoys_checked": len(compatible),
+        "decoy_assignments_removed": removed,
+        "identities_without_decoys_after_filter": sum(not values for values in filtered.values()),
+    }
+    return filtered, audit
+
+
 def main() -> None:
     pl.seed_everything(41, workers=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -91,7 +123,7 @@ def main() -> None:
     train_frame = labels[labels.spec.map(fold) == "train"].copy()
     val_frame = labels[labels.spec.map(fold) == "val"].copy()
     fixed = json.loads((PRIVATE / "adaptation/fixed_negatives.json").read_text())
-    decoys = fixed["decoys"]
+    decoys, fragmentability_audit = filter_fragmentable_decoys(fixed["decoys"])
     magma_path = DATA / "magma_outputs/magma_tree_with_inten.hdf5"
     magma_h5 = common.HDF5Dataset(magma_path)
     magma_map = {Path(name).stem: name for name in magma_h5.get_all_names()}
@@ -187,6 +219,7 @@ def main() -> None:
         "effective_batch": 16,
         "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
         "negative_audit": fixed["audit"],
+        "fragmentability_audit": fragmentability_audit,
         "torch": torch.__version__,
         "gpu": torch.cuda.get_device_name(0),
     }
