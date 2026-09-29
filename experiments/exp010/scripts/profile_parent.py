@@ -54,12 +54,20 @@ def main() -> None:
         code = "".join(cell["source"])
         if code.startswith("%%writefile "):
             target, body = code.split("\n", 1)
-            (output / Path(target.split(maxsplit=1)[1]).name).write_text(body)
+            name = Path(target.split(maxsplit=1)[1]).name
+            # The frozen module's Kaggle-only finder is replaced only at its
+            # local boundary; its B/G ranking implementation remains verbatim.
+            if name == "casmi_engine.py":
+                body += "\n_EXP010_LOOKUP = " + repr(lookup) + "\ndef find(name):\n    return _EXP010_LOOKUP[name]\n"
+            (output / name).write_text(body)
             continue
         if "def find(name):" in code:
             marker = "def find(name):"
             code = code[:code.index(marker)] + "def find(name):\n    return " + repr(lookup) + "[name]\n"
             code += "TRAIN=find('train.parquet'); TEST=find('test.parquet'); SAMPLE=find('sample_submission.csv')\n"
+        if "fp_models = sorted(glob.glob('/kaggle/input/**/fp_*.pt', recursive=True))" in code:
+            code = code.replace("fp_models = sorted(glob.glob('/kaggle/input/**/fp_*.pt', recursive=True))",
+                                "fp_models = [find('fp_model_s2.pt'), find('fp_merged_m1.pt')]")
         path = output / f"cell_{index}.py"; path.write_text(code)
         print(f"running cell {index}", flush=True)
         exec(compile(code, str(path), "exec"), namespace)
