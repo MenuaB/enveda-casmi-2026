@@ -2,6 +2,12 @@
 
 ## Current experiment organization and authorization
 
+- 2026-09-29: EXP010 is designed in `experiments/exp010/PLAN.md` with matching
+  `config.json` and execution prompt `START_AGENT.md`. This design task starts
+  no runs. On user invocation, execute one frozen-GLACIER candidate scorer and
+  the bounded private submission workflow in that plan. EXP009 G .357 remains
+  champion; EXP001–009 stay closed and EXP004 confirmation stays sealed.
+
 - 2026-09-29: EXP001--EXP009 are closed. The authoritative state is
   `reports/PROJECT_SUMMARY_THROUGH_EXP009.md`. EXP009 G is champion at .357
   (submission 56675553, notebook version 4); EXP008 .341 and EXP009 T .353 are

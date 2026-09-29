@@ -1,115 +1,55 @@
-# EXP010 handoff — GLACIER-aware candidate scorer
+# Execute EXP010 — learned ranking with frozen fragmentation evidence
 
-Status: **planned; not started**. This is the next development-cycle handoff,
-not authorization to launch work during the EXP001--EXP009 closeout.
+Work in `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
+Read root `AGENTS.md`, [PLAN.md](PLAN.md), [config.json](config.json),
+[STATUS.md](STATUS.md), [SOURCES.md](SOURCES.md), and the
+[project history](../../reports/PROJECT_SUMMARY_THROUGH_EXP009.md).
 
-## Objective
+Implement and execute EXP010 through one valid scientific challenger submission,
+terminal score monitoring and a short decision report, subject to the plan's
+integrity, no-op, catastrophic-loss and resource stops. Improve on EXP009 G
+**.357**. EXP001–009 are closed. Preserve G; do not restart historical
+reconstruction, EXP007, a fusion-weight sweep or full-model GLACIER adaptation.
 
-Improve the .357 EXP009 G pipeline by learning how much to trust its **actual
-candidate-level spectrum matches**. Keep the candidate set, EXP008 parent and
-pretrained GLACIER checkpoint frozen. Use multiview evidence to score candidates,
-not to choose a global fusion weight.
+This handoff becomes an execution instruction when invoked by the user. Its
+preparation starts no jobs. Standing autonomous execution and private submission
+preferences apply within this plan when invoked; do not ask for routine permission
+again. Public publication, purchases and new account/legal acceptance are outside
+scope. Use one execution branch and preserve unrelated files.
 
-Frozen parent:
+Train one XGBoost pairwise candidate scorer on frozen GLACIER matching strengths
+and baseline evidence. It replaces fixed fusion inside supported top-32 positions.
+Any supported candidate can become first. Do not apply the old fusion afterward.
 
-- EXP009 G notebook version 4, submission 56675553, public MRR@25 .357;
-- notebook SHA-256
-  `c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa`;
-- output SHA-256
-  `5a0d3866028ba24b7fad07cc63d69c8b824d74b687a2fff361b068669d649754`;
-- pretrained checkpoint SHA-256
-  `5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11`.
+Implement inside this directory and reference shared assets. Configuration is a
+specification, not an existing runner. Build a thin resumable Python runner with
+`preflight`, `split`, `profile`, `features`, `fit`, `confirm`, `package`, `submit`,
+`monitor`, and `report` stages. Record actual commands in STATUS.md once available.
+Keep launchers thin. Commit scientific inputs and implementation before scored
+runs, checkpoint caches, and record input/output/config/code hashes per stage.
 
-Read first: [`../../reports/PROJECT_SUMMARY_THROUGH_EXP009.md`](../../reports/PROJECT_SUMMARY_THROUGH_EXP009.md),
-[`../exp009/reports/SHORT_REPORT.md`](../exp009/reports/SHORT_REPORT.md), and
-[`../exp007/reports/EXP006_REVIEW.md`](../exp007/reports/EXP006_REVIEW.md).
+Run B/G through actual EXP008/009 inference with explicit reference-exclusion
+adapters; do not substitute legacy A/H2 caches. Freeze splits before outcomes;
+manual analysis belongs to development. Keep EXP004 confirmation sealed. Old
+NP250 is exposed diagnostic evidence, not fresh confirmation. Its scarcity must
+not block the experiment. Follow the exact candidate/ranking/fallback contract.
 
-## First four active hours: error analysis
+Use the scheduler, one H100 at a time, no A6000, within the configured ceilings.
+Profile before scaling; only prescribed metadata-based downscaling is allowed.
+Adapt EXP008/009 private packaging and monitoring without reusing their live-state
+files. Keep zero DataLoader subprocesses and a bounded graph cache. Verify
+that disabled C exactly reproduces G locally and in the notebook.
 
-1. Reconcile Git, owned jobs and the three frozen hashes. Do not reconstruct an
-   old notebook or alter the champion.
-2. Create a new molecule-identity split registry. Training, development and
-   confirmation identities must be disjoint from one another. Exclude every
-   prior confirmation identity and every identity exposed during feature or
-   threshold design. EXP004 confirmation remains sealed.
-3. Run frozen B and G over one bounded labelled analysis cohort and save complete
-   candidate lists, not only top choices. Report answer presence before mass
-   filtering, after filtering and in top 32; B/G reciprocal rank; and paired
-   deltas with intervals. Missing answers score zero.
-4. For B/G-discordant queries, inspect only features available at inference:
-   per-view and per-energy cosine, matched-peak and matched-intensity fractions,
-   score margin, high/low-mass match, state consistency, view variance,
-   consensus count, direct/analogue/fragment support and frozen B ranks/scores.
-   Keep acquisition metadata separate from evidence aggregation.
-5. Write a short error table: where G wins, where it loses, which signals differ,
-   and how much oracle headroom exists with the same candidates. If there are too
-   few informative candidate-present errors or no repeatable observable signal,
-   stop before fitting and report that result.
+Select tree count on development full-list MRR. Freeze C before opening new
+confirmation once. Mixed proxy results are diagnostic, not an automatic veto.
+Submit valid nonidentical C unless an explicit stop applies. Use private assets,
+an internet-disabled dynamic notebook and its exact validated version. Monitor
+to a numeric score or terminal failure. Persist service polling with state-change
+logs, bounded retries and idempotent reconciliation.
 
-This phase fills EXP009's missing labelled B/G/T diagnostic gap. T is a retained
-comparison, not a new adaptation target.
-
-## Candidate scorer
-
-Freeze predicted spectra and candidate pools before fitting. Build one compact
-candidate-level table from the features above. Start with a simple regularized
-linear or shallow boosted scorer; use one ranking objective and one fixed feature
-set. Optimize candidates within each query, with emphasis on same-formula hard
-rivals, but score the complete list for evaluation.
-
-Use three strict partitions:
-
-- **training:** fit model parameters only;
-- **development:** choose the feature set, model family and stopping point;
-- **confirmation:** open once for the frozen scorer and compare B, G and the new
-  scorer C over every query.
-
-Primary evidence is paired full-list C−G MRR@25 with missing answers set to zero.
-Also report hit rates and strata by candidate presence, B/G disagreement,
-adduct/polarity, number of views, energy availability and baseline rank. Do not
-select on a favourable subset.
-
-This differs from the failed historical rankers. EXP002 learned from generic
-fingerprint and retrieval features, then failed publicly. EXP004 changed
-negative preferences and agreement summaries. EXP005 routed between complete
-rankers using thresholds. EXP010 instead models the residual error of the
-already successful .357 system from frozen GLACIER's peak-level match quality
-and cross-view consistency. It neither changes GLACIER weights nor searches a
-new global B/G fusion coefficient.
-
-## Limits and decision points
-
-- Initial analysis: four active hours, CPU first; at most one GPU if frozen
-  predictions cannot be reused.
-- First local cycle: at most eight H100-hours and 24 active wall-clock hours.
-- Reuse one loaded GLACIER model and cached predictions. Scorer inference must
-  add no more than 10 minutes and 2 GiB host memory to the champion notebook;
-  target total Kaggle runtime below 75 minutes, leaving wide room under the
-  nine-hour limit.
-- Keep shortlist K=32, GLACIER checkpoint, peak tolerance, energy set and B
-  assets fixed. No fusion-weight sweep and no full-model adaptation.
-- Stop after the one frozen confirmation read. A useful local screen is at least
-  +.005 paired MRR over G with no broad critical-stratum collapse; report the
-  interval and counts rather than treating the threshold as proof.
-- Prepare an early submission within 36 active hours if C is reproducible,
-  changes predictions for a substantive set of rows, passes integrity checks
-  and does not show material confirmation harm. Make one scientific submission,
-  then diagnose transfer before any follow-up. Do not tune to repeated public
-  scores.
-
-## Separate coverage priority
-
-Maintain a parallel accounting table for answers absent from the source
-catalogue, lost by mass filtering and dropped before top 32. Do **not** add
-candidates or generated structures in this scorer experiment. G can only rerank
-what B supplies. Genuinely absent-structure recovery is a separate strategic
-project and remains high priority because EXP001 measured a large catalogue
-effect.
-
-## Required handoff artifacts
-
-Return the split manifest, frozen parent hashes, feature schema, labelled B/G/T
-diagnostic table, scorer configuration, complete local comparison, runtime
-profile, notebook/output hashes if submitted, receipt, and a short decision:
-promote, revise once for a named mechanism, or close. Preserve failures and do
-not relabel plans as measurements.
+Finish with owned work terminal or an exact resumable external dependency.
+Write `reports/SHORT_REPORT.md`: B/G/C comparisons, public outcome, losses and
+gains, coverage, exposure, runtime, resources and the next investment. Promote
+C only if its public score exceeds .357; retain G regardless. Update project
+status/index and relevant community evidence, validate and commit. Final response:
+score, decision, report path, commit. Do not stop after writing another plan.

@@ -1,0 +1,259 @@
+{
+  "experiment": "exp010",
+  "protocol_version": "1.0-design",
+  "state": "planned_not_started",
+  "plan": "experiments/exp010/PLAN.md",
+  "entrypoint": "experiments/exp010/START_AGENT.md",
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010",
+  "execution_requires_user_invocation": true,
+  "new_scientific_arms": [
+    "C"
+  ],
+  "controls": [
+    "B",
+    "G"
+  ],
+  "baseline": {
+    "b_manifest": "experiments/exp008/manifests/champion.json",
+    "g_manifest": "experiments/exp009/manifests/champion.json",
+    "g_score": 0.357,
+    "g_submission_id": 56675553,
+    "g_version": 4,
+    "g_notebook_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+    "glacier_checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+    "retrain_base": false
+  },
+  "cohorts": {
+    "seed": 20260929,
+    "hash_rule": "sha256(UTF8(exp010|20260929|purpose|canonical_identity)); ascending hex, identity tie break",
+    "targets": {
+      "training": 8192,
+      "development": 512,
+      "confirmation": 512
+    },
+    "training_downscale": [
+      4096,
+      2048
+    ],
+    "min_development": 128,
+    "min_confirmation": 128,
+    "min_informative_training_identities": 256,
+    "source_balance": "one hashed source per identity; deterministic round-robin",
+    "regimes": [
+      "R1",
+      "R2"
+    ],
+    "max_local_views": 16,
+    "analysis_development_prefix": 128,
+    "profile_queries": 32,
+    "stress_queries": 16,
+    "np250": "exposed_diagnostic_only_excluded_from_C_fit",
+    "sealed_exp004": "exclude_membership_only_never_hydrate",
+    "exposure_sources": [
+      "manifests/splits_manifest.json",
+      "manifests/exp002/splits.json",
+      "manifests/exp003/inventory_and_split.json",
+      "experiments/exp004/manifests/cohorts.json",
+      "experiments/exp009/manifests/adaptation_split.json"
+    ],
+    "additional_exposure_inventory_required": [
+      "EXP004 NP wrapup assignments",
+      "EXP008 known public fitted-asset identity membership",
+      "recorded manual exposure"
+    ]
+  },
+  "ranking": {
+    "shortlist_k": 32,
+    "parent_order": "G",
+    "supported_positions_only": true,
+    "tail": "preserve_G_after_32",
+    "tie_break": "G_position",
+    "post_model_fusion": false,
+    "output_cutoff": 25,
+    "min_supported_candidates": 2,
+    "fallback": "exact_G_with_reason",
+    "all_equal_fallback": true,
+    "any_nonfinite_prediction_fallback": true
+  },
+  "matching": {
+    "energy_grid": [
+      10,
+      20,
+      40
+    ],
+    "peak_tolerance_da": 0.01,
+    "precursor_exclusion_da": 0.01,
+    "cosine_intensity_power": 0.5,
+    "fraction_intensities": "raw_positive_after_G_filtering",
+    "high_mass_precursor_fraction": 0.5,
+    "energy_tie_break": "ascending_grid",
+    "state_aggregation": "mean_views_then_mean_states"
+  },
+  "features": {
+    "schema_version": "exp010-v1",
+    "ordered_names": [
+      "b_rank",
+      "g_rank",
+      "b_score",
+      "b_score_minus_max",
+      "b_fp_ranker_score",
+      "b_analogue_ranker_score",
+      "candidate_direct",
+      "query_max_direct",
+      "baseline_fragment",
+      "cosine_e10",
+      "cosine_e20",
+      "cosine_e40",
+      "missing_e10",
+      "missing_e20",
+      "missing_e40",
+      "g_cosine",
+      "cosine_margin_other",
+      "state_min",
+      "state_max",
+      "state_std",
+      "mean_within_state_view_std",
+      "observed_matched_peak_fraction",
+      "observed_matched_intensity_fraction",
+      "predicted_matched_intensity_fraction",
+      "observed_high_mass_matched_intensity_fraction",
+      "supported_view_fraction",
+      "log1p_view_count",
+      "log1p_state_count",
+      "positive_view_fraction",
+      "inferred_neutral_mass"
+    ],
+    "optional_nan": [
+      "cosine_e10",
+      "cosine_e20",
+      "cosine_e40"
+    ],
+    "missing_masks": {
+      "cosine_e10": "missing_e10",
+      "cosine_e20": "missing_e20",
+      "cosine_e40": "missing_e40"
+    },
+    "required_finite": "all_non_optional_columns",
+    "prohibited": [
+      "query_identity",
+      "query_source",
+      "regime",
+      "answer_formula",
+      "answer_structure",
+      "answer_membership_flags"
+    ],
+    "singleton_other_margin": 0.0
+  },
+  "model": {
+    "library": "xgboost",
+    "version": "pin_in_preflight",
+    "objective": "rank:pairwise",
+    "tree_method": "hist",
+    "device": "cpu",
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "n_estimators": 500,
+    "reg_lambda": 10.0,
+    "min_child_weight": 5.0,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "n_jobs": 8,
+    "random_state": 20260929,
+    "lambdarank_pair_method": "mean",
+    "lambdarank_num_pair_per_sample": 8,
+    "group": "identity_x_regime",
+    "group_weights": "equal_source_then_identity_then_informative_regime; mean_one",
+    "fit_groups": "supported_positive_and_negative_present",
+    "fit_count": 1
+  },
+  "selection": {
+    "tree_prefixes": [
+      25,
+      50,
+      75,
+      100,
+      125,
+      150,
+      175,
+      200,
+      225,
+      250,
+      275,
+      300,
+      325,
+      350,
+      375,
+      400,
+      425,
+      450,
+      475,
+      500
+    ],
+    "criterion": "mean_R1_R2_source_macro_full_query_MRR25",
+    "tie_tolerance": 1e-12,
+    "tie_break": "fewest_trees",
+    "confirmation_reads": 1,
+    "refit_after_selection": false,
+    "bootstrap_resamples": 2000,
+    "bootstrap_unit": "canonical_identity_keep_regimes_and_views_together"
+  },
+  "submission": {
+    "scientific_arms": 1,
+    "no_op": "all_development_R1_R2_and_visible_top25_identical_to_G",
+    "catastrophic_loss_veto": {
+      "requires_both_regimes": true,
+      "delta_identity_mrr_lte": -0.03,
+      "paired_ci95_upper_lt": 0.0,
+      "min_confirmation_identities_per_regime": 256
+    },
+    "all_stratum_superiority_required": false,
+    "public_gain_investment_target": 0.01,
+    "promote_only_score_gt": 0.357,
+    "private_assets_only": true,
+    "internet_at_inference": false,
+    "runtime_fraction_of_verified_limit_max": 0.75,
+    "ram_fraction_of_verified_limit_max": 0.75,
+    "recheck_service_limits_and_quota": true
+  },
+  "limits": {
+    "manual_error_analysis_active_hours": 4,
+    "dependency_repair_hours": 2,
+    "first_submission_target_active_hours": 72,
+    "closure_target_working_days": 5,
+    "local_h100_hours": 24,
+    "concurrent_local_gpus": 1,
+    "cpu_workers": 8,
+    "ram_gib_per_job": 48,
+    "cpu_only_summed_job_hours": 72,
+    "incremental_disk_gib": 100,
+    "download_gib": 5,
+    "local_gpu_budget_headroom_fraction": 0.25,
+    "kaggle_gpu_hours": 12,
+    "kaggle_notebook_executions": 4,
+    "accepted_submission_attempts": 3,
+    "infrastructure_repairs": 2,
+    "poll_seconds": 60,
+    "dataloader_workers": 0,
+    "graph_cache_structures": 512
+  },
+  "tests": {
+    "prior_owned_suite_receipt": "experiments/exp009/manifests/test_validation.json",
+    "new_tests_path": "experiments/exp010/tests",
+    "required": [
+      "official_scorer_parity",
+      "canonical_overlap",
+      "reference_overlap_deliberate_failure",
+      "exclusion_before_topk",
+      "cache_mask_invalidation",
+      "disabled_C_G_parity",
+      "baseline_rank_ge5_to_top1",
+      "partial_support_positions",
+      "ties_and_fallbacks",
+      "tail_preservation",
+      "absent_positive_and_zero_denominators",
+      "group_weighting",
+      "full_list_tree_selection",
+      "unseen_ids_variable_counts"
+    ]
+  }
+}

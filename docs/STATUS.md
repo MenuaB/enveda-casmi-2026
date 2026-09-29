@@ -1,5 +1,14 @@
 # Experiment 001 execution status
 
+2026-09-29 design update: **EXP010 ready for implementation, not executed.**
+The [plan](../experiments/exp010/PLAN.md), [configuration](../experiments/exp010/config.json)
+and [execution handoff](../experiments/exp010/START_AGENT.md) define one learned
+candidate scorer replacing G's fusion within supported top-32 positions. Explicit
+R1/R2 exclusions, new C splits, exposed NP diagnostics, one fit, confirmation and
+bounded private submission are specified. No new jobs, fits or submissions;
+design budget used zero. EXP009 G .357 remains champion. Exact next inspection:
+`cat experiments/exp010/START_AGENT.md`. Routine progress belongs in EXP010 status.
+
 Current continuation (2026-09-29): **EXP001--EXP009 are closed.** Pretrained MSG GLACIER G
 scored **.357** (submission 56675553), improving the frozen .341 EXP008 baseline
 by .016. Competition-adapted T scored .353 (submission 56672232), so adaptation
