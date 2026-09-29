@@ -1,0 +1,31 @@
+{
+  "experiment": "EXP009",
+  "arm": "G",
+  "role": "current_working_deployment_champion",
+  "public_score": 0.357,
+  "submission_id": 56675553,
+  "kernel": "menoobedrosian/exp009-g-glacier",
+  "version": 4,
+  "notebook_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/g/exp009_g.ipynb",
+  "notebook_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+  "submission_sha256": "5a0d3866028ba24b7fad07cc63d69c8b824d74b687a2fff361b068669d649754",
+  "glacier_checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+  "glacier_source_commit": "708148c2a8eb0c32120644436fefd2fe90cd2214",
+  "glacier_source_archive_sha256": "9051b3296186fba56c76b977e2d63ba4bb4d049c3cc7e6cdd98c8e7417645a1e",
+  "parent_experiment": "EXP008",
+  "parent_score": 0.341,
+  "parent_submission_id": 56576504,
+  "parent_notebook_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
+  "score_gain_vs_parent": 0.016,
+  "comparison_arm_t_score": 0.353,
+  "comparison_arm_t_submission_id": 56672232,
+  "selection": "highest measured B/G/T public MRR; G beat B by .016 and T by .004",
+  "shortlist_k": 32,
+  "fusion": {
+    "rrf_k": 10,
+    "baseline_weight": 0.75,
+    "learned_weight": 0.25
+  },
+  "public_split_only": true,
+  "no_individual_glacier_component_attribution": true
+}

@@ -47,9 +47,9 @@ claim to have read every forum or Discord message.
 | CI-016 | Submission and fragmentation lessons | locally supported | Structure-dependent ranking; conflicting proxies |
 | CI-017 | Possible fragment calibration offset | unverified lead | Future tight-tolerance scoring |
 | CI-018 | Enveda-180 eligibility and mobility | host clarified | Enveda-180 allowed; CCS unavailable |
-| CI-019 | Public notebook reproducibility | measured .341 | EXP008 champion |
+| CI-019 | Public notebook reproducibility | measured .341 | EXP008 parent baseline |
 | CI-020 | Host permits open MSG-trained models | actionable; exact checkpoint question pending | EXP009 checkpoint selection |
-| CI-021 | GLACIER MSG model and adaptation | measured .353 for adapted T | EXP009 new champion |
+| CI-021 | GLACIER MSG model and adaptation | measured G .357 / T .353 | EXP009 champion G |
 | CI-022 | FIORA-OS instrument limitations | deferred | Later complementary evidence |
 | CI-023 | PubChemLite bounded catalog | deferred | Candidate-absent recovery |
 | CI-024 | Ranker-first error visualization | diagnostic | Candidate-present failure analysis |
@@ -427,21 +427,24 @@ claim to have read every forum or Discord message.
   MSG training/contrastive configurations. Dangerous integration defaults include
   NIST checkpoint paths, high worker counts and unknown-instrument→Orbitrap fallback.
   The CE parser does not itself convert energy units.
-- September 29 local result: EXP009 pinned the official MSG checkpoint and
+- September 29 final result: EXP009 pinned the official MSG checkpoint and
   source, then trained a competition-adapted T checkpoint on 3,823 spectra from
   1,949 identities after excluding exposed diagnostic/confirmation identities.
-  T fused predicted spectra at 10/20/40 eV with the frozen .341 baseline and
-  scored **.353** (submission 56672232). This is a +.012 full-pipeline public
-  gain and clears the preregistered +.010 investment target.
-- Attribution limit: T simultaneously adds learned graph fragmentation,
-  adduct/instrument/energy conditioning and competition adaptation. The
-  pretrained G arm must score before adaptation can be isolated. Validation
-  loss and visible-fixture changes are not substitutes for that G/T comparison.
+  Pretrained G scored **.357** (submission 56675553), +.016 over the frozen .341
+  baseline. Competition-adapted T scored **.353** (submission 56672232), +.012
+  over baseline but −.004 versus G. Both clear the preregistered +.010
+  baseline-gain target; G is the measured champion and this adaptation recipe
+  did not add to direct pretrained transfer.
+- Attribution limit: G adds learned graph fragmentation plus adduct, instrument
+  and energy conditioning together. T−G isolates the adapted checkpoint under
+  the same integration, but the small public difference does not prove
+  adaptation is universally harmful or guarantee private-set ordering.
 - Deployment lesson: six workers each holding an effectively unbounded graph
   cache caused two code-grader RAM failures. A single worker with a bounded
   512-structure cache completed and scored. A diagnostic bug also compared two
   baseline controls and falsely reported zero changed rows; the corrected T
-  comparison is 388 changed rows and six changed top candidates.
+  comparison is 387 changed rows/six changed top candidates for G and 388/six
+  for T.
 - Counterevidence: [NP diagnostics discussion](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/742055)
   contains a participant's small ICEBERG feature gain and offline/public reversal
   for a fingerprint fine-tune. Their result motivates full-list marginal MRR
@@ -515,5 +518,6 @@ claim to have read every forum or Discord message.
 - The strongest new external evidence is the host's CCS exclusion and
   Enveda-180 permission. The strongest new scientific lead is fragmentation
   parsimony, but its reported offline gain failed publicly in the reporting
-  participant's pipeline. EXP009's independently scored .353 result is stronger
-  evidence for learned fragmentation in our own pipeline.
+  participant's pipeline. EXP009's independently scored G .357 and T .353 are
+  stronger evidence for learned fragmentation in our own pipeline; pretrained
+  G is retained because the bounded adaptation did not improve it.

@@ -29,3 +29,13 @@
   equivalent. Explicitly map timsTOF/TOF names to the checkpoint's QTOF family;
   retain Orbitrap and IT-FT families only where the acquisition label supports
   that mapping. Unknown instruments are excluded rather than silently mapped.
+
+## 2026-09-29 — final selection
+
+- Promote pretrained G version 4, submission 56675553, at .357. It improves the
+  frozen B reference by .016 and exceeds adapted T by .004.
+- Preserve T version 2 at .353 as evidence that the bounded full-model
+  competition adaptation retained most of G's gain but did not improve it.
+- Close the phase. Do not sweep the fixed fusion weight or repeat the same
+  adaptation recipe. Any later adaptation must use a fresh molecule-disjoint
+  evaluation and a materially different, more conservative or ranking-aware fit.

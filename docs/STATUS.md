@@ -1,13 +1,13 @@
 # Experiment 001 execution status
 
-Current continuation (2026-09-27): **EXP009 execution active.** The exact .341
-EXP008 champion remains the measured baseline. Frozen G version 2 is queued on
-Kaggle after one pre-scientific torch-runtime repair; a persistent monitor owns
-validation and submission. T preprocessing completed, and Slurm job 297814 is
-mining fixed B-ranked negatives before the bounded adaptation job. See
-`experiments/exp009/STATUS.md` for hashes, job history, budgets and resume state.
-No EXP009 score is claimed yet. Earlier entries below are historical. Local Git
-only; no remote backup configured.
+Current continuation (2026-09-29): **EXP009 complete.** Pretrained MSG GLACIER G
+scored **.357** (submission 56675553), improving the frozen .341 EXP008 baseline
+by .016. Competition-adapted T scored .353 (submission 56672232), so adaptation
+did not improve on G. G is the working champion. No jobs, monitors, pending
+submissions or execution blockers remain. See the
+[final report](../experiments/exp009/reports/SHORT_REPORT.md) and
+[champion manifest](../experiments/exp009/manifests/champion.json). Local Git
+only; no remote backup is configured. Earlier entries below are historical.
 
 Previous continuation (2026-09-26, 11:05 UTC): **EXP008 complete.** Public
 reproduction scored .341 (new best; prior .296), legacy adapter .293 and A .278.
