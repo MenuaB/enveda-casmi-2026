@@ -47,7 +47,7 @@ def main() -> None:
     # precisely the names used by later frozen cells and the private-asset lookup.
     namespace = {"__name__": "__main__", "os": os, "sys": sys, "glob": glob,
                  "subprocess": subprocess, "time": time, "T_START": time.time(),
-                 "find": lambda name: lookup[name]}
+                 "find": lambda name: lookup[name], "COMP": str(args.test.parent.resolve())}
     for index, cell in enumerate(notebook["cells"]):
         if cell["cell_type"] != "code" or index == 4:
             continue

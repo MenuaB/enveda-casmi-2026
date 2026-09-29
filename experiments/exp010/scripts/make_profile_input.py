@@ -30,6 +30,12 @@ def main() -> None:
     result = pd.concat(parts, ignore_index=True)
     output = PRIVATE / "profile"; output.mkdir(parents=True, exist_ok=True)
     pq.write_table(pa.Table.from_pandas(result, preserve_index=False), output / "test.parquet", compression="zstd")
+    train_link = output / "train.parquet"
+    if train_link.exists() or train_link.is_symlink():
+        if train_link.resolve() != source.resolve():
+            raise RuntimeError(f"refusing to replace unexpected profile train path: {train_link}")
+    else:
+        train_link.symlink_to(source)
     pd.DataFrame({"molecule_id": profile_ids, "smiles": ""}).to_csv(output / "sample_submission.csv", index=False)
     (output / "selection.json").write_text(json.dumps({"identities": profile_ids, "selection": "first 32 lexicographic frozen development identities; metadata-only"}, indent=2) + "\n")
 
