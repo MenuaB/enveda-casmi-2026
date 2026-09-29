@@ -92,7 +92,7 @@ def preflight(_: argparse.Namespace) -> dict[str, Any]:
     model = XGBRanker(objective="rank:pairwise", n_estimators=2, tree_method="hist", device="cpu", n_jobs=1,
                       lambdarank_pair_method="mean", lambdarank_num_pair_per_sample=1, random_state=1)
     model.fit(fixture, np.array([0, 1, 0, 1]), group=[2, 2])
-    prefixes = list(model.staged_predict(fixture))
+    prefixes = [model.predict(fixture, iteration_range=(0, trees)) for trees in (1, 2)]
     if len(prefixes) != 2 or not np.isfinite(prefixes[-1]).all():
         raise RuntimeError("XGBoost rank:pairwise staged-prediction fixture failed")
     parent = _parent_check(spec)
@@ -249,10 +249,10 @@ def fit(_: argparse.Namespace) -> dict[str, Any]:
     development = [r for r in rows if r["cohort"] == "development"]
     by_query: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in development: by_query[str(row["query_id"])].append(row)
-    staged = list(model.staged_predict(np.asarray([[float(row["feature"][name]) for name in names] for row in development], np.float32)))
+    development_matrix = np.asarray([[float(row["feature"][name]) for name in names] for row in development], np.float32)
     all_predictions: dict[int, dict[str, dict[str, float]]] = {}
     for trees in config()["selection"]["tree_prefixes"]:
-        values = staged[trees - 1]; pointer = 0; current: dict[str, dict[str, float]] = {}
+        values = model.predict(development_matrix, iteration_range=(0, trees)); pointer = 0; current: dict[str, dict[str, float]] = {}
         for query, group in by_query.items():
             current[query] = {str(row["candidate"]): float(values[pointer + i]) for i, row in enumerate(group)}; pointer += len(group)
         all_predictions[trees] = current
