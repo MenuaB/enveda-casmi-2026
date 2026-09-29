@@ -1,0 +1,33 @@
+{
+  "completed_utc": "2026-09-29T04:53:45.134931+00:00",
+  "slurm_job_id": "300500",
+  "source_checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+  "best_checkpoint": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/adaptation/training/best/best.ckpt",
+  "best_checkpoint_sha256": "851706bc3458c4a320ada2fc3529df1d2fea228bcff100b6ff4f6ba03b6bc2a2",
+  "best_val_loss": 0.43690308928489685,
+  "epochs_completed": 10,
+  "wall_seconds": 2015.1705363038927,
+  "train_rows_available": 3823,
+  "validation_rows_available": 482,
+  "train_trees": 3808,
+  "validation_trees": 481,
+  "learning_rate": 1e-05,
+  "microbatch": 4,
+  "gradient_accumulation": 4,
+  "effective_batch": 16,
+  "trainable_parameters": 15105694,
+  "negative_audit": {
+    "identities": 2193,
+    "with_five": 2162,
+    "with_fewer_than_five": 31,
+    "without_negatives": 6,
+    "same_formula_selected": 9907
+  },
+  "fragmentability_audit": {
+    "unique_decoys_checked": 10611,
+    "decoy_assignments_removed": 1,
+    "identities_without_decoys_after_filter": 6
+  },
+  "torch": "2.11.0+cu128",
+  "gpu": "NVIDIA H100 80GB HBM3"
+}

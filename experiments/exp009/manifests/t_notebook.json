@@ -1,0 +1,10 @@
+{
+  "arm": "T",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/t/exp009_t.ipynb",
+  "notebook_sha256": "174acc142333789c0a1c08b835efb951530dff0876ff289af2d64b316147b34b",
+  "kernel": "menoobedrosian/exp009-t-glacier",
+  "checkpoint_name": "glacier_t_best.ckpt",
+  "checkpoint_sha256": "851706bc3458c4a320ada2fc3529df1d2fea228bcff100b6ff4f6ba03b6bc2a2",
+  "parent_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
+  "checkpoint_dataset": "menoobedrosian/exp009-glacier-t-checkpoint"
+}
