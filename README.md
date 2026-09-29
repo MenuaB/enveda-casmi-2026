@@ -1,11 +1,12 @@
 # CASMI experiment 001: establish the evidence for the next research decision
 
-Current overview: [competition, findings and project structure through EXP005](reports/PROJECT_SUMMARY_THROUGH_EXP005.md).
-EXP005 is complete: [report](experiments/exp005/reports/SHORT_REPORT.md) and
-[status](experiments/exp005/STATUS.md). Neither router passed its first gate.
-Latest completed work: [EXP006 baseline audit](experiments/exp006/reports/SHORT_REPORT.md).
-Next: [EXP007 plan and agent instructions](experiments/exp007/START_AGENT.md),
-planned but not executed; [analysis motivating it](experiments/exp007/reports/EXP006_REVIEW.md).
+Current overview: [project summary through EXP009](reports/PROJECT_SUMMARY_THROUGH_EXP009.md).
+EXP009 G is the working champion at **.357** (submission **56675553**, notebook
+version 4). EXP008 .341 and EXP009 T .353 are preserved comparisons. EXP007 was
+never executed and is superseded as the next priority. Historical failed
+selections and notebook reconstruction remain closed; EXP004 confirmation is
+sealed. The next development-cycle handoff is the
+[GLACIER-aware candidate scorer](experiments/exp010/START_AGENT.md).
 New experiments follow the [contained directory layout](EXPERIMENTS.md).
 The reusable [community insights register](docs/COMMUNITY_INSIGHTS.md) preserves
 ideas and negative results across experiments, including deferred work.

@@ -33,5 +33,6 @@ GPU-hours over six notebook executions, four accepted submission attempts, and
 about 4.7 GiB private storage. No owned Slurm jobs, notebook monitors, pending
 submissions or unresolved execution blockers remain.
 
-Next phase, if authorized: build from G .357. Do not repeat the same adaptation
-or tune the frozen fusion weight against the public leaderboard.
+Next development-cycle handoff: [EXP010](../exp010/START_AGENT.md), a
+GLACIER-aware candidate scorer built from G .357. Do not repeat the same
+adaptation or tune the frozen fusion weight against the public leaderboard.

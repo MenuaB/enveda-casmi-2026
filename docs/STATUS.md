@@ -1,13 +1,15 @@
 # Experiment 001 execution status
 
-Current continuation (2026-09-29): **EXP009 complete.** Pretrained MSG GLACIER G
+Current continuation (2026-09-29): **EXP001--EXP009 are closed.** Pretrained MSG GLACIER G
 scored **.357** (submission 56675553), improving the frozen .341 EXP008 baseline
 by .016. Competition-adapted T scored .353 (submission 56672232), so adaptation
-did not improve on G. G is the working champion. No jobs, monitors, pending
-submissions or execution blockers remain. See the
-[final report](../experiments/exp009/reports/SHORT_REPORT.md) and
-[champion manifest](../experiments/exp009/manifests/champion.json). Local Git
-only; no remote backup is configured. Earlier entries below are historical.
+did not improve on G. G notebook version 4 is the working champion. EXP007 was
+never executed and is superseded; its multiview idea remains backlog evidence,
+not a result. No jobs, monitors or pending submissions remain. See the
+[project summary](../reports/PROJECT_SUMMARY_THROUGH_EXP009.md),
+[champion manifest](../experiments/exp009/manifests/champion.json), and
+[next-cycle handoff](../experiments/exp010/START_AGENT.md). Local Git only; no
+remote backup is configured. Earlier entries below are historical.
 
 Previous continuation (2026-09-26, 11:05 UTC): **EXP008 complete.** Public
 reproduction scored .341 (new best; prior .296), legacy adapter .293 and A .278.

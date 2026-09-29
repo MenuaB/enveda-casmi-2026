@@ -1,6 +1,6 @@
 # EXP007 status
 
-2026-09-26: **analysis and plan ready; execution not started**.
+2026-09-29: **unexecuted and superseded as the next priority**.
 
 - Evidence base: completed EXP006 revision `c06589e`; input hashes in
   `manifests/review_inputs.json`. Corrected retrospective auxiliary metrics are
@@ -19,7 +19,9 @@
   documentation/retrospective aggregate-analysis task.
 - Known prerequisite: cap16 changes one NP identity's historical raw input;
   rebaseline it and any affected draws uniformly before comparison.
-- No planning blocker. Next action: execute [START_AGENT.md](START_AGENT.md).
-  First inspection: `git status --short`, then reconcile existing job receipts.
+- Do not execute this historical plan by default. Its fixed-candidate multiview
+  design is retained for the
+  [EXP010 scorer handoff](../exp010/START_AGENT.md), which replaces it as the
+  current next step.
 - Latest planning commit: `git log -1 --format='%h %s' -- experiments/exp007`.
 - Remote backup: none configured; local commits only.

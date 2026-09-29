@@ -348,7 +348,7 @@ claim to have read every forum or Discord message.
   the individual heuristic settings as leads, not established improvements.
 - Local update: EXP009's competition-adapted GLACIER arm changed 388/400
   visible-fixture top-25 rows and scored **.353**, +.012 over the frozen .341
-  EXP008 baseline (submission 56672232). This independently supports the broad
+  EXP008 baseline (T submission 56672232). This independently supports the broad
   connectivity-sensitive learned-fragmentation direction, not the participant's
   specific hand-crafted ablation or any claimed universal offline threshold.
 
@@ -376,7 +376,10 @@ claim to have read every forum or Discord message.
 
 - September 26 source review: [Ahmed's v3](https://www.kaggle.com/code/ahmedberatozer/casmi26-v3-inference) ranked first in the score-descending notebook API listing, but four dataset references were inaccessible/blank in downloaded metadata. Numeric notebook score was not returned. [Denpugovkin's notebook](https://www.kaggle.com/code/denpugovkin/casmi-2026-protected-bio-db-tail), fourth in that listing, had accessible dynamic source and public dependencies.
 - Verified source fact: the latter's current executable code is a two-ranker blend with weak-direct-evidence routing, despite a title suggesting a biological-database tail. EXP008 reproduces that exact executable source, with a worker cap and provenance receipt only. Do not describe its title or another author's claimed score as our result.
-- Status: reproduction running in EXP008; append measured score when available. Private source hashes and exact derivative are in EXP008 manifests. The current leaderboard leader was .425 when read; that is not the notebook's verified score.
+- Historical status resolved: EXP008 completed the reproduction at .341. Private
+  source hashes and the exact derivative are in EXP008 manifests. The .425
+  leaderboard leader observed during source review was not this notebook's
+  verified score.
 
 - 2026-09-26 EXP008 measured update for CI-008/019: the privately reproduced
   Denpugovkin dynamic two-ranker source scored **.341** (submission 56576504),
@@ -408,7 +411,9 @@ claim to have read every forum or Discord message.
   Exact training lineage and redistribution terms still identify the usable asset.
 - Related host reply: [competition training models may be open-sourced](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/743236#3528347).
   This makes competition adaptation a practical path to a reproducible component.
-- Status: actionable for EXP009 acquisition, not a completed license/weight audit.
+- Status: used for EXP009 acquisition; exact source, checkpoint and license
+  provenance were pinned. This general permission does not resolve every
+  checkpoint-specific question.
 - September 29 update: a new [checkpoint-specific GLACIER eligibility question](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra/discussion/744338)
   identifies the official repository's MassSpecGym weights as distinct from its
   NIST checkpoints. It had no organizer reply when accessed. CI-020 remains the

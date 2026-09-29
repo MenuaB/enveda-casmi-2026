@@ -2,6 +2,15 @@
 
 ## Current experiment organization and authorization
 
+- 2026-09-29: EXP001--EXP009 are closed. The authoritative state is
+  `reports/PROJECT_SUMMARY_THROUGH_EXP009.md`. EXP009 G is champion at .357
+  (submission 56675553, notebook version 4); EXP008 .341 and EXP009 T .353 are
+  comparison artifacts. EXP007 was never executed and is superseded as the next
+  priority. Keep failed selections closed, EXP004 confirmation sealed, and do
+  not resume historical notebook reconstruction. The planning-only next-cycle
+  handoff is `experiments/exp010/START_AGENT.md`; it does not itself launch work.
+  Dated continuation notes below are historical.
+
 - 2026-09-26: EXP009 is designed at `experiments/exp009/PLAN.md`; start/resume
   instructions are `experiments/exp009/START_AGENT.md`. Design preparation starts
   no jobs or submissions. When invoked for execution, follow its bounded G/T

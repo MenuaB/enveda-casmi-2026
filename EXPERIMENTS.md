@@ -1,6 +1,6 @@
 # Experiment directory map
 
-Project overview: [competition, results and structure through EXP005](reports/PROJECT_SUMMARY_THROUGH_EXP005.md).
+Project overview: [competition, results and structure through EXP009](reports/PROJECT_SUMMARY_THROUGH_EXP009.md).
 
 The current Git project root is
 `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
@@ -16,9 +16,10 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP004 | [Completed report](experiments/exp004/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp004/README.md) |
 | EXP005 | [Completed report: neither router passed](experiments/exp005/reports/SHORT_REPORT.md) | [Contained experiment directory](experiments/exp005/README.md) |
 | EXP006 | [Completed baseline audit](experiments/exp006/reports/SHORT_REPORT.md) | [Analysis and reporting caveats](experiments/exp007/reports/EXP006_REVIEW.md) |
-| EXP007 | Multiview comparison paused by user on 2026-09-26 | [Unexecuted plan](experiments/exp007/README.md) |
+| EXP007 | Unexecuted; superseded as the next priority | [Preserved multiview plan](experiments/exp007/README.md) |
 | EXP008 | [Completed: new public best .341](experiments/exp008/reports/SHORT_REPORT.md) | [Working baseline](experiments/exp008/manifests/champion.json) |
 | EXP009 | [Completed: pretrained GLACIER wins at .357](experiments/exp009/reports/SHORT_REPORT.md) | [Working champion](experiments/exp009/manifests/champion.json) |
+| EXP010 | Planned next cycle: GLACIER-aware candidate scorer | [Execution handoff](experiments/exp010/START_AGENT.md) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

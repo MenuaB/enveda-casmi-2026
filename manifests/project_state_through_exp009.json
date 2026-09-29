@@ -1,0 +1,49 @@
+{
+  "closed_utc_date": "2026-09-29",
+  "authoritative_summary": "reports/PROJECT_SUMMARY_THROUGH_EXP009.md",
+  "champion": {
+    "experiment": "EXP009",
+    "arm": "G",
+    "public_mrr_at_25": 0.357,
+    "submission_id": 56675553,
+    "submission_status": "complete",
+    "kernel": "menoobedrosian/exp009-g-glacier",
+    "notebook_version": 4,
+    "notebook_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+    "submission_sha256": "5a0d3866028ba24b7fad07cc63d69c8b824d74b687a2fff361b068669d649754",
+    "checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+    "hashes_verified_utc_date": "2026-09-29"
+  },
+  "comparisons": [
+    {
+      "experiment": "EXP008",
+      "arm": "B",
+      "public_mrr_at_25": 0.341,
+      "submission_id": 56576504,
+      "submission_status": "complete",
+      "notebook_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063"
+    },
+    {
+      "experiment": "EXP009",
+      "arm": "T",
+      "public_mrr_at_25": 0.353,
+      "submission_id": 56672232,
+      "submission_status": "complete",
+      "notebook_sha256": "e5ee2f486267338f3372c1f0e7257a4c5f829230f7332180e61ef6ef57566037",
+      "submission_sha256": "d9e4c5d14f36d92dfbe0aa66445205427e4b840e1d005553acdc6ef52915d677",
+      "checkpoint_sha256": "851706bc3458c4a320ada2fc3529df1d2fea228bcff100b6ff4f6ba03b6bc2a2"
+    }
+  ],
+  "historical_state": {
+    "exp004_confirmation": "sealed",
+    "exp007": "unexecuted_and_superseded_as_next_priority",
+    "historical_notebook_reconstruction": "closed",
+    "exp009_labelled_full_list_b_g_t_diagnostics": "not_produced"
+  },
+  "execution_state": {
+    "owned_slurm_jobs": [],
+    "experiment_monitors": [],
+    "pending_submissions": []
+  },
+  "next_handoff": "experiments/exp010/START_AGENT.md"
+}

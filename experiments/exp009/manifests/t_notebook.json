@@ -4,7 +4,7 @@
   "notebook_sha256": "e5ee2f486267338f3372c1f0e7257a4c5f829230f7332180e61ef6ef57566037",
   "kernel": "menoobedrosian/exp009-t-glacier",
   "checkpoint_name": "glacier_t_best.ckpt",
-  "checkpoint_sha256": "851706bc7a8493d58e6bd27af53e831414ab523c58872d302f5bd05afe7c32ad",
+  "checkpoint_sha256": "851706bc3458c4a320ada2fc3529df1d2fea228bcff100b6ff4f6ba03b6bc2a2",
   "parent_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
   "checkpoint_dataset": "menoobedrosian/exp009-glacier-t-checkpoint"
 }
