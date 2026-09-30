@@ -112,7 +112,7 @@ def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict
             import pv_fp
             energy = np.asarray([engine.parse_ce(value) for value in sub.collision_energy_ev.values], np.float32)
             logits = pv_fp.molecule_logits(models, specs, sub.precursor_mz.values.astype(np.float32), list(sub.adduct.astype(str)), list(sub.instrument_type.astype(str)), energy, modes)
-            pos = {int(value): item for item, value in enumerate(identities)}; take = np.asarray([pos.get(int(value), -1) for value in candidates]); has = take >= 0
+            pos = {int(value): item for item, value in enumerate(identities)}; take = np.asarray([pos.get(int(value), -1) for value in candidates], dtype=np.int64); has = take >= 0
             rec.update(target=target, cand=candidates, zlog=None if logits is None else logits.astype(np.float32), specs=specs, mode=float(np.mean(modes)), modes=modes,
                        adducts=list(sub.adduct.astype(str)), precursors=list(sub.precursor_mz.astype(float)), instruments=list(sub.instrument_type.astype(str)),
                        ana=analogue("all", prepared), anapol=analogue("pos", [query for query, sign in zip(prepared, signs) if sign == 1]) + analogue("neg", [query for query, sign in zip(prepared, signs) if sign == -1]))
