@@ -42,6 +42,7 @@ def main() -> None:
         parts.append(receipt["raw_sha256"])
         with raw_path.open("rb") as stream: payload = pickle.load(stream)
         keys = payload["pool"]["keys"]
+        catalog_keys = set(map(str, keys))
         for rec in payload["recs"]:
             mid = str(rec["mid"]); context = payload["context"][mid]; b = unique_order(rec["cand"], payload["baseline"][mid], keys); g = payload["orders"][mid]
             b_keys, g_keys = [str(keys[item]) for item in b], [str(keys[item]) for item in g]
@@ -50,6 +51,15 @@ def main() -> None:
             state_count = len(set(zip(rec.get("adducts", []), rec.get("instruments", []))))
             positive_fraction = float(np.mean(np.asarray(rec.get("modes", [])) > 0)) if len(rec.get("modes", [])) else 0.0
             answer_supported = any(str(keys[candidate]) == context["identity"] and candidate in payload["evidence"].get(mid, {}) for candidate in b[:32])
+            coverage = {
+                "valid_query": bool(len(rec["cand"])),
+                "catalog_answer_present": context["identity"] in catalog_keys,
+                # Parent B's frozen catalog contains no query-source candidate
+                # removal, so this category is explicitly false for this arm.
+                "local_source_excluded": False,
+                "mass_answer_present": context["identity"] in b_keys,
+                "top32_answer_present": context["identity"] in b_keys[:32],
+            }
             for candidate in b[:32]:
                 index = raw_pos[candidate]; values = payload["evidence"].get(mid, {}).get(candidate)
                 feature = {name: float("nan") for name in names}
@@ -66,7 +76,8 @@ def main() -> None:
                 rows.append({"query_id": mid, **context, "candidate": str(keys[candidate]), "supported": supported,
                              "answer": int(str(keys[candidate]) == context["identity"]), "answer_in_supported": answer_supported,
                              "candidate_count": len(b[:32]), "g_position": g_pos.get(candidate, len(g) + 1),
-                             "answer_identity": context["identity"], "b_order": b_keys, "g_order": g_keys, "feature": feature})
+                             "answer_identity": context["identity"], "b_order": b_keys, "g_order": g_keys,
+                             **coverage, "feature": feature})
     path = output / "rows.jsonl"
     path.write_text("".join(json.dumps(row, allow_nan=True, separators=(",", ":")) + "\n" for row in rows))
     receipt = {"schema_version": spec["features"]["schema_version"], "rows": len(rows), "rows_sha256": digest(path),
