@@ -33,6 +33,14 @@ def main() -> None:
     output = args.output.resolve(); output.mkdir(parents=True, exist_ok=False); os.chdir(output)
     notebook = json.loads(NOTEBOOK.read_text())
     lookup: dict[str, str] = {"test.parquet": str(args.test.resolve()), "sample_submission.csv": str(args.sample.resolve())}
+    # Exact archived EXP008 B inputs take precedence over legacy public copies
+    # with the same basename.  In particular, B needs the 31-column rank_train.
+    b_assets = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/adaptation/b_assets")
+    for name in ("rank_train.npz", "sim_rank_rows_nofp.npz", "fp_single_s2.pt", "fp_merged_m1.pt"):
+        path = b_assets / name
+        if not path.is_file():
+            raise RuntimeError(f"missing frozen B asset: {path}")
+        lookup[name] = str(path)
     roots = [
         Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_003/kaggle_private_deployment_assets"),
         ROOT / "data/external/public_analogue/2026-09-17", ROOT / "data/raw",
@@ -67,7 +75,7 @@ def main() -> None:
             code += "TRAIN=find('train.parquet'); TEST=find('test.parquet'); SAMPLE=find('sample_submission.csv')\n"
         if "fp_models = sorted(glob.glob('/kaggle/input/**/fp_*.pt', recursive=True))" in code:
             code = code.replace("fp_models = sorted(glob.glob('/kaggle/input/**/fp_*.pt', recursive=True))",
-                                "fp_models = [find('fp_model_s2.pt'), find('fp_merged_m1.pt')]")
+                                "fp_models = [find('fp_single_s2.pt'), find('fp_merged_m1.pt')]")
         path = output / f"cell_{index}.py"; path.write_text(code)
         print(f"running cell {index}", flush=True)
         exec(compile(code, str(path), "exec"), namespace)
