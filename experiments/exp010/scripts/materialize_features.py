@@ -43,6 +43,7 @@ def main() -> None:
             raw_pos = {int(candidate): index for index, candidate in enumerate(rec["cand"])}; maximum = float(np.max(payload["baseline"][mid])) if len(rec["cand"]) else 0.0
             state_count = len(set(zip(rec.get("adducts", []), rec.get("instruments", []))))
             positive_fraction = float(np.mean(np.asarray(rec.get("modes", [])) > 0)) if len(rec.get("modes", [])) else 0.0
+            answer_supported = any(str(keys[candidate]) == context["identity"] and candidate in payload["evidence"].get(mid, {}) for candidate in b[:32])
             for candidate in b[:32]:
                 index = raw_pos[candidate]; values = payload["evidence"].get(mid, {}).get(candidate)
                 feature = {name: float("nan") for name in names}
@@ -57,6 +58,8 @@ def main() -> None:
                     feature.update(values); feature.update({"missing_e10": float(not np.isfinite(feature["cosine_e10"])), "missing_e20": float(not np.isfinite(feature["cosine_e20"])), "missing_e40": float(not np.isfinite(feature["cosine_e40"]))})
                 supported = bool(values) and all(np.isfinite(feature[name]) for name in names if name not in spec["features"]["optional_nan"])
                 rows.append({"query_id": mid, **context, "candidate": str(keys[candidate]), "supported": supported,
+                             "answer": int(str(keys[candidate]) == context["identity"]), "answer_in_supported": answer_supported,
+                             "candidate_count": len(b[:32]), "g_position": g_pos.get(candidate, len(g) + 1),
                              "answer_identity": context["identity"], "b_order": b_keys, "g_order": g_keys, "feature": feature})
     path = output / "rows.jsonl"
     path.write_text("".join(json.dumps(row, allow_nan=True, separators=(",", ":")) + "\n" for row in rows))
