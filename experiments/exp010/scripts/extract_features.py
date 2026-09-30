@@ -125,7 +125,9 @@ def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict
 def main() -> None:
     parser = argparse.ArgumentParser(); parser.add_argument("--shard", type=int, required=True); parser.add_argument("--limit-identities", type=int); args = parser.parse_args()
     suffix = f"-smoke{args.limit_identities}" if args.limit_identities else ""
-    output = PRIVATE / "features" / "parts" / f"shard-{args.shard}{suffix}"; output.mkdir(parents=True, exist_ok=False)
+    part_root = PRIVATE / "features" / "parts" / f"shard-{args.shard}{suffix}"
+    attempt = os.environ.get("SLURM_JOB_ID", "manual")
+    output = part_root / f"attempt-{attempt}"; output.mkdir(parents=True, exist_ok=False)
     engine, runtime, lookup = prepare_parent_modules(output / "modules")
     all_assignments = pq.read_table(PRIVATE / "execution/assignments.parquet").to_pandas()
     assignments = all_assignments.copy(); query = pq.read_table(PRIVATE / "execution/query_spectra.parquet").to_pandas()
@@ -176,7 +178,9 @@ def main() -> None:
     pvr, _ = engine.fit_pv_rankers(lookup["rank_train.npz"]); s_pv = engine.score_molecules(all_recs, pvr, ["base"], use_fp=True); baseline, _ = engine.adaptive_blend_scores(s_pv, s_ours, all_recs)
     orders, evidence, diagnostics = __import__("casmi_exp010.glacier_evidence", fromlist=["rerank_with_evidence"]).rerank_with_evidence(all_recs, baseline, engine.POOL, lookup["glacier_msg_best.ckpt"], runtime)
     with (output / "raw.pkl").open("wb") as stream: pickle.dump({"recs": all_recs, "context": context, "s_pv": s_pv, "s_ours": s_ours, "baseline": baseline, "orders": orders, "evidence": evidence, "pool": {key: engine.POOL[key] for key in ("keys", "smiles", "mass")}, "diagnostics": diagnostics}, stream, protocol=5)
-    (output / "receipt.json").write_text(json.dumps({"shard": args.shard, "queries": len(context), "diagnostics": diagnostics, "raw_sha256": digest(output / "raw.pkl")}, indent=2) + "\n")
+    receipt = {"shard": args.shard, "queries": len(context), "diagnostics": diagnostics, "raw_sha256": digest(output / "raw.pkl"), "path": str(output)}
+    (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    temporary = part_root / "latest.json.tmp"; temporary.write_text(json.dumps(receipt, indent=2) + "\n"); temporary.replace(part_root / "latest.json")
 
 
 if __name__ == "__main__": main()

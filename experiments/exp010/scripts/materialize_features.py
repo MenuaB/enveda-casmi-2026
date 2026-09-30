@@ -33,8 +33,14 @@ def main() -> None:
     spec = json.loads((EXP / "config.json").read_text()); names = spec["features"]["ordered_names"]
     output = PRIVATE / "features"; output.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, object]] = []
+    parts = []
     for shard in range(spec["limits"]["concurrent_local_gpus"]):
-        with (output / "parts" / f"shard-{shard}" / "raw.pkl").open("rb") as stream: payload = pickle.load(stream)
+        receipt_path = output / "parts" / f"shard-{shard}" / "latest.json"
+        if not receipt_path.is_file(): raise RuntimeError(f"shard {shard} has no successful receipt")
+        receipt = json.loads(receipt_path.read_text()); raw_path = Path(receipt["path"]) / "raw.pkl"
+        if digest(raw_path) != receipt["raw_sha256"]: raise RuntimeError(f"shard {shard} raw cache hash mismatch")
+        parts.append(receipt["raw_sha256"])
+        with raw_path.open("rb") as stream: payload = pickle.load(stream)
         keys = payload["pool"]["keys"]
         for rec in payload["recs"]:
             mid = str(rec["mid"]); context = payload["context"][mid]; b = unique_order(rec["cand"], payload["baseline"][mid], keys); g = payload["orders"][mid]
@@ -64,7 +70,7 @@ def main() -> None:
     path = output / "rows.jsonl"
     path.write_text("".join(json.dumps(row, allow_nan=True, separators=(",", ":")) + "\n" for row in rows))
     receipt = {"schema_version": spec["features"]["schema_version"], "rows": len(rows), "rows_sha256": digest(path),
-               "supported_rows": sum(bool(row["supported"]) for row in rows), "parent_parts": [digest(output / "parts" / f"shard-{i}" / "raw.pkl") for i in range(spec["limits"]["concurrent_local_gpus"])]}
+               "supported_rows": sum(bool(row["supported"]) for row in rows), "parent_parts": parts}
     (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
 
 
