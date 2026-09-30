@@ -1,6 +1,6 @@
 # EXP010 status
 
-2026-09-30 — **CLOSED UNDER THE FROZEN LOCAL GPU BUDGET; G .357 retained.**
+2026-09-30 — **ACTIVE; resource ceiling expanded by explicit user instruction.**
 
 - Parent: EXP009 G .357, submission 56675553, v4.
 - Scope: one learned candidate scorer; fixed B candidates and GLACIER weights.
@@ -28,7 +28,13 @@
   frozen GLACIER checkpoint; B control changed zero rows and G produced normal
   non-no-op changes. Receipts and hashes are in
   `manifests/profile_completion.json`.
-- PLAN S2 mandates a resource stop if the smallest allowed plan exceeds budget.
+- The original PLAN S2 resource stop remains valid evidence: the smallest plan
+  exceeded its former 24-H100-hour cap. On 2026-09-30 the user explicitly
+  authorized an amendment to 80 summed H100-hours, up to four independent H100
+  shards, and 60 wall-hours per job. The amended plan is committed before any
+  predictive feature outcome. Shards must remain identity/regime-disjoint and
+  merge under one frozen cache receipt before the one C fit.
+- Under the original ceiling, PLAN S2 mandated a resource stop because
   The smallest frozen workload is 2,048 training + 512 development + 512
   confirmation identities in both R1/R2 regimes: 6,144 parent query-regimes.
   The lower measured marginal rate projects 30.467 H100-hours plus only one
@@ -36,11 +42,9 @@
   maximum-view stress envelope is 76.927 hours. This already exceeds the
   23.054 H100-hours remaining from the fixed 24-hour budget.
 - No C feature extraction, fit, confirmation-label read, deployment, Kaggle
-  notebook execution, submission or score occurred. This is a resource stop,
-  not a scientific result or an asset/integrity failure. EXP009 G .357
-  (submission 56675553) remains champion.
-- Resume requires an explicit new local-GPU budget and a revised, committed plan;
-  then retain the frozen cohort/configuration and restart at reference-safe R1/R2
-  feature extraction. Do not reopen EXP001–009 or replace B/G assets.
+  notebook execution, submission or score has occurred. EXP009 G .357
+  (submission 56675553) remains champion while execution resumes at
+  reference-safe R1/R2 feature extraction. Do not reopen EXP001–009 or replace
+  B/G assets.
 - EXP001–009 stay closed; EXP004 confirmation stays sealed.
 - Local Git only; no remote backup configured. Unrelated Slurm logs preserved.

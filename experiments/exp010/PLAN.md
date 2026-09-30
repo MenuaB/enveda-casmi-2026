@@ -42,6 +42,18 @@ establish saved-output parity before extracting their features.
 
 ## S0–S2: preflight, cohorts and cost
 
+### Resource amendment — 2026-09-30
+
+The original 24-H100-hour ceiling produced an S2 resource stop after the two
+exact-parent profiles. The user explicitly authorized up to **80 summed
+H100-hours**, up to **four concurrent H100s** for independent frozen workload
+shards, and up to **60 wall-hours per job**. This changes scheduling capacity,
+not the scientific design: cohorts, parent bytes, R1/R2 exclusions, feature
+schema, single fit, selection and confirmation contract remain frozen. Shards
+must have disjoint identity/regime membership, stable-hash manifests and a
+single merged cache receipt before fitting. Do not distribute a single parent
+query across GPUs or change parent ordering to obtain speed.
+
 Review shared community memory, owned jobs, current competition/service limits
 and quotas. Resolve and pin one XGBoost version in an isolated execution environment
 and prepare its offline wheel. Root .venv has no XGBoost installed. Allow two hours
