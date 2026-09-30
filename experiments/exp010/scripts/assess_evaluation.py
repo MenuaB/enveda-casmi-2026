@@ -46,11 +46,16 @@ def main() -> None:
         grouped[str(row["query_id"])].append(row)
     coverage = Counter()
     oracle_credit = actual_g = actual_c = 0.0
+    coverage_count = 0
     for group in grouped.values():
-        first = group[0]; c_rows = [row for row in evaluation["groups"][str(first["cohort"])]["rows"] if row["identity"] == first["identity"] and row["regime"] == first["regime"]]
+        first = group[0]
+        if str(first["cohort"]) not in {"development", "confirmation"}:
+            continue
+        c_rows = [row for row in evaluation["groups"][str(first["cohort"])]["rows"] if row["identity"] == first["identity"] and row["regime"] == first["regime"]]
         if len(c_rows) != 1:
             raise RuntimeError(f"evaluation alignment failure for {first['query_id']}")
         result = c_rows[0]
+        coverage_count += 1
         bucket = error_bucket({**first, "c_mrr": result["c_mrr"]})
         coverage[bucket] += 1
         actual_g += float(result["g_mrr"]); actual_c += float(result["c_mrr"])
@@ -59,9 +64,9 @@ def main() -> None:
         elif bucket == "supported_top32_rank_error":
             supported_positions = [index for index, row in enumerate(group[0]["g_order"][:32]) if row in {item["candidate"] for item in group if item["supported"]}]
             oracle_credit += 1.0 / (min(supported_positions) + 1) if supported_positions else 0.0
-    outcome["coverage"] = {"denominator": len(grouped), "buckets": dict(sorted(coverage.items())),
-                           "g_mrr": actual_g / len(grouped), "c_mrr": actual_c / len(grouped),
-                           "oracle_earliest_supported_g_position_mrr": oracle_credit / len(grouped)}
+    outcome["coverage"] = {"denominator": coverage_count, "buckets": dict(sorted(coverage.items())),
+                           "g_mrr": actual_g / coverage_count, "c_mrr": actual_c / coverage_count,
+                           "oracle_earliest_supported_g_position_mrr": oracle_credit / coverage_count}
     dev_changed = sum(int(value["changed_rows"]) for value in outcome["development"].values())
     outcome["decision"] = {
         "catastrophic_confirmation_veto": catastrophic,
