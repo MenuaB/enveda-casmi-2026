@@ -1,6 +1,6 @@
 # EXP010 status
 
-2026-09-30 — **BLOCKED BEFORE FEATURE EXTRACTION; no C fit or submission.**
+2026-09-30 — **ACTIVE; corrected frozen B/G profile running.**
 
 - Parent: EXP009 G .357, submission 56675553, v4.
 - Scope: one learned candidate scorer; fixed B candidates and GLACIER weights.
@@ -50,3 +50,16 @@
   substitute.
 - EXP001–009 stay closed; EXP004 confirmation stays sealed.
 - Local Git only; no remote backup configured. Unrelated Slurm logs preserved.
+
+## Resumption update — 2026-09-30
+
+- The apparent 25-versus-31 ranker blocker was a local profile-harness lookup
+  error: it resolved an old same-named EXP001 `rank_train.npz` first. EXP009's
+  archived B asset is present, hash-verified, and has the required 31 columns.
+  The earlier terminal profile remains preserved as an invalidated harness run,
+  not scientific evidence.
+- Job `303265` is running the corrected 32-query profile on one H100 (8 CPUs,
+  48 GiB, two-hour cap). It pins the archived B assets and the EXP009 GLACIER
+  source/dependency runtime. Monitor with `squeue -j 303265` and
+  `tail -f /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs/profile-303265.out`.
+- No C model, confirmation score, Kaggle execution, or new submission exists.
