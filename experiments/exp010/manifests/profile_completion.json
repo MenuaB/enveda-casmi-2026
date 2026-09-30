@@ -1,0 +1,61 @@
+{
+  "stage": "profile",
+  "status": "completed_exact_parent_then_resource_stop",
+  "created_utc": "2026-09-30T10:50:00Z",
+  "frozen_parent": {
+    "g_notebook_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+    "glacier_checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+    "b_rank_train_sha256": "41ccec87fba5f8ab255aaf5a723567f25bd766064265c5cc2b83ba2cf15f57f8",
+    "b_rank_train_columns": 31
+  },
+  "profiles": [
+    {
+      "job_id": "303265",
+      "selection": "32 first lexicographic frozen development identities; metadata-only",
+      "queries": 32,
+      "retained_spectra": 234,
+      "elapsed_seconds": 998,
+      "peak_rss_kib": 6628300,
+      "receipt_sha256": "18309ee5e660c7ede11e23cd7d696f06dd4cb84fc8e04504bd465649a1bcef43",
+      "g_supported_candidates": 696,
+      "g_scored_views": 4433,
+      "g_changed_rows": 25,
+      "g_changed_top1": 1,
+      "legacy_control_changed_rows": 0
+    },
+    {
+      "job_id": "303442",
+      "selection": "16 largest frozen development view groups; stable-hash ties; metadata-only",
+      "queries": 16,
+      "retained_spectra": 256,
+      "elapsed_seconds": 960,
+      "peak_rss_kib": 13426648,
+      "receipt_sha256": "e45fae39a3725e06015cd4da1a0c97498ce0468286a7d347a5828da117cb92fe",
+      "g_supported_candidates": 449,
+      "g_scored_views": 6510,
+      "g_changed_rows": 15,
+      "g_changed_top1": 0,
+      "legacy_control_changed_rows": 0
+    }
+  ],
+  "budget_accounting": {
+    "all_profile_jobs": ["302587", "302589", "302591", "302593", "303235", "303265", "303442"],
+    "elapsed_seconds_total": 3405,
+    "h100_hours_used": 0.9458333333,
+    "h100_hours_remaining": 23.0541666667,
+    "configured_h100_hours": 24,
+    "smallest_allowed_feature_workload": {
+      "training_identities": 2048,
+      "development_identities": 512,
+      "confirmation_identities": 512,
+      "reference_regimes": 2,
+      "parent_query_regimes": 6144
+    },
+    "measured_marginal_seconds_per_query": {"initial_profile": 17.78125, "stress_profile": 36.0},
+    "lower_envelope_projected_hours_with_one_cold_start": 30.467,
+    "lower_envelope_hours_with_25pct_headroom": 38.084,
+    "stress_envelope_projected_hours_with_25pct_headroom": 76.927
+  },
+  "decision": "PLAN S2 resource stop: even the lowest measured-throughput projection for the smallest permitted 2048/512/512 R1/R2 workload exceeds the remaining 23.054 local H100-hours before C fitting. Do not extract features, fit C, read confirmation labels, deploy, or submit.",
+  "g_preserved": {"public_mrr_at_25": 0.357, "submission_id": 56675553}
+}

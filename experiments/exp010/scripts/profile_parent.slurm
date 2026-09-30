@@ -13,7 +13,8 @@ cd "$ROOT"
 mkdir -p /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
 export PYTHONPATH="$ROOT:$ROOT/experiments/exp010:$ROOT/experiments/exp009:$ROOT/experiments/exp009/compat:/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/deps:/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/sources/ms-pred/src"
+PROFILE_DIR=${PROFILE_DIR:-/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/profile}
 exec .uv-analogue/bin/python experiments/exp010/scripts/profile_parent.py \
-  --test /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/profile/test.parquet \
-  --sample /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/profile/sample_submission.csv \
+  --test "$PROFILE_DIR/test.parquet" \
+  --sample "$PROFILE_DIR/sample_submission.csv" \
   --output /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs/profile-${SLURM_JOB_ID}

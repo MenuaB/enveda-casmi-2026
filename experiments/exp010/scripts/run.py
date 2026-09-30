@@ -188,12 +188,16 @@ def split(_: argparse.Namespace) -> dict[str, Any]:
 def profile(_: argparse.Namespace) -> dict[str, Any]:
     if not (EXP / "manifests/split.json").exists():
         raise RuntimeError("split must complete before profile")
+    completed = EXP / "manifests/profile_completion.json"
+    if completed.exists():
+        return json.loads(completed.read_text())
     split_receipt = json.loads((EXP / "manifests/split.json").read_text())
-    # No outcome is read: this is only a conservative bookkeeping projection until actual 32-query B/G extraction.
-    result = {"stage": "profile", "created_utc": now(), "git_head": git_head(), "status": "awaiting_actual_parent_profile",
+    # No outcome is read: launch the frozen-parent harness before deciding whether
+    # any B/G feature cache fits the configured resource ceiling.
+    result = {"stage": "profile", "created_utc": now(), "git_head": git_head(), "status": "parent_profile_required",
               "profile_queries": config()["cohorts"]["profile_queries"], "stress_queries": config()["cohorts"]["stress_queries"],
               "frozen_split_sha256": sha256(EXP / "manifests/split.json"), "counts": split_receipt["counts"],
-              "decision": "do not start full feature extraction until instrumented actual B/G 32-query profile records runtime/RAM"}
+              "decision": "do not start feature extraction until profile_parent records standard and stress B/G runtime/RAM"}
     atomic_json(EXP / "manifests/profile.json", result)
     return result
 

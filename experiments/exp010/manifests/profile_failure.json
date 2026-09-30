@@ -27,5 +27,6 @@
     "reason": "exact EXP008 parent ranker output parity unavailable",
     "prohibited_repair": ["feature padding", "feature truncation", "legacy ranker substitution", "using EXP009 adaptation assets"]
   },
-  "resume_dependency": "Recover hash-verifiable exact EXP008 v1 ranker assets and their 31-column feature contract from the private Kaggle attachment/archive, then rerun the 32-query profile before R1/R2 extraction."
+  "resume_dependency": "Superseded: the exact archived 31-column EXP008 asset was located and the corrected profiles 303265 and 303442 completed. This failure remains preserved as an invalidated local basename-lookup error; see profile_completion.json for the subsequent resource stop.",
+  "superseded_by": "experiments/exp010/manifests/profile_completion.json"
 }

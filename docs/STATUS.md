@@ -1,14 +1,16 @@
 # Experiment 001 execution status
 
-2026-09-30 EXP010 execution update: **blocked before C fitting; G .357 retained.**
-The frozen 32-query parent profile reached B ranker prediction but the locally
-pinned ranker expects 25 features while the exact dynamic B feature path emits
-31. No padding, ranker substitution, C fit, confirmation read, Kaggle execution
-or submission occurred. The complete failure receipt and exact resume dependency
-are in [EXP010's short report](../experiments/exp010/reports/SHORT_REPORT.md).
-Resource use was 0.0875 local H100-hours; 23.9125 hours remain in EXP010's
-budget. Recover the hash-verifiable EXP008 v1 ranker attachment before rerunning
-the profile. This supersedes the following planning-only note.
+2026-09-30 EXP010 execution update: **closed by its explicit local resource
+stop; G .357 retained.** The apparent 25/31-column B-ranker issue was a local
+basename lookup error and is preserved as invalidated infrastructure evidence.
+Two corrected frozen B/G profiles completed (32 standard queries and 16
+maximum-view stress queries), using the exact 31-column archived B asset and
+GLACIER parent. The smallest permitted R1/R2 workload projects to 38.084
+H100-hours with required headroom while 23.054 remain in the fixed 24-hour
+budget. Therefore no C extraction/fit, confirmation read, Kaggle execution or
+submission was allowed. See [EXP010's report](../experiments/exp010/reports/SHORT_REPORT.md)
+and [profile receipt](../experiments/exp010/manifests/profile_completion.json).
+This supersedes the following planning-only note.
 
 2026-09-29 design update: **EXP010 ready for implementation, not executed.**
 The [plan](../experiments/exp010/PLAN.md), [configuration](../experiments/exp010/config.json)
