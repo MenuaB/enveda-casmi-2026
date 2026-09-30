@@ -114,11 +114,10 @@ def rerank_with_evidence(recs: list[dict[str, Any]], baseline_scores: dict[str, 
         if learned:
             for candidate, values in candidate_evidence.items():
                 values["cosine_margin_other"] = float(learned[candidate] - max((score for other, score in learned.items() if other != candidate), default=learned[candidate])) if len(learned) > 1 else 0.0
-        supported_positions = [index for index, candidate in enumerate(base_order) if candidate in learned]
-        order = list(base_order)
-        if len(supported_positions) >= 2 and not np.allclose([learned[base_order[index]] for index in supported_positions], learned[base_order[supported_positions[0]]]):
-            arranged = sorted((base_order[index] for index in supported_positions), key=lambda candidate: (-learned[candidate], base_order.index(candidate)))
-            for index, candidate in zip(supported_positions, arranged, strict=True): order[index] = candidate
+        # The saved G control must use the parent's rank-reciprocal fusion, not
+        # a pure learned-score ordering.  C is the only arm permitted to change
+        # that contract.
+        order = runtime.rerank_supported_positions(base_order, learned, rrf_k=10, learned_weight=.25)
         orders[mid] = order; evidence[mid] = candidate_evidence
         changed += order != base_order; changed_top1 += bool(order) and order[0] != base_order[0]
     diagnostic.update({"queries": len(orders), "supported_candidates": supported_candidates, "scored_views": scored_views,

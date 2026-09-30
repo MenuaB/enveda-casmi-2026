@@ -10,7 +10,8 @@ set -Eeuo pipefail
 ROOT=/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 cd "$ROOT"
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
-export PYTHONPATH="$ROOT:$ROOT/experiments/exp010:$ROOT/.venv/lib/python3.13/site-packages"
-.uv-exp010/bin/python experiments/exp010/scripts/materialize_features.py
-.uv-exp010/bin/python experiments/exp010/scripts/run.py --stage features
-.uv-exp010/bin/python experiments/exp010/scripts/run.py --stage fit
+export PYTHONPATH="$ROOT:$ROOT/experiments/exp010:$ROOT/.uv-exp010/lib/python3.13/site-packages:$ROOT/.venv/lib/python3.13/site-packages"
+PYTHON_EXEC=/opt/conda/bin/python
+"$PYTHON_EXEC" experiments/exp010/scripts/materialize_features.py
+"$PYTHON_EXEC" experiments/exp010/scripts/run.py --stage features
+"$PYTHON_EXEC" experiments/exp010/scripts/run.py --stage fit
