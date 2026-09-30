@@ -24,6 +24,14 @@ def test_candidate_at_baseline_rank_five_can_become_first_without_fusion():
     assert order == ["e", "d", "c", "b", "a", "tail"]
 
 
+def test_only_b_prefix_candidates_can_move_g_positions():
+    g = ["x", "a", "b", "c", "d", "tail"]
+    b = ["a", "b", "c", "d", "e"]
+    order, reason = c_order(g, {"a", "b", "c", "d", "e"}, {"a": 0, "b": .1, "c": .2, "d": .3, "e": 1}, b_order=b)
+    assert reason == "reranked"
+    assert order == ["x", "d", "c", "b", "a", "tail"]
+
+
 def test_partial_support_and_tail_are_preserved():
     g = ["a", "u", "b", "v", "tail"]
     order, _ = c_order(g, {"a", "b"}, {"a": 0, "b": 1}, k=4)

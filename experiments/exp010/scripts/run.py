@@ -262,7 +262,7 @@ def fit(_: argparse.Namespace) -> dict[str, Any]:
         all_predictions[trees] = current
     evaluation = []
     for query, group in by_query.items():
-        first = group[0]; evaluation.append({"query_id": query, "query_source": first["query_source"], "g_order": first["g_order"], "supported": [r["candidate"] for r in group if r["supported"]], "answer_identity": first["answer_identity"]})
+        first = group[0]; evaluation.append({"query_id": query, "query_source": first["query_source"], "g_order": first["g_order"], "b_order": first["b_order"], "supported": [r["candidate"] for r in group if r["supported"]], "answer_identity": first["answer_identity"]})
     chosen, prefix_scores = choose_prefix(evaluation, all_predictions, config()["selection"]["tree_prefixes"])
     output = PRIVATE / "model"; output.mkdir(parents=True, exist_ok=True); model_path = output / "ranker.json"; model.save_model(model_path)
     prediction_path = output / "development_predictions.json"; atomic_json(prediction_path, all_predictions[chosen])

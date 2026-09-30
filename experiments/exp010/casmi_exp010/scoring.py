@@ -15,17 +15,21 @@ class ContractError(ValueError):
     """The fixed ordering/evaluation contract has been violated."""
 
 
-def c_order(g_order: Sequence[str], supported: Iterable[str], predicted: dict[str, float], *, k: int = 32) -> tuple[list[str], str]:
-    """Permute only supported positions of G's unique K-prefix, or return G exactly."""
+def c_order(g_order: Sequence[str], supported: Iterable[str], predicted: dict[str, float], *, b_order: Sequence[str] | None = None, k: int = 32) -> tuple[list[str], str]:
+    """Permute G positions occupied by supported candidates from B's unique prefix."""
     order = [str(x) for x in g_order]
     if len(order) != len(set(order)):
         raise ContractError("G order must already be stable and identity-unique")
-    prefix = order[:min(k, len(order))]
+    b = [str(x) for x in (b_order if b_order is not None else order)]
+    if len(b) != len(set(b)):
+        raise ContractError("B order must already be stable and identity-unique")
+    prefix = b[:min(k, len(b))]
     support = set(map(str, supported))
-    positions = [i for i, candidate in enumerate(prefix) if candidate in support]
+    g_positions = {candidate: position for position, candidate in enumerate(order[:min(k, len(order))])}
+    candidates = [candidate for candidate in prefix if candidate in support and candidate in g_positions]
+    positions = [g_positions[candidate] for candidate in candidates]
     if len(positions) < 2:
         return order, "fewer_than_two_supported"
-    candidates = [prefix[i] for i in positions]
     values = np.asarray([predicted.get(candidate, np.nan) for candidate in candidates], dtype=float)
     if not np.isfinite(values).all():
         return order, "nonfinite_prediction"
@@ -65,7 +69,7 @@ def choose_prefix(rows: Sequence[dict[str, object]], predictions: dict[int, dict
     for trees in prefixes:
         current = []
         for row in rows:
-            order, _ = c_order(row["g_order"], row["supported"], predictions[trees].get(str(row["query_id"]), {}))
+            order, _ = c_order(row["g_order"], row["supported"], predictions[trees].get(str(row["query_id"]), {}), b_order=row.get("b_order"))
             mrr, _ = reciprocal_rank(str(row["answer_identity"]), order)
             current.append({"query_source": row["query_source"], "c_mrr": mrr})
         scores[int(trees)] = source_macro_mrr(current, "c")
