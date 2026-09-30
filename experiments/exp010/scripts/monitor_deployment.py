@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import argparse
 import hashlib
 import json
 import time
@@ -54,6 +55,9 @@ def validate(folder: Path) -> dict[str, object]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--push", action="store_true", help="push the frozen built notebook exactly once")
+    args = parser.parse_args()
     state_path = EXP / "manifests/live_c_v1.json"
     ledger = EXP / "manifests/events_c_v1.jsonl"
     state: dict[str, object] = json.loads(state_path.read_text()) if state_path.exists() else {"slug": SLUG, "version": VERSION}
@@ -61,6 +65,11 @@ def main() -> None:
         raise RuntimeError("refusing to monitor a different deployment")
     api = KaggleApi()
     api.authenticate()
+    if args.push and not state.get("kernel_pushed"):
+        response = as_json(api.kernels_push(str(PRIVATE / "notebooks/c")))
+        state["kernel_pushed"] = response
+        save(state_path, state)
+        event(ledger, "kernel_pushed", **response)
     started = time.monotonic()
     while time.monotonic() - started < 6 * 3600:
         submissions = [as_json(item) for item in api.competition_submissions(COMPETITION, page_size=20)]
