@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from casmi_exp010.scoring import ContractError, c_order, choose_prefix, error_bucket, group_weights
+from casmi_exp010.deployment import FEATURES, c_scores
 
 
 def test_disabled_or_unusable_c_is_exact_g():
@@ -63,6 +64,30 @@ def test_checkpoint_selection_uses_full_query_mrr_and_fewer_tree_tie():
     prediction = {25: {"q": {"x": 0, "a": 1}}, 50: {"q": {"x": 0, "a": 1}}}
     chosen, scores = choose_prefix(rows, prediction, [25, 50])
     assert chosen == 25 and scores[25] == scores[50] == 1
+
+
+def test_deployment_scores_only_permute_supported_b_prefix_g_positions():
+    class Model:
+        def predict(self, matrix, iteration_range):
+            assert matrix.shape == (2, len(FEATURES)) and iteration_range == (0, 25)
+            return np.array([0.0, 1.0])
+
+    evidence = {name: 0.1 for name in (
+        "cosine_e10", "cosine_e20", "cosine_e40", "g_cosine", "cosine_margin_other",
+        "state_min", "state_max", "state_std", "mean_within_state_view_std",
+        "observed_matched_peak_fraction", "observed_matched_intensity_fraction",
+        "predicted_matched_intensity_fraction", "observed_high_mass_matched_intensity_fraction",
+        "supported_view_fraction",
+    )}
+    rec = {"mid": "q", "cand": np.array([0, 1, 2]), "lib": np.ones(3), "frag": np.ones(3),
+           "specs": [(np.array([1.]), np.array([1.]))], "adducts": ["[M+H]+"],
+           "instruments": ["Orbitrap"], "modes": np.array([1.]), "target": 10.0}
+    scores, detail = c_scores([rec], {"q": np.array([3., 2., 1.])}, {"q": np.array([3., 2., 1.])},
+                              {"q": np.zeros(3)}, {"q": np.zeros(3)},
+                              {"q": {0: dict(evidence), 1: dict(evidence)}},
+                              {"keys": np.array(["a", "b", "c"])}, Model(), 25)
+    assert scores["q"].tolist() == [2., 3., 1.]
+    assert detail == {"changed_rows": 1, "changed_top1": 1, "fallback_rows": 0}
 
 
 @pytest.mark.parametrize(("row", "expected"), [
