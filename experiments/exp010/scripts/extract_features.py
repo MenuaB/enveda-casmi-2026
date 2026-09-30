@@ -165,12 +165,12 @@ def main() -> None:
             for mid, group in frame.groupby("molecule_id", sort=True):
                 identity = str(group.identity.iloc[0]); excluded = set()
                 if regime == "R2" and str(group.cohort.iloc[0]) == "training": excluded.add(int(engine.POOL["k2i"].get(identity, -1)))
-                # Content duplicates are explicitly removed below as candidate-free
-                # references; a duplicate that would alter a representative fails
-                # closed rather than silently using the cached source index.
                 copies = set(group.content_hash.astype(str)) & available_content if "content_hash" in group else set()
-                if copies: raise RuntimeError(f"{mid}: exact-content duplicate requires dedicated masked representative rebuild")
-                mols, recs = restricted_channels(engine, library, index, models, group, excluded); all_recs.extend(recs)
+                # Exact copies can change a representative. They are rare (and
+                # audited) but must rebuild the index before retrieval rather
+                # than filter after top-k selection.
+                query_index = source_index(engine, library, base_mask & ~np.isin(library["content"], list(copies))) if copies else index
+                mols, recs = restricted_channels(engine, library, query_index, models, group, excluded); all_recs.extend(recs)
                 context[mid] = {"identity": identity, "cohort": str(group.cohort.iloc[0]), "query_source": str(source), "regime": regime}
     engine.compute_frag(all_recs, 8); ours, blocks = engine.fit_rankers(lookup["sim_rank_rows_nofp.npz"]); s_ours = engine.score_molecules(all_recs, ours, blocks, use_fp=False)
     pvr, _ = engine.fit_pv_rankers(lookup["rank_train.npz"]); s_pv = engine.score_molecules(all_recs, pvr, ["base"], use_fp=True); baseline, _ = engine.adaptive_blend_scores(s_pv, s_ours, all_recs)
