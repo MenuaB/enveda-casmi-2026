@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from kaggle.api.kaggle_api_extended import KaggleApi
+from requests import HTTPError
 
 ROOT = Path(__file__).resolve().parents[3]
 EXP = ROOT / "experiments/exp010"
@@ -18,6 +19,7 @@ COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
 SLUG = "menoobedrosian/exp010-c-evidence-ranker"
 VERSION = 1
 MESSAGE = "EXP010 frozen C v1; learned fragmentation evidence ranker"
+MODEL_DATASET = "menoobedrosian/exp010-c-ranker"
 
 
 def as_json(value: object) -> dict[str, object]:
@@ -66,6 +68,18 @@ def main() -> None:
     api = KaggleApi()
     api.authenticate()
     if args.push and not state.get("kernel_pushed"):
+        assets = PRIVATE / "deployment_assets/c_ranker"
+        if not state.get("model_dataset"):
+            try:
+                response = api.dataset_create_new(str(assets), public=False, quiet=True)
+                state["model_dataset"] = {"action": "created", "response": as_json(response)}
+            except HTTPError as exc:
+                if exc.response is None or exc.response.status_code != 409:
+                    raise
+                response = api.dataset_create_version(str(assets), "EXP010 frozen C ranker", quiet=True)
+                state["model_dataset"] = {"action": "versioned", "response": as_json(response)}
+            save(state_path, state)
+            event(ledger, "model_dataset", dataset=MODEL_DATASET, **state["model_dataset"])
         response = as_json(api.kernels_push(str(PRIVATE / "notebooks/c")))
         state["kernel_pushed"] = response
         save(state_path, state)

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 EXP = ROOT / "experiments/exp010"
 PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010")
 PARENT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/g/exp009_g.ipynb")
+MODEL_DATASET = "menoobedrosian/exp010-c-ranker"
 
 
 def digest(path: Path) -> str:
@@ -41,22 +42,21 @@ def main() -> None:
     notebook = copy.deepcopy(json.loads(PARENT.read_text()))
     engine_index = next(index for index, cell in enumerate(notebook["cells"])
                         if "exp009_scores, glacier_diagnostics = exp009_glacier.rerank(" in "".join(cell["source"]))
-    model_cell = {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [],
-                  "source": ("%%writefile /kaggle/working/exp010_ranker.json\n" + model_path.read_text()).splitlines(keepends=True)}
     notebook["cells"][engine_index:engine_index] = [
         source_cell(EXP / "casmi_exp010/scoring.py", "exp010_ordering.py"),
         source_cell(EXP / "casmi_exp010/glacier_evidence.py", "exp010_evidence.py"),
         source_cell(EXP / "casmi_exp010/deployment.py", "exp010_deployment.py"),
-        model_cell,
     ]
-    engine_index += 4
+    engine_index += 3
     engine = "".join(notebook["cells"][engine_index]["source"])
     evidence_call = """    import exp010_evidence, exp010_deployment, xgboost as xgb
     _, exp010_evidence_rows, exp010_evidence_diagnostics = exp010_evidence.rerank_with_evidence(
         recs, adaptive, POOL, find('glacier_msg_best.ckpt'), exp009_glacier,
         shortlist_k=32, batch_size=32)
+    exp010_model_paths = glob.glob('/kaggle/input/**/ranker.json', recursive=True)
+    assert len(exp010_model_paths) == 1, exp010_model_paths
     exp010_model = xgb.XGBRanker()
-    exp010_model.load_model('/kaggle/working/exp010_ranker.json')
+    exp010_model.load_model(exp010_model_paths[0])
     exp010_c_scores, exp010_c_diagnostics = exp010_deployment.c_scores(
         recs, adaptive, exp009_scores, s_pv, s_ours, exp010_evidence_rows,
         POOL, exp010_model, {trees})
@@ -99,12 +99,20 @@ json.dump({{'arm': 'C', 'rows': len(subs['exp010_c']), 'submission_sha256': hash
     metadata = json.loads(PARENT.with_name("kernel-metadata.json").read_text())
     metadata.update(id="menoobedrosian/exp010-c-evidence-ranker", title="EXP010 C evidence ranker",
                     code_file=notebook_path.name, is_private=True)
+    metadata["dataset_sources"] = list(dict.fromkeys(metadata["dataset_sources"] + [MODEL_DATASET]))
     metadata.pop("id_no", None)
     (folder / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     result = {"arm": "C", "notebook": str(notebook_path), "notebook_sha256": digest(notebook_path),
               "kernel": metadata["id"], "model_sha256": fit["model"]["sha256"],
               "selected_trees": fit["selected_trees"], "parent_g_sha256": digest(PARENT),
               "assessment_sha256": digest(PRIVATE / "evaluation/assessment.json")}
+    assets = PRIVATE / "deployment_assets/c_ranker"
+    assets.mkdir(parents=True, exist_ok=True)
+    (assets / "ranker.json").write_bytes(model_path.read_bytes())
+    (assets / "dataset-metadata.json").write_text(json.dumps({
+        "title": "EXP010 frozen C ranker", "id": MODEL_DATASET,
+        "licenses": [{"name": "other"}]}, indent=2) + "\n")
+    result["model_dataset"] = MODEL_DATASET
     (EXP / "manifests/c_notebook.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 
