@@ -1,0 +1,110 @@
+{
+  "review_date": "2026-10-01",
+  "reviewed_commit": "eacbb5c",
+  "public": {
+    "C": 0.285,
+    "G": 0.357,
+    "delta": -0.072,
+    "C_submission_id": 56746372
+  },
+  "inputs": {
+    "assessment": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/evaluation/assessment.json",
+      "sha256": "28bd6715e05a081fb3c0345a2c1e3d6ef91cecd77b3b1f41e50787165a8751d1"
+    },
+    "evaluation": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/evaluation/confirmation.json",
+      "sha256": "a35cd6ad069e0412ac8e4430c1ea68bca81dff5adc951565d959aa1c853827a4"
+    },
+    "features_receipt": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/features/receipt.json",
+      "sha256": "b57712f616bf68c5ddb72b26229c99670de920a5b52f6811a8e1012c69c314fb"
+    },
+    "deployed_notebook": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/notebooks/c/exp010_c.ipynb",
+      "sha256": "31a9eedd3cda706110e68e8ddc13a508f74ced6f259808ef52c0da3e70130b96"
+    },
+    "submission": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/runs/kaggle_c_v1/submission.csv",
+      "sha256": "f35e5ffd2676bb15149ba63608403b9c546db3e5aa6e7f7ce4c603d75e169ec2"
+    },
+    "ordering_source": {
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/experiments/exp010/casmi_exp010/scoring.py",
+      "sha256": "9cf9819c019fde6cfc834f0663dd797dc9a43be57900d1b1218ddfba5949f1e0"
+    },
+    "extraction_source": {
+      "path": "/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/experiments/exp010/scripts/extract_features.py",
+      "sha256": "0744d96aef5a8df68550bd548ead5ab0dfb09a4565bd599828d0fa500f6ef292"
+    }
+  },
+  "paired_regime_audit": {
+    "development": {
+      "identities": 512,
+      "identical_G_order_pairs": 512,
+      "candidate_feature_pairs": 11673,
+      "different_feature_pairs": 0
+    },
+    "confirmation": {
+      "identities": 512,
+      "identical_G_order_pairs": 512,
+      "candidate_feature_pairs": 11867,
+      "different_feature_pairs": 0
+    },
+    "source_shard_groups": 36,
+    "source_shard_first_cohort_training": 36
+  },
+  "ordering_fixture": {
+    "B": [
+      "a",
+      "b",
+      "c"
+    ],
+    "G": [
+      "b",
+      "a",
+      "c"
+    ],
+    "scores": {
+      "a": 0,
+      "b": 1,
+      "c": 2
+    },
+    "actual": [
+      "b",
+      "c",
+      "a"
+    ],
+    "expected": [
+      "c",
+      "b",
+      "a"
+    ],
+    "same_code_embedded_in_deployed_notebook": true
+  },
+  "coverage_review": {
+    "query_regime_unsupported_count": 156,
+    "unique_unsupported_answer_identities": 78,
+    "unsupported_already_G_top1": 21,
+    "unsupported_G_top25": 77,
+    "supported_top32_G_not_top1": 319,
+    "supported_G_rank2_to25": 315,
+    "reported_oracle_mrr": 0.6160203025803762,
+    "reported_G_mrr": 0.6457553813114553
+  },
+  "posthoc_order_only_development_R2": {
+    "identities": 512,
+    "original_C_mrr": 0.7094953510796801,
+    "intended_position_mapping_C_mrr": 0.7326090266835901,
+    "molecules_changed_credit": 75,
+    "changed_top1_correctness": 26,
+    "weights_unchanged": true,
+    "fresh_confirmation": false,
+    "public_gain_inferred": false
+  },
+  "scientific_execution": {
+    "new_fit": false,
+    "new_GPU_job": false,
+    "new_submission": false,
+    "production_code_modified": false
+  }
+}

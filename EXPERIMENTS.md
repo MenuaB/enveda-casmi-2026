@@ -19,7 +19,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP007 | Unexecuted; superseded as the next priority | [Preserved multiview plan](experiments/exp007/README.md) |
 | EXP008 | [Completed: new public best .341](experiments/exp008/reports/SHORT_REPORT.md) | [Working baseline](experiments/exp008/manifests/champion.json) |
 | EXP009 | [Completed: pretrained GLACIER wins at .357](experiments/exp009/reports/SHORT_REPORT.md) | [Working champion](experiments/exp009/manifests/champion.json) |
-| EXP010 | [Closed by its fixed GPU-budget stop; G .357 retained](experiments/exp010/reports/SHORT_REPORT.md) | [Execution state](experiments/exp010/STATUS.md) and [exact-parent profile/budget receipt](experiments/exp010/manifests/profile_completion.json) |
+| EXP010 | [C scored .285; G .357 retained](experiments/exp010/reports/SHORT_REPORT.md) | [Review: ordering, R1 and accounting defects](experiments/exp010/reports/RESULT_REVIEW_20261001.md); correction not executed |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

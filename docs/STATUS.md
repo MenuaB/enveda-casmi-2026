@@ -1,5 +1,12 @@
 # Experiment 001 execution status
 
+2026-10-01: EXP010 C completed and scored **.285** (submission 56746372);
+G **.357** remains champion. The [result review](../experiments/exp010/reports/RESULT_REVIEW_20261001.md)
+reproduces ranking-position and R1 mask defects and corrects the interpretation
+of unsupported counts. Recommend a bounded EXP010 correction before a new model
+investment. No correction run was launched. The September 30 resource stop below
+is historical and was superseded by the subsequent authorized execution.
+
 2026-09-30 EXP010 execution update: **closed by its explicit local resource
 stop; G .357 retained.** The apparent 25/31-column B-ranker issue was a local
 basename lookup error and is preserved as invalidated infrastructure evidence.

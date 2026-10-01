@@ -526,3 +526,18 @@ claim to have read every forum or Discord message.
   participant's pipeline. EXP009's independently scored G .357 and T .353 are
   stronger evidence for learned fragmentation in our own pipeline; pretrained
   G is retained because the bounded adaptation did not improve it.
+
+## October 1 local update — EXP010 does not cleanly reject learned integration
+
+- EXP010 C scored .285 (submission 56746372), below G .357. Keep G. This is
+  local project evidence, not a community claim or a private-score prediction.
+- The [result review](../experiments/exp010/reports/RESULT_REVIEW_20261001.md)
+  reproduces wrong supported-position assignment in the submitted C code and
+  duplicated held-out R1/R2 feature sets caused by a mixed-cohort masking decision.
+  The local +.0444 twice is not evidence of two-regime robustness.
+- The 156 unsupported entries represent 78 identities, 21 already G top-1.
+  Ranking-loss accounting hides supported rank-2–25 cases and the supposed oracle
+  is lower than G. These counts do not justify prioritizing another model for
+  unsupported structures. A bounded correction should precede a new model choice.
+- This qualifies CI-021's integration follow-up, not EXP009's measured .357 gain.
+  No production code, fit, GPU job or submission was changed during this review.

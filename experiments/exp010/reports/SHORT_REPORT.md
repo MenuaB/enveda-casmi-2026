@@ -1,5 +1,10 @@
 # EXP010 short report
 
+Review update, 2026-10-01: the public score below remains valid, but reproduced
+ordering, regime-construction and error-accounting defects qualify the local
+interpretation and supersede the proposed unsupported-candidate next investment.
+Read [RESULT_REVIEW_20261001.md](RESULT_REVIEW_20261001.md) before continuing.
+
 ## Result
 
 - Challenger C: **0.285**, Kaggle submission **56746372**.
