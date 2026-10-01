@@ -213,15 +213,23 @@ def _load_features() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return receipt, rows
 
 
+def _load_queries(receipt: dict[str, Any]) -> list[dict[str, Any]]:
+    path = PRIVATE / "features/queries.jsonl"
+    if not path.is_file() or receipt.get("queries_sha256") != sha256(path):
+        raise RuntimeError("query manifest missing or hash mismatch")
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
 def features(_: argparse.Namespace) -> dict[str, Any]:
     receipt, rows = _load_features(); expected = config()["features"]["ordered_names"]
+    queries = _load_queries(receipt)
     for row in rows:
         if list(row.get("feature", {})) != expected:
             raise RuntimeError("feature order/schema mismatch")
         if any(name in row for name in config()["features"]["prohibited"]):
             raise RuntimeError("label or identity metadata leaked into feature cache row")
     result = {"stage": "features", "created_utc": now(), "git_head": git_head(), "feature_receipt": receipt,
-              "rows": len(rows), "schema": expected, "cache_sha256": sha256(PRIVATE / "features/rows.jsonl")}
+              "rows": len(rows), "queries": len(queries), "schema": expected, "cache_sha256": sha256(PRIVATE / "features/rows.jsonl")}
     atomic_json(EXP / "manifests/features.json", result); return result
 
 
@@ -230,7 +238,7 @@ def fit(_: argparse.Namespace) -> dict[str, Any]:
         raise RuntimeError("features must validate before fit")
     import xgboost as xgb
     from casmi_exp010.scoring import c_order, choose_prefix, group_weights, reciprocal_rank
-    receipt, rows = _load_features(); names = config()["features"]["ordered_names"]
+    receipt, rows = _load_features(); queries = _load_queries(receipt); names = config()["features"]["ordered_names"]
     train = [r for r in rows if r["cohort"] == "training" and r["supported"] and r["answer_in_supported"] and r["candidate_count"] > 1]
     train_ids = {r["identity"] for r in train}
     if len(train_ids) < config()["cohorts"]["min_informative_training_identities"]:
@@ -261,8 +269,14 @@ def fit(_: argparse.Namespace) -> dict[str, Any]:
             current[query] = {str(row["candidate"]): float(values[pointer + i]) for i, row in enumerate(group)}; pointer += len(group)
         all_predictions[trees] = current
     evaluation = []
-    for query, group in by_query.items():
-        first = group[0]; evaluation.append({"query_id": query, "query_source": first["query_source"], "g_order": first["g_order"], "b_order": first["b_order"], "supported": [r["candidate"] for r in group if r["supported"]], "answer_identity": first["answer_identity"]})
+    for query in queries:
+        if query["cohort"] != "development":
+            continue
+        group = by_query.get(str(query["query_id"]), [])
+        evaluation.append({"query_id": query["query_id"], "query_source": query["query_source"],
+                           "g_order": query["g_order"], "b_order": query["b_order"],
+                           "supported": [r["candidate"] for r in group if r["supported"]],
+                           "answer_identity": query["answer_identity"]})
     chosen, prefix_scores = choose_prefix(evaluation, all_predictions, config()["selection"]["tree_prefixes"])
     output = PRIVATE / "model"; output.mkdir(parents=True, exist_ok=True); model_path = output / "ranker.json"; model.save_model(model_path)
     prediction_path = output / "development_predictions.json"; atomic_json(prediction_path, all_predictions[chosen])

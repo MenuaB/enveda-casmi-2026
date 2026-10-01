@@ -18,6 +18,7 @@ def main() -> None:
     spec = json.loads((EXP / "config.json").read_text())
     evaluation = json.loads((PRIVATE / "evaluation/confirmation.json").read_text())
     rows = [json.loads(line) for line in (PRIVATE / "features/rows.jsonl").read_text().splitlines() if line]
+    queries = [json.loads(line) for line in (PRIVATE / "features/queries.jsonl").read_text().splitlines() if line]
     outcome: dict[str, object] = {"confirmation": {}, "development": {}, "coverage": {}, "decision": {}}
     for cohort in ("development", "confirmation"):
         records = list(evaluation["groups"][cohort]["rows"])
@@ -44,17 +45,18 @@ def main() -> None:
     grouped: dict[str, list[dict[str, object]]] = defaultdict(list)
     for row in rows:
         grouped[str(row["query_id"])].append(row)
+    evaluated = {str(row["query_id"]): row for cohort in ("development", "confirmation")
+                 for row in evaluation["groups"][cohort]["rows"]}
     coverage = Counter()
     oracle_credit = actual_g = actual_c = 0.0
     coverage_count = 0
-    for group in grouped.values():
-        first = group[0]
+    for first in queries:
         if str(first["cohort"]) not in {"development", "confirmation"}:
             continue
-        c_rows = [row for row in evaluation["groups"][str(first["cohort"])]["rows"] if row["identity"] == first["identity"] and row["regime"] == first["regime"]]
-        if len(c_rows) != 1:
+        group = grouped.get(str(first["query_id"]), [])
+        if str(first["query_id"]) not in evaluated:
             raise RuntimeError(f"evaluation alignment failure for {first['query_id']}")
-        result = c_rows[0]
+        result = evaluated[str(first["query_id"])]
         coverage_count += 1
         bucket = error_bucket({**first, "c_mrr": result["c_mrr"]})
         coverage[bucket] += 1
@@ -62,7 +64,7 @@ def main() -> None:
         if bucket == "success":
             oracle_credit += float(result["g_mrr"])
         elif bucket == "supported_top32_rank_error":
-            supported_positions = [index for index, row in enumerate(group[0]["g_order"][:32]) if row in {item["candidate"] for item in group if item["supported"]}]
+            supported_positions = [index for index, row in enumerate(first["g_order"][:32]) if row in {item["candidate"] for item in group if item["supported"]}]
             oracle_credit += 1.0 / (min(supported_positions) + 1) if supported_positions else 0.0
     outcome["coverage"] = {"denominator": coverage_count, "buckets": dict(sorted(coverage.items())),
                            "g_mrr": actual_g / coverage_count, "c_mrr": actual_c / coverage_count,

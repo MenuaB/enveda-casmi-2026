@@ -33,6 +33,7 @@ def main() -> None:
     spec = json.loads((EXP / "config.json").read_text()); names = spec["features"]["ordered_names"]
     output = PRIVATE / "features"; output.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, object]] = []
+    queries: list[dict[str, object]] = []
     parts = []
     for shard in range(spec["limits"]["concurrent_local_gpus"]):
         receipt_path = output / "parts" / f"shard-{shard}" / "latest.json"
@@ -44,7 +45,16 @@ def main() -> None:
         keys = payload["pool"]["keys"]
         catalog_keys = set(map(str, keys))
         for rec in payload["recs"]:
-            mid = str(rec["mid"]); context = payload["context"][mid]; b = unique_order(rec["cand"], payload["baseline"][mid], keys); g = payload["orders"][mid]
+            mid = str(rec["mid"]); context = payload["context"][mid]
+            if mid not in payload["baseline"]:
+                queries.append({"query_id": mid, **context, "answer_identity": context["identity"],
+                                "b_order": [], "g_order": [], "answer_supported": False,
+                                "candidate_count": 0, "valid_query": bool(len(rec["cand"])),
+                                "catalog_answer_present": context["identity"] in catalog_keys,
+                                "local_source_excluded": False, "mass_answer_present": False,
+                                "top32_answer_present": False, "parent_output": "unscored_fallback"})
+                continue
+            b = unique_order(rec["cand"], payload["baseline"][mid], keys); g = payload["orders"][mid]
             b_keys, g_keys = [str(keys[item]) for item in b], [str(keys[item]) for item in g]
             b_pos = {candidate: index + 1 for index, candidate in enumerate(b)}; g_pos = {candidate: index + 1 for index, candidate in enumerate(g)}
             raw_pos = {int(candidate): index for index, candidate in enumerate(rec["cand"])}; maximum = float(np.max(payload["baseline"][mid])) if len(rec["cand"]) else 0.0
@@ -60,6 +70,9 @@ def main() -> None:
                 "mass_answer_present": context["identity"] in b_keys,
                 "top32_answer_present": context["identity"] in b_keys[:32],
             }
+            queries.append({"query_id": mid, **context, "answer_identity": context["identity"],
+                            "b_order": b_keys, "g_order": g_keys, "answer_supported": answer_supported,
+                            "candidate_count": len(b[:32]), **coverage, "parent_output": "scored"})
             for candidate in b[:32]:
                 index = raw_pos[candidate]; values = payload["evidence"].get(mid, {}).get(candidate)
                 feature = {name: float("nan") for name in names}
@@ -80,7 +93,10 @@ def main() -> None:
                              **coverage, "feature": feature})
     path = output / "rows.jsonl"
     path.write_text("".join(json.dumps(row, allow_nan=True, separators=(",", ":")) + "\n" for row in rows))
+    query_path = output / "queries.jsonl"
+    query_path.write_text("".join(json.dumps(row, allow_nan=True, separators=(",", ":")) + "\n" for row in queries))
     receipt = {"schema_version": spec["features"]["schema_version"], "rows": len(rows), "rows_sha256": digest(path),
+               "queries": len(queries), "queries_sha256": digest(query_path),
                "supported_rows": sum(bool(row["supported"]) for row in rows), "parent_parts": parts}
     (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
 
