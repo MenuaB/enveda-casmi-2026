@@ -2,22 +2,34 @@
 
 ## Result
 
-- Incumbent G: 0.357 (submission 56675553).
-- C public result: 0.285.
-- Decision: **retain EXP009 G**.
+- Challenger C: **0.285**, Kaggle submission **56746372**.
+- Incumbent G: **0.357**, submission 56675553.
+- Decision: retain G. C was −0.072 public, despite valid non-no-op output on
+  393/400 visible rows.
 
 ## Frozen confirmation
 
-- R1: G 0.6299; C 0.6743; delta 0.0444 (95% [0.0230, 0.0661]); changed 449/512.
-- R2: G 0.6299; C 0.6743; delta 0.0444 (95% [0.0230, 0.0661]); changed 449/512.
+- R1: G 0.6299; C 0.6743; delta +0.0444 (95% [+0.0230, +0.0661]); 449/512 changed.
+- R2: G 0.6299; C 0.6743; delta +0.0444 (95% [+0.0230, +0.0661]); 449/512 changed.
+- The catastrophic-loss veto did not apply, so the valid C notebook was submitted
+  without further model changes.
 
-## Coverage and next investment
+## Candidate coverage and next investment
 
-- Evaluation denominator: 2048; buckets: {"absent_from_legitimate_catalog": 38, "invalid_query": 18, "mass_filter_loss": 82, "outside_top32": 62, "success": 1678, "supported_top32_rank_error": 14, "unsupported_inside_top32": 156}.
-- G/C/oracle MRR: 0.6458 / 0.6919 / 0.6160.
-- Next investment follows the largest recorded coverage/error bucket; this run does not launch it.
+- Across development plus confirmation (2,048 query-regimes), losses were: 156
+  unsupported-inside-top32, 82 mass-filter losses, 62 outside-top32 and 38 absent
+  catalog answers.
+- Next investment: a complementary candidate representation/evidence path for the
+  156 unsupported top-32 candidates, with an explicit domain-transfer check before
+  any scale-up. Expanding C alone is not justified by the public regression.
 
-## Reproducibility
+## Resources and reproducibility
 
-- Selected tree prefix: 500; model SHA-256: 87077bfe7995d9704eeb5b95372c627b2bd967872a67aab9c409c26cfe2b6f6e.
-- Assessment action: submit_C_after_deployment_parity; Kaggle state: {"kernel_pushed": {"error": null, "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 136623702, "ref": "/code/menoobedrosian/exp010-c-evidence-ranker", "url": "https://www.kaggle.com/code/menoobedrosian/exp010-c-evidence-ranker", "versionNumber": 1}, "kernel_status": {"failureMessage": null, "status": "COMPLETE"}, "model_dataset": {"action": "created", "response": {"error": null, "invalidTags": [], "ref": "/datasets/menoobedrosian/exp010-c-ranker", "status": "Ok", "url": "https://www.kaggle.com/datasets/menoobedrosian/exp010-c-ranker"}}, "score": 0.285, "slug": "menoobedrosian/exp010-c-evidence-ranker", "submission": {"errorDescription": null, "publicScore": "0.285", "ref": 56746372, "status": "COMPLETE"}, "submit_requested": true, "submit_response": {"message": "", "ref": 56746372}, "validation": {"diagnostics": {"base_weight": 0.88, "changed_rank1_molecules": 0, "changed_submission_rows": 387, "changed_submission_top1": 6, "exp010_c": {"changed_rows": 393, "changed_top1": 4, "fallback_rows": 2}, "exp010_evidence": {"changed_rows": 387, "changed_top1": 6, "checkpoint_hparams": {"contr_loss_fn": "entropy", "contr_threshold": 0.5, "contr_weight": 1.0, "edge_feats": 28, "embed_adduct": true, "embed_collision": true, "embed_elem_group": true, "embed_instrument": true, "enable_aux_loss": true, "enable_decoder_norm": false, "encode_forms": true, "frag_decoder_layers": 4, "frag_dropout": 0.1, "frag_encoder_layers": 0, "frag_weight": 0.1, "graphormer_dropout": 0.1, "graphormer_layers": 5, "hidden_size": 256, "inten_decoder_layers": 4, "inten_dropout": 0.1, "inten_encoder_layers": 3, "inten_loss_fn": "cosine", "inten_weight": 1.0, "linsat_tau": 15.0, "lr": 0.0004, "lr_decay_rate": 0.9, "magma_decay_rate": 0.9, "magma_decay_steps": 2500, "magma_warmup_steps": 2500, "max_breakpoints": 200, "max_broken_bonds": 6, "multi_hop_max_dist": 10, "node_feats": 88, "num_bins": 150000, "num_edge_dis": 10, "pe_embed_k": 14, "ppm_tol": 20, "sk_tau": 0.05, "upper_limit": 1500, "warmup": 2000, "weight_decay": 0.0}, "invalid_structures": 0, "model_supported_adducts": ["[M+CHO2]-", "[M+CHO2]1-", "[M+Cl]-", "[M+Cl]1-", "[M+H-2H2O]+", "[M+H-2H2O]1+", "[M+H-CH2O2]+", "[M+H-CH2O2]1+", "[M+H-H2O]+", "[M+H-H2O]1+", "[M+H-H3N]+", "[M+H-H3N]1+", "[M+H-NH3]+", "[M+H-NH3]1+", "[M+H3N+H]+", "[M+H3N+H]1+", "[M+H]+", "[M+H]1+", "[M+K]+", "[M+K]1+", "[M+NH3+H]+", "[M+NH3+H]1+", "[M+NH4]+", "[M+NH4]1+", "[M+Na]+", "[M+Na]1+", "[M-H-CO2]-", "[M-H-CO2]1-", "[M-H-H2O]-", "[M-H-H2O]1-", "[M-H2O+H]+", "[M-H2O+H]1+", "[M-H2O-H]-", "[M-H2O-H]1-", "[M-H3N+H]+", "[M-H4O2+H]+", "[M-H4O2+H]1+", "[M-H]-", "[M-H]1-", "[M-NH3+H]+", "[M]+", "[M]1+"], "model_supported_instruments": ["IT-FT", "Orbitrap", "QTOF", "Unknown"], "prediction_entries": 44070, "prediction_requests": 14690, "queries": 400, "scored_views": 36043, "shortlist_k": 32, "supported_candidates": 12042, "unsupported_view_candidate_pairs": 968}, "exp010_visible_changed_rows": 393, "glacier": {"changed_rows": 387, "changed_top1": 6, "checkpoint_hparams": {"contr_loss_fn": "entropy", "contr_threshold": 0.5, "contr_weight": 1.0, "edge_feats": 28, "embed_adduct": true, "embed_collision": true, "embed_elem_group": true, "embed_instrument": true, "enable_aux_loss": true, "enable_decoder_norm": false, "encode_forms": true, "frag_decoder_layers": 4, "frag_dropout": 0.1, "frag_encoder_layers": 0, "frag_weight": 0.1, "graphormer_dropout": 0.1, "graphormer_layers": 5, "hidden_size": 256, "inten_decoder_layers": 4, "inten_dropout": 0.1, "inten_encoder_layers": 3, "inten_loss_fn": "cosine", "inten_weight": 1.0, "linsat_tau": 15.0, "lr": 0.0004, "lr_decay_rate": 0.9, "magma_decay_rate": 0.9, "magma_decay_steps": 2500, "magma_warmup_steps": 2500, "max_breakpoints": 200, "max_broken_bonds": 6, "multi_hop_max_dist": 10, "node_feats": 88, "num_bins": 150000, "num_edge_dis": 10, "pe_embed_k": 14, "ppm_tol": 20, "sk_tau": 0.05, "upper_limit": 1500, "warmup": 2000, "weight_decay": 0.0}, "invalid_structures": 0, "model_supported_adducts": ["[M+CHO2]-", "[M+CHO2]1-", "[M+Cl]-", "[M+Cl]1-", "[M+H-2H2O]+", "[M+H-2H2O]1+", "[M+H-CH2O2]+", "[M+H-CH2O2]1+", "[M+H-H2O]+", "[M+H-H2O]1+", "[M+H-H3N]+", "[M+H-H3N]1+", "[M+H-NH3]+", "[M+H-NH3]1+", "[M+H3N+H]+", "[M+H3N+H]1+", "[M+H]+", "[M+H]1+", "[M+K]+", "[M+K]1+", "[M+NH3+H]+", "[M+NH3+H]1+", "[M+NH4]+", "[M+NH4]1+", "[M+Na]+", "[M+Na]1+", "[M-H-CO2]-", "[M-H-CO2]1-", "[M-H-H2O]-", "[M-H-H2O]1-", "[M-H2O+H]+", "[M-H2O+H]1+", "[M-H2O-H]-", "[M-H2O-H]1-", "[M-H3N+H]+", "[M-H4O2+H]+", "[M-H4O2+H]1+", "[M-H]-", "[M-H]1-", "[M-NH3+H]+", "[M]+", "[M]1+"], "model_supported_instruments": ["IT-FT", "Orbitrap", "QTOF", "Unknown"], "prediction_entries": 44070, "prediction_requests": 14690, "queries": 400, "scored_views": 36043, "shortlist_k": 32, "supported_candidates": 12042, "unsupported_view_candidate_pairs": 968}, "legacy_control_changed_rows": 0, "total_scored_molecules": 400, "weak_direct_max": 0.05, "weak_direct_molecules": 0, "weak_weight": 0.65}, "rows": 400, "sha256": "f35e5ffd2676bb15149ba63608403b9c546db3e5aa6e7f7ce4c603d75e169ec2"}, "version": 1}.
+- Local H100 use: **10.53 summed hours** of the authorized 80, including profiles,
+  failed extraction repairs, four final extraction shards and four G-order repairs.
+- Kaggle: one completed C notebook execution (~67 minutes), one accepted
+  submission and one pre-execution notebook-size repair. No quota was spent on
+  duplicate scientific submissions.
+- Selected prefix: 500 trees; model SHA-256
+  `87077bfe7995d9704eeb5b95372c627b2bd967872a67aab9c409c26cfe2b6f6e`.
+- Private notebook v1 and its ranker dataset validated successfully before submit.
