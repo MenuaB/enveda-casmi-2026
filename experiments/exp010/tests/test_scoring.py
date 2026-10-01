@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from casmi_exp010.scoring import ContractError, c_order, choose_prefix, error_bucket, group_weights, identity_grouped_bootstrap
 from casmi_exp010.deployment import FEATURES, c_scores
-from extract_features import reference_mask
+from extract_features import combined_polarity_analogs, reference_mask
 
 
 def test_disabled_or_unusable_c_is_exact_g():
@@ -49,6 +49,20 @@ def test_reference_mask_keeps_independent_r1_reference_but_r2_removes_it():
     r2 = reference_mask(library, "query_lab", "training", "R2", np.asarray([10, 99]))
     assert r1.tolist() == [False, True, True]
     assert r2.tolist() == [False, False, True]
+
+
+def test_polarity_analogs_are_combined_before_parent_dedup_and_topk():
+    class Parent:
+        @staticmethod
+        def top_analogs(identities, values):
+            best = {}
+            for identity, value in zip(identities, values, strict=True):
+                best[int(identity)] = max(best.get(int(identity), -np.inf), float(value))
+            return sorted(best.items(), key=lambda item: -item[1])[:2]
+
+    result = combined_polarity_analogs(Parent(), [(np.array([1, 2]), np.array([.9, .8])), (np.array([2, 3]), np.array([.95, .85]))])
+    # Per-polarity top-1 truncation would lose identity 3 or retain stale 2=.8.
+    assert result == [(2, .95), (1, .9)]
 
 
 def test_only_b_prefix_candidates_can_move_g_positions():

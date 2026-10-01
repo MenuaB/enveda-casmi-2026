@@ -86,6 +86,14 @@ def reference_mask(library: dict[str, np.ndarray], query_source: str, cohort: st
     return mask
 
 
+def combined_polarity_analogs(engine: Any, polarity_matches: list[tuple[np.ndarray, np.ndarray]]) -> list[tuple[int, float]]:
+    """Apply the parent aggregation once across positive and negative matches."""
+    present = [(identities, values) for identities, values in polarity_matches if len(identities)]
+    if not present:
+        return []
+    return engine.top_analogs(np.concatenate([item[0] for item in present]), np.concatenate([item[1] for item in present]))
+
+
 def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict[str, Any], models: Any,
                         test: pd.DataFrame, excluded_pool: set[int]) -> tuple[list[tuple[str, pd.DataFrame]], list[dict[str, Any]]]:
     """Exact B channels with exclusions applied before direct/analogue retrieval."""
@@ -136,7 +144,7 @@ def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict
                     pol_p.append(identities); pol_s.append(values)
             # This is the frozen parent contract: combine raw polarity matches,
             # deduplicate by identity using their maximum, then sort/truncate.
-            anapol = engine.top_analogs(np.concatenate(pol_p), np.concatenate(pol_s)) if pol_p else []
+            anapol = combined_polarity_analogs(engine, list(zip(pol_p, pol_s, strict=True)))
             rec.update(target=target, cand=candidates, zlog=None if logits is None else logits.astype(np.float32), specs=specs, mode=float(np.mean(modes)), modes=modes,
                        adducts=list(sub.adduct.astype(str)), precursors=list(sub.precursor_mz.astype(float)), instruments=list(sub.instrument_type.astype(str)),
                        ana=engine.top_analogs(ana_p, ana_s), anapol=anapol)
