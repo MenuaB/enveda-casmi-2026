@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from casmi_exp010.scoring import c_order, paired_bootstrap, reciprocal_rank, source_macro_mrr
+from casmi_exp010.scoring import c_order, identity_grouped_bootstrap, reciprocal_rank, source_macro_mrr
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE_EXP = ROOT / "experiments/exp010"
@@ -46,7 +46,7 @@ def main() -> None:
             g_mrr, g_rank = reciprocal_rank(query["answer_identity"], g_order); c_mrr, c_rank = reciprocal_rank(query["answer_identity"], c)
             result.append({"query_id": query["query_id"], "identity": query["identity"], "query_source": query["query_source"], "regime": query["regime"], "g_mrr": g_mrr, "c_mrr": c_mrr, "g_rank": g_rank, "c_rank": c_rank, "reason": reason})
         output["groups"][cohort] = {"G": metrics(result, "g"), "C": metrics(result, "c"),
-                                      "paired": paired_bootstrap([row["g_mrr"] for row in result], [row["c_mrr"] for row in result], seed=20260929), "rows": result}
+                                      "paired": identity_grouped_bootstrap(result, seed=20260929), "rows": result}
     destination = PRIVATE / "evaluation"; destination.mkdir(parents=True, exist_ok=True)
     (destination / "confirmation.json").write_text(json.dumps(output, indent=2) + "\n")
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from casmi_exp010.scoring import error_bucket, paired_bootstrap, reciprocal_rank
+from casmi_exp010.scoring import error_bucket, identity_grouped_bootstrap, reciprocal_rank
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE_EXP = ROOT / "experiments/exp010"
@@ -31,7 +31,7 @@ def main() -> None:
             c = [float(row["c_mrr"]) for row in group]
             outcome[cohort][regime] = {
                 "identities": len(group), "g_identity_mrr": float(np.mean(g)), "c_identity_mrr": float(np.mean(c)),
-                "paired": paired_bootstrap(g, c, seed=20260929),
+                "paired": identity_grouped_bootstrap(group, seed=20260929),
                 "changed_rows": sum(row["reason"] == "reranked" for row in group),
                 "fallback_reasons": dict(sorted(Counter(str(row["reason"]) for row in group).items())),
             }

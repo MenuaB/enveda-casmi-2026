@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from casmi_exp010.scoring import ContractError, c_order, choose_prefix, error_bucket, group_weights
+from casmi_exp010.scoring import ContractError, c_order, choose_prefix, error_bucket, group_weights, identity_grouped_bootstrap
 from casmi_exp010.deployment import FEATURES, c_scores
 from extract_features import reference_mask
 
@@ -83,6 +83,15 @@ def test_group_weights_equalize_sources_identities_and_regimes():
     assert np.isclose(got[0] * 2, got[2])
     # Total source weight, not each group weight, is equalized.
     assert np.isclose(got[:3].sum(), got[3])
+
+
+def test_identity_bootstrap_keeps_regimes_together():
+    result = identity_grouped_bootstrap([
+        {"identity": "a", "g_mrr": 0, "c_mrr": 1}, {"identity": "a", "g_mrr": 1, "c_mrr": 0},
+        {"identity": "b", "g_mrr": 0, "c_mrr": 1},
+    ], seed=1, resamples=20)
+    # Identity a contributes its regime average (zero), rather than two draws.
+    assert result["identities"] == 2 and np.isclose(result["delta"], .5)
 
 
 def test_checkpoint_selection_uses_full_query_mrr_and_fewer_tree_tie():

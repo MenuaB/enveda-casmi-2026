@@ -107,6 +107,19 @@ def paired_bootstrap(g: Sequence[float], c: Sequence[float], *, seed: int, resam
     return {"delta": float(delta.mean()), "low": float(np.quantile(draws, .025)), "high": float(np.quantile(draws, .975))}
 
 
+def identity_grouped_bootstrap(rows: Sequence[dict[str, object]], *, seed: int, resamples: int = 2000) -> dict[str, float]:
+    """Paired bootstrap at molecular identity, keeping its regimes together."""
+    grouped: dict[str, list[float]] = defaultdict(list)
+    for row in rows:
+        grouped[str(row["identity"])].append(float(row["c_mrr"]) - float(row["g_mrr"]))
+    values = np.asarray([np.mean(grouped[key]) for key in sorted(grouped)], float)
+    if not len(values):
+        raise ContractError("identity bootstrap needs at least one identity")
+    rng = np.random.default_rng(seed)
+    draws = np.mean(values[rng.integers(0, len(values), size=(resamples, len(values)))], axis=1)
+    return {"delta": float(values.mean()), "low": float(np.quantile(draws, .025)), "high": float(np.quantile(draws, .975)), "identities": int(len(values))}
+
+
 def error_bucket(row: dict[str, object]) -> str:
     """Mutually exclusive denominator accounting, in the frozen priority order."""
     if not bool(row.get("valid_query", True)):
