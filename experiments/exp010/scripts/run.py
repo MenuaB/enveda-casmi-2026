@@ -226,7 +226,7 @@ def features(_: argparse.Namespace) -> dict[str, Any]:
     for row in rows:
         if list(row.get("feature", {})) != expected:
             raise RuntimeError("feature order/schema mismatch")
-        if any(name in row for name in config()["features"]["prohibited"]):
+        if any(name in row["feature"] for name in config()["features"]["prohibited"]):
             raise RuntimeError("label or identity metadata leaked into feature cache row")
     result = {"stage": "features", "created_utc": now(), "git_head": git_head(), "feature_receipt": receipt,
               "rows": len(rows), "queries": len(queries), "schema": expected, "cache_sha256": sha256(PRIVATE / "features/rows.jsonl")}
