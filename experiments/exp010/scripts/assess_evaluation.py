@@ -48,8 +48,8 @@ def main() -> None:
         grouped[str(row["query_id"])].append(row)
     evaluated = {str(row["query_id"]): row for cohort in ("development", "confirmation")
                  for row in evaluation["groups"][cohort]["rows"]}
-    coverage = Counter()
-    oracle_credit = actual_g = actual_c = 0.0
+    coverage = Counter(); ranking = Counter()
+    oracle_credit = actual_g = actual_c = 0.0; rank_2_25_rr_loss = 0.0
     coverage_count = 0
     for first in queries:
         if str(first["cohort"]) not in {"development", "confirmation"}:
@@ -62,14 +62,27 @@ def main() -> None:
         bucket = error_bucket({**first, "c_mrr": result["c_mrr"]})
         coverage[bucket] += 1
         actual_g += float(result["g_mrr"]); actual_c += float(result["c_mrr"])
-        if bucket == "success":
+        g_rank = result["g_rank"]
+        if g_rank == 1: ranking["g_top1"] += 1
+        elif g_rank is not None and 2 <= int(g_rank) <= 25:
+            ranking["g_rank_2_25"] += 1; rank_2_25_rr_loss += 1.0 - 1.0 / int(g_rank)
+        else: ranking["g_not_top25"] += 1
+        supported = {str(item["candidate"]) for item in group if item["supported"]}
+        if str(first["answer_identity"]) not in supported:
+            ranking["unsupported_evidence_records"] += 1
+            # Unsupported answers cannot be promoted by C, so preserve G credit.
             oracle_credit += float(result["g_mrr"])
-        elif bucket == "supported_top32_rank_error":
-            supported_positions = [index for index, row in enumerate(first["g_order"][:32]) if row in {item["candidate"] for item in group if item["supported"]}]
-            oracle_credit += 1.0 / (min(supported_positions) + 1) if supported_positions else 0.0
+        else:
+            supported_positions = [index for index, candidate in enumerate(first["g_order"][:32]) if str(candidate) in supported]
+            movable = 1.0 / (min(supported_positions) + 1) if supported_positions and min(supported_positions) < 25 else 0.0
+            oracle_credit += max(float(result["g_mrr"]), movable)
+    if oracle_credit + 1e-12 < actual_g:
+        raise RuntimeError("supported-position oracle must preserve or exceed actual G credit")
     outcome["coverage"] = {"denominator": coverage_count, "buckets": dict(sorted(coverage.items())),
+                           "unique_identities": len({str(row["identity"]) for row in queries if str(row["cohort"]) in {"development", "confirmation"}}),
                            "g_mrr": actual_g / coverage_count, "c_mrr": actual_c / coverage_count,
-                           "oracle_earliest_supported_g_position_mrr": oracle_credit / coverage_count}
+                           "oracle_earliest_supported_g_position_mrr": oracle_credit / coverage_count,
+                           "ranking": {**dict(sorted(ranking.items())), "rank_2_25_reciprocal_rank_loss": rank_2_25_rr_loss}}
     dev_changed = sum(int(value["changed_rows"]) for value in outcome["development"].values())
     outcome["decision"] = {
         "catastrophic_confirmation_veto": catastrophic,
