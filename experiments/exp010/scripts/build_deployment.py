@@ -4,13 +4,16 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-EXP = ROOT / "experiments/exp010"
-PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010")
+BASE_EXP = ROOT / "experiments/exp010"
+EXP = Path(os.environ.get("EXP010_STATE_ROOT", str(BASE_EXP)))
+PRIVATE = Path(os.environ.get("EXP010_PRIVATE_ROOT", "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010"))
 PARENT = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/g/exp009_g.ipynb")
-MODEL_DATASET = "menoobedrosian/exp010-c-ranker"
+MODEL_DATASET = os.environ.get("EXP010_MODEL_DATASET", "menoobedrosian/exp010-c-ranker")
+KERNEL = os.environ.get("EXP010_KERNEL", "menoobedrosian/exp010-c-evidence-ranker")
 
 
 def digest(path: Path) -> str:
@@ -29,7 +32,7 @@ def source_cell(path: Path, target: str) -> dict[str, object]:
 
 
 def main() -> None:
-    spec = json.loads((EXP / "config.json").read_text())
+    spec = json.loads((BASE_EXP / "config.json").read_text())
     assessment = json.loads((PRIVATE / "evaluation/assessment.json").read_text())
     if assessment["decision"]["action"] != "submit_C_after_deployment_parity":
         raise RuntimeError("frozen confirmation vetoed C deployment")
@@ -43,9 +46,9 @@ def main() -> None:
     engine_index = next(index for index, cell in enumerate(notebook["cells"])
                         if "exp009_scores, glacier_diagnostics = exp009_glacier.rerank(" in "".join(cell["source"]))
     notebook["cells"][engine_index:engine_index] = [
-        source_cell(EXP / "casmi_exp010/scoring.py", "exp010_ordering.py"),
-        source_cell(EXP / "casmi_exp010/glacier_evidence.py", "exp010_evidence.py"),
-        source_cell(EXP / "casmi_exp010/deployment.py", "exp010_deployment.py"),
+        source_cell(BASE_EXP / "casmi_exp010/scoring.py", "exp010_ordering.py"),
+        source_cell(BASE_EXP / "casmi_exp010/glacier_evidence.py", "exp010_evidence.py"),
+        source_cell(BASE_EXP / "casmi_exp010/deployment.py", "exp010_deployment.py"),
     ]
     engine_index += 3
     engine = "".join(notebook["cells"][engine_index]["source"])
@@ -97,7 +100,7 @@ json.dump({{'arm': 'C', 'rows': len(subs['exp010_c']), 'submission_sha256': hash
     notebook_path = folder / "exp010_c.ipynb"
     notebook_path.write_text(json.dumps(notebook, indent=1) + "\n")
     metadata = json.loads(PARENT.with_name("kernel-metadata.json").read_text())
-    metadata.update(id="menoobedrosian/exp010-c-evidence-ranker", title="EXP010 C evidence ranker",
+    metadata.update(id=KERNEL, title="EXP010 C correction v1 evidence ranker",
                     code_file=notebook_path.name, is_private=True)
     metadata["dataset_sources"] = list(dict.fromkeys(metadata["dataset_sources"] + [MODEL_DATASET]))
     metadata.pop("id_no", None)
@@ -110,7 +113,7 @@ json.dump({{'arm': 'C', 'rows': len(subs['exp010_c']), 'submission_sha256': hash
     assets.mkdir(parents=True, exist_ok=True)
     (assets / "ranker.json").write_bytes(model_path.read_bytes())
     (assets / "dataset-metadata.json").write_text(json.dumps({
-        "title": "EXP010 frozen C ranker", "id": MODEL_DATASET,
+        "title": "EXP010 C correction v1 ranker", "id": MODEL_DATASET,
         "licenses": [{"name": "other"}]}, indent=2) + "\n")
     result["model_dataset"] = MODEL_DATASET
     (EXP / "manifests/c_notebook.json").write_text(json.dumps(result, indent=2) + "\n")

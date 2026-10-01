@@ -5,6 +5,7 @@ import csv
 import argparse
 import hashlib
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,13 +14,14 @@ from kaggle.api.kaggle_api_extended import KaggleApi
 from requests import HTTPError
 
 ROOT = Path(__file__).resolve().parents[3]
-EXP = ROOT / "experiments/exp010"
-PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010")
+BASE_EXP = ROOT / "experiments/exp010"
+EXP = Path(os.environ.get("EXP010_STATE_ROOT", str(BASE_EXP)))
+PRIVATE = Path(os.environ.get("EXP010_PRIVATE_ROOT", "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010"))
 COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
-SLUG = "menoobedrosian/exp010-c-evidence-ranker"
-VERSION = 1
-MESSAGE = "EXP010 frozen C v1; learned fragmentation evidence ranker"
-MODEL_DATASET = "menoobedrosian/exp010-c-ranker"
+SLUG = os.environ.get("EXP010_KERNEL", "menoobedrosian/exp010-c-evidence-ranker")
+VERSION = int(os.environ.get("EXP010_KERNEL_VERSION", "1"))
+MESSAGE = os.environ.get("EXP010_SUBMISSION_MESSAGE", "EXP010 frozen C v1; learned fragmentation evidence ranker")
+MODEL_DATASET = os.environ.get("EXP010_MODEL_DATASET", "menoobedrosian/exp010-c-ranker")
 
 
 def as_json(value: object) -> dict[str, object]:
@@ -60,8 +62,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--push", action="store_true", help="push the frozen built notebook exactly once")
     args = parser.parse_args()
-    state_path = EXP / "manifests/live_c_v1.json"
-    ledger = EXP / "manifests/events_c_v1.jsonl"
+    state_path = EXP / "manifests/live_c_correction_v1.json"
+    ledger = EXP / "manifests/events_c_correction_v1.jsonl"
     state: dict[str, object] = json.loads(state_path.read_text()) if state_path.exists() else {"slug": SLUG, "version": VERSION}
     if (state["slug"], state["version"]) != (SLUG, VERSION):
         raise RuntimeError("refusing to monitor a different deployment")
@@ -119,7 +121,7 @@ def main() -> None:
             event(ledger, "kernel_failed", **status)
             return
         if status.get("status") == "COMPLETE":
-            folder = PRIVATE / "runs/kaggle_c_v1"
+            folder = PRIVATE / "runs/kaggle_c_correction_v1"
             if not (folder / "exp010_receipt.json").exists():
                 api.kernels_output(f"{SLUG}/{VERSION}", str(folder),
                                    file_pattern=r"(submission\.csv|exp010_receipt\.json|.*\.log)$")
