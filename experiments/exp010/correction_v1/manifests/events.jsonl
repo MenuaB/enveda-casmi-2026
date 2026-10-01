@@ -1,0 +1,2 @@
+{"git_head": "3ea1c6d5b0125e034adca52832938e4a1d3816c5", "manifest_sha256": "9259f985b9b3676acdffee2bb72e748bf98da84fff853ce9fd6a9104f518d2a2", "stage": "preflight", "status": "completed", "timestamp_utc": "2026-10-01T09:45:00Z"}
+{"git_head": "3ea1c6d5b0125e034adca52832938e4a1d3816c5", "manifest_sha256": "be925f21abd398d7412adbc672f80126c6bbdd9b66fd91e96d801ac9e48ce84b", "stage": "split", "status": "completed", "timestamp_utc": "2026-10-01T09:45:27Z"}

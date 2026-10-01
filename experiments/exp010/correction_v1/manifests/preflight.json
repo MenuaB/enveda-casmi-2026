@@ -1,0 +1,99 @@
+{
+  "created_utc": "2026-10-01T09:45:00Z",
+  "fixture": {
+    "groups": [
+      2,
+      2
+    ],
+    "staged_prefixes": 2
+  },
+  "git_head": "3ea1c6d5b0125e034adca52832938e4a1d3816c5",
+  "limits": {
+    "accepted_submission_attempts": 3,
+    "closure_target_working_days": 5,
+    "concurrent_local_gpus": 4,
+    "cpu_only_summed_job_hours": 72,
+    "cpu_workers": 8,
+    "dataloader_workers": 0,
+    "dependency_repair_hours": 2,
+    "download_gib": 5,
+    "first_submission_target_active_hours": 72,
+    "graph_cache_structures": 512,
+    "incremental_disk_gib": 100,
+    "infrastructure_repairs": 2,
+    "kaggle_gpu_hours": 12,
+    "kaggle_notebook_executions": 4,
+    "local_gpu_budget_headroom_fraction": 0.25,
+    "local_h100_hours": 80,
+    "manual_error_analysis_active_hours": 4,
+    "max_gpu_job_wall_hours": 60,
+    "poll_seconds": 60,
+    "ram_gib_per_job": 48
+  },
+  "parent": {
+    "b": {
+      "changes": [
+        "cap workers at 8",
+        "add attribution and output receipt"
+      ],
+      "comparison_A": 0.278,
+      "kernel": "menoobedrosian/exp008-public-dynamic-reproduction",
+      "no_individual_component_attribution": true,
+      "notebook_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/notebooks/public/exp008_public.ipynb",
+      "notebook_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
+      "previous_project_best": 0.296,
+      "public_score": 0.341,
+      "push_commit": "1887aaa",
+      "role": "current_working_deployment_baseline",
+      "score_gain_vs_previous_best": 0.045,
+      "selection": "fourth in score-descending public listing; higher-listed source has inaccessible model attachments or unrelated unverified narrative; no numeric notebook score verified",
+      "source_behavior": "dynamic two-ranker adaptive blend; title says bio-db tail but executed code must take precedence; no fixed test prediction lookup",
+      "source_metadata_sha256": "5c969b98cf178cb0b0dba83f61934fd6a4920ad45aac44738345159a2bd06b98",
+      "source_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_008/public_sources/denpugovkin/casmi-2026-protected-bio-db-tail.ipynb",
+      "source_sha256": "7cd0aeb223912b0e37121112bf5b5eb7f1ed6b1e9502d72ae5edf0a3fe4dde6c",
+      "source_url": "https://www.kaggle.com/code/denpugovkin/casmi-2026-protected-bio-db-tail",
+      "submission_id": 56576504,
+      "version": 1
+    },
+    "g": {
+      "arm": "G",
+      "comparison_arm_t_score": 0.353,
+      "comparison_arm_t_submission_id": 56672232,
+      "experiment": "EXP009",
+      "fusion": {
+        "baseline_weight": 0.75,
+        "learned_weight": 0.25,
+        "rrf_k": 10
+      },
+      "glacier_checkpoint_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+      "glacier_source_archive_sha256": "9051b3296186fba56c76b977e2d63ba4bb4d049c3cc7e6cdd98c8e7417645a1e",
+      "glacier_source_commit": "708148c2a8eb0c32120644436fefd2fe90cd2214",
+      "kernel": "menoobedrosian/exp009-g-glacier",
+      "no_individual_glacier_component_attribution": true,
+      "notebook_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/g/exp009_g.ipynb",
+      "notebook_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+      "parent_experiment": "EXP008",
+      "parent_notebook_sha256": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
+      "parent_score": 0.341,
+      "parent_submission_id": 56576504,
+      "public_score": 0.357,
+      "public_split_only": true,
+      "role": "current_working_deployment_champion",
+      "score_gain_vs_parent": 0.016,
+      "selection": "highest measured B/G/T public MRR; G beat B by .016 and T by .004",
+      "shortlist_k": 32,
+      "submission_id": 56675553,
+      "submission_sha256": "5a0d3866028ba24b7fad07cc63d69c8b824d74b687a2fff361b068669d649754",
+      "version": 4
+    },
+    "notebook_hashes": {
+      "b_notebook": "2c0634b7578da648beb75af4073242442d441d03ccc4dbbf3c4ef7b84e1b5063",
+      "g_notebook": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa"
+    }
+  },
+  "platform": "Linux-6.8.0-101-generic-x86_64-with-glibc2.39",
+  "private_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/correction_v1/fresh",
+  "python": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+  "stage": "preflight",
+  "xgboost": "3.1.3"
+}

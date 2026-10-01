@@ -1,0 +1,61 @@
+{
+  "assignments": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/correction_v1/fresh/splits/assignments.parquet",
+    "sha256": "d504114f2208081d933a1f89734f3d64fad4cfeb6076317c53708a1688799734"
+  },
+  "audit_key": "e3ea00987d0c19b9",
+  "counts": {
+    "confirmation": 512,
+    "development": 512,
+    "training": 8192
+  },
+  "created_utc": "2026-10-01T09:45:27Z",
+  "exposure_counts": {
+    "exp004_assignments": 2816,
+    "exp004_np": 3066,
+    "exp004_prior_exp001_and_manual": 1018,
+    "exp004_prior_exp002": 2816,
+    "exp004_prior_exp003": 2816,
+    "exp004_prior_union": 4602,
+    "exp009_adaptation": 2304,
+    "exp010_opened_development_confirmation": 1024,
+    "union": 8689
+  },
+  "git_head": "3ea1c6d5b0125e034adca52832938e4a1d3816c5",
+  "query_spectra": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/correction_v1/fresh/splits/query_spectra.parquet",
+    "sha256": "3f0760a7961be9355c36f2b012458ae213df02c0cc719452bc52f295b3e5eae5"
+  },
+  "selection": "metadata-only deterministic source round-robin; no candidates or score fields read",
+  "source_counts": {
+    "confirmation": {
+      "enveda-180": 86,
+      "gnps": 86,
+      "massbank": 85,
+      "pluskal_ms2": 85,
+      "riken": 85,
+      "spectraverse": 85
+    },
+    "development": {
+      "enveda-180": 86,
+      "gnps": 86,
+      "massbank": 85,
+      "pluskal_ms2": 85,
+      "riken": 85,
+      "spectraverse": 85
+    },
+    "training": {
+      "drug_plus": 28,
+      "enveda-180": 1044,
+      "gnps": 1044,
+      "massbank": 1044,
+      "mona": 970,
+      "msdial": 932,
+      "pluskal_ms2": 1044,
+      "riken": 1043,
+      "spectraverse": 1043
+    }
+  },
+  "stage": "split",
+  "unknown_frozen_model_exposure": "EXP008 public fitted-asset memberships unavailable; not reconstructed"
+}
