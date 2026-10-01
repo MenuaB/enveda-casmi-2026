@@ -1,43 +1,23 @@
-# EXP010 short decision report
+# EXP010 short report
 
-Status: closed under EXP010's frozen 24-H100-hour local budget before scientific
-feature extraction, fit, confirmation or submission. EXP009 G remains champion
-at public MRR@25 **.357**.
+## Result
 
-## Completed execution evidence
+- Incumbent G: 0.357 (submission 56675553).
+- C public result: 0.285.
+- Decision: **retain EXP009 G**.
 
-Preflight verified the recorded EXP008 B and EXP009 G notebook hashes and
-XGBoost 3.1.3 `rank:pairwise` tree-prefix prediction. The metadata-only frozen
-split contains 8,192 training, 512 development and 512 confirmation identities,
-outside the recorded 7,665-identity exposure union. Unknown EXP008 fitted-asset
-membership remains disclosed as unknown.
+## Frozen confirmation
 
-The initial 32-query profile (job `303265`) completed the exact B/G parent in
-998 seconds (peak RSS 6.32 GiB); it retained 234 views and produced normal G
-changes (25 rows, one rank-one). The required maximum-view stress profile (job
-`303442`) completed 16 metadata-selected queries / 256 views in 960 seconds
-(peak RSS 12.80 GiB). Both used the frozen 2,539,608-spectrum library, 712,199
-candidate pool, 31-column archived B ranker, pinned fingerprint weights and
-GLACIER checkpoint. B-control parity changed zero rows. This is runtime evidence
-only; profile selection did not read outcome identities or generate accuracy.
+- R1: G 0.6299; C 0.6743; delta 0.0444 (95% [0.0230, 0.0661]); changed 449/512.
+- R2: G 0.6299; C 0.6743; delta 0.0444 (95% [0.0230, 0.0661]); changed 449/512.
 
-## Blocking result
+## Coverage and next investment
 
-The earlier 25/31-column error was a local basename collision, now preserved as
-an invalidated harness failure. The corrected asset passed end-to-end. The
-blocking result is instead the plan's explicit S2 resource stop: even the
-smallest permitted 2,048/512/512 cohort in R1/R2 is 6,144 parent
-query-regimes. The low-view measured rate projects 30.467 H100-hours plus one
-cold start, or **38.084 hours with mandatory 25% headroom**. The stress envelope
-is 76.927 hours. Only 23.054 H100-hours remain after all profiles, so fitting C
-would violate the committed budget.
+- Evaluation denominator: 2048; buckets: {"absent_from_legitimate_catalog": 38, "invalid_query": 18, "mass_filter_loss": 82, "outside_top32": 62, "success": 1678, "supported_top32_rank_error": 14, "unsupported_inside_top32": 156}.
+- G/C/oracle MRR: 0.6458 / 0.6919 / 0.6160.
+- Next investment follows the largest recorded coverage/error bucket; this run does not launch it.
 
-No C feature cache, fit, confirmation score, Kaggle deployment, submission or
-terminal score exists. Resumption requires an explicit expanded local-GPU budget
-and a revised committed plan; restart at reference-safe R1/R2 feature extraction
-without changing the frozen cohort or B/G parent.
+## Reproducibility
 
-Artifacts: [profile completion manifest](../manifests/profile_completion.json),
-[preserved invalidated failure](../manifests/profile_failure.json) and
-[status](../STATUS.md). Local resource use was 0.9458 H100-hours; 23.0542 hours
-remain. There was no Kaggle resource use.
+- Selected tree prefix: 500; model SHA-256: 87077bfe7995d9704eeb5b95372c627b2bd967872a67aab9c409c26cfe2b6f6e.
+- Assessment action: submit_C_after_deployment_parity; Kaggle state: {"kernel_pushed": {"error": null, "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 136623702, "ref": "/code/menoobedrosian/exp010-c-evidence-ranker", "url": "https://www.kaggle.com/code/menoobedrosian/exp010-c-evidence-ranker", "versionNumber": 1}, "kernel_status": {"failureMessage": null, "status": "COMPLETE"}, "model_dataset": {"action": "created", "response": {"error": null, "invalidTags": [], "ref": "/datasets/menoobedrosian/exp010-c-ranker", "status": "Ok", "url": "https://www.kaggle.com/datasets/menoobedrosian/exp010-c-ranker"}}, "score": 0.285, "slug": "menoobedrosian/exp010-c-evidence-ranker", "submission": {"errorDescription": null, "publicScore": "0.285", "ref": 56746372, "status": "COMPLETE"}, "submit_requested": true, "submit_response": {"message": "", "ref": 56746372}, "validation": {"diagnostics": {"base_weight": 0.88, "changed_rank1_molecules": 0, "changed_submission_rows": 387, "changed_submission_top1": 6, "exp010_c": {"changed_rows": 393, "changed_top1": 4, "fallback_rows": 2}, "exp010_evidence": {"changed_rows": 387, "changed_top1": 6, "checkpoint_hparams": {"contr_loss_fn": "entropy", "contr_threshold": 0.5, "contr_weight": 1.0, "edge_feats": 28, "embed_adduct": true, "embed_collision": true, "embed_elem_group": true, "embed_instrument": true, "enable_aux_loss": true, "enable_decoder_norm": false, "encode_forms": true, "frag_decoder_layers": 4, "frag_dropout": 0.1, "frag_encoder_layers": 0, "frag_weight": 0.1, "graphormer_dropout": 0.1, "graphormer_layers": 5, "hidden_size": 256, "inten_decoder_layers": 4, "inten_dropout": 0.1, "inten_encoder_layers": 3, "inten_loss_fn": "cosine", "inten_weight": 1.0, "linsat_tau": 15.0, "lr": 0.0004, "lr_decay_rate": 0.9, "magma_decay_rate": 0.9, "magma_decay_steps": 2500, "magma_warmup_steps": 2500, "max_breakpoints": 200, "max_broken_bonds": 6, "multi_hop_max_dist": 10, "node_feats": 88, "num_bins": 150000, "num_edge_dis": 10, "pe_embed_k": 14, "ppm_tol": 20, "sk_tau": 0.05, "upper_limit": 1500, "warmup": 2000, "weight_decay": 0.0}, "invalid_structures": 0, "model_supported_adducts": ["[M+CHO2]-", "[M+CHO2]1-", "[M+Cl]-", "[M+Cl]1-", "[M+H-2H2O]+", "[M+H-2H2O]1+", "[M+H-CH2O2]+", "[M+H-CH2O2]1+", "[M+H-H2O]+", "[M+H-H2O]1+", "[M+H-H3N]+", "[M+H-H3N]1+", "[M+H-NH3]+", "[M+H-NH3]1+", "[M+H3N+H]+", "[M+H3N+H]1+", "[M+H]+", "[M+H]1+", "[M+K]+", "[M+K]1+", "[M+NH3+H]+", "[M+NH3+H]1+", "[M+NH4]+", "[M+NH4]1+", "[M+Na]+", "[M+Na]1+", "[M-H-CO2]-", "[M-H-CO2]1-", "[M-H-H2O]-", "[M-H-H2O]1-", "[M-H2O+H]+", "[M-H2O+H]1+", "[M-H2O-H]-", "[M-H2O-H]1-", "[M-H3N+H]+", "[M-H4O2+H]+", "[M-H4O2+H]1+", "[M-H]-", "[M-H]1-", "[M-NH3+H]+", "[M]+", "[M]1+"], "model_supported_instruments": ["IT-FT", "Orbitrap", "QTOF", "Unknown"], "prediction_entries": 44070, "prediction_requests": 14690, "queries": 400, "scored_views": 36043, "shortlist_k": 32, "supported_candidates": 12042, "unsupported_view_candidate_pairs": 968}, "exp010_visible_changed_rows": 393, "glacier": {"changed_rows": 387, "changed_top1": 6, "checkpoint_hparams": {"contr_loss_fn": "entropy", "contr_threshold": 0.5, "contr_weight": 1.0, "edge_feats": 28, "embed_adduct": true, "embed_collision": true, "embed_elem_group": true, "embed_instrument": true, "enable_aux_loss": true, "enable_decoder_norm": false, "encode_forms": true, "frag_decoder_layers": 4, "frag_dropout": 0.1, "frag_encoder_layers": 0, "frag_weight": 0.1, "graphormer_dropout": 0.1, "graphormer_layers": 5, "hidden_size": 256, "inten_decoder_layers": 4, "inten_dropout": 0.1, "inten_encoder_layers": 3, "inten_loss_fn": "cosine", "inten_weight": 1.0, "linsat_tau": 15.0, "lr": 0.0004, "lr_decay_rate": 0.9, "magma_decay_rate": 0.9, "magma_decay_steps": 2500, "magma_warmup_steps": 2500, "max_breakpoints": 200, "max_broken_bonds": 6, "multi_hop_max_dist": 10, "node_feats": 88, "num_bins": 150000, "num_edge_dis": 10, "pe_embed_k": 14, "ppm_tol": 20, "sk_tau": 0.05, "upper_limit": 1500, "warmup": 2000, "weight_decay": 0.0}, "invalid_structures": 0, "model_supported_adducts": ["[M+CHO2]-", "[M+CHO2]1-", "[M+Cl]-", "[M+Cl]1-", "[M+H-2H2O]+", "[M+H-2H2O]1+", "[M+H-CH2O2]+", "[M+H-CH2O2]1+", "[M+H-H2O]+", "[M+H-H2O]1+", "[M+H-H3N]+", "[M+H-H3N]1+", "[M+H-NH3]+", "[M+H-NH3]1+", "[M+H3N+H]+", "[M+H3N+H]1+", "[M+H]+", "[M+H]1+", "[M+K]+", "[M+K]1+", "[M+NH3+H]+", "[M+NH3+H]1+", "[M+NH4]+", "[M+NH4]1+", "[M+Na]+", "[M+Na]1+", "[M-H-CO2]-", "[M-H-CO2]1-", "[M-H-H2O]-", "[M-H-H2O]1-", "[M-H2O+H]+", "[M-H2O+H]1+", "[M-H2O-H]-", "[M-H2O-H]1-", "[M-H3N+H]+", "[M-H4O2+H]+", "[M-H4O2+H]1+", "[M-H]-", "[M-H]1-", "[M-NH3+H]+", "[M]+", "[M]1+"], "model_supported_instruments": ["IT-FT", "Orbitrap", "QTOF", "Unknown"], "prediction_entries": 44070, "prediction_requests": 14690, "queries": 400, "scored_views": 36043, "shortlist_k": 32, "supported_candidates": 12042, "unsupported_view_candidate_pairs": 968}, "legacy_control_changed_rows": 0, "total_scored_molecules": 400, "weak_direct_max": 0.05, "weak_direct_molecules": 0, "weak_weight": 0.65}, "rows": 400, "sha256": "f35e5ffd2676bb15149ba63608403b9c546db3e5aa6e7f7ce4c603d75e169ec2"}, "version": 1}.
