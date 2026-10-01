@@ -27,6 +27,9 @@ def c_order(g_order: Sequence[str], supported: Iterable[str], predicted: dict[st
     support = set(map(str, supported))
     g_positions = {candidate: position for position, candidate in enumerate(order[:min(k, len(order))])}
     candidates = [candidate for candidate in prefix if candidate in support and candidate in g_positions]
+    # B supplies eligibility, but G supplies the slots.  Keep the slots in G
+    # order before assigning scores: B and G need not have the same ordering.
+    candidates.sort(key=lambda candidate: g_positions[candidate])
     positions = [g_positions[candidate] for candidate in candidates]
     if len(positions) < 2:
         return order, "fewer_than_two_supported"
@@ -35,8 +38,9 @@ def c_order(g_order: Sequence[str], supported: Iterable[str], predicted: dict[st
         return order, "nonfinite_prediction"
     if np.all(values == values[0]):
         return order, "all_scores_tie"
-    # Python's sort is stable, so the original G prefix position breaks ties.
-    arranged = [candidate for _, candidate in sorted(zip(values, candidates), key=lambda pair: -pair[0])]
+    # Score ties are explicitly resolved by the original G position, not B
+    # traversal order.  This makes local and packaged behavior identical.
+    arranged = sorted(candidates, key=lambda candidate: (-float(predicted[candidate]), g_positions[candidate]))
     result = list(order)
     for position, candidate in zip(positions, arranged, strict=True):
         result[position] = candidate

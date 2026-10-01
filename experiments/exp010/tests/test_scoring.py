@@ -7,8 +7,10 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from casmi_exp010.scoring import ContractError, c_order, choose_prefix, error_bucket, group_weights
 from casmi_exp010.deployment import FEATURES, c_scores
+from extract_features import reference_mask
 
 
 def test_disabled_or_unusable_c_is_exact_g():
@@ -23,6 +25,30 @@ def test_candidate_at_baseline_rank_five_can_become_first_without_fusion():
     order, reason = c_order(g, set(g[:5]), {"a": 0, "b": .1, "c": .2, "d": .3, "e": 1})
     assert reason == "reranked"
     assert order == ["e", "d", "c", "b", "a", "tail"]
+
+
+def test_scores_fill_supported_slots_in_g_order_not_b_order():
+    # Review fixture: candidates traverse B as a,b,c but occupy G as b,a,c.
+    order, reason = c_order(["b", "a", "c"], {"a", "b", "c"}, {"a": 0, "b": 1, "c": 2}, b_order=["a", "b", "c"])
+    assert reason == "reranked"
+    assert order == ["c", "b", "a"]
+
+
+def test_equal_scores_use_g_position_and_preserve_partial_support_slots():
+    order, reason = c_order(["b", "u", "a", "c", "tail"], {"a", "b", "c"}, {"a": 1, "b": 1, "c": 2}, b_order=["a", "c", "b"])
+    assert reason == "reranked"
+    assert order == ["c", "u", "b", "a", "tail"]
+
+
+def test_reference_mask_keeps_independent_r1_reference_but_r2_removes_it():
+    library = {"source": np.asarray(["query_lab", "independent_lab", "other"]),
+               "row_p": np.asarray([10, 10, 11])}
+    # The independent copy of a training identity is legitimate in R1.
+    r1 = reference_mask(library, "query_lab", "training", "R1", np.asarray([99]))
+    # R2's query identity is removed by the per-query exclusion before retrieval.
+    r2 = reference_mask(library, "query_lab", "training", "R2", np.asarray([10, 99]))
+    assert r1.tolist() == [False, True, True]
+    assert r2.tolist() == [False, False, True]
 
 
 def test_only_b_prefix_candidates_can_move_g_positions():

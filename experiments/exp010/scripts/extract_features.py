@@ -17,7 +17,7 @@ import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[3]
 EXP = ROOT / "experiments/exp010"
-PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010")
+PRIVATE = Path(os.environ.get("EXP010_PRIVATE_ROOT", "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010"))
 RAW = ROOT / "data/raw/release-9423f90ec08b941a/train.parquet"
 META = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_001/processed/audit-9423f90ec08b941a-e3ea00987d0c19b9/row_metadata.parquet")
 NOTEBOOK = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/notebooks/g/exp009_g.ipynb")
@@ -71,6 +71,21 @@ def source_index(engine: Any, library: dict[str, np.ndarray], allowed: np.ndarra
             "neg": engine._reps(library, rows[library["pol"][rows] == -1])}
 
 
+def reference_mask(library: dict[str, np.ndarray], query_source: str, cohort: str, regime: str,
+                   forbidden_pool_ids: np.ndarray) -> np.ndarray:
+    """Return the pre-retrieval spectral-reference policy for one query cohort.
+
+    R1 evaluation deliberately retains independently acquired references.  R2
+    removes the held-out identities, while training R2 additionally removes its
+    own identity later in ``restricted_channels``.  This function is kept pure
+    so a mixed-source shard cannot accidentally inherit its first cohort.
+    """
+    mask = library["source"] != str(query_source)
+    if regime == "R2" or cohort == "training":
+        mask &= ~np.isin(library["row_p"], forbidden_pool_ids)
+    return mask
+
+
 def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict[str, Any], models: Any,
                         test: pd.DataFrame, excluded_pool: set[int]) -> tuple[list[tuple[str, pd.DataFrame]], list[dict[str, Any]]]:
     """Exact B channels with exclusions applied before direct/analogue retrieval."""
@@ -99,23 +114,32 @@ def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict
                 np.maximum.at(direct[view], inverse, values)
                 values = pv.search_shift_rows(qm, qi, rows, library["off"], library["mz"], library["it"], CFG.MZ_TOL, CFG.INT_FLOOR, CFG.MAX_PEAKS, CFG.INT_POWER, CFG.ENT_WEIGHT, (p[view] - library["prec"][rows]).astype(np.float32))
                 np.maximum.at(shifted[view], inverse, values)
-            def analogue(name: str, query: list[Any]) -> list[tuple[int, float]]:
+            def analogue_raw(name: str, query: list[Any]) -> tuple[np.ndarray, np.ndarray]:
                 block = index[name]
                 identities, values = engine.analog_search(block, query, target) if query else (np.zeros(0, np.int64), np.zeros(0, np.float32))
                 # A representative is one row per candidate identity; excluding
                 # an identity therefore removes it after exact similarity and
                 # before the parent top-k aggregation without changing others.
                 allowed = ~np.isin(identities, list(excluded_pool))
-                return engine.top_analogs(identities[allowed], values[allowed])
+                return identities[allowed], values[allowed]
             candidates = engine.pool_window(target, CFG.PPM_WIN)
             if not len(candidates): candidates = engine.pool_window(target, CFG.PPM_FALLBACK)
             import pv_fp
             energy = np.asarray([engine.parse_ce(value) for value in sub.collision_energy_ev.values], np.float32)
             logits = pv_fp.molecule_logits(models, specs, sub.precursor_mz.values.astype(np.float32), list(sub.adduct.astype(str)), list(sub.instrument_type.astype(str)), energy, modes)
             pos = {int(value): item for item, value in enumerate(identities)}; take = np.asarray([pos.get(int(value), -1) for value in candidates], dtype=np.int64); has = take >= 0
+            ana_p, ana_s = analogue_raw("all", prepared)
+            pol_p, pol_s = [], []
+            for sign, name in ((1, "pos"), (-1, "neg")):
+                identities, values = analogue_raw(name, [query for query, value in zip(prepared, signs) if value == sign])
+                if len(identities):
+                    pol_p.append(identities); pol_s.append(values)
+            # This is the frozen parent contract: combine raw polarity matches,
+            # deduplicate by identity using their maximum, then sort/truncate.
+            anapol = engine.top_analogs(np.concatenate(pol_p), np.concatenate(pol_s)) if pol_p else []
             rec.update(target=target, cand=candidates, zlog=None if logits is None else logits.astype(np.float32), specs=specs, mode=float(np.mean(modes)), modes=modes,
                        adducts=list(sub.adduct.astype(str)), precursors=list(sub.precursor_mz.astype(float)), instruments=list(sub.instrument_type.astype(str)),
-                       ana=analogue("all", prepared), anapol=analogue("pos", [query for query, sign in zip(prepared, signs) if sign == 1]) + analogue("neg", [query for query, sign in zip(prepared, signs) if sign == -1]))
+                       ana=engine.top_analogs(ana_p, ana_s), anapol=anapol)
             for name, values in (("lib", direct.max(0)), ("lib_mean", direct.mean(0)), ("libsh", shifted.max(0)), ("lib_cnt", np.bincount(inverse, minlength=len(identities)).astype(np.float32))):
                 out = np.zeros(len(candidates), np.float32); out[has] = values[take[has]]; rec[name] = out
         recs.append(rec)
@@ -123,7 +147,7 @@ def restricted_channels(engine: Any, library: dict[str, np.ndarray], index: dict
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(); parser.add_argument("--shard", type=int, required=True); parser.add_argument("--limit-identities", type=int); args = parser.parse_args()
+    parser = argparse.ArgumentParser(); parser.add_argument("--shard", type=int, required=True); parser.add_argument("--limit-identities", type=int); parser.add_argument("--cohorts", nargs="+"); args = parser.parse_args()
     suffix = f"-smoke{args.limit_identities}" if args.limit_identities else ""
     part_root = PRIVATE / "features" / "parts" / f"shard-{args.shard}{suffix}"
     attempt = os.environ.get("SLURM_JOB_ID", "manual")
@@ -132,6 +156,10 @@ def main() -> None:
     all_assignments = pq.read_table(PRIVATE / "execution/assignments.parquet").to_pandas()
     assignments = all_assignments.copy(); query = pq.read_table(PRIVATE / "execution/query_spectra.parquet").to_pandas()
     assignments = assignments[assignments.shard.eq(args.shard)].copy(); query = query[query.shard.eq(args.shard)].copy()
+    if args.cohorts:
+        allowed_cohorts = set(args.cohorts)
+        assignments = assignments[assignments.cohort.isin(allowed_cohorts)].copy()
+        query = query[query.cohort.isin(allowed_cohorts)].copy()
     if args.limit_identities:
         keep = sorted(assignments.identity.astype(str).unique())[:args.limit_identities]
         assignments = assignments[assignments.identity.astype(str).isin(keep)].copy(); query = query[query.identity.astype(str).isin(keep)].copy()
@@ -156,24 +184,26 @@ def main() -> None:
     devconf = set(all_assignments.loc[all_assignments.cohort.isin(["development", "confirmation"]), "identity"].astype(str))
     old_np = set(pq.read_table("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/wrapup/np_assignments.parquet", columns=["identity"]).column("identity").to_pylist())
     sealed = set(pq.read_table("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/splits/assignments.parquet", columns=["identity", "cohort"]).to_pandas().query("cohort == 'confirmation'").identity.astype(str))
-    forbidden_eval = devconf | old_np | sealed; all_recs: list[dict[str, Any]] = []; context: dict[str, Any] = {}
+    forbidden_eval = devconf | old_np | sealed
+    forbidden_pool_ids = np.asarray([engine.POOL["k2i"].get(value, -1) for value in forbidden_eval], dtype=np.int64)
+    all_recs: list[dict[str, Any]] = []; context: dict[str, Any] = {}
     for regime in ("R1", "R2"):
         for source, sub in test.groupby("query_source", sort=True):
-            base_mask = library["source"] != source
-            if regime == "R2" or str(sub.cohort.iloc[0]) == "training": base_mask &= ~np.isin(library["row_p"], [engine.POOL["k2i"].get(value, -1) for value in forbidden_eval])
-            index = source_index(engine, library, base_mask)
-            available_content = set(library["content"][base_mask])
-            frame = sub.copy(); frame["molecule_id"] = [f"{row.cohort}|{row.identity}|{regime}" for row in frame.itertuples()]
-            for mid, group in frame.groupby("molecule_id", sort=True):
-                identity = str(group.identity.iloc[0]); excluded = set()
-                if regime == "R2" and str(group.cohort.iloc[0]) == "training": excluded.add(int(engine.POOL["k2i"].get(identity, -1)))
-                copies = set(group.content_hash.astype(str)) & available_content if "content_hash" in group else set()
-                # Exact copies can change a representative. They are rare (and
-                # audited) but must rebuild the index before retrieval rather
-                # than filter after top-k selection.
-                query_index = source_index(engine, library, base_mask & ~np.isin(library["content"], list(copies))) if copies else index
-                mols, recs = restricted_channels(engine, library, query_index, models, group, excluded); all_recs.extend(recs)
-                context[mid] = {"identity": identity, "cohort": str(group.cohort.iloc[0]), "query_source": str(source), "regime": regime}
+            for cohort, cohort_sub in sub.groupby("cohort", sort=True):
+                base_mask = reference_mask(library, str(source), str(cohort), regime, forbidden_pool_ids)
+                index = source_index(engine, library, base_mask)
+                available_content = set(library["content"][base_mask])
+                frame = cohort_sub.copy(); frame["molecule_id"] = [f"{row.cohort}|{row.identity}|{regime}" for row in frame.itertuples()]
+                for mid, group in frame.groupby("molecule_id", sort=True):
+                    identity = str(group.identity.iloc[0]); excluded = set()
+                    if regime == "R2" and str(cohort) == "training": excluded.add(int(engine.POOL["k2i"].get(identity, -1)))
+                    copies = set(group.content_hash.astype(str)) & available_content if "content_hash" in group else set()
+                    # Exact copies can change a representative. They are rare (and
+                    # audited) but must rebuild the index before retrieval rather
+                    # than filter after top-k selection.
+                    query_index = source_index(engine, library, base_mask & ~np.isin(library["content"], list(copies))) if copies else index
+                    mols, recs = restricted_channels(engine, library, query_index, models, group, excluded); all_recs.extend(recs)
+                    context[mid] = {"identity": identity, "cohort": str(cohort), "query_source": str(source), "regime": regime}
     engine.compute_frag(all_recs, 8); ours, blocks = engine.fit_rankers(lookup["sim_rank_rows_nofp.npz"]); s_ours = engine.score_molecules(all_recs, ours, blocks, use_fp=False)
     pvr, _ = engine.fit_pv_rankers(lookup["rank_train.npz"]); s_pv = engine.score_molecules(all_recs, pvr, ["base"], use_fp=True); baseline, _ = engine.adaptive_blend_scores(s_pv, s_ours, all_recs)
     orders, evidence, diagnostics = __import__("casmi_exp010.glacier_evidence", fromlist=["rerank_with_evidence"]).rerank_with_evidence(all_recs, baseline, engine.POOL, lookup["glacier_msg_best.ckpt"], runtime)

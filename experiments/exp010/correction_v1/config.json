@@ -1,0 +1,11 @@
+{
+  "version": "correction_v1",
+  "base_design_commit": "d215a55",
+  "review_commit": "a64150f",
+  "original_submission": {"id": 56746372, "score": 0.285},
+  "incumbent": {"id": 56675553, "score": 0.357},
+  "added_h100_hour_cap": 16.0,
+  "previous_accounted_h100_hours": 10.53,
+  "fit_limit": 1,
+  "scientific_submission_limit": 1
+}

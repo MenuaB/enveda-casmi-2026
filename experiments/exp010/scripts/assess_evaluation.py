@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -10,12 +11,12 @@ import numpy as np
 from casmi_exp010.scoring import error_bucket, paired_bootstrap, reciprocal_rank
 
 ROOT = Path(__file__).resolve().parents[3]
-EXP = ROOT / "experiments/exp010"
-PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010")
+BASE_EXP = ROOT / "experiments/exp010"
+PRIVATE = Path(os.environ.get("EXP010_PRIVATE_ROOT", "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010"))
 
 
 def main() -> None:
-    spec = json.loads((EXP / "config.json").read_text())
+    spec = json.loads((BASE_EXP / "config.json").read_text())
     evaluation = json.loads((PRIVATE / "evaluation/confirmation.json").read_text())
     rows = [json.loads(line) for line in (PRIVATE / "features/rows.jsonl").read_text().splitlines() if line]
     queries = [json.loads(line) for line in (PRIVATE / "features/queries.jsonl").read_text().splitlines() if line]

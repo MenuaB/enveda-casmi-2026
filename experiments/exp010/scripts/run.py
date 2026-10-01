@@ -20,8 +20,10 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-EXP = ROOT / "experiments/exp010"
-PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010")
+BASE_EXP = ROOT / "experiments/exp010"
+# A correction must never reuse the original run's receipts or cache paths.
+EXP = Path(os.environ.get("EXP010_STATE_ROOT", str(BASE_EXP)))
+PRIVATE = Path(os.environ.get("EXP010_PRIVATE_ROOT", "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010"))
 
 
 def sha256(path: Path) -> str:
@@ -48,7 +50,7 @@ def git_head() -> str:
 
 
 def config() -> dict[str, Any]:
-    value = json.loads((EXP / "config.json").read_text())
+    value = json.loads((BASE_EXP / "config.json").read_text())
     if value["experiment"] != "exp010" or value["state"] != "execution_active":
         raise RuntimeError("EXP010 config is not the committed active execution specification")
     return value
