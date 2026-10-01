@@ -9,6 +9,6 @@
 set -Eeuo pipefail
 ROOT=/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 cd "$ROOT"
-export PYTHONPATH="$ROOT:$ROOT/experiments/exp010:$ROOT/.venv/lib/python3.13/site-packages"
-/opt/conda/bin/python experiments/exp010/scripts/build_deployment.py
-/opt/conda/bin/python experiments/exp010/scripts/monitor_deployment.py --push
+export PYTHONPATH="$ROOT:$ROOT/experiments/exp010"
+"$ROOT/.uv-analogue/bin/python" experiments/exp010/scripts/build_deployment.py
+"$ROOT/.uv-analogue/bin/python" experiments/exp010/scripts/monitor_deployment.py --push

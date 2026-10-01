@@ -9,4 +9,4 @@
 set -Eeuo pipefail
 ROOT=/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 cd "$ROOT"
-exec /opt/conda/bin/python experiments/exp010/scripts/finalize.py
+exec "$ROOT/.uv-analogue/bin/python" experiments/exp010/scripts/finalize.py
