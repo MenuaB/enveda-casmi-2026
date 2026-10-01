@@ -1,0 +1,11 @@
+{
+  "arm": "C",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/notebooks/c/exp010_c.ipynb",
+  "notebook_sha256": "31a9eedd3cda706110e68e8ddc13a508f74ced6f259808ef52c0da3e70130b96",
+  "kernel": "menoobedrosian/exp010-c-evidence-ranker",
+  "model_sha256": "87077bfe7995d9704eeb5b95372c627b2bd967872a67aab9c409c26cfe2b6f6e",
+  "selected_trees": 500,
+  "parent_g_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+  "assessment_sha256": "28bd6715e05a081fb3c0345a2c1e3d6ef91cecd77b3b1f41e50787165a8751d1",
+  "model_dataset": "menoobedrosian/exp010-c-ranker"
+}

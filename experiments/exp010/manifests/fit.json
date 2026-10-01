@@ -1,0 +1,53 @@
+{
+  "created_utc": "2026-10-01T06:21:10Z",
+  "development_source_macro_mrr": {
+    "25": 0.6969685279034193,
+    "50": 0.700873912547788,
+    "75": 0.7025439716015679,
+    "100": 0.7063671283246921,
+    "125": 0.7031789411438562,
+    "150": 0.7071214191354813,
+    "175": 0.7062440476596145,
+    "200": 0.7015756707725304,
+    "225": 0.7073370793056574,
+    "250": 0.7049267254659243,
+    "275": 0.7061736274820501,
+    "300": 0.7053816809897637,
+    "325": 0.7073145819691328,
+    "350": 0.7077871747708278,
+    "375": 0.7076941779366942,
+    "400": 0.7054378336421468,
+    "425": 0.7054538494856953,
+    "450": 0.706875903011032,
+    "475": 0.7076961967417225,
+    "500": 0.7093249701541123
+  },
+  "feature_receipt": {
+    "parent_parts": [
+      "242e311fc4cffd3f6a1b27f326d00980aaa9df297ec7fe1463440f4355bab6c5",
+      "7e5fae9d9da769df5aafd0d6852fdeb53db2096583ce7e59a9adb777a77fb78c",
+      "a7f9a9fce4716e7a3554dd3fb617b0bd5e2e1464ae28ba5733f98f6da8db8b55",
+      "f67cb584c0ab076b7ec7bf2e8e7ab94e34b49c6877e12106833efc5cd86920f7"
+    ],
+    "queries": 6144,
+    "queries_sha256": "b1ddf7a67669be190df0e46928040eedfb151500d4a0905ca5c65e08285cdc77",
+    "rows": 140530,
+    "rows_sha256": "e65e0c603961fee6004fbb7be9a546b70a77ae05101a47efd08a2aba12bb64b3",
+    "schema_version": "exp010-v1",
+    "supported_rows": 126568
+  },
+  "fit_groups": 3064,
+  "git_head": "0ef1814fb5bcbc1d9d4c28c4bf7dc9827c41628e",
+  "informative_training_identities": 1540,
+  "model": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/model/ranker.json",
+    "sha256": "87077bfe7995d9704eeb5b95372c627b2bd967872a67aab9c409c26cfe2b6f6e"
+  },
+  "predictions": {
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/model/development_predictions.json",
+    "sha256": "0fe9d248631ec810f52d584874cc82afa3f14f5b4a844d9bc4597c49619bd597"
+  },
+  "selected_trees": 500,
+  "stage": "fit",
+  "xgboost": "3.1.3"
+}
