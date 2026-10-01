@@ -121,6 +121,14 @@ def _exposures() -> tuple[set[str], dict[str, int]]:
     }.items():
         values = {str(item) for item in pq.read_table(path, columns=["identity"]).column("identity").to_pylist()}
         counts[name] = len(values); result |= values
+    if EXP != BASE_EXP:
+        # The original EXP010 development and confirmation panels were opened
+        # by the result review.  Correction selection must reserve fresh panels
+        # without treating the original training set as automatically exposed.
+        original = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_010/execution/assignments.parquet")
+        values = {str(item) for item in pq.read_table(original, columns=["identity", "cohort"]).to_pandas().query("cohort in ['development', 'confirmation']").identity}
+        counts["exp010_opened_development_confirmation"] = len(values)
+        result |= values
     counts["union"] = len(result)
     return result, counts
 
