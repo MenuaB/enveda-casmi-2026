@@ -252,7 +252,7 @@ def _prepare_features(
     prepared = []
     for request, spectrum in spectra:
         try:
-            prepared.append((request, featureizer.featurize(spectrum, train_mode=False)))
+            prepared.append((request, featurizer.featurize(spectrum, train_mode=False)))
         except (KeyError, ValueError, MemoryError, OverflowError):
             stats["featurization_error"] += 1
     return prepared, dict(stats)
