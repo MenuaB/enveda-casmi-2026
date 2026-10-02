@@ -1,5 +1,5 @@
 {
-  "slug": "menoobedrosian/exp011-m-mist-isomer-ranking",
+  "slug": "menoobedrosian/exp011-m-frozen-mist-isomer-ranking",
   "dataset_uploaded": {
     "action": "created",
     "response": {
@@ -9,5 +9,26 @@
       "error": null,
       "invalidTags": []
     }
+  },
+  "version": 1,
+  "kernel_pushed": {
+    "ref": "/code/menoobedrosian/exp011-m-frozen-mist-isomer-ranking",
+    "url": "https://www.kaggle.com/code/menoobedrosian/exp011-m-frozen-mist-isomer-ranking",
+    "versionNumber": 1,
+    "error": null,
+    "invalidTags": [],
+    "invalidDatasetSources": [],
+    "invalidCompetitionSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "kernelId": 136785511
+  },
+  "kernel_status": {
+    "status": "ERROR",
+    "failureMessage": null
+  },
+  "terminal_error": {
+    "status": "ERROR",
+    "failureMessage": null
   }
 }

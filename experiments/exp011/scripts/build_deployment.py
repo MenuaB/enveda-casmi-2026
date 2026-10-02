@@ -19,7 +19,7 @@ PARENT_SHA = "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa"
 MODEL_SHA = "59562ea6b41fdef0202a69b4a30dedcbc6a4ae5bb13d91ccd229c0407a832e35"
 SOURCE_COMMIT = "16b44380097c658f36a4e6043a63988f47abf9ce"
 DATASET = "menoobedrosian/exp011-mist-msg-runtime"
-KERNEL = "menoobedrosian/exp011-m-mist-isomer-ranking"
+KERNEL = "menoobedrosian/exp011-m-frozen-mist-isomer-ranking"
 
 
 def digest(path: Path) -> str:
@@ -96,16 +96,16 @@ def main() -> None:
     ]
     engine_index += 2
     engine = "".join(notebook["cells"][engine_index]["source"])
-    insertion = """    import exp011_mist_runtime as exp011_mist, tarfile
-    mist_archives = glob.glob('/kaggle/input/**/mist-16b44380.tar.gz', recursive=True)
-    assert len(mist_archives) == 1, mist_archives
-    mist_source = '/kaggle/working/exp011_mist_source'
-    os.makedirs(mist_source, exist_ok=True)
-    with tarfile.open(mist_archives[0]) as archive:
-        archive.extractall(mist_source)
+    insertion = """    import exp011_mist_runtime as exp011_mist
+    # Kaggle expands uploaded tarballs inside the mounted private dataset.
+    # Locate the pinned source by its package marker instead of assuming the
+    # original archive remains present at runtime.
+    mist_markers = glob.glob('/kaggle/input/**/mist-16b44380*/mist/__init__.py', recursive=True)
+    assert len(mist_markers) == 1, mist_markers
+    mist_source = os.path.dirname(os.path.dirname(mist_markers[0]))
     exp011_scores, exp011_diagnostics, exp011_details = exp011_mist.rerank(
         recs, exp009_scores, POOL, find('mist_fp.ckpt'), '/kaggle/working/exp011_subformula_cache',
-        source_root=os.path.join(mist_source, 'mist-16b44380'), device='cuda:0', batch_size=32,
+        source_root=mist_source, device='cuda:0', batch_size=32,
         candidate_prefix=256, max_formula_groups=16, max_views=4)
 """
     engine = replace_once(engine, "    assert set(fixed) == set(adaptive) == set(s_pv) == set(s_ours)\n",
