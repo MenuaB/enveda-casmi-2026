@@ -1,0 +1,126 @@
+{
+  "metrics": {
+    "ALL": {
+      "G": {
+        "coverage25": 0.921875,
+        "hit1": 0.615234375,
+        "mrr25": 0.7175748833390044,
+        "queries": 512,
+        "source_macro_mrr25": 0.7115101601912207
+      },
+      "M": {
+        "coverage25": 0.91796875,
+        "hit1": 0.443359375,
+        "mrr25": 0.5599067312923307,
+        "queries": 512,
+        "source_macro_mrr25": 0.5624348761704075
+      },
+      "delta_mrr25": -0.15766815204667373,
+      "delta_source_macro_mrr25": -0.14907528402081316,
+      "improved": 44,
+      "paired_identity_bootstrap": {
+        "delta": -0.15766815204667367,
+        "high": -0.11498167652898957,
+        "identities": 256,
+        "low": -0.20306725258117705
+      },
+      "tied": 305,
+      "worsened": 163
+    },
+    "R1": {
+      "G": {
+        "coverage25": 0.921875,
+        "hit1": 0.66796875,
+        "mrr25": 0.7561137833064231,
+        "queries": 256,
+        "source_macro_mrr25": 0.7485588018847578
+      },
+      "M": {
+        "coverage25": 0.91796875,
+        "hit1": 0.453125,
+        "mrr25": 0.571037786169879,
+        "queries": 256,
+        "source_macro_mrr25": 0.5732090272233761
+      },
+      "delta_mrr25": -0.1850759971365441,
+      "delta_source_macro_mrr25": -0.17534977466138169,
+      "improved": 16,
+      "paired_identity_bootstrap": {
+        "delta": -0.185075997136544,
+        "high": -0.142400270085817,
+        "identities": 256,
+        "low": -0.2316729205852741
+      },
+      "tied": 155,
+      "worsened": 85
+    },
+    "R2": {
+      "G": {
+        "coverage25": 0.921875,
+        "hit1": 0.5625,
+        "mrr25": 0.6790359833715855,
+        "queries": 256,
+        "source_macro_mrr25": 0.6744615184976838
+      },
+      "M": {
+        "coverage25": 0.91796875,
+        "hit1": 0.43359375,
+        "mrr25": 0.5487756764147824,
+        "queries": 256,
+        "source_macro_mrr25": 0.5516607251174389
+      },
+      "delta_mrr25": -0.13026030695680313,
+      "delta_source_macro_mrr25": -0.12280079338024485,
+      "improved": 28,
+      "paired_identity_bootstrap": {
+        "delta": -0.13026030695680332,
+        "high": -0.08610931126865524,
+        "identities": 256,
+        "low": -0.17711400398593818
+      },
+      "tied": 150,
+      "worsened": 78
+    }
+  },
+  "mist": {
+    "candidate_prefix": 256,
+    "changed_rows": 368,
+    "changed_top1": 202,
+    "fallback_reasons": {
+      "identical_scores": 4,
+      "missing_formula_prediction": 225,
+      "nonfinite_score": 225,
+      "reranked": 1347
+    },
+    "max_formula_groups": 16,
+    "max_views": 4,
+    "model_sha256": "59562ea6b41fdef0202a69b4a30dedcbc6a4ae5bb13d91ccd229c0407a832e35",
+    "no_valid_view_queries": 118,
+    "prediction": {
+      "cache": {
+        "cache_hit": 2497,
+        "cache_write": 1929
+      },
+      "checkpoint_epoch": 11,
+      "continuous_predictions": true,
+      "output_dimension": 4096,
+      "predictions": 4426,
+      "requests": 4426
+    },
+    "queries": 508,
+    "rrf": {
+      "g_weight": 0.4,
+      "k": 10,
+      "mist_weight": 0.6
+    },
+    "selected_candidates": 38656,
+    "selected_groups": 1576,
+    "source_commit": "16b44380097c658f36a4e6043a63988f47abf9ce"
+  },
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/runs/diagnostic/result.json",
+  "runtime": {
+    "device": "cpu",
+    "wall_seconds": 305.67354440689087
+  },
+  "sha256": "b704dc008d3add9cf2174963d66fe92bc9805327225ced59a38f9f1a5fde0e7f"
+}

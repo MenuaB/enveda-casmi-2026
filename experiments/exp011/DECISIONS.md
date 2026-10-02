@@ -30,3 +30,8 @@
   R1/R2 parent captures. This preserves the corrected per-query masks and avoids
   a costly B/G recomputation; complete saved G order parity is an executable
   gate before MIST runs.
+- The frozen M arm is substantially negative on the exposed 256-identity replay
+  (R1 -0.1851, R2 -0.1303 MRR@25) but changes 368/512 rows and passes integrity,
+  runtime and non-no-op gates. Do not tune or withhold it: submit exactly once
+  under the preregistered early-score rule. The 0.9268 within-formula oracle is
+  diagnostic headroom, not authorization for another scorer.
