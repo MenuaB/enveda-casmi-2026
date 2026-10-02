@@ -1,0 +1,23 @@
+{
+  "experiment": "EXP011",
+  "arm": "M",
+  "status": "complete",
+  "public_score": 0.297,
+  "submission_id": 56778180,
+  "kernel": "menoobedrosian/exp011-m-frozen-mist-isomer-ranking",
+  "version": 3,
+  "notebook_sha256": "f34f0c61756f3632b979604c31d7ff297b2d4813fb5f25d815dd408b2411c6b2",
+  "submission_sha256": "5b7b60a3dd116ff4b8c737d37cc8e3310291f37e8416bf3fa61bb9c3e7355173",
+  "g_control_sha256": "5a0d3866028ba24b7fad07cc63d69c8b824d74b687a2fff361b068669d649754",
+  "visible_changed_rows": 361,
+  "visible_changed_top1": 249,
+  "incumbent": {
+    "experiment": "EXP009",
+    "arm": "G",
+    "public_score": 0.357,
+    "submission_id": 56675553
+  },
+  "delta_vs_incumbent": -0.06,
+  "decision": "retain EXP009 G; close frozen MIST formula-rank integration",
+  "champion_manifest": "experiments/exp009/manifests/champion.json"
+}

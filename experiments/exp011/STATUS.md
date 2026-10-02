@@ -1,5 +1,15 @@
 # EXP011 status
 
+- 2026-10-02 terminal: **M scored 0.297** (submission 56778180,
+  private notebook v3), below G 0.357. Retain EXP009 G and close EXP011.
+- V3 produced byte-exact G control, changed 361/400 interface rows and 249 top
+  candidates. V1/V2 were late source-package lookup failures; neither produced
+  a submission. One scientific submission was made and scored.
+- Final notebook SHA-256 is `f34f0c61756f3632b979604c31d7ff297b2d4813fb5f25d815dd408b2411c6b2`;
+  M submission SHA-256 is `5b7b60a3dd116ff4b8c737d37cc8e3310291f37e8416bf3fa61bb9c3e7355173`.
+- No EXP011 jobs or monitors remain. See `reports/SHORT_REPORT.md` and
+  `manifests/result.json`. The EXP009 champion manifest is unchanged.
+
 - 2026-10-02: execution active on `exp/011-mist-execution-20261002`.
 - Champion remains EXP009 G .357. EXP010 corrected .294 is closed.
 - Implemented the frozen formula grouping, native MIST preprocessing/inference,

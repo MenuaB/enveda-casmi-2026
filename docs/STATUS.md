@@ -1,5 +1,13 @@
 # Experiment 001 execution status
 
+2026-10-02: **EXP011 M scored .297; G .357 remains champion.** Submission
+56778180 used private notebook v3 after two pre-submission packaging failures.
+The exact G control matched, M changed 361/400 interface rows, and the exposed
+full diagnostic was also strongly negative. Close this frozen MIST formula-rank
+recipe; do not tune to the score. See the [terminal report](../experiments/exp011/reports/SHORT_REPORT.md)
+and [result manifest](../experiments/exp011/manifests/result.json). No EXP011
+jobs, monitors or pending submissions remain. Local Git only; no remote backup.
+
 2026-10-02: **EXP010 corrected C scored .294; G .357 remains champion.**
 Close the EXP010 scorer recipe; fresh local gains did not transfer publicly.
 See the [correction report](../experiments/exp010/correction_v1/REPORT.md).

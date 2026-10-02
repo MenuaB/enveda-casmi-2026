@@ -562,3 +562,16 @@ claim to have read every forum or Discord message.
 - DreaMS/ms-mole inspected sources would require a further bridge or trained
   head for direct structure ranking; no such checkpoint was verified here.
   Deferred, not categorically rejected. No experiment launched during design.
+
+## October 2 execution closeout — frozen MIST did not transfer
+
+- EXP011 M scored **.297** (submission 56778180), below retained G **.357**.
+  This is project evidence, not a general claim that MIST lacks useful spectral
+  representations.
+- On 256 exposed identities across R1/R2, M also fell from G 0.7176 to 0.5599
+  full-denominator MRR@25, despite a within-formula oracle of 0.9268. The gap
+  demonstrates available isomer-ordering headroom but rejects this fixed
+  candidate-formula, H+-only, .40/.60 reciprocal-rank integration.
+- Preserve candidate supply and alternative representation/integration work as
+  separate leads. Do not infer hidden pretraining coverage or private-set
+  behavior from the rounded public score.

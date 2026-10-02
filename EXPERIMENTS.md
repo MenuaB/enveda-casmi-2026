@@ -1,8 +1,8 @@
 # Experiment directory map
 
 Historical overview: [results through EXP009](reports/PROJECT_SUMMARY_THROUGH_EXP009.md).
-Current: EXP010 corrected .294 closed; champion G .357.
-Next: [EXP011 design and execution handoff](experiments/exp011/START_AGENT.md).
+Current: EXP011 M .297 closed; champion G .357 retained.
+Latest: [EXP011 terminal report](experiments/exp011/reports/SHORT_REPORT.md).
 
 The current Git project root is
 `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
@@ -22,7 +22,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP008 | [Completed: new public best .341](experiments/exp008/reports/SHORT_REPORT.md) | [Working baseline](experiments/exp008/manifests/champion.json) |
 | EXP009 | [Completed: pretrained GLACIER wins at .357](experiments/exp009/reports/SHORT_REPORT.md) | [Working champion](experiments/exp009/manifests/champion.json) |
 | EXP010 | [Closed: corrected C .294, retain G .357](experiments/exp010/correction_v1/REPORT.md) | [Preserved original plan](experiments/exp010/PLAN.md) |
-| EXP011 | [Designed: frozen MIST isomer evidence](experiments/exp011/PLAN.md) | [Execution](experiments/exp011/START_AGENT.md) / [Review](experiments/exp011/REVIEW_AGENT.md) |
+| EXP011 | [Closed: frozen MIST M .297, retain G .357](experiments/exp011/reports/SHORT_REPORT.md) | [Result](experiments/exp011/manifests/result.json) / [Plan](experiments/exp011/PLAN.md) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

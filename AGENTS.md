@@ -2,6 +2,11 @@
 
 ## Current experiment organization and authorization
 
+- 2026-10-02: EXP011 completed. Frozen MIST challenger M scored .297
+  (submission 56778180), below EXP009 G .357. Retain G and close the MIST
+  formula-rank integration; see `experiments/exp011/reports/SHORT_REPORT.md`.
+  No EXP011 job, monitor or pending submission remains.
+
 - 2026-10-02: EXP011 is designed in `experiments/exp011/PLAN.md`, with
   `config.json` and `START_AGENT.md`. This design launches no experiment. On
   execution invocation, run its single frozen MSG MIST challenger and bounded

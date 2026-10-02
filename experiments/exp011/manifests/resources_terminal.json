@@ -1,0 +1,26 @@
+{
+  "local": {
+    "h100_allocated_seconds": 49,
+    "h100_hours": 0.0136111111,
+    "h100_jobs": [308170, 308173, 308174],
+    "cancelled_before_allocation": [308175, 308176],
+    "cpu_job": 308183,
+    "cpu_allocated_seconds": 310,
+    "allocated_cpu_core_hours_total": 0.8888888889,
+    "rtx_failed_pre_inference_seconds": 41,
+    "rtx_scientific_outputs": 0,
+    "private_storage_mib": 210,
+    "benchmark_bundle_downloaded": false
+  },
+  "kaggle": {
+    "notebook_versions": 3,
+    "successful_version": 3,
+    "successful_runtime_seconds": 3432.978166851,
+    "approx_notebook_gpu_hours_total": 2.75,
+    "score_wait_wall_hours": 1.19,
+    "scientific_submissions": 1,
+    "submission_id": 56778180
+  },
+  "limits_respected": true,
+  "owned_jobs_running": 0
+}

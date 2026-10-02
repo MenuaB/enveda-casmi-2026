@@ -35,3 +35,8 @@
   runtime and non-no-op gates. Do not tune or withhold it: submit exactly once
   under the preregistered early-score rule. The 0.9268 within-formula oracle is
   diagnostic headroom, not authorization for another scorer.
+- Terminal decision: M scored 0.297 versus G 0.357 (submission 56778180).
+  Retain G, close this H+-only candidate-formula MIST fusion, and do not tune its
+  weight or formula window to the public score. Preserve the result as evidence
+  that within-formula oracle headroom does not make this frozen representation
+  an effective ranker in the current integration.
