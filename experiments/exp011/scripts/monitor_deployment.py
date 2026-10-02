@@ -71,6 +71,7 @@ def validate(folder: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--push", action="store_true")
+    parser.add_argument("--asset-only", action="store_true", help="upload the private runtime asset without pushing a kernel")
     parser.add_argument("--hours", type=float, default=8.0)
     args = parser.parse_args()
     state_path = EXP / "manifests/live_m.json"
@@ -89,6 +90,10 @@ def main() -> None:
             action = "versioned"
         state["dataset_uploaded"] = {"action": action, "response": as_json(response)}
         save(state_path, state); event(ledger, "dataset_uploaded", dataset=DATASET, **state["dataset_uploaded"])
+    if args.asset_only:
+        if not state.get("dataset_uploaded"):
+            raise RuntimeError("--asset-only requires --push on the first invocation")
+        return
     if args.push and not state.get("kernel_pushed"):
         status = str(api.dataset_status(DATASET)).lower()
         if "ready" not in status:
