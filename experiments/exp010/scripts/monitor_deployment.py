@@ -83,6 +83,14 @@ def main() -> None:
             save(state_path, state)
             event(ledger, "model_dataset", dataset=MODEL_DATASET, **state["model_dataset"])
         response = as_json(api.kernels_push(str(PRIVATE / "notebooks/c")))
+        # Kaggle may normalize an id from notebook metadata.  Persist the
+        # authoritative slug returned by the push rather than polling a stale
+        # requested spelling.
+        pushed_ref = str(response.get("ref", "")).strip("/")
+        if pushed_ref.startswith("code/"):
+            pushed_ref = pushed_ref.removeprefix("code/")
+        if pushed_ref:
+            state["slug"] = pushed_ref
         state["kernel_pushed"] = response
         save(state_path, state)
         event(ledger, "kernel_pushed", **response)

@@ -1,0 +1,28 @@
+{
+  "slug": "menoobedrosian/exp010-c-correction-v1-evidence-ranker",
+  "version": 1,
+  "model_dataset": {
+    "action": "created",
+    "response": {
+      "ref": "/datasets/menoobedrosian/exp010-c-ranker-correction-v1",
+      "url": "https://www.kaggle.com/datasets/menoobedrosian/exp010-c-ranker-correction-v1",
+      "status": "Ok",
+      "error": null,
+      "invalidTags": []
+    }
+  },
+  "kernel_pushed": {
+    "ref": "/code/menoobedrosian/exp010-c-correction-v1-evidence-ranker",
+    "url": "https://www.kaggle.com/code/menoobedrosian/exp010-c-correction-v1-evidence-ranker",
+    "versionNumber": 1,
+    "error": null,
+    "invalidTags": [],
+    "invalidDatasetSources": [
+      "menoobedrosian/exp010-c-ranker-correction-v1"
+    ],
+    "invalidCompetitionSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "kernelId": 136744643
+  }
+}
