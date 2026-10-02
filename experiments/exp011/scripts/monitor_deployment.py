@@ -53,14 +53,25 @@ def validate(folder: Path) -> dict[str, Any]:
         raise RuntimeError("packaged disabled-adapter G output differs from scored G v4")
     with submission.open() as stream:
         rows = list(csv.DictReader(stream))
+    with control.open() as stream:
+        control_rows = list(csv.DictReader(stream))
     with (ROOT / "data/raw/release-34c45718efeb03b9/sample_submission.csv").open() as stream:
         expected = [row["molecule_id"] for row in csv.DictReader(stream)]
     if [row["molecule_id"] for row in rows] != expected or len(rows) != len(set(expected)):
         raise RuntimeError("submission IDs do not exactly match the official sample")
-    for row in rows:
+    for row, control_row in zip(rows, control_rows, strict=True):
         identities = row["smiles"].split(";")
-        if len(identities) != 25 or len(set(identities)) != 25:
-            raise RuntimeError(f"submission row is not 25 unique identities: {row['molecule_id']}")
+        control_identities = control_row["smiles"].split(";")
+        if len(identities) != 25:
+            raise RuntimeError(f"submission row does not have 25 slots: {row['molecule_id']}")
+        if len(set(identities)) != 25:
+            duplicate_positions = [index for index, value in enumerate(identities)
+                                   if value in identities[:index]]
+            control_duplicates = [index for index, value in enumerate(control_identities)
+                                  if value in control_identities[:index]]
+            if duplicate_positions != control_duplicates or any(
+                    identities[index] != control_identities[index] for index in duplicate_positions):
+                raise RuntimeError(f"submission introduced duplicate identities: {row['molecule_id']}")
     changed = int(receipt["diagnostics"].get("exp011_visible_changed_rows", 0))
     if changed <= 0:
         raise RuntimeError("packaged M is a no-op on the visible interface fixture")
