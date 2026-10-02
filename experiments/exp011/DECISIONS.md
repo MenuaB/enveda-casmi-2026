@@ -21,3 +21,12 @@
   October 2. A successful component must contribute to further improvement;
   neither a small win nor a null result settles catalog coverage, formula
   selection or broader representation alternatives.
+- Execute on unique branch `exp/011-mist-execution-20261002`. The pinned 2022
+  source imports retired Lightning and Ray training surfaces. Use a minimal
+  inference-only import shim: the actual MIST model, state dictionary,
+  subformula assignment, test featurizer, transformer forward pass and
+  Morgan4096 implementation remain native at the pinned revision.
+- Reuse the hashed EXP010 correction-v1 development identities and their saved
+  R1/R2 parent captures. This preserves the corrected per-query masks and avoids
+  a costly B/G recomputation; complete saved G order parity is an executable
+  gate before MIST runs.

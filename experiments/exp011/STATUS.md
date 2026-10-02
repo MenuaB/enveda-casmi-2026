@@ -1,15 +1,18 @@
 # EXP011 status
 
-- 2026-10-02: designed; no implementation, inference, fit, job or submission.
+- 2026-10-02: execution active on `exp/011-mist-execution-20261002`.
 - Champion remains EXP009 G .357. EXP010 corrected .294 is closed.
-- MIST release/source inspected; 103,416,120 checkpoint bytes downloaded,
-  publisher MD5 verified, SHA-256 and CPU-inspected metadata recorded.
-- GPU use: 0 / 12 hours. Execution CPU core-hour budget: 128; no experiment
-  processing has run. Download use: approximately .0963 GiB / 20 GiB.
-- Native model execution/package compatibility is not yet tested; no observed
-  execution blocker. Formula-based input limitation is addressed in the plan.
-- Running jobs: none. Local Git only; no remote backup configured.
-- Planning commit: `git log -1 --oneline -- experiments/exp011`.
-- Next action on user execution invocation:
-  `cat experiments/exp011/START_AGENT.md`.
-- Separate optional reviewer prompt: `REVIEW_AGENT.md`; use after implementation.
+- Implemented the frozen formula grouping, native MIST preprocessing/inference,
+  Morgan4096 cosine scoring, .40/.60 RRF and full group fallbacks. Focused
+  EXP011/EXP010 tests pass (32 tests).
+- Preflight strictly loaded all 25,836,964 checkpoint parameters at pinned MIST
+  source revision `16b4438`; output and native fingerprint dimensions are 4096.
+  Current Kaggle state permits notebook submissions and reports four submissions
+  available today. See `manifests/preflight.json`.
+- GPU use: 0 / 12 hours. Execution CPU core-hour use remains below 1 / 128.
+  Added downloads are the 13 MiB source clone and small compatibility packages;
+  the 1.7 GiB benchmark bundle was not downloaded.
+- Running jobs: none. Local Git only; no remote backup configured. The two
+  unrelated root Slurm logs remain untracked and untouched.
+- Exact next command after the implementation commit:
+  `sbatch experiments/exp011/scripts/profile.slurm`.

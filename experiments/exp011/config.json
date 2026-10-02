@@ -1,7 +1,7 @@
 {
   "experiment": "exp011",
   "protocol_version": "1.0-design",
-  "state": "designed_not_executed",
+  "state": "execution_active",
   "execution_requires_user_invocation": true,
   "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011",
   "champion_manifest": "experiments/exp009/manifests/champion.json",

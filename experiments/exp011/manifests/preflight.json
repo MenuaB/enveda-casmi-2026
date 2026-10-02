@@ -1,0 +1,51 @@
+{
+  "champion": {
+    "notebook_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+    "score": 0.357,
+    "submission_id": 56675553
+  },
+  "compatibility": {
+    "inference_only_lightning_shim": true,
+    "native_checkpoint_strict_load": true,
+    "target_helpers_disabled": true,
+    "training_augmentation_disabled": true
+  },
+  "competition": {
+    "deadline": "2026-12-14T23:59:00.000Z",
+    "kernels_only": true,
+    "leading_public_scores": [
+      0.471,
+      0.44,
+      0.435
+    ],
+    "max_daily_submissions": 5,
+    "metric": "CASMI: Mean Average Precision",
+    "ref": "enveda-CASMI26-molecule-id-mass-spectra",
+    "submission_limits": {
+      "limitedByTotal": false,
+      "numAllowedNow": 4,
+      "numToday": 1,
+      "numTotal": 18
+    },
+    "submissions_disabled": false
+  },
+  "created_utc": "2026-10-02T12:54:23Z",
+  "git_head": "2391203784b6483136179b14cbd1f764069c5f24",
+  "model": {
+    "epoch": 11,
+    "native_morgan4096_dimension": 4096,
+    "native_morgan4096_ethanol_bits": 6,
+    "output_dimension": 4096,
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/models/mist_msg/mist_fp.ckpt",
+    "sha256": "59562ea6b41fdef0202a69b4a30dedcbc6a4ae5bb13d91ccd229c0407a832e35",
+    "size": 103416120
+  },
+  "platform": "Linux-6.8.0-101-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Mar  3 2026, 12:15:18) [GCC 13.3.0]",
+  "source": {
+    "commit": "16b44380097c658f36a4e6043a63988f47abf9ce",
+    "license_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/deps/mist/LICENSE.md",
+    "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/deps/mist"
+  },
+  "stage": "preflight"
+}
