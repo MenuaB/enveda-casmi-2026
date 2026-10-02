@@ -100,9 +100,9 @@ def main() -> None:
     # Kaggle expands uploaded tarballs inside the mounted private dataset.
     # Locate the pinned source by its package marker instead of assuming the
     # original archive remains present at runtime.
-    mist_markers = glob.glob('/kaggle/input/**/mist-16b44380*/mist/__init__.py', recursive=True)
+    mist_markers = glob.glob('/kaggle/input/**/mist-16b44380*/src/mist/models/__init__.py', recursive=True)
     assert len(mist_markers) == 1, mist_markers
-    mist_source = os.path.dirname(os.path.dirname(mist_markers[0]))
+    mist_source = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(mist_markers[0]))))
     exp011_scores, exp011_diagnostics, exp011_details = exp011_mist.rerank(
         recs, exp009_scores, POOL, find('mist_fp.ckpt'), '/kaggle/working/exp011_subformula_cache',
         source_root=mist_source, device='cuda:0', batch_size=32,

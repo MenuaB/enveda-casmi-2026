@@ -27,7 +27,7 @@ def test_packaged_notebook_is_dynamic_offline_private_and_uses_frozen_limits():
     values = json.loads(metadata.read_text())
     assert values["is_private"] is True and values["enable_internet"] is False
     assert "candidate_prefix=256, max_formula_groups=16, max_views=4" in text
-    assert "mist-16b44380*/mist/__init__.py" in text
+    assert "mist-16b44380*/src/mist/models/__init__.py" in text
     assert "mist_archives" not in text
     assert "reciprocal" not in text or "exp011_scoring.py" in text
     assert "test.parquet" in text and "sample_submission.csv" in text and "molecule_id" in text
