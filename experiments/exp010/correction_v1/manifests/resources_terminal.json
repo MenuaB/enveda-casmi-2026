@@ -1,0 +1,15 @@
+{
+  "original_accounted_h100_hours": 10.53,
+  "correction_h100_jobs": {
+    "306030_0": 1.2164,
+    "306030_1": 1.3481,
+    "306030_2": 1.2608,
+    "306030_3": 1.5539
+  },
+  "correction_h100_hours": 5.3792,
+  "correction_h100_cap": 16.0,
+  "cumulative_accounted_h100_hours": 15.9092,
+  "separate_rtx_replay_gpu_hours": 1.8564,
+  "scheduler_cancellations_before_runtime": [305998, 306003, 306007, 306008, 306009, 306012, 306015, 306016, 306021, 306031, 306039, 306074],
+  "source": "sacct terminal elapsed times; canceled jobs consumed zero recorded GPU time"
+}

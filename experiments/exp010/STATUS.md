@@ -1,5 +1,10 @@
 # EXP010 status
 
+2026-10-02 — **CORRECTION v1 TERMINAL.** The corrected C submission **56770298**
+scored **.294**. It repaired ordering, reference masking and polarity aggregation,
+but remains below EXP009 G **.357**; retain G and close this scorer recipe. See
+[correction report](correction_v1/REPORT.md).
+
 2026-10-01 — **TERMINAL.** C scored **0.285** on Kaggle submission **56746372**.
 EXP009 G at .357 / submission 56675553 remains the champion.
 

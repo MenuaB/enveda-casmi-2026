@@ -39,8 +39,9 @@ def main() -> None:
                f"- G/C/oracle MRR: {coverage['g_mrr']:.4f} / {coverage['c_mrr']:.4f} / {coverage['oracle_earliest_supported_g_position_mrr']:.4f}.",
                "- The oracle preserves G credit outside movable supported positions and is asserted by the corrected assessment to be no lower than G.", "",
                "## Provenance and resources", "", f"- Model SHA-256: `{fit['model']['sha256']}`; selected trees: {fit['selected_trees']}.",
-               f"- Packaged notebook SHA-256: `{notebook['notebook_sha256']}`; private kernel: `{notebook['kernel']}`.",
-               "- Original H100 accounting: 10.53 hours. Correction replay used the separately recorded RTX allocation; fresh H100 accounting is in the scheduler extract below.", "", "```text", receipt, "```", ""]
+               f"- Packaged notebook SHA-256: `{notebook['notebook_sha256']}`; private kernel: `{live['slug']}`.",
+               "- Added H100 use: 5.3792 hours of the 16-hour correction cap; cumulative accounted H100 use: 15.9092 hours. The 1.8564 RTX replay hours are recorded separately.",
+               "- Coverage uses the parent full-catalog deployment policy. Query-source-only local structures are a separately reported policy caveat, not treated as independent catalog absence.", "", "```text", receipt, "```", ""]
     if "terminal_error" in live:
         report += ["## Resume", "", "Kaggle returned a terminal infrastructure failure. Run `experiments/exp010/correction_v1/deploy_monitor.slurm` after an infrastructure-only repair; do not refit or alter predictions.", ""]
     (STATE / "REPORT.md").write_text("\n".join(report))
