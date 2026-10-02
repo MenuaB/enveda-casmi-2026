@@ -1,0 +1,19 @@
+{
+  "arm": "M",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/notebooks/m/exp011_m.ipynb",
+  "notebook_sha256": "5f442b87120e5967055788aef4dde3297b048888c5778826b1351f404ec216e4",
+  "kernel": "menoobedrosian/exp011-m-mist-isomer-ranking",
+  "parent_g_sha256": "c2706d05988cf063c47ecc1bef977ca58e8ec3a96a305cb6220e70d41d6484aa",
+  "model_sha256": "59562ea6b41fdef0202a69b4a30dedcbc6a4ae5bb13d91ccd229c0407a832e35",
+  "source_commit": "16b44380097c658f36a4e6043a63988f47abf9ce",
+  "asset": {
+    "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/deployment_assets/mist_runtime",
+    "checkpoint_sha256": "59562ea6b41fdef0202a69b4a30dedcbc6a4ae5bb13d91ccd229c0407a832e35",
+    "source_archive": "mist-16b44380.tar.gz",
+    "source_archive_sha256": "b521e00ca3823073a1634a992ea8c37421687ae9cdcadd6fd0b0c1650e343f15",
+    "attribution_sha256": "7527b35fa8cee8a8bc639c7f8c21722313439952525fe0ee5f0a05c73aa62906",
+    "dataset": "menoobedrosian/exp011-mist-msg-runtime"
+  },
+  "offline": true,
+  "private": true
+}

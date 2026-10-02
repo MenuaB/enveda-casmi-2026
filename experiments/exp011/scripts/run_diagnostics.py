@@ -91,13 +91,12 @@ def load_parent(identities: set[str]) -> tuple[list[dict[str, Any]], dict[str, n
             item = payload["context"].get(mid)
             if not item or item["cohort"] != "development" or str(item["identity"]) not in identities:
                 continue
-            if mid not in payload["orders"]:
-                continue
-            expected = [int(value) for value in payload["orders"][mid]]
             recs.append(record)
             context[mid] = dict(item)
+            expected = [int(value) for value in payload["orders"].get(mid, [])]
             expected_orders[mid] = expected
-            g_scores[mid] = score_array_from_order(expected, record["cand"])
+            if expected:
+                g_scores[mid] = score_array_from_order(expected, record["cand"])
     if pool is None:
         raise RuntimeError("no parent caches loaded")
     return recs, g_scores, pool, context, expected_orders
@@ -151,6 +150,8 @@ def main() -> None:
     # every complete saved G order, not only its top 25.
     for record in recs:
         mid = str(record["mid"])
+        if not expected_orders[mid]:
+            continue
         reconstructed = np.asarray(record["cand"])[np.argsort(-g_scores[mid], kind="mergesort")]
         seen, unique = set(), []
         for candidate in reconstructed:
@@ -178,7 +179,8 @@ def main() -> None:
     for record in recs:
         mid = str(record["mid"]); item = context[mid]; answer = str(item["identity"])
         g_order = key_order(expected_orders[mid], pool)
-        m_order = key_order(detail[mid]["final_order"], pool)
+        current = detail.get(mid, {"final_order": expected_orders[mid], "groups": [], "formula_scores": {}})
+        m_order = key_order(current["final_order"], pool)
         g_mrr, g_rank = reciprocal_rank(answer, g_order)
         m_mrr, m_rank = reciprocal_rank(answer, m_order)
         row = {"mid": mid, **item, "g_mrr": g_mrr, "m_mrr": m_mrr, "g_rank": g_rank, "m_rank": m_rank,
@@ -194,16 +196,16 @@ def main() -> None:
             breakdown[f"instrument:{instrument}"][relation] += 1
 
         groups32 = []
-        for formula, candidates, positions in detail[mid]["groups"]:
+        for formula, candidates, positions in current["groups"]:
             kept = [(candidate, position) for candidate, position in zip(candidates, positions, strict=True) if position < 32]
             if len(kept) >= 2:
                 groups32.append((formula, [candidate for candidate, _ in kept], [position for _, position in kept]))
-        top32, _ = rerank_formula_positions(expected_orders[mid], groups32, detail[mid]["formula_scores"])
+        top32, _ = rerank_formula_positions(expected_orders[mid], groups32, current["formula_scores"])
         top32_mrr, _ = reciprocal_rank(answer, key_order(top32, pool))
         top32_rows.append({**row, "m_mrr": top32_mrr})
 
         oracle = list(expected_orders[mid])
-        for _, candidates, positions in detail[mid]["groups"]:
+        for _, candidates, positions in current["groups"]:
             answer_candidates = [candidate for candidate in candidates if str(pool["keys"][candidate]) == answer]
             if answer_candidates:
                 answer_candidate = answer_candidates[0]
