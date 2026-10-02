@@ -1,0 +1,84 @@
+{
+  "experiment": "exp011",
+  "protocol_version": "1.0-design",
+  "state": "designed_not_executed",
+  "execution_requires_user_invocation": true,
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011",
+  "champion_manifest": "experiments/exp009/manifests/champion.json",
+  "champion_public_score": 0.357,
+  "champion_submission_id": 56675553,
+  "model_manifest": "experiments/exp011/manifests/model_source.json",
+  "train": false,
+  "arms": {
+    "control": "G",
+    "challenger": "M",
+    "local_attribution_only": "movement restricted to first 32, same formula/view selection"
+  },
+  "inference": {
+    "candidate_prefix": 256,
+    "max_formula_groups": 16,
+    "formula_selection": "groups of >=2 eligible candidates; earliest G position then formula string",
+    "adducts": [
+      "[M+H]+"
+    ],
+    "max_views": 4,
+    "view_selection": "filter pinned G view order to H+, first four",
+    "mass_diff_type": "ppm",
+    "mass_diff_thresh": 20,
+    "intensity_floor": 0.001,
+    "max_peaks": 50,
+    "fingerprint": "native morgan4096",
+    "similarity": "cosine_continuous_prediction",
+    "view_aggregation": "equal mean over common valid views per formula",
+    "rrf_k": 10,
+    "g_weight": 0.4,
+    "mist_weight": 0.6,
+    "rank_basis": "within_formula_group",
+    "ties": "G order",
+    "destination": "sorted original G positions for group",
+    "fallback": "whole group unchanged on invalid/no/constant scores or candidate FP failure"
+  },
+  "diagnostics": {
+    "identities": 256,
+    "pool": "EXP010 correction_v1 development assignments",
+    "regimes": [
+      "R1",
+      "R2"
+    ],
+    "hash_rule": "sha256(UTF8(exp011|20261002|diagnostic|identity)), ascending hex then identity",
+    "exposure": "already exposed diagnostic; not fresh confirmation",
+    "new_confirmation": false,
+    "exp004_confirmation": "sealed"
+  },
+  "profile": {
+    "development_identities": 32,
+    "metadata_stress_identities": 16
+  },
+  "budgets": {
+    "gpu_hours_additional": 12,
+    "max_concurrent_gpus": 2,
+    "max_cpu_workers_per_job": 8,
+    "cpu_core_hours": 128,
+    "download_gib": 20,
+    "working_disk_gib": 40,
+    "gpu_repair_reserve_fraction": 0.25,
+    "kaggle_headroom_fraction": 0.25,
+    "environment_repair_hours": 2,
+    "preflight_engineering_hours": 4,
+    "target_working_days_to_score": 2
+  },
+  "submission": {
+    "scientific_submissions": 1,
+    "extra_implementation_repair_submissions": 1,
+    "require_local_superiority": false,
+    "private_only": true,
+    "dynamic_input": true,
+    "offline": true,
+    "score_monitoring_required": true
+  },
+  "decision": {
+    "retain_public_improvement_above": 0.357,
+    "prioritize_followup_gain": 0.01,
+    "score_based_retuning": false
+  }
+}

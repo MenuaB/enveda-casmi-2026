@@ -541,3 +541,24 @@ claim to have read every forum or Discord message.
   unsupported structures. A bounded correction should precede a new model choice.
 - This qualifies CI-021's integration follow-up, not EXP009's measured .357 gain.
   No production code, fit, GPU job or submission was changed during this review.
+
+## October 2 local closeout and source review — EXP011
+
+- Corrected EXP010 scored **.294**, submission 56770298, against G **.357**.
+  Corrected fresh local R1/R2 gains +.0545/+.0787 did not transfer. This
+  supersedes the October 1 recommendation for further correction: close the
+  scorer recipe. Preserve both .285 and .294 and their different fitted models.
+- [MSG MIST release](https://zenodo.org/records/11580401) provides an explicit
+  CC-BY-4.0 checkpoint; its publisher checksum matched downloaded bytes. CPU
+  metadata inspection found MSG training paths and no initial/forward-model
+  checkpoint paths. Source is MIT, revision
+  `16b44380097c658f36a4e6043a63988f47abf9ce`. This is provenance/source evidence,
+  not inference or CASMI accuracy. [Full inspection](../experiments/exp011/SOURCES.md).
+- MIST requires formula-conditioned spectral features. EXP011 derives hypotheses
+  from candidate structures and only exchanges same-formula positions, with
+  frozen weights and an early scored challenger. Negative-only queries and
+  wrong formula allocations remain limitations. CI-014's weak participant
+  reports remain relevant; complementarity in our pipeline is untested.
+- DreaMS/ms-mole inspected sources would require a further bridge or trained
+  head for direct structure ranking; no such checkpoint was verified here.
+  Deferred, not categorically rejected. No experiment launched during design.

@@ -1,0 +1,23 @@
+# EXP011 design decisions — 2026-10-02
+
+- Select the exact released MSG MIST checkpoint after verifying its checksum,
+  release license, source revision and training-path metadata. Its executable
+  compatibility and incremental value remain execution checks.
+- Use candidate-derived formula hypotheses and preserve formula positions:
+  upstream true-formula retrieval is not directly deployable on our queries.
+- Extend the evidence window to 256 existing candidates. This can test recovery
+  beyond the GLACIER top-32 window without changing the structural catalog.
+- Use fixed .40/.60 group-rank fusion. Equal weights cannot reverse a two-item
+  disagreement with incumbent tie-breaking; no blend search is authorized.
+- Restrict initial MIST evidence to actual protonated views and neutral,
+  single-component supported structures. This is a deliberate compatibility
+  boundary, not a claim that hidden data share the visible fixture's composition.
+- Use existing exposed diagnostics rather than a fresh confirmation ceremony.
+  No fitting/selection occurs, and EXP010 showed why a strong local proxy gain
+  should not delay obtaining a real competition score.
+- Keep the optional review handoff separate and sequential; no delegation is
+  launched. Design has used zero GPU-hours and started no experiment.
+- Account for the full objective: .471 public leader versus G .357, as read
+  October 2. A successful component must contribute to further improvement;
+  neither a small win nor a null result settles catalog coverage, formula
+  selection or broader representation alternatives.

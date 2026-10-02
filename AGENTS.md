@@ -2,6 +2,13 @@
 
 ## Current experiment organization and authorization
 
+- 2026-10-02: EXP011 is designed in `experiments/exp011/PLAN.md`, with
+  `config.json` and `START_AGENT.md`. This design launches no experiment. On
+  execution invocation, run its single frozen MSG MIST challenger and bounded
+  private scored workflow. EXP010 correction finished at .294; close that
+  scorer recipe. EXP009 G .357 remains champion. Earlier next-cycle pointers
+  below are historical. EXP004 confirmation remains sealed.
+
 - 2026-09-29: EXP010 is designed in `experiments/exp010/PLAN.md` with matching
   `config.json` and execution prompt `START_AGENT.md`. This design task starts
   no runs. On user invocation, execute one frozen-GLACIER candidate scorer and

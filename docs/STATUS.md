@@ -1,5 +1,18 @@
 # Experiment 001 execution status
 
+2026-10-02: **EXP010 corrected C scored .294; G .357 remains champion.**
+Close the EXP010 scorer recipe; fresh local gains did not transfer publicly.
+See the [correction report](../experiments/exp010/correction_v1/REPORT.md).
+[EXP011](../experiments/exp011/PLAN.md) now defines one frozen MSG MIST
+challenger, formula-safe isomer ranking within G's first 256 candidates and
+an early scored test. [Execution handoff](../experiments/exp011/START_AGENT.md).
+Planning used zero GPU-hours; one .0963 GiB checkpoint was downloaded and
+metadata-inspected. No new runs or submissions; no jobs remain from this design.
+Native execution compatibility is the next check. Execution cap: 12 GPU-hours,
+currently unspent. Latest plan commit: `git log -1 --oneline -- experiments/exp011`.
+Next on invocation: `cat experiments/exp011/START_AGENT.md`. Local Git only;
+no remote backup configured. Earlier continuation notes below are historical.
+
 2026-10-01: EXP010 C completed and scored **.285** (submission 56746372);
 G **.357** remains champion. The [result review](../experiments/exp010/reports/RESULT_REVIEW_20261001.md)
 reproduces ranking-position and R1 mask defects and corrects the interpretation
