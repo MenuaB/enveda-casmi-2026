@@ -1,0 +1,118 @@
+{
+  "metrics": {
+    "ALL": {
+      "G": {
+        "coverage25": 0.78125,
+        "hit1": 0.5104166666666666,
+        "mrr25": 0.5814630662040202,
+        "queries": 96,
+        "source_macro_mrr25": 0.6716436329265276
+      },
+      "M": {
+        "coverage25": 0.8020833333333334,
+        "hit1": 0.3958333333333333,
+        "mrr25": 0.4739476649386189,
+        "queries": 96,
+        "source_macro_mrr25": 0.5393450386636477
+      },
+      "improved": 8,
+      "paired_identity_bootstrap": {
+        "delta": -0.10751540126540127,
+        "high": -0.018146905178155225,
+        "identities": 48,
+        "low": -0.20168364621489623
+      },
+      "tied": 66,
+      "worsened": 22
+    },
+    "R1": {
+      "G": {
+        "coverage25": 0.7916666666666666,
+        "hit1": 0.5833333333333334,
+        "mrr25": 0.6324695972886762,
+        "queries": 48,
+        "source_macro_mrr25": 0.719614990272885
+      },
+      "M": {
+        "coverage25": 0.8125,
+        "hit1": 0.4166666666666667,
+        "mrr25": 0.49678583660491554,
+        "queries": 48,
+        "source_macro_mrr25": 0.5584209528288475
+      },
+      "improved": 3,
+      "paired_identity_bootstrap": {
+        "delta": -0.13568376068376067,
+        "high": -0.04318042200854707,
+        "identities": 48,
+        "low": -0.23381744123931628
+      },
+      "tied": 33,
+      "worsened": 12
+    },
+    "R2": {
+      "G": {
+        "coverage25": 0.7708333333333334,
+        "hit1": 0.4375,
+        "mrr25": 0.5304565351193641,
+        "queries": 48,
+        "source_macro_mrr25": 0.6236722755801704
+      },
+      "M": {
+        "coverage25": 0.7916666666666666,
+        "hit1": 0.375,
+        "mrr25": 0.45110949327232225,
+        "queries": 48,
+        "source_macro_mrr25": 0.5202691244984479
+      },
+      "improved": 5,
+      "paired_identity_bootstrap": {
+        "delta": -0.07934704184704185,
+        "high": 0.009124616702741629,
+        "identities": 48,
+        "low": -0.17482977092352095
+      },
+      "tied": 33,
+      "worsened": 10
+    }
+  },
+  "mist": {
+    "candidate_prefix": 256,
+    "changed_rows": 56,
+    "changed_top1": 34,
+    "fallback_reasons": {
+      "missing_formula_prediction": 40,
+      "nonfinite_score": 40,
+      "reranked": 186
+    },
+    "max_formula_groups": 16,
+    "max_views": 4,
+    "model_sha256": "59562ea6b41fdef0202a69b4a30dedcbc6a4ae5bb13d91ccd229c0407a832e35",
+    "no_valid_view_queries": 30,
+    "prediction": {
+      "cache": {
+        "cache_hit": 572
+      },
+      "checkpoint_epoch": 11,
+      "continuous_predictions": true,
+      "output_dimension": 4096,
+      "predictions": 572,
+      "requests": 572
+    },
+    "queries": 92,
+    "rrf": {
+      "g_weight": 0.4,
+      "k": 10,
+      "mist_weight": 0.6
+    },
+    "selected_candidates": 6542,
+    "selected_groups": 226,
+    "source_commit": "16b44380097c658f36a4e6043a63988f47abf9ce"
+  },
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/runs/profile/result.json",
+  "runtime": {
+    "device": "cuda:0",
+    "wall_seconds": 24.378178358078003
+  },
+  "sha256": "d4e8ee7e96f3cf290281d1b569b2a3e78cf9edacb326f82de84ecc30f1504f15"
+}

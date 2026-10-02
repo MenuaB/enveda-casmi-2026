@@ -120,9 +120,9 @@ def metric(rows: list[dict[str, Any]], arm: str) -> dict[str, Any]:
     }
 
 
-def rank_bucket(rank: int | None) -> str:
+def rank_bucket(rank: int | None, catalog_present: bool) -> str:
     if rank is None:
-        return "catalog-absent_or_mass-filtered"
+        return "mass-filtered_or_unscored" if catalog_present else "catalog-absent"
     if rank == 1:
         return "1"
     if rank <= 25:
@@ -176,6 +176,8 @@ def main() -> None:
     top32_rows = []
     oracle_rows = []
     breakdown: dict[str, Counter] = defaultdict(Counter)
+    transitions = Counter()
+    catalog_keys = set(map(str, pool["keys"]))
     for record in recs:
         mid = str(record["mid"]); item = context[mid]; answer = str(item["identity"])
         g_order = key_order(expected_orders[mid], pool)
@@ -183,17 +185,31 @@ def main() -> None:
         m_order = key_order(current["final_order"], pool)
         g_mrr, g_rank = reciprocal_rank(answer, g_order)
         m_mrr, m_rank = reciprocal_rank(answer, m_order)
+        catalog_present = answer in catalog_keys
         row = {"mid": mid, **item, "g_mrr": g_mrr, "m_mrr": m_mrr, "g_rank": g_rank, "m_rank": m_rank,
-               "valid_h_views": len(selected_h_views(record)), "g_rank_bucket": rank_bucket(g_rank)}
+               "valid_h_views": len(selected_h_views(record)), "catalog_present": catalog_present,
+               "g_rank_bucket": rank_bucket(g_rank, catalog_present)}
         rows.append(row)
         relation = "improved" if m_mrr > g_mrr else "worsened" if m_mrr < g_mrr else "tied"
         breakdown["overall"][relation] += 1
         breakdown[f"regime:{item['regime']}"][relation] += 1
         breakdown[f"source:{item['query_source']}"][relation] += 1
-        breakdown[f"g_rank:{rank_bucket(g_rank)}"][relation] += 1
+        breakdown[f"g_rank:{rank_bucket(g_rank, catalog_present)}"][relation] += 1
         breakdown["supported_positive" if row["valid_h_views"] else "negative_or_no_h_fallback"][relation] += 1
         for instrument in sorted(set(map(str, record.get("instruments", [])))) or ["unknown"]:
             breakdown[f"instrument:{instrument}"][relation] += 1
+        if g_mrr == 0 and m_mrr > 0:
+            transitions["improved_from_zero"] += 1
+        elif g_mrr > 0 and m_mrr == 0:
+            transitions["worsened_to_zero"] += 1
+        elif 0 < m_mrr < g_mrr:
+            transitions["worsened_within_top25"] += 1
+        elif 0 < g_mrr < m_mrr:
+            transitions["improved_within_top25"] += 1
+        elif g_mrr == m_mrr == 0:
+            transitions["tied_zero"] += 1
+        else:
+            transitions["tied_nonzero"] += 1
 
         groups32 = []
         for formula, candidates, positions in current["groups"]:
@@ -221,9 +237,12 @@ def main() -> None:
     groups = {}
     for regime in ("R1", "R2", "ALL"):
         subset = rows if regime == "ALL" else [row for row in rows if row["regime"] == regime]
+        g_metric, m_metric = metric(subset, "g"), metric(subset, "m")
         groups[regime] = {
-            "G": metric(subset, "g"),
-            "M": metric(subset, "m"),
+            "G": g_metric,
+            "M": m_metric,
+            "delta_mrr25": m_metric["mrr25"] - g_metric["mrr25"],
+            "delta_source_macro_mrr25": m_metric["source_macro_mrr25"] - g_metric["source_macro_mrr25"],
             "paired_identity_bootstrap": paired_identity_bootstrap(subset, seed=20261002),
             "improved": sum(row["m_mrr"] > row["g_mrr"] for row in subset),
             "worsened": sum(row["m_mrr"] < row["g_mrr"] for row in subset),
@@ -249,6 +268,7 @@ def main() -> None:
         "top32_local_only": {"G": metric(top32_rows, "g"), "M": metric(top32_rows, "m")},
         "within_formula_oracle": {"G": metric(oracle_rows, "g"), "oracle": metric(oracle_rows, "m")},
         "breakdown": {key: dict(value) for key, value in sorted(breakdown.items())},
+        "mrr_transitions": dict(transitions),
         "runtime": {"wall_seconds": time.time() - started, "device": args.device},
         "mist": diagnostics,
         "model_sha256": MODEL_SHA256,
