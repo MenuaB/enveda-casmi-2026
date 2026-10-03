@@ -41,6 +41,9 @@ def test_smoke_fingerprint_and_truncation_are_absent() -> None:
         assert forbidden not in code
     assert "EXP012 full-input mode" in code
     assert "VALIDATION_MODE = False" in code
+    notebook_text = DEPLOYED.read_text()
+    assert "runs only 12 molecules" not in notebook_text
+    assert "runs a 12-molecule smoke test" not in notebook_text
 
 
 def test_scientific_contract_is_present_verbatim() -> None:
@@ -54,9 +57,21 @@ def test_scientific_contract_is_present_verbatim() -> None:
 def test_paths_are_declared_and_worker_cap_is_eight() -> None:
     code = notebook_code(DEPLOYED)
     assert "DATASET_ROOTS" in code
+    assert "_EXPECTED_ASSETS" in code
+    assert "EXP012 verified mounted assets" in code
     assert "expected exactly one mounted" in code
     assert "workers=min(8, os.cpu_count() or 1)" in code
     assert "glob.glob('/kaggle/input/**/rdkit-*.whl'" not in code
+    assert "sort_values(['molecule_id', 'spectrum_id'], kind='mergesort')" in code
+    assert "os.symlink(str(_source_comp / 'train.parquet')" in code
+
+
+def test_receipt_requires_complete_frozen_asset_payload() -> None:
+    code = notebook_code(DEPLOYED)
+    runtime = json.loads((EXP / "manifests/asset_runtime.json").read_text())
+    assert len(runtime["files"]) == 216
+    assert sum(int(item["bytes"]) for item in runtime["files"]) == 15_370_477_622
+    assert "'assets': {'files': len(EXP012_ASSET_FILES)" in code
 
 
 def _health_function():

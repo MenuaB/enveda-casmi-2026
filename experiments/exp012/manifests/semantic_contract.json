@@ -1,9 +1,10 @@
 {
   "arm": "P",
-  "deployed_notebook_sha256": "70a6466cb0482866f82447983d250cf745ec6c38338495524a9a74d47e65dc30",
+  "deployed_notebook_sha256": "6b49ac850381ed7ed14026069e15b45694b2b742b032eb18583f4a87689554e4",
   "deployment_changes": [
     "unambiguous declared-dataset path resolution",
     "full dynamic input for every execution",
+    "stable molecule_id/spectrum_id interface ordering before any component read",
     "eight-worker/thread caps",
     "fatal subprocess and empty-stage health gates",
     "completion metadata validation for ICEBERG and GLACIER",

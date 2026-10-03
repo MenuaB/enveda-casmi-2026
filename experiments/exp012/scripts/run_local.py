@@ -63,7 +63,7 @@ def main() -> None:
     env = os.environ.copy()
     env.update({"EXP012_INPUT_ROOT": str(input_root), "OMP_NUM_THREADS": "8", "MKL_NUM_THREADS": "8",
                 "OPENBLAS_NUM_THREADS": "8", "NUMEXPR_NUM_THREADS": "8", "HF_HUB_OFFLINE": "1",
-                "PYTHONDONTWRITEBYTECODE": "1"})
+                "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"})
     started = time.monotonic()
     with (output / "notebook.log").open("w") as log:
         process = subprocess.run([sys.executable, str(script)], cwd=output, env=env, stdout=log,

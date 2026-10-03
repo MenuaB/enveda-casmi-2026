@@ -64,6 +64,7 @@ SETUP_PATCH = r'''
 from pathlib import Path as _Path
 _INPUT_ROOT = _Path(os.environ.get('EXP012_INPUT_ROOT', '/kaggle/input')).resolve()
 _DATASET_NAMES = __EXP012_DATASETS__
+_EXPECTED_ASSETS = __EXP012_EXPECTED_ASSETS__
 
 def _dataset_root(name):
     direct = _INPUT_ROOT / name
@@ -79,6 +80,20 @@ _competition_candidates = [(_INPUT_ROOT / name).resolve() for name in
 if len(_competition_candidates) != 1:
     raise RuntimeError(f'EXP012 expected one competition mount, found {_competition_candidates}')
 COMPETITION_ROOT = _competition_candidates[0]
+EXP012_ASSET_FILES = []
+for _dataset, _relative, _bytes, _expected_hash in _EXPECTED_ASSETS:
+    _path = DATASET_ROOTS[_dataset] / _relative
+    if not _path.is_file() or _path.stat().st_size != _bytes:
+        raise RuntimeError(f'EXP012 mounted asset size/path mismatch: {_path}')
+    _h = hashlib.sha256()
+    with open(_path, 'rb') as _stream:
+        for _block in iter(lambda: _stream.read(1 << 23), b''):
+            _h.update(_block)
+    _actual_hash = _h.hexdigest()
+    if _actual_hash != _expected_hash:
+        raise RuntimeError(f'EXP012 mounted asset hash mismatch: {_path}')
+    EXP012_ASSET_FILES.append({'dataset': _dataset, 'path': _relative, 'bytes': _bytes, 'sha256': _actual_hash})
+print('EXP012 verified mounted assets', len(EXP012_ASSET_FILES), sum(row['bytes'] for row in EXP012_ASSET_FILES))
 _FIND_ROUTE = {
     'pc_lsid.npy': 'casmi26-pubchem-popularity-prior',
     'pool_lsid.npy': 'casmi26-pubchem-popularity-prior',
@@ -114,15 +129,31 @@ EXP012_STAGE_RECEIPTS = {}
 '''
 
 
-FULL_INPUT_CELL = r'''# EXP012: one uniform dynamic path for visible rehearsal and hidden scoring.
-import pandas as pd
+FULL_INPUT_CELL = r'''# EXP012: one uniform, order-invariant dynamic path for visible rehearsal and hidden scoring.
+import pandas as pd, shutil
 VALIDATION_MODE = False
 assert not VALIDATION_MODE
-_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])
-EXP012_EXPECTED_IDS = list(dict.fromkeys(_te.molecule_id.tolist()))
-assert EXP012_EXPECTED_IDS, 'empty test interface'
+_source_comp = _Path(COMP).resolve()
+_source_te = pd.read_parquet(_source_comp / 'test.parquet')
+if _source_te.spectrum_id.duplicated().any():
+    raise RuntimeError('duplicate spectrum_id in mounted test interface')
+_te = _source_te.sort_values(['molecule_id', 'spectrum_id'], kind='mergesort').reset_index(drop=True)
+EXP012_INPUT_ORDER_CHANGED = not _te[['molecule_id', 'spectrum_id']].equals(
+    _source_te[['molecule_id', 'spectrum_id']].reset_index(drop=True))
+_sample = pd.read_csv(_source_comp / 'sample_submission.csv')
+EXP012_EXPECTED_IDS = list(_sample.molecule_id)
+if not EXP012_EXPECTED_IDS or len(EXP012_EXPECTED_IDS) != len(set(EXP012_EXPECTED_IDS)):
+    raise RuntimeError('empty or duplicate molecule IDs in sample submission')
+if set(EXP012_EXPECTED_IDS) != set(_te.molecule_id):
+    raise RuntimeError('test/sample molecule IDs differ')
+_canonical_comp = _Path('/kaggle/working/exp012_competition')
+_canonical_comp.mkdir(parents=True, exist_ok=False)
+_te.to_parquet(_canonical_comp / 'test.parquet', index=False)
+shutil.copyfile(_source_comp / 'sample_submission.csv', _canonical_comp / 'sample_submission.csv')
+os.symlink(str(_source_comp / 'train.parquet'), str(_canonical_comp / 'train.parquet'))
+COMP = str(_canonical_comp)
 print('EXP012 full-input mode', len(EXP012_EXPECTED_IDS), 'molecules', len(_te), 'spectra', '| COMP', COMP,
-      '| ICE_BUDGET', ICE_BUDGET)
+      '| source order canonicalized', EXP012_INPUT_ORDER_CHANGED, '| ICE_BUDGET', ICE_BUDGET)
 '''
 
 
@@ -163,6 +194,8 @@ _receipt = {
     'full_input_mode': True,
     'validation_mode': False,
     'input': {'molecules': len(EXP012_EXPECTED_IDS), 'spectra': len(_te),
+              'source_order_canonicalized': EXP012_INPUT_ORDER_CHANGED,
+              'canonical_test_sha256': sha256(os.path.join(COMP, 'test.parquet')),
               'molecule_ids_sha256': hashlib.sha256(json.dumps(EXP012_EXPECTED_IDS, separators=(',', ':')).encode()).hexdigest()},
     'stages': EXP012_STAGE_RECEIPTS,
     'output': {'rows': len(_final), 'min_identities': min(_lengths), 'max_identities': max(_lengths),
@@ -174,6 +207,8 @@ _receipt = {
         'iceberg_budget_s': ICE_BUDGET, 'glacier_budget_s': GL_BUDGET, 'glacier_hplus_only': True},
     'runtime': {'main_rdkit': rdkit.__version__, 'gpu': torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
                 'elapsed_s': round(time.time() - T0, 3)},
+    'assets': {'files': len(EXP012_ASSET_FILES), 'bytes': sum(row['bytes'] for row in EXP012_ASSET_FILES),
+               'manifest_sha256': hashlib.sha256(json.dumps(EXP012_ASSET_FILES, sort_keys=True, separators=(',', ':')).encode()).hexdigest()},
 }
 json.dump(_receipt, open('exp012_receipt.json', 'w'), indent=2, sort_keys=True)
 print('EXP012 validated receipt', json.dumps(_receipt, indent=2)[:6000])
@@ -212,6 +247,7 @@ def semantic_contract(notebook: dict, notebook_sha: str) -> dict:
         "deployment_changes": [
             "unambiguous declared-dataset path resolution",
             "full dynamic input for every execution",
+            "stable molecule_id/spectrum_id interface ordering before any component read",
             "eight-worker/thread caps",
             "fatal subprocess and empty-stage health gates",
             "completion metadata validation for ICEBERG and GLACIER",
@@ -225,17 +261,43 @@ def main() -> None:
         raise RuntimeError("pinned primary source bytes changed")
     notebook = json.loads(SOURCE.read_text())
     cells = notebook["cells"]
+    for cell in cells:
+        if cell.get("cell_type") != "markdown":
+            continue
+        value = source(cell)
+        value = value.replace(
+            "2. **Save Version** runs a 12-molecule smoke test on the placeholder test file, which takes about 20 minutes.\n"
+            "3. **Submit** reruns everything on the hidden test, which takes about 4–5 hours on Kaggle.",
+            "2. **Save Version** runs the complete mounted interface with the same scientific path used for scoring.\n"
+            "3. **Submit** reruns that same complete path on the hidden test, which takes about 4–5 hours on Kaggle.",
+        )
+        value = value.replace(
+            "## 2. Commit switch\n\nWhen the visible placeholder test is detected, the notebook runs only 12 molecules "
+            "with a short ICEBERG budget, so saving a version is quick. The scoring rerun on the hidden test runs "
+            "everything. Nothing else depends on this switch.",
+            "## 2. Uniform full-input execution\n\nEXP012 removes the visible-test fingerprint switch. Every execution runs all "
+            "molecules in the mounted interface with the same simulator budgets and scientific path.",
+        )
+        set_source(cell, value)
 
     c2 = source(cells[2])
     start = c2.index("def find(pattern):")
     end = c2.index("def sha256(path", start)
-    setup = SETUP_PATCH.replace("__EXP012_DATASETS__", repr(DATASETS)) + "\n"
+    asset_runtime = json.loads((EXP / "manifests/asset_runtime.json").read_text())
+    expected_assets = []
+    for item in asset_runtime["files"]:
+        relative = Path(item["path"]).relative_to(PRIVATE / "assets")
+        expected_assets.append((relative.parts[0], str(Path(*relative.parts[1:])), int(item["bytes"]), item["sha256"]))
+    setup = (SETUP_PATCH.replace("__EXP012_DATASETS__", repr(DATASETS))
+             .replace("__EXP012_EXPECTED_ASSETS__", repr(expected_assets))) + "\n"
     c2 = c2[:start] + setup + c2[end:]
     c2 = replace_once(
         c2,
         "whl = [w for w in glob.glob('/kaggle/input/**/rdkit-*.whl', recursive=True) if tag in w]",
         "whl = [str(w) for w in DATASET_ROOTS['rdkit-2026-3-3-wheel'].glob('rdkit-*.whl') if tag in w.name]\nassert len(whl) == 1, whl",
     )
+    c2 = replace_once(c2, "import rdkit; print('rdkit', rdkit.__version__)",
+                      "import rdkit; print('rdkit', rdkit.__version__)\nassert rdkit.__version__ == '2026.03.3', rdkit.__version__")
     set_source(cells[2], c2)
     set_source(cells[4], FULL_INPUT_CELL)
 

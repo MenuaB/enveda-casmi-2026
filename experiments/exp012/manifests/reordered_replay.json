@@ -1,0 +1,10 @@
+{
+  "canonical_test_sha256": "ad7b01f01a2e15af62c2c866ca925f9bd534389d9dd9825aac8d72d7a01f8b9a",
+  "first_receipt_sha256": "14157e9d17bdc91c0b689744386cf3a895b352131a71694c372a4075750ba7cf",
+  "first_sha256": "609eccf9b1755f07b3279731584d0054bf8033bac4fd56e42b83970fc857fc88",
+  "identity_mapping_equal": true,
+  "molecules": 32,
+  "notebook_sha256": "6b49ac850381ed7ed14026069e15b45694b2b742b032eb18583f4a87689554e4",
+  "reordered_receipt_sha256": "b456dc3fa24a033ef5d309a04ca5df4f1b8041b5ee506ca902d333371c351efd",
+  "reordered_sha256": "4f35e97a959aeffca3de2cf16567309d75c63275f2163194295d1f1bea5fd830"
+}
