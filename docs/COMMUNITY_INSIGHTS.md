@@ -597,3 +597,22 @@ claim to have read every forum or Discord message.
   in EXP011's review manifest.
 - Recommendation: reproduce one coherent stronger baseline before incremental
   modeling. This follows EXP008's successful direction. No execution launched.
+
+## October 3 EXP012 design source checks
+
+- The two public reproduction sources share 14 datasets; all metadata and full
+  file lists were accessible through the Kaggle API. Listed files total
+  15,370,477,622 bytes (14.31 GiB). This updates prior asset-access uncertainty
+  without claiming binary acquisition, runtime compatibility or a reproduced score.
+- Downloaded upstream notices: packaged GLACIER declares the same MSG best.ckpt
+  origin as EXP009 with stripped trainer state; ICEBERG declares MSG msg_all.
+  v4b's fe_D.pt is documented as DreaMS-derived. Tensor equality/model execution
+  remain checks for execution. Existing CI-020 guidance is relevant to lineage.
+- Source hazards: test-fingerprint-based 12-query commit smoke; mandatory engine
+  failures swallowed into fallbacks; simulators can return all-null with exit
+  code zero; main RDKit 2026.03.3 and forward-model RDKit 2025.03.6 are intentionally
+  separate. Full-input rehearsal and stage receipts are required by EXP012.
+- Public popularity arrays are row-aligned to a 105,875,489-row tier and
+  710,701-row pool. Hash/identity alignment matters beyond matching lengths.
+- [Sources and primary links](../experiments/exp012/SOURCES.md); snapshot/file
+  manifests are in EXP012. No model run, publication or submission during design.

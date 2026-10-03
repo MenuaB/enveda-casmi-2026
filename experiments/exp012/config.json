@@ -1,0 +1,91 @@
+{
+  "experiment": "exp012",
+  "protocol_version": "1.0-design",
+  "state": "designed_not_executed",
+  "execution_requires_user_invocation": true,
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012",
+  "source_selection_manifest": "experiments/exp012/manifests/source_selection.json",
+  "asset_manifest": "experiments/exp012/manifests/assets.json",
+  "control_manifest": "experiments/exp009/manifests/champion.json",
+  "scientific_arms": 1,
+  "primary": "P",
+  "fallback": "F",
+  "fallback_trigger": "source-specific integration blocker before accuracy selection; <=4 active engineering hours",
+  "train": false,
+  "hyperparameter_search": false,
+  "new_catalog_build": false,
+  "deploy": {
+    "private": true,
+    "offline": true,
+    "dynamic_full_input": true,
+    "visible_test_hash_branch": false,
+    "validation_mode": false,
+    "required_components": [
+      "main_engine_and_ranker",
+      "source_generator",
+      "pubchem_channel",
+      "public_popularity",
+      "second_engine",
+      "iceberg",
+      "glacier_hplus"
+    ],
+    "allow_silent_stage_failures": false,
+    "normal_source_query_fallbacks": "preserve and count",
+    "main_rdkit": "2026.03.3",
+    "forward_model_rdkit": "2025.03.6",
+    "max_output_identities": 25,
+    "full_interface_rehearsal_required": true
+  },
+  "smoke": {
+    "seed": 20261003,
+    "regular_identities": 16,
+    "stress_identities": 16,
+    "hash_rule": "sha256(UTF8(exp012|20261003|smoke|molecule_id)), ascending hex then molecule_id",
+    "stress_rule": "separate remaining queries: descending view count, then peak count, then mass-window candidate count, then hash; no labels",
+    "reordered_replay": true
+  },
+  "diagnostics": {
+    "new_cohort_required": false,
+    "np250": "exposed only",
+    "exp004_confirmation": "sealed",
+    "catastrophic_veto": {
+      "only_if_valid_existing_paired_diagnostic": true,
+      "both_regimes_required": [
+        "R1",
+        "R2"
+      ],
+      "min_identities_each": 128,
+      "delta_mrr_lte": -0.03,
+      "identity_bootstrap_upper95_lt": 0
+    }
+  },
+  "budgets": {
+    "local_gpu_hours": 12,
+    "max_local_gpus": 2,
+    "max_cpu_workers_per_job": 8,
+    "cpu_core_hours": 128,
+    "new_download_gib": 30,
+    "working_disk_gib": 60,
+    "kaggle_gpu_allocation_hours": 24,
+    "kaggle_actual_remaining_quota_takes_precedence": true,
+    "required_runtime_headroom_fraction": 0.25,
+    "dependency_repair_hours_per_environment": 2,
+    "primary_specific_repair_hours_before_fallback": 4,
+    "target_working_days_to_score": 2,
+    "transient_request_retries": 3
+  },
+  "submissions": {
+    "scientific": 1,
+    "extra_implementation_repairs": 1,
+    "score_based_fallback_or_retuning": false,
+    "monitor_numeric_or_terminal": true
+  },
+  "decision": {
+    "promote_public_score_gt": 0.357,
+    "substantial_upgrade_target_gte": 0.4,
+    "public_leader_at_design": 0.471,
+    "author_primary_reported_score": 0.415,
+    "author_fallback_reported_score": 0.409,
+    "launch_next_experiment": false
+  }
+}

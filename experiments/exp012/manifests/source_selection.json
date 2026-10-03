@@ -1,0 +1,69 @@
+{
+  "accessed": "2026-10-03",
+  "state": "planning_only",
+  "incumbent_manifest": "experiments/exp009/manifests/champion.json",
+  "incumbent_public_score": 0.357,
+  "author_scores_independently_verified": false,
+  "selection_rule": "primary unless source-specific implementation blocker after <=4 engineering hours; fallback selection before accuracy; shared-asset blockers do not qualify",
+  "sources": {
+    "primary": {
+      "ref": "wangpenghua/casmi26-v29-fusion-pop-glmh",
+      "kernel_id": 136597487,
+      "url": "https://www.kaggle.com/code/wangpenghua/casmi26-v29-fusion-pop-glmh",
+      "author_reported_score": 0.415,
+      "source_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/sources/wangpenghua/casmi26-v29-fusion-pop-glmh.ipynb",
+      "source_sha256": "092249f5be321e64c418332accc0c2ace6e7721d7e9c566ef47072375ef0237f",
+      "metadata_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/sources/wangpenghua/kernel-metadata.json",
+      "metadata_sha256": "e995216d65177e7e2f67737c2a01bad1f8a25e6ed6427f57003460e17a11bf53",
+      "source_version_number": "not returned by pull metadata; bytes are authoritative",
+      "declared_image": "gcr.io/kaggle-images/python@sha256:dafd4ce5668bbf1ad422e4c109e0f18c9623c3a7c7f48b0235f13142755c40b9",
+      "declared_machine": "NvidiaTeslaT4",
+      "dataset_sources": [
+        "prvsiyan/casmi26-fp-models-v2",
+        "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+        "prvsiyan/casmi26-ranker-features",
+        "megayak/casmi26-simulated-ranker-rows",
+        "ahmedberatozer/casmi26-fpnet-full1",
+        "ahmedberatozer/casmi26-glacier",
+        "ahmedberatozer/casmi26-iceberg",
+        "ahmedberatozer/casmi26-pubchem-tier",
+        "ahmedberatozer/casmi26-v2-pool",
+        "ahmedberatozer/casmi26-v3-models",
+        "ahmedberatozer/casmi26-v4b-models",
+        "prvsiyan/chebi-lipidmaps-casmi26",
+        "prvsiyan/coconut-casmi26-candidates",
+        "metric/rdkit-2026-3-3-wheel"
+      ],
+      "historical_score_caveat": "public copy substitutes public popularity arrays for private arrays in reported scored version"
+    },
+    "fallback": {
+      "ref": "huseyinemreaksoy/casmi26-sub-v4b-0-409-on-the-public",
+      "kernel_id": 136654213,
+      "url": "https://www.kaggle.com/code/huseyinemreaksoy/casmi26-sub-v4b-0-409-on-the-public",
+      "author_reported_score": 0.409,
+      "source_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/sources/huseyinemreaksoy/casmi26-sub-v4b-0-409-on-the-public.ipynb",
+      "source_sha256": "d5a004a64d3360568cea53dcb4c34dbd03da4f5e02d602498104cdddcd29afd8",
+      "metadata_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/sources/huseyinemreaksoy/kernel-metadata.json",
+      "metadata_sha256": "9a281c062190db4b3596581fa4d9d09be7687f61e16936620d1daf691152cd99",
+      "source_version_number": "not returned by pull metadata; bytes are authoritative",
+      "declared_image": "gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461",
+      "declared_machine": "NvidiaTeslaT4",
+      "dataset_sources": [
+        "prvsiyan/casmi26-fp-models-v2",
+        "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+        "prvsiyan/casmi26-ranker-features",
+        "megayak/casmi26-simulated-ranker-rows",
+        "ahmedberatozer/casmi26-fpnet-full1",
+        "ahmedberatozer/casmi26-glacier",
+        "ahmedberatozer/casmi26-iceberg",
+        "ahmedberatozer/casmi26-pubchem-tier",
+        "ahmedberatozer/casmi26-v2-pool",
+        "ahmedberatozer/casmi26-v3-models",
+        "ahmedberatozer/casmi26-v4b-models",
+        "prvsiyan/chebi-lipidmaps-casmi26",
+        "prvsiyan/coconut-casmi26-candidates",
+        "metric/rdkit-2026-3-3-wheel"
+      ]
+    }
+  }
+}

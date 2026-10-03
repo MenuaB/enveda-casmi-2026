@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-10-03 EXP012 design: [instructions](../experiments/exp012/PLAN.md) and
+[execution handoff](../experiments/exp012/START_AGENT.md) are ready. Primary is
+the pinned public v29 complete pipeline; the .409 source is a pre-score
+engineering fallback. All 14 metadata/file listings accessible (14.31 GiB);
+model binaries/inference remain unverified. No jobs/uploads/submissions launched.
+GPU budgets unspent: 12 local hours, 24 Kaggle allocation-hours. G .357 retained.
+Next on execution invocation: `cat experiments/exp012/START_AGENT.md`.
+Latest design commit: `git log -1 --oneline -- experiments/exp012`.
+Local Git only; no remote backup. Earlier dated entries are history.
+
 2026-10-03: EXP011 .297 result independently reviewed; retain G .357.
 [Analysis](../experiments/exp011/reports/RESULT_REVIEW_20261003.md) confirms
 114/315 G top-1 answers displaced locally and qualifies oracle support.

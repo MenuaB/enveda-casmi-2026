@@ -1,0 +1,142 @@
+{
+  "source_sha256": "092249f5be321e64c418332accc0c2ace6e7721d7e9c566ef47072375ef0237f",
+  "role": "inspection only; execution must reconcile embedded/runtime settings into semantic_contract.json",
+  "top_level_literal_assignments": [
+    {
+      "cell_index": 2,
+      "line": 11,
+      "targets": [
+        "LIB_TAU",
+        "REL_TH"
+      ],
+      "value": [
+        0.9,
+        600.0
+      ]
+    },
+    {
+      "cell_index": 2,
+      "line": 12,
+      "targets": [
+        "TOPN",
+        "ICE_LAM",
+        "ICE_BUDGET",
+        "ICE_PC"
+      ],
+      "value": [
+        60,
+        1.0,
+        5400,
+        true
+      ]
+    },
+    {
+      "cell_index": 2,
+      "line": 13,
+      "targets": [
+        "SLOTS_AGG",
+        "SLOTS_GENTLE"
+      ],
+      "value": [
+        [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      ]
+    },
+    {
+      "cell_index": 2,
+      "line": 27,
+      "targets": [
+        "POP_LAM",
+        "POP_UNION"
+      ],
+      "value": [
+        0.25,
+        200
+      ]
+    },
+    {
+      "cell_index": 4,
+      "line": 6,
+      "targets": [
+        "SMOKE_N"
+      ],
+      "value": 12
+    },
+    {
+      "cell_index": 6,
+      "line": 2,
+      "targets": [
+        "ENG_DIR"
+      ],
+      "value": "/kaggle/working/eng"
+    },
+    {
+      "cell_index": 6,
+      "line": 7,
+      "targets": [
+        "ENG"
+      ],
+      "value": {}
+    },
+    {
+      "cell_index": 8,
+      "line": 8,
+      "targets": [
+        "PC"
+      ],
+      "value": {}
+    },
+    {
+      "cell_index": 13,
+      "line": 5,
+      "targets": [
+        "BASE",
+        "n_err"
+      ],
+      "value": [
+        {},
+        0
+      ]
+    },
+    {
+      "cell_index": 13,
+      "line": 6,
+      "targets": [
+        "POOLPOP_MU"
+      ],
+      "value": 0.15
+    },
+    {
+      "cell_index": 15,
+      "line": 1,
+      "targets": [
+        "BASE_ICE"
+      ],
+      "value": true
+    },
+    {
+      "cell_index": 19,
+      "line": 2,
+      "targets": [
+        "ALPHA",
+        "KRR"
+      ],
+      "value": [
+        0.6,
+        3.0
+      ]
+    }
+  ]
+}

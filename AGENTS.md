@@ -2,6 +2,13 @@
 
 ## Current experiment organization and authorization
 
+- 2026-10-03: EXP012 is designed at `experiments/exp012/PLAN.md`, with
+  `config.json` and `START_AGENT.md`. This design starts no run. On execution
+  invocation, reproduce one pinned stronger complete public pipeline through
+  its bounded private scored workflow. G .357 remains champion; EXP010/011
+  are closed. The .409 source is an engineering fallback before score selection,
+  not an automatic second trial. EXP004 confirmation remains sealed.
+
 - 2026-10-02: EXP011 completed. Frozen MIST challenger M scored .297
   (submission 56778180), below EXP009 G .357. Retain G and close the MIST
   formula-rank integration; see `experiments/exp011/reports/SHORT_REPORT.md`.
