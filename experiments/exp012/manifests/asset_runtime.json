@@ -1,0 +1,2453 @@
+{
+  "alignment": {
+    "pool_rows": 710701,
+    "pool_sample_checks": [
+      {
+        "inchikey14": "BAVYZALUXZFZLV",
+        "row": 0,
+        "smiles": "CN"
+      },
+      {
+        "inchikey14": "PMSIVPBOFQDKPG",
+        "row": 22925,
+        "smiles": "Cc1cnc(CO)c(CCC(C)C)n1"
+      },
+      {
+        "inchikey14": "ARBMSJKZZZWLOE",
+        "row": 45851,
+        "smiles": "O=C(Nc1ccccc1)c1cc2ccccc2[nH]1"
+      },
+      {
+        "inchikey14": "BAKQSRVSWKTDQR",
+        "row": 68777,
+        "smiles": "Cc1cc2c(N3CCC(C)(C(=O)O)C3)nccn2n1"
+      },
+      {
+        "inchikey14": "UACPZHANTSZJDS",
+        "row": 91703,
+        "smiles": "O=C(O)CC1CC(=O)C2=Cc3c(O)cc(O)cc3OC21"
+      },
+      {
+        "inchikey14": "IEPUTEQHOCQNSJ",
+        "row": 114629,
+        "smiles": "O=C1Nc2ccccc2OC2CC1N(C1CCOCC1)C2"
+      },
+      {
+        "inchikey14": "PMUOWWFXJZGLNI",
+        "row": 137554,
+        "smiles": "Cc1ccn(-c2cccc(C(=O)N3CCCC3C(=O)O)c2)n1"
+      },
+      {
+        "inchikey14": "VASZTHKPESRUTG",
+        "row": 160480,
+        "smiles": "CSc1cccc2c(-c3c[nH]c4ccccc34)c(=O)oc-2c1"
+      },
+      {
+        "inchikey14": "BZHNLYQUVYYKBG",
+        "row": 183406,
+        "smiles": "C=C(C)c1ccc2c(c1)CCC1C(CO)(C(=O)O)CCCC21C"
+      },
+      {
+        "inchikey14": "LZRZFUKUHMSOBN",
+        "row": 206332,
+        "smiles": "COc1ccccc1OCC(=O)NCCc1cc(F)cc(F)c1"
+      },
+      {
+        "inchikey14": "VFNIRLOTFGSJFV",
+        "row": 229258,
+        "smiles": "NC(=O)COC(=O)c1csc(-c2cnn(-c3ccccc3)c2)n1"
+      },
+      {
+        "inchikey14": "ZRWNWECIMQZOGJ",
+        "row": 252183,
+        "smiles": "O=C(NCC1OCC(NC(=O)C2CCCC2)C1O)c1ccncc1"
+      },
+      {
+        "inchikey14": "MHFNGABNPSJEJV",
+        "row": 275109,
+        "smiles": "O=C(C1CCOC1c1cccnc1)N1CCC(Oc2ccccn2)C1"
+      },
+      {
+        "inchikey14": "MQTXCBXZYXVTBO",
+        "row": 298035,
+        "smiles": "Cc1cccc(NC(=O)C2CCCN2CC(=O)N2CCCCCC2)n1"
+      },
+      {
+        "inchikey14": "WRYGBBUYDIEOGT",
+        "row": 320961,
+        "smiles": "Cn1cc(-c2n[nH]cc2C(=O)N2CCCC(Nc3ccccc3)C2)cn1"
+      },
+      {
+        "inchikey14": "NAYMWHVHWDRYPV",
+        "row": 343887,
+        "smiles": "CNC(=O)C1(C(=O)N2CCN(C(=O)Cc3cccc(OC)c3)CC2)CC1"
+      },
+      {
+        "inchikey14": "RKNGBYPTFZESGR",
+        "row": 366812,
+        "smiles": "CC(=O)c1cc(CC2CNCCC2CC(=O)N(C)Cc2ccccc2)no1"
+      },
+      {
+        "inchikey14": "USJCDDVURJMIMD",
+        "row": 389738,
+        "smiles": "CCOC(=O)C(Cc1c[nH]c2ccccc12)NC(=O)COc1cccc(C)c1"
+      },
+      {
+        "inchikey14": "NHPWTKFADZKYEO",
+        "row": 412664,
+        "smiles": "COc1cc(O)c(C2Oc3cc(OC)c(OC)c(O)c3C(=O)C2OC)cc1O"
+      },
+      {
+        "inchikey14": "NSWFQFAXOBIMDK",
+        "row": 435590,
+        "smiles": "NC(CCC(O)=NC(CSC(F)(F)CCl)C(O)=NCC(=O)O)C(=O)O"
+      },
+      {
+        "inchikey14": "OVMHSCAYEDLKEV",
+        "row": 458516,
+        "smiles": "COc1ccc(C2CC(=O)c3c(C)cc4oc(=O)c5c(c4c3O2)CCCC5)cc1OC"
+      },
+      {
+        "inchikey14": "NVFPVJRCQQVSQV",
+        "row": 481441,
+        "smiles": "COc1ccc(CCC(CCc2ccc(OC)cc2)c2c(O)cc(OC)cc2OC)cc1"
+      },
+      {
+        "inchikey14": "ULKXJOLEBMKPRA",
+        "row": 504367,
+        "smiles": "O=S(=O)(O)Oc1cc(CO)c(Br)c(Br)c1OS(=O)(=O)O"
+      },
+      {
+        "inchikey14": "FRZYGUZZRITKBD",
+        "row": 527293,
+        "smiles": "O=C(NC1COC2C(Nc3nccc(-c4ccc(-c5ccccc5)cc4)n3)COC12)c1ccccc1"
+      },
+      {
+        "inchikey14": "TWWAITBLOHYZMQ",
+        "row": 550219,
+        "smiles": "C=C(C)C(=O)OC1CC(C)C2C(=O)C=C(COC3OC(CO)C(O)C(O)C3O)C2C2OC(=O)C(=C)C12"
+      },
+      {
+        "inchikey14": "AAGAYZNADYXWIQ",
+        "row": 573145,
+        "smiles": "CCCCC1CCCCC(C)Cc2cc(O)c(c(O)c2)C(CCCC)CCCCC(C)Cc2cc(O)c1c(O)c2"
+      },
+      {
+        "inchikey14": "NEZVVESVXBEHTR",
+        "row": 596070,
+        "smiles": "CCCCCCCCCC=CC=CC=CC(=O)OC12CC(C)C3(O)C(C4OC4(CO)C(O)C4(O)C(=O)C(C)=CC43)C1C2(C)C"
+      },
+      {
+        "inchikey14": "BKXQREALTVYYHO",
+        "row": 618996,
+        "smiles": "COc1cc(OC2OC(COCc3c[nH]c4ccccc34)C(O)C(O)C2(O)CO)c2c(O)c(C(=O)CN3Cc4ccccc4C3=O)c(C)cc2c1"
+      },
+      {
+        "inchikey14": "FMXGBXQYOLAMDL",
+        "row": 641922,
+        "smiles": "C=C(C=CC=C(CO)C1CCC2(C(CCCO)C(=C(C)C=O)CCC2(O)CCNC)C1O)C1CC=C(C)C(O)NC(C)Cc2cccc(c2)C1CCc1ccccc1"
+      },
+      {
+        "inchikey14": "PVEFRPGIGBILKZ",
+        "row": 664848,
+        "smiles": "CC1COC2(CC1OC(=O)c1ccc(O)cc1)OC1CC(C(=O)OC3OC(CO)C(O)C(O)C3OC3OC(CO)C(O)C(O)C3OC3OCC(O)C(O)C3O)CC(O)C1(O)C2=O"
+      },
+      {
+        "inchikey14": "NOGBLDMOOATLMO",
+        "row": 687774,
+        "smiles": "COC(=O)C1(C)CCC2(C(=O)OC3OC(CO)C(O)C(O)C3O)CCC3(C)C(=CCC4C5(C)CC(O)C(OC6OCC(O)C(OC7C(O)C(O)OC(C(=O)O)C7O)C6O)C(C)(CO)C5CCC43C)C2C1"
+      },
+      {
+        "inchikey14": "TXVROFQRFWFJGU",
+        "row": 710700,
+        "smiles": "CCC(C)C1NC(=O)C(CO)NC(=O)C2CSC(C(C)O)(NC(=O)C(C)NC(=O)CNC(=O)C(C)NC(=O)C(C(C)CC)NC(=O)C(CCC(=O)O)NC(=O)C3(Cc4ccccc4)NC(=O)C(CC(=O)O)NC(=O)C4CCCN4C(=O)C(C(C)CC)NC(=O)C4CCCN4C(=O)CNC(=O)C(CC(=O)O)NC(=O)C(C(C)C)NC(=O)C(CC(C)C)NC(=O)C(CS3)NC(=O)C(C)NC(=O)C(C)NC(=O)CNC1=O)C(=O)NCC(=O)NC(CC(C)C)C(=O)NC1(Cc3ccccc3)SCC(NC(=O)CNC(=O)C(CCCCN)NC(=O)C(CC(N)=O)NC(=O)CNC(=O)C(Cc3c[nH]c4ccccc34)NC(=O)C(CC(C)C)NC(=O)CNC1=O)C(=O)NC(C)C(=O)NC(C(C)O)C(=O)N2"
+      }
+    ],
+    "tier_rows": 105875489,
+    "tier_sample_checks": [
+      {
+        "inchikey14": "YWJBHZLVFPBSMM",
+        "row": 5167,
+        "smiles": "C1=CN(C=C1)C(=O)OCC#N"
+      },
+      {
+        "inchikey14": "JCTFQARPAGYLBC",
+        "row": 3573249,
+        "smiles": "CCC=CN(CC(C)C)C(=O)C=CC"
+      },
+      {
+        "inchikey14": "HYCOCELTTLZXMZ",
+        "row": 7143429,
+        "smiles": "CC=CN(C=CC)C1=CN=CN=C1C(C)C"
+      },
+      {
+        "inchikey14": "RMLKDDUDHFWZTP",
+        "row": 10498312,
+        "smiles": "CCC1=CC=C(C=C1)CNC(=O)[CH]2CCCN2"
+      },
+      {
+        "inchikey14": "VEPVXTMERDMDQK",
+        "row": 14060518,
+        "smiles": "CC1=NC2=C(CC3=C1C=CC(=C3)F)C=C(CC2)F"
+      },
+      {
+        "inchikey14": "FTMXAQQXPIYRFJ",
+        "row": 17426770,
+        "smiles": "CCCNC(=O)CCNC1=C(C(=CC=C1)Cl)N"
+      },
+      {
+        "inchikey14": "NFMGBSCNSGPMIR",
+        "row": 20802280,
+        "smiles": "CC1CCCN1CC[CH](CSC2=CC=CC=C2)N"
+      },
+      {
+        "inchikey14": "LRTUCJRWVXMWSW",
+        "row": 23943701,
+        "smiles": "CC1=CN=C(N=C1NCCC2=CC(=CC=C2)OC)NC"
+      },
+      {
+        "inchikey14": "QAVTZNGYPUBKEX",
+        "row": 27265615,
+        "smiles": "CC1=CC(=C(C=C1CCCCCCCCO)OC)OC"
+      },
+      {
+        "inchikey14": "DDMPWIAXBZRZIY",
+        "row": 30682824,
+        "smiles": "C1CC(=O)N(C1)C(=O)OC2=CC(=C(C=C2F)Cl)S"
+      },
+      {
+        "inchikey14": "CBRLLEQPSYHBMS",
+        "row": 33903237,
+        "smiles": "CC(C)(C)OC(=O)NCC(C1=CC(=C(C=C1)OC)OC)N"
+      },
+      {
+        "inchikey14": "ZERRLKQAOZJABQ",
+        "row": 37245189,
+        "smiles": "CC1=CSC(=N1)CNC2=NC(=NC(=C2C)NC)C(C)(C)C"
+      },
+      {
+        "inchikey14": "DXMYXCZBNGEPJL",
+        "row": 40789946,
+        "smiles": "C[CH]([CH]1CCCO1)NC(=O)CC2=NN(C(=O)C3=CC=CC=C32)C"
+      },
+      {
+        "inchikey14": "IXRMHCSRIDKMBI",
+        "row": 44366994,
+        "smiles": "C1C[CH](N(C1)C(=O)[CH]2C[CH]2C3=CC(=CC=C3)Cl)C4=CC=CC=N4"
+      },
+      {
+        "inchikey14": "KIZPOHRJHHOQKW",
+        "row": 47530479,
+        "smiles": "CC1CCC(=CC1)C2=CNC3=C2C=C(C=C3)N=C(C4=CC=CS4)N"
+      },
+      {
+        "inchikey14": "CGLATJKBPJOIKM",
+        "row": 51104409,
+        "smiles": "CN(C)CCN(CC1=CC(=CC=C1)Cl)C(=O)C2=CC=C(C=C2)CN"
+      },
+      {
+        "inchikey14": "GQJRMBGPVXMDHQ",
+        "row": 54588116,
+        "smiles": "CC1=CC(=C(C=C1)O[CH](C)C(=O)NCCOC2=CC=CC=C2C(C)C)C"
+      },
+      {
+        "inchikey14": "XVGSBKNIWCQOCO",
+        "row": 58317248,
+        "smiles": "CC(C)CNC(=O)C(=O)NC[CH]1CCCN1S(=O)(=O)C2=CC=CC=C2"
+      },
+      {
+        "inchikey14": "SVTKUJBASTTYNP",
+        "row": 61542849,
+        "smiles": "CC(=O)NC1CN(CC2(CCOCC2)NC1=O)C(=O)CC3=CC=CC=C3F"
+      },
+      {
+        "inchikey14": "MDYBRMWFRIQFTM",
+        "row": 65016472,
+        "smiles": "CCN(CC)C1=CC=C(C=C1)NC2=NC(=NC=N2)N3CCCC4=C3C=CC(=C4)C"
+      },
+      {
+        "inchikey14": "VRKUJTCKIKLVQP",
+        "row": 68490400,
+        "smiles": "CCOC(=O)CCC1(C(=O)NC(=O)N(C1=O)CCC(=O)OCC)CCC(=O)O"
+      },
+      {
+        "inchikey14": "LPRRBKXVISLIAE",
+        "row": 71948333,
+        "smiles": "CC1=C(C(=C(C(=C1N)N)N)N)C2=C(C(=C(C(=C2N)N)N)I)C"
+      },
+      {
+        "inchikey14": "MLZFUVFIEASNBO",
+        "row": 75331075,
+        "smiles": "CC1=CC(=C(C(=C1CCC2=C(C(=C(C=C2C)C)S(=O)(=O)O)C)C)S(=O)(=O)O)C"
+      },
+      {
+        "inchikey14": "CAGAVVPAUYQKDX",
+        "row": 78611658,
+        "smiles": "CC1=CC(=CC(=C1)NC(=O)[CH](C)C2CCN(CC2)S(=O)(=O)C3=CC=C(S3)Cl)C"
+      },
+      {
+        "inchikey14": "XJTKVCLBNOLLMT",
+        "row": 81792305,
+        "smiles": "C[CH](CNC(=O)[CH](C)OC1=CC=C(C=C1)C(C)C)NC(=O)[CH](C)OC2=CC=C(C=C2)C(C)C"
+      },
+      {
+        "inchikey14": "LTXYADQXFLDFTB",
+        "row": 85144616,
+        "smiles": "CC(=CC=C(C)OC1=CC=CC=C1)C(=O)C2=CC=C(C=C2)C(=C)C3=CC=C(C=C3)OC4=CC=CC=C4"
+      },
+      {
+        "inchikey14": "YJCZLLPDZIBGSW",
+        "row": 88770870,
+        "smiles": "COC1=CC(=CC(=C1OC)OC)C2C(=C(C3=CC(=CC=C3)Cl)O)C(=O)C(=O)N2CC4=CC=NC=C4"
+      },
+      {
+        "inchikey14": "RNGXQIKVPWINBC",
+        "row": 92263797,
+        "smiles": "C1CN(C2(C(C1C3=CC=C(C=C3)F)COC4=CC=C(C=C4)F)OC(=O)C=CC(=O)O2)CC5=CC=C(C=C5)F"
+      },
+      {
+        "inchikey14": "PBVSCTQOBSGATM",
+        "row": 95904029,
+        "smiles": "CCCCCC1=CC=C(C=C1)C2=NC3(CCN(CC3)S(=O)(=O)C=CC4=C(C=C(C=C4C)N(C)C(=O)N)C)C(=O)N2"
+      },
+      {
+        "inchikey14": "BKCFROARPPWAOM",
+        "row": 99176248,
+        "smiles": "CN1CCC(CC1)NC(=O)N[C](CC2=CC=CC=C2)(C3=NC=C(C=C3)I)C4=CC(=CC(=C4)F)C(F)(F)F"
+      },
+      {
+        "inchikey14": "ILPSFMMAHSVIOF",
+        "row": 102447324,
+        "smiles": "C1CCN(C1)C[CH]2CCCN2C[CH]3C[CH](O[CH](O3)C4=CC=C(C=C4)C5=CC=CC=C5CNC(=O)CCCC(=O)NC6=CC=CC=C6N)C7=CC=C(C=C7)CO"
+      },
+      {
+        "inchikey14": "BEHXTUAYFILMDQ",
+        "row": 105869577,
+        "smiles": "C1=CC=C(C=C1)C2=CC3=C(C=C2)N(C4=C3C=C(C=C4)C5=CC=CC=C5)C6=C(C=CC(=C6)C7=CC=C(C=C7)C#N)C8=NC(=NC(=N8)C9=CC=CC(=C9)C1=CC=C(C=C1)C#N)C1=C(C=C(C=C1)C1=CC=C(C=C1)C#N)N1C2=C(C=C(C=C2)C2=CC=CC=C2)C2=C1C=CC(=C2)C1=CC=CC=C1"
+      }
+    ]
+  },
+  "created_utc": "2026-10-03T11:16:00Z",
+  "datasets": [
+    {
+      "dataset_id": 12054715,
+      "files": [
+        {
+          "bytes": 144110255,
+          "name": "fp_merged_m1.pt"
+        },
+        {
+          "bytes": 144110255,
+          "name": "fp_single_s2.pt"
+        }
+      ],
+      "last_updated": "2026-09-16T22:50:48.873Z",
+      "ref": "prvsiyan/casmi26-fp-models-v2",
+      "version": 1
+    },
+    {
+      "dataset_id": 12284543,
+      "files": [
+        {
+          "bytes": 894,
+          "name": "MANIFEST.json"
+        },
+        {
+          "bytes": 1758,
+          "name": "MANIFEST_ANNOTATIONS.json"
+        },
+        {
+          "bytes": 8909,
+          "name": "README.md"
+        },
+        {
+          "bytes": 1268,
+          "name": "REPORT.json"
+        },
+        {
+          "bytes": 10588,
+          "name": "build_annot.py"
+        },
+        {
+          "bytes": 12053,
+          "name": "build_pop.py"
+        },
+        {
+          "bytes": 3564,
+          "name": "make_preview.py"
+        },
+        {
+          "bytes": 423502084,
+          "name": "pc_cid.npy"
+        },
+        {
+          "bytes": 1482256974,
+          "name": "pc_ik14.npy"
+        },
+        {
+          "bytes": 211751106,
+          "name": "pc_lpatent.npy"
+        },
+        {
+          "bytes": 211751106,
+          "name": "pc_lpmid.npy"
+        },
+        {
+          "bytes": 211751106,
+          "name": "pc_lsid.npy"
+        },
+        {
+          "bytes": 105875617,
+          "name": "pc_np.npy"
+        },
+        {
+          "bytes": 2842932,
+          "name": "pool_cid.npy"
+        },
+        {
+          "bytes": 1421530,
+          "name": "pool_lpatent.npy"
+        },
+        {
+          "bytes": 1421530,
+          "name": "pool_lpmid.npy"
+        },
+        {
+          "bytes": 1421530,
+          "name": "pool_lsid.npy"
+        },
+        {
+          "bytes": 40,
+          "name": "pool_match.json"
+        },
+        {
+          "bytes": 710829,
+          "name": "pool_np.npy"
+        },
+        {
+          "bytes": 98011252,
+          "name": "pool_popularity.csv"
+        },
+        {
+          "bytes": 1292796,
+          "name": "pubchem_tier_sample.csv"
+        },
+        {
+          "bytes": 101,
+          "name": "tier_match.json"
+        }
+      ],
+      "last_updated": "2026-10-02T14:47:43.120Z",
+      "ref": "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+      "version": 3
+    },
+    {
+      "dataset_id": 12039490,
+      "files": [
+        {
+          "bytes": 9553020,
+          "name": "rank_train.npz"
+        }
+      ],
+      "last_updated": "2026-09-17T08:28:43.767Z",
+      "ref": "prvsiyan/casmi26-ranker-features",
+      "version": 6
+    },
+    {
+      "dataset_id": 12057585,
+      "files": [
+        {
+          "bytes": 1879,
+          "name": "README.md"
+        },
+        {
+          "bytes": 144111564,
+          "name": "ours_fpnet_merged_26k.pt"
+        },
+        {
+          "bytes": 144111657,
+          "name": "ours_fpnet_single_16k.pt"
+        },
+        {
+          "bytes": 25439306,
+          "name": "sim_rank_rows_fp16k.npz"
+        },
+        {
+          "bytes": 25437252,
+          "name": "sim_rank_rows_fppair.npz"
+        },
+        {
+          "bytes": 26872207,
+          "name": "sim_rank_rows_nofp.npz"
+        }
+      ],
+      "last_updated": "2026-09-20T14:03:38.470Z",
+      "ref": "megayak/casmi26-simulated-ranker-rows",
+      "version": 4
+    },
+    {
+      "dataset_id": 12268894,
+      "files": [
+        {
+          "bytes": 198791233,
+          "name": "fpnet_full1.pt"
+        }
+      ],
+      "last_updated": "2026-09-29T10:10:49.307Z",
+      "ref": "ahmedberatozer/casmi26-fpnet-full1",
+      "version": 1
+    },
+    {
+      "dataset_id": 12248560,
+      "files": [
+        {
+          "bytes": 1489,
+          "name": "LICENSE-NOTICE.txt"
+        },
+        {
+          "bytes": 6286,
+          "name": "MANIFEST.json"
+        },
+        {
+          "bytes": 2423,
+          "name": "README.md"
+        },
+        {
+          "bytes": 60531887,
+          "name": "ckpt/glacier.pt"
+        },
+        {
+          "bytes": 7533,
+          "name": "gl_fuse.py"
+        },
+        {
+          "bytes": 39880,
+          "name": "gl_runner.py"
+        },
+        {
+          "bytes": 3656,
+          "name": "shim/LinSATNet/__init__.py"
+        },
+        {
+          "bytes": 10029,
+          "name": "shim/dgl/__init__.py"
+        },
+        {
+          "bytes": 36,
+          "name": "shim/dgl/backend/__init__.py"
+        },
+        {
+          "bytes": 964,
+          "name": "shim/dgl/backend/pytorch.py"
+        },
+        {
+          "bytes": 1803,
+          "name": "shim/dgl/function.py"
+        },
+        {
+          "bytes": 1958,
+          "name": "shim/dgl/nn/__init__.py"
+        },
+        {
+          "bytes": 3120,
+          "name": "shim/torch_scatter/__init__.py"
+        },
+        {
+          "bytes": 1092,
+          "name": "src/ms_pred/LICENSE"
+        },
+        {
+          "bytes": 266,
+          "name": "src/ms_pred/__init__.py"
+        },
+        {
+          "bytes": 381,
+          "name": "src/ms_pred/common/__init__.py"
+        },
+        {
+          "bytes": 26034,
+          "name": "src/ms_pred/common/chem_utils.py"
+        },
+        {
+          "bytes": 3478,
+          "name": "src/ms_pred/common/denoising_utils.py"
+        },
+        {
+          "bytes": 1649,
+          "name": "src/ms_pred/common/fingerprint.py"
+        },
+        {
+          "bytes": 96988,
+          "name": "src/ms_pred/common/misc_utils.py"
+        },
+        {
+          "bytes": 13635,
+          "name": "src/ms_pred/common/parallel_utils.py"
+        },
+        {
+          "bytes": 2676,
+          "name": "src/ms_pred/common/splitter.py"
+        },
+        {
+          "bytes": 46377,
+          "name": "src/ms_pred/glacier/dataset.py"
+        },
+        {
+          "bytes": 76110,
+          "name": "src/ms_pred/glacier/joint_model.py"
+        },
+        {
+          "bytes": 351,
+          "name": "src/ms_pred/graphormer/__init__.py"
+        },
+        {
+          "bytes": 6925,
+          "name": "src/ms_pred/graphormer/graphormer_graph_encoder.py"
+        },
+        {
+          "bytes": 3593,
+          "name": "src/ms_pred/graphormer/graphormer_graph_encoder_layer.py"
+        },
+        {
+          "bytes": 5937,
+          "name": "src/ms_pred/graphormer/graphormer_layers.py"
+        },
+        {
+          "bytes": 2404,
+          "name": "src/ms_pred/graphormer/multihead_attention.py"
+        },
+        {
+          "bytes": 36155,
+          "name": "src/ms_pred/iceberg/dag_data.py"
+        },
+        {
+          "bytes": 9359,
+          "name": "src/ms_pred/iceberg/graph_mutate.py"
+        },
+        {
+          "bytes": 28327,
+          "name": "src/ms_pred/magma/fragmentation.py"
+        },
+        {
+          "bytes": 378,
+          "name": "src/ms_pred/nn_utils/__init__.py"
+        },
+        {
+          "bytes": 18955,
+          "name": "src/ms_pred/nn_utils/dgl_graph_ops.py"
+        },
+        {
+          "bytes": 23408,
+          "name": "src/ms_pred/nn_utils/dgl_modules.py"
+        },
+        {
+          "bytes": 10681,
+          "name": "src/ms_pred/nn_utils/form_embedder.py"
+        },
+        {
+          "bytes": 10573,
+          "name": "src/ms_pred/nn_utils/mol_graph.py"
+        },
+        {
+          "bytes": 41337,
+          "name": "src/ms_pred/nn_utils/nn_utils.py"
+        },
+        {
+          "bytes": 30192,
+          "name": "src/ms_pred/nn_utils/transformer_layer.py"
+        }
+      ],
+      "last_updated": "2026-09-28T09:32:41.470Z",
+      "ref": "ahmedberatozer/casmi26-glacier",
+      "version": 1
+    },
+    {
+      "dataset_id": 12205763,
+      "files": [
+        {
+          "bytes": 1003,
+          "name": "LICENSE-NOTICE.txt"
+        },
+        {
+          "bytes": 6163,
+          "name": "MANIFEST.json"
+        },
+        {
+          "bytes": 3879,
+          "name": "README.md"
+        },
+        {
+          "bytes": 14561244,
+          "name": "ckpt/gen.pt"
+        },
+        {
+          "bytes": 13793037,
+          "name": "ckpt/inten.pt"
+        },
+        {
+          "bytes": 8349,
+          "name": "fuse.py"
+        },
+        {
+          "bytes": 31551,
+          "name": "ice_runner.py"
+        },
+        {
+          "bytes": 10029,
+          "name": "shim/dgl/__init__.py"
+        },
+        {
+          "bytes": 36,
+          "name": "shim/dgl/backend/__init__.py"
+        },
+        {
+          "bytes": 964,
+          "name": "shim/dgl/backend/pytorch.py"
+        },
+        {
+          "bytes": 1803,
+          "name": "shim/dgl/function.py"
+        },
+        {
+          "bytes": 1958,
+          "name": "shim/dgl/nn/__init__.py"
+        },
+        {
+          "bytes": 3120,
+          "name": "shim/torch_scatter/__init__.py"
+        },
+        {
+          "bytes": 1092,
+          "name": "src/ms_pred/LICENSE"
+        },
+        {
+          "bytes": 266,
+          "name": "src/ms_pred/__init__.py"
+        },
+        {
+          "bytes": 381,
+          "name": "src/ms_pred/common/__init__.py"
+        },
+        {
+          "bytes": 26034,
+          "name": "src/ms_pred/common/chem_utils.py"
+        },
+        {
+          "bytes": 3478,
+          "name": "src/ms_pred/common/denoising_utils.py"
+        },
+        {
+          "bytes": 1649,
+          "name": "src/ms_pred/common/fingerprint.py"
+        },
+        {
+          "bytes": 96988,
+          "name": "src/ms_pred/common/misc_utils.py"
+        },
+        {
+          "bytes": 13635,
+          "name": "src/ms_pred/common/parallel_utils.py"
+        },
+        {
+          "bytes": 2676,
+          "name": "src/ms_pred/common/splitter.py"
+        },
+        {
+          "bytes": 36155,
+          "name": "src/ms_pred/iceberg/dag_data.py"
+        },
+        {
+          "bytes": 34864,
+          "name": "src/ms_pred/iceberg/gen_model.py"
+        },
+        {
+          "bytes": 34601,
+          "name": "src/ms_pred/iceberg/inten_model.py"
+        },
+        {
+          "bytes": 7968,
+          "name": "src/ms_pred/iceberg/joint_model.py"
+        },
+        {
+          "bytes": 28327,
+          "name": "src/ms_pred/magma/fragmentation.py"
+        },
+        {
+          "bytes": 23083,
+          "name": "src/ms_pred/magma/run_magma.py"
+        },
+        {
+          "bytes": 378,
+          "name": "src/ms_pred/nn_utils/__init__.py"
+        },
+        {
+          "bytes": 18955,
+          "name": "src/ms_pred/nn_utils/dgl_graph_ops.py"
+        },
+        {
+          "bytes": 23408,
+          "name": "src/ms_pred/nn_utils/dgl_modules.py"
+        },
+        {
+          "bytes": 10681,
+          "name": "src/ms_pred/nn_utils/form_embedder.py"
+        },
+        {
+          "bytes": 10573,
+          "name": "src/ms_pred/nn_utils/mol_graph.py"
+        },
+        {
+          "bytes": 41337,
+          "name": "src/ms_pred/nn_utils/nn_utils.py"
+        },
+        {
+          "bytes": 30192,
+          "name": "src/ms_pred/nn_utils/transformer_layer.py"
+        },
+        {
+          "bytes": 65638,
+          "name": "wheels/einops-0.8.2-py3-none-any.whl.ice"
+        },
+        {
+          "bytes": 31906,
+          "name": "wheels/lightning_utilities-0.15.3-py3-none-any.whl.ice"
+        },
+        {
+          "bytes": 853045,
+          "name": "wheels/pytorch_lightning-2.6.6-py3-none-any.whl.ice"
+        },
+        {
+          "bytes": 36119142,
+          "name": "wheels/rdkit-2025.3.6-cp312-cp312-manylinux_2_28_x86_64.whl.ice"
+        },
+        {
+          "bytes": 983384,
+          "name": "wheels/torchmetrics-1.9.0-py3-none-any.whl.ice"
+        }
+      ],
+      "last_updated": "2026-09-26T09:48:06.167Z",
+      "ref": "ahmedberatozer/casmi26-iceberg",
+      "version": 1
+    },
+    {
+      "dataset_id": 12151798,
+      "files": [
+        {
+          "bytes": 847004040,
+          "name": "pc_mass.npy"
+        },
+        {
+          "bytes": 847004048,
+          "name": "pc_off.npy"
+        },
+        {
+          "bytes": 5520120190,
+          "name": "pc_smiles.npy"
+        }
+      ],
+      "last_updated": "2026-09-23T11:12:42.060Z",
+      "ref": "ahmedberatozer/casmi26-pubchem-tier",
+      "version": 1
+    },
+    {
+      "dataset_id": 12114353,
+      "files": [
+        {
+          "bytes": 41032,
+          "name": "fp_bits.npy"
+        },
+        {
+          "bytes": 908986707,
+          "name": "pool_fp.npy"
+        },
+        {
+          "bytes": 357116708,
+          "name": "pool_frag_mass.npy"
+        },
+        {
+          "bytes": 5685744,
+          "name": "pool_frag_off.npy"
+        },
+        {
+          "bytes": 36692358,
+          "name": "pool_meta.parquet"
+        },
+        {
+          "bytes": 352761118,
+          "name": "train_fp_sel.npy"
+        },
+        {
+          "bytes": 23306834,
+          "name": "train_structs.parquet"
+        }
+      ],
+      "last_updated": "2026-09-21T08:18:58.990Z",
+      "ref": "ahmedberatozer/casmi26-v2-pool",
+      "version": 1
+    },
+    {
+      "dataset_id": 12122643,
+      "files": [
+        {
+          "bytes": 0,
+          "name": "code/casmi/__init__.py"
+        },
+        {
+          "bytes": 4979,
+          "name": "code/casmi/build.py"
+        },
+        {
+          "bytes": 12328,
+          "name": "code/casmi/chem.py"
+        },
+        {
+          "bytes": 6929,
+          "name": "code/casmi/derive.py"
+        },
+        {
+          "bytes": 26449,
+          "name": "code/casmi/engine.py"
+        },
+        {
+          "bytes": 9551,
+          "name": "code/casmi/fpnet.py"
+        },
+        {
+          "bytes": 11172,
+          "name": "code/casmi/frag.py"
+        },
+        {
+          "bytes": 2850,
+          "name": "code/casmi/graphs.py"
+        },
+        {
+          "bytes": 7577,
+          "name": "code/casmi/library.py"
+        },
+        {
+          "bytes": 2370,
+          "name": "code/casmi/pool.py"
+        },
+        {
+          "bytes": 4189,
+          "name": "code/casmi/ranker.py"
+        },
+        {
+          "bytes": 10057,
+          "name": "code/casmi/spectra.py"
+        },
+        {
+          "bytes": 2791,
+          "name": "code/casmi/structs.py"
+        },
+        {
+          "bytes": 9425,
+          "name": "code/casmi/traindata.py"
+        },
+        {
+          "bytes": 6938,
+          "name": "code/casmi/xenc.py"
+        },
+        {
+          "bytes": 198790165,
+          "name": "fpnet_0.pt"
+        },
+        {
+          "bytes": 198790165,
+          "name": "fpnet_1.pt"
+        },
+        {
+          "bytes": 14162986,
+          "name": "ranker_0.pkl"
+        }
+      ],
+      "last_updated": "2026-09-23T10:45:15.137Z",
+      "ref": "ahmedberatozer/casmi26-v3-models",
+      "version": 4
+    },
+    {
+      "dataset_id": 12183464,
+      "files": [
+        {
+          "bytes": 1363,
+          "name": "LICENSE-NOTICE.txt"
+        },
+        {
+          "bytes": 9209,
+          "name": "MANIFEST.json"
+        },
+        {
+          "bytes": 0,
+          "name": "code/casmi/__init__.py"
+        },
+        {
+          "bytes": 4979,
+          "name": "code/casmi/build.py"
+        },
+        {
+          "bytes": 12328,
+          "name": "code/casmi/chem.py"
+        },
+        {
+          "bytes": 6929,
+          "name": "code/casmi/derive.py"
+        },
+        {
+          "bytes": 32798,
+          "name": "code/casmi/dreams_model.py"
+        },
+        {
+          "bytes": 26449,
+          "name": "code/casmi/engine.py"
+        },
+        {
+          "bytes": 9551,
+          "name": "code/casmi/fpnet.py"
+        },
+        {
+          "bytes": 14661,
+          "name": "code/casmi/fpnet6.py"
+        },
+        {
+          "bytes": 11172,
+          "name": "code/casmi/frag.py"
+        },
+        {
+          "bytes": 2850,
+          "name": "code/casmi/graphs.py"
+        },
+        {
+          "bytes": 7577,
+          "name": "code/casmi/library.py"
+        },
+        {
+          "bytes": 2370,
+          "name": "code/casmi/pool.py"
+        },
+        {
+          "bytes": 4189,
+          "name": "code/casmi/ranker.py"
+        },
+        {
+          "bytes": 10057,
+          "name": "code/casmi/spectra.py"
+        },
+        {
+          "bytes": 2791,
+          "name": "code/casmi/structs.py"
+        },
+        {
+          "bytes": 9425,
+          "name": "code/casmi/traindata.py"
+        },
+        {
+          "bytes": 6938,
+          "name": "code/casmi/xenc.py"
+        },
+        {
+          "bytes": 6158,
+          "name": "code/fe_v4/chemfeat.py"
+        },
+        {
+          "bytes": 20737,
+          "name": "code/fe_v4/ctxlib.py"
+        },
+        {
+          "bytes": 8635,
+          "name": "code/fe_v4/derive6.py"
+        },
+        {
+          "bytes": 0,
+          "name": "code/fe_v4/fams/__init__.py"
+        },
+        {
+          "bytes": 30583,
+          "name": "code/fe_v4/fams/analog_struct.py"
+        },
+        {
+          "bytes": 29276,
+          "name": "code/fe_v4/fams/derivation.py"
+        },
+        {
+          "bytes": 29368,
+          "name": "code/fe_v4/fams/frag2.py"
+        },
+        {
+          "bytes": 46806,
+          "name": "code/fe_v4/fams/fragnet.py"
+        },
+        {
+          "bytes": 3492,
+          "name": "code/fe_v4/fams/model_views.py"
+        },
+        {
+          "bytes": 6766,
+          "name": "code/fe_v4/fragcaps.py"
+        },
+        {
+          "bytes": 4338,
+          "name": "code/fe_v4/hooks_v1.py"
+        },
+        {
+          "bytes": 19703633,
+          "name": "code/fe_v4/res/analog_struct/pool_coresmi_buf.npy"
+        },
+        {
+          "bytes": 5685744,
+          "name": "code/fe_v4/res/analog_struct/pool_coresmi_off.npy"
+        },
+        {
+          "bytes": 35033614,
+          "name": "code/fe_v4/res/analog_struct/pool_elsmi_buf.npy"
+        },
+        {
+          "bytes": 5685744,
+          "name": "code/fe_v4/res/analog_struct/pool_elsmi_off.npy"
+        },
+        {
+          "bytes": 14214148,
+          "name": "code/fe_v4/res/analog_struct/pool_fvec.npy"
+        },
+        {
+          "bytes": 45484992,
+          "name": "code/fe_v4/res/analog_struct/pool_hash.npy"
+        },
+        {
+          "bytes": 11371344,
+          "name": "code/fe_v4/res/analog_struct/pool_num.npy"
+        },
+        {
+          "bytes": 6940196,
+          "name": "code/fe_v4/res/analog_struct/train_coresmi_buf.npy"
+        },
+        {
+          "bytes": 2206616,
+          "name": "code/fe_v4/res/analog_struct/train_coresmi_off.npy"
+        },
+        {
+          "bytes": 10880676,
+          "name": "code/fe_v4/res/analog_struct/train_elsmi_buf.npy"
+        },
+        {
+          "bytes": 2206616,
+          "name": "code/fe_v4/res/analog_struct/train_elsmi_off.npy"
+        },
+        {
+          "bytes": 5516328,
+          "name": "code/fe_v4/res/analog_struct/train_fvec.npy"
+        },
+        {
+          "bytes": 17651968,
+          "name": "code/fe_v4/res/analog_struct/train_hash.npy"
+        },
+        {
+          "bytes": 4413088,
+          "name": "code/fe_v4/res/analog_struct/train_num.npy"
+        },
+        {
+          "bytes": 98158,
+          "name": "code/fe_v4/res/derivation/parity_fixture.pkl"
+        },
+        {
+          "bytes": 20738118,
+          "name": "code/fe_v4/res/derivation/prior_tables.pkl"
+        },
+        {
+          "bytes": 149,
+          "name": "code/fe_v4/res/frag2/caps.txt"
+        },
+        {
+          "bytes": 15635550,
+          "name": "code/fe_v4/res/frag2/pool_cap.npy"
+        },
+        {
+          "bytes": 62531984,
+          "name": "code/fe_v4/res/frag2/pool_f1_mass.npy"
+        },
+        {
+          "bytes": 5685744,
+          "name": "code/fe_v4/res/frag2/pool_f1_off.npy"
+        },
+        {
+          "bytes": 1568346,
+          "name": "code/fe_v4/res/fragnet/countsA.npz"
+        },
+        {
+          "bytes": 131473600,
+          "name": "code/fe_v4/res/fragnet/featB.npz"
+        },
+        {
+          "bytes": 5685744,
+          "name": "code/fe_v4/res/fragnet/rec_aoff.npy"
+        },
+        {
+          "bytes": 66704036,
+          "name": "code/fe_v4/res/fragnet/rec_atom.npy"
+        },
+        {
+          "bytes": 5685744,
+          "name": "code/fe_v4/res/fragnet/rec_boff.npy"
+        },
+        {
+          "bytes": 71602625,
+          "name": "code/fe_v4/res/fragnet/rec_bond.npy"
+        },
+        {
+          "bytes": 710829,
+          "name": "code/fe_v4/res/fragnet/rec_ok.npy"
+        },
+        {
+          "bytes": 9343635,
+          "name": "code/fe_v4/res/fragnet/sets.pkl"
+        },
+        {
+          "bytes": 268385,
+          "name": "code/fe_v4/res/fragnet/stageA.npz"
+        },
+        {
+          "bytes": 544829,
+          "name": "code/fe_v4/res/fragnet/stageB.txt"
+        },
+        {
+          "bytes": 8391,
+          "name": "code/fe_v4/v1engine.py"
+        },
+        {
+          "bytes": 198790165,
+          "name": "fe_A.pt"
+        },
+        {
+          "bytes": 198790165,
+          "name": "fe_B.pt"
+        },
+        {
+          "bytes": 486278727,
+          "name": "fe_D.pt"
+        },
+        {
+          "bytes": 198790165,
+          "name": "fpnet_0.pt"
+        },
+        {
+          "bytes": 14301548,
+          "name": "ranker_v4b.pkl"
+        }
+      ],
+      "last_updated": "2026-09-26T12:21:47.617Z",
+      "ref": "ahmedberatozer/casmi26-v4b-models",
+      "version": 4
+    },
+    {
+      "dataset_id": 12051681,
+      "files": [
+        {
+          "bytes": 54399176,
+          "name": "bio_fp.npy"
+        },
+        {
+          "bytes": 502080,
+          "name": "bio_mass.npy"
+        },
+        {
+          "bytes": 5545993,
+          "name": "bio_meta.pkl"
+        }
+      ],
+      "last_updated": "2026-09-16T16:35:44.453Z",
+      "ref": "prvsiyan/chebi-lipidmaps-casmi26",
+      "version": 1
+    },
+    {
+      "dataset_id": 12039473,
+      "files": [
+        {
+          "bytes": 378349391,
+          "name": "coco_fp.npy"
+        },
+        {
+          "bytes": 3491240,
+          "name": "coco_mass.npy"
+        },
+        {
+          "bytes": 41450156,
+          "name": "coco_meta.pkl"
+        },
+        {
+          "bytes": 55568,
+          "name": "fp_bits.npy"
+        }
+      ],
+      "last_updated": "2026-09-15T19:42:45.477Z",
+      "ref": "prvsiyan/coconut-casmi26-candidates",
+      "version": 2
+    },
+    {
+      "dataset_id": 11951175,
+      "files": [
+        {
+          "bytes": 37258660,
+          "name": "rdkit-2026.3.3-cp310-cp310-manylinux_2_28_x86_64.whl"
+        },
+        {
+          "bytes": 37257559,
+          "name": "rdkit-2026.3.3-cp311-cp311-manylinux_2_28_x86_64.whl"
+        },
+        {
+          "bytes": 37188323,
+          "name": "rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl"
+        },
+        {
+          "bytes": 37187145,
+          "name": "rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl"
+        }
+      ],
+      "last_updated": "2026-09-08T22:23:23.197Z",
+      "ref": "metric/rdkit-2026-3-3-wheel",
+      "version": 1
+    }
+  ],
+  "fe_d_lineage": {
+    "manifest_entry": {
+      "file": "fe_D.pt",
+      "source": "work/analysis/dreams_ft/s2/pilot_d1_step20k_ema.pt"
+    },
+    "notice": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/LICENSE-NOTICE.txt"
+  },
+  "files": [
+    {
+      "bytes": 144110255,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-fp-models-v2/fp_merged_m1.pt",
+      "sha256": "261529c823825cbe2028684bbf7214a95a7e631ca9f656336d577c507cce8294"
+    },
+    {
+      "bytes": 144110255,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-fp-models-v2/fp_single_s2.pt",
+      "sha256": "c19aa29016ed4d7a67bac38105b8fa5076c696c29eb66a504558c9b2e52b614a"
+    },
+    {
+      "bytes": 894,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/MANIFEST.json",
+      "sha256": "b4d3aa114e7ba04c618bb022d7943f0d43f0333ecd578dacbe15b8a666b3d67f"
+    },
+    {
+      "bytes": 1758,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/MANIFEST_ANNOTATIONS.json",
+      "sha256": "c4bcbab899141a236947fb09e79969485b456505ed632d72f5eca73452f71b43"
+    },
+    {
+      "bytes": 8909,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/README.md",
+      "sha256": "951bb037293f1aba54ff60f073775b415005b284e1e39d1b9ae39c56842a2531"
+    },
+    {
+      "bytes": 1268,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/REPORT.json",
+      "sha256": "7f8e576021c16a6ce8e9325b54c2afcdf244a31f8c165872f22df8ae6c5099ab"
+    },
+    {
+      "bytes": 10588,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/build_annot.py",
+      "sha256": "8fe742c60a4bd162cb289116307106bd8bc21ff194fe4fe6ec89928fc73855eb"
+    },
+    {
+      "bytes": 12053,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/build_pop.py",
+      "sha256": "d9f89fa705b027cba4eec6c75f66896e7b573ae3647b8e863cfc9001f3e064ff"
+    },
+    {
+      "bytes": 3564,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/make_preview.py",
+      "sha256": "f4564e5899de7a8d235164620c28e0b61ca882849438755781303400b6bb0add"
+    },
+    {
+      "bytes": 423502084,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pc_cid.npy",
+      "sha256": "f095482422726dfdc6779d1a07785a8b3dbfb837286af7472f8c054ca5aaaf52"
+    },
+    {
+      "bytes": 1482256974,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pc_ik14.npy",
+      "sha256": "b76a593259aec37be3900a77538251ec3de76e721ea253c30be47b9a63379562"
+    },
+    {
+      "bytes": 211751106,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pc_lpatent.npy",
+      "sha256": "acd43c075f1f58dc5fd9a8a1f99cf0ee0e92dc7d469a054e81620521d5d0daef"
+    },
+    {
+      "bytes": 211751106,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pc_lpmid.npy",
+      "sha256": "ab8c8f7cb19cf23ebaa5ef8500c72ee8960987776db73d6d951489d394c7c4f2"
+    },
+    {
+      "bytes": 211751106,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pc_lsid.npy",
+      "sha256": "99f0de558e7a17e2a18a0f118228bcbfd50cdfefe31635488992585ff067de0c"
+    },
+    {
+      "bytes": 105875617,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pc_np.npy",
+      "sha256": "a7041a202d0f09621f069b6fca8e88bfd891d37fc660190145c24a0614ad81b2"
+    },
+    {
+      "bytes": 2842932,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_cid.npy",
+      "sha256": "5bd33739596de0d396c04fc50ec1268e95a427917016f06c00cc04e853155b25"
+    },
+    {
+      "bytes": 1421530,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_lpatent.npy",
+      "sha256": "ba80c57bc2e83538658a3c7e2ed27e11936d67adcaede98320ce8bd43bc48ce2"
+    },
+    {
+      "bytes": 1421530,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_lpmid.npy",
+      "sha256": "4cbece84f0a8ae04895df2c7184ac1e121803b9cad1a6de16333848d4834bb5b"
+    },
+    {
+      "bytes": 1421530,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_lsid.npy",
+      "sha256": "461ebd8bb1035faf019075bd122f28445a65c52b4b09a209e5d49fad1f7d71e5"
+    },
+    {
+      "bytes": 40,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_match.json",
+      "sha256": "2d5c4329ae25830dd658e65a590200c6f570d50f26cc2d705c673e87ae6da240"
+    },
+    {
+      "bytes": 710829,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_np.npy",
+      "sha256": "4067d548669934381433619b830d00063e70398704333b6d58786b2930328cb1"
+    },
+    {
+      "bytes": 98011252,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pool_popularity.csv",
+      "sha256": "8afc3918a861808ad57b581a9ae248aa29e1ed2caeb646a2b6226c5a796e4067"
+    },
+    {
+      "bytes": 1292796,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/pubchem_tier_sample.csv",
+      "sha256": "dff2fd1c8120a3082302d01f9b0975f1d69d3364371a910a2c147129d7c5f38c"
+    },
+    {
+      "bytes": 101,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/tier_match.json",
+      "sha256": "4ecf39284ce3391fc0cbcd92d5706331f06843c903043639d9fd5e55559be13b"
+    },
+    {
+      "bytes": 9553020,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-ranker-features/rank_train.npz",
+      "sha256": "41ccec87fba5f8ab255aaf5a723567f25bd766064265c5cc2b83ba2cf15f57f8"
+    },
+    {
+      "bytes": 1879,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-simulated-ranker-rows/README.md",
+      "sha256": "89757d07af932c35e4d73e505bfc4a0e81655d04a5722903e879b026563336b4"
+    },
+    {
+      "bytes": 144111564,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-simulated-ranker-rows/ours_fpnet_merged_26k.pt",
+      "sha256": "b0075f70ba4de2e73f745ccc469e9aac4015114a035caa369b5d883b1c682884"
+    },
+    {
+      "bytes": 144111657,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-simulated-ranker-rows/ours_fpnet_single_16k.pt",
+      "sha256": "f143e65aa87154ace4287bc2aaf446ea6589fe406b3187934016217770baae85"
+    },
+    {
+      "bytes": 25439306,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-simulated-ranker-rows/sim_rank_rows_fp16k.npz",
+      "sha256": "d3cc072767e667b43d5d4d88a1eded08aba4dab5fb56f502353d9e8ed6c42456"
+    },
+    {
+      "bytes": 25437252,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-simulated-ranker-rows/sim_rank_rows_fppair.npz",
+      "sha256": "20e5d7d0c5a4ed63b8e79884d5cc681fd60e8bfa94ecac103994354385432801"
+    },
+    {
+      "bytes": 26872207,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-simulated-ranker-rows/sim_rank_rows_nofp.npz",
+      "sha256": "c19ae76f69c7a3f23e67d2e27441830213eee941aa5658b47b1798872a61a7e9"
+    },
+    {
+      "bytes": 198791233,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-fpnet-full1/fpnet_full1.pt",
+      "sha256": "d13a3611e499d7783c4a6fce5b04363eb297dcf70f2d7d00bb66f9ff1f547123"
+    },
+    {
+      "bytes": 1489,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/LICENSE-NOTICE.txt",
+      "sha256": "563c9951ffb47543beeff63df8006b0ba5ab9785a23acfb5311a6b4ceaf44f55"
+    },
+    {
+      "bytes": 6286,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/MANIFEST.json",
+      "sha256": "53bf3f8724cb0d8ddbb104254deda88b0a90502e3ab031aa42cbbf010b38634d"
+    },
+    {
+      "bytes": 2423,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/README.md",
+      "sha256": "430b17c774e84f76204aa83b2672d39d31de9f1479eff8a2a3663bcc8ce000ac"
+    },
+    {
+      "bytes": 60531887,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/ckpt/glacier.pt",
+      "sha256": "9192e4c2eeafe83317d5a2c2641e1fc4d68934488757a4faafeb66f2ab397a12"
+    },
+    {
+      "bytes": 7533,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/gl_fuse.py",
+      "sha256": "ea390f5f29705c015f39c509cc2b86e6a360d0bb90db61c87c507068f38ae58e"
+    },
+    {
+      "bytes": 39880,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/gl_runner.py",
+      "sha256": "5c4f74313ac54263d05d987c39d012d81ec57c5f35e1095ecd49a5bcb6440fca"
+    },
+    {
+      "bytes": 3656,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/LinSATNet/__init__.py",
+      "sha256": "a0ffdf64f610ad6a86ef560d3ff62f06a9c2b53ed13473d85eae87953f39e6af"
+    },
+    {
+      "bytes": 10029,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/dgl/__init__.py",
+      "sha256": "35dd2028bbb1fb14442d7a4cbbd9cb260c1063ab05dd556ddaf1f77aa2f3d2e2"
+    },
+    {
+      "bytes": 36,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/dgl/backend/__init__.py",
+      "sha256": "f85e782b33669b9567ba24c46931db87506637870d723c8696e66515ff0f9ee7"
+    },
+    {
+      "bytes": 964,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/dgl/backend/pytorch.py",
+      "sha256": "e7bf3d120f37ebc40fb8dec000f637ec516b75610b21717a4d7abe3cb40f37c7"
+    },
+    {
+      "bytes": 1803,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/dgl/function.py",
+      "sha256": "4dd78301a49129085e3234ff902999c7921979a5e09e5415a3aaf3a0aa9d27ff"
+    },
+    {
+      "bytes": 1958,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/dgl/nn/__init__.py",
+      "sha256": "cd78a6aaee83a58cadb14a9a41f8c8e92a07c3c2bba52f6a83b4eb8ac4fd62a2"
+    },
+    {
+      "bytes": 3120,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/shim/torch_scatter/__init__.py",
+      "sha256": "d8f0b42adc06bb499514f68378c826900cbcb2e9764a4ea403bc160497c842a6"
+    },
+    {
+      "bytes": 1092,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/LICENSE",
+      "sha256": "cb323bf6812b7ebc608d6ded23cf0245ab4633d68b1998010ece3ea3d2810fe3"
+    },
+    {
+      "bytes": 266,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/__init__.py",
+      "sha256": "e4a927730a084dd169e994b1fa712c5e17709e0a869f00aadb4709df9855c487"
+    },
+    {
+      "bytes": 381,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/__init__.py",
+      "sha256": "521b8cd399abda6a52cd1cc3304d46557035c70f3332be50122c9e68032d1351"
+    },
+    {
+      "bytes": 26034,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/chem_utils.py",
+      "sha256": "c9842ef76eb831394c53fdd5050d87842edaebd46427a722d43983286495f96e"
+    },
+    {
+      "bytes": 3478,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/denoising_utils.py",
+      "sha256": "34f9658456896a4adcd4302c783d7253727fe527454bec2b7c91f224a4cc0051"
+    },
+    {
+      "bytes": 1649,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/fingerprint.py",
+      "sha256": "d3032ecff1a43472af33ce1ea307223941b014290b7507c44e9ee028f5d764d3"
+    },
+    {
+      "bytes": 96988,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/misc_utils.py",
+      "sha256": "bbee369888121c45384a4c93c5c0811bd3b4d8ba9bd038aa119f04b1ca4d1122"
+    },
+    {
+      "bytes": 13635,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/parallel_utils.py",
+      "sha256": "60dbeac1f6d2b52009b40329790d6ca05fdd28efb70a1c23586616d6c984c691"
+    },
+    {
+      "bytes": 2676,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/common/splitter.py",
+      "sha256": "47ea4c05697ddaa8bafe777c58ebb7ff0d9de762a5ee8345b6ec38cf9496827c"
+    },
+    {
+      "bytes": 46377,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/glacier/dataset.py",
+      "sha256": "547a09d8629a45c8fad43dcb60277a36906b1d382520c959950562d109014360"
+    },
+    {
+      "bytes": 76110,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/glacier/joint_model.py",
+      "sha256": "9481602423011e830c94b8fcd857ac2be3cb31b2c24d714a3ae0c1edd235c293"
+    },
+    {
+      "bytes": 351,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/graphormer/__init__.py",
+      "sha256": "b31b131343597bb736ee984291cbe0688383b507cd6b22d4d9ca01159ac440f2"
+    },
+    {
+      "bytes": 6925,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/graphormer/graphormer_graph_encoder.py",
+      "sha256": "074a59296c0a2903fd5018c27705ea1da2393f09c84ba30fb32acbf3827729ea"
+    },
+    {
+      "bytes": 3593,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/graphormer/graphormer_graph_encoder_layer.py",
+      "sha256": "d98ba908616e231187afe2409409c06269e5d2017bd12c0d85c6ef093e8272f7"
+    },
+    {
+      "bytes": 5937,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/graphormer/graphormer_layers.py",
+      "sha256": "26c8d693bebc8904a975aeb11cf343b9c7a0fd9a120f828ed597bd8180bc606d"
+    },
+    {
+      "bytes": 2404,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/graphormer/multihead_attention.py",
+      "sha256": "f11b79e3e4f8147cbbe97638e27b7046dfb8c2ed714b35409925f9bb4c5f0815"
+    },
+    {
+      "bytes": 36155,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/iceberg/dag_data.py",
+      "sha256": "80a4f2abd57a59077bf988c9a3f975de36cf856c189aadf9f871382054494814"
+    },
+    {
+      "bytes": 9359,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/iceberg/graph_mutate.py",
+      "sha256": "06c343312d44eedc1498c5513b33bcf5b1bc950f05dcb87e18827a0a7a81c55d"
+    },
+    {
+      "bytes": 28327,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/magma/fragmentation.py",
+      "sha256": "5fc6ac347a09ea8486154ce827eea0ea810a0c7f6a277279ffd4c5abd1e93744"
+    },
+    {
+      "bytes": 378,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/__init__.py",
+      "sha256": "2f7f5b3d2537b6bde6a28be84908826901cb2306756b680a57934c39831ade57"
+    },
+    {
+      "bytes": 18955,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/dgl_graph_ops.py",
+      "sha256": "d65b239032eae4ec8cb2d0b9850fd773542722ff953c96827ab59000d13eba9f"
+    },
+    {
+      "bytes": 23408,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/dgl_modules.py",
+      "sha256": "b98dfc02dad06a67e2c9ee61670ebc0c96a8b2a62859335888f8189d5677e2e4"
+    },
+    {
+      "bytes": 10681,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/form_embedder.py",
+      "sha256": "30bb3670c8b21e01ebb3fb2548dac7f8e0cac589fd4cfccc51589ddf55c1ea4b"
+    },
+    {
+      "bytes": 10573,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/mol_graph.py",
+      "sha256": "62d11349b0c9d06335384b6fabfcddffaf78ece4c1d6f5c18ac426746d1e7d89"
+    },
+    {
+      "bytes": 41337,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/nn_utils.py",
+      "sha256": "f07a9018515ed0204b305741c5b13db9285d400ee7ff3e5bfa12db756a87146f"
+    },
+    {
+      "bytes": 30192,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/src/ms_pred/nn_utils/transformer_layer.py",
+      "sha256": "8884d91afd479bef9b05d4a4527953ade8fd9353332ca3c6eddb8e1b048d2a92"
+    },
+    {
+      "bytes": 1003,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/LICENSE-NOTICE.txt",
+      "sha256": "2bdc24cdcfda1c536a17d8af6a85b6028b19369527d84db8cc81800228897bce"
+    },
+    {
+      "bytes": 6163,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/MANIFEST.json",
+      "sha256": "78ab2dff112b1e9a043a8025bf8b57839be3f4b94f2e87fc61becbef4c804f8b"
+    },
+    {
+      "bytes": 3879,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/README.md",
+      "sha256": "1a36864cb19161b84742f9cb8f323f795b5b3e8e1d739474b7b205acd2d8601f"
+    },
+    {
+      "bytes": 14561244,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/ckpt/gen.pt",
+      "sha256": "deef0451c1870d2125653bb212c9d95c5b5d9bf80156dfa9b22fedda7db49bea"
+    },
+    {
+      "bytes": 13793037,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/ckpt/inten.pt",
+      "sha256": "c49e330e049d3a8b0095026ed694fcf70045c24305354853732aaa5f89d55068"
+    },
+    {
+      "bytes": 8349,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/fuse.py",
+      "sha256": "6d1bdf0c63ff8844d6994bb83cdadf07951ee40ed87ea5a2d870577c6fc76bb1"
+    },
+    {
+      "bytes": 31551,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/ice_runner.py",
+      "sha256": "dc0d5d1e14053e2e7d9088817c620d6615372abc3afdd02be2fc7ff9ee0b2802"
+    },
+    {
+      "bytes": 10029,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/shim/dgl/__init__.py",
+      "sha256": "35dd2028bbb1fb14442d7a4cbbd9cb260c1063ab05dd556ddaf1f77aa2f3d2e2"
+    },
+    {
+      "bytes": 36,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/shim/dgl/backend/__init__.py",
+      "sha256": "f85e782b33669b9567ba24c46931db87506637870d723c8696e66515ff0f9ee7"
+    },
+    {
+      "bytes": 964,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/shim/dgl/backend/pytorch.py",
+      "sha256": "e7bf3d120f37ebc40fb8dec000f637ec516b75610b21717a4d7abe3cb40f37c7"
+    },
+    {
+      "bytes": 1803,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/shim/dgl/function.py",
+      "sha256": "4dd78301a49129085e3234ff902999c7921979a5e09e5415a3aaf3a0aa9d27ff"
+    },
+    {
+      "bytes": 1958,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/shim/dgl/nn/__init__.py",
+      "sha256": "cd78a6aaee83a58cadb14a9a41f8c8e92a07c3c2bba52f6a83b4eb8ac4fd62a2"
+    },
+    {
+      "bytes": 3120,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/shim/torch_scatter/__init__.py",
+      "sha256": "d8f0b42adc06bb499514f68378c826900cbcb2e9764a4ea403bc160497c842a6"
+    },
+    {
+      "bytes": 1092,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/LICENSE",
+      "sha256": "cb323bf6812b7ebc608d6ded23cf0245ab4633d68b1998010ece3ea3d2810fe3"
+    },
+    {
+      "bytes": 266,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/__init__.py",
+      "sha256": "e4a927730a084dd169e994b1fa712c5e17709e0a869f00aadb4709df9855c487"
+    },
+    {
+      "bytes": 381,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/__init__.py",
+      "sha256": "521b8cd399abda6a52cd1cc3304d46557035c70f3332be50122c9e68032d1351"
+    },
+    {
+      "bytes": 26034,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/chem_utils.py",
+      "sha256": "c9842ef76eb831394c53fdd5050d87842edaebd46427a722d43983286495f96e"
+    },
+    {
+      "bytes": 3478,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/denoising_utils.py",
+      "sha256": "34f9658456896a4adcd4302c783d7253727fe527454bec2b7c91f224a4cc0051"
+    },
+    {
+      "bytes": 1649,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/fingerprint.py",
+      "sha256": "d3032ecff1a43472af33ce1ea307223941b014290b7507c44e9ee028f5d764d3"
+    },
+    {
+      "bytes": 96988,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/misc_utils.py",
+      "sha256": "bbee369888121c45384a4c93c5c0811bd3b4d8ba9bd038aa119f04b1ca4d1122"
+    },
+    {
+      "bytes": 13635,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/parallel_utils.py",
+      "sha256": "60dbeac1f6d2b52009b40329790d6ca05fdd28efb70a1c23586616d6c984c691"
+    },
+    {
+      "bytes": 2676,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/common/splitter.py",
+      "sha256": "47ea4c05697ddaa8bafe777c58ebb7ff0d9de762a5ee8345b6ec38cf9496827c"
+    },
+    {
+      "bytes": 36155,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/iceberg/dag_data.py",
+      "sha256": "80a4f2abd57a59077bf988c9a3f975de36cf856c189aadf9f871382054494814"
+    },
+    {
+      "bytes": 34864,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/iceberg/gen_model.py",
+      "sha256": "467a117823c4e1885636cbad4d4925f69c68722aea460cf8fc91e08cfcb6c755"
+    },
+    {
+      "bytes": 34601,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/iceberg/inten_model.py",
+      "sha256": "821942bdcb0282dd229deb6cafcfd6f07ab29eeb9539446acaa88229d6341ff6"
+    },
+    {
+      "bytes": 7968,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/iceberg/joint_model.py",
+      "sha256": "d1cd923d0729e6a0b141f97926e4ed8d4172b01ee4b0212781f3835f2f558f74"
+    },
+    {
+      "bytes": 28327,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/magma/fragmentation.py",
+      "sha256": "5fc6ac347a09ea8486154ce827eea0ea810a0c7f6a277279ffd4c5abd1e93744"
+    },
+    {
+      "bytes": 23083,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/magma/run_magma.py",
+      "sha256": "b55f7b3914835e53641ca3e0c337e7b1b5acc61d914268fd26d61263d0f56b6d"
+    },
+    {
+      "bytes": 378,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/__init__.py",
+      "sha256": "2f7f5b3d2537b6bde6a28be84908826901cb2306756b680a57934c39831ade57"
+    },
+    {
+      "bytes": 18955,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/dgl_graph_ops.py",
+      "sha256": "d65b239032eae4ec8cb2d0b9850fd773542722ff953c96827ab59000d13eba9f"
+    },
+    {
+      "bytes": 23408,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/dgl_modules.py",
+      "sha256": "b98dfc02dad06a67e2c9ee61670ebc0c96a8b2a62859335888f8189d5677e2e4"
+    },
+    {
+      "bytes": 10681,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/form_embedder.py",
+      "sha256": "30bb3670c8b21e01ebb3fb2548dac7f8e0cac589fd4cfccc51589ddf55c1ea4b"
+    },
+    {
+      "bytes": 10573,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/mol_graph.py",
+      "sha256": "62d11349b0c9d06335384b6fabfcddffaf78ece4c1d6f5c18ac426746d1e7d89"
+    },
+    {
+      "bytes": 41337,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/nn_utils.py",
+      "sha256": "f07a9018515ed0204b305741c5b13db9285d400ee7ff3e5bfa12db756a87146f"
+    },
+    {
+      "bytes": 30192,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/src/ms_pred/nn_utils/transformer_layer.py",
+      "sha256": "8884d91afd479bef9b05d4a4527953ade8fd9353332ca3c6eddb8e1b048d2a92"
+    },
+    {
+      "bytes": 65638,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/wheels/einops-0.8.2-py3-none-any.whl.ice",
+      "sha256": "54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193"
+    },
+    {
+      "bytes": 31906,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/wheels/lightning_utilities-0.15.3-py3-none-any.whl.ice",
+      "sha256": "6c55f1bee70084a1cbeaa41ada96e4b3a0fea5909e844dd335bd80f5a73c5f91"
+    },
+    {
+      "bytes": 853045,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/wheels/pytorch_lightning-2.6.6-py3-none-any.whl.ice",
+      "sha256": "71f95c7b22f25c4f91cc659e1734bcdc6c69c8b66543f2ed2d78dbe29ce2f167"
+    },
+    {
+      "bytes": 36119142,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/wheels/rdkit-2025.3.6-cp312-cp312-manylinux_2_28_x86_64.whl.ice",
+      "sha256": "ed5565d4d6423def7c52eb20a6263afcd979383757086dec92f57e77d7c7f856"
+    },
+    {
+      "bytes": 983384,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/wheels/torchmetrics-1.9.0-py3-none-any.whl.ice",
+      "sha256": "bfdcbff3dd1d96b3374bb2496eb39f23c4b28b8a845b6a18c313688e0d2d9ca1"
+    },
+    {
+      "bytes": 847004040,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-tier/pc_mass.npy",
+      "sha256": "e0d7b6d7f5640c1709ec52b235ee7e7ec4615efcb2e5cb80b7886d7d261f6d94"
+    },
+    {
+      "bytes": 847004048,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-tier/pc_off.npy",
+      "sha256": "0aa81667eccdeeea3f521d621100a597104014504a6f19ad292401da03460392"
+    },
+    {
+      "bytes": 5520120190,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-tier/pc_smiles.npy",
+      "sha256": "7a888630a74c1f84027dacf4dec804798d2bc18a40043eb901eca6f0b959f34e"
+    },
+    {
+      "bytes": 41032,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/fp_bits.npy",
+      "sha256": "c3869e86449d6fed6e79e9655f8a7d35bd55c3138ecddfc1dae5072627e78677"
+    },
+    {
+      "bytes": 908986707,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/pool_fp.npy",
+      "sha256": "f02d91eeb4e2be5687ce678c199aa09a3acda1e821478372fc23fd1c7edf55e8"
+    },
+    {
+      "bytes": 357116708,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/pool_frag_mass.npy",
+      "sha256": "9afbdc02856b287e06e6c9f61a9f0032b2dd53b20557942c1d00542d9c490ffc"
+    },
+    {
+      "bytes": 5685744,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/pool_frag_off.npy",
+      "sha256": "354015a6eab8b6762f9124384e959d606e961c35b999d1b088153d69538765e7"
+    },
+    {
+      "bytes": 36692358,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/pool_meta.parquet",
+      "sha256": "82b8c40315611289b9a4004b3af18d6d3402b3cd5baa4ee5723da07b7e2f6bb0"
+    },
+    {
+      "bytes": 352761118,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/train_fp_sel.npy",
+      "sha256": "0e6ddfbfb188b6cffb9f1b0ad9c7ba268ef709ce60b2711d05f98096cd772a8d"
+    },
+    {
+      "bytes": 23306834,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/train_structs.parquet",
+      "sha256": "f20aa1cac23af42e430a6633707fda34e48dea97114bdc3e443897f692df3656"
+    },
+    {
+      "bytes": 0,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4979,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/build.py",
+      "sha256": "86776c14e237dc64dbf965d9bc200cc670dc7226bf946938380729d7e80c56f8"
+    },
+    {
+      "bytes": 12328,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/chem.py",
+      "sha256": "99474f23d8a67040b0c0f8c70e73592a6f7f656f50103e350ca473451e2169f1"
+    },
+    {
+      "bytes": 6929,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/derive.py",
+      "sha256": "7c1e8c3afb4c17a3ae58fbc6c36fd4cfc552da97b9129c9b46cca3cdc6ee4892"
+    },
+    {
+      "bytes": 26449,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/engine.py",
+      "sha256": "d914bf9d5eb56cfff434b5d53a4d55881b97697aa834a627d9932a4f8c650d27"
+    },
+    {
+      "bytes": 9551,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/fpnet.py",
+      "sha256": "0ea6e372d1f045a877d350234c2ccf5d93fdd98cb23bd4c22376bf7e99547608"
+    },
+    {
+      "bytes": 11172,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/frag.py",
+      "sha256": "809f5582494cee4cf6dcace4b04699b8427e81022b78d42162cc0239a57773de"
+    },
+    {
+      "bytes": 2850,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/graphs.py",
+      "sha256": "8dcbe16bbf3b34b7a08866234eb9abf2de713d21c93c653e7156e94e9debcd55"
+    },
+    {
+      "bytes": 7577,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/library.py",
+      "sha256": "21ee24dee9f39123da518fb17802a394e6dc46b147d5dbdf276210b60185f831"
+    },
+    {
+      "bytes": 2370,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/pool.py",
+      "sha256": "279444f6c03834adbbfc0fad321e24187585d7cd5afdc363eff083dc263a0286"
+    },
+    {
+      "bytes": 4189,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/ranker.py",
+      "sha256": "a7ee491b5a3d3decb3887afe3931adb10c11964468fb204e8c27b42757424fe4"
+    },
+    {
+      "bytes": 10057,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/spectra.py",
+      "sha256": "e2481761cdfb2515e8a945751f85f6b9e885680a8e974d7ac35c78bbf279ae74"
+    },
+    {
+      "bytes": 2791,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/structs.py",
+      "sha256": "2c70df89e8f96b3e716651fe8815d0a05af3ad26e2b448e552ea53c26ede334a"
+    },
+    {
+      "bytes": 9425,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/traindata.py",
+      "sha256": "cecb329d96362f11d16b40a26f1888f092610ff6202812408c13e2c293c6a2bc"
+    },
+    {
+      "bytes": 6938,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/code/casmi/xenc.py",
+      "sha256": "89fbb470e6fc085f7363bf79e4517c06d43eed3c1df197b7f374b65dacdb7310"
+    },
+    {
+      "bytes": 198790165,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/fpnet_0.pt",
+      "sha256": "edccf479a2a2e53461a06bc5e1aee4341b22abb32302c4f6d2c45281000d742a"
+    },
+    {
+      "bytes": 198790165,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/fpnet_1.pt",
+      "sha256": "6f60a22b3c3b21aa48d47328bb9523bdf07cc004bfb72966e0f9713507c24f2e"
+    },
+    {
+      "bytes": 14162986,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v3-models/ranker_0.pkl",
+      "sha256": "b7d5e5bf7a70b35526a78a999def236c795ae1f114e4e360728f1cea068e8e68"
+    },
+    {
+      "bytes": 1363,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/LICENSE-NOTICE.txt",
+      "sha256": "b9c26d77338c03cb4387ae61bf4f6524eb77ee59c8530bc9f8d33a742a913a3b"
+    },
+    {
+      "bytes": 9209,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/MANIFEST.json",
+      "sha256": "e64b960037769971e146a35932e29ed3f042de1716e4dbe281ebd84a7cfc3b6a"
+    },
+    {
+      "bytes": 0,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4979,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/build.py",
+      "sha256": "86776c14e237dc64dbf965d9bc200cc670dc7226bf946938380729d7e80c56f8"
+    },
+    {
+      "bytes": 12328,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/chem.py",
+      "sha256": "99474f23d8a67040b0c0f8c70e73592a6f7f656f50103e350ca473451e2169f1"
+    },
+    {
+      "bytes": 6929,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/derive.py",
+      "sha256": "7c1e8c3afb4c17a3ae58fbc6c36fd4cfc552da97b9129c9b46cca3cdc6ee4892"
+    },
+    {
+      "bytes": 32798,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/dreams_model.py",
+      "sha256": "5c09c3d22e8d2c09678b796cb1d57a449442437847e094f49f6ed2619a73a83c"
+    },
+    {
+      "bytes": 26449,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/engine.py",
+      "sha256": "d914bf9d5eb56cfff434b5d53a4d55881b97697aa834a627d9932a4f8c650d27"
+    },
+    {
+      "bytes": 9551,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/fpnet.py",
+      "sha256": "0ea6e372d1f045a877d350234c2ccf5d93fdd98cb23bd4c22376bf7e99547608"
+    },
+    {
+      "bytes": 14661,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/fpnet6.py",
+      "sha256": "32542bb0039b2d24d9911030559f13221e630cef7df0d10c7d65f54424da2633"
+    },
+    {
+      "bytes": 11172,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/frag.py",
+      "sha256": "809f5582494cee4cf6dcace4b04699b8427e81022b78d42162cc0239a57773de"
+    },
+    {
+      "bytes": 2850,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/graphs.py",
+      "sha256": "8dcbe16bbf3b34b7a08866234eb9abf2de713d21c93c653e7156e94e9debcd55"
+    },
+    {
+      "bytes": 7577,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/library.py",
+      "sha256": "21ee24dee9f39123da518fb17802a394e6dc46b147d5dbdf276210b60185f831"
+    },
+    {
+      "bytes": 2370,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/pool.py",
+      "sha256": "279444f6c03834adbbfc0fad321e24187585d7cd5afdc363eff083dc263a0286"
+    },
+    {
+      "bytes": 4189,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/ranker.py",
+      "sha256": "a7ee491b5a3d3decb3887afe3931adb10c11964468fb204e8c27b42757424fe4"
+    },
+    {
+      "bytes": 10057,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/spectra.py",
+      "sha256": "e2481761cdfb2515e8a945751f85f6b9e885680a8e974d7ac35c78bbf279ae74"
+    },
+    {
+      "bytes": 2791,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/structs.py",
+      "sha256": "2c70df89e8f96b3e716651fe8815d0a05af3ad26e2b448e552ea53c26ede334a"
+    },
+    {
+      "bytes": 9425,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/traindata.py",
+      "sha256": "cecb329d96362f11d16b40a26f1888f092610ff6202812408c13e2c293c6a2bc"
+    },
+    {
+      "bytes": 6938,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/casmi/xenc.py",
+      "sha256": "89fbb470e6fc085f7363bf79e4517c06d43eed3c1df197b7f374b65dacdb7310"
+    },
+    {
+      "bytes": 6158,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/chemfeat.py",
+      "sha256": "8fedf317042f989b1569ca65c0d6d87a0387f9fc9934504420a95d8d973f8746"
+    },
+    {
+      "bytes": 20737,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/ctxlib.py",
+      "sha256": "c050e4b0ac937a7d65fa14ac55c6904e2232cb077830a20b653ac6df22922943"
+    },
+    {
+      "bytes": 8635,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/derive6.py",
+      "sha256": "0e4b436d6b978b2e2e1af8767d6b3c32a6b1fc0e4b64960d5eeeaa8885ddf68a"
+    },
+    {
+      "bytes": 0,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fams/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30583,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fams/analog_struct.py",
+      "sha256": "2311219220c65bc83c2cd447a8cdb07db27a984124f6c88d687494556e7337b6"
+    },
+    {
+      "bytes": 29276,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fams/derivation.py",
+      "sha256": "eb9aa474bef8e1d067cadccec0101042878ebb5aedf50d1168dc9dfd884dceae"
+    },
+    {
+      "bytes": 29368,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fams/frag2.py",
+      "sha256": "bf17577ef673f8ab0121caa1c9335dc1e827e2f1eb44b3bbde0b0c0cbe858e6c"
+    },
+    {
+      "bytes": 46806,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fams/fragnet.py",
+      "sha256": "d0952d34d227013b8486eff36c30a4233f491d2e32c3f816b9d000c493b7234e"
+    },
+    {
+      "bytes": 3492,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fams/model_views.py",
+      "sha256": "aa964b12265bb70144d2d653b600a7f1a4972829032274bab76ea9e39afd7e79"
+    },
+    {
+      "bytes": 6766,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/fragcaps.py",
+      "sha256": "ba6280f9a46ca28cd72b8a7a0324724a73fd0c67a13acdd82a8193ac30d17a83"
+    },
+    {
+      "bytes": 4338,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/hooks_v1.py",
+      "sha256": "d0cb1e37566a54bbb3082ccd29579ac47fc2526c5d64ef073dc0e628ee5657e8"
+    },
+    {
+      "bytes": 19703633,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_coresmi_buf.npy",
+      "sha256": "c0b2ce3ff292cae239fbb1f1670f345462dbab31e920b17d2e52bef9f9e5fc53"
+    },
+    {
+      "bytes": 5685744,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_coresmi_off.npy",
+      "sha256": "570664567fb313291f46e30aecfd9e82e8526eadde651cb2dbb98ead8d2220d5"
+    },
+    {
+      "bytes": 35033614,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_elsmi_buf.npy",
+      "sha256": "f54697041c9f384a617bbfaca0d5ad0ff68f48df7b472c38d62b44a44c15c6e9"
+    },
+    {
+      "bytes": 5685744,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_elsmi_off.npy",
+      "sha256": "4624def96688547f5edf7fa347cf9498ff0ac80a9fb669dd53d4bfc20212602e"
+    },
+    {
+      "bytes": 14214148,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_fvec.npy",
+      "sha256": "8eebe4be5c87aa87a498fb998ce013cdc0d0f9aa251d6184ec22f7aad755e07b"
+    },
+    {
+      "bytes": 45484992,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_hash.npy",
+      "sha256": "9835d50a54a5ac4b568d2fd5e1221455af86b12cd048df8eef27b6ae4848fa68"
+    },
+    {
+      "bytes": 11371344,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_num.npy",
+      "sha256": "08f8831f7abada09392570fc27af1fd625a23dd2391ddca65bcb88b3cb2c7430"
+    },
+    {
+      "bytes": 6940196,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_coresmi_buf.npy",
+      "sha256": "5352fdcbea2bc09be258cb4047644491919dd289d28422eb51d8f3fdea3a864e"
+    },
+    {
+      "bytes": 2206616,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_coresmi_off.npy",
+      "sha256": "7f72b42397cb1198521cf09caa72ac4c2788544ba2673e8447cc12fbd6d8aece"
+    },
+    {
+      "bytes": 10880676,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_elsmi_buf.npy",
+      "sha256": "9f2b3d602cb5ada97d86a10790f30bb7c070b6c990dfe7c099551cd60ee79d87"
+    },
+    {
+      "bytes": 2206616,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_elsmi_off.npy",
+      "sha256": "4d84e388a066c85d3496b16f670ed2b39e3a297c8490d2625dd80e0a0f547854"
+    },
+    {
+      "bytes": 5516328,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_fvec.npy",
+      "sha256": "f30560e0d23e04a3d9e23828a49ef0b9f08977789e41fb00005835d3d970cca2"
+    },
+    {
+      "bytes": 17651968,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_hash.npy",
+      "sha256": "cf5c28edcf09e0a7a76df1b44db6a4638a42ca826ddacd9b2f2f8429a6293dc7"
+    },
+    {
+      "bytes": 4413088,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/analog_struct/train_num.npy",
+      "sha256": "7267bb0bdc9e4d698328c4430f1cac2afd6e37a549ef597ee2eafb922f16997b"
+    },
+    {
+      "bytes": 98158,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/derivation/parity_fixture.pkl",
+      "sha256": "bc12af267cbcd05942da8903d9058d20cc23d96c91233967d4a20102fe785176"
+    },
+    {
+      "bytes": 20738118,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/derivation/prior_tables.pkl",
+      "sha256": "217905818dd187da47cb458a60aeae2a5f2b0139904b4e320f70e41a9bd74c90"
+    },
+    {
+      "bytes": 149,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/frag2/caps.txt",
+      "sha256": "0ebe04b72563f828e4a6391bea393fdeb37777f87fc4c24aa408e41ea3d2ced2"
+    },
+    {
+      "bytes": 15635550,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/frag2/pool_cap.npy",
+      "sha256": "6be43a73f773e50decde505a10e23a3114f09bdc2005fe9c51cc87bf0d851dbe"
+    },
+    {
+      "bytes": 62531984,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/frag2/pool_f1_mass.npy",
+      "sha256": "0fab0a2076b997dd7ff579f2d7e2e54baededb9025b7a1b9fb0bbc3cda4d3272"
+    },
+    {
+      "bytes": 5685744,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/frag2/pool_f1_off.npy",
+      "sha256": "de25d731fd3fb09319538949e07c34135a3671ac7bd48dd2dbf9eece08a3121d"
+    },
+    {
+      "bytes": 1568346,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/countsA.npz",
+      "sha256": "42f37e29b933552175b91e732d9bbbcb08c54bea849976dd55858bc115701f10"
+    },
+    {
+      "bytes": 131473600,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/featB.npz",
+      "sha256": "cbf40d3f16e2748dfaf71033bb87ae5bbb18957b7c76c16e8574caecc05bb33f"
+    },
+    {
+      "bytes": 5685744,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/rec_aoff.npy",
+      "sha256": "9aadeb10c9629498e20679aa24fc403b1e1e2b3b76dd9799ffc9c4c7d0c1187b"
+    },
+    {
+      "bytes": 66704036,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/rec_atom.npy",
+      "sha256": "4b33b9c3457cdacd0af9913e4bfbc82e30d5f6cddf7041012a81dd448b2b5ce1"
+    },
+    {
+      "bytes": 5685744,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/rec_boff.npy",
+      "sha256": "0d15c8c4072a3bdd23637edeb24843f6adbf9d9dd270adc8fdf82c00436d91da"
+    },
+    {
+      "bytes": 71602625,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/rec_bond.npy",
+      "sha256": "ca1caa5d1c8a2dc3dfcca0031cba402b99e9546c5fb85aaee21a6f7ea1eb901b"
+    },
+    {
+      "bytes": 710829,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/rec_ok.npy",
+      "sha256": "efa48d27dbc1ee7b512b8b376076bd6a6c544c5b86013166e6a52c352b451c68"
+    },
+    {
+      "bytes": 9343635,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/sets.pkl",
+      "sha256": "922fafcbb454509f1397de6da7bafb19d46edb43520f54405abdbc994c760551"
+    },
+    {
+      "bytes": 268385,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/stageA.npz",
+      "sha256": "3a501ecbfae647d86d7fda87605eda2d573475201b2482ca02a130aa2a3d7a68"
+    },
+    {
+      "bytes": 544829,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/res/fragnet/stageB.txt",
+      "sha256": "6916c25c6f32fdea4a20f5c0b4b5cf45a3f6bbbfa625552195a7909e8ae8685b"
+    },
+    {
+      "bytes": 8391,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/code/fe_v4/v1engine.py",
+      "sha256": "9074546910ba850a98bb95afe531669c62a26c15ab8b6bf9d6b6020c77ea0e8a"
+    },
+    {
+      "bytes": 198790165,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/fe_A.pt",
+      "sha256": "edccf479a2a2e53461a06bc5e1aee4341b22abb32302c4f6d2c45281000d742a"
+    },
+    {
+      "bytes": 198790165,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/fe_B.pt",
+      "sha256": "6f60a22b3c3b21aa48d47328bb9523bdf07cc004bfb72966e0f9713507c24f2e"
+    },
+    {
+      "bytes": 486278727,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/fe_D.pt",
+      "sha256": "8ae5bee2c978f4f01ea7cfe29b514cd3e9112006ab51aa8b13f20e26e9365362"
+    },
+    {
+      "bytes": 198790165,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/fpnet_0.pt",
+      "sha256": "edccf479a2a2e53461a06bc5e1aee4341b22abb32302c4f6d2c45281000d742a"
+    },
+    {
+      "bytes": 14301548,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/ranker_v4b.pkl",
+      "sha256": "6172e926fb2de244f0b9189ed54e1ed8a15e76d166592b724129a4d6a34931da"
+    },
+    {
+      "bytes": 54399176,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/chebi-lipidmaps-casmi26/bio_fp.npy",
+      "sha256": "e1c0687abc73ca093920aa5b19c93db934c6064543289b7ef37dd8f6a7449f51"
+    },
+    {
+      "bytes": 502080,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/chebi-lipidmaps-casmi26/bio_mass.npy",
+      "sha256": "7b67b125f7bed307c2ac08bf41ad92044bfc2177519c5d4bb36c2c51789a2921"
+    },
+    {
+      "bytes": 5545993,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/chebi-lipidmaps-casmi26/bio_meta.pkl",
+      "sha256": "b94aaa0c68d6a0d7bb36db267d271f679e4286b0cd2de31f982f14f0f1bcc051"
+    },
+    {
+      "bytes": 378349391,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/coconut-casmi26-candidates/coco_fp.npy",
+      "sha256": "5d960d7355e0e10b22f1b2fa97c9fde37e86ddffbea8e562ec1873bdbb0e5f88"
+    },
+    {
+      "bytes": 3491240,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/coconut-casmi26-candidates/coco_mass.npy",
+      "sha256": "2b2af92c3185fa8cd52a4a3e3e7fd7eda4d94e8b9402662a3a4c55ffb13c6e5c"
+    },
+    {
+      "bytes": 41450156,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/coconut-casmi26-candidates/coco_meta.pkl",
+      "sha256": "29eab3083adcb329b52ac7909b4d3ce21f9f95a4008a93356bc526310ab44091"
+    },
+    {
+      "bytes": 55568,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/coconut-casmi26-candidates/fp_bits.npy",
+      "sha256": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013"
+    },
+    {
+      "bytes": 37258660,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp310-cp310-manylinux_2_28_x86_64.whl",
+      "sha256": "40ccbd73bb8480dcba6033681ad9e8d4c3cdad297f99ff7e086c2ab82bc95af8"
+    },
+    {
+      "bytes": 37257559,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "sha256": "49daed64f54ca589590cf63c5ec4c43afb94301cdf4ca85fec270fcd675e2c4d"
+    },
+    {
+      "bytes": 37188323,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "c69a40ad52a2489cf592d55b41f5f6fa482f028341c038f3ed7d6b46834d1d3d"
+    },
+    {
+      "bytes": 37187145,
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "sha256": "9a21f96d92c434c32a4c0d1cc6ebde5f0e57ddbbf24cbfbfd085a3a80e1ceab3"
+    }
+  ],
+  "glacier_lineage": {
+    "common_hyperparameter_count": 41,
+    "common_hyperparameters_equal": true,
+    "original_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/msg_glacier/best.ckpt",
+    "original_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11",
+    "packaged_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/ckpt/glacier.pt",
+    "packaged_sha256": "9192e4c2eeafe83317d5a2c2641e1fc4d68934488757a4faafeb66f2ab397a12",
+    "tensor_content_equal": true,
+    "tensor_count": 264
+  },
+  "iceberg_lineage": {
+    "declared_model": "MassSpecGym msg_all",
+    "manifest_verified": true,
+    "notice": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/LICENSE-NOTICE.txt"
+  },
+  "rdkit_isolation": {
+    "forward_models": "2025.03.6",
+    "main": "2026.03.3",
+    "verified_from_manifests": true
+  },
+  "totals": {
+    "bytes": 15370477622,
+    "files": 216,
+    "hash_wall_s": 10.112
+  },
+  "upstream_manifests": [
+    {
+      "omitted_kaggle_control_files": [],
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v4b-models/MANIFEST.json",
+      "sha256": "e64b960037769971e146a35932e29ed3f042de1716e4dbe281ebd84a7cfc3b6a",
+      "verified_files": 64
+    },
+    {
+      "omitted_kaggle_control_files": [
+        "dataset-metadata.json"
+      ],
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-glacier/MANIFEST.json",
+      "sha256": "53bf3f8724cb0d8ddbb104254deda88b0a90502e3ab031aa42cbbf010b38634d",
+      "verified_files": 38
+    },
+    {
+      "omitted_kaggle_control_files": [
+        "dataset-metadata.json"
+      ],
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-iceberg/MANIFEST.json",
+      "sha256": "78ab2dff112b1e9a043a8025bf8b57839be3f4b94f2e87fc61becbef4c804f8b",
+      "verified_files": 39
+    },
+    {
+      "omitted_kaggle_control_files": [],
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-popularity-prior/MANIFEST.json",
+      "sha256": "b4d3aa114e7ba04c618bb022d7943f0d43f0333ecd578dacbe15b8a666b3d67f",
+      "verified_files": 5
+    }
+  ]
+}

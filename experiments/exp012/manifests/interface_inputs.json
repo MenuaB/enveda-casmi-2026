@@ -1,0 +1,127 @@
+{
+  "hash_rule": "sha256(UTF8(exp012|20261003|smoke|molecule_id)), ascending hex then molecule_id",
+  "labels_used": false,
+  "regular_ids": [
+    "m_b4039c",
+    "m_f8bf38",
+    "m_95e8da",
+    "m_edaa12",
+    "m_1712db",
+    "m_18f297",
+    "m_3a5731",
+    "m_dbd1b2",
+    "m_9fcc62",
+    "m_f7302f",
+    "m_108fdb",
+    "m_acfc1e",
+    "m_478c2e",
+    "m_c933b7",
+    "m_64306c",
+    "m_5dda21"
+  ],
+  "roots": {
+    "full": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/inputs/full",
+    "reordered": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/inputs/smoke_stress_reordered",
+    "smoke_stress": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/inputs/smoke_stress"
+  },
+  "seed": 20261003,
+  "stress": [
+    {
+      "mass_window_candidates": 16400,
+      "molecule_id": "m_e8359d",
+      "peaks": 2812,
+      "views": 9
+    },
+    {
+      "mass_window_candidates": 5683,
+      "molecule_id": "m_b8415b",
+      "peaks": 886,
+      "views": 8
+    },
+    {
+      "mass_window_candidates": 13812,
+      "molecule_id": "m_c63e89",
+      "peaks": 603,
+      "views": 8
+    },
+    {
+      "mass_window_candidates": 20163,
+      "molecule_id": "m_97cca9",
+      "peaks": 3832,
+      "views": 7
+    },
+    {
+      "mass_window_candidates": 17219,
+      "molecule_id": "m_0259d4",
+      "peaks": 1268,
+      "views": 7
+    },
+    {
+      "mass_window_candidates": 19828,
+      "molecule_id": "m_20b8f2",
+      "peaks": 7009,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 4308,
+      "molecule_id": "m_9068e1",
+      "peaks": 4210,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 9739,
+      "molecule_id": "m_b51204",
+      "peaks": 2970,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 9834,
+      "molecule_id": "m_006153",
+      "peaks": 2460,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 13489,
+      "molecule_id": "m_f866a0",
+      "peaks": 1632,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 9251,
+      "molecule_id": "m_5c710b",
+      "peaks": 1444,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 8741,
+      "molecule_id": "m_c567df",
+      "peaks": 1365,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 10504,
+      "molecule_id": "m_3ce578",
+      "peaks": 1203,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 12720,
+      "molecule_id": "m_83ac87",
+      "peaks": 997,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 11670,
+      "molecule_id": "m_75100f",
+      "peaks": 970,
+      "views": 6
+    },
+    {
+      "mass_window_candidates": 13581,
+      "molecule_id": "m_6105c1",
+      "peaks": 679,
+      "views": 6
+    }
+  ],
+  "stress_rule": "remaining: descending view count, peak count, 10ppm PubChem mass-window count, then hash"
+}

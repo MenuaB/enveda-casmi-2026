@@ -74,6 +74,11 @@ def _dataset_root(name):
     return candidates[0]
 
 DATASET_ROOTS = {name: _dataset_root(name) for name in _DATASET_NAMES}
+_competition_candidates = [(_INPUT_ROOT / name).resolve() for name in
+    ('competition', 'enveda-casmi26-molecule-id-mass-spectra') if (_INPUT_ROOT / name).is_dir()]
+if len(_competition_candidates) != 1:
+    raise RuntimeError(f'EXP012 expected one competition mount, found {_competition_candidates}')
+COMPETITION_ROOT = _competition_candidates[0]
 _FIND_ROUTE = {
     'pc_lsid.npy': 'casmi26-pubchem-popularity-prior',
     'pool_lsid.npy': 'casmi26-pubchem-popularity-prior',
@@ -95,7 +100,7 @@ def _route(pattern):
 
 def find(pattern):
     dataset = _route(pattern)
-    root = (_INPUT_ROOT / 'competition') if dataset == '__competition__' else DATASET_ROOTS[dataset]
+    root = COMPETITION_ROOT if dataset == '__competition__' else DATASET_ROOTS[dataset]
     leaf = pattern.split('/**/')[-1]
     hits = sorted(p for p in root.glob(f'**/{leaf}') if p.is_file())
     if len(hits) != 1:
@@ -316,18 +321,22 @@ EXP012_STAGE_RECEIPTS['public_popularity'] = {'pool_rows': int(len(POOL_POP)), '
     meta = json.load(open(meta_path))
     status = str(meta.get('status', '')).lower()
     errors = meta.get('errors') or []
-    if any(token in status for token in ('fail', 'error', 'budget', 'timeout', 'partial')) or errors:
+    unsupported = [message for message in errors if str(message).startswith('smiles rejected')]
+    unexpected = [message for message in errors if message not in unsupported]
+    if status != 'ok' or unexpected:
         raise RuntimeError(f'{stage} unhealthy metadata: {meta}')
     attempted = sum(len(it.get('cands', [])) for it in expected_items)
     completed = sum(v is not None for row in scores.values() if isinstance(row, dict) for v in row.values())
     if attempted and completed == 0:
         raise RuntimeError(f'{stage} returned all-null scores with successful process status')
+    if int(meta.get('n_mols_scored', 0)) < int(meta.get('n_mols_covered', 0)):
+        raise RuntimeError(f'{stage} did not score every covered molecule: {meta}')
     for attempted_key, completed_key in (('n_jobs', 'n_done'), ('jobs_total', 'jobs_completed'),
                                          ('expected', 'completed'), ('attempted', 'completed')):
         if attempted_key in meta and completed_key in meta and int(meta[completed_key]) < int(meta[attempted_key]):
             raise RuntimeError(f'{stage} metadata reports incomplete work: {meta}')
     receipt = {'status': meta.get('status'), 'input_molecules': len(expected_items), 'attempted_candidates': attempted,
-               'non_null_scores': completed, 'meta': meta}
+               'non_null_scores': completed, 'unsupported_smiles': len(unsupported), 'meta': meta}
     EXP012_STAGE_RECEIPTS[stage] = receipt
     return receipt
 

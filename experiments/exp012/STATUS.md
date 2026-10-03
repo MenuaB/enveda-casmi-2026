@@ -30,3 +30,14 @@
   smoke/stress/full rehearsal. Kaggle GPU quota remains unspent.
 - Exact next command after acquisition:
   `python experiments/exp012/scripts/audit_assets.py` (then run smoke/stress).
+
+- Binary audit complete: all 216 declared files / 15,370,477,622 bytes match
+  dataset listings; four upstream manifests verify. Popularity shapes are
+  105,875,489 tier rows and 710,701 pool rows, with 32 fixed structure/key/count
+  samples checked for each store. Packaged GLACIER has all 264 tensors exactly
+  equal to G's pinned MSG checkpoint and 41 common hyperparameters equal.
+- Deterministic 16 regular + 16 metadata-stress inputs, a reordered replay and
+  the full 400-molecule interface are prepared without labels. The local main
+  environment has RDKit 2026.03.3, torch 2.11.0+cu128 and LightGBM 4.6.0;
+  forward packages retain their isolated RDKit 2025.03.6 site.
+- Exact next command: `sbatch experiments/exp012/scripts/local_validation.slurm`.

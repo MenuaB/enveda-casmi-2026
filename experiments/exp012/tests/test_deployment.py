@@ -71,7 +71,7 @@ def _health_function():
 
 def test_exit_zero_all_null_simulator_is_rejected(tmp_path: Path) -> None:
     meta = tmp_path / "stage.json.meta.json"
-    meta.write_text(json.dumps({"status": "complete", "errors": []}))
+    meta.write_text(json.dumps({"status": "ok", "errors": [], "n_mols_covered": 1, "n_mols_scored": 1}))
     health = _health_function()
     with pytest.raises(RuntimeError, match="all-null"):
         health("simulator", str(meta), {"m1": {"CCO": None}}, [{"cands": ["CCO"]}])
@@ -79,7 +79,8 @@ def test_exit_zero_all_null_simulator_is_rejected(tmp_path: Path) -> None:
 
 def test_completion_metadata_shortfall_is_rejected(tmp_path: Path) -> None:
     meta = tmp_path / "stage.json.meta.json"
-    meta.write_text(json.dumps({"status": "complete", "errors": [], "n_jobs": 2, "n_done": 1}))
+    meta.write_text(json.dumps({"status": "ok", "errors": [], "n_jobs": 2, "n_done": 1,
+                                "n_mols_covered": 1, "n_mols_scored": 1}))
     health = _health_function()
     with pytest.raises(RuntimeError, match="incomplete work"):
         health("simulator", str(meta), {"m1": {"CCO": 0.5}}, [{"cands": ["CCO"]}])
