@@ -23,3 +23,11 @@
   a meaningful catastrophic-regression rule for valid existing diagnostics.
 - One scientific submission plus at most one implementation repair; decide from
   our measured score. No fitting, weight sweeps, ablations or automatic follow-up.
+- Reserve the account's six remaining Kaggle GPU-hours for the exact scoring
+  version. The visible interface contains 400 molecules, so run its full private
+  rehearsal on one local H100 after identical-path smoke/stress checks. This
+  satisfies the full-interface rehearsal without spending a second 4--5 hour T4
+  allocation and leaves headroom for the one authorized scientific submission.
+- Primary P remains selected before any accuracy result. The source-specific
+  fallback trigger has not fired; asset acquisition and health hardening are
+  common deployment work and do not justify switching to F.

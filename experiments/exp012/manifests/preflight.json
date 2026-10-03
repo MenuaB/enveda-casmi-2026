@@ -1,0 +1,164 @@
+{
+  "competition": {
+    "deadline": "2026-12-14T23:59:00.000Z",
+    "evaluationMetric": "CASMI: Mean Average Precision",
+    "isKernelsSubmissionsOnly": true,
+    "maxDailySubmissions": 5,
+    "ref": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra",
+    "submissionsDisabled": false
+  },
+  "created_utc": "2026-10-03T11:06:40Z",
+  "datasets": [
+    {
+      "currentVersionNumber": 1,
+      "id": 12054715,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-16T22:50:48.873Z",
+      "licenseName": "CC0: Public Domain",
+      "ref": "prvsiyan/casmi26-fp-models-v2",
+      "totalBytes": 267281678
+    },
+    {
+      "currentVersionNumber": 3,
+      "id": 12284543,
+      "isPrivate": false,
+      "lastUpdated": "2026-10-02T14:47:43.120Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+      "totalBytes": 1284261056
+    },
+    {
+      "currentVersionNumber": 6,
+      "id": 12039490,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-17T08:28:43.767Z",
+      "licenseName": "CC0: Public Domain",
+      "ref": "prvsiyan/casmi26-ranker-features",
+      "totalBytes": 9547137
+    },
+    {
+      "currentVersionNumber": 4,
+      "id": 12057585,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-20T14:03:38.470Z",
+      "licenseName": "CC0: Public Domain",
+      "ref": "megayak/casmi26-simulated-ranker-rows",
+      "totalBytes": 341319392
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 12268894,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-29T10:10:49.307Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-fpnet-full1",
+      "totalBytes": 184261486
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 12248560,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-28T09:32:41.470Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-glacier",
+      "totalBytes": 56264835
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 12205763,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-26T09:48:06.167Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-iceberg",
+      "totalBytes": 64195893
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 12151798,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-23T11:12:42.060Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-pubchem-tier",
+      "totalBytes": 1203988750
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 12114353,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-21T08:18:58.990Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-v2-pool",
+      "totalBytes": 704631733
+    },
+    {
+      "currentVersionNumber": 4,
+      "id": 12122643,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-23T10:45:15.137Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-v3-models",
+      "totalBytes": 374959744
+    },
+    {
+      "currentVersionNumber": 4,
+      "id": 12183464,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-26T12:21:47.617Z",
+      "licenseName": "Other (specified in description)",
+      "ref": "ahmedberatozer/casmi26-v4b-models",
+      "totalBytes": 1234525593
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 12051681,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-16T16:35:44.453Z",
+      "licenseName": "CC BY-NC-SA 4.0",
+      "ref": "prvsiyan/chebi-lipidmaps-casmi26",
+      "totalBytes": 17726727
+    },
+    {
+      "currentVersionNumber": 2,
+      "id": 12039473,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-15T19:42:45.477Z",
+      "licenseName": "Attribution 4.0 International (CC BY 4.0)",
+      "ref": "prvsiyan/coconut-casmi26-candidates",
+      "totalBytes": 147990549
+    },
+    {
+      "currentVersionNumber": 1,
+      "id": 11951175,
+      "isPrivate": false,
+      "lastUpdated": "2026-09-08T22:23:23.197Z",
+      "licenseName": "Unknown",
+      "ref": "metric/rdkit-2026-3-3-wheel",
+      "totalBytes": 147227148
+    }
+  ],
+  "quota": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "submission_limits": {
+    "limitedByTotal": false,
+    "numAllowedNow": 5,
+    "numToday": 0,
+    "numTotal": 19
+  }
+}

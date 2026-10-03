@@ -14,3 +14,19 @@
 - Latest design commit: `git log -1 --oneline -- experiments/exp012`.
 - Local Git only; no remote backup configured. Two old untracked Slurm logs
   are unrelated and remain untouched.
+
+- 2026-10-03 execution started on branch `exp/012-reproduction-design-20261003`.
+  The pinned source hash still matches `092249f5...237f`; no predictive outcome
+  has been examined. Current Kaggle limits are five submissions today and six
+  GPU-hours through the 2026-10-10 quota refresh. The competition remains open
+  and notebook-only.
+- Built primary P with deployment-only repairs: exact dataset routing, one
+  full-input path, eight-worker/thread caps, fatal component health checks and
+  strict output validation. The visible fingerprint, 12-query truncation and
+  short ICEBERG budget are absent. Seven focused deployment tests pass,
+  including an exit-zero/all-null simulator fixture.
+- The 14 current dataset versions are pinned in `manifests/preflight.json` and
+  are downloading to the private EXP012 cache for binary audit and local H100
+  smoke/stress/full rehearsal. Kaggle GPU quota remains unspent.
+- Exact next command after acquisition:
+  `python experiments/exp012/scripts/audit_assets.py` (then run smoke/stress).

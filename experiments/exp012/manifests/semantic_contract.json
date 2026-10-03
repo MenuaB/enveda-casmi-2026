@@ -1,0 +1,32 @@
+{
+  "arm": "P",
+  "deployed_notebook_sha256": "09ec03ffd1ea2678a9329dfdff7136287cf4a75778f30737acbbcf860a1d36bc",
+  "deployment_changes": [
+    "unambiguous declared-dataset path resolution",
+    "full dynamic input for every execution",
+    "eight-worker/thread caps",
+    "fatal subprocess and empty-stage health gates",
+    "completion metadata validation for ICEBERG and GLACIER",
+    "strict final schema, parseability, raw and normalized identity validation"
+  ],
+  "experiment": "exp012",
+  "forbidden_deployment_tokens_absent": [
+    "SMOKE_N",
+    "KAGGLE_IS_COMPETITION_RERUN",
+    "654e030e4173780e945252b4a5adf70b"
+  ],
+  "required_source_snippets": {
+    "fusion": "ALPHA, KRR = 0.6, 3.0",
+    "glacier": "GL_SCORES, gl_stats, GL_LAM, GL_BUDGET = {}, dict(molecules=0, changed_vs_ice_top25=0, changed_vs_ice_top1=0), 1.0, 4000",
+    "glacier_hplus": "s.get('adduct') == '[M+H]+'",
+    "library_relative_gates": "LIB_TAU, REL_TH = 0.9, 600.0",
+    "main_fpnet_branch": "bank = fpnet.ModelBank([_FULL[0] if _FULL else os.path.join(V4MOD, 'fpnet_0.pt')], device=dev)",
+    "pool_popularity": "POOLPOP_MU = 0.15",
+    "popularity": "POP_LAM, POP_UNION = 0.25, 200",
+    "pubchem_pass1": "PC_N1 = 5000",
+    "slots": "SLOTS_AGG, SLOTS_GENTLE = [2, 4, 6, 8, 10], [4, 8, 12, 16, 20]",
+    "top_n": "TOPN, ICE_LAM, ICE_BUDGET, ICE_PC = 60, 1.0, 5400, True"
+  },
+  "scientific_change": false,
+  "source_sha256": "092249f5be321e64c418332accc0c2ace6e7721d7e9c566ef47072375ef0237f"
+}
