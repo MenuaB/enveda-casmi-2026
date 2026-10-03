@@ -26,6 +26,12 @@ The native MIST source is revision
 
 ## Exposed diagnostic evidence
 
+October 3 review: the .9268 oracle below is a formula-position structural bound;
+it also moves answers on no-H-view queries. Enforcing the arm's H-view support
+reduces the bound to .8497 before other failure/fusion constraints. See the
+[independent result analysis](RESULT_REVIEW_20261003.md). Measured G/M scores
+and the closeout decision are unchanged.
+
 The fixed diagnostic contained 256 exposed EXP010 correction-v1 development
 identities and both independently masked regimes, for 512 full-denominator rows.
 

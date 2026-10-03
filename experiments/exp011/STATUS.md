@@ -1,5 +1,11 @@
 # EXP011 status
 
+- 2026-10-03 independent analysis: .297 and artifact hashes verified; 34 focused
+  tests pass. Closeout unchanged. Oracle .9268 includes no-H-view movements;
+  H-view-constrained upper bound .8497. See `reports/RESULT_REVIEW_20261003.md`.
+  Review used CPU cache arithmetic only; zero new GPU-hours or submissions.
+  Next recommendation: stronger public baseline reproduction; no EXP012 launched.
+
 - 2026-10-02 terminal: **M scored 0.297** (submission 56778180,
   private notebook v3), below G 0.357. Retain EXP009 G and close EXP011.
 - V3 produced byte-exact G control, changed 361/400 interface rows and 249 top

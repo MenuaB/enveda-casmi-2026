@@ -1,5 +1,14 @@
 # Experiment 001 execution status
 
+2026-10-03: EXP011 .297 result independently reviewed; retain G .357.
+[Analysis](../experiments/exp011/reports/RESULT_REVIEW_20261003.md) confirms
+114/315 G top-1 answers displaced locally and qualifies oracle support.
+34 tests pass; no new inference/jobs/submissions. Existing experiment budgets
+unchanged. Next recommendation is a stronger full-pipeline reproduction; newly
+inspected sources report .409–.415 but are not independently reproduced.
+No EXP012 launched. Next read: `cat experiments/exp011/reports/RESULT_REVIEW_20261003.md`.
+Latest review commit: `git log -1 --oneline -- experiments/exp011`.
+
 2026-10-02: **EXP011 M scored .297; G .357 remains champion.** Submission
 56778180 used private notebook v3 after two pre-submission packaging failures.
 The exact G control matched, M changed 361/400 interface rows, and the exposed

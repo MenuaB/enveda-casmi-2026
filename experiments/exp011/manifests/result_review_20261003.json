@@ -1,0 +1,63 @@
+{
+  "method": "CPU reconstruction from frozen parent caches; no model inference; H-view-constrained oracle still ignores prediction/FP failures",
+  "counts": {
+    "queries": 512,
+    "no_h_rows": 120,
+    "no_h_oracle_improved": 52
+  },
+  "metrics": {
+    "G": 0.7175748833390039,
+    "structural_oracle": 0.9267726089015149,
+    "h_view_oracle_upper": 0.8497035899942902,
+    "impossible_no_h_gain": 0.07706901890722462
+  },
+  "reviewed_execution_commit": "9b6fbc1",
+  "public_score": 0.297,
+  "submission_id": 56778180,
+  "g_score": 0.357,
+  "artifact_hashes_verified": [
+    "notebook",
+    "M output",
+    "G control"
+  ],
+  "tests": {
+    "command": "PYTHONPATH=experiments/exp011:experiments/exp010 .venv/bin/python -m pytest -q --import-mode=importlib experiments/exp011/tests experiments/exp010/tests",
+    "passed": 34
+  },
+  "input_hashes": {
+    "experiments/exp011/manifests/result.json": "02d51f9422eefaab7d6cab5c502434ae2ba4800f1b204b2de45549563ae6a9d8",
+    "experiments/exp011/manifests/diagnostic.json": "152ba76ef23d0b58da02c61dabf1c16ab54863630212b64c1abf92b94abad750",
+    "experiments/exp011/scripts/run_diagnostics.py": "7e92f92a9569443bd0539ec959faefa9a422d7b7f19417de47018b1754e14e9c"
+  },
+  "public_source_snapshots": [
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/review_20261003/public_sources/huseyinemreaksoy/casmi26-sub-v4b-0-409-on-the-public.ipynb",
+      "sha256": "d5a004a64d3360568cea53dcb4c34dbd03da4f5e02d602498104cdddcd29afd8",
+      "bytes": 131179
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/review_20261003/public_sources/huseyinemreaksoy/kernel-metadata.json",
+      "sha256": "9a281c062190db4b3596581fa4d9d09be7687f61e16936620d1daf691152cd99",
+      "bytes": 1268
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/review_20261003/public_sources/wangpenghua/casmi26-v29-fusion-pop-glmh.ipynb",
+      "sha256": "092249f5be321e64c418332accc0c2ace6e7721d7e9c566ef47072375ef0237f",
+      "bytes": 100202
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_011/review_20261003/public_sources/wangpenghua/kernel-metadata.json",
+      "sha256": "e995216d65177e7e2f67737c2a01bad1f8a25e6ed6427f57003460e17a11bf53",
+      "bytes": 1233
+    }
+  ],
+  "leaderboard_read_20261003": {
+    "leading_public_score": 0.471,
+    "next_scores": [
+      0.441,
+      0.44
+    ],
+    "source": "authenticated Kaggle competition_leaderboard_view"
+  },
+  "new_inference_or_submissions": false
+}

@@ -575,3 +575,25 @@ claim to have read every forum or Discord message.
 - Preserve candidate supply and alternative representation/integration work as
   separate leads. Do not infer hidden pretraining coverage or private-set
   behavior from the rounded public score.
+
+## October 3 review — EXP011 closed; stronger complete public pipelines
+
+- EXP011 M .297 (56778180) loses to G .357. Both local regimes regress. Of 315
+  correct G first-place query-regime records, 114 are displaced. Top-32-only
+  replay remains negative. No rationale for another MIST blend search.
+- Formula-position oracle .9268 includes 52 no-H-view records with impossible
+  improvements for this arm. H-view-constrained upper bound .8497 remains
+  optimistic. [Verified analysis](../experiments/exp011/reports/RESULT_REVIEW_20261003.md).
+- [Wang v29](https://www.kaggle.com/code/wangpenghua/casmi26-v29-fusion-pop-glmh)
+  reports .415 for a two-engine, PubChem/popularity and fragmentation pipeline.
+  Its current public source substitutes public popularity arrays for the private
+  arrays used in the scored version; the author's equivalence claim is local.
+- [Public v4b](https://www.kaggle.com/code/huseyinemreaksoy/casmi26-sub-v4b-0-409-on-the-public)
+  reports .409 with broader candidate supply and a multi-engine pipeline.
+- Evidence type: sources downloaded and inspected October 3, metadata input
+  lists available. Author scores unverified by us; listed dependencies are not
+  yet fully acquired or eligibility-checked. Current public leader .471 verified
+  through the authenticated leaderboard API. Source snapshots are hash-pinned
+  in EXP011's review manifest.
+- Recommendation: reproduce one coherent stronger baseline before incremental
+  modeling. This follows EXP008's successful direction. No execution launched.
