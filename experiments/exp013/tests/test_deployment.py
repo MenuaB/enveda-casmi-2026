@@ -108,6 +108,9 @@ def test_python313_forward_dependency_keeps_pinned_rdkit_version():
     assert "rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl" in source
     assert "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f" in source
     assert "assert rdkit.__version__=='2025.03.6'" in source
+    assert "'/kaggle/input/**/' + _name" in source
+    assert "if sha256(_path) == _expected_sha" in source
+    assert "/kaggle/input/datasets/menoobedrosian" not in source
 
 
 def test_interface_manifest_is_exact_16_plus_16_and_label_free():

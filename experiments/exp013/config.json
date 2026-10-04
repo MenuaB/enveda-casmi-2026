@@ -1,7 +1,7 @@
 {
   "experiment": "exp013",
   "protocol_version": "1.1-local-compute",
-  "state": "closed_unscored_release_failure",
+  "state": "reopened_packaging_repair_execution",
   "execution_requires_user_invocation": false,
   "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013",
   "baseline_manifest": "experiments/exp013/manifests/baseline.json",

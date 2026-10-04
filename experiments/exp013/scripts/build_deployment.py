@@ -117,12 +117,16 @@ def _prepare_exp013_forward_site():
         }
     _name = '__FORWARD_WHEEL__'
     _expected_sha = '__FORWARD_SHA__'
-    _matches = _exp013_glob.glob(
-        '/kaggle/input/datasets/menoobedrosian/exp013-rdkit-2025-3-6-cp313/**/' + _name,
-        recursive=True,
-    )
-    if len(_matches) != 1 or sha256(_matches[0]) != _expected_sha:
-        raise RuntimeError(f'EXP013 CPython 3.13 forward RDKit wheel mismatch: {_matches}')
+    # Dataset mount prefixes are assigned by the notebook runtime and do not
+    # include the API's ``datasets/<owner>`` resource path. Discover by the
+    # immutable filename, then accept exactly one byte-identical wheel.
+    _candidates = _exp013_glob.glob('/kaggle/input/**/' + _name, recursive=True)
+    _matches = [_path for _path in _candidates if sha256(_path) == _expected_sha]
+    if len(_matches) != 1:
+        raise RuntimeError(
+            'EXP013 CPython 3.13 forward RDKit wheel mismatch: '
+            f'candidates={_candidates}, hash_matches={_matches}'
+        )
     _site = '/kaggle/working/ice_site'
     _temp = os.path.join(_site, '.wheels')
     _exp013_shutil.rmtree(_site, ignore_errors=True)

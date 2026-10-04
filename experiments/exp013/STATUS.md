@@ -1,5 +1,13 @@
 # EXP013 status
 
+- **Reopened 2026-10-04 by explicit user direction.** The prior repair cap is
+  superseded for a packaging-only mount-discovery fix; scientific settings stay
+  frozen. Notebook SHA-256 is now `b63ca4ac...47d8be`. Its exact CPython 3.13
+  dependency branch found, hash-verified, installed and imported RDKit
+  2025.03.6 locally. Exact full local rehearsal job 311283 is running before a
+  new Kaggle version. The earlier closure below is historical until this run
+  reaches paired terminal scores or a new terminal failure.
+
 - **Closed 2026-10-04: locally validated, unscored platform failure.** EXP012 P
   `.393` / submission 56813229 remains champion; EXP009 G `.357` remains the
   simpler historical fallback. No EXP014 or tuning cycle started.
