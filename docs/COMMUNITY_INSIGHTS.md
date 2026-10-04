@@ -661,3 +661,20 @@ claim to have read every forum or Discord message.
 - Live GPU quota October 4: 24,302.169 s used / 21,600 allowed, reset October 10
   00:00 UTC. No quota bypass or purchases. [Review](../experiments/exp012/reports/RESULT_REVIEW_20261004.md)
   and [design](../experiments/exp013/PLAN.md). No new scientific run during design.
+
+### 2026-10-04 — local compute and submission quota correction
+
+- User requirement: use our GPUs/CPUs for development, debugging, profiling and
+  full rehearsals. Reserve Kaggle for required submission execution/hidden scoring.
+- EXP012 report: 9.102 local GPU-hours; 6.751 Kaggle notebook GPU-hours across
+  three failed versions and one successful version. Avoid routine duplicate
+  visible-fixture execution on Kaggle going forward.
+- [Official rerun description](https://www.kaggle.com/code-competition-debugging):
+  hidden data replaces public input at scoring; our local outputs cannot replace
+  dynamic hidden inference.
+- [Kaggle staff Quick Save warning](https://www.kaggle.com/discussions/product-feedback/440750)
+  is historical primary evidence of GPU assignment limitations, not proof of
+  current functionality. Do not advertise Quick Save as a verified workaround.
+- Exhausted notebook quota is not evidence that all scoring is blocked until
+  October 10. Verify supported new-version eligibility; keep local work moving.
+  No new remote execution or submission was attempted for this correction.

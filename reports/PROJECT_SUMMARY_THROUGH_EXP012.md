@@ -29,6 +29,8 @@ mechanism/interface facts, not hidden-test recall. EXP013 compares one exhaustiv
 candidate-search challenger with an untouched same-runtime parent control.
 
 Live Kaggle quota was exhausted October 4, reported reset October 10 00:00 UTC
-(04:00 Asia/Yerevan). Local implementation/profile may proceed on execution
-invocation; no EXP013 work was launched during design. Models, external arrays,
+(04:00 Asia/Yerevan). All development and full rehearsals use our local GPUs/CPUs; this quota snapshot
+neither delays local work nor proves new submission scoring is blocked. Verify
+new GPU-version eligibility and minimize Kaggle release execution. No EXP013
+work was launched during design. Models, external arrays,
 query-level caches and outputs stay private. Local Git only; no remote backup.

@@ -33,3 +33,22 @@ hidden-set composition. This experiment uses no additional biological prior.
 The newly surfaced public notebook titles in the October 4 score-sorted listing
 were not independently reproduced or chosen as a replacement. No new source
 notebook hunt or reconstruction of the author's private .415 asset is authorized.
+
+## Compute-policy correction — 2026-10-04
+
+The user requires our GPUs for development and validation. EXP012's execution
+report records 9.102 local GPU-hours and 6.751 Kaggle notebook GPU-hours across
+four versions, three of which failed deployment. The earlier mandatory full
+Kaggle rehearsal and inferred October 10 scoring wait are superseded.
+
+Primary platform documentation: [Kaggle rerun pipeline](https://www.kaggle.com/code-competition-debugging)
+explains that submitted code executes against substituted hidden data.
+[Kaggle staff on Quick Save](https://www.kaggle.com/discussions/product-feedback/440750)
+reported that a Quick Save could leave hidden execution without GPU; this is
+historical evidence against assuming that route works today, not a current
+account eligibility test. [Kaggle staff quota explanation for AIMO](https://www.kaggle.com/competitions/ai-mathematical-olympiad-progress-prize-3/discussion/635859)
+distinguishes submission time from weekly notebook quota in that competition;
+it does not establish CASMI account/version-creation eligibility.
+The installed Kaggle API `kernels_push` uses SaveKernel and exposes no no-run
+option. No save, push, submission, or quota-bypass experiment was made during
+this policy correction. Local readiness is independent of notebook quota.

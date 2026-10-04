@@ -118,7 +118,8 @@ residual ordering differences before attributing changes to expanded search.
 
 1. **Freeze.** Read the full-history/result review and applicable instructions;
    create a unique execution branch; pin parent/assets/config and commit before
-   predictive outcomes. Check live quota before a Kaggle push. No bulk download
+   predictive outcomes. Development and validation use our local GPUs/CPUs;
+   Kaggle quota is not a prerequisite for these stages. No bulk download
    is needed: use the verified EXP012 assets and existing official release.
 2. **Correctness and cost profile.** Use 16 stable hashed fixture queries and
    16 distinct metadata stress queries with the largest PubChem windows, then
@@ -139,10 +140,17 @@ residual ordering differences before attributing changes to expanded search.
    compatible, and disclose cache use in timing. A cached fixture run is not
    proof of dynamic hidden inference. Verify P parity and the E enumeration
    contract. Record whether final outputs change, not just intermediate lists.
-4. **Kaggle rehearsal when quota permits.** Private, offline, full-input,
-   CUDA-confirmed; all inherited component-health gates remain. Add exhaustive
-   counts and both output hashes. Require complete work for every eligible query.
-   No wall-time truncation, first-N query path or silent all-null model fallback.
+4. **Minimal submission packaging after local validation.** No routine full
+   Kaggle GPU rehearsal, debugging, fitting or profiling. Validate the exact
+   notebook entry point offline on our GPUs, including mount layout, dependency
+   installation, CUDA availability, isolated forward environments and all health
+   gates. Upload only the finished private inference package. Verify the current
+   supported save/submit route and accelerator assignment before using it; prefer
+   a supported route that avoids duplicate visible-input GPU inference. Do not
+   assume Quick Save preserves GPU selection or that a CPU-saved version gets a
+   GPU during hidden scoring. Any packaging-only execution must be labelled as
+   such and cannot stand in for local full-inference receipts. Hidden scoring
+   must always execute complete dynamic inference and all health gates.
 5. **Paired score.** From that same validated notebook version, submit E's
    `submission.csv` and P's `submission_parent_control.csv` as two distinctly
    labelled code submissions. Each hidden rerun remains fully dynamic. Keep the
@@ -193,22 +201,31 @@ changing scores; bound total fingerprint cache to 4 GiB across all workers.
 Profile before full runs. Additional fingerprints are CPU work, not a reason to
 leave GPUs idle or launch a training program.
 
-Kaggle: at most 16 physical GPU-hours for rehearsal/paired scoring/repairs, and
-the smaller actual account allowance always governs launch eligibility. Require
-25% headroom under the current per-run runtime cap. Account hidden scoring GPU
-time separately even when it is absent from the weekly quota counter.
+All development, smoke/stress tests, profiling, full rehearsals and repairs run
+on our GPUs/CPUs. **Zero routine Kaggle GPU rehearsal hours.** Kaggle is reserved
+for the required submission lifecycle and hidden inference. Retain a 16-hour
+physical hidden-scoring ceiling for the paired scores and permitted repair;
+this is accounting, not permission to consume 16 notebook-quota hours. Record
+any unavoidable release/version-creation GPU time separately and minimize it.
+Require 25% headroom under the current competition per-run runtime cap.
 At most two scientific submissions (P-control and E), plus one implementation
 repair of a failed/invalid submission with unchanged science. No score-driven
 third arm, shortlist/weight sweep, or switch to an unrelated public notebook.
 
-October 4 live quota was already over its allowance: 24,302.169 s used versus
-21,600 s allowed, zero reserved. Reported refresh: **October 10, 00:00 UTC /
-04:00 Asia/Yerevan**. Recheck live status; do not assume an over-quota launch is
-allowed. Complete local implementation/profile/rehearsal while waiting. If quota
-still blocks submission, persist `ready_waiting_for_quota`, the exact validated
-artifact and resume command; do not mark the experiment complete. No paid quota,
-alternate accounts or unrequested recurring automation. Target two working days
-for local readiness, then score as soon as quota and the bounded workflow allow.
+The October 4 notebook quota snapshot was 24,302.169 s used versus 21,600 s
+allowed, with reset October 10 00:00 UTC / 04:00 Asia/Yerevan. **This is not a
+research stop date and does not by itself prove submission scoring is blocked.**
+Notebook version execution and hidden competition reruns are distinct. The
+remaining uncertainty is whether the current account can create/select a valid
+new GPU-backed submission version with exhausted notebook quota. Verify the
+supported route; do not promise an untested bypass or repeatedly push failures.
+
+Target local implementation, profiling, full rehearsal and package readiness
+within two working days, independent of quota. If the actual release endpoint
+blocks the final stage, save `ready_for_submission` with the exact platform
+error, validated artifact and resume command. Only the score is then pending;
+do not suspend local work or mark the scientific comparison complete. No paid
+quota, alternate accounts or unrequested recurring automation.
 
 ## Decision
 

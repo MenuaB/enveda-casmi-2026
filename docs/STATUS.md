@@ -1,5 +1,11 @@
 # Experiment 001 execution status
 
+2026-10-04 compute-policy correction: all EXP013 development and full rehearsals
+use our GPUs/CPUs. No routine Kaggle GPU rehearsal. Only hidden scoring and
+minimal required submission packaging belong on Kaggle. Notebook quota is not
+a local-work dependency; new GPU-version eligibility remains to be verified.
+The earlier October 10 waiting instruction is superseded. No jobs launched.
+
 2026-10-04 review/design: EXP012 .393 score and artifacts verified; ten focused
 tests pass. It is champion (+.036 over G). [Whole history](../reports/PROJECT_SUMMARY_THROUGH_EXP012.md).
 [EXP013 plan](../experiments/exp013/PLAN.md) tests exhaustive full-fingerprint

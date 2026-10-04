@@ -33,20 +33,29 @@ Identical protected P/E fixture outputs must not veto the scored experiment.
 If exact work cannot fit after bounded semantics-preserving optimization, report
 the measured blocker and close rather than changing scientific recipes.
 
-Live quota at design was exhausted, with refresh October 10 at 00:00 UTC
-(04:00 Asia/Yerevan). Verify it; complete local work first. Do not repeatedly
-push doomed versions, buy quota or switch accounts. Persist exact resumable
-state if quota blocks the final stage; do not claim completion before results.
+Use our GPUs/CPUs for ALL development, tests, profiling, full inference rehearsals
+and repairs. Do not run a routine full Kaggle GPU rehearsal. Validate the exact
+packaged notebook and dependency/mount/CUDA setup locally before upload.
 
-When quota permits, run one private full-input offline CUDA notebook producing
-both submission.csv (E) and submission_parent_control.csv. Validate both and
-submit both from the SAME version, unchanged after either score arrives. The
-standing private submission workflow applies on invocation; proceed without
-routine reapproval. Monitor to both numeric scores or terminal errors.
+Kaggle is needed for hidden competition inference. Its notebook quota was
+exhausted at design, but October 10 is NOT a start date or a proven scoring block.
+Verify the current supported submission route and GPU assignment; minimize
+version-creation execution and avoid duplicated visible-fixture inference.
+Do not assume Quick Save or a CPU commit will preserve a GPU hidden runtime.
+Do not spend submissions on route probes or silently drop GPU-dependent models.
+
+Submit both outputs from the SAME locally validated private offline version,
+unchanged after either score arrives. Full dynamic inference and all health
+checks must execute during hidden scoring. The standing private submission
+workflow applies on invocation; proceed without routine reapproval. Monitor
+both numeric scores or terminal errors. If new-version creation is actually
+blocked, persist ready_for_submission with the exact error and resume command;
+complete every local stage rather than waiting until October 10.
 
 Caps: 16 local GPU-hours, 256 CPU core-hours, two GPUs maximum, eight workers/job,
-8 GiB new downloads, 40 GiB incremental disk, 16 physical Kaggle GPU-hours subject
-to actual account quota. Two scientific submissions plus at most one genuine
+8 GiB new downloads, 40 GiB incremental disk, zero routine Kaggle GPU rehearsal
+hours, and a 16-hour physical hidden-scoring ceiling. Minimize and separately
+record unavoidable submission-version execution; respect endpoint eligibility. Two scientific submissions plus at most one genuine
 implementation repair; no score-based retries or extra arms. No agent spawning.
 
 Promote E only above both current P-control and archived .393. Retain the best

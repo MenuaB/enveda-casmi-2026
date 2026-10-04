@@ -1,5 +1,26 @@
 # Kaggle Code Competition submission runbook
 
+## Current compute policy — 2026-10-04
+
+User instruction supersedes the historical full-GPU-commit workflow below:
+all development, dependency/mount checks, profiling, full inference rehearsals
+and repairs run on our own GPUs/CPUs. No routine Kaggle GPU rehearsal.
+Kaggle remains necessary for the hidden code-competition run; local visible
+predictions cannot replace it. Minimize required version-creation execution.
+Verify current supported save/submit behavior and accelerator assignment before
+using a quota-saving route. The installed `kernels_push` calls SaveKernel and
+has no exposed no-run argument; do not pretend it is a no-execution upload.
+Quick Save is not a verified GPU-preserving solution. A CPU-saved version is
+not evidence that the scoring version will have CUDA.
+
+Notebook quota and hidden scoring are distinct. Exhausted notebook quota does
+not establish that a new GPU-backed version can or cannot be submitted. Record
+the actual release-stage error if blocked; never idle local research until a
+quota reset. Do not use scientific submissions as infrastructure probes.
+
+The historical commands below document previously successful runs, not a
+requirement to repeat full visible inference on Kaggle for every experiment.
+
 Recorded state at the dfda278 handoff: menoobedrosian/exp001-public-analogue-reproduction has completed v2/v4/v5 submissions. Current local files are v5 (no analogue); full v2 is preserved at ec84871. This state was not re-fetched during the evidence review.
 
 Exact commands after interactive Kaggle login:

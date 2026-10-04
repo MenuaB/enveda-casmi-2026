@@ -18,5 +18,8 @@
   routing tests with no accuracy claims, never a production metadata override.
 - Stop on a measured resource limitation rather than relabeling a larger partial
   shortlist as exhaustive. CPU fingerprint work must not monopolize idle GPUs.
-- Respect exhausted Kaggle quota. Finish local readiness before the reported
-  October 10 reset; save exact resume state and do not claim completion early.
+- User correction: all development, profiling and full rehearsals run locally.
+  Zero routine Kaggle GPU rehearsal hours. Keep Kaggle only for required release
+  execution and hidden scoring. Notebook quota does not impose a local-work
+  wait or prove scoring unavailable; verify new GPU-version eligibility.
+  Save exact release errors/resume state if blocked, without idling local work.

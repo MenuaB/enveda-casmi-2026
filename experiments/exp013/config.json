@@ -1,6 +1,6 @@
 {
   "experiment": "exp013",
-  "protocol_version": "1.0-design",
+  "protocol_version": "1.1-local-compute",
   "state": "designed_not_executed",
   "execution_requires_user_invocation": true,
   "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013",
@@ -57,12 +57,12 @@
     "new_download_gib": 8,
     "total_fp_cache_gib": 4,
     "repair_reserve_fraction": 0.25,
-    "physical_kaggle_gpu_hours": 16,
     "actual_quota_takes_precedence": true,
     "per_run_runtime_headroom": 0.25,
     "scientific_submissions": 2,
     "implementation_repair_submissions": 1,
-    "local_readiness_working_days": 2
+    "local_readiness_working_days": 2,
+    "physical_hidden_scoring_gpu_hours": 16
   },
   "quota_at_design": {
     "used_seconds": 24302.169,
@@ -80,5 +80,14 @@
     "no_score_based_tuning": true
   },
   "sealed": "EXP004 confirmation",
-  "next_experiment_auto_launch": false
+  "next_experiment_auto_launch": false,
+  "compute_policy": {
+    "development_validation_rehearsal": "local GPUs and CPUs only",
+    "routine_kaggle_gpu_rehearsal_hours": 0,
+    "kaggle_use": "required submission lifecycle and hidden inference only",
+    "notebook_quota_blocks_local_work": false,
+    "new_gpu_version_eligibility": "verify supported current route; not established by quota counter alone",
+    "quick_save_gpu_support": "unverified; do not assume",
+    "blocked_release_state": "ready_for_submission with exact platform error and resume command"
+  }
 }

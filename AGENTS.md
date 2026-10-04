@@ -2,6 +2,14 @@
 
 ## Current experiment organization and authorization
 
+- 2026-10-04 user correction: use our local GPUs/CPUs for development, testing,
+  profiling, full rehearsals and repairs. No routine Kaggle GPU rehearsals.
+  Reserve Kaggle for the required code-submission lifecycle and hidden inference;
+  minimize duplicate execution. Notebook quota exhaustion does not stop local
+  work or establish that hidden scoring is blocked. Verify new-version/GPU
+  eligibility instead of assuming a wait until October 10. This supersedes
+  earlier full-Kaggle-rehearsal requirements; see EXP013 protocol 1.1.
+
 - 2026-10-04: EXP012 completed at .393 (56813229, v4), replacing G .357
   as working champion. Read `reports/PROJECT_SUMMARY_THROUGH_EXP012.md`.
   EXP013 is designed in `experiments/exp013/PLAN.md`; execution handoff is
