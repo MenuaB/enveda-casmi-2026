@@ -19,7 +19,7 @@ EXP = ROOT / "experiments/exp013"
 PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013")
 DEPLOY = PRIVATE / "deployment/exhaustive"
 COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
-SLUG = "menoobedrosian/exp013-exhaustive-pubchem"
+SLUG = "menoobedrosian/exp013-exhaustive-pubchem-paired-control"
 MESSAGES = {
     "E": "EXP013 E exhaustive PubChem full-fingerprint retrieval",
     "P-control": "EXP013 P-control contemporaneous parent",

@@ -398,7 +398,7 @@ def main() -> None:
     metadata = json.loads((PARENT.parent / "kernel-metadata.json").read_text())
     metadata.update(
         {
-            "id": "menoobedrosian/exp013-exhaustive-pubchem",
+            "id": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
             "title": "EXP013 exhaustive PubChem paired control",
             "code_file": notebook_path.name,
             "is_private": True,

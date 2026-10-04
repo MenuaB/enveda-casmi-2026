@@ -6,7 +6,7 @@
     "wheel": "rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl",
     "wheel_sha256": "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f"
   },
-  "metadata_sha256": "7c439506ada0575a56b88de89a5873964efa77a1c6411f5228286ae165cde3bc",
+  "metadata_sha256": "d95b28493e5165c553d990b2e3a3ea72261462986a8fcbfdcdabf0941441ef4a",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/exhaustive/exp013_exhaustive_pubchem.ipynb",
   "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
   "parent_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
