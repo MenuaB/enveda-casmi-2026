@@ -66,7 +66,14 @@ _profile = {str(PROFILE.resolve())!r}
 _profile_receipt = json.load(open(os.path.join(_profile, 'enumeration_receipt.json')))
 _current_cache = json.load(open({str((OUTPUT / 'exp013_s0_cache.json').resolve())!r}))
 _profile_cache_manifest = json.load(open(os.path.join(_profile, 's0_cache.json')))
-_nonsemantic = {{'diagnostics', 'compatibility_key', 'cache_npz_sha256', 'molecule_ids_sha256'}}
+# The local notebook materialization rewrites /kaggle/working in the probe
+# docstring and canonicalizes test-row order.  Those byte hashes therefore
+# differ from the standalone profile even when every scientific cache
+# array is identical.  Compare those arrays by molecule below instead.
+_nonsemantic = {{
+    'diagnostics', 'compatibility_key', 'cache_npz_sha256',
+    'molecule_ids_sha256', 'probe_source_sha256', 'test_sha256',
+}}
 for _field, _value in _profile_cache_manifest.items():
     if _field not in _nonsemantic and _current_cache.get(_field) != _value:
         raise RuntimeError(f'counterfactual cache manifest mismatch: {{_field}}')
