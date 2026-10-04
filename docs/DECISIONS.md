@@ -442,3 +442,17 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
   output, input-order sensitivity, nested competition mounts and a stale CPU-
   only Docker pin were all detected before the sole competition submission.
   Exact score/artifact provenance is in `experiments/exp012/manifests/result.json`.
+
+## 2026-10-04 — close EXP013 unscored after the permitted repair
+
+- The exhaustive PubChem worker passed enumeration, calibration, isolated
+  forward-scoring and protected-output checks. It materially changes retrieval
+  on the labelled weak-library replay, but the visible fixture is entirely
+  protected and supplies no accuracy comparison.
+- Kaggle version 1 exposed Python 3.13 incompatibility with the frozen `cp312`
+  RDKit dependency. The one allowed implementation repair supplied the identical
+  RDKit 2025.03.6 `cp313` wheel; version 2 then failed to discover its accepted
+  dataset mount. Neither version reached competition submission.
+- A broader mount-discovery edit would be a second repair and third version,
+  outside the frozen protocol. Close with no P/E score and no hidden-accuracy
+  claim. Retain EXP012 P `.393`; do not begin EXP014 from this result.

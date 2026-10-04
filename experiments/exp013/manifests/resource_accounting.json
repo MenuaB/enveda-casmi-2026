@@ -1,0 +1,50 @@
+{
+  "acquisition": {
+    "download_limit_gib": 8,
+    "new_download_bytes": 36117945,
+    "new_download_gib": 0.0336,
+    "note": "One ABI-compatible RDKit 2025.03.6 wheel; no new scientific catalog or model."
+  },
+  "kaggle": {
+    "competition_submissions": 0,
+    "hidden_scoring_gpu_hours": 0,
+    "kernel_versions": 2,
+    "release_execution_gpu_hours": 4.0214,
+    "release_execution_gpu_seconds": 14477.081,
+    "routine_rehearsal_gpu_hours": 0,
+    "terminal_quota_gpu_seconds": 38779.25,
+    "versions": [
+      {"charged_gpu_s": 7805.684, "kernel_version": 1, "status": "ERROR"},
+      {"charged_gpu_s": 6671.397, "kernel_version": 2, "status": "ERROR"}
+    ]
+  },
+  "local": {
+    "cpu_hours_actual": 12.5895,
+    "gpu_allocation_hours": 3.4708,
+    "gpu_limit_hours": 16,
+    "jobs": [
+      {"elapsed_s": 998, "job_id": 310914, "name": "exp013-smoke", "state": "COMPLETED", "total_cpu_s": 3220.153},
+      {"elapsed_s": 185, "job_id": 310915, "name": "exp013-pcache", "state": "COMPLETED", "total_cpu_s": 587.922},
+      {"elapsed_s": 13, "job_id": 310916, "name": "exp013-pcpu", "state": "FAILED", "total_cpu_s": 17.666},
+      {"elapsed_s": 196, "job_id": 310917, "name": "exp013-pcpu", "state": "COMPLETED_INVALIDATED", "total_cpu_s": 1238.429},
+      {"elapsed_s": 57, "job_id": 310927, "name": "exp013-cf", "state": "CANCELLED", "total_cpu_s": 64.027},
+      {"elapsed_s": 893, "job_id": 310934, "name": "exp013-cf", "state": "FAILED", "total_cpu_s": 3134.915},
+      {"elapsed_s": 100, "job_id": 310963, "name": "exp013-cf", "state": "CANCELLED", "total_cpu_s": 423.026},
+      {"elapsed_s": 181, "job_id": 311005, "name": "exp013-pcache", "state": "COMPLETED", "total_cpu_s": 567.426},
+      {"elapsed_s": 130, "job_id": 311010, "name": "exp013-pcpu", "state": "COMPLETED", "total_cpu_s": 817.797},
+      {"elapsed_s": 1509, "job_id": 311012, "name": "exp013-cf", "state": "FAILED", "total_cpu_s": 4384.0},
+      {"elapsed_s": 0, "job_id": 311013, "name": "exp013-full", "state": "CANCELLED_DEPENDENCY", "total_cpu_s": 0.0},
+      {"elapsed_s": 1119, "job_id": 311026, "name": "exp013-cf", "state": "COMPLETED", "total_cpu_s": 3081.851},
+      {"elapsed_s": 3716, "job_id": 311027, "name": "exp013-full", "state": "COMPLETED_PRE_REPAIR", "total_cpu_s": 13767.0},
+      {"elapsed_s": 3737, "job_id": 311164, "name": "exp013-full", "state": "COMPLETED_FINAL", "total_cpu_s": 14018.0}
+    ],
+    "max_concurrent_gpus": 1,
+    "max_rss_kib": 35181476,
+    "worker_cap": 8
+  },
+  "storage": {
+    "incremental_limit_gib": 40,
+    "private_tree_bytes": 7663053200,
+    "private_tree_gib": 7.138
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "champion_decision": "retain_EXP012_P",
+  "completed_utc": "2026-10-04T17:30:47Z",
+  "competition": "enveda-CASMI26-molecule-id-mass-spectra",
+  "experiment": "EXP013",
+  "kaggle": {
+    "competition_submissions": 0,
+    "kernel_id": 137033730,
+    "kernel_slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+    "versions": {
+      "1": "ERROR_cp312_wheel_on_python313",
+      "2": "ERROR_repair_dataset_mount_not_found"
+    }
+  },
+  "local_full": {
+    "E_sha256": "4bd117d3e78fc015e8eaf018f0bdb7458b5b9c81f2cc09e98751a723ca367d08",
+    "P_control_sha256": "4bd117d3e78fc015e8eaf018f0bdb7458b5b9c81f2cc09e98751a723ca367d08",
+    "changed_rows": 0,
+    "protected_queries": 400,
+    "receipt_sha256": "f16543bbdd56d3bdc2cb79c95797ed0e867dffd759296705ff486f8663ea9ecc",
+    "wall_s": 3736.623
+  },
+  "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
+  "previous_champion": {
+    "arm": "P",
+    "experiment": "EXP012",
+    "public_score": 0.393,
+    "submission_id": 56813229
+  },
+  "scores": {
+    "E": null,
+    "P-control": null
+  },
+  "status": "closed_unscored_release_failure"
+}

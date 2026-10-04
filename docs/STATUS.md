@@ -1,5 +1,18 @@
 # Experiment 001 execution status
 
+2026-10-04: **EXP013 closed locally validated but unscored; EXP012 P .393
+remains champion.** The exhaustive worker full-scored 673,833/673,839 native
+rows in the 32-query profile, with six explicit failures, and changed weak-route
+retrieval without changing protected rows. The exact 400-query notebook passed
+locally. Kaggle versions 1 and 2 both failed before submission: Python 3.13 first
+invalidated the frozen `cp312` RDKit wheel, then the one permitted `cp313` repair
+was not discovered at its hard-coded dataset mount. No P/E scores exist, no
+scientific submission was spent, and no accuracy conclusion follows. See the
+[terminal report](../experiments/exp013/reports/SHORT_REPORT.md) and
+[project summary](../reports/PROJECT_SUMMARY_THROUGH_EXP013.md). No jobs,
+monitors, pending submissions or next experiment remain. Earlier entries below
+are historical.
+
 2026-10-04 compute-policy correction: all EXP013 development and full rehearsals
 use our GPUs/CPUs. No routine Kaggle GPU rehearsal. Only hidden scoring and
 minimal required submission packaging belong on Kaggle. Notebook quota is not

@@ -1,0 +1,29 @@
+{
+  "counterfactual": {
+    "accuracy_claim": false,
+    "changed_external_top25_lists": 7,
+    "changed_final_rows": 16,
+    "changed_top1": 1,
+    "gate_switches": 0,
+    "new_external_top25_identities": 20,
+    "protected_queries": 16,
+    "receipt_sha256": "53fcb4065b05da7b9a0a3c83276b7cb11fcb170b616f8869c3f49c9802d72354",
+    "test_only": true,
+    "weak_queries": 16
+  },
+  "independent_profile": {
+    "accuracy_claim": false,
+    "changed_external_top25_lists": 12,
+    "child_cpu_s": 812,
+    "full_scored_rows": 673833,
+    "new_external_top25_identities": 40,
+    "outside_s0_full_scored": 511585,
+    "output_sha256": "2e431d8147d36eee3b9c689d9922afd1f23947d18b10aefe5050b9843b8c2775",
+    "queries": 32,
+    "unsupported_calibration": 0,
+    "unsupported_full_fingerprint": 6,
+    "wall_s": 122.777,
+    "window_rows": 673839
+  },
+  "smoke_receipt_sha256": "5939a92c3745255fe8e132451ae56cc308e54829bcdf93d1d6f45ce37faa3d46"
+}

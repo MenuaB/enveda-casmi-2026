@@ -678,3 +678,17 @@ claim to have read every forum or Discord message.
 - Exhausted notebook quota is not evidence that all scoring is blocked until
   October 10. Verify supported new-version eligibility; keep local work moving.
   No new remote execution or submission was attempted for this correction.
+
+## October 4 EXP013 execution — retrieval succeeds locally, scoring remains unknown
+
+- Exhaustive full-fingerprint enumeration is feasible without changing the
+  10-ppm window or S0 calibration. In the independent 32-query weak-route
+  profile it scored 673,833 of 673,839 rows, explicitly reported six native
+  fingerprint failures, and introduced 40 top-25 identities across 12 queries.
+- Strong-library protection was exact, while a labelled `.899`/`.900`
+  counterfactual exercised the weak route and isolated forward scorers. These
+  are correctness and retrieval findings, not accuracy evidence.
+- Runtime ABI and dataset-mount validation must match the actual hosted Python
+  image. An accepted dependency source is not proof that a hard-coded Kaggle
+  mount path resolves. EXP013's two versions failed before submission, so no
+  public P/E comparison exists and EXP012 P `.393` remains champion.

@@ -1,9 +1,9 @@
 # Experiment directory map
 
-Project overview: [results and current state through EXP012](reports/PROJECT_SUMMARY_THROUGH_EXP012.md).
+Project overview: [results and current state through EXP013](reports/PROJECT_SUMMARY_THROUGH_EXP013.md).
 Current: EXP012 P .393 is champion; EXP009 G .357 preserved.
 EXP010 .294 and EXP011 .297 remain closed.
-Next: EXP013 exhaustive PubChem retrieval is designed, not yet executed.
+EXP013 exhaustive PubChem retrieval is locally validated but unscored and closed.
 
 The current Git project root is
 `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
@@ -25,7 +25,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP010 | [Closed: corrected C .294, retain G .357](experiments/exp010/correction_v1/REPORT.md) | [Preserved original plan](experiments/exp010/PLAN.md) |
 | EXP011 | [Closed: MIST .297; retain G .357](experiments/exp011/reports/RESULT_REVIEW_20261003.md) | [Execution report](experiments/exp011/reports/SHORT_REPORT.md) |
 | EXP012 | [Completed: P .393, new champion](experiments/exp012/reports/RESULT_REVIEW_20261004.md) | [Scored artifact](experiments/exp012/manifests/champion.json) |
-| EXP013 | [Designed: exhaustive full-fingerprint retrieval](experiments/exp013/PLAN.md) | [Execution handoff](experiments/exp013/START_AGENT.md) |
+| EXP013 | [Closed unscored: exhaustive full-fingerprint retrieval](experiments/exp013/reports/SHORT_REPORT.md) | [Result manifests](experiments/exp013/manifests/result.json) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

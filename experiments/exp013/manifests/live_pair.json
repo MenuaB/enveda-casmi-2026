@@ -1,0 +1,69 @@
+{
+  "kernel_pushed": {
+    "error": null,
+    "invalidCompetitionSources": [],
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidTags": [],
+    "kernelId": 137033730,
+    "ref": "/code/menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+    "url": "https://www.kaggle.com/code/menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+    "versionNumber": 2
+  },
+  "kernel_status": {
+    "failureMessage": null,
+    "status": "ERROR"
+  },
+  "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
+  "push_started_utc": "2026-10-04T15:36:54.991603+00:00",
+  "quota_before_push": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "32107.853.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "quota_terminal": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "38779.25.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "ready_for_submission": {
+    "blocked_by_protocol": "single permitted implementation repair consumed; no third version authorized",
+    "error": "EXP013 CPython 3.13 forward RDKit wheel mismatch: []",
+    "failure_log_sha256": "14dc68ae2ed94f0861c33a096a579af0825de9859d93acb995e7a11d2b44591a",
+    "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
+    "resume_command": null,
+    "stage": "version_execution_dependency_mount"
+  },
+  "scores": {},
+  "slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+  "version": 2
+}

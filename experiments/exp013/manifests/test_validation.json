@@ -1,0 +1,8 @@
+{
+  "focused_command": "PYTHONPATH=.:experiments/exp013 .venv/bin/pytest -q --import-mode=importlib experiments/exp013/tests",
+  "focused_result": "17 passed",
+  "owned_command": "PYTHONPATH=.:experiments/exp004:experiments/exp005:experiments/exp006:experiments/exp008:experiments/exp009:experiments/exp010:experiments/exp011:experiments/exp012:experiments/exp013 .venv/bin/pytest -q --import-mode=importlib tests experiments/exp004/tests experiments/exp005/tests experiments/exp006/tests experiments/exp008/tests experiments/exp009/tests experiments/exp010/tests experiments/exp011/tests experiments/exp012/tests experiments/exp013/tests",
+  "owned_result": "196 passed, 1 skipped, 10 subtests passed",
+  "python313_rdkit_probe": "RDKit 2025.03.6 import and Chem.MolFromSmiles passed from the pinned cp313 wheel",
+  "wheel_sha256": "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f"
+}

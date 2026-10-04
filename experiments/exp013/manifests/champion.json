@@ -1,0 +1,9 @@
+{
+  "arm": "P",
+  "decision": "retained because EXP013 produced no valid scored submissions",
+  "experiment": "EXP012",
+  "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+  "public_score": 0.393,
+  "submission_id": 56813229,
+  "submission_sha256": "1bb9552be98e6b43c6017922098df19e7d4fd4a71dfe98f94dc6f631a538db4e"
+}

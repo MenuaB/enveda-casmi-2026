@@ -23,3 +23,17 @@
   execution and hidden scoring. Notebook quota does not impose a local-work
   wait or prove scoring unavailable; verify new GPU-version eligibility.
   Save exact release errors/resume state if blocked, without idling local work.
+
+## Execution closure — 2026-10-04
+
+- The exhaustive worker passed exact enumeration and the weak-route replay, but
+  the paired public comparison is unscored. Do not infer hidden accuracy from
+  retrieval additions or the all-protected visible fixture.
+- Kaggle version 1 detected Python 3.13 incompatibility with the frozen `cp312`
+  RDKit 2025.03.6 wheel. The single permitted repair retained RDKit 2025.03.6
+  via a hash-pinned `cp313` wheel and changed no science.
+- Kaggle accepted the repair dependency source, but version 2's hard-coded
+  mount glob found no wheel. A broader mount-discovery change would require a
+  third version/second implementation repair and is outside the protocol.
+- Close EXP013 with zero submissions and no numeric scores. Retain EXP012 P
+  `.393`; do not start EXP014 or reopen EXP010/011 tuning.

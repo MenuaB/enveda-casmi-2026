@@ -1,0 +1,19 @@
+{
+  "competition_submissions_created": 0,
+  "failure": {
+    "error": "EXP013 CPython 3.13 forward RDKit wheel mismatch: []",
+    "stage": "repaired forward dependency discovery"
+  },
+  "kernel_id": 137033730,
+  "kernel_slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+  "kernel_version": 2,
+  "log_bytes": 17095,
+  "log_sha256": "14dc68ae2ed94f0861c33a096a579af0825de9859d93acb995e7a11d2b44591a",
+  "mounted_source_accepted_by_save_kernel": true,
+  "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
+  "repair_versions_allowed": 1,
+  "repair_versions_consumed": 1,
+  "status": "ERROR",
+  "terminal_gpu_seconds": 38779.25,
+  "version_execution_seconds_charged": 6671.397
+}
