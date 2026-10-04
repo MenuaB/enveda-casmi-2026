@@ -110,6 +110,8 @@ def test_python313_forward_dependency_keeps_pinned_rdkit_version():
     assert "assert rdkit.__version__=='2025.03.6'" in source
     assert "'/kaggle/input/**/' + _name" in source
     assert "if sha256(_path) == _expected_sha" in source
+    assert "_ice_pkg = os.path.dirname(find('casmi26-iceberg/**/ice_runner.py'))" in source
+    assert "_exp013_glob.glob(os.path.join(ICE_PKG, 'wheels'" not in source
     assert "/kaggle/input/datasets/menoobedrosian" not in source
 
 

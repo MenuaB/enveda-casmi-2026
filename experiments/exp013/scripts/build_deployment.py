@@ -127,13 +127,14 @@ def _prepare_exp013_forward_site():
             'EXP013 CPython 3.13 forward RDKit wheel mismatch: '
             f'candidates={_candidates}, hash_matches={_matches}'
         )
+    _ice_pkg = os.path.dirname(find('casmi26-iceberg/**/ice_runner.py'))
     _site = '/kaggle/working/ice_site'
     _temp = os.path.join(_site, '.wheels')
     _exp013_shutil.rmtree(_site, ignore_errors=True)
     os.makedirs(_temp, exist_ok=True)
     _original = sorted(
-        _exp013_glob.glob(os.path.join(ICE_PKG, 'wheels', '*.whl.ice'))
-        + _exp013_glob.glob(os.path.join(ICE_PKG, 'wheels', '*.whl'))
+        _exp013_glob.glob(os.path.join(_ice_pkg, 'wheels', '*.whl.ice'))
+        + _exp013_glob.glob(os.path.join(_ice_pkg, 'wheels', '*.whl'))
     )
     _install = []
     for _source in _original:

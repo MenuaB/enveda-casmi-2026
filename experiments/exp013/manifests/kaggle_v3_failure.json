@@ -1,0 +1,16 @@
+{
+  "competition_submissions_created": 0,
+  "failure": {
+    "error": "NameError: name 'ICE_PKG' is not defined",
+    "stage": "CPython 3.13 forward dependency installation"
+  },
+  "kernel_id": 137033730,
+  "kernel_slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+  "kernel_version": 3,
+  "log_bytes": 17045,
+  "log_sha256": "de287c0290fb725aa3a3ceb4aaf9e325749839b07a894264259f29fd1a727230",
+  "notebook_sha256": "b63ca4acaa6d5f5dd52bed507b392cd1fce157dcc09448dce3a57f3cdc47d8be",
+  "status": "ERROR",
+  "terminal_gpu_seconds": 46778.942,
+  "version_execution_seconds_charged": 7999.692
+}
