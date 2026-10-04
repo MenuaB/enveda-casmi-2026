@@ -1,0 +1,13 @@
+{
+  "metadata_sha256": "3257b4e210090a8b1c2dcc500a61dcd4114d43e47a5347965b878d5f99fa1b53",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/exhaustive/exp013_exhaustive_pubchem.ipynb",
+  "notebook_sha256": "143ec35c311d347344276b2226771d45dfea0f0c3c8ec450815988710abdf3e9",
+  "parent_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
+  "parent_notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+  "retrieval_source_sha256": "17e4f32bcc2d984f1a6215fc07abf8bbb86bf34a7e83370d282db8c0b8cf2e6d",
+  "runtime_sources": {
+    "e_replay.py": "b48df02aaf4fd33472f391f9b936beb3f82d33d3001f32027034c22ea2105568",
+    "pc_exhaustive_runner.py": "ba06d178b85d507c2f78cd3c55aca0b091efee0a59152b81e6a072fcaaa12a73",
+    "pc_runner.py": "252860c0c7c573b8604e97327393b6d86ec2e9fefd94160429474571a7df6713"
+  }
+}
