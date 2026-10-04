@@ -6,8 +6,11 @@
   before forward inference. Zero submissions were spent. Notebook
   `ae501819...07795a` now resolves that package locally inside the dependency
   helper; the exact branch independently installed and imported pinned RDKit
-  2025.03.6. A new exact full local rehearsal precedes version 4. Earlier closure
-  entries below are historical until paired terminal scores are available.
+  2025.03.6. Exact full local rehearsal job 311433 completed in 1:13:17 with all
+  required components healthy and P/E identical at SHA-256
+  `296f2f02...47a658`. Notebook `ae501819...07795a` is cleared for version 4.
+  Earlier closure entries below are historical until paired terminal scores are
+  available.
 
 - **Closed 2026-10-04: locally validated, unscored platform failure.** EXP012 P
   `.393` / submission 56813229 remains champion; EXP009 G `.357` remains the
