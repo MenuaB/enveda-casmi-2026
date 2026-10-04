@@ -1,7 +1,14 @@
 {
-  "metadata_sha256": "3257b4e210090a8b1c2dcc500a61dcd4114d43e47a5347965b878d5f99fa1b53",
+  "forward_dependency_repair": {
+    "python_abi": "cp313",
+    "rdkit": "2025.03.6",
+    "source": "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "wheel": "rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl",
+    "wheel_sha256": "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f"
+  },
+  "metadata_sha256": "7c439506ada0575a56b88de89a5873964efa77a1c6411f5228286ae165cde3bc",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/exhaustive/exp013_exhaustive_pubchem.ipynb",
-  "notebook_sha256": "0a7bc0b756e4c849866afe87ce6d06dc545a9f9e3ddee0fda89cecd271e5b81b",
+  "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
   "parent_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
   "parent_notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
   "retrieval_source_sha256": "17e4f32bcc2d984f1a6215fc07abf8bbb86bf34a7e83370d282db8c0b8cf2e6d",

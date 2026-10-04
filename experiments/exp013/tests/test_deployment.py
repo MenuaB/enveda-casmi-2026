@@ -77,7 +77,8 @@ def test_packaged_runtime_is_gpu_private_and_keeps_parent_assets():
     assert metadata["enable_gpu"] is True
     assert metadata["enable_internet"] is False
     assert metadata["machine_shape"] == "NvidiaTeslaT4"
-    assert len(metadata["dataset_sources"]) == 14
+    assert len(metadata["dataset_sources"]) == 15
+    assert "menoobedrosian/exp013-rdkit-2025-3-6-cp313" in metadata["dataset_sources"]
     assert metadata["competition_sources"] == [
         "enveda-CASMI26-molecule-id-mass-spectra"
     ]
@@ -99,6 +100,14 @@ def test_parent_requests_precede_new_e_forward_requests():
     p_snapshot = source.index("P_CONTROL_SHA256 = sha256")
     extra_ice = source.index("_extra_ice = ice_fuse.run_ice")
     assert parent_ice < p_snapshot < extra_ice
+
+
+def test_python313_forward_dependency_keeps_pinned_rdkit_version():
+    source = code()
+    assert "EXP013_FORWARD_SITE_REPAIR = _prepare_exp013_forward_site()" in source
+    assert "rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl" in source
+    assert "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f" in source
+    assert "assert rdkit.__version__=='2025.03.6'" in source
 
 
 def test_interface_manifest_is_exact_16_plus_16_and_label_free():

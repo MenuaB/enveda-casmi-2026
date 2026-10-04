@@ -15,6 +15,9 @@ PRIVATE13 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_0
 PARENT = PRIVATE12 / "deployment/v29/exp012_v29_public_reproduction.ipynb"
 PARENT_SHA256 = "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145"
 DEPLOY = PRIVATE13 / "deployment/exhaustive"
+FORWARD_REPAIR_SOURCE = "menoobedrosian/exp013-rdkit-2025-3-6-cp313"
+FORWARD_REPAIR_WHEEL = "rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl"
+FORWARD_REPAIR_SHA256 = "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f"
 
 
 def digest(path: Path) -> str:
@@ -96,6 +99,79 @@ else:
 PC = _copy.deepcopy(PC_P_RAW)
 EXP012_STAGE_RECEIPTS['exp013_exhaustive_retrieval'] = _exhaustive_summary
 print('EXP013 genuine weak-library queries', len(EXP013_WEAK_IDS), 'of', len(BASE))
+'''
+
+
+FORWARD_SITE_REPAIR = r'''
+# Kaggle changed its base interpreter from CPython 3.12 to 3.13 after EXP012.
+# Keep the forward models on the same isolated RDKit 2025.03.6 by selecting the
+# ABI-compatible wheel; all other isolated dependencies remain the frozen asset.
+import glob as _exp013_glob
+import shutil as _exp013_shutil
+
+def _prepare_exp013_forward_site():
+    if sys.version_info[:2] != (3, 13):
+        return {
+            'status': 'not_required', 'python': '.'.join(map(str, sys.version_info[:2])),
+            'rdkit': '2025.03.6', 'source': 'frozen casmi26-iceberg wheel set',
+        }
+    _name = '__FORWARD_WHEEL__'
+    _expected_sha = '__FORWARD_SHA__'
+    _matches = _exp013_glob.glob(
+        '/kaggle/input/datasets/menoobedrosian/exp013-rdkit-2025-3-6-cp313/**/' + _name,
+        recursive=True,
+    )
+    if len(_matches) != 1 or sha256(_matches[0]) != _expected_sha:
+        raise RuntimeError(f'EXP013 CPython 3.13 forward RDKit wheel mismatch: {_matches}')
+    _site = '/kaggle/working/ice_site'
+    _temp = os.path.join(_site, '.wheels')
+    _exp013_shutil.rmtree(_site, ignore_errors=True)
+    os.makedirs(_temp, exist_ok=True)
+    _original = sorted(
+        _exp013_glob.glob(os.path.join(ICE_PKG, 'wheels', '*.whl.ice'))
+        + _exp013_glob.glob(os.path.join(ICE_PKG, 'wheels', '*.whl'))
+    )
+    _install = []
+    for _source in _original:
+        if os.path.basename(_source).startswith('rdkit-'):
+            continue
+        _target = os.path.join(
+            _temp, os.path.basename(_source)[:-4]
+            if _source.endswith('.ice') else os.path.basename(_source),
+        )
+        _exp013_shutil.copyfile(_source, _target)
+        _install.append(_target)
+    _target = os.path.join(_temp, _name)
+    _exp013_shutil.copyfile(_matches[0], _target)
+    _install.append(_target)
+    _command = [
+        sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps',
+        '--no-compile', '--disable-pip-version-check', '--upgrade', '--target', _site,
+    ] + _install
+    _result = subprocess.run(_command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if _result.returncode:
+        raise RuntimeError('EXP013 forward site repair failed: ' + _result.stdout[-2000:])
+    _exp013_shutil.rmtree(_temp, ignore_errors=True)
+    # Both frozen runners key their shared-site reuse on these original names.
+    open(os.path.join(_site, '.ice_site_ok'), 'w').write(
+        '\n'.join(os.path.basename(_path) for _path in _original)
+    )
+    _probe = subprocess.run(
+        [sys.executable, '-c',
+         f"import sys;sys.path.insert(0,{_site!r});import rdkit;"
+         "assert rdkit.__version__=='2025.03.6';print(rdkit.__version__)"],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    )
+    if _probe.returncode or _probe.stdout.strip() != '2025.03.6':
+        raise RuntimeError('EXP013 forward RDKit probe failed: ' + _probe.stdout[-2000:])
+    return {
+        'status': 'ok', 'python': '.'.join(map(str, sys.version_info[:2])),
+        'rdkit': '2025.03.6', 'wheel': _name, 'wheel_sha256': _expected_sha,
+        'source': '__FORWARD_SOURCE__',
+    }
+
+EXP013_FORWARD_SITE_REPAIR = _prepare_exp013_forward_site()
+print('EXP013 forward dependency', EXP013_FORWARD_SITE_REPAIR)
 '''
 
 
@@ -263,13 +339,24 @@ def main() -> None:
     c13 = cell_source(cells[13]) + AFTER_BASE
     set_source(cells[13], c13)
 
+    c15 = FORWARD_SITE_REPAIR
+    c15 = c15.replace("__FORWARD_WHEEL__", FORWARD_REPAIR_WHEEL)
+    c15 = c15.replace("__FORWARD_SHA__", FORWARD_REPAIR_SHA256)
+    c15 = c15.replace("__FORWARD_SOURCE__", FORWARD_REPAIR_SOURCE)
+    c15 += "\n" + cell_source(cells[15])
+    set_source(cells[15], c15)
+
     c19 = cell_source(cells[19])
     marker = "# EXP012 final full-output and component-health receipt."
     if marker not in c19:
         raise RuntimeError("parent final validation marker missing")
     c19 = c19[: c19.index(marker)]
     c19 += "\n" + (runtime_dir / "e_replay.py").read_text() + "\n"
-    c19 += FINAL_VALIDATION.replace("__PARENT_SHA__", PARENT_SHA256)
+    c19 += FINAL_VALIDATION.replace("__PARENT_SHA__", PARENT_SHA256).replace(
+        "'elapsed_s': round(time.time() - T0, 3),",
+        "'elapsed_s': round(time.time() - T0, 3), "
+        "'forward_dependency_repair': EXP013_FORWARD_SITE_REPAIR,",
+    )
     set_source(cells[19], c19)
 
     for cell in cells:
@@ -321,6 +408,8 @@ def main() -> None:
         }
     )
     metadata.pop("docker_image", None)
+    if FORWARD_REPAIR_SOURCE not in metadata["dataset_sources"]:
+        metadata["dataset_sources"].append(FORWARD_REPAIR_SOURCE)
     metadata_path = DEPLOY / "kernel-metadata.json"
     metadata_path.write_text(json.dumps(metadata, indent=2) + "\n")
     result = {
@@ -334,6 +423,13 @@ def main() -> None:
             for path in sorted(runtime_dir.glob("*.py"))
         },
         "retrieval_source_sha256": digest(EXP / "casmi_exp013/retrieval.py"),
+        "forward_dependency_repair": {
+            "source": FORWARD_REPAIR_SOURCE,
+            "wheel": FORWARD_REPAIR_WHEEL,
+            "wheel_sha256": FORWARD_REPAIR_SHA256,
+            "rdkit": "2025.03.6",
+            "python_abi": "cp313",
+        },
     }
     manifest = EXP / "manifests/deployment_build.json"
     manifest.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")

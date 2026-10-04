@@ -52,3 +52,22 @@ it does not establish CASMI account/version-creation eligibility.
 The installed Kaggle API `kernels_push` uses SaveKernel and exposes no no-run
 option. No save, push, submission, or quota-bypass experiment was made during
 this policy correction. Local readiness is independent of notebook quota.
+
+## Runtime dependency repair — 2026-10-04
+
+Kaggle version 1 exposed a base-runtime change from CPython 3.12 to 3.13 after
+all local validation. The frozen ICEBERG dependency bundle contains RDKit
+2025.03.6 only for the `cp312` ABI, so both isolated forward runners rejected
+that wheel and the component-health gate stopped the notebook before any
+submission. The failure is deployment evidence, not a scientific result.
+
+The one permitted implementation repair uses the official PyPI binary for the
+same RDKit 2025.03.6 release, file
+`rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl`, SHA-256
+`8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f`.
+It is mounted privately as
+`menoobedrosian/exp013-rdkit-2025-3-6-cp313`. The notebook verifies that hash,
+installs it with the unchanged pure-Python forward dependencies into the same
+isolated site, and subprocess-probes RDKit `2025.03.6` before model inference.
+CPython 3.12 continues to use the original frozen wheel path. This changes no
+model, candidate, score, gate, prior, fusion setting, or chemistry version.

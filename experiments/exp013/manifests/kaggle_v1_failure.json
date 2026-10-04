@@ -1,0 +1,18 @@
+{
+  "competition_submissions_created": 0,
+  "failure": {
+    "glacier": "rdkit-2025.3.6 cp312 wheel unsupported on CPython 3.13",
+    "iceberg": "rdkit-2025.3.6 cp312 wheel unsupported on CPython 3.13",
+    "stage": "isolated forward dependency installation"
+  },
+  "kernel_id": 137033730,
+  "kernel_slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+  "kernel_version": 1,
+  "log_bytes": 24432,
+  "log_sha256": "581a86f1a6e57c7a880a668685711c797138e0074f6836e1471f510c9a01ab85",
+  "notebook_sha256": "0a7bc0b756e4c849866afe87ce6d06dc545a9f9e3ddee0fda89cecd271e5b81b",
+  "runtime_python": "3.13",
+  "status": "ERROR",
+  "terminal_gpu_seconds": 32107.853,
+  "version_execution_seconds_charged": 7805.684
+}
