@@ -1,0 +1,50 @@
+{
+  "competition": {
+    "deadline": "2026-12-14T23:59:00.000Z",
+    "evaluationMetric": "CASMI: Mean Average Precision",
+    "isKernelsSubmissionsOnly": true,
+    "maxDailySubmissions": 5,
+    "ref": "https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra",
+    "submissionsDisabled": false
+  },
+  "created_utc": "2026-10-04T09:34:20Z",
+  "quota": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "24302.169.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "requested_accelerator": {
+    "docker_image_present": false,
+    "enable_gpu": true,
+    "machine_shape": "NvidiaTeslaT4"
+  },
+  "route": {
+    "no_run_option_exposed": true,
+    "save": "KaggleApi.kernels_push / SaveKernel",
+    "save_signature": "(folder: str, timeout: Optional[str] = None, acc: Optional[str] = None) -> kagglesdk.kernels.types.kernels_api_service.ApiSaveKernelResponse",
+    "submit": "KaggleApi.competition_submit_code",
+    "submit_signature": "(file_name: str, message: str, competition: Optional[str] = None, kernel: Optional[str] = None, kernel_version: Optional[int] = None, quiet: bool = False) -> kagglesdk.competitions.types.competition_api_service.ApiCreateCodeSubmissionResponse"
+  },
+  "submission_attempted": false,
+  "submission_limits": {
+    "limitedByTotal": false,
+    "numAllowedNow": 4,
+    "numToday": 1,
+    "numTotal": 20
+  },
+  "version_creation_attempted": false
+}
