@@ -66,7 +66,7 @@ _profile = {str(PROFILE.resolve())!r}
 _profile_receipt = json.load(open(os.path.join(_profile, 'enumeration_receipt.json')))
 _current_cache = json.load(open({str((OUTPUT / 'exp013_s0_cache.json').resolve())!r}))
 _profile_cache_manifest = json.load(open(os.path.join(_profile, 's0_cache.json')))
-_nonsemantic = {{'diagnostics', 'compatibility_key', 'cache_npz_sha256'}}
+_nonsemantic = {{'diagnostics', 'compatibility_key', 'cache_npz_sha256', 'molecule_ids_sha256'}}
 for _field, _value in _profile_cache_manifest.items():
     if _field not in _nonsemantic and _current_cache.get(_field) != _value:
         raise RuntimeError(f'counterfactual cache manifest mismatch: {{_field}}')
@@ -74,9 +74,27 @@ _profile_arrays = np.load(os.path.join(_profile, 's0_cache.npz'), allow_pickle=F
 _current_arrays = np.load({str((OUTPUT / 'exp013_s0_cache.npz').resolve())!r}, allow_pickle=False)
 if set(_profile_arrays.files) != set(_current_arrays.files):
     raise RuntimeError('counterfactual cache array names differ')
-for _name in _profile_arrays.files:
-    if not np.array_equal(_profile_arrays[_name], _current_arrays[_name], equal_nan=True):
-        raise RuntimeError(f'counterfactual cache array differs: {{_name}}')
+_pmids = [str(x) for x in _profile_arrays['mids']]
+_cmids = [str(x) for x in _current_arrays['mids']]
+if len(_pmids) != len(set(_pmids)) or set(_pmids) != set(_cmids):
+    raise RuntimeError('counterfactual cache molecule identities differ')
+_pindex, _cindex = {{m:i for i,m in enumerate(_pmids)}}, {{m:i for i,m in enumerate(_cmids)}}
+for _mid in _pmids:
+    _pi, _ci = _pindex[_mid], _cindex[_mid]
+    for _name in ('targets', 'logits'):
+        if not np.array_equal(_profile_arrays[_name][_pi], _current_arrays[_name][_ci], equal_nan=True):
+            raise RuntimeError(f'counterfactual cache array differs for {{_mid}}: {{_name}}')
+    for _offset_name, _value_names in (
+        ('s0_offsets', ('s0_indices', 's0_scores')),
+        ('window_offsets', ('partial_scores',)),
+    ):
+        _pa, _pb = _profile_arrays[_offset_name][_pi:_pi+2]
+        _ca, _cb = _current_arrays[_offset_name][_ci:_ci+2]
+        for _name in _value_names:
+            if not np.array_equal(
+                _profile_arrays[_name][_pa:_pb], _current_arrays[_name][_ca:_cb], equal_nan=True
+            ):
+                raise RuntimeError(f'counterfactual cache slice differs for {{_mid}}: {{_name}}')
 _all_updates = json.load(open(os.path.join(_profile, 'pc_lists_exhaustive.json')))
 PC_E_RAW = _copy.deepcopy(PC_P_RAW)
 PC_E_RAW.update({{mid: _all_updates[mid] for mid in EXP013_WEAK_IDS}})
