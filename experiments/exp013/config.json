@@ -1,0 +1,84 @@
+{
+  "experiment": "exp013",
+  "protocol_version": "1.0-design",
+  "state": "designed_not_executed",
+  "execution_requires_user_invocation": true,
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013",
+  "baseline_manifest": "experiments/exp013/manifests/baseline.json",
+  "scientific_challenger": "E",
+  "control": "P-control",
+  "training": false,
+  "new_catalog": false,
+  "retrieval": {
+    "ppm": 10,
+    "parent_partial_topk": 5000,
+    "parent_popularity_union": 200,
+    "challenger_scope": "all native-full-fingerprint-supported rows in same mass window",
+    "challenger_row_cap": null,
+    "normalization": "parent S0 full-score mean/std for both arms",
+    "sigma_epsilon": 1e-09,
+    "popularity_weight": 0.25,
+    "top_external_identities": 25,
+    "identity": "parent metric-compatible tautomer normalization",
+    "challenger_exact_ties": "global PubChem row index ascending",
+    "no_S0_calibration": "parent fallback, explicit unsupported count",
+    "raw_fz_top": "max raw full score among non-pool valid candidates in each arms own set",
+    "lib_protection_gte": 0.9,
+    "downstream": "parent unchanged except candidate-dependent inputs",
+    "no_biological_prior": true,
+    "skip_extra_work_on_genuine_strong_library_queries": true
+  },
+  "paired_execution": {
+    "shared_runtime": true,
+    "freeze_control_before_E_replay": true,
+    "control_output": "submission_parent_control.csv",
+    "challenger_output": "submission.csv",
+    "same_notebook_version_for_both_submissions": true,
+    "forward_common_requests": "reuse exact P scores under complete cache keys; score additional E requests separately",
+    "fixture_lookup": false,
+    "fixture_equal_outputs_veto": false
+  },
+  "smoke": {
+    "seed": 20261004,
+    "regular": 16,
+    "stress": 16,
+    "hash_rule": "sha256(UTF8(exp013|20261004|smoke|molecule_id)), ascending hex then molecule_id",
+    "stress_rule": "remaining queries descending PubChem mass-window row count, then view count, then hash",
+    "labels": false,
+    "independent_retrieval_profile_required": true,
+    "counterfactual_weak_library_routing_test_only": true
+  },
+  "budgets": {
+    "local_gpu_equivalent_hours": 16,
+    "max_local_gpus": 2,
+    "cpu_core_hours": 256,
+    "workers_per_job": 8,
+    "incremental_disk_gib": 40,
+    "new_download_gib": 8,
+    "total_fp_cache_gib": 4,
+    "repair_reserve_fraction": 0.25,
+    "physical_kaggle_gpu_hours": 16,
+    "actual_quota_takes_precedence": true,
+    "per_run_runtime_headroom": 0.25,
+    "scientific_submissions": 2,
+    "implementation_repair_submissions": 1,
+    "local_readiness_working_days": 2
+  },
+  "quota_at_design": {
+    "used_seconds": 24302.169,
+    "allowed_seconds": 21600,
+    "reserved_seconds": 0,
+    "refresh_utc": "2026-10-10T00:00:00Z",
+    "refresh_asia_yerevan": "2026-10-10 04:00:00"
+  },
+  "promotion": {
+    "E_must_beat": [
+      "P-control public score",
+      0.393
+    ],
+    "investment_target": 0.41,
+    "no_score_based_tuning": true
+  },
+  "sealed": "EXP004 confirmation",
+  "next_experiment_auto_launch": false
+}

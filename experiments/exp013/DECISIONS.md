@@ -1,0 +1,22 @@
+# EXP013 decisions — 2026-10-04
+
+- Keep the successful .393 full pipeline and test one upstream search limit.
+  Do not credit individual EXP012 components without causal evidence or reopen
+  the failed EXP010/011 scorers. Whole-system upgrades in EXP008/012 worked.
+- Enumerate full native fingerprints across the existing 10-ppm mass window.
+  No natural-product filter, new catalog or extra learned score is needed.
+- Preserve S0's mean/std to hold existing candidate scores fixed relative to
+  popularity. Preserve raw-score gate formulas; record switches caused by newly
+  discovered candidates rather than freezing away that legitimate effect.
+- Share a runtime and emit an untouched parent control. Archived H100/T4 output
+  differences were mainly beyond first place, but matter for MRR@25 and attribution.
+- Use two predeclared scored outputs from one notebook version. No score-driven
+  source switching, blend selection or tuning after the first score.
+- Protect strong-library outputs. All 400 visible fixture queries take that
+  branch, so unchanged visible outputs are expected and cannot disprove the
+  hidden weak-library hypothesis. Use isolated enumeration and counterfactual
+  routing tests with no accuracy claims, never a production metadata override.
+- Stop on a measured resource limitation rather than relabeling a larger partial
+  shortlist as exhaustive. CPU fingerprint work must not monopolize idle GPUs.
+- Respect exhausted Kaggle quota. Finish local readiness before the reported
+  October 10 reset; save exact resume state and do not claim completion early.

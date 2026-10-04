@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-10-04 review/design: EXP012 .393 score and artifacts verified; ten focused
+tests pass. It is champion (+.036 over G). [Whole history](../reports/PROJECT_SUMMARY_THROUGH_EXP012.md).
+[EXP013 plan](../experiments/exp013/PLAN.md) tests exhaustive full-fingerprint
+PubChem search with paired P/E outputs, retaining the champion models/fusion.
+All 400 fixture rows have strong library support; no-op fixture output is not
+a veto. No new inference/jobs/submissions. GPU budgets unspent: 16 local and
+16 physical Kaggle hours, subject to live quota. Quota exhausted; reported reset
+October 10 at 00:00 UTC. Next on invocation: `cat experiments/exp013/START_AGENT.md`.
+Latest commit: `git log -1 --oneline -- experiments/exp013`. Local Git only.
+
 2026-10-04: **EXP012 P scored .393; promote it over G .357.** Submission
 56813229 used exact validated notebook version 4 (SHA `1133d843...0d145`). All
 216 assets and all seven stages passed; ICEBERG covered 371/371 and GLACIER

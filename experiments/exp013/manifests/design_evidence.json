@@ -1,0 +1,32 @@
+{
+  "review_manifest": "experiments/exp012/manifests/result_review_20261004.json",
+  "review_manifest_sha256": "9d16f3b677924ff93db0436efe09d32faec072e1bb66a7edd16bf88f136a8a6a",
+  "mass_window_audit": {
+    "queries": 400,
+    "rows_gt_5000": 365,
+    "quantiles": {
+      "min": 1160.0,
+      "median": 12801.5,
+      "p90": 23435.0,
+      "max": 39377.0
+    },
+    "method": "unlabelled 10ppm windows around saved parent target mass; array bins with numpy.searchsorted; not truth recall",
+    "target_source": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/runs/full/pc_lists.json",
+    "target_source_sha256": "b70834685a2b820968da4fcfdd2a419558f05adddf017e757f5c6a9a07d967fe",
+    "mass_array": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-tier/pc_mass.npy",
+    "asset_hash_source": "experiments/exp012/manifests/asset_runtime.json"
+  },
+  "quota": {
+    "used_seconds": 24302.169,
+    "allowed_seconds": 21600,
+    "reserved_seconds": 0,
+    "refresh_utc": "2026-10-10T00:00:00Z",
+    "refresh_asia_yerevan": "2026-10-10 04:00:00"
+  },
+  "interface_merge": {
+    "untouched": 400,
+    "gentle": 0,
+    "aggressive": 0,
+    "no_pc": 0
+  }
+}

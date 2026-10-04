@@ -1,0 +1,15 @@
+{
+  "experiment": "EXP012",
+  "arm": "P",
+  "public_score": 0.393,
+  "submission_id": 56813229,
+  "kernel": "menoobedrosian/exp012-v29-public-reproduction",
+  "version": 4,
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
+  "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+  "champion_manifest": "experiments/exp012/manifests/champion.json",
+  "asset_manifest": "experiments/exp012/manifests/asset_runtime.json",
+  "asset_manifest_sha256": "268ab4d5eacc3bab9ae732b2f9e6d87653491767aadc1a8351d45f73fd24a8d6",
+  "semantic_contract": "experiments/exp012/manifests/semantic_contract.json",
+  "source_of_retrieval": "embedded CORE, V17_PATCH and RUNNER in pinned notebook"
+}

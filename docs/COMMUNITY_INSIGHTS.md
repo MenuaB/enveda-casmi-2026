@@ -641,3 +641,23 @@ claim to have read every forum or Discord message.
   hashes under Torch 2.11 versus 2.10. Exact source/data hashes are necessary
   but not sufficient for bitwise inference reproducibility; retain runtime and
   output hashes alongside the score.
+
+## October 4 EXP012 independent review and EXP013 design
+
+- EXP012 .393 receipt/notebook/output hashes verified; ten focused tests pass.
+  Local H100 versus Kaggle T4 output differs in 380 raw ranked SMILES lists but
+  only two first-position SMILES; 225/400 raw candidate sets match. Unlabeled
+  reproducibility evidence, not accuracy loss or proof that Torch caused it.
+- The exact source PubChem channel full-scores only partial ECFP4 top 5,000 union
+  top 200 popularity rows. Interface mass-window census: 365/400 exceed 5,000,
+  median 12,801.5, p90 23,435, max 39,377. This is an active cutoff, not truth loss.
+- Both parent interface receipts have 400/400 strong-library branches, zero
+  PubChem insertions. Unchanged interface predictions cannot veto a challenger
+  restricted to weak-library queries. Exercise that route separately in clearly
+  labelled tests; never deploy a forced weak-library metadata override.
+- EXP013 proposes exact full-fingerprint enumeration in the same mass window,
+  preserving parent S0 normalization and downstream settings, with a paired
+  same-runtime control. No new model, biological prior or catalog.
+- Live GPU quota October 4: 24,302.169 s used / 21,600 allowed, reset October 10
+  00:00 UTC. No quota bypass or purchases. [Review](../experiments/exp012/reports/RESULT_REVIEW_20261004.md)
+  and [design](../experiments/exp013/PLAN.md). No new scientific run during design.

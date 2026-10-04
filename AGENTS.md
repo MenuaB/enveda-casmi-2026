@@ -2,6 +2,14 @@
 
 ## Current experiment organization and authorization
 
+- 2026-10-04: EXP012 completed at .393 (56813229, v4), replacing G .357
+  as working champion. Read `reports/PROJECT_SUMMARY_THROUGH_EXP012.md`.
+  EXP013 is designed in `experiments/exp013/PLAN.md`; execution handoff is
+  `START_AGENT.md` there. This design launches no experiment. On invocation,
+  execute the bounded exhaustive-retrieval P/E comparison; respect live quota.
+  EXP001–012 stay closed and EXP004 confirmation stays sealed. Earlier
+  champion/next-experiment notes below are historical.
+
 - 2026-10-03: EXP012 is designed at `experiments/exp012/PLAN.md`, with
   `config.json` and `START_AGENT.md`. This design starts no run. On execution
   invocation, reproduce one pinned stronger complete public pipeline through

@@ -1,0 +1,79 @@
+{
+  "reviewed_commit": "c4aaae6",
+  "public_score": 0.393,
+  "submission_id": 56813229,
+  "gain_over_exp009": 0.036,
+  "artifact_checks": [
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
+      "sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+      "expected": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+      "match": true
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/runs/kaggle_p_v4/submission.csv",
+      "sha256": "1bb9552be98e6b43c6017922098df19e7d4fd4a71dfe98f94dc6f631a538db4e",
+      "expected": "1bb9552be98e6b43c6017922098df19e7d4fd4a71dfe98f94dc6f631a538db4e",
+      "match": true
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/runs/kaggle_p_v4/exp012_receipt.json",
+      "sha256": "81836dee85f1040d01356e26401f3500b5d57e23ac3ea0f7d22398a259c70501",
+      "expected": "81836dee85f1040d01356e26401f3500b5d57e23ac3ea0f7d22398a259c70501",
+      "match": true
+    }
+  ],
+  "focused_tests": {
+    "command": "PYTHONPATH=.:experiments/exp012 .venv/bin/python -m pytest -q --import-mode=importlib experiments/exp012/tests",
+    "passed": 10
+  },
+  "local_h100_vs_kaggle_t4_unlabelled": {
+    "rows": 400,
+    "changed_raw_smiles_lists": 380,
+    "changed_first_smiles": 2,
+    "same_raw_smiles_sets": 225
+  },
+  "mass_window_audit": {
+    "queries": 400,
+    "rows_gt_5000": 365,
+    "quantiles": {
+      "min": 1160.0,
+      "median": 12801.5,
+      "p90": 23435.0,
+      "max": 39377.0
+    },
+    "method": "unlabelled 10ppm windows around saved parent target mass; array bins with numpy.searchsorted; not truth recall",
+    "target_source": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/runs/full/pc_lists.json",
+    "target_source_sha256": "b70834685a2b820968da4fcfdd2a419558f05adddf017e757f5c6a9a07d967fe",
+    "mass_array": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-pubchem-tier/pc_mass.npy",
+    "asset_hash_source": "experiments/exp012/manifests/asset_runtime.json"
+  },
+  "live_quota_20261004": {
+    "used_seconds": 24302.169,
+    "allowed_seconds": 21600,
+    "reserved_seconds": 0,
+    "refresh_utc": "2026-10-10T00:00:00Z",
+    "refresh_asia_yerevan": "2026-10-10 04:00:00"
+  },
+  "leaderboard_read_20261004": [
+    0.471,
+    0.441,
+    0.44
+  ],
+  "new_scientific_execution": false,
+  "interface_merge": {
+    "local": {
+      "untouched": 400,
+      "gentle": 0,
+      "aggressive": 0,
+      "no_pc": 0
+    },
+    "kaggle": {
+      "untouched": 400,
+      "gentle": 0,
+      "aggressive": 0,
+      "no_pc": 0
+    },
+    "interpretation": "strong-library fixture is not a weak-library candidate-retrieval accuracy test"
+  }
+}
