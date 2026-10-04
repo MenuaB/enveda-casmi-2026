@@ -1,8 +1,8 @@
 {
-  "metadata_sha256": "ea60909df20b5590876ed336cab66e60e5993519656362faf5c0627500653e58",
+  "metadata_sha256": "e010ba07fae6a8fa8468882d2e9549ff9661cfa19217f4ad7acf5a36b15b31e8",
   "notebook_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
-  "notebook_sha256": "6b49ac850381ed7ed14026069e15b45694b2b742b032eb18583f4a87689554e4",
-  "semantic_contract_sha256": "b01bf1db9380eec5cbdbcc3283e4d45e1fcda0246f8e3ffd9b5da39e019b4d8f",
+  "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+  "semantic_contract_sha256": "046d7f5dda2b6199af7351d0f341bdcecf2ee21a62bcfd02e4f9e3d48aab3074",
   "source_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/sources/wangpenghua/casmi26-v29-fusion-pop-glmh.ipynb",
   "source_sha256": "092249f5be321e64c418332accc0c2ace6e7721d7e9c566ef47072375ef0237f"
 }

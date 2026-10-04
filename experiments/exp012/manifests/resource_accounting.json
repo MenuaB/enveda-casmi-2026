@@ -1,0 +1,38 @@
+{
+  "acquisition": {
+    "downloaded_bytes": 15370477622,
+    "downloaded_gib": 14.315,
+    "limit_gib": 30
+  },
+  "kaggle": {
+    "competition_submissions": 1,
+    "failed_kernel_versions": 3,
+    "final_kernel_version": 4,
+    "gpu_hours_reported_terminal": 6.750603,
+    "gpu_seconds_reported_terminal": 24302.169,
+    "nominal_account_allowance_hours": 6,
+    "note": "Kaggle allowed the already-running version 4 session to finish beyond the nominal weekly counter; the scoring rerun was not charged to this counter.",
+    "successful_kernel_versions": 1
+  },
+  "local": {
+    "cpu_core_hours": 41.852523,
+    "gpu_allocation_hours": 9.101944,
+    "gpu_limit_hours": 12,
+    "jobs": [
+      {"elapsed_s": 25, "job_id": 310172, "state": "CANCELLED", "total_cpu_s": 24.029},
+      {"elapsed_s": 1, "job_id": 310175, "state": "FAILED", "total_cpu_s": 0.015},
+      {"elapsed_s": 0, "job_id": 310176, "state": "FAILED", "total_cpu_s": 0.083},
+      {"elapsed_s": 1402, "job_id": 310179, "state": "FAILED", "total_cpu_s": 3592.956},
+      {"elapsed_s": 3128, "job_id": 310208, "state": "FAILED", "total_cpu_s": 13777},
+      {"elapsed_s": 1900, "job_id": 310334, "state": "COMPLETED", "total_cpu_s": 6280},
+      {"elapsed_s": 7456, "job_id": 310385, "state": "COMPLETED", "total_cpu_s": 35066},
+      {"elapsed_s": 11370, "job_id": 310469, "state": "COMPLETED", "total_cpu_s": 55397},
+      {"elapsed_s": 7485, "job_id": 310613, "state": "COMPLETED", "total_cpu_s": 36532}
+    ],
+    "max_rss_kib": 32936576
+  },
+  "storage": {
+    "private_tree_gib_approx": 24,
+    "working_limit_gib": 60
+  }
+}

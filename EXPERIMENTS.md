@@ -1,8 +1,9 @@
 # Experiment directory map
 
 Historical overview: [results through EXP009](reports/PROJECT_SUMMARY_THROUGH_EXP009.md).
-Current: EXP010 .294 and EXP011 .297 closed; champion G .357 retained.
-Next: [EXP012 complete-pipeline reproduction](experiments/exp012/START_AGENT.md).
+Current: [EXP012 P .393](experiments/exp012/reports/SHORT_REPORT.md) is the
+working champion, replacing EXP009 G .357. EXP010 .294 and EXP011 .297 remain
+closed. No next experiment is active.
 
 The current Git project root is
 `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
@@ -20,10 +21,10 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP006 | [Completed baseline audit](experiments/exp006/reports/SHORT_REPORT.md) | [Analysis and reporting caveats](experiments/exp007/reports/EXP006_REVIEW.md) |
 | EXP007 | Unexecuted; superseded as the next priority | [Preserved multiview plan](experiments/exp007/README.md) |
 | EXP008 | [Completed: new public best .341](experiments/exp008/reports/SHORT_REPORT.md) | [Working baseline](experiments/exp008/manifests/champion.json) |
-| EXP009 | [Completed: pretrained GLACIER wins at .357](experiments/exp009/reports/SHORT_REPORT.md) | [Working champion](experiments/exp009/manifests/champion.json) |
+| EXP009 | [Completed: pretrained GLACIER wins at .357](experiments/exp009/reports/SHORT_REPORT.md) | [Preserved previous champion](experiments/exp009/manifests/champion.json) |
 | EXP010 | [Closed: corrected C .294, retain G .357](experiments/exp010/correction_v1/REPORT.md) | [Preserved original plan](experiments/exp010/PLAN.md) |
 | EXP011 | [Closed: MIST .297; retain G .357](experiments/exp011/reports/RESULT_REVIEW_20261003.md) | [Execution report](experiments/exp011/reports/SHORT_REPORT.md) |
-| EXP012 | [Designed: stronger complete public pipeline](experiments/exp012/PLAN.md) | [Execution handoff](experiments/exp012/START_AGENT.md) |
+| EXP012 | [Completed: public v29 reproduction scores .393](experiments/exp012/reports/SHORT_REPORT.md) | [Working champion](experiments/exp012/manifests/champion.json) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

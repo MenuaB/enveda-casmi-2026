@@ -60,6 +60,9 @@ def test_paths_are_declared_and_worker_cap_is_eight() -> None:
     assert "_EXPECTED_ASSETS" in code
     assert "EXP012 verified mounted assets" in code
     assert "expected exactly one mounted" in code
+    assert "('train.parquet', 'test.parquet', 'sample_submission.csv')" in code
+    assert "_INPUT_ROOT.rglob('test.parquet')" in code
+    assert "required file triple" in code
     assert "workers=min(8, os.cpu_count() or 1)" in code
     assert "glob.glob('/kaggle/input/**/rdkit-*.whl'" not in code
     assert "sort_values(['molecule_id', 'spectrum_id'], kind='mergesort')" in code
@@ -72,6 +75,21 @@ def test_receipt_requires_complete_frozen_asset_payload() -> None:
     assert len(runtime["files"]) == 216
     assert sum(int(item["bytes"]) for item in runtime["files"]) == 15_370_477_622
     assert "'assets': {'files': len(EXP012_ASSET_FILES)" in code
+
+
+def test_notebook_cell_schema_is_valid() -> None:
+    notebook = json.loads(DEPLOYED.read_text())
+    for cell in notebook["cells"]:
+        if cell["cell_type"] == "markdown":
+            assert "outputs" not in cell
+            assert "execution_count" not in cell
+
+
+def test_gpu_metadata_does_not_pin_cpu_only_image() -> None:
+    metadata = json.loads((DEPLOYED.parent / "kernel-metadata.json").read_text())
+    assert metadata["enable_gpu"] is True
+    assert metadata["machine_shape"] == "NvidiaTeslaT4"
+    assert "docker_image" not in metadata
 
 
 def _health_function():

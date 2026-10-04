@@ -1,0 +1,63 @@
+{
+  "kernel_pushed": {
+    "error": null,
+    "invalidCompetitionSources": [],
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidTags": [],
+    "kernelId": 136923218,
+    "ref": "/code/menoobedrosian/exp012-v29-public-reproduction",
+    "url": "https://www.kaggle.com/code/menoobedrosian/exp012-v29-public-reproduction",
+    "versionNumber": 1
+  },
+  "kernel_status": {
+    "failureMessage": null,
+    "status": "ERROR"
+  },
+  "notebook_sha256": "6b49ac850381ed7ed14026069e15b45694b2b742b032eb18583f4a87689554e4",
+  "quota_before_push": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "quota_terminal": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "16.93.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "slug": "menoobedrosian/exp012-v29-public-reproduction",
+  "terminal_error": {
+    "failureMessage": null,
+    "status": "ERROR"
+  },
+  "version": 1
+}

@@ -1,0 +1,279 @@
+{
+  "kernel_pushed": {
+    "error": null,
+    "invalidCompetitionSources": [],
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidTags": [],
+    "kernelId": 136923218,
+    "ref": "/code/menoobedrosian/exp012-v29-public-reproduction",
+    "url": "https://www.kaggle.com/code/menoobedrosian/exp012-v29-public-reproduction",
+    "versionNumber": 4
+  },
+  "kernel_status": {
+    "failureMessage": null,
+    "status": "COMPLETE"
+  },
+  "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+  "quota_before_push": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "15597.183.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "quota_terminal": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "24302.169.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "score": 0.393,
+  "slug": "menoobedrosian/exp012-v29-public-reproduction",
+  "submission": {
+    "errorDescription": null,
+    "publicScore": "0.393",
+    "ref": 56813229,
+    "status": "COMPLETE",
+    "url": "/code/menoobedrosian/exp012-v29-public-reproduction?scriptVersionId=355033530"
+  },
+  "submit_requested": true,
+  "submit_response": {
+    "message": "",
+    "ref": 56813229
+  },
+  "validation": {
+    "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+    "receipt": {
+      "arm": "P",
+      "assets": {
+        "bytes": 15370477622,
+        "files": 216,
+        "manifest_sha256": "90bc0cc364e4c6135939fb6a47872d9b3eacf8c7db6c7cf00c2227c573831f46"
+      },
+      "experiment": "EXP012",
+      "full_input_mode": true,
+      "input": {
+        "canonical_test_sha256": "4f3ff5e0e96da2ea4b7bd92c49bd508ee1dc483093e897c1ee80e44d90c23d4d",
+        "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+        "molecules": 400,
+        "source_order_canonicalized": false,
+        "spectra": 1213
+      },
+      "output": {
+        "max_identities": 25,
+        "min_identities": 3,
+        "rows": 400,
+        "submission_sha256": "1bb9552be98e6b43c6017922098df19e7d4fd4a71dfe98f94dc6f631a538db4e"
+      },
+      "runtime": {
+        "elapsed_s": 8686.596,
+        "gpu": "Tesla T4",
+        "main_rdkit": "2026.03.3"
+      },
+      "scientific_constants": {
+        "fusion_alpha": 0.6,
+        "fusion_k": 3.0,
+        "glacier_budget_s": 4000,
+        "glacier_hplus_only": true,
+        "glacier_weight": 1.0,
+        "iceberg_budget_s": 5400,
+        "iceberg_weight": 1.0,
+        "library_gate": 0.9,
+        "pool_popularity_weight": 0.15,
+        "popularity_union": 200,
+        "popularity_weight": 0.25,
+        "pubchem_pass1": 5000,
+        "relative_gate": 600.0,
+        "slots_aggressive": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "slots_gentle": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ],
+        "top_n": 60
+      },
+      "source_sha256": "092249f5be321e64c418332accc0c2ace6e7721d7e9c566ef47072375ef0237f",
+      "stages": {
+        "gated_merge": {
+          "completed": 400,
+          "expected": 400,
+          "stats": {
+            "aggressive": 0,
+            "gentle": 0,
+            "no_pc": 0,
+            "untouched": 400
+          }
+        },
+        "glacier_hplus": {
+          "attempted_candidates": 24042,
+          "input_molecules": 366,
+          "meta": {
+            "bs_final": 32,
+            "device": "cuda",
+            "errors": [],
+            "log_tail": [
+              "[gl     0.5s] site ready (marker matches): /kaggle/working/ice_site",
+              "[gl     0.5s] stubbed (absent) modules: ['pygmtools']",
+              "[gl    15.0s] GLACIER loaded: 15,108,154 params ",
+              "[gl    15.0s] model loaded on cuda (rdkit 2025.03.6, torch 2.10.0+cu128, numba True, threads 2)",
+              "[gl    56.2s] chunk: 27 mols 3055 jobs 35.5s (27/366 covered mols scored)",
+              "[gl    85.6s] chunk: 19 mols 3027 jobs 28.6s (46/366 covered mols scored)",
+              "[gl   117.3s] chunk: 24 mols 3018 jobs 30.8s (70/366 covered mols scored)",
+              "[gl   145.5s] chunk: 19 mols 3041 jobs 27.3s (89/366 covered mols scored)",
+              "[gl   179.4s] chunk: 23 mols 3025 jobs 32.9s (112/366 covered mols scored)",
+              "[gl   211.8s] chunk: 20 mols 3210 jobs 31.3s (132/366 covered mols scored)",
+              "[gl   242.7s] chunk: 20 mols 3039 jobs 30.0s (152/366 covered mols scored)",
+              "[gl   272.3s] chunk: 21 mols 3175 jobs 28.7s (173/366 covered mols scored)",
+              "[gl   301.1s] chunk: 21 mols 3009 jobs 27.9s (194/366 covered mols scored)",
+              "[gl   332.6s] chunk: 22 mols 3099 jobs 30.5s (216/366 covered mols scored)",
+              "[gl   367.2s] chunk: 24 mols 3151 jobs 33.5s (240/366 covered mols scored)",
+              "[gl   398.5s] chunk: 24 mols 3067 jobs 30.3s (264/366 covered mols scored)",
+              "[gl   432.9s] chunk: 23 mols 3045 jobs 33.3s (287/366 covered mols scored)",
+              "[gl   466.1s] chunk: 23 mols 3083 jobs 32.1s (310/366 covered mols scored)",
+              "[gl   496.1s] chunk: 22 mols 3185 jobs 29.1s (332/366 covered mols scored)",
+              "[gl   526.1s] chunk: 23 mols 3027 jobs 29.0s (355/366 covered mols scored)",
+              "[gl   542.6s] chunk: 11 mols 1612 jobs 15.9s (366/366 covered mols scored)"
+            ],
+            "max_mem_gb": 0.37,
+            "model": "glacier",
+            "n_bad_smiles": 0,
+            "n_cands": 24042,
+            "n_feat_fail": 0,
+            "n_mols": 366,
+            "n_mols_covered": 366,
+            "n_mols_scored": 366,
+            "n_pred": 48899,
+            "n_pred_fail": 0,
+            "n_scored": 24042,
+            "pred_per_s": 96.94,
+            "rdkit": "2025.03.6",
+            "seconds": 542.57,
+            "status": "ok",
+            "t_load": 15.04,
+            "t_pred": 504.41,
+            "torch": "2.10.0+cu128"
+          },
+          "non_null_scores": 24042,
+          "status": "ok",
+          "unsupported_smiles": 0
+        },
+        "iceberg": {
+          "attempted_candidates": 26194,
+          "input_molecules": 400,
+          "meta": {
+            "device": "cuda",
+            "errors": [],
+            "log_tail": [
+              "[ice     0.9s] installing wheels -> /kaggle/working/ice_site",
+              "[ice     3.4s] stubbed (absent) modules: ['pygmtools']",
+              "[ice    26.2s] ms_pred tautomer mode v2 cache /tmp/ice_ms_pred_cache",
+              "[ice    26.9s] model loaded on cuda (rdkit 2025.03.6, torch 2.10.0+cu128, numba True)",
+              "[ice   108.9s] chunk: 27 mols 3029 jobs 73.1s (27/371 covered mols scored)",
+              "[ice   187.9s] chunk: 19 mols 3101 jobs 75.8s (46/371 covered mols scored)",
+              "[ice   267.7s] chunk: 25 mols 3108 jobs 75.9s (71/371 covered mols scored)",
+              "[ice   344.0s] chunk: 19 mols 3083 jobs 72.8s (90/371 covered mols scored)",
+              "[ice   429.1s] chunk: 24 mols 3157 jobs 80.4s (114/371 covered mols scored)",
+              "[ice   505.1s] chunk: 20 mols 3210 jobs 72.2s (134/371 covered mols scored)",
+              "[ice   580.3s] chunk: 20 mols 3025 jobs 71.2s (154/371 covered mols scored)",
+              "[ice   659.1s] chunk: 20 mols 3110 jobs 75.0s (174/371 covered mols scored)",
+              "[ice   733.2s] chunk: 21 mols 3014 jobs 70.3s (195/371 covered mols scored)",
+              "[ice   811.6s] chunk: 23 mols 3175 jobs 74.2s (218/371 covered mols scored)",
+              "[ice   890.7s] chunk: 24 mols 3125 jobs 74.3s (242/371 covered mols scored)",
+              "[ice   968.1s] chunk: 24 mols 3074 jobs 73.2s (266/371 covered mols scored)",
+              "[ice  1052.2s] chunk: 20 mols 3027 jobs 79.8s (286/371 covered mols scored)",
+              "[ice  1130.3s] chunk: 24 mols 3022 jobs 74.0s (310/371 covered mols scored)",
+              "[ice  1206.6s] chunk: 19 mols 3103 jobs 73.0s (329/371 covered mols scored)",
+              "[ice  1283.6s] chunk: 22 mols 3193 jobs 72.9s (351/371 covered mols scored)",
+              "[ice  1350.9s] chunk: 20 mols 2663 jobs 63.5s (371/371 covered mols scored)"
+            ],
+            "max_mem_gb": 4.27,
+            "n_bad_smiles": 0,
+            "n_cands": 26194,
+            "n_mols": 400,
+            "n_mols_covered": 371,
+            "n_mols_scored": 371,
+            "n_pred": 50250,
+            "n_pred_fail": 0,
+            "n_scored": 24402,
+            "pred_per_s": 40.21,
+            "rdkit": "2025.03.6",
+            "seconds": 1350.9,
+            "status": "ok",
+            "t_load": 26.91,
+            "t_pred": 1249.65,
+            "torch": "2.10.0+cu128"
+          },
+          "non_null_scores": 24402,
+          "status": "ok",
+          "unsupported_smiles": 0
+        },
+        "main_engine_and_ranker": {
+          "attempted": 400,
+          "completed": 400,
+          "errors": 0,
+          "expected": 400,
+          "unsupported": 0
+        },
+        "pubchem_channel": {
+          "completed": 400,
+          "elapsed_s": 2806.851,
+          "expected": 400,
+          "missing": 0,
+          "returncode": 0
+        },
+        "public_popularity": {
+          "pool_rows": 710701,
+          "reranked_molecules": 400,
+          "weight": 0.15
+        },
+        "second_engine": {
+          "completed": 400,
+          "elapsed_s": 2675.625,
+          "empty": 0,
+          "expected": 400,
+          "returncode": 0
+        }
+      },
+      "validation_mode": false
+    },
+    "receipt_sha256": "81836dee85f1040d01356e26401f3500b5d57e23ac3ea0f7d22398a259c70501",
+    "rows": 400,
+    "submission_sha256": "1bb9552be98e6b43c6017922098df19e7d4fd4a71dfe98f94dc6f631a538db4e"
+  },
+  "version": 4
+}

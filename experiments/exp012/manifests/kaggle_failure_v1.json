@@ -1,0 +1,14 @@
+{
+  "competition_submission_created": false,
+  "failure": "competition mount alias not found before scientific execution",
+  "kernel_id": 136923218,
+  "kernel_slug": "menoobedrosian/exp012-v29-public-reproduction",
+  "kernel_version": 1,
+  "log_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/runs/kaggle_p_v1_failed/exp012-v29-public-reproduction.log",
+  "log_sha256": "6bd01c52cbb5eecad993937b9963a248a31226dfb94f0f95f5a75d50511a42f3",
+  "notebook_sha256": "6b49ac850381ed7ed14026069e15b45694b2b742b032eb18583f4a87689554e4",
+  "quota_seconds_reported_after": 16.93,
+  "repair": "discover exactly one direct input directory containing train.parquet, test.parquet and sample_submission.csv; remove code-only fields from markdown cells",
+  "scientific_work_started": false,
+  "status": "implementation_failure_repaired"
+}

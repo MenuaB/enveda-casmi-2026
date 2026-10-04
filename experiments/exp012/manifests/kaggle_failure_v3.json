@@ -1,0 +1,20 @@
+{
+  "competition_submission_created": false,
+  "failure": "stale pinned Docker image exposed CPU-only PyTorch despite a T4 machine request; ICEBERG reached its preserved budget before complete coverage",
+  "iceberg": {
+    "covered_molecules": 371,
+    "device": "cpu",
+    "non_null_scores": 5678,
+    "scored_molecules": 90,
+    "status": "budget"
+  },
+  "kernel_id": 136923218,
+  "kernel_slug": "menoobedrosian/exp012-v29-public-reproduction",
+  "kernel_version": 3,
+  "log_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/runs/kaggle_p_v3_failed/exp012-v29-public-reproduction.log",
+  "log_sha256": "5eb735bda80bf4bd7a08c1cd472184ac8027d8cf08fda10bea4cbefbc6c7e5ff",
+  "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+  "repair": "remove only the stale docker_image metadata pin; retain enable_gpu and NvidiaTeslaT4",
+  "scientific_work_started": true,
+  "status": "implementation_failure_repaired"
+}

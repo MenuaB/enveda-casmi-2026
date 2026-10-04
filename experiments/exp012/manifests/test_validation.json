@@ -1,0 +1,7 @@
+{
+  "focused_command": ".venv/bin/pytest -q experiments/exp012/tests/test_deployment.py",
+  "focused_result": "10 passed",
+  "owned_command": "PYTHONPATH=$PWD:$PWD/experiments/exp004:$PWD/experiments/exp005:$PWD/experiments/exp006:$PWD/experiments/exp008:$PWD/experiments/exp009:$PWD/experiments/exp010:$PWD/experiments/exp011:$PWD/experiments/exp012 .venv/bin/python -m pytest -q --import-mode=importlib tests experiments/exp004/tests experiments/exp005/tests experiments/exp006/tests experiments/exp008/tests experiments/exp009/tests experiments/exp010/tests experiments/exp011/tests experiments/exp012/tests",
+  "owned_result": "179 passed, 1 skipped, 10 subtests passed",
+  "unqualified_pytest": "collection failed before owned tests because the system environment lacks repository package paths, duplicate test basenames require importlib mode, and downloaded third-party FRIGID tests require unavailable Torch"
+}

@@ -616,3 +616,28 @@ claim to have read every forum or Discord message.
   710,701-row pool. Hash/identity alignment matters beyond matching lengths.
 - [Sources and primary links](../experiments/exp012/SOURCES.md); snapshot/file
   manifests are in EXP012. No model run, publication or submission during design.
+
+## October 4 EXP012 execution — complete public pipeline transfers at .393
+
+- The pinned public Wang v29 copy scored **.393** (submission 56813229), +.036
+  over our EXP009 G .357. This supports the practical value of combining broad
+  candidate supply, two ranking engines, public popularity priors and learned
+  fragmentation in one coherent system. It does not isolate any component's
+  causal contribution.
+- The score remains below the author's historical .415. That artifact used
+  private popularity arrays; the current public copy uses public replacements.
+  Record .393 as our public-copy reproduction, not a contradiction or exact
+  reconstruction of .415.
+- Silent infrastructure fallbacks can materially invalidate a nominal
+  reproduction. Exit-zero/all-null forward output and CPU fallback under a
+  stale Docker pin were only visible through component coverage/status receipts.
+  Require positive non-null counts, supported-molecule completion and device
+  identity for expensive optional-looking stages.
+- Input row order was scientifically observable in the public code: reversing
+  rows changed 24/32 molecule lists. Canonicalize spectra before all components
+  while preserving required output order, and run a reordered replay as an
+  integration test.
+- Identical notebook/assets produced different local-H100 and Kaggle-T4 output
+  hashes under Torch 2.11 versus 2.10. Exact source/data hashes are necessary
+  but not sufficient for bitwise inference reproducibility; retain runtime and
+  output hashes alongside the score.

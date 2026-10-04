@@ -1,0 +1,21 @@
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 136923218, "notebook_sha256": "6b49ac850381ed7ed14026069e15b45694b2b742b032eb18583f4a87689554e4", "ref": "/code/menoobedrosian/exp012-v29-public-reproduction", "url": "https://www.kaggle.com/code/menoobedrosian/exp012-v29-public-reproduction", "utc": "2026-10-03T15:18:28.904857+00:00", "versionNumber": 1}
+{"event": "kernel_status", "failureMessage": null, "status": "QUEUED", "utc": "2026-10-03T15:18:29.842932+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "ERROR", "utc": "2026-10-03T15:19:32.894166+00:00"}
+{"event": "kernel_failed", "failureMessage": null, "status": "ERROR", "utc": "2026-10-03T15:19:33.614320+00:00"}
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 136923218, "notebook_sha256": "4f48b853ec045c79b155c22706a1e78ef027ca725b64bff6201d96cc82ad43bd", "ref": "/code/menoobedrosian/exp012-v29-public-reproduction", "url": "https://www.kaggle.com/code/menoobedrosian/exp012-v29-public-reproduction", "utc": "2026-10-03T18:31:49.267182+00:00", "versionNumber": 2}
+{"event": "kernel_status", "failureMessage": null, "status": "RUNNING", "utc": "2026-10-03T18:31:50.431822+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "ERROR", "utc": "2026-10-03T18:32:51.264561+00:00"}
+{"event": "kernel_failed", "failureMessage": null, "status": "ERROR", "utc": "2026-10-03T18:32:51.988645+00:00"}
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 136923218, "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145", "ref": "/code/menoobedrosian/exp012-v29-public-reproduction", "url": "https://www.kaggle.com/code/menoobedrosian/exp012-v29-public-reproduction", "utc": "2026-10-03T20:42:32.062991+00:00", "versionNumber": 3}
+{"event": "kernel_status", "failureMessage": null, "status": "QUEUED", "utc": "2026-10-03T20:42:32.901416+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "RUNNING", "utc": "2026-10-03T20:43:33.713763+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "ERROR", "utc": "2026-10-04T01:04:35.070728+00:00"}
+{"event": "kernel_failed", "failureMessage": null, "status": "ERROR", "utc": "2026-10-04T01:04:35.476340+00:00"}
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 136923218, "notebook_sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145", "ref": "/code/menoobedrosian/exp012-v29-public-reproduction", "url": "https://www.kaggle.com/code/menoobedrosian/exp012-v29-public-reproduction", "utc": "2026-10-04T01:11:50.081448+00:00", "versionNumber": 4}
+{"event": "kernel_status", "failureMessage": null, "status": "QUEUED", "utc": "2026-10-04T01:11:50.919524+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "RUNNING", "utc": "2026-10-04T01:12:52.081586+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "COMPLETE", "utc": "2026-10-04T03:38:09.992767+00:00"}
+{"event": "submitted", "message": "", "ref": 56813229, "utc": "2026-10-04T03:39:09.682543+00:00"}
+{"errorDescription": null, "event": "submission_status", "publicScore": null, "ref": 56813229, "status": "PENDING", "url": "/code/menoobedrosian/exp012-v29-public-reproduction?scriptVersionId=355033530", "utc": "2026-10-04T03:40:10.111764+00:00"}
+{"errorDescription": null, "event": "submission_status", "publicScore": "0.393", "ref": 56813229, "status": "COMPLETE", "url": "/code/menoobedrosian/exp012-v29-public-reproduction?scriptVersionId=355033530", "utc": "2026-10-04T06:58:47.200899+00:00"}
+{"event": "score", "score": 0.393, "submission_id": 56813229, "utc": "2026-10-04T06:58:47.596643+00:00"}

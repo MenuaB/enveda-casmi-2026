@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-10-04: **EXP012 P scored .393; promote it over G .357.** Submission
+56813229 used exact validated notebook version 4 (SHA `1133d843...0d145`). All
+216 assets and all seven stages passed; ICEBERG covered 371/371 and GLACIER
+366/366 supported molecules on CUDA. The +.036 improvement clears promotion
+but not the .400 substantial target. See the
+[terminal report](../experiments/exp012/reports/SHORT_REPORT.md) and
+[result manifest](../experiments/exp012/manifests/result.json). No jobs,
+monitors, pending submissions or next experiment remain. Earlier entries below
+are historical.
+
 2026-10-03 EXP012 design: [instructions](../experiments/exp012/PLAN.md) and
 [execution handoff](../experiments/exp012/START_AGENT.md) are ready. Primary is
 the pinned public v29 complete pipeline; the .409 source is a pre-score

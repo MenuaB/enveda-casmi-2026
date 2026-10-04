@@ -46,10 +46,15 @@ def source(cell: dict) -> str:
 
 
 def set_source(cell: dict, value: str) -> None:
-    ast.parse(value) if cell["cell_type"] == "code" else None
+    is_code = cell["cell_type"] == "code"
+    ast.parse(value) if is_code else None
     cell["source"] = value
-    cell["outputs"] = []
-    cell["execution_count"] = None
+    if is_code:
+        cell["outputs"] = []
+        cell["execution_count"] = None
+    else:
+        cell.pop("outputs", None)
+        cell.pop("execution_count", None)
 
 
 def replace_once(text: str, old: str, new: str) -> str:
@@ -75,10 +80,13 @@ def _dataset_root(name):
     return candidates[0]
 
 DATASET_ROOTS = {name: _dataset_root(name) for name in _DATASET_NAMES}
-_competition_candidates = [(_INPUT_ROOT / name).resolve() for name in
-    ('competition', 'enveda-casmi26-molecule-id-mass-spectra') if (_INPUT_ROOT / name).is_dir()]
+_competition_candidates = sorted(set(
+    _file.parent.resolve() for _file in _INPUT_ROOT.rglob('test.parquet')
+    if all((_file.parent / _name).is_file() for _name in
+           ('train.parquet', 'test.parquet', 'sample_submission.csv'))
+))
 if len(_competition_candidates) != 1:
-    raise RuntimeError(f'EXP012 expected one competition mount, found {_competition_candidates}')
+    raise RuntimeError(f'EXP012 expected one competition directory with the required file triple, found {_competition_candidates}')
 COMPETITION_ROOT = _competition_candidates[0]
 EXP012_ASSET_FILES = []
 for _dataset, _relative, _bytes, _expected_hash in _EXPECTED_ASSETS:
@@ -431,9 +439,11 @@ _require_forward_health('glacier_hplus', '/kaggle/working/gl_work/gl_out.json.me
     (EXP / "manifests/semantic_contract.json").write_text(json.dumps(contract, indent=2, sort_keys=True) + "\n")
 
     metadata = json.loads((SOURCE.parent / "kernel-metadata.json").read_text())
+    metadata.pop("id_no", None)
+    metadata.pop("docker_image", None)
     metadata.update({
         "id": "menoobedrosian/exp012-v29-public-reproduction",
-        "title": "EXP012 pinned public v29 complete reproduction",
+        "title": "EXP012 v29 public reproduction",
         "code_file": notebook_path.name,
         "is_private": True,
         "enable_gpu": True,

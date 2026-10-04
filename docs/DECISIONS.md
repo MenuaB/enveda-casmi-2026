@@ -428,3 +428,17 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - See `experiments/exp004/EXECUTION_HANDOFF.md` for job/submission idempotency,
   quiet monitoring, retry caps and completion conditions. No repeated routine
   user permission is needed for the described authorized execution.
+
+## 2026-10-04 — promote EXP012 public v29 reproduction at .393
+
+- EXP012 P scored .393 on submission 56813229, improving EXP009 G .357 by
+  .036. Promote P as the working public champion under the frozen `> .357`
+  rule; preserve G as the previous independent champion. The .400 substantial-
+  upgrade target was not met.
+- Interpret this as the current public-copy reproduction. The author's reported
+  .415 used private popularity arrays unavailable in the pinned public source.
+  No score-driven retry, fallback arm, new fit or tuning cycle is warranted.
+- Deployment integrity is part of the evidence: exit-zero/all-null forward
+  output, input-order sensitivity, nested competition mounts and a stale CPU-
+  only Docker pin were all detected before the sole competition submission.
+  Exact score/artifact provenance is in `experiments/exp012/manifests/result.json`.
