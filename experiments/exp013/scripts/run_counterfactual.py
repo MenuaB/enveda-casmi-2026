@@ -65,8 +65,18 @@ EXP013_WEAK_IDS = sorted(_below)
 _profile = {str(PROFILE.resolve())!r}
 _profile_receipt = json.load(open(os.path.join(_profile, 'enumeration_receipt.json')))
 _current_cache = json.load(open({str((OUTPUT / 'exp013_s0_cache.json').resolve())!r}))
-if _current_cache.get('compatibility_key') != _profile_receipt.get('cache_compatibility_key'):
-    raise RuntimeError('counterfactual exhaustive cache is incompatible with this dynamic parent run')
+_profile_cache_manifest = json.load(open(os.path.join(_profile, 's0_cache.json')))
+_nonsemantic = {{'diagnostics', 'compatibility_key', 'cache_npz_sha256'}}
+for _field, _value in _profile_cache_manifest.items():
+    if _field not in _nonsemantic and _current_cache.get(_field) != _value:
+        raise RuntimeError(f'counterfactual cache manifest mismatch: {{_field}}')
+_profile_arrays = np.load(os.path.join(_profile, 's0_cache.npz'), allow_pickle=False)
+_current_arrays = np.load({str((OUTPUT / 'exp013_s0_cache.npz').resolve())!r}, allow_pickle=False)
+if set(_profile_arrays.files) != set(_current_arrays.files):
+    raise RuntimeError('counterfactual cache array names differ')
+for _name in _profile_arrays.files:
+    if not np.array_equal(_profile_arrays[_name], _current_arrays[_name], equal_nan=True):
+        raise RuntimeError(f'counterfactual cache array differs: {{_name}}')
 _all_updates = json.load(open(os.path.join(_profile, 'pc_lists_exhaustive.json')))
 PC_E_RAW = _copy.deepcopy(PC_P_RAW)
 PC_E_RAW.update({{mid: _all_updates[mid] for mid in EXP013_WEAK_IDS}})
