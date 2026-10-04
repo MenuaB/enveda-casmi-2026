@@ -65,6 +65,8 @@ def run(command: list[str], log_name: str) -> tuple[float, int]:
     env.update(
         OMP_NUM_THREADS="8", MKL_NUM_THREADS="8", OPENBLAS_NUM_THREADS="8",
         NUMEXPR_NUM_THREADS="8", PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1",
+        CASMI_POP_DIR=str(ASSETS / "casmi26-pubchem-popularity-prior"),
+        CASMI_POP_LAM="0.25", CASMI_POP_UNION="200",
     )
     with (WORK / log_name).open("w") as log:
         result = subprocess.run(command, cwd=WORK, env=env, stdout=log, stderr=subprocess.STDOUT)

@@ -32,6 +32,8 @@ def init_worker(pc_dir, bits_path, pool_meta_path, code_dir, retrieval_dir):
     import exp013_retrieval as retrieval
 
     pc.init_worker(pc_dir, bits_path, pool_meta_path, code_dir)
+    if "ls" not in pc._W or "lp" not in pc._W:
+        raise RuntimeError("public popularity arrays were not initialized")
     _STATE["pc"] = pc
     _STATE["retrieval"] = retrieval
 
