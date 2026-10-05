@@ -1,5 +1,13 @@
 # EXP013 status
 
+- **P-control ready for scored release 2026-10-05.** Exact pinned-asset local
+  rehearsal job 311882 completed in 58:18 with notebook
+  `f15716d2...32c293`: 216/216 frozen assets verified, both native forward
+  components healthy, all 400 fixture queries protected, and the required
+  `submission.csv` alias exactly matched frozen P-control SHA-256
+  `7ec17cf7...9af0ed`. Control version 2 can now be created from this unchanged
+  package.
+
 - **Scoring update 2026-10-05:** E submission 56839183 scored `.393`. Kaggle's
   endpoint rejected `submission_parent_control.csv` because this competition
   requires the literal filename `submission.csv`. A packaging-only control twin
