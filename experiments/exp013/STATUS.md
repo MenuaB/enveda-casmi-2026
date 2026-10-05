@@ -5,8 +5,10 @@
   requires the literal filename `submission.csv`. A packaging-only control twin
   was derived append-only from scientific notebook `ae501819...07795a`; it
   preserves both outputs and aliases frozen P-control to the required filename.
-  Exact control notebook `44853aec...86112f` is entering local rehearsal before
-  upload. No score-dependent scientific change was made.
+  Exact control notebook `44853aec...86112f` passed full local rehearsal job
+  311816 in 1:05:53 with all components healthy and alias hash
+  `4922c6b2...6050b3`. It is cleared for upload. No score-dependent scientific
+  change was made.
 
 - **Reopened 2026-10-04 by explicit user direction.** Scientific settings stay
   frozen. Version 3 passed dependency mount discovery, completed all parent
