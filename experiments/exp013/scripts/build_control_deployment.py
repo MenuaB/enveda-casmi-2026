@@ -66,7 +66,7 @@ def main() -> None:
     metadata = json.loads((SOURCE_DEPLOY / "kernel-metadata.json").read_text())
     metadata.update(
         {
-            "id": "menoobedrosian/exp013-parent-control",
+            "id": "menoobedrosian/exp013-contemporaneous-parent-control",
             "title": "EXP013 contemporaneous parent control",
             "code_file": notebook_path.name,
         }

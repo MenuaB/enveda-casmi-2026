@@ -1,0 +1,37 @@
+{
+  "kernel_pushed": {
+    "error": null,
+    "invalidCompetitionSources": [],
+    "invalidDatasetSources": [],
+    "invalidKernelSources": [],
+    "invalidModelSources": [],
+    "invalidTags": [],
+    "kernelId": 137141921,
+    "ref": "/code/menoobedrosian/exp013-contemporaneous-parent-control",
+    "url": "https://www.kaggle.com/code/menoobedrosian/exp013-contemporaneous-parent-control",
+    "versionNumber": 1
+  },
+  "notebook_sha256": "44853aec5577ea93c6919dde30eed3839fe773a15f09973d6782c3511286112f",
+  "quota_before_push": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "55775.596.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "scientific_notebook_sha256": "ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a",
+  "slug": "menoobedrosian/exp013-contemporaneous-parent-control",
+  "version": 1
+}

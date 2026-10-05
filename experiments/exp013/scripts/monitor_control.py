@@ -19,7 +19,7 @@ EXP = ROOT / "experiments/exp013"
 PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013")
 DEPLOY = PRIVATE / "deployment/control"
 COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
-SLUG = "menoobedrosian/exp013-parent-control"
+SLUG = "menoobedrosian/exp013-contemporaneous-parent-control"
 MESSAGE = "EXP013 P-control contemporaneous parent"
 
 
@@ -119,6 +119,8 @@ def main() -> None:
             raise RuntimeError(f"control kernel sources rejected: {invalid}")
         state["kernel_pushed"] = response
         state["version"] = int(response["versionNumber"])
+        ref = str(response.get("ref", "")).strip("/")
+        state["slug"] = ref.removeprefix("code/") if ref else SLUG
         save(state_path, state)
         event(ledger, "kernel_pushed", **response)
     if "version" not in state:
@@ -150,7 +152,7 @@ def main() -> None:
                 return
 
         if not state.get("validated_version"):
-            status = plain(api.kernels_status(SLUG))
+            status = plain(api.kernels_status(state["slug"]))
             if status != state.get("kernel_status"):
                 state["kernel_status"] = status
                 save(state_path, state)
@@ -164,7 +166,7 @@ def main() -> None:
                 folder = PRIVATE / f"runs/kaggle_control_v{state['version']}"
                 if not (folder / "exp013_control_alias.json").exists():
                     api.kernels_output(
-                        f"{SLUG}/{state['version']}", str(folder),
+                        f"{state['slug']}/{state['version']}", str(folder),
                         file_pattern=r"(submission.*\.csv|exp013_.*\.json)$",
                     )
                 state["validation"] = validate(folder, build)
@@ -176,7 +178,7 @@ def main() -> None:
             response = plain(
                 api.competition_submit_code(
                     "submission.csv", MESSAGE, COMPETITION,
-                    SLUG, state["version"], quiet=True,
+                    state["slug"], state["version"], quiet=True,
                 )
             )
             state["submit_response"] = response
