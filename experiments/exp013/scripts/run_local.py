@@ -30,10 +30,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--notebook", type=Path, default=NOTEBOOK)
     args = parser.parse_args()
     input_root, output = args.input_root.resolve(), args.output.resolve()
+    notebook_path = args.notebook.resolve()
     if not (input_root / "competition/test.parquet").is_file():
         raise RuntimeError(f"invalid private input root: {input_root}")
+    if not notebook_path.is_file():
+        raise RuntimeError(f"notebook does not exist: {notebook_path}")
     output.mkdir(parents=True, exist_ok=True)
     if (output / "exp013_receipt.json").exists():
         print(f"verified run already complete: {output}")
@@ -41,7 +45,7 @@ def main() -> None:
     unexpected = [p for p in output.iterdir() if p.name not in {"run_state.json"}]
     if unexpected:
         raise RuntimeError(f"refusing nonempty incomplete output: {unexpected[:5]}")
-    notebook = json.loads(NOTEBOOK.read_text())
+    notebook = json.loads(notebook_path.read_text())
     blocks = []
     for index, cell in enumerate(notebook["cells"]):
         if cell["cell_type"] != "code":
@@ -57,8 +61,8 @@ def main() -> None:
     state = {
         "status": "running",
         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "notebook": str(NOTEBOOK),
-        "notebook_sha256": digest(NOTEBOOK),
+        "notebook": str(notebook_path),
+        "notebook_sha256": digest(notebook_path),
         "input_root": str(input_root),
         "script_sha256": digest(script),
         "python": sys.version,

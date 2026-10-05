@@ -1,0 +1,5 @@
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 137033730, "ref": "/code/menoobedrosian/exp013-exhaustive-pubchem-paired-control", "url": "https://www.kaggle.com/code/menoobedrosian/exp013-exhaustive-pubchem-paired-control", "utc": "2026-10-04T23:06:38.296014+00:00", "versionNumber": 4}
+{"event": "kernel_status", "failureMessage": null, "status": "RUNNING", "utc": "2026-10-04T23:06:39.176595+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "COMPLETE", "utc": "2026-10-05T01:38:08.920565+00:00"}
+{"arm": "E", "event": "submitted", "message": "", "ref": 56839183, "utc": "2026-10-05T01:39:14.272087+00:00"}
+{"arm": "E", "errorDescription": null, "event": "submission_status", "publicScore": "0.393", "ref": 56839183, "status": "COMPLETE", "url": "/code/menoobedrosian/exp013-exhaustive-pubchem-paired-control?scriptVersionId=355290027", "utc": "2026-10-05T05:53:20.504201+00:00"}

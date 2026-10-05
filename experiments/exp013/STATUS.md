@@ -1,5 +1,13 @@
 # EXP013 status
 
+- **Scoring update 2026-10-05:** E submission 56839183 scored `.393`. Kaggle's
+  endpoint rejected `submission_parent_control.csv` because this competition
+  requires the literal filename `submission.csv`. A packaging-only control twin
+  was derived append-only from scientific notebook `ae501819...07795a`; it
+  preserves both outputs and aliases frozen P-control to the required filename.
+  Exact control notebook `44853aec...86112f` is entering local rehearsal before
+  upload. No score-dependent scientific change was made.
+
 - **Reopened 2026-10-04 by explicit user direction.** Scientific settings stay
   frozen. Version 3 passed dependency mount discovery, completed all parent
   work, then exposed a Python 3.13-only `ICE_PKG` initialization-order error

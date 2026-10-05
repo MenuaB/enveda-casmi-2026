@@ -14,6 +14,7 @@ PARENT = Path(
     "deployment/v29/exp012_v29_public_reproduction.ipynb"
 )
 NOTEBOOK = PRIVATE / "deployment/exhaustive/exp013_exhaustive_pubchem.ipynb"
+CONTROL_NOTEBOOK = PRIVATE / "deployment/control/exp013_parent_control.ipynb"
 
 
 def sha(path: Path) -> str:
@@ -122,3 +123,19 @@ def test_interface_manifest_is_exact_16_plus_16_and_label_free():
     assert not set(manifest["regular"]) & set(manifest["stress"])
     assert len(manifest["selected"]) == 32
     assert "label" not in json.dumps(manifest).lower()
+
+
+def test_control_package_is_append_only_output_alias():
+    manifest_path = EXP / "manifests/deployment_control_build.json"
+    if not manifest_path.exists():
+        return
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["scientific_notebook_sha256"] == sha(NOTEBOOK)
+    assert manifest["notebook_sha256"] == sha(CONTROL_NOTEBOOK)
+    scientific = json.loads(NOTEBOOK.read_text())
+    control = json.loads(CONTROL_NOTEBOOK.read_text())
+    assert control["metadata"] == scientific["metadata"]
+    assert control["cells"][:-1] == scientific["cells"]
+    alias = "".join(control["cells"][-1]["source"])
+    assert "copyfile('submission_parent_control.csv', 'submission.csv')" in alias
+    assert "submission_csv_arm': 'P-control'" in alias
