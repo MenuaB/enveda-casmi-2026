@@ -13,6 +13,8 @@ EXP = ROOT / "experiments/exp013"
 PRIVATE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013")
 SOURCE_DEPLOY = PRIVATE / "deployment/exhaustive"
 CONTROL_DEPLOY = PRIVATE / "deployment/control"
+PUBLIC_POPULARITY_SOURCE = "dmitriigluzdov/casmi26-pubchem-popularity-prior"
+PINNED_POPULARITY_SOURCE = "menoobedrosian/exp013-pinned-popularity-prior-v1"
 
 ALIAS_CELL = r'''
 # Kaggle code submissions only accept an output named submission.csv. Preserve
@@ -41,6 +43,13 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def replace_once(text: str, old: str, new: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise RuntimeError(f"expected one match, got {count}: {old!r}")
+    return text.replace(old, new)
+
+
 def main() -> None:
     source_manifest = json.loads((EXP / "manifests/deployment_build.json").read_text())
     source = Path(source_manifest["notebook"])
@@ -48,6 +57,20 @@ def main() -> None:
     if digest(source) != source_sha:
         raise RuntimeError("scientific deployment differs from its build manifest")
     notebook = json.loads(source.read_text())
+    setup = notebook["cells"][2]["source"]
+    setup = "".join(setup) if isinstance(setup, list) else setup
+    setup = replace_once(
+        setup,
+        "def _dataset_root(name):\n    direct = _INPUT_ROOT / name\n"
+        "    candidates = [direct] if direct.is_dir() else [p for p in _INPUT_ROOT.glob(f'**/{name}') if p.is_dir()]\n",
+        "def _dataset_root(name):\n"
+        "    mount_name = ('exp013-pinned-popularity-prior-v1'\n"
+        "                  if name == 'casmi26-pubchem-popularity-prior' else name)\n"
+        "    direct = _INPUT_ROOT / mount_name\n"
+        "    candidates = [direct] if direct.is_dir() else [p for p in _INPUT_ROOT.glob(f'**/{mount_name}') if p.is_dir()]\n",
+    )
+    ast.parse(setup)
+    notebook["cells"][2]["source"] = setup
     alias = ALIAS_CELL.replace("__SOURCE_SHA__", source_sha)
     ast.parse(alias)
     notebook["cells"].append(
@@ -64,6 +87,12 @@ def main() -> None:
     notebook_path.write_text(json.dumps(notebook, indent=1) + "\n")
 
     metadata = json.loads((SOURCE_DEPLOY / "kernel-metadata.json").read_text())
+    metadata["dataset_sources"] = [
+        PINNED_POPULARITY_SOURCE if value == PUBLIC_POPULARITY_SOURCE else value
+        for value in metadata["dataset_sources"]
+    ]
+    if metadata["dataset_sources"].count(PINNED_POPULARITY_SOURCE) != 1:
+        raise RuntimeError("control metadata did not replace the mutable popularity source")
     metadata.update(
         {
             "id": "menoobedrosian/exp013-contemporaneous-parent-control",
@@ -79,7 +108,11 @@ def main() -> None:
         "notebook": str(notebook_path),
         "notebook_sha256": digest(notebook_path),
         "metadata_sha256": digest(metadata_path),
-        "change": "append-only output alias: frozen P-control becomes submission.csv",
+        "change": (
+            "deployment-only pinned popularity mount plus output alias: "
+            "frozen P-control becomes submission.csv"
+        ),
+        "pinned_popularity_source": PINNED_POPULARITY_SOURCE,
     }
     (EXP / "manifests/deployment_control_build.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n"

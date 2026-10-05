@@ -5,10 +5,13 @@
   requires the literal filename `submission.csv`. A packaging-only control twin
   was derived append-only from scientific notebook `ae501819...07795a`; it
   preserves both outputs and aliases frozen P-control to the required filename.
-  Exact control notebook `44853aec...86112f` passed full local rehearsal job
-  311816 in 1:05:53 with all components healthy and alias hash
-  `4922c6b2...6050b3`. It is cleared for upload. No score-dependent scientific
-  change was made.
+  Control version 1 then failed asset verification because the public popularity
+  dataset was revised after E's version was created. The exact 2.6 GiB parent
+  asset is now preserved as private dataset
+  `menoobedrosian/exp013-pinned-popularity-prior-v1`; control notebook
+  `f15716d2...32c293` changes only that mount route and the required output
+  alias. A fresh exact local rehearsal precedes control version 2. No
+  score-dependent scientific change was made.
 
 - **Reopened 2026-10-04 by explicit user direction.** Scientific settings stay
   frozen. Version 3 passed dependency mount discovery, completed all parent

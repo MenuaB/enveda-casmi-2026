@@ -1,0 +1,3 @@
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 137141921, "ref": "/code/menoobedrosian/exp013-contemporaneous-parent-control", "url": "https://www.kaggle.com/code/menoobedrosian/exp013-contemporaneous-parent-control", "utc": "2026-10-05T07:05:25.849308+00:00", "versionNumber": 1}
+{"event": "kernel_status", "failureMessage": null, "status": "ERROR", "utc": "2026-10-05T07:07:13.263555+00:00"}
+{"event": "control_release_error", "failureMessage": null, "status": "ERROR", "utc": "2026-10-05T07:07:13.266394+00:00"}

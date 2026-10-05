@@ -1,0 +1,16 @@
+{
+  "competition_submissions_created": 0,
+  "failure": {
+    "error": "EXP012 mounted asset size/path mismatch: casmi26-pubchem-popularity-prior/README.md",
+    "stage": "asset verification after upstream dataset revision"
+  },
+  "kernel_id": 137141921,
+  "kernel_slug": "menoobedrosian/exp013-contemporaneous-parent-control",
+  "kernel_version": 1,
+  "log_bytes": 5078,
+  "log_sha256": "629cb4bd69b3882dc5e2a8dddd90697a1774285a00668d140811a909cb514b86",
+  "notebook_sha256": "44853aec5577ea93c6919dde30eed3839fe773a15f09973d6782c3511286112f",
+  "status": "ERROR",
+  "terminal_gpu_seconds": 55796.44,
+  "version_execution_seconds_charged": 20.844
+}

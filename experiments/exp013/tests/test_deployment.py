@@ -135,7 +135,15 @@ def test_control_package_is_append_only_output_alias():
     scientific = json.loads(NOTEBOOK.read_text())
     control = json.loads(CONTROL_NOTEBOOK.read_text())
     assert control["metadata"] == scientific["metadata"]
-    assert control["cells"][:-1] == scientific["cells"]
+    assert len(control["cells"]) == len(scientific["cells"]) + 1
+    for index, cell in enumerate(scientific["cells"]):
+        if index != 2:
+            assert control["cells"][index] == cell
+    setup = "".join(control["cells"][2]["source"])
+    assert "mount_name = ('exp013-pinned-popularity-prior-v1'" in setup
     alias = "".join(control["cells"][-1]["source"])
     assert "copyfile('submission_parent_control.csv', 'submission.csv')" in alias
     assert "submission_csv_arm': 'P-control'" in alias
+    metadata = json.loads((PRIVATE / "deployment/control/kernel-metadata.json").read_text())
+    assert "menoobedrosian/exp013-pinned-popularity-prior-v1" in metadata["dataset_sources"]
+    assert "dmitriigluzdov/casmi26-pubchem-popularity-prior" not in metadata["dataset_sources"]
