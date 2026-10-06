@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -83,9 +84,24 @@ def test_official_scorer_partition_top1_gate_and_xenon():
     values = {name: score(solution, frame(rows), "molecule_id") for name, rows in probes.items()}
     other_score = score(solution, frame(other), "molecule_id")
     weak_score = score(solution, frame(weak), "molecule_id")
-    assert values["A-TRAIN"] + values["B-PUBCHEM"] + values["C-GEN"] + other_score == full
+    assert math.isclose(
+        values["A-TRAIN"] + values["B-PUBCHEM"] + values["C-GEN"] + other_score,
+        full,
+        rel_tol=0.0,
+        abs_tol=1e-15,
+    )
     assert values["D-TOP1"] == sum(a == row[0] for a, row in zip(answers, base)) / len(base)
-    assert values["E-LIBGATE"] + weak_score == full
+    assert math.isclose(values["E-LIBGATE"] + weak_score, full, rel_tol=0.0, abs_tol=1e-15)
+    for i in range(len(base)):
+        one_solution = solution.iloc[[i]].reset_index(drop=True)
+        one_base = frame([base[i]])
+        one_base["molecule_id"] = one_solution.molecule_id
+        class_total = 0.0
+        for rows in (probes["A-TRAIN"], probes["B-PUBCHEM"], probes["C-GEN"], other):
+            one = frame([rows[i]])
+            one["molecule_id"] = one_solution.molecule_id
+            class_total += score(one_solution, one, "molecule_id")
+        assert class_total == score(one_solution, one_base, "molecule_id")
     xenon = frame([[PLACEHOLDER] for _ in base])
     assert score(solution, xenon, "molecule_id") == 0.0
 
