@@ -11,4 +11,4 @@ private=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014
 cd "$repo"
 mkdir -p "$private/logs"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
-.venv/bin/python -m pytest -q experiments/exp014/tests
+/opt/conda/bin/python3.13 -m pytest -q experiments/exp014/tests
