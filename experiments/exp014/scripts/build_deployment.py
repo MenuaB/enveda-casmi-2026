@@ -118,7 +118,6 @@ else:
 EXECUTE = r'''
 # Execute the five post-processing masks on the frozen P-control output.
 import shutil as _exp014_shutil
-EXP014_PLACEHOLDER = '[Xe]'
 _exp014_control = pd.read_csv('submission.csv')
 _exp014_expected_ids = list(pd.read_csv(os.path.join(COMP, 'sample_submission.csv')).molecule_id)
 if list(_exp014_control.columns) != ['molecule_id', 'smiles'] or list(_exp014_control.molecule_id) != _exp014_expected_ids:
@@ -150,7 +149,7 @@ for _exp014_row in _exp014_control.itertuples(index=False):
     _exp014_base_key = _exp014_row.molecule_id if _exp014_row.molecule_id in BASE_RAW else _exp014_mid
     _exp014_lib_max = float(BASE_RAW[_exp014_base_key][2])
     _exp014_lib_protected += int(_exp014_lib_max >= 0.9)
-    _exp014_lists = make_probe_lists(_exp014_values, _exp014_classes, _exp014_lib_max)
+    _exp014_lists = make_probe_lists(_exp014_values, _exp014_classes, _exp014_lib_max, chem.score_key)
     for _exp014_probe, _exp014_masked in _exp014_lists.items():
         _exp014_valid = validate_probe_values(_exp014_masked, chem.score_key)
         _exp014_rows[_exp014_probe].append((_exp014_row.molecule_id, ';'.join(_exp014_masked)))

@@ -11,7 +11,7 @@ import pandas as pd
 
 
 PROBES = ("A-TRAIN", "B-PUBCHEM", "C-GEN", "D-TOP1", "E-LIBGATE")
-PLACEHOLDER = "[Xe]"
+PLACEHOLDER = "C"
 REFERENCE = Path(
     "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/runs/full_control/submission.csv"
 )

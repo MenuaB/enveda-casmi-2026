@@ -10,6 +10,7 @@ import pandas as pd
 from experiments.exp014.exp014_probe import (
     CLASSES,
     PLACEHOLDER,
+    PLACEHOLDERS,
     candidate_class,
     complement_list,
     make_probe_lists,
@@ -48,19 +49,19 @@ def test_candidate_classes_are_disjoint_and_exhaustive():
 
 
 def test_mask_positions_preserve_rank_and_trim():
-    assert masked_positions(["CC", "CCC", "CCCC"], [False, True, False]) == [PLACEHOLDER, "CCC"]
-    assert masked_positions(["CC"], [False]) == [PLACEHOLDER]
+    assert masked_positions(["c1ccccc1", "CCc1ccccc1", "COc1ccccc1"], [False, True, False]) == [PLACEHOLDER, "CCc1ccccc1"]
+    assert masked_positions(["c1ccccc1"], [False]) == [PLACEHOLDER]
 
 
 def test_official_scorer_partition_top1_gate_and_xenon():
     score = official_scorer()
     base = [
-        ["CC", "CCC", "CCCC", "CCO"],
-        ["CO", "CCN", "CCCl"],
-        ["C=O", "CNC", "CCBr"],
-        ["C#N", "CCF", "CCI"],
-        ["c1ccccc1", "CCS"],
-        ["C1CC1", "CCP"],
+        ["c1ccccc1", "CCc1ccccc1", "COc1ccccc1", "CCOc1ccccc1"],
+        ["CCN(CC)CC", "CCOC(=O)C", "CC(=O)Nc1ccccc1"],
+        ["O=C(O)c1ccccc1", "NCCc1ccccc1", "Clc1ccccc1"],
+        ["Brc1ccccc1", "Fc1ccccc1", "Ic1ccccc1"],
+        ["C1CCC(CC1)O", "CCS(=O)(=O)C"],
+        ["C1CCCCC1", "CCP(=O)(C)C"],
     ]
     classes = [
         ["OTHER", "TRAIN", "PUBCHEM", "GEN"],
@@ -70,7 +71,7 @@ def test_official_scorer_partition_top1_gate_and_xenon():
         ["TRAIN", "OTHER"],
         ["PUBCHEM", "GEN"],
     ]
-    answers = ["CCC", "CO", "CCBr", "N#N", "c1ccccc1", "CCP"]
+    answers = ["CCc1ccccc1", "CCN(CC)CC", "Clc1ccccc1", "N#N", "C1CCC(CC1)O", "CCP(=O)(C)C"]
     solution = pd.DataFrame({"molecule_id": [f"m{i}" for i in range(len(base))], "smiles": answers})
     probes = {name: [] for name in ("A-TRAIN", "B-PUBCHEM", "C-GEN", "D-TOP1", "E-LIBGATE")}
     other, weak = [], []
@@ -102,8 +103,8 @@ def test_official_scorer_partition_top1_gate_and_xenon():
             one["molecule_id"] = one_solution.molecule_id
             class_total += score(one_solution, one, "molecule_id")
         assert class_total == score(one_solution, one_base, "molecule_id")
-    xenon = frame([[PLACEHOLDER] for _ in base])
-    assert score(solution, xenon, "molecule_id") == 0.0
+    fillers = frame([[PLACEHOLDERS[i]] for i in range(len(base))])
+    assert score(solution, fillers, "molecule_id") == 0.0
 
 
 def test_xenon_is_valid_but_duplicate_real_identities_are_not():
@@ -116,11 +117,13 @@ def test_xenon_is_valid_but_duplicate_real_identities_are_not():
         mol = Chem.MolFromSmiles(value)
         return Chem.MolToInchiKey(taut.Canonicalize(mol))[:14] if mol is not None else None
 
-    assert validate_probe_values([PLACEHOLDER, PLACEHOLDER, "CCO"], key)["placeholders"] == 2
+    filler_keys = [key(value) for value in PLACEHOLDERS]
+    assert len(filler_keys) == len(set(filler_keys)) == 24
+    assert validate_probe_values(["C", "CC", "CCO"], key)["placeholders"] == 3
     try:
         validate_probe_values(["CCO", "OCC"], key)
     except ValueError as error:
-        assert "duplicate real identity" in str(error)
+        assert "duplicate identity" in str(error)
     else:
         raise AssertionError("duplicate real identities were accepted")
 
