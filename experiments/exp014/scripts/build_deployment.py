@@ -91,7 +91,7 @@ _exp014_ids_sha = hashlib.sha256(
     json.dumps(EXP012_EXPECTED_IDS, separators=(',', ':')).encode()
 ).hexdigest()
 EXP014_FAST_COMMIT = (
-    'KAGGLE_IS_COMPETITION_RERUN' not in os.environ
+    os.environ.get('EXP014_FORCE_FULL') != '1'
     and _exp014_test_sha == EXP014_EXPECTED_TEST_SHA256
     and _exp014_ids_sha == EXP014_EXPECTED_IDS_SHA256
 )
@@ -110,7 +110,7 @@ if EXP014_FAST_COMMIT:
     json.dump(_exp014_fast_receipt, open('exp014_probe_receipt.json', 'w'), indent=2, sort_keys=True)
     print('EXP014 fast commit complete', _exp014_fast_receipt)
 else:
-    print('EXP014 full path selected', {{'rerun_env_present': 'KAGGLE_IS_COMPETITION_RERUN' in os.environ,
+    print('EXP014 full path selected', {{'force_full': os.environ.get('EXP014_FORCE_FULL') == '1',
           'canonical_test_sha256': _exp014_test_sha, 'molecule_ids_sha256': _exp014_ids_sha}})
 '''
 

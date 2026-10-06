@@ -64,8 +64,10 @@ def main() -> None:
     })
     if args.force_full:
         env["KAGGLE_IS_COMPETITION_RERUN"] = "1"
+        env["EXP014_FORCE_FULL"] = "1"
     else:
         env.pop("KAGGLE_IS_COMPETITION_RERUN", None)
+        env.pop("EXP014_FORCE_FULL", None)
     started = time.monotonic()
     with (output / "notebook.log").open("w") as log:
         process = subprocess.run([sys.executable, str(script)], cwd=output, env=env, stdout=log, stderr=subprocess.STDOUT, text=True)

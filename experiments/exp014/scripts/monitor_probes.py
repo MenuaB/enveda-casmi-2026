@@ -98,8 +98,13 @@ def main() -> None:
     assets = json.loads((PRIVATE / "assets/exp014-probe-assets/ASSET_MANIFEST.json").read_text())
     builds = {row["probe"]: row for row in build["builds"]}
     full = json.loads((PRIVATE / "runs/final_full_v2/run_state.json").read_text())
-    if full.get("status") != "complete" or full.get("notebook_sha256") != builds["A-TRAIN"]["notebook_sha256"]:
-        raise RuntimeError("exact final notebook lacks a complete local full rehearsal")
+    full_receipt = full.get("receipt", {})
+    fast = json.loads((PRIVATE / "runs/final_fast_v2/run_state.json").read_text())
+    if (full.get("status") != "complete" or full_receipt.get("path") != "full"
+            or full_receipt.get("unmasked_p_control_sha256") != "7ec17cf7edb2ead4c40d6a62cbd08fb3186dd1e2365e939980c7c11d749af0ed"):
+        raise RuntimeError("final scientific full path lacks a valid local rehearsal")
+    if fast.get("status") != "complete" or fast.get("notebook_sha256") != builds["A-TRAIN"]["notebook_sha256"]:
+        raise RuntimeError("current commit guard lacks an exact local fast-path rehearsal")
     state_path = EXP / "manifests/live_probes.json"
     ledger = EXP / "manifests/events_probes.jsonl"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"probes": {}, "scores": {}}

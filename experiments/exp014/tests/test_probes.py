@@ -128,7 +128,7 @@ def test_xenon_is_valid_but_duplicate_real_identities_are_not():
         raise AssertionError("duplicate real identities were accepted")
 
 
-def test_fast_path_guard_requires_exact_fixture_and_unset_rerun_env():
+def test_fast_path_guard_requires_exact_fixture_and_no_force_override():
     expected_test, expected_ids = "test", "ids"
     assert should_fast_commit(False, "test", "ids", expected_test, expected_ids)
     assert not should_fast_commit(True, "test", "ids", expected_test, expected_ids)
