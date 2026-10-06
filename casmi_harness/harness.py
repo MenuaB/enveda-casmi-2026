@@ -120,14 +120,18 @@ def twin_ok_spectra(ds, struct_mask):
     # spectra without a structure never enter a held-out set
     return m
 
+def _b(x): return x.fillna(False).astype(bool).to_numpy()
+
 def _first_cid(df): return df["first_cid"].to_numpy(dtype=float)
 
 def post_cutoff_mask(S, info):
     """structures that did not exist before the cutoff (not in old PubChem, COCONUT 2021/2022, LOTUS frozen, NPAtlas<=year)."""
     cid = _first_cid(S); c = info["cutoff_cid"]
-    pre = (cid <= c) | S["in_coconut_2021"].to_numpy() | S["in_coconut_2022"].to_numpy() | S["in_lotus_2022"].to_numpy()
+    # D-014: only structures with a PubChem deposition date after the cutoff count as post-cutoff; structures absent from PubChem
+    # (no CID) are undated and stay on the pre side (they are reported separately as the C3-absent diagnostic).
+    pre = ~(cid > c) | _b(S["in_coconut_2021"]) | _b(S["in_coconut_2022"]) | _b(S["in_lotus_2022"])
     npy = S["npatlas_year"].to_numpy(dtype=float)
-    pre |= S["in_npatlas"].to_numpy() & (npy <= info["cutoff_year"])
+    pre |= _b(S["in_npatlas"]) & (npy <= info["cutoff_year"])
     return ~pre
 
 def c3_query_mask(S, info):
@@ -136,7 +140,7 @@ def c3_query_mask(S, info):
 def post_cutoff_universe_mask(U, info):
     df = U.df
     cid = df["first_cid"].to_numpy(dtype=float); c = info["cutoff_cid"]
-    pre = (cid <= c) | df["in_coconut_2021"].to_numpy() | df["in_coconut_2022"].to_numpy() | df["in_lotus_2022"].to_numpy()
+    pre = ~(cid > c) | df["in_coconut_2021"].to_numpy() | df["in_coconut_2022"].to_numpy() | df["in_lotus_2022"].to_numpy()
     npy = df["npatlas_year"].to_numpy(dtype=float)
     pre |= df["in_npatlas"].to_numpy() & (npy <= info["cutoff_year"])
     return ~pre

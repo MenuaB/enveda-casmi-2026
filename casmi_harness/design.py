@@ -17,7 +17,9 @@ def np_threshold(st: pd.DataFrame):
     pos_s = s[member & ~np.isnan(s)]; neg_s = s[neg.to_numpy() & ~np.isnan(s)]
     grid = np.linspace(-3, 3, 241)
     J = [(pos_s >= t).mean() - (neg_s >= t).mean() for t in grid]
-    i = int(np.argmax(J))
+    # D-015: smallest threshold with false-positive rate <= 1% on the synthetic (Enamine-style) negatives; Youden's J alone (-0.52) admitted 6% of them.
+    ok = [k for k, t in enumerate(grid) if (neg_s >= t).mean() <= 0.0105]
+    i = ok[0] if ok else int(np.argmax(J))
     return float(grid[i]), dict(n_pos=int(len(pos_s)), n_neg=int(len(neg_s)), sens=float((pos_s >= grid[i]).mean()), fpr=float((neg_s >= grid[i]).mean()), J=float(J[i]))
 
 def assign_folds(group_keys: pd.Series, sizes: pd.Series | None, n_folds=5, acyclic_fallback: pd.Series | None = None):
