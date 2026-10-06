@@ -1,0 +1,67 @@
+"""ISO panel: truth + the 30 highest-B3-scoring same-formula candidates, frozen once (build_panel), then reused for every ranker.
+
+Frozen content per entry: structure, fold, 5 spectra draws for each count setting (packed row ids), and the 31 candidate keys.
+Metrics: top-1 accuracy among 31, pairwise accuracy (truth above each decoy), MRR, with bootstrap intervals over structures.
+"""
+from __future__ import annotations
+import json, os, time
+import numpy as np, pandas as pd
+from . import paths, scoring
+from .counts import draw_counts
+from .types import Candidates, Query
+
+ISO_PATH = os.path.join(paths.HARNESS, "iso_panel.parquet")
+
+def build_panel(H, b3, n_per_fold=100, seed=0, k=30):
+    ds = H.ds; S = ds.S; rng = np.random.default_rng(seed); rows = []
+    for f in range(ds.n_folds):
+        view = H.view("C2", f); view.audit(); b3.fit(view)
+        qs = view.query_structs
+        for panel in ("HOST", "EXT"):
+            qp = qs[S["panel"].to_numpy()[qs] == panel]
+            qp = rng.permutation(qp)
+            got = 0
+            for s in qp:
+                if got >= n_per_fold // 2: break
+                q, _ = H.make_query(int(s), 3, rng, view)
+                if q.n == 0: continue
+                c = H.candidates(q, view); truth = S["key"].to_numpy()[s]
+                form = S["formula"].to_numpy()[s]; same = np.where((c.U.df["formula"].to_numpy()[c.idx] == form) & (c.keys != truth))[0]
+                if len(same) < 5 or truth not in set(c.keys): continue
+                sub = Candidates(idx=c.idx[same], keys=c.keys[same], U=c.U)
+                order = np.asarray(b3.rank(q, sub))[:k]
+                rec = dict(sidx=int(s), fold=f, panel=panel, truth=truth, formula=form, decoys=list(sub.keys[order]), n_same_formula=int(len(same)))
+                for setting in (3, 6):
+                    pool = ds.spectra_of(int(s)); pool = pool[ds.s_query_ok[pool]]
+                    for d in range(5):
+                        n = int(draw_counts(1, float(setting), seed * 7919 + d * 31 + setting, [len(pool)])[0])
+                        rec[f"spec_c{setting}_d{d}"] = [int(x) for x in np.sort(np.random.default_rng(seed * 101 + d + setting).choice(pool, size=min(n, len(pool)), replace=False))]
+                rows.append(rec); got += 1
+        print("fold", f, len(rows), flush=True)
+    df = pd.DataFrame(rows); df.to_parquet(ISO_PATH); return df
+
+def evaluate_iso(H, ranker, counts=3, draws=5, tag=""):
+    """ranker.rank(query, candidates) over the 31 frozen candidates. Returns metrics by panel (HOST/EXT/ALL)."""
+    ds = H.ds; S = ds.S; P = ds.P; df = pd.read_parquet(ISO_PATH); recs = []
+    for f in sorted(df.fold.unique()):
+        view = H.view("C2", int(f)); ranker.fit(view)
+        for r in df[df.fold == f].itertuples():
+            keys = np.array([r.truth] + list(r.decoys)); idx = ds.U.key_idx.reindex(keys).to_numpy()
+            if np.isnan(idx).any(): continue
+            c = Candidates(idx=idx.astype(int), keys=keys, U=ds.U)
+            for d in range(draws):
+                pick = np.array(getattr(r, f"spec_c{int(counts)}_d{d}")); m = P.meta
+                mz, it = zip(*[P.peaks(i) for i in pick])
+                q = Query(qid=f"q{r.sidx}", mz=list(mz), inten=list(it), precursor_mz=m["precursor_mz"].to_numpy()[pick], adduct=list(ds.s_adduct[pick]),
+                          polarity=m["polarity"].to_numpy()[pick], ce_ev=m["ce_ev"].to_numpy()[pick], instrument=list(m["instrument_class"].to_numpy()[pick]),
+                          neutral_mass=ds.s_neutral[pick], source=list(ds.s_source[pick]))
+                order = np.asarray(ranker.rank(q, c)); rank = int(np.where(order == 0)[0][0]) + 1
+                recs.append(dict(sidx=r.sidx, panel=r.panel, draw=d, rank=rank, n=len(keys)))
+    R = pd.DataFrame(recs); out = {}
+    for name, g in [("ALL", R)] + [(p, R[R.panel == p]) for p in ("HOST", "EXT")]:
+        if g.empty: continue
+        per = g.groupby("sidx").agg(top1=("rank", lambda x: float((x == 1).mean())), pair=("rank", lambda x: float(((g.n.iloc[0] - x) / (g.n.iloc[0] - 1)).mean())),
+                                    rr=("rank", lambda x: float((1.0 / x).mean())))
+        out[name] = dict(n=int(len(per)), top1=scoring.bootstrap_ci(per.top1.to_numpy()), pairwise=scoring.bootstrap_ci(per.pair.to_numpy()), mrr=scoring.bootstrap_ci(per.rr.to_numpy()))
+    out["ranker"] = getattr(ranker, "name", str(ranker)); out["counts"] = counts; out["draws"] = draws; out["tag"] = tag
+    return out
