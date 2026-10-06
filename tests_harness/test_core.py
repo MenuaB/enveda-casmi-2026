@@ -58,3 +58,9 @@ def test_folds_deterministic_and_balanced():
     assert sizes.max() - sizes.min() < 100
     for grp in g.unique():   # a scaffold group never straddles folds
         assert f1[g == grp].nunique() == 1
+
+def test_universe_index_and_lazy_columns(fx):
+    U = fx["ds"].U
+    k = list(U.keys_of([0, 3, 7]))
+    assert list(U.index_of(k)) == [0, 3, 7] and U.index_of(["ZZZZZZZZZZZZZZ"])[0] == -1
+    assert list(U.df["smiles"].to_numpy()[np.array([0, 3])]) == [U.smiles_of([0])[0], U.smiles_of([3])[0]]

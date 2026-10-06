@@ -53,7 +53,7 @@ class RegimeView:
                 self.train_struct_mask = ~twin_ok
                 if regime == "C3-del":
                     qk = set(S["key"].to_numpy()[self.query_structs])
-                    self.universe_exclude = U.df["key"].isin(qk).to_numpy()
+                    self.universe_exclude = np.zeros(len(U), dtype=bool); ii = U.index_of(sorted(qk)); self.universe_exclude[ii[ii >= 0]] = True
         elif regime == "C3-time":
             info = json.load(open(C3_CUTOFF_FILE)); self.cutoff = info
             post = post_cutoff_mask(S, info)
@@ -105,7 +105,7 @@ class RegimeView:
         if (self.train_struct_mask & q).any(): raise LeakageError("query structure in training structures")
         if self.regime in ("C3-del", "C3-time"):
             ex = self.universe_exclude
-            qkeys = ds.U.key_idx.reindex(S["key"].to_numpy()[self.query_structs]).dropna().astype(int).to_numpy()
+            qkeys = ds.U.index_of(S["key"].to_numpy()[self.query_structs]); qkeys = qkeys[qkeys >= 0]
             if len(qkeys) and not ex[qkeys].all(): raise LeakageError(f"{self.regime}: query structure present in candidate universe")
         if self.regime == "C3-time":
             info = self.cutoff; post = post_cutoff_mask(S, info)
@@ -172,7 +172,7 @@ class Harness:
     def candidates(self, q, view):
         masses = np.unique(np.round(q.neutral_mass[~np.isnan(q.neutral_mass)], 5))
         idx = self.ds.U.candidates(masses, 10.0, view.universe_exclude)
-        return Candidates(idx=idx, keys=self.ds.U.keys[idx], U=self.ds.U)
+        return Candidates(idx=idx, keys=self.ds.U.keys_of(idx), U=self.ds.U)
 
     def evaluate(self, ranker, regime, panel, counts=3.0, draws=5, folds=None, max_queries=None, seed=0, scorer="official", tag=""):
         t0 = time.time(); ds = self.ds; S = ds.S
@@ -232,8 +232,7 @@ def summarize(df, ds, regime, panel, counts, draws, scorer="official"):
         per_draw = []
         for d, g in df.groupby("draw"):
             truth = {f"m{i}": S["smiles"].to_numpy()[s] for i, s in enumerate(g.sidx)}
-            smi_of = ds.U.df["smiles"].to_numpy(); kidx = ds.U.key_idx
-            ranked = {f"m{i}": [smi_of[kidx[k]] for k in t] for i, t in enumerate(g.top25)}
+            ranked = {f"m{i}": list(ds.U.smiles_of(ds.U.index_of(list(t)))) if len(t) else [] for i, t in enumerate(g.top25)}
             per_draw.append(scoring.official_mrr(truth, ranked))
         out["mrr_official_draws"] = per_draw; out["mrr_official"] = float(np.mean(per_draw))
         out["mrr_parity_gap"] = float(abs(out["mrr_official"] - float(df.groupby("draw").rr.mean().mean())))

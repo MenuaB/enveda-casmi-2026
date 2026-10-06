@@ -9,6 +9,7 @@ import os, json, time
 import numpy as np
 from numba import njit
 from . import paths
+from rdkit import RDLogger; RDLogger.DisableLog("rdApp.*")
 from .adducts import TEST_LIKE
 
 NFRAG, NLOSS, FRAG0 = 1200, 600, 50.0

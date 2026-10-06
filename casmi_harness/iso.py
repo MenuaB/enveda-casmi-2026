@@ -46,7 +46,7 @@ def evaluate_iso(H, ranker, counts=3, draws=5, tag=""):
     for f in sorted(df.fold.unique()):
         view = H.view("C2", int(f)); ranker.fit(view)
         for r in df[df.fold == f].itertuples():
-            keys = np.array([r.truth] + list(r.decoys)); idx = ds.U.key_idx.reindex(keys).to_numpy()
+            keys = np.array([r.truth] + list(r.decoys)); idx = ds.U.index_of(keys).astype(float); idx[idx < 0] = np.nan
             if np.isnan(idx).any(): continue
             c = Candidates(idx=idx.astype(int), keys=keys, U=ds.U)
             for d in range(draws):
