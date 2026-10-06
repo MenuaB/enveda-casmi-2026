@@ -125,12 +125,62 @@ class B2Fingerprint:
         with torch.no_grad():
             z = self.net(torch.from_numpy(np.stack(rows)).to(self.device)).float().mean(0)
         return z.cpu().numpy()
-    def rank(self, q, c):
-        import torch
-        z = self.encode(q); df = c.U.df
-        sm = df["smiles"].to_numpy()[c.idx]
+    def loglik(self, q, c):
+        z = self.encode(q); sm = c.U.df["smiles"].to_numpy()[c.idx]
         F = self._fps(list(c.keys), list(sm))
         lp = -np.logaddexp(0, -z); ln = -np.logaddexp(0, z)
-        ll = F @ lp + (1 - F) @ ln
+        return F @ lp + (1 - F) @ ln
+    def rank(self, q, c):
         from .baselines import tiebreak
-        return np.argsort(-(ll + tiebreak(c.keys)), kind="stable")
+        return np.argsort(-(self.loglik(q, c) + tiebreak(c.keys)), kind="stable")
+
+def val_structures(view):
+    """The 2% structure-disjoint validation split used when training B2 for this view (must mirror train_b2.py)."""
+    ds = view.ds; rows = np.where(view.train_spectra_mask() & ds.s_query_ok)[0]
+    us = np.unique(ds.s_struct[rows]); rng = np.random.default_rng(0)
+    return np.array(sorted(rng.choice(us, size=max(1, len(us) // 50), replace=False)))
+
+def prior_features(c):
+    from .baselines import prior_score
+    pm, pa, sd = c.feature("pmid"), c.feature("patent"), c.feature("sid")
+    cid = c.feature("first_cid").astype(float); cid = np.where(np.isnan(cid), 2e8, cid)
+    return np.stack([np.log1p(pm), np.log1p(pa), np.log1p(sd), c.feature("in_coconut_2026").astype(float), -np.log10(cid)], axis=1)
+
+class B3Fusion(B2Fingerprint):
+    """B2 log-likelihood + prior features; weights fit by listwise softmax regression on the B2 validation structures
+    (held out of B2 training, so their B2 scores are not overfit). Truth + 300 random in-window decoys per calibration query."""
+    name = "B3_fp_plus_prior"
+    def __init__(self, *a, n_cal=1500, n_decoys=300, **k):
+        super().__init__(*a, **k); self.n_cal, self.n_decoys = n_cal, n_decoys; self.w = None; self._cache = {}
+    def fit(self, view):
+        import torch
+        super().fit(view)
+        ck = (view.regime, view.fold)
+        if ck in self._cache: self.w = self._cache[ck]; return
+        from .harness import Harness
+        from .types import Candidates
+        H = Harness(view.ds); ds = view.ds; S = ds.S; rng = np.random.default_rng(1)
+        vs = val_structures(view); vs = vs[S["np_like"].to_numpy()[vs] & (S["n_query_spectra"].to_numpy()[vs] > 0) & S["mass"].between(157, 1159).to_numpy()[vs]]
+        vs = rng.permutation(vs)[: self.n_cal]
+        X, T = [], []
+        for s in vs:
+            q, _ = H.make_query(int(s), 3, rng, view)
+            if q.n == 0: continue
+            c = H.candidates(q, view); truth = S["key"].to_numpy()[s]
+            pos = np.where(c.keys == truth)[0]
+            if len(pos) == 0 or len(c) < 2: continue
+            pick = np.unique(np.concatenate([pos, rng.choice(len(c), size=min(self.n_decoys, len(c)), replace=False)]))
+            c2 = Candidates(idx=c.idx[pick], keys=c.keys[pick], U=c.U)
+            ll = self.loglik(q, c2); f = prior_features(c2)
+            X.append(np.concatenate([ll[:, None], f], axis=1).astype(np.float32)); T.append(int(np.where(c2.keys == truth)[0][0]))
+        w = torch.zeros(1 + 5, requires_grad=True); w.data[0] = 1.0
+        Xs = [torch.from_numpy(x) for x in X]; opt = torch.optim.LBFGS([w], lr=0.5, max_iter=100)
+        def closure():
+            opt.zero_grad(); loss = sum(torch.nn.functional.cross_entropy((x @ w)[None], torch.tensor([t])) for x, t in zip(Xs, T)) / len(Xs) + 1e-3 * (w ** 2).sum()
+            loss.backward(); return loss
+        opt.step(closure); self.w = w.detach().numpy(); self._cache[ck] = self.w
+        self.cal_info = dict(n=len(X), w=self.w.tolist())
+    def rank(self, q, c):
+        from .baselines import tiebreak
+        x = np.concatenate([self.loglik(q, c)[:, None], prior_features(c)], axis=1)
+        return np.argsort(-(x @ self.w + tiebreak(c.keys)), kind="stable")

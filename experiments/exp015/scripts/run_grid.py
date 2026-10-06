@@ -7,8 +7,8 @@ from casmi_harness import baselines, paths
 name, bl, regs, panels, counts, draws, maxq = sys.argv[1:8]
 H = Harness(); out = []
 for b in bl.split(","):
-    if b == "B2":
-        from casmi_harness.b2 import B2Fingerprint; r = B2Fingerprint()
+    if b in ("B2", "B3"):
+        from casmi_harness import b2; r = b2.B2Fingerprint() if b == "B2" else b2.B3Fusion()
     else: r = {"B0": baselines.B0Library, "B1": baselines.B1Prior}[b]()
     for reg in regs.split(","):
         for p in panels.split(","):
