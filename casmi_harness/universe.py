@@ -41,6 +41,9 @@ class Universe:
         path = path or os.path.join(paths.UNIVERSE, "universe.parquet")
         self.path = path
         self.tbl = pq.read_table(path, columns=columns or COLS)
+        for nm in ("smiles", "formula"):   # large_string: take() on >2 GB of strings overflows int32 offsets
+            if nm in self.tbl.column_names:
+                i = self.tbl.column_names.index(nm); self.tbl = self.tbl.set_column(i, nm, self.tbl.column(i).cast(pa.large_string()))
         self.df = ColumnStore(self.tbl)
         self.mass = self.tbl.column("mass").to_numpy()
         assert np.all(np.diff(self.mass) >= 0), "universe must be sorted by mass"
