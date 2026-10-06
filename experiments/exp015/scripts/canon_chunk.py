@@ -25,6 +25,9 @@ def work(line):
     if mass < MMIN or mass > MMAX:
         return None
     stripped = Chem.MolToSmiles(mol, isomericSmiles=False)
+    nfrag = len(Chem.GetMolFrags(mol))
+    if nfrag > 1:   # D-012: salts/mixtures are never candidates; skip the expensive tautomer step (key stays null)
+        return (int(cid), None, stripped, rdMolDescriptors.CalcMolFormula(mol), mass, nfrag, Chem.GetFormalCharge(mol), "multi_frag_skipped")
     key = _key_from_stripped(stripped, TIMEOUT)
     flag = "" if key else "canon_fail"
     return (int(cid), key, stripped, rdMolDescriptors.CalcMolFormula(mol), mass,

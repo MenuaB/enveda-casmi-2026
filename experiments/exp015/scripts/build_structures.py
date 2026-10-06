@@ -20,7 +20,7 @@ def f(smi):
     return (sc, murcko_generic_key(smi))
 if __name__ == "__main__":
     out = paths.HARNESS; os.makedirs(out, exist_ok=True)
-    pk = pd.read_parquet(paths.ART + "/packed_v1/meta.parquet", columns=["official_key", "source", "instrument_class", "polarity", "adduct", "flag_adduct_bad", "flag_isf", "adduct_alt", "spec_id", "precursor_mz"])
+    pk = pd.read_parquet(__import__("casmi_harness.packed",fromlist=["x"]).PACKED + "/meta.parquet", columns=["official_key", "source", "instrument_class", "polarity", "adduct", "flag_adduct_bad", "flag_isf", "adduct_alt", "spec_id", "precursor_mz"])
     uni = pd.read_parquet(paths.UNIVERSE + "/universe.parquet", columns=["key", "smiles", "formula", "mass", "n_frag", "first_cid", "first_date", "pmid", "patent", "sid", "in_coconut_2026", "in_coconut_2022", "in_coconut_2021", "in_lotus_2022", "in_npatlas", "npatlas_year", "in_pubchemlite", "in_pubchem"])
     keys = pk.official_key.dropna().unique()
     st = pd.DataFrame({"key": keys}).merge(uni, on="key", how="left")

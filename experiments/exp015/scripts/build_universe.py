@@ -11,17 +11,18 @@ con = duckdb.connect(A + "/tmp/universe.duckdb"); con.execute("PRAGMA threads=%s
 t0 = time.time()
 def log(m): print(f"[{time.time()-t0:6.0f}s] {m}", flush=True)
 def tsv(f, cols):
-    return f"read_csv('{f}', delim='\t', header=false, columns={cols}, quote='', escape='', parallel=true)"
+    c = "{" + ", ".join(f"'{k}': '{v}'" for k, v in cols.items()) + "}"
+    return f"read_csv('{f}', delim='\t', header=false, columns={c}, quote='', escape='', parallel=true)"
 con.execute(f"CREATE OR REPLACE TABLE pc AS SELECT cid, key, smiles, formula, mass, n_frag, charge FROM read_parquet('{A}/pubchem_keys/*.parquet') WHERE key IS NOT NULL"); log("pc loaded")
 print(con.execute("select count(*), count(distinct key) from pc").fetchall(), flush=True)
 if PROV:
     for t_ in ("c_pmid", "c_pat", "c_sid"): con.execute(f"CREATE OR REPLACE TABLE {t_} AS SELECT 0::BIGINT cid, 0::BIGINT n WHERE false")
     con.execute("CREATE OR REPLACE TABLE c_date AS SELECT 0::BIGINT cid, NULL::DATE d WHERE false")
 else:
-  con.execute(f"CREATE OR REPLACE TABLE c_pmid AS SELECT cid, count(distinct pmid) n FROM {tsv(E+'/pubchem_CID-PMID/CID-PMID.gz', \"{'cid':'BIGINT','pmid':'BIGINT','c':'BIGINT'}\")} GROUP BY cid"); log("pmid")
-  con.execute(f"CREATE OR REPLACE TABLE c_pat AS SELECT cid, count(distinct pid) n FROM {tsv(E+'/pubchem_CID-Patent/CID-Patent.gz', \"{'cid':'BIGINT','pid':'VARCHAR'}\")} GROUP BY cid"); log("patent")
-  con.execute(f"CREATE OR REPLACE TABLE c_sid AS SELECT cid, count(distinct sid) n FROM {tsv(E+'/pubchem_CID-SID/CID-SID.gz', \"{'cid':'BIGINT','sid':'BIGINT','c':'VARCHAR'}\")} GROUP BY cid"); log("sid")
-  con.execute(f"CREATE OR REPLACE TABLE c_date AS SELECT cid, try_cast(d as DATE) d FROM {tsv(E+'/pubchem_CID-Date/CID-Date.gz', \"{'cid':'BIGINT','d':'VARCHAR'}\")}"); log("date")
+  con.execute(f"CREATE OR REPLACE TABLE c_pmid AS SELECT cid, count(distinct pmid) n FROM {tsv(E+'/pubchem_CID-PMID/CID-PMID.gz', {'cid':'BIGINT','pmid':'BIGINT','c':'BIGINT'})} GROUP BY cid"); log("pmid")
+  con.execute(f"CREATE OR REPLACE TABLE c_pat AS SELECT cid, count(distinct pid) n FROM {tsv(E+'/pubchem_CID-Patent/CID-Patent.gz', {'cid':'BIGINT','pid':'VARCHAR'})} GROUP BY cid"); log("patent")
+  con.execute(f"CREATE OR REPLACE TABLE c_sid AS SELECT cid, count(distinct sid) n FROM {tsv(E+'/pubchem_CID-SID/CID-SID.gz', {'cid':'BIGINT','sid':'BIGINT','c':'VARCHAR'})} GROUP BY cid"); log("sid")
+  con.execute(f"CREATE OR REPLACE TABLE c_date AS SELECT cid, try_cast(d as DATE) d FROM {tsv(E+'/pubchem_CID-Date/CID-Date.gz', {'cid':'BIGINT','d':'VARCHAR'})}"); log("date")
 con.execute("""CREATE OR REPLACE TABLE pcu AS
  SELECT key, arg_min(smiles, cid) smiles, arg_min(formula, cid) formula, arg_min(mass, cid) mass, arg_min(n_frag, cid) n_frag, arg_min(charge, cid) charge,
         min(cid) first_cid, count(*) n_cids,
@@ -37,10 +38,11 @@ con.execute(f"""CREATE OR REPLACE TABLE npf AS SELECT k.key,
  FROM read_parquet('{A}/np_src_rows.parquet') r JOIN npk k ON r.uidx = k.uidx GROUP BY k.key""")
 con.execute("CREATE OR REPLACE TABLE npu AS SELECT key, any_value(stripped) smiles, any_value(formula) formula, any_value(mass) mass, any_value(n_frag) n_frag, any_value(charge) charge FROM npk GROUP BY key"); log("np sources")
 # spectra-store structures
-con.execute(f"""CREATE OR REPLACE TABLE spk AS SELECT official_key key, any_value(smiles) smiles, any_value(formula) formula, any_value(neutral_mass) mass, count(*) n_spectra
-   FROM read_parquet('{paths.SPECTRA}/*.parquet') WHERE official_key IS NOT NULL AND filename NOT LIKE '%keymap%' GROUP BY official_key""", ) if False else None
-con.execute(f"""CREATE OR REPLACE TABLE spk AS SELECT official_key key, any_value(smiles) smiles, any_value(formula) formula, any_value(neutral_mass) mass, count(*) n_spectra
-   FROM read_parquet(['{paths.SPECTRA}/train_*.parquet','{paths.SPECTRA}/massbank.parquet'] ) WHERE official_key IS NOT NULL GROUP BY official_key"""); log("spectra keys")
+import glob
+sp_files = sorted(f for f in glob.glob(paths.SPECTRA + "/*.parquet") if "keymap" not in f)
+if os.environ.get("SPECTRA_GLOB"): sp_files = sorted(glob.glob(os.environ["SPECTRA_GLOB"]))
+con.execute(f"""CREATE OR REPLACE TABLE spk AS SELECT official_key AS "key", any_value(smiles) smiles, any_value(formula) formula, any_value(neutral_mass) mass, count(*) n_spectra
+   FROM read_parquet({sp_files!r}) WHERE official_key IS NOT NULL GROUP BY official_key"""); log("spectra keys")
 con.execute("""CREATE OR REPLACE TABLE uni AS
  WITH allk AS (SELECT key FROM pcu2 UNION SELECT key FROM npu UNION SELECT key FROM spk)
  SELECT a.key,

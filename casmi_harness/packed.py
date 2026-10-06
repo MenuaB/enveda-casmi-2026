@@ -8,7 +8,7 @@ import glob, os
 import numpy as np, pyarrow.parquet as pq
 from . import paths
 
-PACKED = os.path.join(paths.ART, "packed_v1")
+PACKED = os.environ.get("CASMI_PACKED", os.path.join(paths.ART, "packed_v1"))
 META_COLS = ["spec_id", "source", "official_key", "formula", "neutral_mass", "polarity", "adduct", "instrument_class",
              "precursor_mz", "ce_ev", "adduct_err_ppm", "adduct_alt", "flag_adduct_bad", "flag_isf", "flag_dup_conflict", "peak_hash", "shipped_key14"]
 
