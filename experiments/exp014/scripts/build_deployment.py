@@ -97,7 +97,7 @@ EXP014_FAST_COMMIT = (
 )
 if EXP014_FAST_COMMIT:
     import shutil as _exp014_shutil
-    _exp014_fixture = EXP014_ASSET_ROOT / 'fixture' / f'probe_{{EXP014_PROBE}}.csv'
+    _exp014_fixture = EXP014_ASSET_ROOT / f'probe_{{EXP014_PROBE}}.csv'
     if not _exp014_fixture.is_file():
         raise RuntimeError(f'EXP014 fast-path fixture is absent: {{_exp014_fixture}}')
     _exp014_shutil.copyfile(_exp014_fixture, 'submission.csv')

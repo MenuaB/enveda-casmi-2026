@@ -4,7 +4,7 @@
     "files": 7,
     "fixture_complete": true,
     "fixture_source_run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/runs/bootstrap_full_v2",
-    "manifest_sha256": "8b2874f45930d1fd83ae3f0a3483db5aea2a23cdd719bd32cc70512b03187e9c",
+    "manifest_sha256": "c7405fc205bc3e2d5d61600318146366bf62ecaf83d48063494491d85470da17",
     "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/assets/exp014-probe-assets",
     "slug": "menoobedrosian/exp014-probe-assets"
   },

@@ -28,8 +28,6 @@ def main() -> None:
     receipt = json.loads((run / "exp014_probe_receipt.json").read_text())
     if receipt.get("status") != "ok" or receipt.get("path") != "full":
         raise RuntimeError("source run is not a complete full-path rehearsal")
-    fixture = ASSET / "fixture"
-    fixture.mkdir(parents=True, exist_ok=True)
     files = {}
     for name in ("train_keys.txt", "TRAIN_KEYS.json"):
         path = ASSET / name
@@ -38,7 +36,9 @@ def main() -> None:
         source = run / f"probe_{probe}.csv"
         if digest(source) != receipt["probe_sha256"][probe]:
             raise RuntimeError(f"rehearsal probe hash mismatch: {probe}")
-        target = fixture / source.name
+        # Kaggle archives dataset subdirectories instead of mounting them as
+        # directories, so fast-path fixtures must live at the dataset root.
+        target = ASSET / source.name
         shutil.copyfile(source, target)
         files[str(target.relative_to(ASSET))] = {"bytes": target.stat().st_size, "sha256": digest(target)}
     manifest = {
