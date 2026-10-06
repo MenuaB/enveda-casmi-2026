@@ -162,8 +162,8 @@ def stage_e180(workers):
     allsmi = pq.read_table(tmp, columns=["smiles"]).column(0).to_pylist()
     km = key_map(allsmi, workers); del allsmi
     idx = 0
-    for g in range(f.num_row_groups):
-        t = f.read_row_group(g, columns=["title", "pepmass", "adduct", "collision_energies", "instrument", "ionmode", "smiles", "mzs", "intensities", "inchikey"]).to_pydict()
+    for g, batch in enumerate(f.iter_batches(batch_size=25000, columns=["title", "pepmass", "adduct", "collision_energies", "instrument", "ionmode", "smiles", "mzs", "intensities", "inchikey"])):
+        t = batch.to_pydict()
         rows = []
         for i in range(len(t["title"])):
             stats["rows"] += 1

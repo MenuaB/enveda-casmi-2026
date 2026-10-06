@@ -1,0 +1,642 @@
+{
+ "items": [
+  {
+   "item": "coconut_2021",
+   "status": "use",
+   "licence": "CC-BY-4.0",
+   "evidence": "Zenodo 5336447 / 7704937 metadata",
+   "bytes": 307268037,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "COCONUT4MetFrag_april.csv",
+     "bytes": 123744409,
+     "sha256": "dfb882a3e6fac75e4932baae857106b396114fd9a21b64cc2e811a7642d172ab"
+    },
+    {
+     "file": "COCONUT_Jan2022.csv",
+     "bytes": 183523628,
+     "sha256": "bbb12fdbb4d71204b255a7246853e48492ff2d415507a7fd0a35c75e906fe661"
+    }
+   ]
+  },
+  {
+   "item": "coconut_latest",
+   "status": "use",
+   "licence": "CC-BY-4.0",
+   "evidence": "COCONUT download page; host allowed COCONUT (CI-031)",
+   "bytes": 1024803857,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "coconut_csv-10-2026.zip",
+     "bytes": 247959854,
+     "sha256": "95a0525b11a334389ceebb941d0a8ee9446892fccf4f8ff78d2184efc1c974ea"
+    },
+    {
+     "file": "coconut_sdf_2d-10-2026.zip",
+     "bytes": 776844003,
+     "sha256": "9997853cfbda9e72e0c70cfdb4683b1770b194633aec947369560851b8d088ab"
+    }
+   ]
+  },
+  {
+   "item": "enveda180",
+   "status": "use",
+   "licence": "CC-BY-4.0",
+   "evidence": "Zenodo 21346580 metadata; host-approved (CI-031)",
+   "bytes": 3005135717,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "enveda-180-filtered.parquet.gz",
+     "bytes": 366300248,
+     "sha256": "f75d97dd6c946fd5b641337d018408839f2a00fe62c0cc0c92aa7e88a0bb8182"
+    },
+    {
+     "file": "enveda-180.parquet.gz",
+     "bytes": 2638835469,
+     "sha256": "55ffa7d96a9c1898d874eec1019184f1f2762cc3e35cdcaaa02a74af3706bf58"
+    }
+   ]
+  },
+  {
+   "item": "gnps",
+   "status": "unreviewed",
+   "licence": "CC0",
+   "evidence": "GNPS-LIBRARY (16159 spectra, library_membership=GNPS-LIBRARY). Per GNPS docs (ccms-ucsd.github.io/GNPSDocumentation/browselibraries & spectrumcuration): reference spectra contributed directly to GNPS are CC0 by default; records carry no licence field in this export.",
+   "bytes": 589573159,
+   "n_files": 1,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "GNPS-LIBRARY.json",
+     "bytes": 589573159,
+     "sha256": "44453908053a9f4fc4d8b649264edac79c96bbb2c05100e29bc5da22c086fa04"
+    }
+   ]
+  },
+  {
+   "item": "lotus_frozen",
+   "status": "use",
+   "licence": "CC-BY-4.0 (Zenodo 7534062; LOTUS data are CC0 at source)",
+   "evidence": "Zenodo 7534062 metadata",
+   "bytes": 303761978,
+   "n_files": 1,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "validated_referenced_structure_organism_pairs.tsv.gz",
+     "bytes": 303761978,
+     "sha256": "7d8f29ceb06900b8b469ca6eaa624b2fee179e62a8ac6c49ceb2ca19be0d254b"
+    }
+   ]
+  },
+  {
+   "item": "massbank_2026.03",
+   "status": "use-filtered",
+   "licence": "per record; kept CC0, CC-BY-4.0, CC-BY-SA-4.0 only",
+   "evidence": "licence field of each record in MassBank.json; dropped counts in spectra_v1/massbank_dropped_by_licence.json",
+   "bytes": 671797367,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "MassBank.json",
+     "bytes": 534488171,
+     "sha256": "104444a8e9b0c04443b8443e89b483f1c3ef9f1647b58fc332f7ae2b1dbf86dd"
+    },
+    {
+     "file": "MassBank_NISTformat.msp",
+     "bytes": 137309196,
+     "sha256": "cf49e1b293f1c8c1b4a645123638826eea70db656bd76e09ea0c47a1a56fc269"
+    }
+   ]
+  },
+  {
+   "item": "massspecgym",
+   "status": "use",
+   "licence": "MIT (HF dataset card); host allowed MassSpecGym (CI-031)",
+   "evidence": "HF roman-bushuiev/MassSpecGym card; underlying spectra from open libraries - no NIST (host-confirmed)",
+   "bytes": 1203322398,
+   "n_files": 5,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "MassSpecGym.tsv",
+     "bytes": 262334768,
+     "sha256": "0c9cc50450def3f0d4fe2dc09dea1105fc15e635db8c6656bc3e3be37a3bcd95"
+    },
+    {
+     "file": "MassSpecGym1.5.tsv",
+     "bytes": 261197365,
+     "sha256": "50cfdd1d22f79543c59555f9ce43c6893bd788a19a42b21fb4e2e3a54673c06a"
+    },
+    {
+     "file": "MassSpecGym.mgf",
+     "bytes": 309138720,
+     "sha256": "3c3aabf929df79ad54bb5bd4ed542d139e6aad9d78ebf6198ed47d94fa72af2e"
+    },
+    {
+     "file": "MassSpecGym_retrieval_candidates_formula.json",
+     "bytes": 370650823,
+     "sha256": "209f59f532752e10c4457a61a208d8b3fc1dc03cacfe3a05f5eb20a23b7b6d05"
+    },
+    {
+     "file": "README.md",
+     "bytes": 722,
+     "sha256": "99472afb6f96a7af3bf70cf4d04e4675e40d97fae2f26d5334bf5714fbbaf0b1"
+    }
+   ]
+  },
+  {
+   "item": "mona",
+   "status": "unreviewed",
+   "licence": null,
+   "evidence": "MoNA predefined JSON exports via GET /rest/downloads/retrieve/<id> (HEAD returns 401, GET works)",
+   "bytes": 127140143,
+   "n_files": 3,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "./MoNA-export-CASMI_2012-json.zip",
+     "bytes": 21591,
+     "sha256": "797e7acc218eae771aa11aebb39e2439f30a438fcbd305745616e7cee634d17c"
+    },
+    {
+     "file": "./MoNA-export-MSnLib-json.zip",
+     "bytes": 126461920,
+     "sha256": "7404a80a288735728949786c67c8c9c2331571c07367a14490cfb70e5634719b"
+    },
+    {
+     "file": "./MoNA-export-CASMI_2016-json.zip",
+     "bytes": 656632,
+     "sha256": "7021cfba39de94f170d116af76243c42dbe1f8dec2defda0c506c967f23b0e7e"
+    }
+   ]
+  },
+  {
+   "item": "npatlas",
+   "status": "use",
+   "licence": "CC-BY-4.0",
+   "evidence": "NPAtlas download page / publications (CC BY 4.0)",
+   "bytes": 509244851,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "NPAtlas_download.tsv",
+     "bytes": 33671731,
+     "sha256": "4fa5ce93cf5e271d65649f7f5c40e031b1e3d59144cb50c12c5fc9ee041cc72b"
+    },
+    {
+     "file": "NPAtlas_download.json",
+     "bytes": 475573120,
+     "sha256": "4680176ca976a180cffd6496136e4efe214174d91eff711e98ea238bf0a52ac6"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-Date",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 330396207,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-Date.gz",
+     "bytes": 330396161,
+     "sha256": "5581a74317b3d5ac11e61e3cdb326975c90b3184365f61bcd5671740d6977255"
+    },
+    {
+     "file": "CID-Date.gz.md5",
+     "bytes": 46,
+     "sha256": "7327d8e423d7f98759f640b0aadb2bcdd8df6fef903c763455730e71dbfac6fb"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-InChI-Key",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 7370358481,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-InChI-Key.gz",
+     "bytes": 7370358430,
+     "sha256": "f92fd592dc5b05db67a52e6c3f2859e9538d554b4f7633ae31d6dca9da0507ff"
+    },
+    {
+     "file": "CID-InChI-Key.gz.md5",
+     "bytes": 51,
+     "sha256": "6bda146079b7f585e51352b76a17ec4427e6605ed5c34273c8e1634233bdf18a"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-Mass",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 1391793110,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-Mass.gz",
+     "bytes": 1391793064,
+     "sha256": "43ccb9bb6bd80d0b917cc29292e35c78fbbb6d10ee9b9892d08397f5b411ff70"
+    },
+    {
+     "file": "CID-Mass.gz.md5",
+     "bytes": 46,
+     "sha256": "25d70e31c2c834b3961bf8911ac56bce810eec248eed777e157b52bdefdeea44"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-PMID",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 326400634,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-PMID.gz",
+     "bytes": 326400588,
+     "sha256": "33609732d13169c1b2a4d6eb6189035a0def31ccf3ca8d6f5f86bded46f82a89"
+    },
+    {
+     "file": "CID-PMID.gz.md5",
+     "bytes": 46,
+     "sha256": "991ba788d8838cdf5df0230890cd213d30816471a43db4e546c8fdc823f23cdc"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-Patent",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 6555841807,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-Patent.gz",
+     "bytes": 6555841759,
+     "sha256": "49d4ef048e34142964fd470ab4570444c7781c576d06cf90e43f348f9f06d10c"
+    },
+    {
+     "file": "CID-Patent.gz.md5",
+     "bytes": 48,
+     "sha256": "08dd98d4577f66beb084758955451c20f0051fa54d98b07d1789bb07db0c1588"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-SID",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 2024281616,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-SID.gz",
+     "bytes": 2024281571,
+     "sha256": "5cb91258903ecd43663e78eda1d17d5ee83d2d290f9399ddcc7cc5c744cd989e"
+    },
+    {
+     "file": "CID-SID.gz.md5",
+     "bytes": 45,
+     "sha256": "29c801792af96c74f63727594552f1572dac702a4def8e245621aa173e1b76cb"
+    }
+   ]
+  },
+  {
+   "item": "pubchem_CID-SMILES",
+   "status": "use",
+   "licence": "PubChem: US-government public domain (NCBI data policy)",
+   "evidence": "https://pubchem.ncbi.nlm.nih.gov/docs/downloads ; host allowed PubChem for retrieval (CI-031)",
+   "bytes": 1486837383,
+   "n_files": 2,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "CID-SMILES.gz",
+     "bytes": 1486837335,
+     "sha256": "36b683a59272b196ed7ece140903a249f7df475a06c312c963a5c761f1037f1a"
+    },
+    {
+     "file": "CID-SMILES.gz.md5",
+     "bytes": 48,
+     "sha256": "3ffa8668d1b5109b0fb416c2bd7bf8120388f10a31ac0a1c69f146fa659be48c"
+    }
+   ]
+  },
+  {
+   "item": "pubchemlite_20260828",
+   "status": "use",
+   "licence": "CC-BY-4.0",
+   "evidence": "Zenodo 22143400 metadata",
+   "bytes": 199680834,
+   "n_files": 1,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "PubChemLite_exposomics_20260828.csv",
+     "bytes": 199680834,
+     "sha256": "ca8b89045f57b50702ef917d6a7713453972034e5b92fd33e59ec1d03ff7b1ce"
+    }
+   ]
+  },
+  {
+   "item": "quarantine/mona",
+   "status": "quarantine",
+   "licence": null,
+   "evidence": "MoNA predefined JSON exports via GET /rest/downloads/retrieve/<id> (HEAD returns 401, GET works)",
+   "bytes": 391593563,
+   "n_files": 39,
+   "access_date": "2026-10-06",
+   "files": [
+    {
+     "file": "../quarantine/mona/MoNA-export-Human_Plasma_Quant-json.zip",
+     "bytes": 17644,
+     "sha256": "0e45ae83f92a2c92905ac0fdc5727482a5f4e9bfb3f09112210504827638c96e"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-QiaoLab_PGN-json.zip",
+     "bytes": 2751971,
+     "sha256": "078147942ea788a1afafd9a3def5fd2c48e0e45b7dcab1e3719c6a9b629ff6a1"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Acylcarnitine_and_Conjugated_Acylcarnitine_Library-json.zip",
+     "bytes": 2667365,
+     "sha256": "fdeccfda82e686a7f3f9976bb8752ea6e92caa303eaed00b50a04bbe83104073"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU_RP_POS-json.zip",
+     "bytes": 40718,
+     "sha256": "b41740f1f2cf0559e0ee5f99c582f486576c23e38a12a31b90df8e716d4d3594"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-UVPD_Library-json.zip",
+     "bytes": 1804344,
+     "sha256": "17be659c77163e0866a38e17e19e63d7dc82803de74360ffc9ad1c5df82fe5dd"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_HILIC_NEG-json.zip",
+     "bytes": 551086,
+     "sha256": "f5a2fc017d74d6104eb06f267f1ae3134a53a17e398cae8950f78de853d2df0d"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_RP_NEG-json.zip",
+     "bytes": 586011,
+     "sha256": "d010243db8e140b3d9be09b026470d117cfdc531e62e867953f538308216ca7c"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-EMBL-MCF_2.0_HRMS_Library-json.zip",
+     "bytes": 347100,
+     "sha256": "e7895d46f2a75eae94c266fe85a385339a5e9c853ead147ef3c68bace9857826"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_HIL_POS-json.zip",
+     "bytes": 735073,
+     "sha256": "d9dbcc94488e791943f090355e8b4bfca231f85f67ebb649187acebd57a86a59"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU-json.zip",
+     "bytes": 39666,
+     "sha256": "606ed293085e4a564f8c0b2b8c48a572d2536e6b5830d051bb3098026d205297"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_RP_POS-json.zip",
+     "bytes": 936535,
+     "sha256": "c6bf6557fc89f7cc6c483a241c69ab6c0b8720ecbd4cfdbeeca31464d8abd414"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU_HIL_POS-json.zip",
+     "bytes": 126720,
+     "sha256": "42451b9ede82541689072b2ce9da6256cf91a7cb1c73e70757621370605fb755"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU_RP_NEG-json.zip",
+     "bytes": 20380,
+     "sha256": "168d6d608a108ae15337670c41a4bf126c5a3ab17e214921e164ea7b4a376090"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_HIL_NEG-json.zip",
+     "bytes": 586754,
+     "sha256": "40e024416ffc0a1f0275d60a937176eadba4d4b0ed7fafdbe8cf86ef1bf9b603"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-BMDMS-NP-json.zip",
+     "bytes": 166356071,
+     "sha256": "e0b6f3481ea5516a9a635b8772f664afc2b62eb5ea8290e5a395e76db37341d3"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-isotope-tracing-json.zip",
+     "bytes": 252062,
+     "sha256": "ca0137f2b0b7cd31ee52ba25946fe4f723eadc98fe352a5995d9e89c2938abb5"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-MetaboBASE-json.zip",
+     "bytes": 780878,
+     "sha256": "47f7e73275dababf513e2510fd0eee10220f3b1dadfaedcc6050fdfd61878173"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-RIKEN_IMS_Oxidized_Phospholipids-json.zip",
+     "bytes": 389900,
+     "sha256": "430dceadb3c44508daa3191b11529657e186e6d4b14fb44dde47823644f313af"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Pathogen_Box-json.zip",
+     "bytes": 449131,
+     "sha256": "48371d35cc3ded08932093dc15902aad63252e359ec3665decf608910087eaff"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Vaniya-Fiehn_Natural_Products_Library-json.zip",
+     "bytes": 170721709,
+     "sha256": "423f2cb9acd13d61d8c97491ee99551a487f960ff536cc7705431ae9bae5e22d"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-FAHFA-json.zip",
+     "bytes": 1983959,
+     "sha256": "f16f8c924a3f7319a8192c41f7b4defd42e75f48c4bee9d96cff8c7cd93b1e31"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-POS_Metabolite_IDX-json.zip",
+     "bytes": 194315,
+     "sha256": "7acb596f0b0ce64a5039fe92fe5886cf076c4f3c9959f5e102b24df3b168737f"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Nutrimetabolomics@FEM-json.zip",
+     "bytes": 2221698,
+     "sha256": "33a5d86baf7347e67ff946064915232a424bb73494b4d32fca3a41c08cbca86d"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-HCD_natural_product_library-json.zip",
+     "bytes": 2268185,
+     "sha256": "faffbc43b3db28a0cecbb39148aabf22e776f284808f03b5b4a19d520e74873a"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-EMBL-MCF-json.zip",
+     "bytes": 2218264,
+     "sha256": "48875089c9461e6ba3bbbdaa5e08008d4564ad17dc9507673e360f1539afe6b2"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Dipeptide_pos-json.zip",
+     "bytes": 394217,
+     "sha256": "a747bd8686c617c4a7f9c2f81d5d8d673626df9ed15320a6caa5bbf1d38b3a98"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Dipeptide_neg-json.zip",
+     "bytes": 277730,
+     "sha256": "625f308b761aa313bfc957f1c95558499e56e60db23680b38dcc531461ce6eb8"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-PFP_NP_library-json.zip",
+     "bytes": 15609444,
+     "sha256": "8fd2827361154cd40ffd964f7b573d78c9b719e23842a47f817505889d5956dc"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-DNAAdduct-json.zip",
+     "bytes": 1620801,
+     "sha256": "137a250113363fb74a558592e8ad924283e679f7131d33fe9a8e5ba227df5e06"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-TOF_alkaloids_pos-json.zip",
+     "bytes": 2733661,
+     "sha256": "0fd0c0a3065037a10045389c9367334e4a1c62ad3a8a3788fb2b945523b6a0a6"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Polyphenol_neg-json.zip",
+     "bytes": 186548,
+     "sha256": "6cb42d0237de614ccb7695f36367a849771663fd3aa695fe7770e3a2d9c1c842"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Alkaloids_QE_pos-json.zip",
+     "bytes": 964681,
+     "sha256": "6a61576ec6b3d10519b6aee9d28fe10f4fc5ba35131cc2cf8ecd8bf9c58c4d39"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-TOF_alkaloids_neg-json.zip",
+     "bytes": 241910,
+     "sha256": "8598ae1b256e761df275afee010659e51a3ff7ca2cdaafd70a79b0d6a46ac145"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-Alkaloids_QE_neg-json.zip",
+     "bytes": 162574,
+     "sha256": "ab1032c2f3fc7afc20962ce9dcc965e2bad6db304ba0f48d75ee10f3103269e8"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_RP_NEG-json.zip",
+     "bytes": 384784,
+     "sha256": "f90f8cc962752d5560ae4dc91f6442ff5e8f26a7cc5d3125c8fdac74b0d5edfc"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_HILIC_POS-json.zip",
+     "bytes": 693277,
+     "sha256": "4492262008449a2d98de0a9b4367719e02fed6ddd0a4a6ee8b78bd04bacb9934"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_RP_POS-json.zip",
+     "bytes": 535896,
+     "sha256": "2bac4e38ca3886b67062faaed09279799153929532f6ed2d929b23d8883affc1"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-BEH_C18_2_1_mm_Natural_Products_Pos-json.zip",
+     "bytes": 5869988,
+     "sha256": "5b1bc0429e5dfc79a84918a8e89bcc022c7efc9037a0fa94c53908ef0a97e637"
+    },
+    {
+     "file": "../quarantine/mona/MoNA-export-BEH_C18_2_1_mm_Natural_Products_Neg-json.zip",
+     "bytes": 2870513,
+     "sha256": "c5414f40bdfc6bcd3ea0fbcd1590a4a1fd9146c5bdabe8d718d893aff6bb2aae"
+    }
+   ]
+  }
+ ],
+ "code_repos": [
+  {
+   "repo": "Audit_ML_MS_analysis",
+   "licence_file": "LICENSE",
+   "licence_head": "MIT License Copyright (c) 2024 Serena Khoo Permission is hereby granted, free"
+  },
+  {
+   "repo": "DiffMS",
+   "licence_file": "LICENSE",
+   "licence_head": "Copyright (c) 2025 Montgomery Bohde, Mrunali Manjrekar, Runzhong Wang, Shuiwang Ji, Connor"
+  },
+  {
+   "repo": "DreaMS",
+   "licence_file": "LICENSE",
+   "licence_head": "MIT License Copyright (c) 2024 Roman Bushuiev Permission is hereby granted, free"
+  },
+  {
+   "repo": "FOAM",
+   "licence_file": "LICENSE",
+   "licence_head": "MIT License Copyright (c) 2026 Coley Research Group @ MIT Permission is"
+  },
+  {
+   "repo": "FRIGID",
+   "licence_file": "LICENSE/license_code.txt",
+   "licence_head": "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/ TERMS AND CONDITI"
+  },
+  {
+   "repo": "casmi26",
+   "licence_file": "LICENSE",
+   "licence_head": "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/ TERMS AND CONDITI"
+  },
+  {
+   "repo": "fiora",
+   "licence_file": "LICENSE",
+   "licence_head": "MIT License Copyright (c) 2022 [Yannek Nowatzky, Bundesanstalt f\u00fcr Materialforschung und -"
+  },
+  {
+   "repo": "mist-cf",
+   "licence_file": "LICENSE",
+   "licence_head": "MIT License Copyright (c) 2023 Sam Goldman Permission is hereby granted, free"
+  },
+  {
+   "repo": "mist",
+   "licence_file": "LICENSE.md",
+   "licence_head": "MIT License Copyright (c) 2022 Samuel Goldman Permission is hereby granted, free"
+  },
+  {
+   "repo": "ms-pred",
+   "licence_file": "LICENSE",
+   "licence_head": "MIT License Copyright (c) 2023 Samuel Goldman Permission is hereby granted, free"
+  }
+ ],
+ "mona_gnps": {},
+ "summary_by_status": {
+  "use-filtered": 1,
+  "use": 14,
+  "quarantine": 1,
+  "unreviewed": 2
+ },
+ "total_bytes": 27819231142,
+ "excluded_rules": [
+  "NIST-derived",
+  "HMDB-derived",
+  "NC/ND",
+  "vendor libraries",
+  "no-licence records"
+ ],
+ "notes": [
+  "CFM-ID, METLIN, mzCloud, ICEBERG NIST weights, ICEBERG PubChem atlas, FRIGID CC-BY-NC checkpoints, DreaMS NIST20 heads: NOT downloaded"
+ ]
+}

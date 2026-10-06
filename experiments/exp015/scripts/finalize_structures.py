@@ -32,7 +32,7 @@ st["has_nonenveda"] = srcs.map(nonenv)
 st["panel"] = np.where(st.is_np_examples | (st.has_timstof & st.np_like), "HOST", np.where(st.np_like & st.has_nonenveda, "EXT", ""))
 def qsrc(row):
     qs = row.query_sources
-    if qs is None or len(qs) == 0 or (isinstance(qs, float)): return ""
+    if qs is None or isinstance(qs, float) or len(qs) == 0: return ""
     return sorted(qs, key=lambda s: design.h32(row.key + s))[0]
 st["query_source"] = st.apply(qsrc, axis=1)
 st["n_query_sources"] = st.query_sources.map(lambda q: 0 if q is None or isinstance(q, float) else len(q))

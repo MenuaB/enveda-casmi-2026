@@ -38,13 +38,13 @@ class RegimeView:
             if regime == "C1":
                 self.query_structs = self.query_structs[S["n_query_sources"].to_numpy()[self.query_structs] >= 2]
                 # the query's own source is removed for query structures only
-                qsrc = S["query_source"].to_numpy()
-                qs_lookup = {int(i): qsrc[i] for i in self.query_structs}
+                qsrc = S["query_source"].to_numpy().astype(object)
                 lib = np.ones(nP, dtype=bool)
                 qset = np.zeros(nS, dtype=bool); qset[self.query_structs] = True
-                m = qset[np.clip(spec_struct, 0, None)] & (spec_struct >= 0)
-                for i in np.where(m)[0]:
-                    if ds.s_source[i] == qs_lookup[int(spec_struct[i])]: lib[i] = False
+                ok = spec_struct >= 0
+                m = np.zeros(nP, dtype=bool)
+                m[ok] = qset[spec_struct[ok]] & (ds.s_source[ok] == qsrc[spec_struct[ok]])
+                lib[m] = False
                 self.lib_mask = lib
                 self.train_struct_mask = np.ones(nS, dtype=bool)
             else:
@@ -94,8 +94,10 @@ class RegimeView:
         ds = self.ds; S = ds.S
         q = np.zeros(len(S), dtype=bool); q[self.query_structs] = True
         if self.regime == "C1":
-            for i in np.where(self.lib_mask & q[np.clip(ds.s_struct, 0, None)] & (ds.s_struct >= 0))[0]:
-                if ds.s_source[i] == S["query_source"].to_numpy()[ds.s_struct[i]]: raise LeakageError("C1: query source spectrum in library")
+            qsrc = S["query_source"].to_numpy().astype(object); ok = ds.s_struct >= 0
+            bad = np.zeros(len(ds.P), dtype=bool)
+            bad[ok] = self.lib_mask[ok] & q[ds.s_struct[ok]] & (ds.s_source[ok] == qsrc[ds.s_struct[ok]])
+            if bad.any(): raise LeakageError("C1: query source spectrum in library")
             return True
         qt = self._twin_closure(q)
         bad = np.where(self.lib_mask & qt[np.clip(ds.s_struct, 0, None)] & (ds.s_struct >= 0))[0]
