@@ -9,8 +9,8 @@
 set -euo pipefail
 repo=/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001
 private=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014
-run_name=${EXP014_RUN_NAME:?set EXP014_RUN_NAME}
-notebook=${EXP014_NOTEBOOK:-$private/deployment/a-train/exp014_probe.ipynb}
+run_name=${1:?pass the rehearsal run name as argument 1}
+notebook=${2:-$private/deployment/a-train/exp014_probe.ipynb}
 cd "$repo"
 mkdir -p "$private/logs" "$private/runs"
 export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8
