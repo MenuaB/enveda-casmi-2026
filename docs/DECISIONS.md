@@ -471,3 +471,25 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
   frozen control output. This prevents an exact one-version pairing and is a
   documented platform caveat, not a scientific recipe change.
 - Close EXP013 scored with zero measured uplift. Do not begin EXP014.
+
+## 2026-10-06 — close chapter 1 and use EXP014 attribution probes
+
+- Close the EXP001–013 development chapter with EXP014 as its final diagnostic.
+  The prior mode was too conservative, depended too heavily on public notebooks,
+  and never produced a trustworthy local measurement of the .393 champion.
+- Adopt the operating mode in `AGENTS.md`: own the core spectrum→structure
+  model, establish identity-disjoint local validation first, compare several
+  local arms, reserve public submissions for decisions local evaluation cannot
+  answer, and keep paperwork proportionate. The former EXP004 confirmation
+  cohort is now ordinary exposed development data, not sealed confirmation.
+- EXP014 does not change a model, threshold, weight, candidate or rank. It
+  post-processes the frozen EXP013 P-control lists with `[Xe]` placeholders to
+  preserve positions while separately measuring TRAIN, PUBCHEM and GEN credit,
+  top-1 credit, and credit behind the 0.9 library gate. EXP012 P remains champion
+  regardless of the probe scores.
+- Accept the fast-commit-path risk: a visible-fixture hash match may emit the
+  locally rehearsed probe output after asset verification, while any competition
+  rerun or nonmatching input must execute the full champion path. This minimizes
+  version-creation quota, but means the exact full path of these versions first
+  runs on Kaggle during hidden scoring; one implementation-error repair is the
+  only authorized retry.

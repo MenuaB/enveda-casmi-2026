@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-10-06: **Chapter 1 is closed; EXP014 attribution probes are in progress.**
+The working rules were rewritten in [AGENTS.md](../AGENTS.md); the exact prior
+copy is archived at [AGENTS_THROUGH_EXP013.md](archive/AGENTS_THROUGH_EXP013.md).
+Live Kaggle GPU quota is 64,834.907 s used of 21,600 s, with 0 s reserved and
+refresh at 2026-10-10 00:00 UTC. This over-quota state may block a new GPU
+version; if Kaggle refuses one, preserve the exact error and resume the five
+probes after the refresh, with no CPU fallback, purchase or account switch.
+Next: implement and locally rehearse the five EXP014 masks, commit the exact
+packages, then attempt the authorized GPU fast-commit path.
+
 2026-10-06: retrospective documentation handoff completed through EXP013.
 [Read the consolidated review](RESEARCH_HANDOFF_THROUGH_EXP013.md) for problem,
 data, all 13 experiments, community insights and a copyable review prompt.

@@ -4,8 +4,10 @@ Current result: [EXP012's pinned public v29 reproduction](experiments/exp012/rep
 remains the working champion at **.393** (submission **56813229**, notebook
 version 4), improving EXP009 G .357 by .036. [EXP013](experiments/exp013/reports/SHORT_REPORT.md)
 scored P-control **.393** and exhaustive retrieval E **.393**; the tie does not
-meet the strict promotion rule. EXP008 .341, EXP009 G .357/T .353, EXP010 .294
-and EXP011 .297 remain preserved comparisons. No next tuning cycle is active.
+meet the strict promotion rule. [EXP014](experiments/exp014/PLAN.md) closes
+chapter 1 by attributing that .393 with five masked probes; current operating
+rules and the chapter-2 direction are in [AGENTS.md](AGENTS.md). EXP008 .341,
+EXP009 G .357/T .353, EXP010 .294 and EXP011 .297 remain preserved comparisons.
 New experiments follow the [contained directory layout](EXPERIMENTS.md).
 The reusable [community insights register](docs/COMMUNITY_INSIGHTS.md) preserves
 ideas and negative results across experiments, including deferred work.

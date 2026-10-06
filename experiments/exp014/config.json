@@ -1,0 +1,33 @@
+{
+  "experiment": "exp014",
+  "state": "designed",
+  "purpose": "attribute the .393 champion score with masked public submissions",
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014",
+  "base_package": {
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/control/exp013_parent_control.ipynb",
+    "notebook_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293",
+    "scientific_notebook_sha256": "ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a",
+    "kernel_metadata": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/control/kernel-metadata.json",
+    "reference_public_score": 0.393,
+    "reference_submission": 56856390
+  },
+  "placeholder_smiles": "[Xe]",
+  "identity": "official tautomer-canonical InChIKey14, RDKit 2026.03.3 (chem.score_key)",
+  "class_order": ["TRAIN", "GEN", "PUBCHEM", "OTHER"],
+  "library_gate": 0.9,
+  "probes": {
+    "A-TRAIN": "keep TRAIN candidates at original positions",
+    "B-PUBCHEM": "keep PUBCHEM candidates at original positions",
+    "C-GEN": "keep GEN candidates at original positions",
+    "D-TOP1": "keep first candidate of every row",
+    "E-LIBGATE": "keep full row when lib_max >= 0.9, else [Xe]"
+  },
+  "fast_commit": {
+    "condition": "KAGGLE_IS_COMPETITION_RERUN unset AND canonical test sha256 AND molecule-id sha256 equal the visible fixture",
+    "still_runs": "all asset hash verification",
+    "otherwise": "full champion path"
+  },
+  "submission_budget": 5,
+  "repairs_allowed": 1,
+  "local_caps": {"gpu_hours": 6, "gpus": 1, "workers_per_job": 8}
+}

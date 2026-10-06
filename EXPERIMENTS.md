@@ -6,6 +6,7 @@ Project overview: [results and current state through EXP013](reports/PROJECT_SUM
 Current: EXP012 P .393 is champion; EXP009 G .357 preserved.
 EXP010 .294 and EXP011 .297 remain closed.
 EXP013 P-control .393 / exhaustive E .393 is scored and closed without promotion.
+Chapter 1 closes with EXP014; current working rules are in [AGENTS.md](AGENTS.md).
 
 The current Git project root is
 `/mnt/weka/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001`.
@@ -28,6 +29,7 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP011 | [Closed: MIST .297; retain G .357](experiments/exp011/reports/RESULT_REVIEW_20261003.md) | [Execution report](experiments/exp011/reports/SHORT_REPORT.md) |
 | EXP012 | [Completed: P .393, new champion](experiments/exp012/reports/RESULT_REVIEW_20261004.md) | [Scored artifact](experiments/exp012/manifests/champion.json) |
 | EXP013 | [Completed: exhaustive E .393 ties P-control .393](experiments/exp013/reports/SHORT_REPORT.md) | [Result manifests](experiments/exp013/manifests/result.json) |
+| EXP014 | [Attribution-probe plan](experiments/exp014/PLAN.md) | [Execution handoff](experiments/exp014/START_AGENT.md) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;
