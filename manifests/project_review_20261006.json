@@ -1,0 +1,89 @@
+{
+  "review_date_local": "2026-10-06",
+  "timezone": "Asia/Yerevan",
+  "execution_commit_reviewed": "e39ee520b5a96545559bc332041a96b531dd498b",
+  "scope": "retrospective documentation; no model execution or new external survey",
+  "handoff": "docs/RESEARCH_HANDOFF_THROUGH_EXP013.md",
+  "champion": {
+    "experiment": "EXP012",
+    "arm": "P",
+    "public_score": 0.393,
+    "submission_id": 56813229
+  },
+  "exp013": {
+    "E": {
+      "score": 0.393,
+      "submission_id": 56839183,
+      "saved_status": "COMPLETE"
+    },
+    "P_control": {
+      "score": 0.393,
+      "submission_id": 56856390,
+      "saved_status": "COMPLETE"
+    },
+    "decision": "no promotion; same scientific source, separate packaging versions"
+  },
+  "artifact_checks": [
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/exhaustive/exp013_exhaustive_pubchem.ipynb",
+      "sha256": "ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a",
+      "match": true
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/deployment/v29/exp012_v29_public_reproduction.ipynb",
+      "sha256": "1133d843ec5a598c69d07f4cdead7b79bb432ffd03e53acd200b72547ee0d145",
+      "match": true
+    },
+    {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/control/exp013_parent_control.ipynb",
+      "sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293",
+      "match": true
+    }
+  ],
+  "source_manifests": [
+    {
+      "path": "manifests/data_manifest.json",
+      "sha256": "73880e9e28dc908423c8c3bc0b436aeeef206511bb9ee22071d83bd8ca469e30"
+    },
+    {
+      "path": "manifests/schema_train.json",
+      "sha256": "a4bc956395005360a1867f543c15115b02e87b6162efbed4cb067ed4554098bc"
+    },
+    {
+      "path": "experiments/exp004/manifests/preflight.json",
+      "sha256": "d31ea61aefe76495329e4f4d02ea86531990f8147d1b81bd5e93b88901f5f084"
+    },
+    {
+      "path": "experiments/exp013/manifests/result.json",
+      "sha256": "8cc7f06d13b99e1599ca050f325a086dcfd306bda4c3aaab15ca7b10aabc2eb3"
+    },
+    {
+      "path": "experiments/exp013/manifests/live_pair.json",
+      "sha256": "b66926195eb662678f5492dc56c636cde74ef47e1dc4c3aad7b8fb64696492bb"
+    },
+    {
+      "path": "experiments/exp013/manifests/live_control.json",
+      "sha256": "7491d2ba994066e32e20dc76f40046a01799930d863cd3939dca90e760d2538a"
+    },
+    {
+      "path": "experiments/exp013/manifests/resource_accounting.json",
+      "sha256": "bf28cb83ef2d83a0e7d0c486f18953d8daa35b3459ac9b8ba9c5085803ed6454"
+    },
+    {
+      "path": "experiments/exp013/manifests/test_validation.json",
+      "sha256": "4c21203ed14fdd46197519c0ffff0b16d3fa8d1bd495203a9bdc11c2fa52b753"
+    },
+    {
+      "path": "experiments/exp013/manifests/deployment_build.json",
+      "sha256": "c32290e9d5932f85f69692d81d9ea37806b7698dc320d1b3c7357543e5be776e"
+    },
+    {
+      "path": "experiments/exp013/manifests/deployment_control_build.json",
+      "sha256": "b31b81ef593165416645463ca5d3cdbb7475656b1948cb896a613aaf7d78146f"
+    }
+  ],
+  "validation_scope": "saved result/terminal receipt consistency; three notebook hashes; documentation links and diff integrity; executor test results quoted, not rerun",
+  "new_gpu_hours": 0,
+  "new_submissions": 0,
+  "live_state_polled": false
+}

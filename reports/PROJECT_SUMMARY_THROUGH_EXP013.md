@@ -1,5 +1,9 @@
 # CASMI project state through EXP013 — 2026-10-05
 
+Reviewed 2026-10-06: the [independent-agent handoff](../docs/RESEARCH_HANDOFF_THROUGH_EXP013.md)
+adds the problem/data inventory, separate entries for every experiment,
+community evidence, provenance and operational caveats. No new experiment ran.
+
 Working public champion: **EXP012 P .393**, submission **56813229**, notebook v4.
 EXP013 P-control and exhaustive challenger E both scored .393, so E did not meet
 the strict promotion rule. EXP009 G .357 remains the simpler historical fallback.

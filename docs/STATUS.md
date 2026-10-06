@@ -1,5 +1,16 @@
 # Experiment 001 execution status
 
+2026-10-06: retrospective documentation handoff completed through EXP013.
+[Read the consolidated review](RESEARCH_HANDOFF_THROUGH_EXP013.md) for problem,
+data, all 13 experiments, community insights and a copyable review prompt.
+Saved COMPLETE receipts confirm E/control .393/.393; three deployed notebook
+hashes were rechecked. Retain EXP012 .393. No new inference, fit, GPU job,
+submission or worker launched; no new compute budget spent. EXP013's final
+ledger records no remaining owned work; this review did not poll live jobs.
+No blocker for independent review. Next: read the handoff; EXP014 is not started.
+Latest documentation commit: `git log -1 --oneline -- docs/RESEARCH_HANDOFF_THROUGH_EXP013.md`.
+Local Git only, no remote backup. Earlier dated instructions are historical.
+
 2026-10-05: **EXP013 complete: P-control `.393`, exhaustive E `.393`; retain
 EXP012 P `.393`.** Submissions 56856390 and 56839183 both completed. Exhaustive
 same-window retrieval changed weak-route candidate lists in independent tests

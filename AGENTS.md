@@ -2,6 +2,14 @@
 
 ## Current experiment organization and authorization
 
+- 2026-10-06: EXP013 is complete: E .393 / P-control .393; retain EXP012
+  P .393. Start independent reviews with
+  `docs/RESEARCH_HANDOFF_THROUGH_EXP013.md`, which covers problem/data,
+  EXP001–013 outcomes, community evidence and limitations. EXP007 never ran.
+  EXP004 confirmation stays sealed. The current request is a documentation
+  handoff for another agent; it starts no experiment, job or submission.
+  Earlier EXP013 design/reopening instructions below are historical.
+
 - 2026-10-04 user correction: use our local GPUs/CPUs for development, testing,
   profiling, full rehearsals and repairs. No routine Kaggle GPU rehearsals.
   Reserve Kaggle for the required code-submission lifecycle and hidden inference;

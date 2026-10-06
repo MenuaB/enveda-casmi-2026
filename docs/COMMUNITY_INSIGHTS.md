@@ -1,6 +1,7 @@
 # Community insights and research backlog
 
-Last reviewed: **2026-09-29**. This register belongs to the project, not to one
+Last consolidated: **2026-10-06** from stored evidence through EXP013; no new
+forum survey on that date. External source access dates remain entry-specific. This register belongs to the project, not to one
 experiment. Keep useful off-track ideas and negative results here. An entry is
 not an instruction to change the active experiment or evidence of reproduction.
 
@@ -29,27 +30,27 @@ claim to have read every forum or Discord message.
 
 | ID | Topic | Status | Current use |
 | --- | --- | --- | --- |
-| CI-001 | Official scorer and empty-entry ranks | actionable | EXP004 prerequisite |
+| CI-001 | Official scorer and empty-entry ranks | locally checked | EXP004 pinned/executed scorer fixtures |
 | CI-002 | Canonical identities differ from shipped keys | already addressed | Verify against official scorer |
 | CI-003 | Offline gains can reverse publicly | diagnostic | Validation design |
-| CI-004 | Spectra-per-molecule sensitivity | actionable | EXP004 count diagnostic |
-| CI-005 | Same-formula ranking failures | actionable | EXP004 mining factor |
+| CI-004 | Spectra-per-molecule sensitivity | diagnostic | EXP004–006 count/domain results |
+| CI-005 | Same-formula ranking failures | tested recipe negative | EXP004 mining failed; no general rejection |
 | CI-006 | Weak marginal gains from chemistry features | backlog | Avoid repeating uninformative tests |
 | CI-007 | Library adduct/precursor quality | diagnostic | EXP004 failure taxonomy; later training cleanup |
-| CI-008 | Four-channel ensemble and agreement features | actionable | EXP004 limited agreement factor |
-| CI-009 | Candidate expansion can dilute ranking | backlog | Future catalog/generator experiment |
+| CI-008 | Four-channel ensemble and agreement features | mixed local outcomes | EXP004 agreement failed; EXP008 full system .341 |
+| CI-009 | Candidate expansion can dilute ranking | measured bounded test | EXP013 exhaustive retrieval .393 ties control |
 | CI-010 | Unknown novelty-class shares | diagnostic | No guessed validation weights |
 | CI-011 | Open weights and upstream data licenses | clarified for MSG; see CI-020 | Check exact checkpoint provenance |
 | CI-012 | Private external compute | backlog | Future infrastructure choice |
 | CI-013 | Hidden inputs and submission failures | already addressed | Preserve dynamic deployment gate |
-| CI-014 | MIST/ICEBERG and DreaMS leads | backlog | Later representation study |
+| CI-014 | MIST/ICEBERG and DreaMS leads | partially tested | EXP011 MIST .297; ICEBERG in unablated EXP012 bundle |
 | CI-015 | Harmonized MassBank resource | unverified lead | Future reference-library inventory |
 | CI-016 | Submission and fragmentation lessons | locally supported | Structure-dependent ranking; conflicting proxies |
 | CI-017 | Possible fragment calibration offset | unverified lead | Future tight-tolerance scoring |
 | CI-018 | Enveda-180 eligibility and mobility | host clarified | Enveda-180 allowed; CCS unavailable |
-| CI-019 | Public notebook reproducibility | measured .341 | EXP008 parent baseline |
+| CI-019 | Public notebook reproducibility | measured .341 / .393 | EXP008 / EXP012 complete-system reproductions |
 | CI-020 | Host permits open MSG-trained models | actionable; exact checkpoint question pending | EXP009 checkpoint selection |
-| CI-021 | GLACIER MSG model and adaptation | measured G .357 / T .353 | EXP009 champion G |
+| CI-021 | GLACIER MSG model and adaptation | measured G .357 / T .353 | G preserved fallback; EXP012 .393 current champion |
 | CI-022 | FIORA-OS instrument limitations | deferred | Later complementary evidence |
 | CI-023 | PubChemLite bounded catalog | deferred | Candidate-absent recovery |
 | CI-024 | Ranker-first error visualization | diagnostic | Candidate-present failure analysis |
@@ -706,3 +707,31 @@ claim to have read every forum or Discord message.
 - Code-submission filename rules forced a packaging-only P-control twin; both
   packages pin the same scientific notebook, but the planned same-Kaggle-version
   pairing was not achievable. Preserve this caveat in future paired designs.
+
+## October 6 consolidation for independent review
+
+The [research handoff](RESEARCH_HANDOFF_THROUGH_EXP013.md) summarizes problem,
+pinned data, all experiments and current community interpretation. Historical
+entry text remains dated evidence; the index now reflects completed tests rather
+than instructions to restart EXP004 or treat EXP009 as current champion.
+
+- CI-001: EXP004's pinned official notebook ran acceptance/rejection fixtures;
+  see `experiments/exp004/manifests/preflight.json` from the repository root.
+  Its earlier unavailability is historical, not an outstanding blocker.
+- CI-003/005/008/014: EXP010 corrected scorer .294 and EXP011 MIST .297 did not
+  beat G .357. These reject the tested recipes, not all learned ranking.
+- CI-019/021: EXP012's complete public pipeline .393 remains champion; the
+  author's private-asset .415 was not reproduced and component gains are unknown.
+- CI-009: EXP013 E/control .393/.393 is a scored tie. The 400-query fixture is
+  entirely protected; independent retrieval changes are not accuracy evidence.
+- CI-013: actual packaging required two versions because of `submission.csv`;
+  mutable popularity assets required an immutable frozen snapshot. Keep this
+  deviation visible when interpreting the paired comparison.
+- Compute: EXP013 recorded 11.2591 Kaggle version GPU-hours despite zero hours
+  labelled routine rehearsal, plus approximately 8.697 hours of hidden-scoring
+  elapsed time. Distinguish actual usage from its category. Local-first remains
+  the user requirement. Saved runs completed before the asserted October 10 wait;
+  this historical observation does not guarantee future quota eligibility.
+
+No new external claim was verified, no next experiment designed, and no run
+launched by this documentation consolidation.

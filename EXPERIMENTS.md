@@ -1,5 +1,7 @@
 # Experiment directory map
 
+Review entry point: [problem, data, community and full EXP001–013 handoff](docs/RESEARCH_HANDOFF_THROUGH_EXP013.md).
+
 Project overview: [results and current state through EXP013](reports/PROJECT_SUMMARY_THROUGH_EXP013.md).
 Current: EXP012 P .393 is champion; EXP009 G .357 preserved.
 EXP010 .294 and EXP011 .297 remain closed.
