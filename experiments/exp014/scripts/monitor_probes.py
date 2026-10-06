@@ -68,12 +68,14 @@ def validate_visible(folder: Path, probe: str, expected_hash: str) -> dict[str, 
     receipt_path = folder / "exp014_probe_receipt.json"
     receipt = json.loads(receipt_path.read_text())
     actual = digest(output)
-    if receipt.get("status") != "ok" or receipt.get("path") != "fast_commit":
-        raise RuntimeError(f"{probe}: visible receipt is not the fast commit")
+    if receipt.get("status") != "ok" or receipt.get("path") not in {"fast_commit", "full"}:
+        raise RuntimeError(f"{probe}: visible receipt has an invalid execution path")
     if receipt.get("selected_probe") != probe or receipt.get("submission_sha256") != actual:
         raise RuntimeError(f"{probe}: visible receipt/output mismatch")
-    if actual != expected_hash:
+    if receipt["path"] == "fast_commit" and actual != expected_hash:
         raise RuntimeError(f"{probe}: visible output differs from rehearsed fixture")
+    if receipt["path"] == "full" and receipt.get("probe_sha256", {}).get(probe) != actual:
+        raise RuntimeError(f"{probe}: full-path output differs from its probe receipt")
     expected_path = ROOT / "data/raw/release-34c45718efeb03b9/sample_submission.csv"
     with expected_path.open() as stream:
         expected_ids = [row["molecule_id"] for row in csv.DictReader(stream)]
@@ -81,7 +83,10 @@ def validate_visible(folder: Path, probe: str, expected_hash: str) -> dict[str, 
         rows = list(csv.DictReader(stream))
     if [row["molecule_id"] for row in rows] != expected_ids:
         raise RuntimeError(f"{probe}: visible molecule order mismatch")
-    return {"submission_sha256": actual, "receipt_sha256": digest(receipt_path), "rows": len(rows)}
+    return {
+        "path": receipt["path"], "submission_sha256": actual,
+        "receipt_sha256": digest(receipt_path), "rows": len(rows),
+    }
 
 
 def main() -> None:
