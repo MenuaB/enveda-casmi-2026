@@ -1,97 +1,95 @@
-# EXP013 — exhaustive PubChem retrieval validated locally, unscored
+# EXP013 — exhaustive PubChem retrieval ties the control at .393
 
-**EXP013 completed its local scientific and deployment work, but neither paired
-output received a Kaggle score. Retain EXP012 P `.393` (submission 56813229) as
-champion.** The exhaustive worker is correct and changes retrieval under weak
-library routing, but the permitted Kaggle implementation repair failed before
-forward inference and no competition submission was created.
+**EXP013 is complete. P-control and exhaustive challenger E both scored `.393`.
+E did not beat either its contemporaneous control or archived EXP012 P `.393`,
+so EXP012 remains champion.** No further tuning cycle or EXP014 was started.
 
 ## Result
 
 | Arm | Public score | Submission | Decision |
 | --- | ---: | ---: | --- |
 | EXP012 P | **.393** | 56813229 | retain champion |
-| EXP013 P-control | unavailable | none | release failed before submission |
-| EXP013 E | unavailable | none | release failed before submission |
+| EXP013 P-control | .393 | 56856390 | contemporaneous control |
+| EXP013 E | .393 | 56839183 | no promotion |
 
-No numeric P/E comparison exists, so E cannot satisfy the promotion rule. This
-is an unscored deployment closure, not evidence that exhaustive retrieval hurts
-or helps hidden accuracy. The `.410` investment target was not evaluated.
+The measured E-minus-control difference is zero at leaderboard precision. The
+`.410` investment target was not reached. Equal scores do not prove hidden
+ranked outputs were byte-identical, but they provide no measured benefit from
+exhaustive retrieval under this frozen pipeline.
 
-## What was validated locally
+## Scientific contract and retrieval evidence
 
-The final notebook SHA-256 is
-`0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea`.
-It preserves the pinned EXP012 parent, the 10-ppm window, S0 top-5,000 union
-top-200 popularity, S0 full-score mean/std, `.25` PubChem popularity, `.15`
-pool popularity, `.9` library protection, relative gate 600, fusion weights,
-models and forward budgets. It adds no row cap, retraining, prior, mass widening,
-catalog, MIST or blend search.
+Scientific notebook SHA-256
+`ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a`
+preserved EXP012's 10-ppm mass window, original S0, S0 full-score mean/std,
+popularity weights, `.9` library protection, gate thresholds, fusion, models and
+forward budgets. E alone expanded weak-library PubChem candidates to every
+native-full-fingerprint-supported structure in the same window. There was no
+retraining, mass widening, new catalog, prior, MIST or blend search.
 
-The independent all-weak 16-query smoke plus 16 largest-window stress profile
-enumerated 673,839 rows. It full-scored 673,833, including 511,585 outside S0;
-six native fingerprint failures were explicit and calibration never failed.
-Twelve of 32 external top-25 lists changed and 40 new identities entered. The
-CPU worker took 122.777 seconds wall and 812 child CPU-seconds. These are
-retrieval/cost observations, not accuracy claims.
+The independent 16-query smoke plus 16 largest-window stress profile enumerated
+673,839 rows and full-scored 673,833, including 511,585 outside S0. Six native
+fingerprint failures were explicit and calibration never failed. Twelve of 32
+external top-25 lists changed and 40 identities entered. The worker took
+122.777 seconds wall and 812 child CPU-seconds. These are retrieval and cost
+measurements, not accuracy claims.
 
-The labelled test-only `.899`/`.900` replay proved routing and protection:
+The clearly labelled test-only `.899`/`.900` counterfactual exercised the weak
+route: all 16 weak rows changed only in E, all 16 protected rows remained exact,
+seven external lists changed, 20 identities entered, and additional
+ICEBERG/GLACIER stages returned 350/300 non-null scores. It was never deployed
+and supplies no accuracy result.
 
-- 16 `.899` weak rows changed only in E; all 16 `.900` rows remained exact P;
-- seven weak external lists changed and 20 identities entered;
-- E changed 16 final rows and one top-1, with zero gate switches;
-- additional ICEBERG/GLACIER stages returned 350/300 non-null scores;
-- P remained byte-identical to the protected smoke at SHA-256
-  `7c688809e45370585adb5bf25f840dcac906920f99371e79e39160636c77bda9`.
+## Full rehearsals and component health
 
-The final exact 400-query rehearsal (job 311164) completed in 3,736.623 seconds
-on one H100. All 400 rows were genuinely protected, so P/E were correctly
-identical at SHA-256
-`4bd117d3e78fc015e8eaf018f0bdb7458b5b9c81f2cc09e98751a723ca367d08`.
-ICEBERG scored 371/371 supported molecules with 24,419 non-null scores and zero
-prediction failures; H+-only GLACIER returned 24,055 non-null scores. Main
-inference used RDKit 2026.03.3 and isolated forward inference RDKit 2025.03.6.
+Exact scientific rehearsal job 311433 completed in 4,394.039 seconds on one
+H100. All 400 visible fixture queries were genuinely protected, so P/E correctly
+matched at SHA-256 `296f2f02...47a658`. ICEBERG and H+-only GLACIER were healthy,
+with isolated RDKit 2025.03.6 beside main RDKit 2026.03.3.
 
-## Kaggle terminal failures
+Kaggle challenger version 4 completed on a T4 with all 216 frozen assets
+verified. ICEBERG scored 371/371 supported molecules with 24,402 non-null scores;
+GLACIER scored 366/366 with 24,042 non-null scores. No component silently
+disappeared. The visible-fixture P/E outputs matched at SHA-256
+`1bb9552b...538db4e`.
 
-The supported SaveKernel route accepted the requested private T4 package even
-though the nominal quota was already exceeded. Both executions used kernel
-`137033730`; neither created a competition submission.
+## Submission-route caveat
 
-Version 1 ran the parent work for 7,805.684 charged GPU-seconds, then failed
-closed because Kaggle's base image had moved to Python 3.13 while the frozen
-forward bundle supplied only an RDKit 2025.03.6 `cp312` wheel. ICEBERG and
-GLACIER returned explicit unhealthy metadata rather than silently disappearing.
+Kaggle rejected `submission_parent_control.csv` because this competition only
+accepts the literal filename `submission.csv`. Therefore the two scientific
+outputs could not both be scored from one kernel version. E used challenger
+version 4. P-control used a packaging-only twin, notebook SHA-256
+`f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293`,
+which pins the same scientific notebook, preserves both frozen outputs and
+aliases P-control to `submission.csv`.
 
-The one permitted implementation repair supplied the same RDKit 2025.03.6 as
-an official `cp313` wheel, locally hash/import-tested it, mounted a private
-dependency dataset and produced notebook version 2. Kaggle accepted that dataset
-source, but mounted it outside the notebook's hard-coded owner/path glob. After
-6,671.397 charged GPU-seconds the notebook failed closed with
-`EXP013 CPython 3.13 forward RDKit wheel mismatch: []`. The repair allowance was
-then exhausted. A broader mount-discovery edit and third version would be a
-second implementation repair, so it was not attempted.
+Control version 1 then failed closed when the public popularity dataset changed
+after E's version was created. Version 2 used a private immutable snapshot of
+the exact frozen bytes; its exact local rehearsal job 311882 and Kaggle receipt
+both passed. This is a platform-required packaging deviation from the planned
+same-version submission contract, not a scientific change. It is retained as a
+caveat rather than presented as exact one-version pairing.
 
-## Resources and tests
+## Resources and validation
 
-- Local: 14 accounted jobs, **3.4708 H100 allocation-hours**, **12.5895 actual
-  CPU-hours**, peak RSS 35,181,476 KiB; at most one GPU and eight code workers.
-- Kaggle release execution: two failed versions, **14,477.081 seconds / 4.0214
-  GPU-hours**. Routine Kaggle rehearsal and hidden-scoring hours were both zero.
-- New download: one 36,117,945-byte RDKit ABI wheel (0.0336 GiB). Private EXP013
-  tree: 7.138 GiB. All are below their caps.
-- Tests: 17 focused tests; final owned suite **196 passed, one skipped, ten
-  subtests passed**.
+- Local: **8.3247 H100 allocation-hours**, **32.0292 actual CPU-hours**, at most
+  one GPU and eight workers; apparent private tree 15.8943 GiB.
+- Kaggle version creation: six versions, **40,532.738 seconds / 11.2591 T4
+  hours**; four implementation/dependency failures and two complete versions.
+  Routine Kaggle rehearsal remained zero.
+- Approximate hidden-scoring wall: **8.697 hours combined**, below the 16-hour
+  ceiling. Two scientific submissions were used and no score-based retry ran.
+- New download: one 36,117,945-byte RDKit wheel (0.0336 GiB); no new catalog or
+  model. The pinned popularity snapshot reused frozen local bytes via hardlinks.
+- Final tests: **18 focused passed**; owned suite **197 passed, one skipped and
+  ten subtests passed**.
 
-Exact accounting is in `manifests/resource_accounting.json`; terminal platform
-evidence is in `kaggle_v1_failure.json`, `kaggle_v2_failure.json` and
-`live_pair.json`.
+Exact accounting and terminal receipts are in `manifests/`.
 
 ## Decision
 
 Retain EXP012 P `.393` as champion and EXP009 G `.357` as the simpler historical
-fallback. Close EXP013 without a scientific score or claim about hidden
-accuracy. The useful evidence is narrower: exhaustive enumeration is feasible,
-complete under native support, and materially changes weak-route retrieval; the
-paired public effect remains unknown. Do not start EXP014 or another tuning
-cycle from this result.
+fallback. Close the tested limitation: exhaustive same-window full-fingerprint
+retrieval is feasible and changes weak-route candidate lists, but it produced no
+measured public improvement over the frozen parent. Do not promote E, claim the
+target was reached, or start another tuning cycle from this result.

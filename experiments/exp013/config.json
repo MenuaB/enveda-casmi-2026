@@ -1,7 +1,7 @@
 {
   "experiment": "exp013",
   "protocol_version": "1.1-local-compute",
-  "state": "challenger_scored_control_ready_for_submission",
+  "state": "complete_scored_no_promotion",
   "execution_requires_user_invocation": false,
   "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013",
   "baseline_manifest": "experiments/exp013/manifests/baseline.json",
@@ -33,7 +33,9 @@
     "freeze_control_before_E_replay": true,
     "control_output": "submission_parent_control.csv",
     "challenger_output": "submission.csv",
-    "same_notebook_version_for_both_submissions": true,
+    "same_notebook_version_for_both_submissions": false,
+    "same_scientific_notebook_for_both_submissions": true,
+    "platform_deviation": "Kaggle required the score-bearing file to be named submission.csv, so P-control used a locally validated packaging-only twin that pinned the frozen scientific notebook and aliased its control output.",
     "forward_common_requests": "reuse exact P scores under complete cache keys; score additional E requests separately",
     "fixture_lookup": false,
     "fixture_equal_outputs_veto": false

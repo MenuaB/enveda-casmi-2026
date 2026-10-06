@@ -164,7 +164,14 @@ def main() -> None:
                 return
             if status.get("status") == "COMPLETE":
                 folder = PRIVATE / f"runs/kaggle_control_v{state['version']}"
-                if not (folder / "exp013_control_alias.json").exists():
+                required_outputs = (
+                    "submission.csv",
+                    "submission_parent_control.csv",
+                    "submission_challenger.csv",
+                    "exp013_receipt.json",
+                    "exp013_control_alias.json",
+                )
+                if any(not (folder / name).exists() for name in required_outputs):
                     api.kernels_output(
                         f"{state['slug']}/{state['version']}", str(folder),
                         file_pattern=r"(submission.*\.csv|exp013_.*\.json)$",

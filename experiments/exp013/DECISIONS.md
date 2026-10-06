@@ -37,3 +37,16 @@
   third version/second implementation repair and is outside the protocol.
 - Close EXP013 with zero submissions and no numeric scores. Retain EXP012 P
   `.393`; do not start EXP014 or reopen EXP010/011 tuning.
+
+## Final scored closure — 2026-10-05
+
+- Explicit user direction reopened execution beyond the earlier closure. The
+  scientific notebook stayed frozen while dependency discovery and output-name
+  packaging were repaired and revalidated locally.
+- E submission 56839183 scored `.393`; P-control submission 56856390 also
+  scored `.393`. E did not strictly beat either control or archived EXP012 P,
+  so retain EXP012 P `.393` and close EXP013 without promotion.
+- Kaggle accepted only `submission.csv`, requiring a packaging-only control
+  twin derived from the same scientific source. Record this departure from the
+  planned same-version pairing; do not misstate it as a scientific change.
+- No score-based retry, extra scientific arm, tuning cycle or EXP014 follows.

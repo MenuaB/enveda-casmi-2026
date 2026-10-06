@@ -3,24 +3,29 @@
     "download_limit_gib": 8,
     "new_download_bytes": 36117945,
     "new_download_gib": 0.0336,
-    "note": "One ABI-compatible RDKit 2025.03.6 wheel; no new scientific catalog or model."
+    "note": "One ABI-compatible RDKit 2025.03.6 wheel; the immutable popularity snapshot used hardlinks to frozen local bytes and introduced no scientific catalog or model."
   },
   "kaggle": {
-    "competition_submissions": 0,
-    "hidden_scoring_gpu_hours": 0,
-    "kernel_versions": 2,
-    "release_execution_gpu_hours": 4.0214,
-    "release_execution_gpu_seconds": 14477.081,
+    "competition_submissions": 2,
+    "hidden_scoring_physical_hours": 8.697,
+    "hidden_scoring_note": "Approximate wall time from submit to terminal score: E 4.235 h and P-control 4.462 h; both remained under the combined 16-hour ceiling.",
+    "kernel_versions": 6,
+    "release_execution_gpu_hours": 11.2591,
+    "release_execution_gpu_seconds": 40532.738,
     "routine_rehearsal_gpu_hours": 0,
-    "terminal_quota_gpu_seconds": 38779.25,
+    "terminal_quota_gpu_seconds": 64834.907,
     "versions": [
-      {"charged_gpu_s": 7805.684, "kernel_version": 1, "status": "ERROR"},
-      {"charged_gpu_s": 6671.397, "kernel_version": 2, "status": "ERROR"}
+      {"charged_gpu_s": 7805.684, "kernel": "challenger", "kernel_version": 1, "status": "ERROR"},
+      {"charged_gpu_s": 6671.397, "kernel": "challenger", "kernel_version": 2, "status": "ERROR"},
+      {"charged_gpu_s": 7999.692, "kernel": "challenger", "kernel_version": 3, "status": "ERROR"},
+      {"charged_gpu_s": 8996.654, "kernel": "challenger", "kernel_version": 4, "status": "COMPLETE"},
+      {"charged_gpu_s": 20.844, "kernel": "control", "kernel_version": 1, "status": "ERROR"},
+      {"charged_gpu_s": 9038.467, "kernel": "control", "kernel_version": 2, "status": "COMPLETE"}
     ]
   },
   "local": {
-    "cpu_hours_actual": 12.5895,
-    "gpu_allocation_hours": 3.4708,
+    "cpu_hours_actual": 32.0292,
+    "gpu_allocation_hours": 8.3247,
     "gpu_limit_hours": 16,
     "jobs": [
       {"elapsed_s": 998, "job_id": 310914, "name": "exp013-smoke", "state": "COMPLETED", "total_cpu_s": 3220.153},
@@ -36,15 +41,22 @@
       {"elapsed_s": 0, "job_id": 311013, "name": "exp013-full", "state": "CANCELLED_DEPENDENCY", "total_cpu_s": 0.0},
       {"elapsed_s": 1119, "job_id": 311026, "name": "exp013-cf", "state": "COMPLETED", "total_cpu_s": 3081.851},
       {"elapsed_s": 3716, "job_id": 311027, "name": "exp013-full", "state": "COMPLETED_PRE_REPAIR", "total_cpu_s": 13767.0},
-      {"elapsed_s": 3737, "job_id": 311164, "name": "exp013-full", "state": "COMPLETED_FINAL", "total_cpu_s": 14018.0}
+      {"elapsed_s": 3737, "job_id": 311164, "name": "exp013-full", "state": "COMPLETED", "total_cpu_s": 14018.0},
+      {"elapsed_s": 5626, "job_id": 311283, "name": "exp013-full", "state": "COMPLETED", "total_cpu_s": 25240.0},
+      {"elapsed_s": 4397, "job_id": 311433, "name": "exp013-full", "state": "COMPLETED_FINAL_SCIENCE", "total_cpu_s": 16766.0},
+      {"elapsed_s": 3953, "job_id": 311816, "name": "exp013-pfull", "state": "COMPLETED_PRE_PIN", "total_cpu_s": 14340.0},
+      {"elapsed_s": 3498, "job_id": 311882, "name": "exp013-pfull", "state": "COMPLETED_FINAL_CONTROL", "total_cpu_s": 13637.0},
+      {"elapsed_s": 1, "job_id": 313068, "name": "exp013-monitor", "state": "FAILED_MISSING_HEAD_ENV", "total_cpu_s": 0.006}
     ],
     "max_concurrent_gpus": 1,
-    "max_rss_kib": 35181476,
+    "max_rss_kib": 35184560,
+    "monitoring_note": "Terminal score polling on the login node was negligible and is not included in scheduler CPU totals.",
     "worker_cap": 8
   },
   "storage": {
     "incremental_limit_gib": 40,
-    "private_tree_bytes": 7663053200,
-    "private_tree_gib": 7.138
+    "private_tree_apparent_bytes": 17065296894,
+    "private_tree_apparent_gib": 15.8943,
+    "snapshot_note": "Apparent size conservatively counts the pinned popularity hardlinks; physical incremental blocks are lower."
   }
 }

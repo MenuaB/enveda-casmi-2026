@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-10-05: **EXP013 complete: P-control `.393`, exhaustive E `.393`; retain
+EXP012 P `.393`.** Submissions 56856390 and 56839183 both completed. Exhaustive
+same-window retrieval changed weak-route candidate lists in independent tests
+but produced zero measured leaderboard uplift. The platform required a
+packaging-only control twin because code submissions only accept
+`submission.csv`; both packages pin the same scientific notebook, and all
+component-health checks passed. [Final report](../experiments/exp013/reports/SHORT_REPORT.md).
+No monitor, submission, next tuning cycle or EXP014 remains. Earlier entries
+below are historical.
+
 2026-10-04: **EXP013 closed locally validated but unscored; EXP012 P .393
 remains champion.** The exhaustive worker full-scored 673,833/673,839 native
 rows in the 32-query profile, with six explicit failures, and changed weak-route

@@ -1,26 +1,38 @@
 {
   "champion_decision": "retain_EXP012_P",
-  "completed_utc": "2026-10-04T17:30:47Z",
+  "completed_utc": "2026-10-05T20:32:34Z",
   "competition": "enveda-CASMI26-molecule-id-mass-spectra",
   "experiment": "EXP013",
   "kaggle": {
-    "competition_submissions": 0,
-    "kernel_id": 137033730,
-    "kernel_slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
-    "versions": {
-      "1": "ERROR_cp312_wheel_on_python313",
-      "2": "ERROR_repair_dataset_mount_not_found"
-    }
+    "challenger": {
+      "kernel_id": 137033730,
+      "kernel_slug": "menoobedrosian/exp013-exhaustive-pubchem-paired-control",
+      "kernel_version": 4,
+      "notebook_sha256": "ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a",
+      "receipt_sha256": "36f54ec70d1da56e55477232c8dc1b6177b0e9595fd2ea0cf449bed2cd40dcc1",
+      "submission_id": 56839183
+    },
+    "control": {
+      "kernel_id": 137141921,
+      "kernel_slug": "menoobedrosian/exp013-contemporaneous-parent-control",
+      "kernel_version": 2,
+      "notebook_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293",
+      "receipt_sha256": "4ba3079b5ec2e92857a8e1a011c8cea4070e5fceac5aca269f3a48e995461201",
+      "scientific_notebook_sha256": "ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a",
+      "submission_id": 56856390
+    },
+    "platform_caveat": "Kaggle required the scored file to be named submission.csv, so P-control required a packaging-only twin that pinned the same scientific notebook and aliased the frozen control output. Both arms therefore share the same scientific source but not one Kaggle version."
   },
   "local_full": {
-    "E_sha256": "4bd117d3e78fc015e8eaf018f0bdb7458b5b9c81f2cc09e98751a723ca367d08",
-    "P_control_sha256": "4bd117d3e78fc015e8eaf018f0bdb7458b5b9c81f2cc09e98751a723ca367d08",
+    "E_sha256": "296f2f021ff21c0aa2c5272027eab6db589820e8030b4aa75d6eddd6b847a658",
+    "P_control_sha256": "296f2f021ff21c0aa2c5272027eab6db589820e8030b4aa75d6eddd6b847a658",
     "changed_rows": 0,
+    "job_id": 311433,
+    "notebook_sha256": "ae501819c0b72d1352dbb2c532ea79720b13324ae161be6e888388491507795a",
     "protected_queries": 400,
-    "receipt_sha256": "f16543bbdd56d3bdc2cb79c95797ed0e867dffd759296705ff486f8663ea9ecc",
-    "wall_s": 3736.623
+    "receipt_sha256": "3c6a1e59dfaaba88110823ea4341d4ab8c0fd41c3dda4c8fb8eea8ccd9751264",
+    "wall_s": 4394.039
   },
-  "notebook_sha256": "0c8deeef442b9f111796538debba94b97e65237a5fcab04596153f2e553835ea",
   "previous_champion": {
     "arm": "P",
     "experiment": "EXP012",
@@ -28,8 +40,8 @@
     "submission_id": 56813229
   },
   "scores": {
-    "E": null,
-    "P-control": null
+    "E": 0.393,
+    "P-control": 0.393
   },
-  "status": "closed_unscored_release_failure"
+  "status": "complete_scored_no_promotion"
 }

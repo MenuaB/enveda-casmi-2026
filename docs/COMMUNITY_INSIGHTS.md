@@ -692,3 +692,17 @@ claim to have read every forum or Discord message.
   image. An accepted dependency source is not proof that a hard-coded Kaggle
   mount path resolves. EXP013's two versions failed before submission, so no
   public P/E comparison exists and EXP012 P `.393` remains champion.
+
+## October 5 EXP013 final scoring — exhaustive retrieval ties at .393
+
+- After explicit reopening and exact local repair validation, E scored `.393`
+  on submission 56839183 and P-control scored `.393` on submission 56856390.
+  The exhaustive same-window fingerprint search therefore has zero measured
+  public uplift under the frozen parent, despite changing weak-route retrieval
+  in independent tests.
+- Equal rounded scores are not proof of identical hidden rankings. They are
+  sufficient to reject promotion because E had to strictly beat both P-control
+  and archived EXP012 P `.393`.
+- Code-submission filename rules forced a packaging-only P-control twin; both
+  packages pin the same scientific notebook, but the planned same-Kaggle-version
+  pairing was not achievable. Preserve this caveat in future paired designs.

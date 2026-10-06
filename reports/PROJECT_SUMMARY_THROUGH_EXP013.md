@@ -1,8 +1,8 @@
-# CASMI project state through EXP013 — 2026-10-04
+# CASMI project state through EXP013 — 2026-10-05
 
 Working public champion: **EXP012 P .393**, submission **56813229**, notebook v4.
-Exact pins: `experiments/exp012/manifests/champion.json`. EXP009 G .357 remains
-the simpler historical fallback.
+EXP013 P-control and exhaustive challenger E both scored .393, so E did not meet
+the strict promotion rule. EXP009 G .357 remains the simpler historical fallback.
 
 | Experiments | Evidence retained | Consequence |
 | --- | --- | --- |
@@ -16,21 +16,27 @@ the simpler historical fallback.
 | EXP010 | Original .285; corrected/refitted .294 despite positive local diagnostics | Close the candidate scorer recipe. |
 | EXP011 | Frozen MIST .297 with strong local losses | Close that formula-rank integration. |
 | EXP012 | Full public v29 copy .393; all seven stages healthy | Retain champion; individual contributions remain unmeasured. |
-| EXP013 | Exhaustive retrieval locally complete; Kaggle failed before submission | No P/E score or accuracy claim; close without promotion. |
+| EXP013 | P-control .393; exhaustive same-window retrieval E .393 | Feasible retrieval expansion, no measured public uplift; no promotion. |
 
-EXP013 preserved the parent 10-ppm mass window, S0 normalization, popularity,
-gates, fusion and models. Its 32-query profile full-scored 673,833 of 673,839
-native-supported rows, including 511,585 outside S0; six failures were explicit.
-The labelled weak-route replay changed retrieval and exercised both forward
-models, while protected output stayed exact. The exact 400-query packaged
-notebook also passed locally, but every visible row was protected.
+EXP013 preserved the parent 10-ppm window, original S0 normalization,
+popularity, gates, fusion and models. Its independent 32-query profile
+full-scored 673,833 of 673,839 rows, including 511,585 outside S0; six native
+fingerprint failures were explicit. A labelled test-only weak-route replay
+changed retrieval and exercised both additional forward scorers while protected
+outputs stayed exact. All 400 visible fixture rows were genuinely protected.
 
-Kaggle versions 1 and 2 failed before competition submission. Version 1 exposed
-Python 3.13 versus the frozen `cp312` RDKit wheel; the one permitted same-version
-`cp313` repair was accepted as a dataset but version 2 did not find its mount via
-the frozen path pattern. No third version was authorized. Therefore EXP013 has
-zero numeric scores and cannot challenge `.393`. Full provenance and resources
-are in [the EXP013 report](../experiments/exp013/reports/SHORT_REPORT.md).
+Exact scientific notebook `ae501819...07795a` completed locally and on Kaggle
+with positive ICEBERG/GLACIER coverage. Challenger E scored .393 on submission
+56839183. Kaggle's required `submission.csv` filename prevented scoring the
+second output from that same version, so a packaging-only twin pinned the same
+scientific source and aliased frozen P-control; submission 56856390 also scored
+.393. This platform deviation is documented and does not create a scientific
+change, but exact one-version pairing was not achieved.
+
+The tie is zero measured improvement at leaderboard precision, not proof that
+hidden ranked outputs were byte-identical. Retain EXP012 P .393 and close this
+retrieval limitation. Full provenance, failures and resources are in
+[the EXP013 report](../experiments/exp013/reports/SHORT_REPORT.md).
 
 No next tuning cycle is active. Models, external arrays, query-level caches and
 outputs remain private. Local Git only; no remote backup is configured.

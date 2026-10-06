@@ -1,1 +1,8 @@
-{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 137141921, "ref": "/code/menoobedrosian/exp013-contemporaneous-parent-control", "url": "https://www.kaggle.com/code/menoobedrosian/exp013-contemporaneous-parent-control", "utc": "2026-10-05T07:05:25.849308+00:00", "versionNumber": 1}
+{"error": null, "event": "kernel_pushed", "invalidCompetitionSources": [], "invalidDatasetSources": [], "invalidKernelSources": [], "invalidModelSources": [], "invalidTags": [], "kernelId": 137141921, "ref": "/code/menoobedrosian/exp013-contemporaneous-parent-control", "url": "https://www.kaggle.com/code/menoobedrosian/exp013-contemporaneous-parent-control", "utc": "2026-10-05T08:53:41.394802+00:00", "versionNumber": 2}
+{"event": "kernel_status", "failureMessage": null, "status": "QUEUED", "utc": "2026-10-05T08:53:42.236506+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "RUNNING", "utc": "2026-10-05T08:54:43.486695+00:00"}
+{"event": "kernel_status", "failureMessage": null, "status": "COMPLETE", "utc": "2026-10-05T16:01:58.886723+00:00"}
+{"event": "submitted", "message": "", "ref": 56856390, "utc": "2026-10-05T16:04:52.252313+00:00"}
+{"errorDescription": null, "event": "submission_status", "publicScore": null, "ref": 56856390, "status": "PENDING", "url": "/code/menoobedrosian/exp013-contemporaneous-parent-control?scriptVersionId=355399095", "utc": "2026-10-05T16:05:52.711134+00:00"}
+{"errorDescription": null, "event": "submission_status", "publicScore": "0.393", "ref": 56856390, "status": "COMPLETE", "url": "/code/menoobedrosian/exp013-contemporaneous-parent-control?scriptVersionId=355399095", "utc": "2026-10-05T20:32:34.447524+00:00"}
+{"event": "control_terminal", "score": 0.393, "utc": "2026-10-05T20:32:34.885253+00:00"}

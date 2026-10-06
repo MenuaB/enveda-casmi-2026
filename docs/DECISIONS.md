@@ -456,3 +456,18 @@ Append entries. Mark superseded decisions explicitly rather than rewriting histo
 - A broader mount-discovery edit would be a second repair and third version,
   outside the frozen protocol. Close with no P/E score and no hidden-accuracy
   claim. Retain EXP012 P `.393`; do not begin EXP014 from this result.
+
+## 2026-10-05 — supersede the unscored EXP013 closure with paired scores
+
+- The user explicitly reopened execution after the earlier repair-limit closure.
+  Exact local rehearsals and component-health gates preceded every scored
+  package; scientific notebook `ae501819...07795a` remained frozen.
+- E submission 56839183 and contemporaneous P-control submission 56856390 both
+  scored `.393`. E therefore failed the preregistered requirement to beat both
+  P-control and archived EXP012 P `.393`; retain EXP012 without a score-based
+  retry or new arm.
+- Kaggle required the literal `submission.csv`, so P-control used a
+  packaging-only twin that pinned the same scientific notebook and aliased the
+  frozen control output. This prevents an exact one-version pairing and is a
+  documented platform caveat, not a scientific recipe change.
+- Close EXP013 scored with zero measured uplift. Do not begin EXP014.

@@ -1,5 +1,15 @@
 # EXP013 status
 
+- **Complete 2026-10-05: scored tie, no promotion.** E submission 56839183 and
+  P-control submission 56856390 both scored `.393`. E therefore failed the
+  strict requirement to beat both contemporaneous P-control and archived
+  EXP012 P `.393`; retain EXP012. Scientific notebook
+  `ae501819...07795a` and packaging-only control twin `f15716d2...32c293` both
+  passed exact local and Kaggle component-health validation. Final validation:
+  18 focused tests; 197 passed, one skipped and ten subtests in the owned suite.
+  No monitor, submission, tuning cycle or EXP014 remains. The report and final
+  accounting are in `reports/SHORT_REPORT.md` and `manifests/`.
+
 - **P-control ready for scored release 2026-10-05.** Exact pinned-asset local
   rehearsal job 311882 completed in 58:18 with notebook
   `f15716d2...32c293`: 216/216 frozen assets verified, both native forward
