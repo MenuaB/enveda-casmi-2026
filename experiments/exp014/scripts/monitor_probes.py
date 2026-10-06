@@ -84,7 +84,7 @@ def validate_visible(folder: Path, probe: str, expected_hash: str) -> dict[str, 
     if [row["molecule_id"] for row in rows] != expected_ids:
         raise RuntimeError(f"{probe}: visible molecule order mismatch")
     return {
-        "path": receipt["path"], "submission_sha256": actual,
+        "execution_path": receipt["path"], "submission_sha256": actual,
         "receipt_sha256": digest(receipt_path), "rows": len(rows),
     }
 
