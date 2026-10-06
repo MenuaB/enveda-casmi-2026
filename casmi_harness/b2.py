@@ -88,6 +88,10 @@ def to_dense(indptr, ind, val, meta, rows, device):
     X[:, NFRAG + NLOSS:] = torch.from_numpy(meta[rows]).to(device)
     return X
 
+def _fp_packed(smi):
+    v = fingerprints(smi)
+    return np.packbits(v if v is not None else np.zeros(FP_DIM, dtype=np.uint8))
+
 class B2Fingerprint:
     """Ranker. Loads the model trained for (regime, fold); C1 and C3-del use the C2 model of the same fold."""
     name = "B2_fp"
@@ -99,13 +103,18 @@ class B2Fingerprint:
         f = "none" if view.fold is None else view.fold
         ck = torch.load(os.path.join(self.dir, f"{reg}_{f}.pt"), map_location=self.device)
         self.net = make_net().to(self.device); self.net.load_state_dict(ck["state"]); self.net.eval(); self.view = view
-    def _fp(self, key, smiles):
-        v = self.fpcache.get(key)
-        if v is None:
-            v = fingerprints(smiles)
-            if v is None: v = np.zeros(FP_DIM, dtype=np.uint8)
-            self.fpcache[key] = v
-        return v
+    def _fps(self, keys, smiles):
+        """Packed-bit fingerprint cache; missing ones are computed in a process pool."""
+        miss = [i for i, k in enumerate(keys) if k not in self.fpcache]
+        if miss:
+            if len(miss) > 200:
+                from multiprocessing import Pool
+                if getattr(self, "_pool", None) is None: self._pool = Pool(int(os.environ.get("SLURM_CPUS_PER_TASK", 4)))
+                res = self._pool.map(_fp_packed, [smiles[i] for i in miss], chunksize=100)
+            else:
+                res = [_fp_packed(smiles[i]) for i in miss]
+            for i, r in zip(miss, res): self.fpcache[keys[i]] = r
+        return np.unpackbits(np.stack([self.fpcache[k] for k in keys]), axis=1)[:, :FP_DIM].astype(np.float32)
     def encode(self, q):
         import torch
         rows = []
@@ -120,7 +129,7 @@ class B2Fingerprint:
         import torch
         z = self.encode(q); df = c.U.df
         sm = df["smiles"].to_numpy()[c.idx]
-        F = np.stack([self._fp(k, s) for k, s in zip(c.keys, sm)]).astype(np.float32)
+        F = self._fps(list(c.keys), list(sm))
         lp = -np.logaddexp(0, -z); ln = -np.logaddexp(0, z)
         ll = F @ lp + (1 - F) @ ln
         from .baselines import tiebreak

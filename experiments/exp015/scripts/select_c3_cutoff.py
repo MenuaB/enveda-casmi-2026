@@ -8,10 +8,11 @@ from casmi_harness.harness import post_cutoff_mask
 S = pd.read_parquet(paths.HARNESS + "/structures.parquet")
 U = pd.read_parquet(paths.UNIVERSE + "/universe.parquet", columns=["first_cid", "first_date"]).dropna(subset=["first_cid", "first_date"]).sort_values("first_cid")
 U["first_date"] = pd.to_datetime(U.first_date)
+cm = U.first_date.cummax().to_numpy(); fc = U.first_cid.to_numpy()
 base = S.np_like & S.mass.between(*design.QUERY_MASS) & (S.n_query_spectra > 0)
 rows = []
 for d in pd.date_range("2019-01-01", "2026-06-01", freq="MS"):
-    cid = float(U.first_cid.to_numpy()[np.searchsorted(U.first_date.cummax().to_numpy(), np.datetime64(d))] if True else 0)
+    cid = float(fc[min(np.searchsorted(cm, np.datetime64(d)), len(fc) - 1)])
     info = dict(cutoff_cid=cid, cutoff_date=str(d.date()), cutoff_year=int(d.year))
     n = int((base & post_cutoff_mask(S, info)).sum()); rows.append((d, cid, n))
 df = pd.DataFrame(rows, columns=["date", "cid", "n_queries"]); print(df.to_string())
