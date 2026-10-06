@@ -15,6 +15,7 @@ cd "$repo"
 mkdir -p "$private/logs" "$private/runs"
 export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8
 nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv,noheader
-/usr/bin/time -v .uv-analogue/bin/python experiments/exp014/scripts/run_local.py \
+/usr/bin/time -v /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python \
+  experiments/exp014/scripts/run_local.py \
   --input-root "$private/inputs/full" --notebook "$notebook" \
   --output "$private/runs/$run_name" --force-full
