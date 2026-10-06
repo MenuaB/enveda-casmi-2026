@@ -1,0 +1,51 @@
+{
+  "asset_bytes": 4113688,
+  "asset_manifest_sha256": "7ce2b9fa4312cf3eeb5e51558f82a4ae8aae8c910167cf1b38f827dbe8aca89a",
+  "builds": [
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/a-train",
+      "kernel": "menoobedrosian/exp014-probe-a-train",
+      "metadata_sha256": "faaadd21bcb68dfb166d998d32bc6f13e478af480d97c1ea93ac9ce162850953",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/a-train/exp014_probe.ipynb",
+      "notebook_sha256": "83916f332f24815305556ad873717519505bade43c9fa1fef7b1a46fde20948e",
+      "probe": "A-TRAIN"
+    },
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/b-pubchem",
+      "kernel": "menoobedrosian/exp014-probe-b-pubchem",
+      "metadata_sha256": "a964bb4f20b5c9de1e6479ec30ba2d3e4a972ceccb8aa4dc54f6fa4e17bb32be",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/b-pubchem/exp014_probe.ipynb",
+      "notebook_sha256": "39ec3009b154e9f72d7f462e067648d0f5c6f28868120c87417d20122dc1ac79",
+      "probe": "B-PUBCHEM"
+    },
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/c-gen",
+      "kernel": "menoobedrosian/exp014-probe-c-gen",
+      "metadata_sha256": "78da660d41f4d07f7427c4d98429a9168ffd5c10b34f0ed8f60ed74c3a2a03cc",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/c-gen/exp014_probe.ipynb",
+      "notebook_sha256": "9a3334a2b38f44eec79a0b1e372f2b8ae7ebc751127884fed6c656308ebbaa35",
+      "probe": "C-GEN"
+    },
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/d-top1",
+      "kernel": "menoobedrosian/exp014-probe-d-top1",
+      "metadata_sha256": "411e78860c655097d74f4555bc847ef104859e9b3456d0ecc5a13bba3f27631c",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/d-top1/exp014_probe.ipynb",
+      "notebook_sha256": "cee730f4e900f9fa4036e72b60ac9145185c574f961467c2019b246f7a2da37d",
+      "probe": "D-TOP1"
+    },
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/e-libgate",
+      "kernel": "menoobedrosian/exp014-probe-e-libgate",
+      "metadata_sha256": "d856f89c0bf63763c249fe27ec7702d404b9f187839db6f40312e6d0755b83e2",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/deployment/e-libgate/exp014_probe.ipynb",
+      "notebook_sha256": "6b63846f24215f6af6907bba400ccfad594cec87cb9f085029f89b61a925a417",
+      "probe": "E-LIBGATE"
+    }
+  ],
+  "experiment": "EXP014",
+  "normalized_notebook_sha256": "e1d9db1c1529fb15cff2d5a0312db34edefc34ef22c59318d37d5ad094ab84e5",
+  "probe_module_sha256": "ee6ed4ca0daffc57a00ea41b6490228ad7959066a6bcd8cfad4fce8c9e23ed16",
+  "source_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/control/exp013_parent_control.ipynb",
+  "source_notebook_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293"
+}
