@@ -20,6 +20,18 @@ def main() -> None:
     expected = {}
     for path in source.iterdir():
         destination = target / path.name
+        if path.name == "competition":
+            if destination.is_symlink():
+                destination.unlink()
+            destination.mkdir(parents=True, exist_ok=True)
+            for source_file in path.iterdir():
+                target_file = destination / source_file.name
+                expected[f"competition/{source_file.name}"] = str(source_file.resolve())
+                if not target_file.exists() and not target_file.is_symlink():
+                    target_file.symlink_to(source_file.resolve())
+                if target_file.resolve() != source_file.resolve():
+                    raise RuntimeError(f"unexpected existing competition link: {target_file}")
+            continue
         expected[path.name] = str(path.resolve())
         if not destination.exists() and not destination.is_symlink():
             destination.symlink_to(path.resolve(), target_is_directory=True)
