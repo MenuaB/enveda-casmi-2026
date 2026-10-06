@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from experiments.exp014.exp014_probe import (
+    CLASSES,
+    PLACEHOLDER,
+    candidate_class,
+    complement_list,
+    make_probe_lists,
+    masked_positions,
+    should_fast_commit,
+    validate_probe_values,
+)
+
+
+SCORER = Path(
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_004/"
+    "official_scorer/casmi-mean-reciprocal-rank.ipynb"
+)
+SCORER_SHA = "3ae26d3b9664679ac4c93d356b353a90499ceb0af8162923cb5c9cee75318a25"
+
+
+def official_scorer():
+    assert hashlib.sha256(SCORER.read_bytes()).hexdigest() == SCORER_SHA
+    notebook = json.loads(SCORER.read_text())
+    source = "\n".join("".join(cell.get("source", [])) for cell in notebook["cells"] if cell["cell_type"] == "code")
+    namespace = {"__name__": "exp014_official_scorer"}
+    exec(compile(source, str(SCORER), "exec"), namespace)
+    namespace["install_dependencies"]()
+    return namespace["score"]
+
+
+def frame(rows: list[list[str]]) -> pd.DataFrame:
+    return pd.DataFrame({"molecule_id": [f"m{i}" for i in range(len(rows))], "smiles": [";".join(row) for row in rows]})
+
+
+def test_candidate_classes_are_disjoint_and_exhaustive():
+    train, generated, pubchem, pool = {"T"}, {"G", "BOTH"}, {"P", "BOTH"}, {"O", "BOTH"}
+    got = [candidate_class(key, train, generated, pubchem, pool) for key in ("T", "G", "P", "O", "X", "BOTH")]
+    assert got == ["TRAIN", "GEN", "PUBCHEM", "OTHER", "OTHER", "OTHER"]
+    assert set(got).issubset(CLASSES)
+
+
+def test_mask_positions_preserve_rank_and_trim():
+    assert masked_positions(["CC", "CCC", "CCCC"], [False, True, False]) == [PLACEHOLDER, "CCC"]
+    assert masked_positions(["CC"], [False]) == [PLACEHOLDER]
+
+
+def test_official_scorer_partition_top1_gate_and_xenon():
+    score = official_scorer()
+    base = [
+        ["CC", "CCC", "CCCC", "CCO"],
+        ["CO", "CCN", "CCCl"],
+        ["C=O", "CNC", "CCBr"],
+        ["C#N", "CCF", "CCI"],
+        ["c1ccccc1", "CCS"],
+        ["C1CC1", "CCP"],
+    ]
+    classes = [
+        ["OTHER", "TRAIN", "PUBCHEM", "GEN"],
+        ["PUBCHEM", "OTHER", "TRAIN"],
+        ["GEN", "OTHER", "PUBCHEM"],
+        ["OTHER", "OTHER", "OTHER"],
+        ["TRAIN", "OTHER"],
+        ["PUBCHEM", "GEN"],
+    ]
+    answers = ["CCC", "CO", "CCBr", "N#N", "c1ccccc1", "CCP"]
+    solution = pd.DataFrame({"molecule_id": [f"m{i}" for i in range(len(base))], "smiles": answers})
+    probes = {name: [] for name in ("A-TRAIN", "B-PUBCHEM", "C-GEN", "D-TOP1", "E-LIBGATE")}
+    other, weak = [], []
+    for i, (values, labels) in enumerate(zip(base, classes)):
+        made = make_probe_lists(values, labels, 0.95 if i % 2 == 0 else 0.4)
+        for name in probes:
+            probes[name].append(made[name])
+        other.append(masked_positions(values, (label == "OTHER" for label in labels)))
+        weak.append(complement_list(values, [i % 2 == 0] * len(values)))
+    full = score(solution, frame(base), "molecule_id")
+    values = {name: score(solution, frame(rows), "molecule_id") for name, rows in probes.items()}
+    other_score = score(solution, frame(other), "molecule_id")
+    weak_score = score(solution, frame(weak), "molecule_id")
+    assert values["A-TRAIN"] + values["B-PUBCHEM"] + values["C-GEN"] + other_score == full
+    assert values["D-TOP1"] == sum(a == row[0] for a, row in zip(answers, base)) / len(base)
+    assert values["E-LIBGATE"] + weak_score == full
+    xenon = frame([[PLACEHOLDER] for _ in base])
+    assert score(solution, xenon, "molecule_id") == 0.0
+
+
+def test_xenon_is_valid_but_duplicate_real_identities_are_not():
+    from rdkit import Chem
+    from rdkit.Chem.MolStandardize import rdMolStandardize
+
+    taut = rdMolStandardize.TautomerEnumerator()
+
+    def key(value: str):
+        mol = Chem.MolFromSmiles(value)
+        return Chem.MolToInchiKey(taut.Canonicalize(mol))[:14] if mol is not None else None
+
+    assert validate_probe_values([PLACEHOLDER, PLACEHOLDER, "CCO"], key)["placeholders"] == 2
+    try:
+        validate_probe_values(["CCO", "OCC"], key)
+    except ValueError as error:
+        assert "duplicate real identity" in str(error)
+    else:
+        raise AssertionError("duplicate real identities were accepted")
+
+
+def test_fast_path_guard_requires_exact_fixture_and_unset_rerun_env():
+    expected_test, expected_ids = "test", "ids"
+    assert should_fast_commit(False, "test", "ids", expected_test, expected_ids)
+    assert not should_fast_commit(True, "test", "ids", expected_test, expected_ids)
+    assert not should_fast_commit(False, "altered", "ids", expected_test, expected_ids)
+    assert not should_fast_commit(False, "test", "renamed", expected_test, expected_ids)
