@@ -14,6 +14,11 @@ class _Lazy:
     def __getitem__(self, idx):
         idx = np.asarray(idx)
         if idx.ndim == 0: return self.c.take(pa.array([int(idx)]))[0].as_py()
+        if len(idx) == 0: return np.array([], dtype=object)
+        lo, hi = int(idx.min()), int(idx.max()) + 1
+        if hi - lo <= 20_000_000:   # candidate windows are mass-contiguous: slice the span, then take locally (global take on 94M rows is ~15 s)
+            w = self.c.slice(lo, hi - lo).combine_chunks()
+            return np.array(w.take(pa.array(idx - lo)).to_pylist(), dtype=object)
         return np.array(self.c.take(pa.array(idx)).to_pylist(), dtype=object)
     def __len__(self): return len(self.c)
 
