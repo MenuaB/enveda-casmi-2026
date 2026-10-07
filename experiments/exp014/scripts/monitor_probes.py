@@ -111,6 +111,29 @@ def main() -> None:
     api = KaggleApi()
     api.authenticate()
 
+    # Start all authorized commit versions before waiting, since their cold
+    # dataset mounts dominate commit time and Kaggle can run them concurrently.
+    if args.push:
+        for probe, (short, _) in PROBES.items():
+            row = state["probes"].setdefault(probe, {})
+            if row.get("version"):
+                continue
+            state["quota_latest"] = plain(api.quota_view())
+            save(state_path, state)
+            try:
+                response = plain(api.kernels_push(str(PRIVATE / "deployment" / short)))
+            except Exception as error:
+                block(state_path, ledger, state, probe, "kernels_push", error)
+                return
+            invalid = response.get("invalidDatasetSources") or response.get("invalidCompetitionSources") or []
+            if invalid:
+                block(state_path, ledger, state, probe, "kernels_push_sources", invalid)
+                return
+            row.update({"push": response, "version": int(response["versionNumber"])})
+            row["slug"] = str(response.get("ref", "")).strip("/").removeprefix("code/")
+            save(state_path, state)
+            event(ledger, "kernel_pushed", probe=probe, **response)
+
     for probe, (short, message) in PROBES.items():
         row = state["probes"].setdefault(probe, {})
         notebook = Path(builds[probe]["notebook"])
