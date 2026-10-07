@@ -25,11 +25,14 @@ class _Lazy:
 class _Col:
     def __init__(self, c, name): self.c, self.name = c, name
     def to_numpy(self, dtype=None):
-        if self.name in _STR: return _Lazy(self.c)
-        a = self.c.to_numpy()
-        if dtype is not None: return a.astype(dtype)
-        if a.dtype == object: a = np.array([False if v is None else v for v in a])
-        return a
+        if self.name in _STR:
+            if getattr(self, "_lazy", None) is None: self._lazy = _Lazy(self.c)
+            return self._lazy
+        if getattr(self, "_np", None) is None:      # convert once: a 94M-row Arrow->numpy copy per call made every ranker call slow
+            a = self.c.to_numpy()
+            if a.dtype == object: a = np.array([False if v is None else v for v in a])
+            self._np = a
+        return self._np if dtype is None else self._np.astype(dtype, copy=False)
     @property
     def is_monotonic_increasing(self): return bool(np.all(np.diff(self.to_numpy()) >= 0))
 
