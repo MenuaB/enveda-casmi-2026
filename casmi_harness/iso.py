@@ -57,11 +57,15 @@ def evaluate_iso(H, ranker, counts=3, draws=5, tag=""):
                           neutral_mass=ds.s_neutral[pick], source=list(ds.s_source[pick]))
                 order = np.asarray(ranker.rank(q, c)); rank = int(np.where(order == 0)[0][0]) + 1
                 recs.append(dict(sidx=r.sidx, panel=r.panel, draw=d, rank=rank, n=len(keys)))
-    R = pd.DataFrame(recs); out = {}
-    for name, g in [("ALL", R)] + [(p, R[R.panel == p]) for p in ("HOST", "EXT")]:
+    return summarize_iso(pd.DataFrame(recs), getattr(ranker, "name", str(ranker)), counts, draws, tag)
+
+def summarize_iso(R, name, counts, draws, tag=""):
+    """R columns: sidx, panel, draw, rank (1 = truth first), n (candidates incl. truth)."""
+    out = {}
+    for pn, g in [("ALL", R)] + [(p, R[R.panel == p]) for p in ("HOST", "EXT")]:
         if g.empty: continue
         per = g.groupby("sidx").agg(top1=("rank", lambda x: float((x == 1).mean())), pair=("rank", lambda x: float(((g.n.iloc[0] - x) / (g.n.iloc[0] - 1)).mean())),
                                     rr=("rank", lambda x: float((1.0 / x).mean())))
-        out[name] = dict(n=int(len(per)), top1=scoring.bootstrap_ci(per.top1.to_numpy()), pairwise=scoring.bootstrap_ci(per.pair.to_numpy()), mrr=scoring.bootstrap_ci(per.rr.to_numpy()))
-    out["ranker"] = getattr(ranker, "name", str(ranker)); out["counts"] = counts; out["draws"] = draws; out["tag"] = tag
+        out[pn] = dict(n=int(len(per)), top1=scoring.bootstrap_ci(per.top1.to_numpy()), pairwise=scoring.bootstrap_ci(per.pair.to_numpy()), mrr=scoring.bootstrap_ci(per.rr.to_numpy()))
+    out["ranker"] = name; out["counts"] = counts; out["draws"] = draws; out["tag"] = tag
     return out
