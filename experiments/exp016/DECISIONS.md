@@ -1,0 +1,26 @@
+# EXP016 decisions
+
+## D-001 — fold and artifact isolation
+
+All training and reported evaluation are on C2 fold 0, as requested. Every
+fitted component must call `H.view("C2", 0).audit()` before selecting rows and
+may use only `view.train_spectra_mask()`. EXP016 writes to
+`/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016`; immutable
+EXP015 data products are referenced or symlinked, never overwritten.
+
+## D-002 — ISO v1.1 decoys
+
+For each query, select 15 highest-B1-score same-formula decoys, then sample 15
+additional same-formula decoys uniformly without replacement from the
+remainder using the panel seed. This removes B2/B3 self-selection bias while
+keeping half the panel deliberately difficult for the fixed prior. The panel
+is rebuilt for fold 0 only and every baseline is rescored on exactly that
+frozen panel.
+
+## D-003 — resource accounting
+
+GPU-hours are allocated H100 count multiplied by Slurm elapsed time, including
+failed jobs. Disk is the apparent size under the EXP016 large-artifact root.
+Jobs will not be submitted if their requested time could carry cumulative use
+past 150 H100-hours, and artifacts will be checked before each new stage.
+

@@ -1,4 +1,8 @@
-"""ISO panel: truth + the 30 highest-B3-scoring same-formula candidates, frozen once (build_panel), then reused for every ranker.
+"""ISO panel v1.1: truth + unbiased same-formula decoys, frozen once.
+
+Decoys are 15 highest-B1-prior candidates plus 15 uniformly sampled from the
+remaining same-formula candidates.  This deliberately preserves a difficult
+prior-selected half without selecting the whole panel against B2/B3.
 
 Frozen content per entry: structure, fold, 5 spectra draws for each count setting (packed row ids), and the 31 candidate keys.
 Metrics: top-1 accuracy among 31, pairwise accuracy (truth above each decoy), MRR, with bootstrap intervals over structures.
@@ -12,10 +16,11 @@ from .types import Candidates, Query
 
 ISO_PATH = os.path.join(paths.HARNESS, "iso_panel.parquet")
 
-def build_panel(H, b3, n_per_fold=100, seed=0, k=30):
+def build_panel(H, prior, n_per_fold=100, seed=0, k_prior=15, k_random=15, folds=None):
     ds = H.ds; S = ds.S; rng = np.random.default_rng(seed); rows = []
-    for f in range(ds.n_folds):
-        view = H.view("C2", f); view.audit(); b3.fit(view)
+    folds = list(range(ds.n_folds)) if folds is None else list(folds)
+    for f in folds:
+        view = H.view("C2", f); view.audit(); prior.fit(view)
         qs = view.query_structs
         for panel in ("HOST", "EXT"):
             qp = qs[S["panel"].to_numpy()[qs] == panel]
@@ -27,10 +32,16 @@ def build_panel(H, b3, n_per_fold=100, seed=0, k=30):
                 if q.n == 0: continue
                 c = H.candidates(q, view); truth = S["key"].to_numpy()[s]
                 form = S["formula"].to_numpy()[s]; same = np.where((c.U.df["formula"].to_numpy()[c.idx] == form) & (c.keys != truth))[0]
-                if len(same) < 5 or truth not in set(c.keys): continue
+                if len(same) < k_prior + k_random or truth not in set(c.keys): continue
                 sub = Candidates(idx=c.idx[same], keys=c.keys[same], U=c.U)
-                order = np.asarray(b3.rank(q, sub))[:k]
-                rec = dict(sidx=int(s), fold=f, panel=panel, truth=truth, formula=form, decoys=list(sub.keys[order]), n_same_formula=int(len(same)))
+                hard = np.asarray(prior.rank(q, sub))[:k_prior]
+                remaining = np.setdiff1d(np.arange(len(sub)), hard, assume_unique=True)
+                random = rng.choice(remaining, size=k_random, replace=False)
+                chosen = np.concatenate([hard, random])
+                rec = dict(sidx=int(s), fold=f, panel=panel, truth=truth, formula=form,
+                           decoys=list(sub.keys[chosen]), n_same_formula=int(len(same)),
+                           n_prior_decoys=int(k_prior), n_random_decoys=int(k_random),
+                           panel_version="1.1", seed=int(seed))
                 for setting in (3, 6):
                     pool = ds.spectra_of(int(s)); pool = pool[ds.s_query_ok[pool]]
                     for d in range(5):

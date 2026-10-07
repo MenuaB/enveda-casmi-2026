@@ -19,12 +19,19 @@ from casmi_harness.harness import Harness
 from casmi_harness.baselines import B0Library, B1Prior
 H = Harness()
 res = H.evaluate(B0Library(), regime="C2", panel="HOST", counts=3, draws=5, max_queries=600)   # regimes: C1, C2, C3-time, C3-del; panels: HOST, EXT, None
+# Restrict candidates to structures with spectra or an NP-database membership:
+pool_res = H.evaluate(B0Library(), regime="C2", panel="HOST", universe="pool")
 view = H.view("C2", fold=0)       # what a model may use: view.train_spectra_mask(), view.train_structures(), view.library_spectra(key), view.query_structs
 view.audit()                       # raises LeakageError if any query structure/twin leaks into library/training
 ```
 A ranker is any object with `fit(view)` (called once per fold) and `rank(query, candidates) -> positions` (best first, over `candidates.keys`). `Query` holds only peaks and metadata, never the truth. `Candidates` exposes universe features via `candidates.feature(col)`.
 
 Metrics per call: `mrr` (per-structure mean over draws, bootstrap 95% CI over structures), `mrr_official` (the pinned scorer notebook run on the draws; `mrr_parity_gap` compares it with the key-based value), hit@1/5/25, candidate recall (truth inside the ±10 ppm window), window median/p90, realised mean spectra per molecule.
+
+`universe="full"` is the default 94M-structure universe. `universe="pool"`
+keeps candidates that have spectra or belong to COCONUT, LOTUS, or NPAtlas;
+truths outside that deployable pool are retained in the denominator and count
+as candidate-recall failures.
 
 ## Conventions
 * Identity: stereo-strip → RDKit TautomerEnumerator.Canonicalize → InChIKey[:14] (`identity.official_key`). Shipped `inchikey14` is never used.

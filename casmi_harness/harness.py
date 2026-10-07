@@ -169,12 +169,28 @@ class Harness:
                   neutral_mass=ds.s_neutral[pick], source=list(ds.s_source[pick]))
         return q, len(pool)
 
-    def candidates(self, q, view):
+    def _pool_universe_mask(self):
+        """Structures with spectra or membership in at least one NP database."""
+        if not hasattr(self, "_pool_mask"):
+            u = self.ds.U.df
+            cols = [c for c in ("in_coconut_2026", "in_coconut_2022", "in_coconut_2021",
+                                "in_lotus_2022", "in_npatlas") if c in self.ds.U.tbl.column_names]
+            mask = u["has_spectra"].to_numpy(dtype=bool).copy()
+            for col in cols:
+                mask |= u[col].to_numpy(dtype=bool)
+            self._pool_mask = mask
+        return self._pool_mask
+
+    def candidates(self, q, view, universe="full"):
+        if universe not in ("full", "pool"):
+            raise ValueError(f"unknown candidate universe: {universe}")
         masses = np.unique(np.round(q.neutral_mass[~np.isnan(q.neutral_mass)], 5))
         idx = self.ds.U.candidates(masses, 10.0, view.universe_exclude)
+        if universe == "pool":
+            idx = idx[self._pool_universe_mask()[idx]]
         return Candidates(idx=idx, keys=self.ds.U.keys_of(idx), U=self.ds.U)
 
-    def evaluate(self, ranker, regime, panel, counts=3.0, draws=5, folds=None, max_queries=None, seed=0, scorer="official", tag=""):
+    def evaluate(self, ranker, regime, panel, counts=3.0, draws=5, folds=None, max_queries=None, seed=0, scorer="official", tag="", universe="full"):
         t0 = time.time(); ds = self.ds; S = ds.S
         folds = folds if folds is not None else ([None] if regime == "C3-time" else list(range(ds.n_folds)))
         recs = []; counts_real = []
@@ -193,7 +209,7 @@ class Harness:
                 for s, n in zip(qs, ns):
                     q, npool = self.make_query(s, int(n), rng, view)
                     if q.n == 0: continue
-                    c = self.candidates(q, view)
+                    c = self.candidates(q, view, universe=universe)
                     truth = S["key"].to_numpy()[s]
                     order = np.asarray(ranker.rank(q, c)) if len(c) else np.array([], dtype=int)
                     ranked = c.keys[order] if len(order) else np.array([], dtype=object)
@@ -204,13 +220,14 @@ class Harness:
         df = pd.DataFrame(recs)
         res = summarize(df, ds, regime, panel, counts, draws, scorer)
         res.update(dict(ranker=getattr(ranker, "name", str(ranker)), regime=regime, panel=panel, counts_target=counts, draws=draws, seed=seed, tag=tag,
+                        universe=universe,
                         realised_mean_spectra=float(np.mean(counts_real)) if counts_real else None, git_sha=git_sha(), seconds=time.time() - t0,
                         max_queries=max_queries, folds=[-1 if f is None else f for f in folds]))
         self._write(res, df)
         return res
 
     def _write(self, res, df):
-        cfg = {k: res[k] for k in ("ranker", "regime", "panel", "counts_target", "draws", "seed", "tag", "max_queries")}
+        cfg = {k: res[k] for k in ("ranker", "regime", "panel", "counts_target", "draws", "seed", "tag", "max_queries", "universe")}
         h = hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:10]
         d = os.path.join(self.run_root, f"{res['ranker']}__{res['regime']}__{res['panel']}__c{res['counts_target']}__{h}"); os.makedirs(d, exist_ok=True)
         res["config_hash"] = h; res["run_dir"] = d
