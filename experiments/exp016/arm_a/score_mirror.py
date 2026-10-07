@@ -102,6 +102,8 @@ def main():
         specs = [r for r in by_q.get(q, []) if r.supported]
         for p in g.itertuples():
             scores = []
+            scores_pos = []
+            scores_neg = []
             if p.csmi is not None:
                 for r in specs:
                     pred = preds.get((p.csmi, r.adduct, r.model_instrument, float(r.model_ce)))
@@ -109,11 +111,17 @@ def main():
                     mz, inten = np.asarray(r.mz), np.asarray(r.inten)
                     keep = inten > 0; order = np.argsort(mz[keep])
                     observed = prep(mz[keep][order], inten[keep][order])
-                    scores.append(entropy_sim(pred, observed))
-            rows.append((q, p.key, float(np.mean(scores)) if scores else float("nan"), len(scores), len(by_q.get(q, []))))
-    pd.DataFrame(rows, columns=["qid", "key", "score", "n_scored", "n_obs"]).to_parquet(args.out, index=False)
+                    value = entropy_sim(pred, observed)
+                    scores.append(value)
+                    (scores_pos if r.polarity > 0 else scores_neg).append(value)
+            rows.append((q, p.key,
+                         float(np.mean(scores)) if scores else float("nan"),
+                         float(np.mean(scores_pos)) if scores_pos else float("nan"),
+                         float(np.mean(scores_neg)) if scores_neg else float("nan"),
+                         len(scores), len(scores_pos), len(scores_neg), len(by_q.get(q, []))))
+    pd.DataFrame(rows, columns=["qid", "key", "score", "score_pos", "score_neg",
+                                "n_scored", "n_scored_pos", "n_scored_neg", "n_obs"]).to_parquet(args.out, index=False)
     print(f"wrote {args.out} rows={len(rows)}", flush=True)
 
 
 if __name__ == "__main__": main()
-
