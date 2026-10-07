@@ -24,3 +24,12 @@ failed jobs. Disk is the apparent size under the EXP016 large-artifact root.
 Jobs will not be submitted if their requested time could carry cumulative use
 past 150 H100-hours, and artifacts will be checked before each new stage.
 
+## D-004 — model environments and checkpoint provenance
+
+Arm A uses only the MassSpecGym GLACIER checkpoint inherited from EXP009.
+Arm B uses only the DreaMS self-supervised checkpoint from Zenodo 10997887;
+no NIST20 head is loaded. The cloned EXP016 environment pins
+`pytorch-lightning==2.5.6`, required only to instantiate the upstream DreaMS
+class. The first Judge allocation failed before model construction because
+that import was absent; it is counted in GPU usage, and the same prescribed
+run was requeued only after a 97.95M-parameter checkpoint-load smoke test.
