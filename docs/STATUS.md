@@ -1,5 +1,21 @@
 # Experiment 001 execution status
 
+2026-10-07: **EXP014 paused on the Kaggle GPU quota; resume after the
+2026-10-10 00:00 UTC refresh.** Local tests, the fast path, and the exact H100
+full rehearsal passed; the unmasked P-control byte-matched EXP013. A-TRAIN was
+submitted as 56893243 and is scoring. B-PUBCHEM and C-GEN kernel v1 commits are
+running but were not submitted. Kaggle then returned `versionNumber: null` for
+D-TOP1; the exact client failure was `TypeError: int() argument must be a
+string, a bytes-like object or a real number, not 'NoneType'`, and the status
+endpoint returned `404 Client Error: Not Found for url:
+https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus`.
+Quota was 77,649.955217 s used plus 43,184.125891 s reserved of 21,600 s.
+E-LIBGATE was not attempted. The full receipt is in
+[`kaggle_quota_blocker.json`](../experiments/exp014/manifests/kaggle_quota_blocker.json).
+No CPU fallback, quota purchase, account switch, retry, or extra arm was used.
+Next: after refresh, resume D-TOP1 and E-LIBGATE, validate the existing B/C
+versions, submit the remaining probes, and finish EXP014 reporting.
+
 2026-10-06: **Chapter 1 is closed; EXP014 attribution probes are in progress.**
 The working rules were rewritten in [AGENTS.md](../AGENTS.md); the exact prior
 copy is archived at [AGENTS_THROUGH_EXP013.md](archive/AGENTS_THROUGH_EXP013.md).

@@ -1,0 +1,92 @@
+{
+  "probes": {
+    "A-TRAIN": {
+      "kernel_status": {
+        "failureMessage": null,
+        "status": "COMPLETE"
+      },
+      "push": {
+        "error": null,
+        "invalidCompetitionSources": [],
+        "invalidDatasetSources": [],
+        "invalidKernelSources": [],
+        "invalidModelSources": [],
+        "invalidTags": [],
+        "kernelId": 137389467,
+        "ref": "/code/menoobedrosian/exp014-probe-a-train",
+        "url": "https://www.kaggle.com/code/menoobedrosian/exp014-probe-a-train",
+        "versionNumber": 1
+      },
+      "slug": "menoobedrosian/exp014-probe-a-train",
+      "submit_response": {
+        "message": "",
+        "ref": 56893243
+      },
+      "validated_version": true,
+      "validation": {
+        "path": "full",
+        "receipt_sha256": "cf2c2458695b2981af3fde054eb815d8b91530a364a782febf512125f0918b59",
+        "rows": 400,
+        "submission_sha256": "bd48e93e5a0401144ebb402826c4cdbda5f917c9e4ddeb224ecd61624840c495"
+      },
+      "version": 1
+    },
+    "B-PUBCHEM": {
+      "kernel_status": {
+        "failureMessage": null,
+        "status": "RUNNING"
+      },
+      "push": {
+        "error": null,
+        "invalidCompetitionSources": [],
+        "invalidDatasetSources": [],
+        "invalidKernelSources": [],
+        "invalidModelSources": [],
+        "invalidTags": [],
+        "kernelId": 137403273,
+        "ref": "/code/menoobedrosian/exp014-probe-b-pubchem",
+        "url": "https://www.kaggle.com/code/menoobedrosian/exp014-probe-b-pubchem",
+        "versionNumber": 1
+      },
+      "slug": "menoobedrosian/exp014-probe-b-pubchem",
+      "version": 1
+    },
+    "C-GEN": {
+      "push": {
+        "error": null,
+        "invalidCompetitionSources": [],
+        "invalidDatasetSources": [],
+        "invalidKernelSources": [],
+        "invalidModelSources": [],
+        "invalidTags": [],
+        "kernelId": 137408593,
+        "ref": "/code/menoobedrosian/exp014-probe-c-gen",
+        "url": "https://www.kaggle.com/code/menoobedrosian/exp014-probe-c-gen",
+        "versionNumber": 1
+      },
+      "slug": "menoobedrosian/exp014-probe-c-gen",
+      "version": 1
+    },
+    "D-TOP1": {}
+  },
+  "quota_latest": {
+    "gpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "21600s",
+      "timeReserved": "0s",
+      "timeUsed": "77618.218204.0s",
+      "totalTimeAllowed": "21600s"
+    },
+    "quotaRefreshTime": "2026-10-10T00:00:00.000Z",
+    "tpuQuota": {
+      "hasEverRun": true,
+      "isPayToScaleEnabled": false,
+      "minimumTimeAllowed": "72000s",
+      "timeReserved": "0s",
+      "timeUsed": "0s",
+      "totalTimeAllowed": "72000s"
+    }
+  },
+  "scores": {}
+}

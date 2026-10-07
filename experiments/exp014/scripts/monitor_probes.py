@@ -129,6 +129,9 @@ def main() -> None:
             if invalid:
                 block(state_path, ledger, state, probe, "kernels_push_sources", invalid)
                 return
+            if response.get("versionNumber") is None:
+                block(state_path, ledger, state, probe, "kernels_push", response)
+                return
             row.update({"push": response, "version": int(response["versionNumber"])})
             row["slug"] = str(response.get("ref", "")).strip("/").removeprefix("code/")
             save(state_path, state)
@@ -152,6 +155,9 @@ def main() -> None:
             invalid = response.get("invalidDatasetSources") or response.get("invalidCompetitionSources") or []
             if invalid:
                 block(state_path, ledger, state, probe, "kernels_push_sources", invalid)
+                return
+            if response.get("versionNumber") is None:
+                block(state_path, ledger, state, probe, "kernels_push", response)
                 return
             row.update({"push": response, "version": int(response["versionNumber"])})
             row["slug"] = str(response.get("ref", "")).strip("/").removeprefix("code/")

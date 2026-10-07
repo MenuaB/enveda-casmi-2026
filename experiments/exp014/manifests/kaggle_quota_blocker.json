@@ -1,0 +1,23 @@
+{
+  "experiment": "EXP014",
+  "utc": "2026-10-07T00:37:09Z",
+  "probe": "D-TOP1",
+  "stage": "kernels_push",
+  "kaggle_response_versionNumber": null,
+  "exact_client_error": "TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'",
+  "exact_status_check_error": "404 Client Error: Not Found for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus",
+  "quota": {
+    "timeUsed": "77649.955217.0s",
+    "timeReserved": "43184.125891.0s",
+    "totalTimeAllowed": "21600s",
+    "refreshTime": "2026-10-10T00:00:00.000Z"
+  },
+  "state": {
+    "A-TRAIN": "submitted as 56893243; scoring pending",
+    "B-PUBCHEM": "kernel version 1 running; not submitted",
+    "C-GEN": "kernel version 1 running; not submitted",
+    "D-TOP1": "version not created",
+    "E-LIBGATE": "not attempted after refusal"
+  },
+  "next_step": "Resume D-TOP1 and E-LIBGATE after the 2026-10-10 00:00 UTC quota refresh, then validate and submit all remaining probes. Do not use CPU, another account, or paid quota."
+}
