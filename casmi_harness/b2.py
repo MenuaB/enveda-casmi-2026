@@ -158,6 +158,9 @@ class B3Fusion(B2Fingerprint):
         super().fit(view)
         ck = (view.regime, view.fold)
         if ck in self._cache: self.w = self._cache[ck]; return
+        wf = os.path.join(self.dir, f"B3w_{'C3-time' if view.regime == 'C3-time' else 'C2'}_{'none' if view.fold is None else view.fold}.json")
+        if os.path.exists(wf):
+            self.w = np.array(json.load(open(wf))["w"], dtype=np.float32); self._cache[ck] = self.w; return
         from .harness import Harness
         from .types import Candidates
         H = Harness(view.ds); ds = view.ds; S = ds.S; rng = np.random.default_rng(1)
@@ -181,6 +184,7 @@ class B3Fusion(B2Fingerprint):
             loss.backward(); return loss
         opt.step(closure); self.w = w.detach().numpy(); self._cache[ck] = self.w
         self.cal_info = dict(n=len(X), w=self.w.tolist())
+        json.dump(self.cal_info, open(wf, "w"))
     def rank(self, q, c):
         from .baselines import tiebreak
         x = np.concatenate([self.loglik(q, c)[:, None], prior_features(c)], axis=1)
