@@ -1,0 +1,8 @@
+{
+ "cutoff_cid": 172429264.0,
+ "cutoff_date": "2024-12-01",
+ "cutoff_year": 2024,
+ "n_queries": 350,
+ "within_300_800": true,
+ "note": "queries: NP-like, 157-1159 Da, >=1 test-like spectrum, no pre-cutoff PubChem CID and not in COCONUT 2021/2022, LOTUS 2022 or pre-cutoff NPAtlas"
+}

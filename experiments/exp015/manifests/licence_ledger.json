@@ -65,9 +65,9 @@
   },
   {
    "item": "gnps",
-   "status": "unreviewed",
-   "licence": "CC0",
-   "evidence": "GNPS-LIBRARY (16159 spectra, library_membership=GNPS-LIBRARY). Per GNPS docs (ccms-ucsd.github.io/GNPSDocumentation/browselibraries & spectrumcuration): reference spectra contributed directly to GNPS are CC0 by default; records carry no licence field in this export.",
+   "status": "downloaded-not-yet-ingested",
+   "licence": "CC0 (GNPS-LIBRARY, per GNPS docs; no per-record field)",
+   "evidence": "subagent report; manifests/acquire_mona_gnps.json. Not in spectra store v1.",
    "bytes": 589573159,
    "n_files": 1,
    "access_date": "2026-10-06",
@@ -154,9 +154,9 @@
   },
   {
    "item": "mona",
-   "status": "unreviewed",
-   "licence": null,
-   "evidence": "MoNA predefined JSON exports via GET /rest/downloads/retrieve/<id> (HEAD returns 401, GET works)",
+   "status": "downloaded-not-yet-ingested",
+   "licence": "CC-BY-4.0 (MSnLib via Zenodo 21105617; CASMI 2012/2016 per-record CC BY)",
+   "evidence": "subagent report; manifests/acquire_mona_gnps.json. Not in spectra store v1.",
    "bytes": 127140143,
    "n_files": 3,
    "access_date": "2026-10-06",
@@ -359,6 +359,322 @@
      "file": "PubChemLite_exposomics_20260828.csv",
      "bytes": 199680834,
      "sha256": "ca8b89045f57b50702ef917d6a7713453972034e5b92fd33e59ec1d03ff7b1ce"
+    }
+   ]
+  },
+  {
+   "item": "quarantine/gnps",
+   "status": "quarantine",
+   "licence": "UNDETERMINED (GNPS default CC0 for directly contributed spectra; third-party origin not verified)",
+   "evidence": "GNPS type=GNPS libraries from https://external.gnps2.org/gnpslibrary index (101 listed). Excluded: GNPS-NIST14-MATCHES, MSNLIB-*, GNPS-PROPOGATED and IMPORT types. GNPS-LIPID-MAPS-STANDARDS-SPECTRA-DB listed but 404.",
+   "bytes": 1340200769,
+   "n_files": 61,
+   "access_date": "2026-10-07",
+   "files": [
+    {
+     "file": "3-HYDROXY-ACYL-AMIDES-LIBRARY.json",
+     "bytes": 3363694,
+     "sha256": "03db72d9c3f8cdb29e41b187128b441a6fd52c6d6551b80c27cdce8b0c124ce4"
+    },
+    {
+     "file": "AASDB.json",
+     "bytes": 5105280,
+     "sha256": "682fa9a62a3dc75dc3b552e547af43b98ddca67008a5b271387350bab1110bf8"
+    },
+    {
+     "file": "BERKELEY-LAB.json",
+     "bytes": 94542684,
+     "sha256": "4d9f5a5ad11c596d33974d15fb9575371b03f9acdeaab255edf5f36566b73b6c"
+    },
+    {
+     "file": "BILELIB19.json",
+     "bytes": 70437287,
+     "sha256": "5a5845b18fd0e495b10d5730f02ea9a4350591c0ac88490d451b52f7837e7327"
+    },
+    {
+     "file": "CMMC-FOOD-BIOMARKERS.json",
+     "bytes": 5096665,
+     "sha256": "5c8fd2098e09528fc0c2c0e447e126532000efc24eaad324f0d61aba14026585"
+    },
+    {
+     "file": "DEREPLICATOR_IDENTIFIED_LIBRARY.json",
+     "bytes": 6473858,
+     "sha256": "0f156dc1a69d610087c1244da9e473fe23cea50fdb9cc412743015198519ea26"
+    },
+    {
+     "file": "DMIM-DRUG-METABOLITE-LIBRARY.json",
+     "bytes": 107343215,
+     "sha256": "2dcd76b3e497e66e30e4b1cd4967e6d68917169f3ea25aee6ae224d5ef1c1904"
+    },
+    {
+     "file": "DRUGS-OF-ABUSE-LIBRARY.json",
+     "bytes": 2731514,
+     "sha256": "63f9f99e0d3d99c25e3e91b32873ed3c0e3934b1d3d5452af260e20e5d47f882"
+    },
+    {
+     "file": "ECG-ACYL-AMIDES-C4-C24-LIBRARY.json",
+     "bytes": 15022752,
+     "sha256": "2690b5af0910ded1b45a5d81986ad11dc2dffc40ab492f6e3a126a129fe946f4"
+    },
+    {
+     "file": "ECG-ACYL-ESTERS-C4-C24-LIBRARY.json",
+     "bytes": 2054285,
+     "sha256": "af6563411a1d0923cc2efbcd8b6fcb000c390cb1f5a942b67c5ccd25ac0f4850"
+    },
+    {
+     "file": "ECRFS_DB.json",
+     "bytes": 409310,
+     "sha256": "701a532353b7e6de45dba87f4ba40d3899aeb05789dfdc8a2ba0df0eed96bac7"
+    },
+    {
+     "file": "ELIXDB-LICHEN-DATABASE.json",
+     "bytes": 1680813,
+     "sha256": "8916d942f2da961ba5b08fbba3926145f6c9cc7988f36a25c99ff536d4e15794"
+    },
+    {
+     "file": "GNPS-ALKYLAMINES-BILE-ACIDS-LIBRARY.json",
+     "bytes": 12345696,
+     "sha256": "22416185c4598306e9072ea63f9fe11ca197d6ae25404defcadabf4ff0d4dc20"
+    },
+    {
+     "file": "GNPS-ALKYLAMINES-LIBRARY.json",
+     "bytes": 56478293,
+     "sha256": "cbac6562612afc8e672e2c7fd3845b2efd58a770c3df7282f5b62db4b529ba71"
+    },
+    {
+     "file": "GNPS-COLLECTIONS-MISC.json",
+     "bytes": 262220,
+     "sha256": "cf32dc605cb0feb7b7b2e0fd05c599990ac7521701344fd8ba18b336368bb5a6"
+    },
+    {
+     "file": "GNPS-COLLECTIONS-PESTICIDES-NEGATIVE.json",
+     "bytes": 859479,
+     "sha256": "f49eded19167c477015e07ce012a5d48f756515c25aca1ba8a064a51507601c7"
+    },
+    {
+     "file": "GNPS-COLLECTIONS-PESTICIDES-POSITIVE.json",
+     "bytes": 9947821,
+     "sha256": "db5b02142cd8d632dfdd6aed567a74ddc6366cc37d4178e1fb02f24ea6e33f2b"
+    },
+    {
+     "file": "GNPS-D2-AMINO-LIPID-LIBRARY.json",
+     "bytes": 297698,
+     "sha256": "e871fe6b6426501039e1212d00231f50f45024fb433b29a24f34f66e1a7aa902"
+    },
+    {
+     "file": "GNPS-EMBL-MCF.json",
+     "bytes": 2214136,
+     "sha256": "23ef2c5ef68a4eb58f44e5e76464ec9c5454035e176ab3c70d9cff47c6d6828d"
+    },
+    {
+     "file": "GNPS-FAULKNERLEGACY.json",
+     "bytes": 487143,
+     "sha256": "5e9c3a8267fcc9d5540bccadffc9af0ff7bf23bd59c2173789537a0e023f6019"
+    },
+    {
+     "file": "GNPS-IOBA-NHC.json",
+     "bytes": 2272034,
+     "sha256": "87422f1d47d133679ab8a877a0cb85d6e6cbc64a8ab218cf8b2d35795cd26493"
+    },
+    {
+     "file": "GNPS-ION-MOBILITY-LIBRARY-FILTERED.json",
+     "bytes": 550673,
+     "sha256": "8531f46ba478383a54409c7dfab51a2cb820b1a1ae9f5e1349ffefce9d3b8088"
+    },
+    {
+     "file": "GNPS-ION-MOBILITY-LIBRARY.json",
+     "bytes": 96943592,
+     "sha256": "176897653c35ee8479a48943d8b47ead941a60b34a215287c696887b3a379802"
+    },
+    {
+     "file": "GNPS-MSMLS.json",
+     "bytes": 8156403,
+     "sha256": "7f8afbdac8d61866d32a25488e165aec59ccf6f04c917a94b9a64ad6ffb1d998"
+    },
+    {
+     "file": "GNPS-N-ACYL-LIPIDS-MASSQL.json",
+     "bytes": 14807465,
+     "sha256": "f1801668588348d4a870f60cf4a38cffc08c1a9329b06bceb10b27ed77236f93"
+    },
+    {
+     "file": "GNPS-NIH-CLINICALCOLLECTION1.json",
+     "bytes": 6980019,
+     "sha256": "f087c08f465ae1410b447ef847c39d23371493467d33dd3c2ae98bb8e16ed2b8"
+    },
+    {
+     "file": "GNPS-NIH-CLINICALCOLLECTION2.json",
+     "bytes": 2653028,
+     "sha256": "8fd8b2f13e39cf990890a941d573e47788c4aeb038211724c64f9aef950385f1"
+    },
+    {
+     "file": "GNPS-NIH-NATURALPRODUCTSLIBRARY.json",
+     "bytes": 57973750,
+     "sha256": "500902e9d1a395478641d16d10c018246479ad3380b732282fb9b59b51a5ad01"
+    },
+    {
+     "file": "GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_NEGATIVE.json",
+     "bytes": 9248995,
+     "sha256": "5bc5ea9b5998bbb67a7cd21ca840154eed2cb1f6b697a482ce78adbe98016299"
+    },
+    {
+     "file": "GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_POSITIVE.json",
+     "bytes": 86013647,
+     "sha256": "976f22039dcd19ac51f05a33b55728ac95239cca66005681b10e222eef7c803f"
+    },
+    {
+     "file": "GNPS-NIH-SMALLMOLECULEPHARMACOLOGICALLYACTIVE.json",
+     "bytes": 102139619,
+     "sha256": "101f5432a7217a6931b882d57720165049c143c567c2f3147af74de4097bb6d9"
+    },
+    {
+     "file": "GNPS-NUTRI-METAB-FEM-NEG.json",
+     "bytes": 11584772,
+     "sha256": "7bbfa4ee64694149f04104876b5e02fe3844b124107fccbe1a08ad9c1edf9554"
+    },
+    {
+     "file": "GNPS-NUTRI-METAB-FEM-POS.json",
+     "bytes": 15126474,
+     "sha256": "9560645bcd1fe5e283a697b0da9f7a3303b92ba2714f8c64120dae43daa89270"
+    },
+    {
+     "file": "GNPS-PRESTWICKPHYTOCHEM.json",
+     "bytes": 4612863,
+     "sha256": "b013bf40b9406fbc74c969455a4dd450e7577f7a4b6ec0e1f552edee783d0c57"
+    },
+    {
+     "file": "GNPS-REFRAME-DRUG-CCS-LIBRARY.json",
+     "bytes": 26452450,
+     "sha256": "8432621849f38557fa4a726412de04fa089fcd6f956b26773d6e2a56a20f2594"
+    },
+    {
+     "file": "GNPS-SAM-SIK-KANG-LEGACY-LIBRARY.json",
+     "bytes": 1708317,
+     "sha256": "5ee0abd81c776f42dec5b27d9057315030c59eb7747866f3c592abf7cf04be3d"
+    },
+    {
+     "file": "GNPS-SCIEX-LIBRARY.json",
+     "bytes": 973070,
+     "sha256": "38d0fbfe6a54d7e8b9e0113126928f5a02542d3339f4080aa864b5c4c6bf7bb8"
+    },
+    {
+     "file": "GNPS-SELLECKCHEM-FDA-PART1.json",
+     "bytes": 22441821,
+     "sha256": "62943c6319b959de1278a205be736cce81f8ce70d5140ca6a0da4a3cba88c71d"
+    },
+    {
+     "file": "GNPS-SELLECKCHEM-FDA-PART2.json",
+     "bytes": 18871885,
+     "sha256": "cf9e395b91fc7bb04891c769ad0ec55152967ab853a2a6c665ede748287c0518"
+    },
+    {
+     "file": "GNPS-XENORHABDUS-PHOTORHABDUS-COMPOUNDS-LIBRARY.json",
+     "bytes": 492350,
+     "sha256": "f1c3dc0d0e5387174c9699c48e54cc19f32ebed0e664db8e6ba335377e974cb5"
+    },
+    {
+     "file": "HCE-CELL-LYSATE-LIPIDS.json",
+     "bytes": 1206726,
+     "sha256": "60bba48e6d9fa4674e954e1e5d7ddd5fa663eeda8fcb03346114f580082df053"
+    },
+    {
+     "file": "IQAMDB.json",
+     "bytes": 1540497,
+     "sha256": "0e46fd7d3a8cf3f647c980436fbf007b4f60b1bd8db2d9654f41670d0dd4ce36"
+    },
+    {
+     "file": "LDB_NEGATIVE.json",
+     "bytes": 35625974,
+     "sha256": "791e7dc70c1ea15f624fe25494607a88953e9674b1a990f2090d70c2570a4bc8"
+    },
+    {
+     "file": "LDB_POSITIVE.json",
+     "bytes": 35110445,
+     "sha256": "82a8c13b7d8b684a06bcb3c8395ff68a63b5b343f4bcfc59f22461a9fb39cb00"
+    },
+    {
+     "file": "LEAFBOT.json",
+     "bytes": 2910000,
+     "sha256": "3a3c545f05bf2700e5d80537b8f55d7bb2bda624367827934e7f499a480b0011"
+    },
+    {
+     "file": "MCE-DRUG.json",
+     "bytes": 87631807,
+     "sha256": "77dfec6acb9ea366a713203aeb2b493f792c8a5272b5fd29e417e5d7810480cf"
+    },
+    {
+     "file": "MIADB.json",
+     "bytes": 1948276,
+     "sha256": "81e53264a9a4a2b66e3bed43d6722775491dd26da311625f82238b2bceb55738"
+    },
+    {
+     "file": "MMV_NEGATIVE.json",
+     "bytes": 222220,
+     "sha256": "beeee16a89464a14300008b74d1715280ad2bf634ccef3fe3651192885bf7484"
+    },
+    {
+     "file": "MMV_POSITIVE.json",
+     "bytes": 1090451,
+     "sha256": "b0b740856213af009939e923ca4665ea99aff2fd17712d1a4f02f9276504377c"
+    },
+    {
+     "file": "NEO-MSMS.json",
+     "bytes": 3123283,
+     "sha256": "6a1f5affb1737f004e770fc25c017295f751a295197b3748eb59df66ccb54cd0"
+    },
+    {
+     "file": "PHENOLICSDB.json",
+     "bytes": 1165568,
+     "sha256": "40485553c29523fd4e3d14396ce209b0791e5a1a1d98a22c63f1e56b273072f1"
+    },
+    {
+     "file": "PNNL-LIPIDS-NEGATIVE.json",
+     "bytes": 71267762,
+     "sha256": "6a687c5942162c6af71c13c2b4f71206a466f1cd70b7cddfafd22856e82c00ed"
+    },
+    {
+     "file": "PNNL-LIPIDS-POSITIVE.json",
+     "bytes": 163577956,
+     "sha256": "c75aeaabb86781e15594ee86254863c1f7187c6413b9bf43ae3b4d2286a362e9"
+    },
+    {
+     "file": "PSU-MSMLS.json",
+     "bytes": 3004103,
+     "sha256": "1ceb1b1f321767500e07523e54b06c3142055134ba27a44245c806f04fd43180"
+    },
+    {
+     "file": "PYRROLIZIDINE-ALKALOID-SPECTRAL-LIBRARY.json",
+     "bytes": 938816,
+     "sha256": "13125c50f0f1b058788b50d761bbfce41aa69573534ca20eb83aeb25722aea02"
+    },
+    {
+     "file": "TUEBINGEN-NATURAL-PRODUCT-COLLECTION.json",
+     "bytes": 4436703,
+     "sha256": "8fd3fabe4917e772e86dd731fab1f99cd76d4f58b85b022da13c7cfed6c43a51"
+    },
+    {
+     "file": "UM-NPDC.json",
+     "bytes": 927198,
+     "sha256": "833c39048289f165d0a160eea89c7c984f68f4fa14a40f6c547d71dd6961838d"
+    },
+    {
+     "file": "WFSR-LIBRARY.json",
+     "bytes": 31111335,
+     "sha256": "0edbc9e9688aa3735ecb1a8474c970ad39b965fb5323a9dd2ba4cb9248be684b"
+    },
+    {
+     "file": "WINE-DB-ORBITRAP.json",
+     "bytes": 1247711,
+     "sha256": "8bc234a4616712423fd05ff66c09ffb4791b7ff411bb32130a8dba7ad5f595b3"
+    },
+    {
+     "file": "WINE-DB-QTOF.json",
+     "bytes": 4573590,
+     "sha256": "3f886771df4995dfedf5871ea014e47e85766f28d3575a30845582ed069da788"
+    },
+    {
+     "file": "XANTHONES-DB.json",
+     "bytes": 383278,
+     "sha256": "1493d5cf74c3b9670352974cda543f01bd35def42cc4d4eae3a295f63146ebbc"
     }
    ]
   },
@@ -621,14 +937,1737 @@
    "licence_head": "MIT License Copyright (c) 2023 Samuel Goldman Permission is hereby granted, free"
   }
  ],
- "mona_gnps": {},
- "summary_by_status": {
-  "use-filtered": 1,
-  "use": 14,
-  "quarantine": 1,
-  "unreviewed": 2
+ "mona_gnps": {
+  "access_date": "2026-10-06/07",
+  "paths": {
+   "kept_mona": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/external_v2/mona/",
+   "kept_gnps": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/external_v2/gnps/",
+   "quarantine_mona": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/external_v2/quarantine/mona/",
+   "quarantine_gnps": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/external_v2/quarantine/gnps/"
+  },
+  "mona": {
+   "method": "GET https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/<jsonExport.id> (HEAD returns 401; GET works). Listing: /rest/downloads/predefined (69 exports).",
+   "licence_note": "MoNA per-record `license` is null in every non-MassBank library scanned (licence_scan.json). Site-wide statement https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default. Only libraries with independent evidence kept.",
+   "exports": [
+    {
+     "label": "Libraries - Human_Plasma_Quant",
+     "queryCount": 32,
+     "id": "0d405afc-cb9c-4b41-a359-6aa5fe1bac85",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/0d405afc-cb9c-4b41-a359-6aa5fe1bac85",
+     "file": "../quarantine/mona/MoNA-export-Human_Plasma_Quant-json.zip",
+     "bytes": 17644,
+     "sha256": "0e45ae83f92a2c92905ac0fdc5727482a5f4e9bfb3f09112210504827638c96e",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - QiaoLab_PGN",
+     "queryCount": 1329,
+     "id": "5156b454-8d34-4d31-99ff-3b6066a59440",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/5156b454-8d34-4d31-99ff-3b6066a59440",
+     "file": "../quarantine/mona/MoNA-export-QiaoLab_PGN-json.zip",
+     "bytes": 2751971,
+     "sha256": "078147942ea788a1afafd9a3def5fd2c48e0e45b7dcab1e3719c6a9b629ff6a1",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Acylcarnitine and Conjugated Acylcarnitine Library",
+     "queryCount": 5328,
+     "id": "8ca7309c-11e9-4fe5-9036-e491755ab9ec",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/8ca7309c-11e9-4fe5-9036-e491755ab9ec",
+     "file": "../quarantine/mona/MoNA-export-Acylcarnitine_and_Conjugated_Acylcarnitine_Library-json.zip",
+     "bytes": 2667365,
+     "sha256": "fdeccfda82e686a7f3f9976bb8752ea6e92caa303eaed00b50a04bbe83104073",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "submitter institution is NIST; possible NIST derivation; MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_NCU_RP_POS",
+     "queryCount": 22,
+     "id": "b8a21dd5-70d2-49fe-a5d5-11203b077417",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/b8a21dd5-70d2-49fe-a5d5-11203b077417",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU_RP_POS-json.zip",
+     "bytes": 40718,
+     "sha256": "b41740f1f2cf0559e0ee5f99c582f486576c23e38a12a31b90df8e716d4d3594",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - UVPD Library",
+     "queryCount": 1223,
+     "id": "c75cd3d2-9086-4661-8af2-bbec7690031f",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/c75cd3d2-9086-4661-8af2-bbec7690031f",
+     "file": "../quarantine/mona/MoNA-export-UVPD_Library-json.zip",
+     "bytes": 1804344,
+     "sha256": "17be659c77163e0866a38e17e19e63d7dc82803de74360ffc9ad1c5df82fe5dd",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - CD_annotated_EnvCpd_suspect_metabolites_NCU_HILIC_NEG",
+     "queryCount": 1691,
+     "id": "bc8b45a4-51ad-40ce-b1d6-bb6b8c7dfea7",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/bc8b45a4-51ad-40ce-b1d6-bb6b8c7dfea7",
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_HILIC_NEG-json.zip",
+     "bytes": 551086,
+     "sha256": "f5a2fc017d74d6104eb06f267f1ae3134a53a17e398cae8950f78de853d2df0d",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_suspect_metabolites_NCU_RP_NEG",
+     "queryCount": 1705,
+     "id": "ce96ca58-4788-4830-b011-8a3b5d19b3cd",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/ce96ca58-4788-4830-b011-8a3b5d19b3cd",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_RP_NEG-json.zip",
+     "bytes": 586011,
+     "sha256": "d010243db8e140b3d9be09b026470d117cfdc531e62e867953f538308216ca7c",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - EMBL-MCF_2.0_HRMS_Library",
+     "queryCount": 533,
+     "id": "03b333f8-6259-4469-9014-5ed75cfb7ab8",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/03b333f8-6259-4469-9014-5ed75cfb7ab8",
+     "file": "../quarantine/mona/MoNA-export-EMBL-MCF_2.0_HRMS_Library-json.zip",
+     "bytes": 347100,
+     "sha256": "e7895d46f2a75eae94c266fe85a385339a5e9c853ead147ef3c68bace9857826",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_suspect_metabolites_NCU_HIL_POS",
+     "queryCount": 1533,
+     "id": "804434ff-dbac-4ea4-83f9-1ea812e5e76c",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/804434ff-dbac-4ea4-83f9-1ea812e5e76c",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_HIL_POS-json.zip",
+     "bytes": 735073,
+     "sha256": "d9dbcc94488e791943f090355e8b4bfca231f85f67ebb649187acebd57a86a59",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - MassBank - CASMI 2012",
+     "queryCount": 26,
+     "id": "975d4334-df02-46cf-be6c-a380ca095388",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/975d4334-df02-46cf-be6c-a380ca095388",
+     "file": "./MoNA-export-CASMI_2012-json.zip",
+     "bytes": 21591,
+     "sha256": "797e7acc218eae771aa11aebb39e2439f30a438fcbd305745616e7cee634d17c",
+     "status": "kept",
+     "licence": "CC-BY",
+     "evidence": "per-record metaData \"license\" = CC BY (26/26 records)"
+    },
+    {
+     "label": "Libraries - Fungicide_NCU",
+     "queryCount": 36,
+     "id": "65816806-c5e3-44a9-a488-6a88cf376f84",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/65816806-c5e3-44a9-a488-6a88cf376f84",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU-json.zip",
+     "bytes": 39666,
+     "sha256": "606ed293085e4a564f8c0b2b8c48a572d2536e6b5830d051bb3098026d205297",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_suspect_metabolites_NCU_RP_POS",
+     "queryCount": 2257,
+     "id": "54444dff-9a3e-4514-a51b-d17ab61665cd",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/54444dff-9a3e-4514-a51b-d17ab61665cd",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_RP_POS-json.zip",
+     "bytes": 936535,
+     "sha256": "c6bf6557fc89f7cc6c483a241c69ab6c0b8720ecbd4cfdbeeca31464d8abd414",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_NCU_HIL_POS",
+     "queryCount": 91,
+     "id": "c6a460ef-3240-433d-a6e7-74e1eecacd65",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/c6a460ef-3240-433d-a6e7-74e1eecacd65",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU_HIL_POS-json.zip",
+     "bytes": 126720,
+     "sha256": "42451b9ede82541689072b2ce9da6256cf91a7cb1c73e70757621370605fb755",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_NCU_RP_NEG",
+     "queryCount": 12,
+     "id": "d6da03c1-5c26-4a51-b459-9e70e200991f",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/d6da03c1-5c26-4a51-b459-9e70e200991f",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_NCU_RP_NEG-json.zip",
+     "bytes": 20380,
+     "sha256": "168d6d608a108ae15337670c41a4bf126c5a3ab17e214921e164ea7b4a376090",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Fungicide_suspect_metabolites_NCU_HIL_NEG",
+     "queryCount": 1603,
+     "id": "2c93c928-81b5-478b-8eb9-c529289cdd68",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/2c93c928-81b5-478b-8eb9-c529289cdd68",
+     "file": "../quarantine/mona/MoNA-export-Fungicide_suspect_metabolites_NCU_HIL_NEG-json.zip",
+     "bytes": 586754,
+     "sha256": "40e024416ffc0a1f0275d60a937176eadba4d4b0ed7fafdbe8cf86ef1bf9b603",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - BMDMS-NP",
+     "queryCount": 227307,
+     "id": "2927f111-2260-4adb-84d7-993d3bc6812e",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/2927f111-2260-4adb-84d7-993d3bc6812e",
+     "file": "../quarantine/mona/MoNA-export-BMDMS-NP-json.zip",
+     "bytes": 166356071,
+     "sha256": "e0b6f3481ea5516a9a635b8772f664afc2b62eb5ea8290e5a395e76db37341d3",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - MSnLib",
+     "queryCount": 87948,
+     "id": "b94224d4-e120-4638-8d5d-14d82b5e3297",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/b94224d4-e120-4638-8d5d-14d82b5e3297",
+     "file": "./MoNA-export-MSnLib-json.zip",
+     "bytes": 126461920,
+     "sha256": "7404a80a288735728949786c67c8c9c2331571c07367a14490cfb70e5634719b",
+     "status": "kept",
+     "licence": "CC-BY-4.0",
+     "evidence": "Zenodo record 21105617 (source of the MoNA MSnLib entries; library.link in every record) is cc-by-4.0 per https://zenodo.org/api/records/21105617"
+    },
+    {
+     "label": "Libraries - isotope-tracing",
+     "queryCount": 429,
+     "id": "0c13c8b3-400e-48d8-9375-7eef3001b1bf",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/0c13c8b3-400e-48d8-9375-7eef3001b1bf",
+     "file": "../quarantine/mona/MoNA-export-isotope-tracing-json.zip",
+     "bytes": 252062,
+     "sha256": "ca0137f2b0b7cd31ee52ba25946fe4f723eadc98fe352a5995d9e89c2938abb5",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - MassBank - CASMI 2016",
+     "queryCount": 622,
+     "id": "30649d53-3429-432b-b499-3b43ddda0006",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/30649d53-3429-432b-b499-3b43ddda0006",
+     "file": "./MoNA-export-CASMI_2016-json.zip",
+     "bytes": 656632,
+     "sha256": "7021cfba39de94f170d116af76243c42dbe1f8dec2defda0c506c967f23b0e7e",
+     "status": "kept",
+     "licence": "CC-BY",
+     "evidence": "per-record metaData \"license\" = CC BY (622/622 records)"
+    },
+    {
+     "label": "Libraries - ReSpect",
+     "queryCount": 6374,
+     "id": "4141c9d6-b299-4f66-a504-7e7824809f8b",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/4141c9d6-b299-4f66-a504-7e7824809f8b",
+     "file": null,
+     "bytes": 3949727,
+     "sha256": "90269d8f847f6f54779d3494c1333654e4d0bbbd4bdbde00047cb8d18eabe93f",
+     "status": "dropped",
+     "licence": "CC BY-NC",
+     "evidence": "CC BY-NC 2.1 Japan (RIKEN licence page http://spectra.psc.riken.jp/menta.cgi/respect/licence/licence); non-commercial -> deleted"
+    },
+    {
+     "label": "Libraries - MetaboBASE",
+     "queryCount": 1254,
+     "id": "d1970c8e-72a8-452a-a899-07af7cda692f",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/d1970c8e-72a8-452a-a899-07af7cda692f",
+     "file": "../quarantine/mona/MoNA-export-MetaboBASE-json.zip",
+     "bytes": 780878,
+     "sha256": "47f7e73275dababf513e2510fd0eee10220f3b1dadfaedcc6050fdfd61878173",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "Bruker commercial library; MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - RIKEN IMS Oxidized Phospholipids",
+     "queryCount": 386,
+     "id": "ee95af37-1e8d-4593-845e-1f28bc55b077",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/ee95af37-1e8d-4593-845e-1f28bc55b077",
+     "file": "../quarantine/mona/MoNA-export-RIKEN_IMS_Oxidized_Phospholipids-json.zip",
+     "bytes": 389900,
+     "sha256": "430dceadb3c44508daa3191b11529657e186e6d4b14fb44dde47823644f313af",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Pathogen Box",
+     "queryCount": 392,
+     "id": "ee197d11-4869-475e-82eb-78f760646027",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/ee197d11-4869-475e-82eb-78f760646027",
+     "file": "../quarantine/mona/MoNA-export-Pathogen_Box-json.zip",
+     "bytes": 449131,
+     "sha256": "48371d35cc3ded08932093dc15902aad63252e359ec3665decf608910087eaff",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Vaniya/Fiehn Natural Products Library",
+     "queryCount": 44936,
+     "id": "5521378e-1b43-4bba-9fc9-37452cb3baeb",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/5521378e-1b43-4bba-9fc9-37452cb3baeb",
+     "file": "../quarantine/mona/MoNA-export-Vaniya-Fiehn_Natural_Products_Library-json.zip",
+     "bytes": 170721709,
+     "sha256": "423f2cb9acd13d61d8c97491ee99551a487f960ff536cc7705431ae9bae5e22d",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - FAHFA",
+     "queryCount": 4290,
+     "id": "88c53bd9-0df9-458c-9fcb-fb4c99ecd339",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/88c53bd9-0df9-458c-9fcb-fb4c99ecd339",
+     "file": "../quarantine/mona/MoNA-export-FAHFA-json.zip",
+     "bytes": 1983959,
+     "sha256": "f16f8c924a3f7319a8192c41f7b4defd42e75f48c4bee9d96cff8c7cd93b1e31",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - POS_Metabolite_IDX",
+     "queryCount": 1610,
+     "id": "6c65dc51-e9fa-4621-ace7-62ad450d1032",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/6c65dc51-e9fa-4621-ace7-62ad450d1032",
+     "file": "../quarantine/mona/MoNA-export-POS_Metabolite_IDX-json.zip",
+     "bytes": 194315,
+     "sha256": "7acb596f0b0ce64a5039fe92fe5886cf076c4f3c9959f5e102b24df3b168737f",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Nutrimetabolomics@FEM",
+     "queryCount": 1823,
+     "id": "dc84eb90-5fb2-47cf-8d50-0877b400ae92",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/dc84eb90-5fb2-47cf-8d50-0877b400ae92",
+     "file": "../quarantine/mona/MoNA-export-Nutrimetabolomics@FEM-json.zip",
+     "bytes": 2221698,
+     "sha256": "33a5d86baf7347e67ff946064915232a424bb73494b4d32fca3a41c08cbca86d",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - HCD_natural_product_library",
+     "queryCount": 1947,
+     "id": "8b410872-15fb-408b-a19d-9a511e1c3323",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/8b410872-15fb-408b-a19d-9a511e1c3323",
+     "file": "../quarantine/mona/MoNA-export-HCD_natural_product_library-json.zip",
+     "bytes": 2268185,
+     "sha256": "faffbc43b3db28a0cecbb39148aabf22e776f284808f03b5b4a19d520e74873a",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - EMBL-MCF",
+     "queryCount": 1293,
+     "id": "0c2b6fe1-69e9-4a22-af64-8fc314fc302e",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/0c2b6fe1-69e9-4a22-af64-8fc314fc302e",
+     "file": "../quarantine/mona/MoNA-export-EMBL-MCF-json.zip",
+     "bytes": 2218264,
+     "sha256": "48875089c9461e6ba3bbbdaa5e08008d4564ad17dc9507673e360f1539afe6b2",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Dipeptide_pos",
+     "queryCount": 521,
+     "id": "717b44a7-2979-4b84-b8d4-f22c7ab3069c",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/717b44a7-2979-4b84-b8d4-f22c7ab3069c",
+     "file": "../quarantine/mona/MoNA-export-Dipeptide_pos-json.zip",
+     "bytes": 394217,
+     "sha256": "a747bd8686c617c4a7f9c2f81d5d8d673626df9ed15320a6caa5bbf1d38b3a98",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Dipeptide_neg",
+     "queryCount": 315,
+     "id": "1fdac070-821c-418a-80e5-c8a0b2babc50",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/1fdac070-821c-418a-80e5-c8a0b2babc50",
+     "file": "../quarantine/mona/MoNA-export-Dipeptide_neg-json.zip",
+     "bytes": 277730,
+     "sha256": "625f308b761aa313bfc957f1c95558499e56e60db23680b38dcc531461ce6eb8",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - PFP NP library",
+     "queryCount": 3524,
+     "id": "c4af610c-0c2b-4f2f-9c51-e3f62d56fb31",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/c4af610c-0c2b-4f2f-9c51-e3f62d56fb31",
+     "file": "../quarantine/mona/MoNA-export-PFP_NP_library-json.zip",
+     "bytes": 15609444,
+     "sha256": "8fd2827361154cd40ffd964f7b573d78c9b719e23842a47f817505889d5956dc",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - DNAAdduct",
+     "queryCount": 6569,
+     "id": "47bb566c-11dd-4241-a2b9-4a8ad26494e8",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/47bb566c-11dd-4241-a2b9-4a8ad26494e8",
+     "file": "../quarantine/mona/MoNA-export-DNAAdduct-json.zip",
+     "bytes": 1620801,
+     "sha256": "137a250113363fb74a558592e8ad924283e679f7131d33fe9a8e5ba227df5e06",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - TOF_alkaloids_pos",
+     "queryCount": 565,
+     "id": "099c410b-c365-4c1d-83e5-e97149cb8e4f",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/099c410b-c365-4c1d-83e5-e97149cb8e4f",
+     "file": "../quarantine/mona/MoNA-export-TOF_alkaloids_pos-json.zip",
+     "bytes": 2733661,
+     "sha256": "0fd0c0a3065037a10045389c9367334e4a1c62ad3a8a3788fb2b945523b6a0a6",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Polyphenol_neg",
+     "queryCount": 145,
+     "id": "5906b9e5-3616-4c52-87a7-3ef165a2cdca",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/5906b9e5-3616-4c52-87a7-3ef165a2cdca",
+     "file": "../quarantine/mona/MoNA-export-Polyphenol_neg-json.zip",
+     "bytes": 186548,
+     "sha256": "6cb42d0237de614ccb7695f36367a849771663fd3aa695fe7770e3a2d9c1c842",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Alkaloids QE pos",
+     "queryCount": 674,
+     "id": "63694b76-738d-4c2b-9b5a-6a4d0a9e391a",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/63694b76-738d-4c2b-9b5a-6a4d0a9e391a",
+     "file": "../quarantine/mona/MoNA-export-Alkaloids_QE_pos-json.zip",
+     "bytes": 964681,
+     "sha256": "6a61576ec6b3d10519b6aee9d28fe10f4fc5ba35131cc2cf8ecd8bf9c58c4d39",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - TOF_alkaloids_neg",
+     "queryCount": 150,
+     "id": "816a03cd-48eb-4113-9bf6-9558faa60b31",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/816a03cd-48eb-4113-9bf6-9558faa60b31",
+     "file": "../quarantine/mona/MoNA-export-TOF_alkaloids_neg-json.zip",
+     "bytes": 241910,
+     "sha256": "8598ae1b256e761df275afee010659e51a3ff7ca2cdaafd70a79b0d6a46ac145",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - Alkaloids QE neg",
+     "queryCount": 132,
+     "id": "eb0cf342-a8fe-4a8a-babd-d10ba07494a0",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/eb0cf342-a8fe-4a8a-babd-d10ba07494a0",
+     "file": "../quarantine/mona/MoNA-export-Alkaloids_QE_neg-json.zip",
+     "bytes": 162574,
+     "sha256": "ab1032c2f3fc7afc20962ce9dcc965e2bad6db304ba0f48d75ee10f3103269e8",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - CD_annotated_EnvCpd_suspect_metabolites_NCU_RP_NEG",
+     "queryCount": 1261,
+     "id": "ce0ff272-4f33-4393-b62e-5c055af154a9",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/ce0ff272-4f33-4393-b62e-5c055af154a9",
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_RP_NEG-json.zip",
+     "bytes": 384784,
+     "sha256": "f90f8cc962752d5560ae4dc91f6442ff5e8f26a7cc5d3125c8fdac74b0d5edfc",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - CD_annotated_EnvCpd_suspect_metabolites_NCU_HILIC_POS",
+     "queryCount": 1655,
+     "id": "d171bb22-d52c-45c1-9e9a-f969e9c575e0",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/d171bb22-d52c-45c1-9e9a-f969e9c575e0",
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_HILIC_POS-json.zip",
+     "bytes": 693277,
+     "sha256": "4492262008449a2d98de0a9b4367719e02fed6ddd0a4a6ee8b78bd04bacb9934",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - CD_annotated_EnvCpd_suspect_metabolites_NCU_RP_POS",
+     "queryCount": 1308,
+     "id": "1c2e67f2-bc9c-41f4-b8fe-a1e990a08a87",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/1c2e67f2-bc9c-41f4-b8fe-a1e990a08a87",
+     "file": "../quarantine/mona/MoNA-export-CD_annotated_EnvCpd_suspect_metabolites_NCU_RP_POS-json.zip",
+     "bytes": 535896,
+     "sha256": "2bac4e38ca3886b67062faaed09279799153929532f6ed2d929b23d8883affc1",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - BEH C18 2_1 mm Natural Products Pos",
+     "queryCount": 2509,
+     "id": "03c80076-300e-4f74-8e60-80a693d67a35",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/03c80076-300e-4f74-8e60-80a693d67a35",
+     "file": "../quarantine/mona/MoNA-export-BEH_C18_2_1_mm_Natural_Products_Pos-json.zip",
+     "bytes": 5869988,
+     "sha256": "5b1bc0429e5dfc79a84918a8e89bcc022c7efc9037a0fa94c53908ef0a97e637",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    },
+    {
+     "label": "Libraries - BEH C18 2_1 mm Natural Products Neg",
+     "queryCount": 1851,
+     "id": "aab5d58b-176d-427c-ab30-7f0e2cf1802b",
+     "url": "https://mona.fiehnlab.ucdavis.edu/rest/downloads/retrieve/aab5d58b-176d-427c-ab30-7f0e2cf1802b",
+     "file": "../quarantine/mona/MoNA-export-BEH_C18_2_1_mm_Natural_Products_Neg-json.zip",
+     "bytes": 2870513,
+     "sha256": "c5414f40bdfc6bcd3ea0fbcd1590a4a1fd9146c5bdabe8d718d893aff6bb2aae",
+     "status": "quarantine",
+     "licence": "UNDETERMINED",
+     "evidence": "MoNA per-record `license` is null for this library; only a site-wide statement (https://mona.fiehnlab.ucdavis.edu/documentation/license: content CC BY 4.0 by default) exists, no library-specific confirmation -> quarantined pending decision"
+    }
+   ]
+  },
+  "gnps": {
+   "kept": {
+    "item": "gnps",
+    "access_date": "2026-10-06",
+    "licence": "CC0",
+    "note": "GNPS-LIBRARY (16159 spectra, library_membership=GNPS-LIBRARY). Per GNPS docs (ccms-ucsd.github.io/GNPSDocumentation/browselibraries & spectrumcuration): reference spectra contributed directly to GNPS are CC0 by default; records carry no licence field in this export.",
+    "filter": null,
+    "files": [
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-LIBRARY.json",
+      "file": "GNPS-LIBRARY.json",
+      "bytes": 589573159,
+      "sha256": "44453908053a9f4fc4d8b649264edac79c96bbb2c05100e29bc5da22c086fa04"
+     }
+    ]
+   },
+   "quarantined": {
+    "item": "gnps_other_libraries",
+    "access_date": "2026-10-07",
+    "licence": "UNDETERMINED (GNPS default CC0 for directly contributed spectra; third-party origin not verified)",
+    "note": "GNPS type=GNPS libraries from https://external.gnps2.org/gnpslibrary index (101 listed). Excluded: GNPS-NIST14-MATCHES, MSNLIB-*, GNPS-PROPOGATED and IMPORT types. GNPS-LIPID-MAPS-STANDARDS-SPECTRA-DB listed but 404.",
+    "filter": null,
+    "files": [
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/3-HYDROXY-ACYL-AMIDES-LIBRARY.json",
+      "file": "3-HYDROXY-ACYL-AMIDES-LIBRARY.json",
+      "bytes": 3363694,
+      "sha256": "03db72d9c3f8cdb29e41b187128b441a6fd52c6d6551b80c27cdce8b0c124ce4",
+      "n_spectra": 726,
+      "membership": [
+       [
+        "3-HYDROXY-ACYL-AMIDES-LIBRARY",
+        726
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        726
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/AASDB.json",
+      "file": "AASDB.json",
+      "bytes": 5105280,
+      "sha256": "682fa9a62a3dc75dc3b552e547af43b98ddca67008a5b271387350bab1110bf8",
+      "n_spectra": 122,
+      "membership": [
+       [
+        "AASDB",
+        122
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        122
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/BERKELEY-LAB.json",
+      "file": "BERKELEY-LAB.json",
+      "bytes": 94542684,
+      "sha256": "4d9f5a5ad11c596d33974d15fb9575371b03f9acdeaab255edf5f36566b73b6c",
+      "n_spectra": 25009,
+      "membership": [
+       [
+        "BERKELEY-LAB",
+        25009
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        25009
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/BILELIB19.json",
+      "file": "BILELIB19.json",
+      "bytes": 70437287,
+      "sha256": "5a5845b18fd0e495b10d5730f02ea9a4350591c0ac88490d451b52f7837e7327",
+      "n_spectra": 5008,
+      "membership": [
+       [
+        "BILELIB19",
+        5008
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        5008
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/CMMC-FOOD-BIOMARKERS.json",
+      "file": "CMMC-FOOD-BIOMARKERS.json",
+      "bytes": 5096665,
+      "sha256": "5c8fd2098e09528fc0c2c0e447e126532000efc24eaad324f0d61aba14026585",
+      "n_spectra": 652,
+      "membership": [
+       [
+        "CMMC-FOOD-BIOMARKERS",
+        652
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        652
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/DEREPLICATOR_IDENTIFIED_LIBRARY.json",
+      "file": "DEREPLICATOR_IDENTIFIED_LIBRARY.json",
+      "bytes": 6473858,
+      "sha256": "0f156dc1a69d610087c1244da9e473fe23cea50fdb9cc412743015198519ea26",
+      "n_spectra": 379,
+      "membership": [
+       [
+        "DEREPLICATOR_IDENTIFIED_LIBRARY",
+        379
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        379
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/DMIM-DRUG-METABOLITE-LIBRARY.json",
+      "file": "DMIM-DRUG-METABOLITE-LIBRARY.json",
+      "bytes": 107343215,
+      "sha256": "2dcd76b3e497e66e30e4b1cd4967e6d68917169f3ea25aee6ae224d5ef1c1904",
+      "n_spectra": 6576,
+      "membership": [
+       [
+        "DMIM-DRUG-METABOLITE-LIBRARY",
+        6576
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        6576
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/DRUGS-OF-ABUSE-LIBRARY.json",
+      "file": "DRUGS-OF-ABUSE-LIBRARY.json",
+      "bytes": 2731514,
+      "sha256": "63f9f99e0d3d99c25e3e91b32873ed3c0e3934b1d3d5452af260e20e5d47f882",
+      "n_spectra": 480,
+      "membership": [
+       [
+        "DRUGS-OF-ABUSE-LIBRARY",
+        480
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        480
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/ECG-ACYL-AMIDES-C4-C24-LIBRARY.json",
+      "file": "ECG-ACYL-AMIDES-C4-C24-LIBRARY.json",
+      "bytes": 15022752,
+      "sha256": "2690b5af0910ded1b45a5d81986ad11dc2dffc40ab492f6e3a126a129fe946f4",
+      "n_spectra": 3144,
+      "membership": [
+       [
+        "ECG-ACYL-AMIDES-C4-C24-LIBRARY",
+        3144
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        3144
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/ECG-ACYL-ESTERS-C4-C24-LIBRARY.json",
+      "file": "ECG-ACYL-ESTERS-C4-C24-LIBRARY.json",
+      "bytes": 2054285,
+      "sha256": "af6563411a1d0923cc2efbcd8b6fcb000c390cb1f5a942b67c5ccd25ac0f4850",
+      "n_spectra": 496,
+      "membership": [
+       [
+        "ECG-ACYL-ESTERS-C4-C24-LIBRARY",
+        496
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        496
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/ECRFS_DB.json",
+      "file": "ECRFS_DB.json",
+      "bytes": 409310,
+      "sha256": "701a532353b7e6de45dba87f4ba40d3899aeb05789dfdc8a2ba0df0eed96bac7",
+      "n_spectra": 102,
+      "membership": [
+       [
+        "ECRFS_DB",
+        102
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        102
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/ELIXDB-LICHEN-DATABASE.json",
+      "file": "ELIXDB-LICHEN-DATABASE.json",
+      "bytes": 1680813,
+      "sha256": "8916d942f2da961ba5b08fbba3926145f6c9cc7988f36a25c99ff536d4e15794",
+      "n_spectra": 534,
+      "membership": [
+       [
+        "ELIXDB-LICHEN-DATABASE",
+        534
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        534
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-ALKYLAMINES-BILE-ACIDS-LIBRARY.json",
+      "file": "GNPS-ALKYLAMINES-BILE-ACIDS-LIBRARY.json",
+      "bytes": 12345696,
+      "sha256": "22416185c4598306e9072ea63f9fe11ca197d6ae25404defcadabf4ff0d4dc20",
+      "n_spectra": 2148,
+      "membership": [
+       [
+        "GNPS-ALKYLAMINES-BILE-ACIDS-LIBRARY",
+        2148
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        2148
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-ALKYLAMINES-LIBRARY.json",
+      "file": "GNPS-ALKYLAMINES-LIBRARY.json",
+      "bytes": 56478293,
+      "sha256": "cbac6562612afc8e672e2c7fd3845b2efd58a770c3df7282f5b62db4b529ba71",
+      "n_spectra": 13854,
+      "membership": [
+       [
+        "GNPS-ALKYLAMINES-LIBRARY",
+        13854
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        13854
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-COLLECTIONS-MISC.json",
+      "file": "GNPS-COLLECTIONS-MISC.json",
+      "bytes": 262220,
+      "sha256": "cf32dc605cb0feb7b7b2e0fd05c599990ac7521701344fd8ba18b336368bb5a6",
+      "n_spectra": 46,
+      "membership": [
+       [
+        "GNPS-COLLECTIONS-MISC",
+        46
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        46
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-COLLECTIONS-PESTICIDES-NEGATIVE.json",
+      "file": "GNPS-COLLECTIONS-PESTICIDES-NEGATIVE.json",
+      "bytes": 859479,
+      "sha256": "f49eded19167c477015e07ce012a5d48f756515c25aca1ba8a064a51507601c7",
+      "n_spectra": 76,
+      "membership": [
+       [
+        "GNPS-COLLECTIONS-PESTICIDES-NEGATIVE",
+        76
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        76
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-COLLECTIONS-PESTICIDES-POSITIVE.json",
+      "file": "GNPS-COLLECTIONS-PESTICIDES-POSITIVE.json",
+      "bytes": 9947821,
+      "sha256": "db5b02142cd8d632dfdd6aed567a74ddc6366cc37d4178e1fb02f24ea6e33f2b",
+      "n_spectra": 653,
+      "membership": [
+       [
+        "GNPS-COLLECTIONS-PESTICIDES-POSITIVE",
+        653
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        653
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-D2-AMINO-LIPID-LIBRARY.json",
+      "file": "GNPS-D2-AMINO-LIPID-LIBRARY.json",
+      "bytes": 297698,
+      "sha256": "e871fe6b6426501039e1212d00231f50f45024fb433b29a24f34f66e1a7aa902",
+      "n_spectra": 54,
+      "membership": [
+       [
+        "GNPS-D2-AMINO-LIPID-LIBRARY",
+        54
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        54
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-EMBL-MCF.json",
+      "file": "GNPS-EMBL-MCF.json",
+      "bytes": 2214136,
+      "sha256": "23ef2c5ef68a4eb58f44e5e76464ec9c5454035e176ab3c70d9cff47c6d6828d",
+      "n_spectra": 585,
+      "membership": [
+       [
+        "GNPS-EMBL-MCF",
+        585
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        585
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-FAULKNERLEGACY.json",
+      "file": "GNPS-FAULKNERLEGACY.json",
+      "bytes": 487143,
+      "sha256": "5e9c3a8267fcc9d5540bccadffc9af0ff7bf23bd59c2173789537a0e023f6019",
+      "n_spectra": 127,
+      "membership": [
+       [
+        "GNPS-FAULKNERLEGACY",
+        127
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        127
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-IOBA-NHC.json",
+      "file": "GNPS-IOBA-NHC.json",
+      "bytes": 2272034,
+      "sha256": "87422f1d47d133679ab8a877a0cb85d6e6cbc64a8ab218cf8b2d35795cd26493",
+      "n_spectra": 197,
+      "membership": [
+       [
+        "GNPS-IOBA-NHC",
+        197
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        197
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-ION-MOBILITY-LIBRARY-FILTERED.json",
+      "file": "GNPS-ION-MOBILITY-LIBRARY-FILTERED.json",
+      "bytes": 550673,
+      "sha256": "8531f46ba478383a54409c7dfab51a2cb820b1a1ae9f5e1349ffefce9d3b8088",
+      "n_spectra": 119,
+      "membership": [
+       [
+        "GNPS-ION-MOBILITY-LIBRARY-FILTERED",
+        119
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        119
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-ION-MOBILITY-LIBRARY.json",
+      "file": "GNPS-ION-MOBILITY-LIBRARY.json",
+      "bytes": 96943592,
+      "sha256": "176897653c35ee8479a48943d8b47ead941a60b34a215287c696887b3a379802",
+      "n_spectra": 24081,
+      "membership": [
+       [
+        "GNPS-ION-MOBILITY-LIBRARY",
+        24081
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        24081
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-MSMLS.json",
+      "file": "GNPS-MSMLS.json",
+      "bytes": 8156403,
+      "sha256": "7f8afbdac8d61866d32a25488e165aec59ccf6f04c917a94b9a64ad6ffb1d998",
+      "n_spectra": 863,
+      "membership": [
+       [
+        "GNPS-MSMLS",
+        863
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        863
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-N-ACYL-LIPIDS-MASSQL.json",
+      "file": "GNPS-N-ACYL-LIPIDS-MASSQL.json",
+      "bytes": 14807465,
+      "sha256": "f1801668588348d4a870f60cf4a38cffc08c1a9329b06bceb10b27ed77236f93",
+      "n_spectra": 3063,
+      "membership": [
+       [
+        "GNPS-N-ACYL-LIPIDS-MASSQL",
+        3063
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        3063
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NIH-CLINICALCOLLECTION1.json",
+      "file": "GNPS-NIH-CLINICALCOLLECTION1.json",
+      "bytes": 6980019,
+      "sha256": "f087c08f465ae1410b447ef847c39d23371493467d33dd3c2ae98bb8e16ed2b8",
+      "n_spectra": 377,
+      "membership": [
+       [
+        "GNPS-NIH-CLINICALCOLLECTION1",
+        377
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        377
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NIH-CLINICALCOLLECTION2.json",
+      "file": "GNPS-NIH-CLINICALCOLLECTION2.json",
+      "bytes": 2653028,
+      "sha256": "8fd8b2f13e39cf990890a941d573e47788c4aeb038211724c64f9aef950385f1",
+      "n_spectra": 195,
+      "membership": [
+       [
+        "GNPS-NIH-CLINICALCOLLECTION2",
+        195
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        195
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NIH-NATURALPRODUCTSLIBRARY.json",
+      "file": "GNPS-NIH-NATURALPRODUCTSLIBRARY.json",
+      "bytes": 57973750,
+      "sha256": "500902e9d1a395478641d16d10c018246479ad3380b732282fb9b59b51a5ad01",
+      "n_spectra": 1267,
+      "membership": [
+       [
+        "GNPS-NIH-NATURALPRODUCTSLIBRARY",
+        1267
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        1267
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_NEGATIVE.json",
+      "file": "GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_NEGATIVE.json",
+      "bytes": 9248995,
+      "sha256": "5bc5ea9b5998bbb67a7cd21ca840154eed2cb1f6b697a482ce78adbe98016299",
+      "n_spectra": 1863,
+      "membership": [
+       [
+        "GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_NEGATIVE",
+        1863
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        1863
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_POSITIVE.json",
+      "file": "GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_POSITIVE.json",
+      "bytes": 86013647,
+      "sha256": "976f22039dcd19ac51f05a33b55728ac95239cca66005681b10e222eef7c803f",
+      "n_spectra": 7915,
+      "membership": [
+       [
+        "GNPS-NIH-NATURALPRODUCTSLIBRARY_ROUND2_POSITIVE",
+        7915
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        7915
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NIH-SMALLMOLECULEPHARMACOLOGICALLYACTIVE.json",
+      "file": "GNPS-NIH-SMALLMOLECULEPHARMACOLOGICALLYACTIVE.json",
+      "bytes": 102139619,
+      "sha256": "101f5432a7217a6931b882d57720165049c143c567c2f3147af74de4097bb6d9",
+      "n_spectra": 1460,
+      "membership": [
+       [
+        "GNPS-NIH-SMALLMOLECULEPHARMACOLOGICALLYACTIVE",
+        1460
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        1460
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NUTRI-METAB-FEM-NEG.json",
+      "file": "GNPS-NUTRI-METAB-FEM-NEG.json",
+      "bytes": 11584772,
+      "sha256": "7bbfa4ee64694149f04104876b5e02fe3844b124107fccbe1a08ad9c1edf9554",
+      "n_spectra": 2239,
+      "membership": [
+       [
+        "GNPS-NUTRI-METAB-FEM-NEG",
+        2239
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        2239
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-NUTRI-METAB-FEM-POS.json",
+      "file": "GNPS-NUTRI-METAB-FEM-POS.json",
+      "bytes": 15126474,
+      "sha256": "9560645bcd1fe5e283a697b0da9f7a3303b92ba2714f8c64120dae43daa89270",
+      "n_spectra": 2543,
+      "membership": [
+       [
+        "GNPS-NUTRI-METAB-FEM-POS",
+        2543
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        2543
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-PRESTWICKPHYTOCHEM.json",
+      "file": "GNPS-PRESTWICKPHYTOCHEM.json",
+      "bytes": 4612863,
+      "sha256": "b013bf40b9406fbc74c969455a4dd450e7577f7a4b6ec0e1f552edee783d0c57",
+      "n_spectra": 143,
+      "membership": [
+       [
+        "GNPS-PRESTWICKPHYTOCHEM",
+        143
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        143
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-REFRAME-DRUG-CCS-LIBRARY.json",
+      "file": "GNPS-REFRAME-DRUG-CCS-LIBRARY.json",
+      "bytes": 26452450,
+      "sha256": "8432621849f38557fa4a726412de04fa089fcd6f956b26773d6e2a56a20f2594",
+      "n_spectra": 7219,
+      "membership": [
+       [
+        "GNPS-REFRAME-DRUG-CCS-LIBRARY",
+        7219
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        7219
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-SAM-SIK-KANG-LEGACY-LIBRARY.json",
+      "file": "GNPS-SAM-SIK-KANG-LEGACY-LIBRARY.json",
+      "bytes": 1708317,
+      "sha256": "5ee0abd81c776f42dec5b27d9057315030c59eb7747866f3c592abf7cf04be3d",
+      "n_spectra": 336,
+      "membership": [
+       [
+        "GNPS-SAM-SIK-KANG-LEGACY-LIBRARY",
+        336
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        336
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-SCIEX-LIBRARY.json",
+      "file": "GNPS-SCIEX-LIBRARY.json",
+      "bytes": 973070,
+      "sha256": "38d0fbfe6a54d7e8b9e0113126928f5a02542d3339f4080aa864b5c4c6bf7bb8",
+      "n_spectra": 314,
+      "membership": [
+       [
+        "GNPS-SCIEX-LIBRARY",
+        314
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        314
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-SELLECKCHEM-FDA-PART1.json",
+      "file": "GNPS-SELLECKCHEM-FDA-PART1.json",
+      "bytes": 22441821,
+      "sha256": "62943c6319b959de1278a205be736cce81f8ce70d5140ca6a0da4a3cba88c71d",
+      "n_spectra": 2388,
+      "membership": [
+       [
+        "GNPS-SELLECKCHEM-FDA-PART1",
+        2388
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        2388
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-SELLECKCHEM-FDA-PART2.json",
+      "file": "GNPS-SELLECKCHEM-FDA-PART2.json",
+      "bytes": 18871885,
+      "sha256": "cf9e395b91fc7bb04891c769ad0ec55152967ab853a2a6c665ede748287c0518",
+      "n_spectra": 656,
+      "membership": [
+       [
+        "GNPS-SELLECKCHEM-FDA-PART2",
+        656
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        656
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/GNPS-XENORHABDUS-PHOTORHABDUS-COMPOUNDS-LIBRARY.json",
+      "file": "GNPS-XENORHABDUS-PHOTORHABDUS-COMPOUNDS-LIBRARY.json",
+      "bytes": 492350,
+      "sha256": "f1c3dc0d0e5387174c9699c48e54cc19f32ebed0e664db8e6ba335377e974cb5",
+      "n_spectra": 140,
+      "membership": [
+       [
+        "GNPS-XENORHABDUS-PHOTORHABDUS-COMPOUNDS-LIBRARY",
+        140
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        140
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/HCE-CELL-LYSATE-LIPIDS.json",
+      "file": "HCE-CELL-LYSATE-LIPIDS.json",
+      "bytes": 1206726,
+      "sha256": "60bba48e6d9fa4674e954e1e5d7ddd5fa663eeda8fcb03346114f580082df053",
+      "n_spectra": 116,
+      "membership": [
+       [
+        "HCE-CELL-LYSATE-LIPIDS",
+        116
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        116
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/IQAMDB.json",
+      "file": "IQAMDB.json",
+      "bytes": 1540497,
+      "sha256": "0e46fd7d3a8cf3f647c980436fbf007b4f60b1bd8db2d9654f41670d0dd4ce36",
+      "n_spectra": 324,
+      "membership": [
+       [
+        "IQAMDB",
+        324
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        324
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/LDB_NEGATIVE.json",
+      "file": "LDB_NEGATIVE.json",
+      "bytes": 35625974,
+      "sha256": "791e7dc70c1ea15f624fe25494607a88953e9674b1a990f2090d70c2570a4bc8",
+      "n_spectra": 580,
+      "membership": [
+       [
+        "LDB_NEGATIVE",
+        580
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        580
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/LDB_POSITIVE.json",
+      "file": "LDB_POSITIVE.json",
+      "bytes": 35110445,
+      "sha256": "82a8c13b7d8b684a06bcb3c8395ff68a63b5b343f4bcfc59f22461a9fb39cb00",
+      "n_spectra": 700,
+      "membership": [
+       [
+        "LDB_POSITIVE",
+        700
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        700
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/LEAFBOT.json",
+      "file": "LEAFBOT.json",
+      "bytes": 2910000,
+      "sha256": "3a3c545f05bf2700e5d80537b8f55d7bb2bda624367827934e7f499a480b0011",
+      "n_spectra": 802,
+      "membership": [
+       [
+        "LEAFBOT",
+        802
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        802
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/MCE-DRUG.json",
+      "file": "MCE-DRUG.json",
+      "bytes": 87631807,
+      "sha256": "77dfec6acb9ea366a713203aeb2b493f792c8a5272b5fd29e417e5d7810480cf",
+      "n_spectra": 22921,
+      "membership": [
+       [
+        "MCE-DRUG",
+        22921
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        22921
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/MIADB.json",
+      "file": "MIADB.json",
+      "bytes": 1948276,
+      "sha256": "81e53264a9a4a2b66e3bed43d6722775491dd26da311625f82238b2bceb55738",
+      "n_spectra": 422,
+      "membership": [
+       [
+        "MIADB",
+        422
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        422
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/MMV_NEGATIVE.json",
+      "file": "MMV_NEGATIVE.json",
+      "bytes": 222220,
+      "sha256": "beeee16a89464a14300008b74d1715280ad2bf634ccef3fe3651192885bf7484",
+      "n_spectra": 47,
+      "membership": [
+       [
+        "MMV_NEGATIVE",
+        47
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        47
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/MMV_POSITIVE.json",
+      "file": "MMV_POSITIVE.json",
+      "bytes": 1090451,
+      "sha256": "b0b740856213af009939e923ca4665ea99aff2fd17712d1a4f02f9276504377c",
+      "n_spectra": 110,
+      "membership": [
+       [
+        "MMV_POSITIVE",
+        110
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        110
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/NEO-MSMS.json",
+      "file": "NEO-MSMS.json",
+      "bytes": 3123283,
+      "sha256": "6a1f5affb1737f004e770fc25c017295f751a295197b3748eb59df66ccb54cd0",
+      "n_spectra": 477,
+      "membership": [
+       [
+        "NEO-MSMS",
+        477
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        477
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/PHENOLICSDB.json",
+      "file": "PHENOLICSDB.json",
+      "bytes": 1165568,
+      "sha256": "40485553c29523fd4e3d14396ce209b0791e5a1a1d98a22c63f1e56b273072f1",
+      "n_spectra": 320,
+      "membership": [
+       [
+        "PHENOLICSDB",
+        320
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        320
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/PNNL-LIPIDS-NEGATIVE.json",
+      "file": "PNNL-LIPIDS-NEGATIVE.json",
+      "bytes": 71267762,
+      "sha256": "6a687c5942162c6af71c13c2b4f71206a466f1cd70b7cddfafd22856e82c00ed",
+      "n_spectra": 16142,
+      "membership": [
+       [
+        "PNNL-LIPIDS-NEGATIVE",
+        16142
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        16142
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/PNNL-LIPIDS-POSITIVE.json",
+      "file": "PNNL-LIPIDS-POSITIVE.json",
+      "bytes": 163577956,
+      "sha256": "c75aeaabb86781e15594ee86254863c1f7187c6413b9bf43ae3b4d2286a362e9",
+      "n_spectra": 30582,
+      "membership": [
+       [
+        "PNNL-LIPIDS-POSITIVE",
+        30582
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        30582
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/PSU-MSMLS.json",
+      "file": "PSU-MSMLS.json",
+      "bytes": 3004103,
+      "sha256": "1ceb1b1f321767500e07523e54b06c3142055134ba27a44245c806f04fd43180",
+      "n_spectra": 576,
+      "membership": [
+       [
+        "PSU-MSMLS",
+        576
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        576
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/PYRROLIZIDINE-ALKALOID-SPECTRAL-LIBRARY.json",
+      "file": "PYRROLIZIDINE-ALKALOID-SPECTRAL-LIBRARY.json",
+      "bytes": 938816,
+      "sha256": "13125c50f0f1b058788b50d761bbfce41aa69573534ca20eb83aeb25722aea02",
+      "n_spectra": 165,
+      "membership": [
+       [
+        "PYRROLIZIDINE-ALKALOID-SPECTRAL-LIBRARY",
+        165
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        165
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/TUEBINGEN-NATURAL-PRODUCT-COLLECTION.json",
+      "file": "TUEBINGEN-NATURAL-PRODUCT-COLLECTION.json",
+      "bytes": 4436703,
+      "sha256": "8fd3fabe4917e772e86dd731fab1f99cd76d4f58b85b022da13c7cfed6c43a51",
+      "n_spectra": 980,
+      "membership": [
+       [
+        "TUEBINGEN-NATURAL-PRODUCT-COLLECTION",
+        980
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        980
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/UM-NPDC.json",
+      "file": "UM-NPDC.json",
+      "bytes": 927198,
+      "sha256": "833c39048289f165d0a160eea89c7c984f68f4fa14a40f6c547d71dd6961838d",
+      "n_spectra": 69,
+      "membership": [
+       [
+        "UM-NPDC",
+        69
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        69
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/WFSR-LIBRARY.json",
+      "file": "WFSR-LIBRARY.json",
+      "bytes": 31111335,
+      "sha256": "0edbc9e9688aa3735ecb1a8474c970ad39b965fb5323a9dd2ba4cb9248be684b",
+      "n_spectra": 6993,
+      "membership": [
+       [
+        "WFSR-LIBRARY",
+        6993
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        6993
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/WINE-DB-ORBITRAP.json",
+      "file": "WINE-DB-ORBITRAP.json",
+      "bytes": 1247711,
+      "sha256": "8bc234a4616712423fd05ff66c09ffb4791b7ff411bb32130a8dba7ad5f595b3",
+      "n_spectra": 383,
+      "membership": [
+       [
+        "WINE-DB-ORBITRAP",
+        383
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        383
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/WINE-DB-QTOF.json",
+      "file": "WINE-DB-QTOF.json",
+      "bytes": 4573590,
+      "sha256": "3f886771df4995dfedf5871ea014e47e85766f28d3575a30845582ed069da788",
+      "n_spectra": 1383,
+      "membership": [
+       [
+        "WINE-DB-QTOF",
+        1383
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        1383
+       ]
+      ]
+     },
+     {
+      "url": "https://external.gnps2.org/gnpslibrary/XANTHONES-DB.json",
+      "file": "XANTHONES-DB.json",
+      "bytes": 383278,
+      "sha256": "1493d5cf74c3b9670352974cda543f01bd35def42cc4d4eae3a295f63146ebbc",
+      "n_spectra": 109,
+      "membership": [
+       [
+        "XANTHONES-DB",
+        109
+       ]
+      ],
+      "licence_field": [
+       [
+        "None",
+        109
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "not_obtained_or_skipped": [
+   "MoNA Enveda-180, In-Silico, GC-MS, MassBank (already held), LipidBlast/LipidBlast 2022 (predicted), HMDB (HMDB-derived), NIST Glycan, Plant Metabolites NIST, RTX5/Volatile FiehnLib, Predicted GCMS, Honey bee GC-HRMS, aggregate LC-MS exports, MoNA-GNPS copy (use GNPS directly), VF-NPL sub-exports (subsets of parent Vaniya/Fiehn export)",
+   "MoNA ReSpect: downloaded then deleted; CC BY-NC 2.1 Japan (RIKEN licence page)",
+   "GNPS-NIST14-MATCHES skipped (NIST); MSNLIB-POSITIVE/NEGATIVE skipped (duplicate of MoNA MSnLib, CC BY via Zenodo 21105617); GNPS-PROPOGATED and IMPORT types skipped (derived / duplicates of MassBank, MoNA, HMDB, ReSpect, BMDMS-NP)",
+   "GNPS-LIPID-MAPS-STANDARDS-SPECTRA-DB listed in index but HTTP 404",
+   "GNPS matchms.mgf/ALL_GNPS.json not fetched (aggregates; per-library files preferred)"
+  ],
+  "gnps_licence_evidence": "GNPS docs (https://ccms-ucsd.github.io/GNPSDocumentation/browselibraries/ , /spectrumcuration/): reference spectra contributed directly to GNPS are CC0 by default; third-party imported libraries may not conform and should be verified. GNPS-LIBRARY.json has no per-record licence field in this export. GNPS index: https://external.gnps2.org/gnpslibrary (host slow but works with long timeouts)."
  },
- "total_bytes": 27819231142,
+ "summary_by_status": {
+  "downloaded-not-yet-ingested": 2,
+  "use-filtered": 1,
+  "quarantine": 2,
+  "use": 14
+ },
+ "total_bytes": 29159431911,
  "excluded_rules": [
   "NIST-derived",
   "HMDB-derived",

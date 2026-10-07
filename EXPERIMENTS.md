@@ -48,3 +48,9 @@ moved in Git from `docs/EXP004_PROTOCOL.md`, `docs/EXP004_STATUS.md`, and
 `configs/exp004.yaml` to `experiments/exp004/`. The old Markdown paths are short
 pointers; there is only one canonical EXP004 YAML. Future EXP005/EXP006 should
 follow this directory convention without another legacy migration.
+
+## EXP015 (chapter 2): data foundation, harness, baselines, reachability
+
+`experiments/exp015/` (branch `exp/015-foundation-harness-20261007`, tag
+`casmi_harness-v1.0`). Shared package `casmi_harness/`; report
+`experiments/exp015/reports/SHORT_REPORT.md`; result `experiments/exp015/manifests/result.json`.

@@ -13,6 +13,8 @@ DET = {
  "lotus_frozen": ("use", "CC-BY-4.0 (Zenodo 7534062; LOTUS data are CC0 at source)", "Zenodo 7534062 metadata"),
  "npatlas": ("use", "CC-BY-4.0", "NPAtlas download page / publications (CC BY 4.0)"),
  "massbank_2026.03": ("use-filtered", "per record; kept CC0, CC-BY-4.0, CC-BY-SA-4.0 only", "licence field of each record in MassBank.json; dropped counts in spectra_v1/massbank_dropped_by_licence.json"),
+ "mona": ("downloaded-not-yet-ingested", "CC-BY-4.0 (MSnLib via Zenodo 21105617; CASMI 2012/2016 per-record CC BY)", "subagent report; manifests/acquire_mona_gnps.json. Not in spectra store v1."),
+ "gnps": ("downloaded-not-yet-ingested", "CC0 (GNPS-LIBRARY, per GNPS docs; no per-record field)", "subagent report; manifests/acquire_mona_gnps.json. Not in spectra store v1."),
  "massspecgym": ("use", "MIT (HF dataset card); host allowed MassSpecGym (CI-031)", "HF roman-bushuiev/MassSpecGym card; underlying spectra from open libraries - no NIST (host-confirmed)"),
 }
 import fnmatch

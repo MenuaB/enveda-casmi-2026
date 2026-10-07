@@ -1,0 +1,1986 @@
+[
+ {
+  "n_queries": 605,
+  "mrr": 0.8933031527100328,
+  "mrr_ci95": [
+   0.8719516737130834,
+   0.9137416744678903
+  ],
+  "hit1": 0.8641322314049587,
+  "hit5": 0.9272727272727272,
+  "hit25": 0.9606611570247934,
+  "candidate_recall": 0.9715702479338842,
+  "window_median": 4889.0,
+  "window_p90": 14186.599999999988,
+  "window_mean": 5993.581818181819,
+  "hit1_ci95": [
+   0.8383388429752068,
+   0.8889338842975205
+  ],
+  "mrr_official_draws": [
+   0.8972595845250197,
+   0.8899820750739564,
+   0.8917058904050302,
+   0.8884097703040973,
+   0.8991584432420601
+  ],
+  "mrr_official": 0.8933031527100328,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.1011570247933884,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 688.023396730423,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "9f68a515d5",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C1__EXT__c3.0__9f68a515d5"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.8975245317033917,
+  "mrr_ci95": [
+   0.875710491208326,
+   0.9185462874228517
+  ],
+  "hit1": 0.8677685950413223,
+  "hit5": 0.931900826446281,
+  "hit25": 0.9633057851239669,
+  "candidate_recall": 0.971900826446281,
+  "window_median": 4914.0,
+  "window_p90": 14350.0,
+  "window_mean": 6048.953388429752,
+  "hit1_ci95": [
+   0.8416528925619835,
+   0.8932231404958677
+  ],
+  "mrr_official_draws": [
+   0.8987139384679491,
+   0.8946315199444047,
+   0.8946138831189875,
+   0.8999299719887954,
+   0.8997333449968229
+  ],
+  "mrr_official": 0.8975245317033919,
+  "mrr_parity_gap": 1.1102230246251565e-16,
+  "ranker": "B0_library_entropy",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.287603305785124,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 543.5429949760437,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "ddf131597d",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C1__EXT__c6.0__ddf131597d"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.9001694993979926,
+  "mrr_ci95": [
+   0.8732209044702138,
+   0.9238486575097155
+  ],
+  "hit1": 0.8697916666666666,
+  "hit5": 0.9338541666666667,
+  "hit25": 0.9567708333333333,
+  "candidate_recall": 0.9604166666666667,
+  "window_median": 5930.0,
+  "window_p90": 14060.0,
+  "window_mean": 7097.136458333333,
+  "hit1_ci95": [
+   0.8380078124999999,
+   0.8994791666666666
+  ],
+  "mrr_official_draws": [
+   0.8961596261528326,
+   0.8986308396464647,
+   0.8962293082770056,
+   0.9020627592893217,
+   0.9077649636243385
+  ],
+  "mrr_official": 0.9001694993979926,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.4369791666666667,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 574.613151550293,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "bb5d49b193",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C1__HOST__c3.0__bb5d49b193"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.9061824720418471,
+  "mrr_ci95": [
+   0.879973767154431,
+   0.929783626349056
+  ],
+  "hit1": 0.878125,
+  "hit5": 0.9421875,
+  "hit25": 0.9578125,
+  "candidate_recall": 0.9609375,
+  "window_median": 6177.0,
+  "window_p90": 14814.100000000006,
+  "window_mean": 7233.61875,
+  "hit1_ci95": [
+   0.8473828124999999,
+   0.9067838541666666
+  ],
+  "mrr_official_draws": [
+   0.9004713241041366,
+   0.9066070864898991,
+   0.9069966780904282,
+   0.9100054676226552,
+   0.9068318039021165
+  ],
+  "mrr_official": 0.9061824720418471,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 4.169270833333333,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 387.57260942459106,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "89c4183ee3",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C1__HOST__c6.0__89c4183ee3"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.007408883868111109,
+  "mrr_ci95": [
+   0.0045874450555785234,
+   0.01080932676910594
+  ],
+  "hit1": 0.0,
+  "hit5": 0.011570247933884297,
+  "hit25": 0.06115702479338843,
+  "candidate_recall": 0.9801652892561984,
+  "window_median": 2946.0,
+  "window_p90": 12148.4,
+  "window_mean": 4885.775537190083,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.007459513274355489,
+   0.007389157308277597,
+   0.007294224018157141,
+   0.007391352083199645,
+   0.007510172656565672
+  ],
+  "mrr_official": 0.007408883868111109,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.178181818181818,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 989.0124773979187,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "d8e6103588",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C2__EXT__c3.0__d8e6103588"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.007373712562886328,
+  "mrr_ci95": [
+   0.0045573296610610875,
+   0.010796196822272414
+  ],
+  "hit1": 0.0,
+  "hit5": 0.011570247933884297,
+  "hit25": 0.060495867768595044,
+  "candidate_recall": 0.9798347107438017,
+  "window_median": 2961.0,
+  "window_p90": 12400.0,
+  "window_mean": 4965.240991735537,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.007464914884035174,
+   0.007299625627836826,
+   0.007299625627836826,
+   0.007294224018157141,
+   0.007510172656565672
+  ],
+  "mrr_official": 0.007373712562886328,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.450578512396694,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 881.6091854572296,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "4d294892eb",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C2__EXT__c6.0__4d294892eb"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.9897520661157024,
+  "window_median": 11651.0,
+  "window_p90": 22836.0,
+  "window_mean": 12527.926280991736,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.55900826446281,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 809.8109660148621,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "331cedf752",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C2__HOST__c3.0__331cedf752"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.9894214876033058,
+  "window_median": 11745.0,
+  "window_p90": 22900.0,
+  "window_mean": 12684.257851239669,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.8793388429752067,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 676.8451492786407,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "db47298d1f",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C2__HOST__c6.0__db47298d1f"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 4022.0,
+  "window_p90": 12953.0,
+  "window_mean": 5575.674380165289,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C3-del",
+  "panel": null,
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.176198347107438,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 806.9986188411713,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "616e2e83d9",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C3-del__None__c3.0__616e2e83d9"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1659.0,
+  "window_p90": 11976.0,
+  "window_mean": 3812.8388571428573,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 1.709142857142857,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 356.6094379425049,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "c8662157fc",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C3-time__None__c3.0__c8662157fc"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1665.5,
+  "window_p90": 12007.200000000008,
+  "window_mean": 3833.233142857143,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B0_library_entropy",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.037142857142857,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 314.5639235973358,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "00b7f3b1f5",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B0_library_entropy__C3-time__None__c6.0__00b7f3b1f5"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.35908127351813607,
+  "mrr_ci95": [
+   0.32705622648298327,
+   0.3927793683372129
+  ],
+  "hit1": 0.256198347107438,
+  "hit5": 0.48231404958677687,
+  "hit25": 0.6717355371900826,
+  "candidate_recall": 0.9715702479338842,
+  "window_median": 4889.0,
+  "window_p90": 14186.599999999988,
+  "window_mean": 5993.581818181819,
+  "hit1_ci95": [
+   0.22148760330578512,
+   0.29256198347107437
+  ],
+  "mrr_official_draws": [
+   0.3594953934088318,
+   0.35930139736950606,
+   0.35904432427594446,
+   0.3585243618053891,
+   0.3590408907310089
+  ],
+  "mrr_official": 0.35908127351813607,
+  "mrr_parity_gap": 5.551115123125783e-17,
+  "ranker": "B1_prior",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.1011570247933884,
+  "git_sha": "342f3d43b48628823a3acfb22078912574ca1c26",
+  "seconds": 661.0537230968475,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "b38013aa07",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C1__EXT__c3.0__b38013aa07"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.3592858907024912,
+  "mrr_ci95": [
+   0.32742334651026395,
+   0.3931441952341528
+  ],
+  "hit1": 0.2565289256198347,
+  "hit5": 0.4826446280991736,
+  "hit25": 0.6714049586776859,
+  "candidate_recall": 0.971900826446281,
+  "window_median": 4914.0,
+  "window_p90": 14350.0,
+  "window_mean": 6048.953388429752,
+  "hit1_ci95": [
+   0.22148760330578512,
+   0.29256198347107437
+  ],
+  "mrr_official_draws": [
+   0.3598760606116334,
+   0.3587259228705866,
+   0.36004360277522296,
+   0.358868714422469,
+   0.35891515283254377
+  ],
+  "mrr_official": 0.3592858907024911,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.287603305785124,
+  "git_sha": "342f3d43b48628823a3acfb22078912574ca1c26",
+  "seconds": 714.7857151031494,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "44fc265093",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C1__EXT__c6.0__44fc265093"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.6160376573657823,
+  "mrr_ci95": [
+   0.5770223422049594,
+   0.6563441206146283
+  ],
+  "hit1": 0.5,
+  "hit5": 0.7791666666666667,
+  "hit25": 0.8536458333333333,
+  "candidate_recall": 0.9604166666666667,
+  "window_median": 5930.0,
+  "window_p90": 14060.0,
+  "window_mean": 7097.136458333333,
+  "hit1_ci95": [
+   0.4520833333333334,
+   0.5515625
+  ],
+  "mrr_official_draws": [
+   0.6165263122294372,
+   0.6162183591871092,
+   0.6165116856523106,
+   0.6133971786315536,
+   0.6175347511285011
+  ],
+  "mrr_official": 0.6160376573657824,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.4369791666666667,
+  "git_sha": "e29b1b8307b7236671c1c1b940311bad87478245",
+  "seconds": 447.0419361591339,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "e6c15d420d",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C1__HOST__c3.0__e6c15d420d"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.61572315994191,
+  "mrr_ci95": [
+   0.576706612072823,
+   0.6561299626660954
+  ],
+  "hit1": 0.49947916666666664,
+  "hit5": 0.7786458333333334,
+  "hit25": 0.8541666666666666,
+  "candidate_recall": 0.9609375,
+  "window_median": 6177.0,
+  "window_p90": 14814.100000000006,
+  "window_mean": 7233.61875,
+  "hit1_ci95": [
+   0.4520833333333334,
+   0.5515625000000001
+  ],
+  "mrr_official_draws": [
+   0.6151332897426647,
+   0.6145876548220298,
+   0.615860643985644,
+   0.6158660639129389,
+   0.6171681472462722
+  ],
+  "mrr_official": 0.6157231599419098,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 4.169270833333333,
+  "git_sha": "342f3d43b48628823a3acfb22078912574ca1c26",
+  "seconds": 516.9919400215149,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "19a46d860f",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C1__HOST__c6.0__19a46d860f"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.2196215009576746,
+  "mrr_ci95": [
+   0.19124949953858705,
+   0.24884077569403942
+  ],
+  "hit1": 0.16132231404958677,
+  "hit5": 0.28859504132231406,
+  "hit25": 0.4479338842975207,
+  "candidate_recall": 0.9801652892561984,
+  "window_median": 2946.0,
+  "window_p90": 12148.4,
+  "window_mean": 4885.775537190083,
+  "hit1_ci95": [
+   0.13256198347107437,
+   0.19041322314049586
+  ],
+  "mrr_official_draws": [
+   0.22074169056552367,
+   0.21951100358156803,
+   0.21883273327519856,
+   0.22060705544425754,
+   0.21841502192182516
+  ],
+  "mrr_official": 0.2196215009576746,
+  "mrr_parity_gap": 2.7755575615628914e-17,
+  "ranker": "B1_prior",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.178181818181818,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 622.5502662658691,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "099f44a7e4",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C2__EXT__c3.0__099f44a7e4"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.21894238035809485,
+  "mrr_ci95": [
+   0.19017206600521194,
+   0.24824293398177105
+  ],
+  "hit1": 0.16033057851239668,
+  "hit5": 0.28892561983471077,
+  "hit25": 0.44694214876033056,
+  "candidate_recall": 0.9798347107438017,
+  "window_median": 2961.0,
+  "window_p90": 12400.0,
+  "window_mean": 4965.240991735537,
+  "hit1_ci95": [
+   0.13156198347107437,
+   0.18942148760330577
+  ],
+  "mrr_official_draws": [
+   0.22124984699614,
+   0.21838814258484882,
+   0.21762600527312473,
+   0.2196415861110196,
+   0.2178063208253411
+  ],
+  "mrr_official": 0.21894238035809485,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.450578512396694,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 789.436107635498,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "57f3d17cb5",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C2__EXT__c6.0__57f3d17cb5"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.11824043266192026,
+  "mrr_ci95": [
+   0.09566903718411984,
+   0.14413724822009943
+  ],
+  "hit1": 0.09785123966942148,
+  "hit5": 0.14115702479338843,
+  "hit25": 0.16330578512396693,
+  "candidate_recall": 0.9897520661157024,
+  "window_median": 11651.0,
+  "window_p90": 22836.0,
+  "window_mean": 12527.926280991736,
+  "hit1_ci95": [
+   0.07570247933884297,
+   0.12199173553719005
+  ],
+  "mrr_official_draws": [
+   0.11757522092232835,
+   0.11939340274051018,
+   0.11823637794712175,
+   0.11776734284998748,
+   0.11822981884965356
+  ],
+  "mrr_official": 0.11824043266192026,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.55900826446281,
+  "git_sha": "5f44200ed640f26e4c2570070d3b61cbd8dd5ba6",
+  "seconds": 515.0158755779266,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "6678932be9",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C2__HOST__c3.0__6678932be9"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.11814192694357982,
+  "mrr_ci95": [
+   0.09567924820817382,
+   0.14402383784718492
+  ],
+  "hit1": 0.09818181818181818,
+  "hit5": 0.14082644628099172,
+  "hit25": 0.16297520661157025,
+  "candidate_recall": 0.9894214876033058,
+  "window_median": 11745.0,
+  "window_p90": 22900.0,
+  "window_mean": 12684.257851239669,
+  "hit1_ci95": [
+   0.07603305785123966,
+   0.12232231404958673
+  ],
+  "mrr_official_draws": [
+   0.11755685544941742,
+   0.11755685544941742,
+   0.11922614575507136,
+   0.11860631104432756,
+   0.11776346701966536
+  ],
+  "mrr_official": 0.11814192694357983,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.8793388429752067,
+  "git_sha": "79e9b13c27965b07607727c9825f38108878e54b",
+  "seconds": 479.8096797466278,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "0391b7b96e",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C2__HOST__c6.0__0391b7b96e"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 4022.0,
+  "window_p90": 12953.0,
+  "window_mean": 5575.674380165289,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C3-del",
+  "panel": null,
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.176198347107438,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 5169.5904712677,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "4a3d07a2b6",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C3-del__None__c3.0__4a3d07a2b6"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1659.0,
+  "window_p90": 11976.0,
+  "window_mean": 3812.8388571428573,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 1.709142857142857,
+  "git_sha": "6c551cbf1a4153643e4b7a6d827c53323582f6c9",
+  "seconds": 2692.4481225013733,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "0d15271c40",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C3-time__None__c3.0__0d15271c40"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1665.5,
+  "window_p90": 12007.200000000008,
+  "window_mean": 3833.233142857143,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B1_prior",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.037142857142857,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 3633.6119832992554,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "7a1e136a46",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B1_prior__C3-time__None__c6.0__7a1e136a46"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.16308248099514955,
+  "mrr_ci95": [
+   0.1394449455367343,
+   0.18647902654064752
+  ],
+  "hit1": 0.10446280991735538,
+  "hit5": 0.2300826446280992,
+  "hit25": 0.38148760330578513,
+  "candidate_recall": 0.9715702479338842,
+  "window_median": 4889.0,
+  "window_p90": 14186.599999999988,
+  "window_mean": 5993.581818181819,
+  "hit1_ci95": [
+   0.08231404958677685,
+   0.12793388429752067
+  ],
+  "mrr_official_draws": [
+   0.1633251904852456,
+   0.16637161400319128,
+   0.15988583954515265,
+   0.16338193942514012,
+   0.1624478215170182
+  ],
+  "mrr_official": 0.16308248099514958,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.1011570247933884,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1673.721082687378,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "50735a87f2",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C1__EXT__c3.0__50735a87f2"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.16302238556865387,
+  "mrr_ci95": [
+   0.1387389866092606,
+   0.18703417858027055
+  ],
+  "hit1": 0.10512396694214876,
+  "hit5": 0.23041322314049587,
+  "hit25": 0.38181818181818183,
+  "candidate_recall": 0.971900826446281,
+  "window_median": 4914.0,
+  "window_p90": 14350.0,
+  "window_mean": 6048.953388429752,
+  "hit1_ci95": [
+   0.08198347107438017,
+   0.12926446280991732
+  ],
+  "mrr_official_draws": [
+   0.16128109099789603,
+   0.16314494909546298,
+   0.16668960085797108,
+   0.15719182109950142,
+   0.16680446579243788
+  ],
+  "mrr_official": 0.1630223855686539,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.287603305785124,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1289.8199467658997,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "138e23b48b",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C1__EXT__c6.0__138e23b48b"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.1493128983029594,
+  "mrr_ci95": [
+   0.12287321310296732,
+   0.17678772759408404
+  ],
+  "hit1": 0.08854166666666667,
+  "hit5": 0.21145833333333333,
+  "hit25": 0.3963541666666667,
+  "candidate_recall": 0.9604166666666667,
+  "window_median": 5930.0,
+  "window_p90": 14060.0,
+  "window_mean": 7097.136458333333,
+  "hit1_ci95": [
+   0.06458333333333334,
+   0.1140625
+  ],
+  "mrr_official_draws": [
+   0.14979681722306434,
+   0.14861120303124925,
+   0.1459833342019575,
+   0.14805678197048797,
+   0.1541163550880381
+  ],
+  "mrr_official": 0.14931289830295943,
+  "mrr_parity_gap": 2.7755575615628914e-17,
+  "ranker": "B2_fp",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.4369791666666667,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 2848.805488586426,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "1d489fe1b4",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C1__HOST__c3.0__1d489fe1b4"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.15649613577993962,
+  "mrr_ci95": [
+   0.1270286679215407,
+   0.18539128265010885
+  ],
+  "hit1": 0.09635416666666667,
+  "hit5": 0.22239583333333332,
+  "hit25": 0.40260416666666665,
+  "candidate_recall": 0.9609375,
+  "window_median": 6177.0,
+  "window_p90": 14814.100000000006,
+  "window_mean": 7233.61875,
+  "hit1_ci95": [
+   0.06979166666666665,
+   0.12395833333333332
+  ],
+  "mrr_official_draws": [
+   0.1607903193310965,
+   0.14844355551144664,
+   0.15413036040390096,
+   0.1610607456710461,
+   0.158055697982208
+  ],
+  "mrr_official": 0.15649613577993965,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 4.169270833333333,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1744.940022468567,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "ce10d8ba83",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C1__HOST__c6.0__ce10d8ba83"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.2322715714031977,
+  "mrr_ci95": [
+   0.20520063868581634,
+   0.2597737595634861
+  ],
+  "hit1": 0.15735537190082644,
+  "hit5": 0.3160330578512397,
+  "hit25": 0.49454545454545457,
+  "candidate_recall": 0.9801652892561984,
+  "window_median": 2946.0,
+  "window_p90": 12148.4,
+  "window_mean": 4885.775537190083,
+  "hit1_ci95": [
+   0.1305785123966942,
+   0.18414049586776857
+  ],
+  "mrr_official_draws": [
+   0.24008803647668314,
+   0.2304966750333005,
+   0.22155742880814996,
+   0.23470693596967115,
+   0.23450878072818396
+  ],
+  "mrr_official": 0.23227157140319776,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.178181818181818,
+  "git_sha": "6a1424d17bfda18234837ba3c8e4079220907ff4",
+  "seconds": 3496.7081084251404,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "392494f5e8",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C2__EXT__c3.0__392494f5e8"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.23576499581403682,
+  "mrr_ci95": [
+   0.207753540418158,
+   0.26370017175188215
+  ],
+  "hit1": 0.15834710743801653,
+  "hit5": 0.3219834710743802,
+  "hit25": 0.5051239669421488,
+  "candidate_recall": 0.9798347107438017,
+  "window_median": 2961.0,
+  "window_p90": 12400.0,
+  "window_mean": 4965.240991735537,
+  "hit1_ci95": [
+   0.1305785123966942,
+   0.18546280991735534
+  ],
+  "mrr_official_draws": [
+   0.23260537164061662,
+   0.2306766079989215,
+   0.23961306632576695,
+   0.2384373096228623,
+   0.23749262348201675
+  ],
+  "mrr_official": 0.23576499581403682,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.450578512396694,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 947.0680510997772,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "ed239d69ed",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C2__EXT__c6.0__ed239d69ed"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.0813452852153507,
+  "mrr_ci95": [
+   0.06683951954819825,
+   0.09704734975143486
+  ],
+  "hit1": 0.040661157024793386,
+  "hit5": 0.12495867768595041,
+  "hit25": 0.24793388429752067,
+  "candidate_recall": 0.9897520661157024,
+  "window_median": 11651.0,
+  "window_p90": 22836.0,
+  "window_mean": 12527.926280991736,
+  "hit1_ci95": [
+   0.029090909090909094,
+   0.05455371900826442
+  ],
+  "mrr_official_draws": [
+   0.08228523829214555,
+   0.07811430848014472,
+   0.08393864949945543,
+   0.08329396070992105,
+   0.07909426909508675
+  ],
+  "mrr_official": 0.0813452852153507,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.55900826446281,
+  "git_sha": "6a1424d17bfda18234837ba3c8e4079220907ff4",
+  "seconds": 3924.145055294037,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "456138fe67",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C2__HOST__c3.0__456138fe67"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.08410911840161309,
+  "mrr_ci95": [
+   0.06838154070288599,
+   0.10133547638275518
+  ],
+  "hit1": 0.04231404958677686,
+  "hit5": 0.12925619834710744,
+  "hit25": 0.256198347107438,
+  "candidate_recall": 0.9894214876033058,
+  "window_median": 11745.0,
+  "window_p90": 22900.0,
+  "window_mean": 12684.257851239669,
+  "hit1_ci95": [
+   0.028760330578512395,
+   0.05785123966942149
+  ],
+  "mrr_official_draws": [
+   0.08668458767693618,
+   0.07925857245987426,
+   0.0824511828577774,
+   0.08910170130199298,
+   0.08304954771148457
+  ],
+  "mrr_official": 0.08410911840161309,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.8793388429752067,
+  "git_sha": "5f81cb90dec22dd0b23b012c6b28120d65ebb411",
+  "seconds": 910.128422498703,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "1935de39ee",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C2__HOST__c6.0__1935de39ee"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1659.0,
+  "window_p90": 11976.0,
+  "window_mean": 3812.8388571428573,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 1.709142857142857,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 698.7456841468811,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "d9921037d9",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C3-time__None__c3.0__d9921037d9"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1665.5,
+  "window_p90": 12007.200000000008,
+  "window_mean": 3833.233142857143,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B2_fp",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.037142857142857,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 441.5127875804901,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "df2e106895",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B2_fp__C3-time__None__c6.0__df2e106895"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.17255825147619247,
+  "mrr_ci95": [
+   0.14847369332767563,
+   0.19704630538382126
+  ],
+  "hit1": 0.1143801652892562,
+  "hit5": 0.24330578512396694,
+  "hit25": 0.3871074380165289,
+  "candidate_recall": 0.9715702479338842,
+  "window_median": 4889.0,
+  "window_p90": 14186.599999999988,
+  "window_mean": 5993.581818181819,
+  "hit1_ci95": [
+   0.09123140495867767,
+   0.13851239669421486
+  ],
+  "mrr_official_draws": [
+   0.1717708678782141,
+   0.17708165167308193,
+   0.1680285025642314,
+   0.1723089804808427,
+   0.173601254784592
+  ],
+  "mrr_official": 0.17255825147619244,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.1011570247933884,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1470.9163205623627,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "d5991fedac",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C1__EXT__c3.0__d5991fedac"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.17335446656296655,
+  "mrr_ci95": [
+   0.14890703054710164,
+   0.19890053488902854
+  ],
+  "hit1": 0.11603305785123967,
+  "hit5": 0.24363636363636362,
+  "hit25": 0.3874380165289256,
+  "candidate_recall": 0.971900826446281,
+  "window_median": 4914.0,
+  "window_p90": 14350.0,
+  "window_mean": 6048.953388429752,
+  "hit1_ci95": [
+   0.09223140495867768,
+   0.14082644628099175
+  ],
+  "mrr_official_draws": [
+   0.17009456168068277,
+   0.17569154217274663,
+   0.17643942944370017,
+   0.16692617417500136,
+   0.17762062534270176
+  ],
+  "mrr_official": 0.17335446656296652,
+  "mrr_parity_gap": 2.7755575615628914e-17,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C1",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.287603305785124,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 904.8493113517761,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "b3b192511e",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C1__EXT__c6.0__b3b192511e"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.15677495076712458,
+  "mrr_ci95": [
+   0.12904599653909307,
+   0.18507510326197474
+  ],
+  "hit1": 0.09635416666666667,
+  "hit5": 0.21614583333333334,
+  "hit25": 0.40572916666666664,
+  "candidate_recall": 0.9604166666666667,
+  "window_median": 5930.0,
+  "window_p90": 14060.0,
+  "window_mean": 7097.136458333333,
+  "hit1_ci95": [
+   0.07135416666666666,
+   0.12291666666666667
+  ],
+  "mrr_official_draws": [
+   0.15603340390985568,
+   0.15706914000195082,
+   0.1523733317288399,
+   0.1562973189219624,
+   0.16210155927301415
+  ],
+  "mrr_official": 0.1567749507671246,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.4369791666666667,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 2325.311104297638,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "6d20e434f0",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C1__HOST__c3.0__6d20e434f0"
+ },
+ {
+  "n_queries": 384,
+  "mrr": 0.16452318873868818,
+  "mrr_ci95": [
+   0.13413146993815406,
+   0.1951025451684178
+  ],
+  "hit1": 0.10572916666666667,
+  "hit5": 0.22864583333333333,
+  "hit25": 0.4119791666666667,
+  "candidate_recall": 0.9609375,
+  "window_median": 6177.0,
+  "window_p90": 14814.100000000006,
+  "window_mean": 7233.61875,
+  "hit1_ci95": [
+   0.07812500000000001,
+   0.13541666666666666
+  ],
+  "mrr_official_draws": [
+   0.1671326318812232,
+   0.15711198025221826,
+   0.1631031576074966,
+   0.16930784225982154,
+   0.16596033169268126
+  ],
+  "mrr_official": 0.16452318873868815,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C1",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 4.169270833333333,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1766.8242328166962,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "dcc1b52778",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C1__HOST__c6.0__dcc1b52778"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.24679896315121927,
+  "mrr_ci95": [
+   0.21880438949121486,
+   0.27555727883853565
+  ],
+  "hit1": 0.17157024793388428,
+  "hit5": 0.3279338842975207,
+  "hit25": 0.5120661157024793,
+  "candidate_recall": 0.9801652892561984,
+  "window_median": 2946.0,
+  "window_p90": 12148.4,
+  "window_mean": 4885.775537190083,
+  "hit1_ci95": [
+   0.1434710743801653,
+   0.20066115702479337
+  ],
+  "mrr_official_draws": [
+   0.2544485448020094,
+   0.24621704038296763,
+   0.2378073714631019,
+   0.24864179729856345,
+   0.24688006180945402
+  ],
+  "mrr_official": 0.2467989631512193,
+  "mrr_parity_gap": 5.551115123125783e-17,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.178181818181818,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1585.3397889137268,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "e3e50f994f",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C2__EXT__c3.0__e3e50f994f"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.25122372414191946,
+  "mrr_ci95": [
+   0.22197459131163702,
+   0.2805871950958205
+  ],
+  "hit1": 0.17388429752066115,
+  "hit5": 0.33454545454545453,
+  "hit25": 0.5239669421487604,
+  "candidate_recall": 0.9798347107438017,
+  "window_median": 2961.0,
+  "window_p90": 12400.0,
+  "window_mean": 4965.240991735537,
+  "hit1_ci95": [
+   0.14380165289256197,
+   0.20298347107438014
+  ],
+  "mrr_official_draws": [
+   0.24799543896812365,
+   0.24591541525213342,
+   0.25463180499197213,
+   0.2558051740543461,
+   0.25177078744302184
+  ],
+  "mrr_official": 0.25122372414191946,
+  "mrr_parity_gap": 5.551115123125783e-17,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C2",
+  "panel": "EXT",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.450578512396694,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1209.7042639255524,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "4c96228ad4",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C2__EXT__c6.0__4c96228ad4"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.08316581008667015,
+  "mrr_ci95": [
+   0.06852203069804405,
+   0.09894448668024636
+  ],
+  "hit1": 0.042644628099173555,
+  "hit5": 0.12694214876033058,
+  "hit25": 0.24892561983471073,
+  "candidate_recall": 0.9897520661157024,
+  "window_median": 11651.0,
+  "window_p90": 22836.0,
+  "window_mean": 12527.926280991736,
+  "hit1_ci95": [
+   0.031074380165289253,
+   0.05653719008264459
+  ],
+  "mrr_official_draws": [
+   0.08345745460187746,
+   0.08142261633390713,
+   0.0860724791818996,
+   0.08475209507811862,
+   0.08012440523754794
+  ],
+  "mrr_official": 0.08316581008667015,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.55900826446281,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 2260.5941948890686,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "f73dc94117",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C2__HOST__c3.0__f73dc94117"
+ },
+ {
+  "n_queries": 605,
+  "mrr": 0.08497537382285147,
+  "mrr_ci95": [
+   0.06927908362827737,
+   0.10185429619511159
+  ],
+  "hit1": 0.04231404958677686,
+  "hit5": 0.1305785123966942,
+  "hit25": 0.2568595041322314,
+  "candidate_recall": 0.9894214876033058,
+  "window_median": 11745.0,
+  "window_p90": 22900.0,
+  "window_mean": 12684.257851239669,
+  "hit1_ci95": [
+   0.029090909090909094,
+   0.05752066115702479
+  ],
+  "mrr_official_draws": [
+   0.08635102954407967,
+   0.07993547296122584,
+   0.08297654375072723,
+   0.09190183587370288,
+   0.0837119869845218
+  ],
+  "mrr_official": 0.08497537382285149,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C2",
+  "panel": "HOST",
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 3.8793388429752067,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 1135.5760316848755,
+  "max_queries": 600,
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "config_hash": "febb77e7b5",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C2__HOST__c6.0__febb77e7b5"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1659.0,
+  "window_p90": 11976.0,
+  "window_mean": 3812.8388571428573,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 3.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 1.709142857142857,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 787.1656832695007,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "941cf66a92",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C3-time__None__c3.0__941cf66a92"
+ },
+ {
+  "n_queries": 350,
+  "mrr": 0.0,
+  "mrr_ci95": [
+   0.0,
+   0.0
+  ],
+  "hit1": 0.0,
+  "hit5": 0.0,
+  "hit25": 0.0,
+  "candidate_recall": 0.0,
+  "window_median": 1665.5,
+  "window_p90": 12007.200000000008,
+  "window_mean": 3833.233142857143,
+  "hit1_ci95": [
+   0.0,
+   0.0
+  ],
+  "mrr_official_draws": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mrr_official": 0.0,
+  "mrr_parity_gap": 0.0,
+  "ranker": "B3_fp_plus_prior",
+  "regime": "C3-time",
+  "panel": null,
+  "counts_target": 6.0,
+  "draws": 5,
+  "seed": 0,
+  "tag": "",
+  "realised_mean_spectra": 2.037142857142857,
+  "git_sha": "e2ce47274c5a1a6c672d80e9f663e3ec115301ac",
+  "seconds": 529.9335267543793,
+  "max_queries": 1000,
+  "folds": [
+   -1
+  ],
+  "config_hash": "a2f13547c0",
+  "run_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/harness_v1/runs/B3_fp_plus_prior__C3-time__None__c6.0__a2f13547c0"
+ }
+]

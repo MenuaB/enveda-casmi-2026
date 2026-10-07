@@ -1,5 +1,14 @@
 # Experiment 001 execution status
 
+2026-10-07: **EXP015 complete: chapter-2 foundation built; `casmi_harness-v1.0` tagged** on
+`exp/015-foundation-harness-20261007` (worktree `../wt-exp015`). Spectra store, 94.5M-structure
+universe, scaffold-disjoint harness (C1/C2/C3-time/C3-del, HOST/EXT/ISO), baselines B0-B4 and the
+class-3 reachability study are done; no Kaggle activity. Headline: library search 0.90 on C1 and
+0.00 on C2; the best local C2 baseline is only 0.12 (HOST) / 0.25 (EXT) MRR; C3-del overstates
+reach 2-6x against genuinely new structures. See [the report](../experiments/exp015/reports/SHORT_REPORT.md)
+and [HARNESS_READY](../experiments/exp015/HARNESS_READY.md). EXP017/018 start from the harness.
+No jobs running.
+
 2026-10-06: **Chapter 1 is closed; EXP014 attribution probes are in progress.**
 The working rules were rewritten in [AGENTS.md](../AGENTS.md); the exact prior
 copy is archived at [AGENTS_THROUGH_EXP013.md](archive/AGENTS_THROUGH_EXP013.md).
