@@ -31,5 +31,8 @@ Arm B uses only the DreaMS self-supervised checkpoint from Zenodo 10997887;
 no NIST20 head is loaded. The cloned EXP016 environment pins
 `pytorch-lightning==2.5.6`, required only to instantiate the upstream DreaMS
 class. The first Judge allocation failed before model construction because
-that import was absent; it is counted in GPU usage, and the same prescribed
-run was requeued only after a 97.95M-parameter checkpoint-load smoke test.
+that import was absent. A second allocation exposed that the copied `torchrun`
+entry point retained EXP015's interpreter in its shebang. Both failures are
+counted in GPU usage; the repaired launcher is the explicit EXP016 interpreter
+plus `-m torch.distributed.run`, and the same prescribed run was requeued only
+after 97.95M-parameter checkpoint-load and end-to-end forward smoke tests.
