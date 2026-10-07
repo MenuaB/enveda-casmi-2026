@@ -13,6 +13,6 @@ export PYTHONPATH=/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016:/mnt/wek
 export EXP016_ART=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016
 export CASMI_HARNESS=$EXP016_ART/harness_v1.1
 export WANDB_MODE=disabled
+export JUDGE_EPOCHS=5
 $EXP016_ART/venv/bin/torchrun --standalone --nproc_per_node=4 \
   /mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016/experiments/exp016/arm_b/train.py
-

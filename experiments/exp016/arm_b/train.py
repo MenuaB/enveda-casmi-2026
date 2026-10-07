@@ -93,7 +93,10 @@ def main():
     best = -1.0; steps = 0; t0 = time.time(); history = []
     out_dir = art / "models" / "judge"
     out_dir.mkdir(parents=True, exist_ok=True)
-    for epoch in range(15):
+    # Five passes fit the single-run, 12-hour allocation on four H100s; the
+    # original 15-pass draft could not complete inside the fixed allocation.
+    epochs = int(os.environ.get("JUDGE_EPOCHS", "5"))
+    for epoch in range(epochs):
         if sampler is not None: sampler.set_epoch(epoch)
         model.train(); opt.zero_grad(set_to_none=True); accs = []; losses = []
         for bi, batch in enumerate(loader):
@@ -134,7 +137,8 @@ def main():
                 torch.save({"state": core.state_dict(), "epoch": epoch, "val_retrieval_acc": score}, out_dir / "best.pt")
             (out_dir / "training.json").write_text(json.dumps({"fold": 0, "audit_passed": True,
                 "ssl_checkpoint": str(ssl), "ssl_sha256": sha256(ssl), "world_size": world,
-                "history": history, "best_val_retrieval_acc": best}, indent=2) + "\n")
+                "epochs_requested": epochs, "history": history,
+                "best_val_retrieval_acc": best}, indent=2) + "\n")
     if world > 1: dist.destroy_process_group()
 
 
