@@ -4,11 +4,12 @@ Updated: 2026-10-08 (Asia/Yerevan)
 
 ## Overall
 
-- Stage: complete — all planned arms, fusion, audits and resource accounting finished
+- Stage: retry requested 2026-10-08 — original EXP016 is complete and frozen;
+  one controlled continuation each for the failed Mirror and Judge gates is being prepared
 - Branch/worktree: `exp/016-model-sprint-20261007` / `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016`
 - Bootstrap commit: `cd75163`
-- Running/queued jobs: none
-- Blockers: none
+- Running/queued jobs: none at this update
+- Blockers: none; retries preserve the original models/manifests under separate paths
 
 ## Arms
 
@@ -19,8 +20,17 @@ Updated: 2026-10-08 (Asia/Yerevan)
 | C — learned prior | training and full/pool fold-0 evaluation complete | 314795 (CPU) | Full C2 MRR: HOST .174, EXT .332; pool C2 MRR: HOST .172, EXT .317 |
 | Fusion | LTR fit and full/pool C2 evaluation complete; post-run identity/label audit passed | 314825/314827/314826/314828 complete | Full C2 MRR HOST .628, EXT .705; pool HOST .618, EXT .671. HOST improvement over best B1/B3 is +.477; gate **PASS** |
 
+## User-requested retries
+
+| Retry | Change | Status |
+|---|---|---|
+| Mirror retry 1 | Continue the best eight-epoch checkpoint for four epochs at LR 5e-6, seed 17; re-evaluate frozen ISO v1.1 and C2 | prepared, not yet submitted |
+| Judge retry 1 | Continue the best five-epoch checkpoint for three epochs at half learning rates, seed 17; evaluate with a fixed-prior top-100 shortlist | prepared, not yet submitted |
+
 ## Resources
 
 - GPU-hours used: 44.6856 / 150 H100-hours (all completed, failed and cancelled allocations)
 - Peak concurrent H100s: 8 / 8
 - EXP016 disk used: 8,763,209,634 bytes = 8.76 GB decimal (8.16 GiB) / 250 GB
+- Retry projection: approximately 21 additional H100-hours and less than 2 GB;
+  projected cumulative use approximately 66 / 150 H100-hours

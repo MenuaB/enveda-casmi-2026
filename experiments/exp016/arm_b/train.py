@@ -22,11 +22,11 @@ from experiments.exp016.arm_b.judge import (JudgeModel, collate_graphs, load_ssl
 
 
 class JudgeDataset(Dataset):
-    def __init__(self, frame, packed, n_spec=4):
+    def __init__(self, frame, packed, n_spec=4, seed=16):
         self.f = frame.reset_index(drop=True)
         self.p = packed
         self.n_spec = n_spec
-        self.rng = np.random.default_rng(16)
+        self.rng = np.random.default_rng(seed)
 
     def __len__(self): return len(self.f)
 
@@ -68,30 +68,37 @@ def main():
         dist.init_process_group("nccl")
     torch.cuda.set_device(local_rank)
     device = torch.device("cuda", local_rank)
-    torch.manual_seed(16 + rank); np.random.seed(16 + rank); random.seed(16 + rank)
+    seed = int(os.environ.get("JUDGE_SEED", "16"))
+    torch.manual_seed(seed + rank); np.random.seed(seed + rank); random.seed(seed + rank)
     torch.set_float32_matmul_precision("high")
     # Repeat the leakage check in every training process before loading rows.
     h = Harness(); view = h.view("C2", 0); assert view.audit()
     frame = pd.read_parquet(art / "arm_b" / "train_index.parquet")
     is_val = frame.key.map(lambda k: int(hashlib.sha256(k.encode()).hexdigest()[:8], 16) % 50 == 0).to_numpy()
-    ds = JudgeDataset(frame, h.ds.P)
+    ds = JudgeDataset(frame, h.ds.P, seed=seed + rank)
     train_idx, val_idx = np.flatnonzero(~is_val), np.flatnonzero(is_val)
     train_set, val_set = Subset(ds, train_idx), Subset(ds, val_idx)
-    sampler = DistributedSampler(train_set, num_replicas=world, rank=rank, shuffle=True, seed=16) if world > 1 else None
+    sampler = DistributedSampler(train_set, num_replicas=world, rank=rank, shuffle=True, seed=seed) if world > 1 else None
     loader = DataLoader(train_set, batch_size=8, sampler=sampler, shuffle=sampler is None,
                         num_workers=0, collate_fn=collate, drop_last=True)
     vloader = DataLoader(val_set, batch_size=8, shuffle=False, num_workers=0, collate_fn=collate)
     ssl = art / "models" / "dreams" / "ssl_model.ckpt"
     model = JudgeModel(load_ssl_backbone(ssl)).to(device)
+    initial = os.environ.get("JUDGE_INIT")
+    if initial:
+        state = torch.load(initial, map_location="cpu", weights_only=True)
+        model.load_state_dict(state["state"])
     if world > 1:
         model = DDP(model, device_ids=[local_rank], broadcast_buffers=False, find_unused_parameters=False)
     core = model.module if isinstance(model, DDP) else model
     head = [p for n, p in core.named_parameters() if not n.startswith("backbone.")]
     backbone = [p for n, p in core.named_parameters() if n.startswith("backbone.")]
-    opt = torch.optim.AdamW([{"params": backbone, "lr": 2e-6}, {"params": head, "lr": 2e-4}], weight_decay=1e-4)
+    backbone_lr = float(os.environ.get("JUDGE_BACKBONE_LR", "2e-6"))
+    head_lr = float(os.environ.get("JUDGE_HEAD_LR", "2e-4"))
+    opt = torch.optim.AdamW([{"params": backbone, "lr": backbone_lr}, {"params": head, "lr": head_lr}], weight_decay=1e-4)
     scaler = None
     best = -1.0; steps = 0; t0 = time.time(); history = []
-    out_dir = art / "models" / "judge"
+    out_dir = Path(os.environ.get("JUDGE_OUT", art / "models" / "judge"))
     out_dir.mkdir(parents=True, exist_ok=True)
     # Five passes fit the single-run, 12-hour allocation on four H100s; the
     # original 15-pass draft could not complete inside the fixed allocation.
@@ -139,6 +146,8 @@ def main():
                 torch.save({"state": core.state_dict(), "epoch": epoch, "val_retrieval_acc": score}, out_dir / "best.pt")
             (out_dir / "training.json").write_text(json.dumps({"fold": 0, "audit_passed": True,
                 "ssl_checkpoint": str(ssl), "ssl_sha256": sha256(ssl), "world_size": world,
+                "initial_checkpoint": initial, "initial_sha256": sha256(initial) if initial else None,
+                "seed": seed, "backbone_learning_rate": backbone_lr, "head_learning_rate": head_lr,
                 "epochs_requested": epochs, "history": history,
                 "best_val_retrieval_acc": best}, indent=2) + "\n")
     if world > 1: dist.destroy_process_group()

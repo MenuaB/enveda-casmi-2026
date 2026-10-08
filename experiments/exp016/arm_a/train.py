@@ -93,13 +93,15 @@ def main():
     global PACKED, ANN
     art = Path(os.environ["EXP016_ART"])
     rank = int(os.environ.get("RANK", 0)); local_rank = int(os.environ.get("LOCAL_RANK", 0)); world = int(os.environ.get("WORLD_SIZE", 1))
-    torch.manual_seed(16 + rank); np.random.seed(16 + rank); random.seed(16 + rank)
+    seed = int(os.environ.get("MIRROR_SEED", "16"))
+    torch.manual_seed(seed + rank); np.random.seed(seed + rank); random.seed(seed + rank)
     torch.set_float32_matmul_precision("high")
     h = Harness(); view = h.view("C2", 0); assert view.audit(); PACKED = h.ds.P
     frame = pd.read_parquet(art / "arm_a" / "subset.parquet")
     ann = pd.read_parquet(art / "arm_a" / "annotations.parquet", columns=["row", "annotated_intensity_fraction"])
     ANN = dict(zip(ann.row.astype(int), ann.annotated_intensity_fraction.astype(float)))
-    base = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/msg_glacier/best.ckpt")
+    base = Path(os.environ.get("MIRROR_BASE",
+        "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/msg_glacier/best.ckpt"))
     glacier = joint_model.JointModel.load_from_checkpoint(str(base), map_location="cpu")
     glacier.train()
     proc = gd.TreeProcessor(pe_embed_k=glacier.pe_embed_k, root_encode="graphormer",
@@ -121,7 +123,7 @@ def main():
         name = entry[1]
         (val_idx if split_by_row[int(name)] == "val" else train_idx).append(i)
     train_set, val_set = Subset(data, train_idx), Subset(data, val_idx)
-    sampler = DistributedSampler(train_set, num_replicas=world, rank=rank, shuffle=True, seed=16) if world > 1 else None
+    sampler = DistributedSampler(train_set, num_replicas=world, rank=rank, shuffle=True, seed=seed) if world > 1 else None
     # One train and one validation worker per rank: eight workers total for the job.
     common_dl = dict(batch_size=16, num_workers=1, collate_fn=collate_train, multiprocessing_context="fork", persistent_workers=True)
     loader = DataLoader(train_set, sampler=sampler, shuffle=sampler is None, drop_last=True, **common_dl)
@@ -133,9 +135,10 @@ def main():
     wrapper = MirrorFineTune(glacier).to(device)
     model = DDP(wrapper, device_ids=[local_rank], broadcast_buffers=False, find_unused_parameters=True) if world > 1 else wrapper
     core = model.module if isinstance(model, DDP) else model
-    opt = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=1e-5)
+    lr = float(os.environ.get("MIRROR_LR", "2e-5"))
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-5)
     epochs = int(os.environ.get("MIRROR_EPOCHS", "8")); best = float("inf"); history = []; step = 0; t0 = time.time()
-    out = art / "models" / "mirror"; out.mkdir(parents=True, exist_ok=True)
+    out = Path(os.environ.get("MIRROR_OUT", art / "models" / "mirror")); out.mkdir(parents=True, exist_ok=True)
     for epoch in range(epochs):
         if sampler is not None: sampler.set_epoch(epoch)
         model.train(); opt.zero_grad(set_to_none=True); losses = []
@@ -165,7 +168,8 @@ def main():
             if val < best:
                 best = val; save_checkpoint(base, core.glacier, out / "best.ckpt")
             (out / "training.json").write_text(json.dumps({"fold": 0, "audit_passed": True,
-                "base_checkpoint": str(base), "base_sha256": sha256(base), "n_entries": len(data),
+                "base_checkpoint": str(base), "base_sha256": sha256(base), "seed": seed, "learning_rate": lr,
+                "n_entries": len(data),
                 "n_train": len(train_set), "n_val": len(val_set), "both_polarities": True,
                 "instrument_mapping": inst_map, "world_size": world, "history": history,
                 "best_val_loss": best}, indent=2) + "\n")

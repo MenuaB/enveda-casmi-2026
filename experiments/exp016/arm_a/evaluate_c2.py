@@ -16,17 +16,21 @@ def sha256(path):
 
 
 def main():
-    art = Path(os.environ["EXP016_ART"]); ckpt = art / "models" / "mirror" / "best.ckpt"
-    h = Harness(); assert h.view("C2", 0).audit(); ranker = MirrorRanker(ckpt, shortlist=100)
+    art = Path(os.environ["EXP016_ART"])
+    ckpt = Path(os.environ.get("MIRROR_CHECKPOINT", art / "models" / "mirror" / "best.ckpt"))
+    h = Harness(); assert h.view("C2", 0).audit()
+    shortlist = int(os.environ.get("MIRROR_SHORTLIST", "100"))
+    ranker = MirrorRanker(ckpt, shortlist=shortlist)
+    ranker.name = os.environ.get("MIRROR_RANKER", ranker.name)
     results = []
     for universe in ("full", "pool"):
         for panel in ("HOST", "EXT"):
             r = h.evaluate(ranker, "C2", panel, counts=3, draws=5, folds=[0], max_queries=120,
                            seed=16, universe=universe, tag="exp016_fold0_b1_top100")
             results.append(r); print(json.dumps({k: r.get(k) for k in ("panel", "universe", "mrr", "mrr_ci95")}), flush=True)
-    (art / "manifests" / "arm_a.json").write_text(json.dumps({"checkpoint": str(ckpt),
-        "checkpoint_sha256": sha256(ckpt), "shortlist": 100, "results": results}, indent=2) + "\n")
+    manifest = os.environ.get("MIRROR_MANIFEST", "arm_a.json")
+    (art / "manifests" / manifest).write_text(json.dumps({"checkpoint": str(ckpt),
+        "checkpoint_sha256": sha256(ckpt), "shortlist": shortlist, "results": results}, indent=2) + "\n")
 
 
 if __name__ == "__main__": main()
-

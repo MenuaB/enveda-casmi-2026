@@ -69,3 +69,15 @@ keys. On the exact frozen evaluation shortlists, Mirror alone had raw MRR
 importance was dominated by `mirror_rank01`. Judge and prior supplied
 complementary features. The four-iteration fusion model was not retrained or
 tuned after this audit.
+
+## D-006 — user-requested retry after the frozen result
+
+After the original report and manifest were committed, the user requested one
+more try at the failed gates. Original checkpoints, manifests, metrics and gate
+verdicts remain immutable. Mirror retry 1 is a four-epoch continuation from the
+best EXP016 Mirror checkpoint at one-quarter the learning rate. Judge retry 1
+is a three-epoch continuation from the best EXP016 Judge checkpoint at half the
+backbone/head learning rates and uses a fixed-prior top-100 inference shortlist
+instead of 1,000. Each retry uses seed 17 and writes to a separate model and
+manifest path. They are retries of the two existing arms, not new arms, and no
+Kaggle or NIST use is introduced.

@@ -19,10 +19,12 @@ def sha256(path):
 
 def main():
     art = Path(os.environ["EXP016_ART"])
-    ckpt = art / "models" / "judge" / "best.pt"
+    ckpt = Path(os.environ.get("JUDGE_CHECKPOINT", art / "models" / "judge" / "best.pt"))
     ssl = art / "models" / "dreams" / "ssl_model.ckpt"
     h = Harness(); assert h.view("C2", 0).audit()
-    ranker = JudgeRanker(ckpt, ssl, shortlist=1000)
+    shortlist = int(os.environ.get("JUDGE_SHORTLIST", "1000"))
+    ranker = JudgeRanker(ckpt, ssl, shortlist=shortlist)
+    ranker.name = os.environ.get("JUDGE_RANKER", ranker.name)
     results = []
     for universe in ("full", "pool"):
         for panel in ("HOST", "EXT"):
@@ -32,9 +34,9 @@ def main():
             print(json.dumps({k: r.get(k) for k in ("ranker", "panel", "universe", "n_queries", "mrr", "mrr_ci95")}), flush=True)
     receipt = {"checkpoint": str(ckpt), "checkpoint_sha256": sha256(ckpt),
                "ssl_checkpoint": str(ssl), "ssl_sha256": sha256(ssl),
-               "shortlist": 1000, "results": results}
-    (art / "manifests" / "arm_b.json").write_text(json.dumps(receipt, indent=2) + "\n")
+               "shortlist": shortlist, "results": results}
+    manifest = os.environ.get("JUDGE_MANIFEST", "arm_b.json")
+    (art / "manifests" / manifest).write_text(json.dumps(receipt, indent=2) + "\n")
 
 
 if __name__ == "__main__": main()
-
