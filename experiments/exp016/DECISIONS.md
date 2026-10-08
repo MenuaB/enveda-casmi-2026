@@ -36,3 +36,10 @@ entry point retained EXP015's interpreter in its shebang. Both failures are
 counted in GPU usage; the repaired launcher is the explicit EXP016 interpreter
 plus `-m torch.distributed.run`, and the same prescribed run was requeued only
 after 97.95M-parameter checkpoint-load and end-to-end forward smoke tests.
+
+The repaired launcher reached the first CUDA forward pass and exposed an
+upstream DreaMS/Lightning interaction: its private normalizer constructed a
+constant using a stale `LightningModule.device` value when DreaMS was moved as
+a child module. EXP016 overrides only that helper so device and dtype come
+from the input spectrum. A one-batch CUDA forward/backward smoke test is a
+hard dependency of the final training allocation.
