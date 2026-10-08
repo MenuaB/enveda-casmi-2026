@@ -36,7 +36,9 @@ class OnlineMirror:
     def __init__(self, checkpoint, device="cuda:0", cache_size=300_000):
         self.device = device; self.cache_size = cache_size; self.cache = OrderedDict()
         self.model = joint_model.JointModel.load_from_checkpoint(str(checkpoint), map_location="cpu")
-        self.model.eval().freeze().to(device)
+        self.model.eval()
+        self.model.freeze()
+        self.model.to(device)
         self.proc = gd.TreeProcessor(pe_embed_k=self.model.pe_embed_k, root_encode="graphormer",
                                      embed_elem_group=self.model.embed_elem_group,
                                      multi_hop_max_dist=self.model.multi_hop_max_dist)
@@ -111,4 +113,3 @@ class MirrorRanker:
         short = take[np.argsort(-score, kind="stable")]
         used = np.zeros(len(c), dtype=bool); used[take] = True
         return np.r_[short, order[~used[order]]]
-

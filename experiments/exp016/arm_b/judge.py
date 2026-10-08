@@ -41,6 +41,13 @@ def load_ssl_backbone(path: str | Path):
     for attr in ("ff_out", "ff_out_intens", "mz_masking_loss", "ro_out"):
         if hasattr(model, attr):
             delattr(model, attr)
+    # Upstream DreaMS relies on LightningModule.device/dtype inside a private
+    # helper. When it is moved as a child of JudgeModel (rather than by a
+    # Lightning Trainer), that bookkeeping can remain on CPU. The spectrum is
+    # the authoritative placement and dtype in both DDP and inference.
+    def normalize_spec(this, spec):
+        return spec / spec.new_tensor([this.dformat.max_mz, 1.0])
+    model._DreaMS__normalize_spec = types.MethodType(normalize_spec, model)
     return model
 
 
