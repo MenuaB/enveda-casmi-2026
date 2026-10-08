@@ -52,3 +52,20 @@ the highest retained fragment m/z only for these invalid precursor values,
 adding an explicit non-finite-loss abort, and passing an exact CUDA
 forward/backward smoke on an affected real spectrum. No examples were added,
 removed, or moved across folds.
+
+## D-005 — fusion freeze and post-run audit
+
+Fusion was fitted once on the pre-frozen learned-prior top-100 candidate table:
+500 fold-internal queries (434 with the truth in the shortlist) and 2,420 fold-0
+evaluation queries. Evaluation shortlist recall was 94.6694%. No candidate or
+feature set was changed after observing an arm result.
+
+Because the fusion uplift was unusually large, a read-only post-run audit
+checked all 2,920 query rows. Query IDs were unique; fold-internal and fold-0
+evaluation sets shared zero structure indices and zero truth keys; label counts
+exactly matched `truth_in_shortlist`; and there were no duplicate query/candidate
+keys. On the exact frozen evaluation shortlists, Mirror alone had raw MRR
+.569/.561 (full HOST/EXT), explaining most of the fusion gain; LightGBM gain
+importance was dominated by `mirror_rank01`. Judge and prior supplied
+complementary features. The four-iteration fusion model was not retrained or
+tuned after this audit.
