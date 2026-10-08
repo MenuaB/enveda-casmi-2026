@@ -26,8 +26,8 @@ Updated: 2026-10-08 (Asia/Yerevan)
 
 | Retry | Change | Status |
 |---|---|---|
-| Mirror retry 1 | Continue the best eight-epoch checkpoint for four epochs at LR 5e-6, seed 17; re-evaluate frozen ISO v1.1 and C2 | `317154` queued; `317156`/`317157` dependency-queued |
-| Judge retry 1 | Continue the best five-epoch checkpoint for three epochs at half learning rates, seed 17; evaluate with a fixed-prior top-100 shortlist | `317155` queued; `317158` dependency-queued |
+| Mirror retry 1 | Continue the best eight-epoch checkpoint for four epochs at LR 5e-6, seed 17; re-evaluate frozen ISO v1.1 and C2 | `317154` running on 4 H100s; `317156`/`317157` dependency-queued |
+| Judge retry 1 | Continue the best five-epoch checkpoint for three epochs at half learning rates, seed 17; evaluate with a fixed-prior top-100 shortlist | `317155` running on 4 H100s; `317158` dependency-queued |
 
 ## Resources
 
