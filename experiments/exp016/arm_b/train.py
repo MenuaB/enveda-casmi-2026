@@ -106,6 +106,8 @@ def main():
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
                 loss, metrics = model(spectra, mask, truth, hard)
                 loss = loss / 4
+            if not torch.isfinite(loss):
+                raise FloatingPointError(f"non-finite Judge loss at epoch={epoch} batch={bi}")
             loss.backward()
             if (bi + 1) % 4 == 0:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)

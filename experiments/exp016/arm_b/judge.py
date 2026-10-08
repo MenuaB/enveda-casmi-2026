@@ -63,8 +63,13 @@ def spectrum_tensor(mz, inten, precursor_mz, n_peaks=60):
     mz, inten = mz[order], inten[order]
     if len(inten):
         inten = inten / max(float(inten.max()), 1e-12)
+    precursor_mz = float(precursor_mz)
+    if not np.isfinite(precursor_mz) or precursor_mz <= 0:
+        # 1,683 allowed training spectra lack precursor_mz. Preserve them with
+        # a deterministic finite proxy rather than poisoning the transformer.
+        precursor_mz = float(mz.max()) if len(mz) else 1.0
     out = np.zeros((n_peaks + 1, 2), dtype=np.float32)
-    out[0] = (min(float(precursor_mz), 1000.0), 1.1)
+    out[0] = (min(precursor_mz, 1000.0), 1.1)
     out[1:1 + len(mz), 0] = mz
     out[1:1 + len(mz), 1] = inten
     return out
