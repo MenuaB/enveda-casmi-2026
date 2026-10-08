@@ -43,3 +43,12 @@ constant using a stale `LightningModule.device` value when DreaMS was moved as
 a child module. EXP016 overrides only that helper so device and dtype come
 from the input spectrum. A one-batch CUDA forward/backward smoke test is a
 hard dependency of the final training allocation.
+
+The first fully running training attempt produced a non-finite loss. A scan of
+the frozen fold-disjoint training set found 1,683 of 1,571,325 selected spectra
+with missing precursor m/z (peak arrays and intensities were finite). The
+single prescribed Judge was resumed after making spectrum construction use
+the highest retained fragment m/z only for these invalid precursor values,
+adding an explicit non-finite-loss abort, and passing an exact CUDA
+forward/backward smoke on an affected real spectrum. No examples were added,
+removed, or moved across folds.
