@@ -89,12 +89,34 @@ panel has fewer negative observations.
 | Judge | Full C2 MRR at least B3 + .05 on both panels | HOST -.036 vs B3; EXT -.146 vs B3 | **FAIL** |
 | Fusion | Full C2 HOST MRR at least max(B1, B3) + .15 = .301 | .628, improvement +.477 | **PASS** |
 
+## User-requested failed-gate retries
+
+No Kaggle submissions were made: the experiment rules prohibit Kaggle use.
+One controlled continuation was run for each failed arm, with the original
+results and artifacts left unchanged.
+
+- Mirror retry 1 continued the original best checkpoint at LR 5e-6 and seed
+  17. Validation loss reached .3582 versus .3597 originally, but improvement
+  flattened after two complete epochs, so the run was stopped rather than
+  spending about 14 further H100-hours. ISO HOST top-1 was .608 [.508, .708]
+  at counts 3 and .700 [.592, .808] at counts 6, both below the original
+  .612/.724 and only +.032/+.004 over B4. Full C2 MRR was .111 HOST and .307
+  EXT; pool MRR was .469 HOST and .573 EXT. The Mirror gate still failed.
+- Judge retry 1 continued for three epochs at half learning rates and seed 17,
+  then used the fixed-prior top-100 shortlist. Validation retrieval improved
+  from .815 to .859. Full C2 MRR improved to .063 [.035, .094] HOST and .150
+  [.107, .197] EXT; pool MRR was .296 [.238, .357] HOST and .431 [.367, .499]
+  EXT. Both full results remained below the .125/.301 gate thresholds, so the
+  Judge gate still failed.
+
 ## Models and provenance
 
 | Artifact | Path | SHA-256 |
 |---|---|---|
 | Mirror best | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror/best.ckpt` | `7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4` |
 | Judge best | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge/best.pt` | `c76ed55f998fb93dba2fdaf6260da5f9176c448ce6e6d324ac5f6b4201cb0225` |
+| Mirror retry 1 | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror_retry1/best.ckpt` | `e9c51a2d16634099f922cc4d62e8c753dada316614619d110ecd70c533ce690a` |
+| Judge retry 1 | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge_retry1/best.pt` | `02bcb943c1284a08c2e37ef682ed5ea7cd429d20935fbf74a55b887cb68f6aa7` |
 | Prior v1 | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1/prior_ltr.txt` | `6472064057dbf1563441284506355eed0ff3af5bb98bf2561b3d5e0cc79f9b8b` |
 | NP-likeness proxy | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1/np_likeness.txt` | `c45fa28b9888b0924bd223dbc4ec8b6df234ba068cd8bae0c76dc387c6672568` |
 | Fusion LTR | `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/fusion_ltr.txt` | `63904004cc6f17481cf5102bca7d96b192daf37a711c159feec2709bc52167ce` |
@@ -107,11 +129,12 @@ No DreaMS NIST20 head was loaded.
 
 ## Resources
 
-- H100 use: **44.6856 GPU-hours / 150**, calculated as allocated H100 count
+- H100 use: **65.1175 GPU-hours / 150**, calculated as allocated H100 count
   times Slurm elapsed time for every completed, failed and cancelled allocation.
 - Peak concurrency: **8 / 8 H100s**.
-- Disk: **8,763,209,634 bytes**, or 8.76 GB decimal / 8.16 GiB, against 250 GB.
-- The final Judge run used four H100s for 25:17; Mirror used four for 10:09:37.
+- Disk: **9,216,143,185 bytes**, or 9.216 GB decimal / 8.583 GiB, against 250 GB.
+- The retry allocations added 20.4319 H100-hours: four H100s for 4:36:35
+  on Mirror, four for 18:35 on Judge, and 45:15 across their evaluations.
   All GPU allocations are released and no jobs remain queued or running.
 
 ## Decision

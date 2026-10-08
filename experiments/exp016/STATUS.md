@@ -4,12 +4,11 @@ Updated: 2026-10-08 (Asia/Yerevan)
 
 ## Overall
 
-- Stage: retry requested 2026-10-08 — original EXP016 is complete and frozen;
-  one controlled continuation each for the failed Mirror and Judge gates is being prepared
+- Stage: complete, including one controlled continuation retry for each failed gate;
+  original EXP016 results remain frozen
 - Branch/worktree: `exp/016-model-sprint-20261007` / `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016`
 - Bootstrap commit: `cd75163`
-- Running/queued jobs: `317154` (Mirror retry 1, 4 H100), `317156` (Mirror ISO
-  evaluation), `317157` (Mirror C2 evaluation)
+- Running/queued jobs: none
 - Blockers: none; retries preserve the original models/manifests under separate paths
 
 ## Arms
@@ -25,13 +24,11 @@ Updated: 2026-10-08 (Asia/Yerevan)
 
 | Retry | Change | Status |
 |---|---|---|
-| Mirror retry 1 | Continue the best eight-epoch checkpoint for four epochs at LR 5e-6, seed 17; re-evaluate frozen ISO v1.1 and C2 | `317154` running on 4 H100s; `317156`/`317157` dependency-queued |
+| Mirror retry 1 | Continue the best eight-epoch checkpoint at LR 5e-6, seed 17; re-evaluate frozen ISO v1.1 and C2 | `317154` stopped after two complete epochs when validation improvement flattened; replacement evaluations `317571`/`317572` complete. Best validation loss .3582. ISO HOST top-1 .608/.700, below the original .612/.724 and only +.032/+.004 over B4: gate **FAIL**. Full C2 HOST .111, EXT .307; pool HOST .469, EXT .573 |
 | Judge retry 1 | Continue the best five-epoch checkpoint for three epochs at half learning rates, seed 17; evaluate with a fixed-prior top-100 shortlist | `317155`/`317158` complete. Best validation retrieval .859. Full C2 HOST .063, EXT .150; pool HOST .296, EXT .431. Improved full panels but gate **FAIL** |
 
 ## Resources
 
-- GPU-hours used: 44.6856 / 150 H100-hours (all completed, failed and cancelled allocations)
+- GPU-hours used: 65.1175 / 150 H100-hours (all completed, failed and cancelled allocations)
 - Peak concurrent H100s: 8 / 8
-- EXP016 disk used: 8,763,209,634 bytes = 8.76 GB decimal (8.16 GiB) / 250 GB
-- Retry projection: approximately 21 additional H100-hours and less than 2 GB;
-  projected cumulative use approximately 66 / 150 H100-hours
+- EXP016 disk used: 9,216,143,185 bytes = 9.216 GB decimal (8.583 GiB) / 250 GB

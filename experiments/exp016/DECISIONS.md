@@ -81,3 +81,11 @@ backbone/head learning rates and uses a fixed-prior top-100 inference shortlist
 instead of 1,000. Each retry uses seed 17 and writes to a separate model and
 manifest path. They are retries of the two existing arms, not new arms, and no
 Kaggle or NIST use is introduced.
+
+Mirror retry 1 was stopped after two complete continuation epochs. Its best
+validation loss improved only .0015 relative to the original checkpoint
+(.3597 to .3582), and the second continuation epoch improved only .00036 over
+the first. The frozen ISO evaluation then remained .068/.096 below the fixed
+counts-3/6 gate thresholds. Continuing for the two originally budgeted epochs
+was therefore not a credible gate rescue and would have consumed about 14 more
+H100-hours. The saved best epoch was still evaluated on both ISO and C2.

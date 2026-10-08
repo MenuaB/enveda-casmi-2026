@@ -1,7 +1,7 @@
 {
   "experiment": "EXP016",
   "title": "local model sprint",
-  "completed_at_utc": "2026-10-08T06:54:36Z",
+  "completed_at_utc": "2026-10-08T12:26:49Z",
   "branch": "exp/016-model-sprint-20261007",
   "base_tag": "casmi_harness-v1.0",
   "harness_tag": "casmi_harness-v1.1",
@@ -206,6 +206,18 @@
       "base_sha256": "4b73da583a4b4e4abef4bb3ab496dc12f716ed484ea0e4066ad45d6952856fef",
       "base_provenance": "DreaMS self-supervised checkpoint, Zenodo 10997887; no NIST20 head"
     },
+    "mirror_retry1": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror_retry1/best.ckpt",
+      "sha256": "e9c51a2d16634099f922cc4d62e8c753dada316614619d110ecd70c533ce690a",
+      "base_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror/best.ckpt",
+      "base_sha256": "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4"
+    },
+    "judge_retry1": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge_retry1/best.pt",
+      "sha256": "02bcb943c1284a08c2e37ef682ed5ea7cd429d20935fbf74a55b887cb68f6aa7",
+      "base_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge/best.pt",
+      "base_sha256": "c76ed55f998fb93dba2fdaf6260da5f9176c448ce6e6d324ac5f6b4201cb0225"
+    },
     "prior_ltr": {
       "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1/prior_ltr.txt",
       "sha256": "6472064057dbf1563441284506355eed0ff3af5bb98bf2561b3d5e0cc79f9b8b"
@@ -219,15 +231,54 @@
       "sha256": "63904004cc6f17481cf5102bca7d96b192daf37a711c159feec2709bc52167ce"
     }
   },
+  "retries": {
+    "requested_after_original_result": true,
+    "original_results_frozen": true,
+    "kaggle_submissions": 0,
+    "mirror_retry1": {
+      "seed": 17,
+      "learning_rate": 0.000005,
+      "planned_epochs": 4,
+      "completed_epochs": 2,
+      "best_val_loss": 0.3582051,
+      "early_stop_reason": "Validation improvement flattened; fixed ISO gate remained out of reach, avoiding about 14 additional H100-hours.",
+      "iso_results": [
+        {"counts": 3, "panel": "HOST", "top1": 0.6080000000000001, "ci95": [0.508, 0.708], "pairwise": 0.9214666666666667},
+        {"counts": 3, "panel": "EXT", "top1": 0.4000000000000001, "ci95": [0.2799, 0.524], "pairwise": 0.7910666666666667},
+        {"counts": 6, "panel": "HOST", "top1": 0.7, "ci95": [0.5920000000000001, 0.8079999999999998], "pairwise": 0.9493333333333334},
+        {"counts": 6, "panel": "EXT", "top1": 0.436, "ci95": [0.312, 0.564], "pairwise": 0.8074666666666667}
+      ],
+      "c2_results": [
+        {"universe": "full", "panel": "HOST", "mrr": 0.11126780538753607, "ci95": [0.06986492085263006, 0.15381922676046775]},
+        {"universe": "full", "panel": "EXT", "mrr": 0.30699571642228024, "ci95": [0.24105134803800168, 0.3727251901002127]},
+        {"universe": "pool", "panel": "HOST", "mrr": 0.4693492520228435, "ci95": [0.3929770673724229, 0.5436449979025761]},
+        {"universe": "pool", "panel": "EXT", "mrr": 0.5733484521081019, "ci95": [0.5010425787754995, 0.6422073698340227]}
+      ],
+      "gate_passed": false
+    },
+    "judge_retry1": {
+      "seed": 17,
+      "epochs": 3,
+      "shortlist": 100,
+      "best_val_retrieval_accuracy": 0.859375,
+      "c2_results": [
+        {"universe": "full", "panel": "HOST", "mrr": 0.06257218659741495, "ci95": [0.03483274573585035, 0.09398674597779097]},
+        {"universe": "full", "panel": "EXT", "mrr": 0.14996964230883295, "ci95": [0.10738172280096832, 0.19663311716596277]},
+        {"universe": "pool", "panel": "HOST", "mrr": 0.29577502026632857, "ci95": [0.23769747929224258, 0.3572216477319195]},
+        {"universe": "pool", "panel": "EXT", "mrr": 0.43087000241761847, "ci95": [0.36739985573454986, 0.4993385582586744]}
+      ],
+      "gate_passed": false
+    }
+  },
   "resources": {
     "gpu_type": "H100",
-    "gpu_hours": 44.68555555555555,
+    "gpu_hours": 65.1175,
     "gpu_hours_cap": 150,
     "peak_concurrent_gpus": 8,
     "peak_concurrent_gpus_cap": 8,
-    "disk_bytes": 8763209634,
-    "disk_gb_decimal": 8.763209634,
-    "disk_gib": 8.161370306387544,
+    "disk_bytes": 9216143185,
+    "disk_gb_decimal": 9.216143185,
+    "disk_gib": 8.583202199079096,
     "disk_cap_gb_decimal": 250,
     "accounting_method": "allocated H100 count multiplied by Slurm elapsed seconds, including failed and cancelled allocations",
     "gpu_jobs": [
@@ -247,7 +298,12 @@
       {"job_id": 317113, "name": "exp016-mirror-c2", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 1667},
       {"job_id": 317114, "name": "exp016-judge", "state": "CANCELLED", "gpus": 4, "elapsed_seconds": 148},
       {"job_id": 317128, "name": "exp016-judge-smoke", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 18},
-      {"job_id": 317129, "name": "exp016-judge", "state": "COMPLETED", "gpus": 4, "elapsed_seconds": 1517}
+      {"job_id": 317129, "name": "exp016-judge", "state": "COMPLETED", "gpus": 4, "elapsed_seconds": 1517},
+      {"job_id": 317154, "name": "exp016-mirror-r1", "state": "CANCELLED", "gpus": 4, "elapsed_seconds": 16595},
+      {"job_id": 317155, "name": "exp016-judge-r1", "state": "COMPLETED", "gpus": 4, "elapsed_seconds": 1115},
+      {"job_id": 317158, "name": "exp016-judge-r1-eval", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 663},
+      {"job_id": 317571, "name": "exp016-mirror-r1-iso", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 74},
+      {"job_id": 317572, "name": "exp016-mirror-r1-c2", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 1978}
     ]
   },
   "source_manifests": {
@@ -258,6 +314,9 @@
     "fusion": "manifests/fusion.json",
     "iso_b1_b3": "manifests/iso_b13_v11.json",
     "iso_b4": "manifests/iso_b4_glacier_msg_v11.json",
-    "iso_mirror": "manifests/iso_a_mirror_glacier_v11.json"
+    "iso_mirror": "manifests/iso_a_mirror_glacier_v11.json",
+    "arm_a_retry1": "manifests/arm_a_retry1.json",
+    "iso_mirror_retry1": "manifests/iso_a_mirror_retry1_v11.json",
+    "arm_b_retry1": "manifests/arm_b_retry1.json"
   }
 }
