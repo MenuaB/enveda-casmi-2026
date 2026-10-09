@@ -4,10 +4,11 @@ Updated: 2026-10-09 (Asia/Yerevan)
 
 ## Overall
 
-- Stage: correction implementation and validation; original EXP016 results remain frozen
+- Stage: v1.2 correction running; original EXP016 results remain frozen
 - Branch/worktree: `exp/016-model-sprint-20261007` / `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016`
 - Bootstrap commit: `cd75163`
-- Running/queued jobs: none; correction jobs not yet submitted
+- Running/queued jobs: `319472` corrected prior v1 refit/evaluation (CPU),
+  `319473` matched SID-bias analysis (CPU)
 - Blockers: none
 
 ## 2026-10-09 correction
@@ -19,6 +20,7 @@ Updated: 2026-10-09 (Asia/Yerevan)
 - Original v1.1 artifacts are immutable. Corrected models, fusion tables,
   scores and manifests use `*_corrected` paths.
 - Budget: no training or Kaggle; at most 20 H100-hours and 4 concurrent GPUs.
+- Harness tag/commit: `casmi_harness-v1.2` / `82ae674`.
 - Current validation: 20 harness tests pass, including held-out availability
   and multi-fragment regression tests.
 
