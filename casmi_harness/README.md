@@ -37,5 +37,5 @@ as candidate-recall failures.
 * Identity: stereo-strip → RDKit TautomerEnumerator.Canonicalize → InChIKey[:14] (`identity.official_key`). Shipped `inchikey14` is never used.
 * Folds: 5, grouped by Murcko generic scaffold (size-balanced), twins in one fold. C1 keeps all other sources; C2 removes every spectrum of the held-out fold's structures and key twins from library and training; C3-time removes every post-cutoff structure; C3-del removes the query structures from the candidate universe.
 * Spectra counts: `counts=3` or `6` target means, drawn from a truncated geometric on 1–16, five seeded draws; realised mean is reported (capped by available spectra).
-* Candidate window: union of ±10 ppm windows around each selected spectrum's neutral mass (precursor and labelled adduct); multi-fragment entries are candidates only if they have spectra.
+* Candidate window: union of ±10 ppm windows around each selected spectrum's neutral mass (precursor and labelled adduct); multi-fragment entries are candidates only if they have spectra visible in the current regime/fold view. The global universe `has_spectra` column is never used for candidate or pool eligibility.
 * Tests: `pytest tests_harness` (identity/scorer parity, count distribution, folds, leakage audit with a deliberate-overlap fixture, C3 cutoff checks).

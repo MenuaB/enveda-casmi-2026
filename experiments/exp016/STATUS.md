@@ -1,15 +1,26 @@
 # EXP016 status
 
-Updated: 2026-10-08 (Asia/Yerevan)
+Updated: 2026-10-09 (Asia/Yerevan)
 
 ## Overall
 
-- Stage: complete, including one controlled continuation retry for each failed gate;
-  original EXP016 results remain frozen
+- Stage: correction implementation and validation; original EXP016 results remain frozen
 - Branch/worktree: `exp/016-model-sprint-20261007` / `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016`
 - Bootstrap commit: `cd75163`
-- Running/queued jobs: none
-- Blockers: none; retries preserve the original models/manifests under separate paths
+- Running/queued jobs: none; correction jobs not yet submitted
+- Blockers: none
+
+## 2026-10-09 correction
+
+- Cause: global `has_spectra` leaked held-out query availability into prior v1,
+  fusion shortlists, pool filtering and multi-fragment candidate eligibility.
+- Harness v1.2 derives spectral availability only from each audited view's
+  allowed spectra. Prior v1 no longer includes `has_spectra`.
+- Original v1.1 artifacts are immutable. Corrected models, fusion tables,
+  scores and manifests use `*_corrected` paths.
+- Budget: no training or Kaggle; at most 20 H100-hours and 4 concurrent GPUs.
+- Current validation: 20 harness tests pass, including held-out availability
+  and multi-fragment regression tests.
 
 ## Arms
 

@@ -89,3 +89,16 @@ the first. The frozen ISO evaluation then remained .068/.096 below the fixed
 counts-3/6 gate thresholds. Continuing for the two originally budgeted epochs
 was therefore not a credible gate rescue and would have consumed about 14 more
 H100-hours. The saved best epoch was still evaluated on both ISO and C2.
+
+## D-007 — v1.2 correction for global spectral-availability leakage
+
+The 2026-10-09 result review invalidated the original fusion PASS because the
+universe-level `has_spectra` field reveals held-out query structures. The
+original report, result manifest, models and v1.1 artifacts remain immutable.
+Harness v1.2 instead maps only spectra surviving the audited regime/fold
+library mask back into the universe. That view-relative mask is the sole
+spectral-availability input to the pool universe and multi-fragment candidate
+rule. Prior v1 drops `has_spectra` entirely, including from its NP-likeness
+proxy. All corrected models, tables, scores and manifests use separate
+`*_corrected` paths. Neural checkpoints are frozen; only the explicitly
+requested LightGBM prior and fusion models are refitted.

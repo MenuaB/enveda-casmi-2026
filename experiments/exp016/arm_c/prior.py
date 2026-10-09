@@ -16,7 +16,7 @@ ELEMENTS = ("C", "H", "N", "O", "P", "S", "F", "Cl", "Br", "I")
 FORM_RE = re.compile(r"([A-Z][a-z]?)(\d*)")
 SOURCE_COLS = ("in_pubchem", "in_coconut_2026", "in_coconut_2022",
                "in_coconut_2021", "in_lotus_2022", "in_npatlas",
-               "in_pubchemlite", "has_spectra")
+               "in_pubchemlite")
 
 
 def _rank01(x: np.ndarray, descending: bool = True) -> np.ndarray:
@@ -188,8 +188,7 @@ def train_prior(h, out_dir: str | Path, n_queries: int = 1600, n_hard: int = 100
     model.booster_.save_model(str(out_dir / "prior_ltr.txt"))
     meta = {"fold": 0, "audit_passed": True, "n_groups": len(groups), "n_rows": len(y),
             "n_features": int(x.shape[1]), "n_np_proxy_rows": int(len(y_np)),
-            "feature_note": "candidate-only; NP-likeness is a fold-disjoint LightGBM proxy",
+            "feature_note": "candidate-only; excludes global has_spectra; NP-likeness is a fold-disjoint LightGBM proxy",
             "seed": seed}
     (out_dir / "training.json").write_text(json.dumps(meta, indent=2) + "\n")
     return meta
-

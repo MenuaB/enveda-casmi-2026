@@ -44,7 +44,7 @@ class ColumnStore:
     def __len__(self): return self.tbl.num_rows
 
 class Universe:
-    """Rows sorted by mass. cand_ok marks rows allowed as candidates (single fragment unless it has spectra)."""
+    """Rows sorted by mass; multi-fragment eligibility is supplied by a regime view."""
     def __init__(self, path=None, columns=None):
         path = path or os.path.join(paths.UNIVERSE, "universe.parquet")
         self.path = path
@@ -65,7 +65,7 @@ class Universe:
             try: np.save(cache, self.order)
             except OSError: pass
         self.sorted_keys = self.keys_b[self.order]
-        self.cand_ok = ((self.tbl.column("n_frag").to_numpy() <= 1) | self.df["has_spectra"].to_numpy())
+        self.single_fragment = self.tbl.column("n_frag").to_numpy() <= 1
 
     def __len__(self): return len(self.mass)
 
@@ -89,8 +89,10 @@ class Universe:
             out.append(np.arange(lo, hi))
         return np.unique(np.concatenate(out)) if out else np.array([], dtype=int)
 
-    def candidates(self, masses, ppm=10.0, exclude_mask=None):
+    def candidates(self, masses, ppm=10.0, exclude_mask=None, has_spectra=None):
         idx = self.window_idx(masses, ppm)
-        idx = idx[self.cand_ok[idx]]
+        if has_spectra is None:
+            raise ValueError("view-relative has_spectra mask is required")
+        idx = idx[self.single_fragment[idx] | np.asarray(has_spectra, dtype=bool)[idx]]
         if exclude_mask is not None: idx = idx[~exclude_mask[idx]]
         return idx

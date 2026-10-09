@@ -64,6 +64,7 @@ class RegimeView:
         else:
             raise ValueError(regime)
         self._lib_by_struct = None
+        self._universe_has_spectra = None
 
     def _twin_closure(self, struct_mask):
         """structure mask closed under key twins."""
@@ -87,6 +88,24 @@ class RegimeView:
         a, b = np.searchsorted(self._ls, [s, s + 1]); self._lib_by_struct = True
         return self._lo[a:b]
     def library(self): return self.lib_mask
+    def universe_has_spectra(self):
+        """Universe mask for structures with spectra available to this view.
+
+        This must never use the universe's global ``has_spectra`` column: in
+        identity-disjoint regimes that column reveals which held-out candidate
+        is the query.  A structure is true only when at least one of its
+        spectra survives the view's library/training-spectrum mask.
+        """
+        if self._universe_has_spectra is None:
+            ds = self.ds
+            allowed = self.lib_mask & (ds.s_struct >= 0)
+            structs = np.unique(ds.s_struct[allowed])
+            ui = ds.U.index_of(ds.S["key"].to_numpy()[structs])
+            ui = ui[ui >= 0]
+            mask = np.zeros(len(ds.U), dtype=bool)
+            mask[ui] = True
+            self._universe_has_spectra = mask
+        return self._universe_has_spectra
 
     # ---- leakage audit ---------------------------------------------------------------------------------------
     def audit(self):
@@ -169,25 +188,26 @@ class Harness:
                   neutral_mass=ds.s_neutral[pick], source=list(ds.s_source[pick]))
         return q, len(pool)
 
-    def _pool_universe_mask(self):
-        """Structures with spectra or membership in at least one NP database."""
-        if not hasattr(self, "_pool_mask"):
+    def _pool_universe_mask(self, view):
+        """View-visible spectra or membership in at least one NP database."""
+        if not hasattr(view, "_pool_mask"):
             u = self.ds.U.df
             cols = [c for c in ("in_coconut_2026", "in_coconut_2022", "in_coconut_2021",
                                 "in_lotus_2022", "in_npatlas") if c in self.ds.U.tbl.column_names]
-            mask = u["has_spectra"].to_numpy(dtype=bool).copy()
+            mask = view.universe_has_spectra().copy()
             for col in cols:
                 mask |= u[col].to_numpy(dtype=bool)
-            self._pool_mask = mask
-        return self._pool_mask
+            view._pool_mask = mask
+        return view._pool_mask
 
     def candidates(self, q, view, universe="full"):
         if universe not in ("full", "pool"):
             raise ValueError(f"unknown candidate universe: {universe}")
         masses = np.unique(np.round(q.neutral_mass[~np.isnan(q.neutral_mass)], 5))
-        idx = self.ds.U.candidates(masses, 10.0, view.universe_exclude)
+        idx = self.ds.U.candidates(masses, 10.0, view.universe_exclude,
+                                   has_spectra=view.universe_has_spectra())
         if universe == "pool":
-            idx = idx[self._pool_universe_mask()[idx]]
+            idx = idx[self._pool_universe_mask(view)[idx]]
         return Candidates(idx=idx, keys=self.ds.U.keys_of(idx), U=self.ds.U)
 
     def evaluate(self, ranker, regime, panel, counts=3.0, draws=5, folds=None, max_queries=None, seed=0, scorer="official", tag="", universe="full"):
@@ -244,6 +264,11 @@ def summarize(df, ds, regime, panel, counts, draws, scorer="official"):
                hit1=float(((df["rank"] == 1)).mean()), hit5=float(((df["rank"] > 0) & (df["rank"] <= 5)).mean()), hit25=float(((df["rank"] > 0) & (df["rank"] <= 25)).mean()),
                candidate_recall=float(df.in_cands.mean()), window_median=float(df.n_cands.median()), window_p90=float(df.n_cands.quantile(0.9)),
                window_mean=float(df.n_cands.mean()))
+    out["shortlist_recall"] = {
+        "25": float(((df["rank"] > 0) & (df["rank"] <= 25)).mean()),
+        "100": float(((df["rank"] > 0) & (df["rank"] <= 100)).mean()),
+        "300": float(((df["rank"] > 0) & (df["rank"] <= 300)).mean()),
+    }
     out["hit1_ci95"] = list(scoring.bootstrap_ci(df.groupby("sidx")["rank"].apply(lambda r: float((r == 1).mean())).to_numpy())[1:])
     if scorer == "official":
         per_draw = []

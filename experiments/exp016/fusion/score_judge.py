@@ -12,7 +12,7 @@ from experiments.exp016.arm_b.judge import JudgeRanker
 
 
 def main():
-    art = Path(os.environ["EXP016_ART"]); root = art / "fusion"
+    art = Path(os.environ["EXP016_ART"]); root = art / os.environ.get("FUSION_DIR_NAME", "fusion")
     cand = pd.read_parquet(root / "candidates.parquet")
     obs = pd.read_parquet(root / "obs.parquet")
     h = Harness(); view = h.view("C2", 0); assert view.audit()
@@ -36,4 +36,3 @@ def main():
 
 
 if __name__ == "__main__": main()
-

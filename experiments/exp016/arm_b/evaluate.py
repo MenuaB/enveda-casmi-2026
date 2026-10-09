@@ -29,7 +29,8 @@ def main():
     for universe in ("full", "pool"):
         for panel in ("HOST", "EXT"):
             r = h.evaluate(ranker, "C2", panel, counts=3, draws=5, folds=[0],
-                           max_queries=120, seed=16, universe=universe, tag="exp016_fold0")
+                           max_queries=120, seed=16, universe=universe,
+                           tag=os.environ.get("JUDGE_TAG", "exp016_fold0"))
             results.append(r)
             print(json.dumps({k: r.get(k) for k in ("ranker", "panel", "universe", "n_queries", "mrr", "mrr_ci95")}), flush=True)
     receipt = {"checkpoint": str(ckpt), "checkpoint_sha256": sha256(ckpt),

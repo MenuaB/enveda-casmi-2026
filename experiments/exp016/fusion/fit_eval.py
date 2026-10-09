@@ -40,8 +40,34 @@ def sha256(path):
     return h.hexdigest()
 
 
+def evaluate_score(qdf, data, score_col, ranker, h, tag):
+    """Evaluate one score over the frozen prior shortlist."""
+    eval_q = qdf[qdf.split == "eval"]
+    dmap = {q: g for q, g in data[data.qid.isin(eval_q.qid)].groupby("qid", sort=False)}
+    recs = []
+    for q in eval_q.itertuples():
+        g = dmap[q.qid].sort_values(score_col, ascending=False, kind="stable")
+        pos = np.flatnonzero(g.key.to_numpy() == q.truth)
+        recs.append({"fold": 0, "draw": int(q.draw), "sidx": int(q.sidx), "key": q.truth,
+                     "n_spec": int(q.n_spec), "n_cands": int(q.n_cands), "in_cands": bool(q.in_cands),
+                     "rank": int(pos[0]) + 1 if len(pos) else 0, "top25": g.key.head(25).tolist(),
+                     "panel": q.panel, "universe": q.universe})
+    recs = pd.DataFrame(recs); results = []
+    for universe in ("full", "pool"):
+        for panel in ("HOST", "EXT"):
+            sub = recs[(recs.universe == universe) & (recs.panel == panel)].copy()
+            r = summarize(sub, h.ds, "C2", panel, 3, 5, scorer="official")
+            r.update({"ranker": ranker, "regime": "C2", "panel": panel,
+                      "universe": universe, "counts_target": 3, "draws": 5,
+                      "folds": [0], "tag": tag})
+            results.append(r); print(json.dumps(r), flush=True)
+    return results
+
+
 def main():
-    art = Path(os.environ["EXP016_ART"]); root = art / "fusion"
+    art = Path(os.environ["EXP016_ART"])
+    root = art / os.environ.get("FUSION_DIR_NAME", "fusion")
+    tag = os.environ.get("FUSION_TAG", "exp016_fold0_prior_top100")
     cand = pd.read_parquet(root / "candidates.parquet")
     judge = pd.read_parquet(root / "judge_scores.parquet")
     mirror = pd.read_parquet(root / "mirror_scores.parquet").rename(columns={"score": "mirror_score"})
@@ -49,6 +75,11 @@ def main():
     data = cand.merge(judge, on=["qid", "key"], validate="one_to_one").merge(
         mirror[["qid", "key", "mirror_score"]], on=["qid", "key"], validate="one_to_one")
     data["mirror_score"] = data.mirror_score.fillna(-1.0)
+    glacier_file = os.environ.get("GLACIER_SCORE_FILE")
+    if glacier_file:
+        glacier = pd.read_parquet(root / glacier_file).rename(columns={"score": "glacier_score"})
+        data = data.merge(glacier[["qid", "key", "glacier_score"]], on=["qid", "key"], validate="one_to_one")
+        data["glacier_score"] = data.glacier_score.fillna(-1.0)
     data = add_features(data)
     train_q = qdf[(qdf.split == "train") & qdf.truth_in_shortlist].qid.tolist()
     train = data[data.qid.isin(train_q)].copy()
@@ -65,35 +96,33 @@ def main():
     model.fit(fit_order[FEATURES], fit_order.label, group=fg,
               eval_set=[(val_order[FEATURES], val_order.label)], eval_group=[vg],
               callbacks=[lgb.early_stopping(50, verbose=False)])
-    model_path = art / "models" / "fusion_ltr.txt"; model_path.parent.mkdir(exist_ok=True)
+    model_path = art / "models" / os.environ.get("FUSION_MODEL_NAME", "fusion_ltr.txt")
+    model_path.parent.mkdir(exist_ok=True)
     model.booster_.save_model(str(model_path))
     data["fusion_score"] = model.predict(data[FEATURES])
-    h = Harness(); assert h.view("C2", 0).audit(); results = []
+    h = Harness(); assert h.view("C2", 0).audit()
+    results = evaluate_score(qdf, data, "fusion_score",
+                             os.environ.get("FUSION_RANKER", "Fusion_LTR"), h, tag)
+    component_results = []
+    for score_col, ranker in (("prior_score", "C_prior_v1_top100"),
+                              ("judge_score", "B_Judge_top100"),
+                              ("mirror_score", "A_Mirror_top100")):
+        component_results.extend(evaluate_score(qdf, data, score_col, ranker, h, tag))
+    if glacier_file:
+        component_results.extend(evaluate_score(qdf, data, "glacier_score", "B4_GLACIER_top100", h, tag))
     eval_q = qdf[qdf.split == "eval"]
-    dmap = {q: g for q, g in data[data.qid.isin(eval_q.qid)].groupby("qid", sort=False)}
-    recs = []
-    for q in eval_q.itertuples():
-        g = dmap[q.qid].sort_values("fusion_score", ascending=False, kind="stable")
-        pos = np.flatnonzero(g.key.to_numpy() == q.truth)
-        recs.append({"fold": 0, "draw": int(q.draw), "sidx": int(q.sidx), "key": q.truth,
-                     "n_spec": int(q.n_spec), "n_cands": int(q.n_cands), "in_cands": bool(q.in_cands),
-                     "rank": int(pos[0]) + 1 if len(pos) else 0, "top25": g.key.head(25).tolist(),
-                     "panel": q.panel, "universe": q.universe})
-    recs = pd.DataFrame(recs)
-    for universe in ("full", "pool"):
-        for panel in ("HOST", "EXT"):
-            sub = recs[(recs.universe == universe) & (recs.panel == panel)].copy()
-            r = summarize(sub, h.ds, "C2", panel, 3, 5, scorer="official")
-            r.update({"ranker": "Fusion_LTR", "regime": "C2", "panel": panel,
-                      "universe": universe, "counts_target": 3, "draws": 5,
-                      "folds": [0], "tag": "exp016_fold0_prior_top100"})
-            results.append(r); print(json.dumps(r), flush=True)
+    shortlist_recall = {}
+    for (universe, panel), g in eval_q.groupby(["universe", "panel"], sort=False):
+        shortlist_recall[f"{universe}:{panel}"] = {
+            "25": float(g.truth_in_top25.mean()), "100": float(g.truth_in_top100.mean()),
+            "300": float(g.truth_in_top300.mean())}
     receipt = {"model": str(model_path), "model_sha256": sha256(model_path), "features": FEATURES,
                "n_internal_queries": int((qdf.split == "train").sum()),
                "n_ltr_queries": int(len(train_q)), "best_iteration": int(model.best_iteration_),
-               "results": results}
-    (art / "manifests" / "fusion.json").write_text(json.dumps(receipt, indent=2) + "\n")
+               "shortlist_recall": shortlist_recall,
+               "component_results": component_results, "results": results}
+    manifest = os.environ.get("FUSION_MANIFEST", "fusion.json")
+    (art / "manifests" / manifest).write_text(json.dumps(receipt, indent=2) + "\n")
 
 
 if __name__ == "__main__": main()
-
