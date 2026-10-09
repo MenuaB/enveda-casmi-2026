@@ -1,16 +1,16 @@
 # EXP016 status
 
-Updated: 2026-10-09 (Asia/Yerevan)
+Updated: 2026-10-10 (Asia/Yerevan)
 
 ## Overall
 
-- Stage: v1.2 correction running; original EXP016 results remain frozen
+- Stage: v1.2 correction complete; original EXP016 results remain frozen
 - Branch/worktree: `exp/016-model-sprint-20261007` / `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016`
 - Bootstrap commit: `cd75163`
-- Running/queued jobs: `319472` corrected prior v1 refit/evaluation; dependent
-  graph `319478` fusion data, `319479` B3, `319480` Judge, `319481` Mirror,
-  `319482` frozen GLACIER, `319483` fusion Judge, `319484` fusion fit/eval
-- Completed correction jobs: `319473` SID-bias analysis (CPU)
+- Running/queued jobs: none
+- Completed correction jobs: `319472` prior, `319473` SID analysis, `319478`
+  fusion data, `319479` B3, `319480` Judge, `319481` Mirror, `319482` frozen
+  GLACIER, `319483` fusion Judge and `319484` fusion fit/eval
 - Blockers: none
 
 ## 2026-10-09 correction
@@ -28,6 +28,12 @@ Updated: 2026-10-09 (Asia/Yerevan)
 - SID diagnostic: 264,871/277,397 spectra-bearing structures exact-matched on
   PMID/patent counts; mean SID 11.02 versus matched 6.15 (1.79x), mean
   log1p-SID difference +.400 [.397, .403].
+- Corrected prior full MRR: .004 HOST/.004 EXT; recall@100 .064/.182.
+- Corrected fusion full MRR: .024 HOST/.070 EXT; fusion gate **FAIL** and the
+  original PASS is withdrawn. Corrected pool fusion: .079/.316.
+- Correction resources: .9069 / 20 H100-hours, peak 3 / 4 GPUs; all released.
+- Outputs: `reports/CORRECTION_REPORT.md` and
+  `manifests/result_correction.json`.
 
 ## Arms
 

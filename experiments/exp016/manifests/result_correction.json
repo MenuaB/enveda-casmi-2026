@@ -1,0 +1,167 @@
+{
+  "experiment": "EXP016",
+  "title": "has_spectra leakage correction",
+  "completed_at_utc": "2026-10-09T21:18:39Z",
+  "original_result_preserved": true,
+  "original_result": "experiments/exp016/manifests/result.json",
+  "branch": "exp/016-model-sprint-20261007",
+  "harness_tag": "casmi_harness-v1.2",
+  "harness_commit": "82ae6740e51eb3eb4023ce0887440566692b0dc5",
+  "scoring_commit": "3615d36d8625b8a19710b98c9200f64491fb76af",
+  "regime": "C2",
+  "folds": [0],
+  "audit_passed": true,
+  "new_neural_training": false,
+  "kaggle_used": false,
+  "nist_data_or_weights_used": false,
+  "correction": {
+    "invalid_original_claim": "Fusion gate PASS at .628 HOST / .705 EXT",
+    "cause": "Global universe has_spectra revealed held-out query structures through prior features, shortlists, pool membership and multi-fragment eligibility.",
+    "changes": [
+      "Derive has_spectra from spectra visible in each audited regime/fold view.",
+      "Use the view-relative mask for pool and multi-fragment eligibility.",
+      "Remove has_spectra from prior-v1 and NP-proxy features.",
+      "Refit LightGBM prior and fusion only; freeze all neural checkpoints."
+    ],
+    "prior_features_before": 35,
+    "prior_features_after": 34
+  },
+  "c2_results": [
+    {"ranker": "B1_fixed_prior", "universe": "full", "panel": "HOST", "mrr": 0.15056306870356456, "ci95": [0.0986855747558227, 0.2080650409049169]},
+    {"ranker": "B1_fixed_prior", "universe": "full", "panel": "EXT", "mrr": 0.22654087825612418, "ci95": [0.1670679286102496, 0.2919015550406769]},
+    {"ranker": "B1_fixed_prior", "universe": "pool", "panel": "HOST", "mrr": 0.15616125839266337, "ci95": [0.1033785583103765, 0.21452395561279855]},
+    {"ranker": "B1_fixed_prior", "universe": "pool", "panel": "EXT", "mrr": 0.2731215154697843, "ci95": [0.20870904775907256, 0.343651392320237]},
+    {"ranker": "B3_fp_plus_prior", "universe": "full", "panel": "HOST", "mrr": 0.07487806695744931, "ci95": [0.04604844628572337, 0.11001261137369225]},
+    {"ranker": "B3_fp_plus_prior", "universe": "full", "panel": "EXT", "mrr": 0.25113539434343374, "ci95": [0.19377380843158873, 0.31423007232994316]},
+    {"ranker": "B3_fp_plus_prior", "universe": "pool", "panel": "HOST", "mrr": 0.0786434634830735, "ci95": [0.045568565655470114, 0.11583234460982572]},
+    {"ranker": "B3_fp_plus_prior", "universe": "pool", "panel": "EXT", "mrr": 0.2754503515778227, "ci95": [0.20956421725763302, 0.3455988263145522]},
+    {"ranker": "B_Judge_direct", "universe": "full", "panel": "HOST", "mrr": 0.03936091692945001, "ci95": [0.016364056835871905, 0.06756600724836691]},
+    {"ranker": "B_Judge_direct", "universe": "full", "panel": "EXT", "mrr": 0.10493346659120725, "ci95": [0.06718586954764573, 0.14526485193951266]},
+    {"ranker": "B_Judge_direct", "universe": "pool", "panel": "HOST", "mrr": 0.055951011674944796, "ci95": [0.029757802489162533, 0.08464224019171865]},
+    {"ranker": "B_Judge_direct", "universe": "pool", "panel": "EXT", "mrr": 0.2106990950739317, "ci95": [0.15472800178406992, 0.27011013449470456]},
+    {"ranker": "C_prior_v1_corrected", "universe": "full", "panel": "HOST", "mrr": 0.004207272228662603, "ci95": [0.0006611570247933885, 0.009538280792291477]},
+    {"ranker": "C_prior_v1_corrected", "universe": "full", "panel": "EXT", "mrr": 0.004286668336255113, "ci95": [0.001377410468319559, 0.007959762918440605]},
+    {"ranker": "C_prior_v1_corrected", "universe": "pool", "panel": "HOST", "mrr": 0.058839311979691035, "ci95": [0.028723762711571267, 0.09357862199323404]},
+    {"ranker": "C_prior_v1_corrected", "universe": "pool", "panel": "EXT", "mrr": 0.12506065856718315, "ci95": [0.08365982964404019, 0.17167089645287775]},
+    {"ranker": "B4_GLACIER_prior_top100", "universe": "full", "panel": "HOST", "mrr": 0.0262534435261708, "ci95": [0.0076026170798898065, 0.050524104683195584]},
+    {"ranker": "B4_GLACIER_prior_top100", "universe": "full", "panel": "EXT", "mrr": 0.018226494512347695, "ci95": [0.002533165181925513, 0.041186336809088384]},
+    {"ranker": "B4_GLACIER_prior_top100", "universe": "pool", "panel": "HOST", "mrr": 0.09747572843856339, "ci95": [0.05988529348800187, 0.1367300147006509]},
+    {"ranker": "B4_GLACIER_prior_top100", "universe": "pool", "panel": "EXT", "mrr": 0.28310981770585636, "ci95": [0.21636050098658247, 0.3482775620832334]},
+    {"ranker": "A_Mirror_prior_top100", "universe": "full", "panel": "HOST", "mrr": 0.032981533617897255, "ci95": [0.012975846123573394, 0.05786378394332939]},
+    {"ranker": "A_Mirror_prior_top100", "universe": "full", "panel": "EXT", "mrr": 0.07189732250737035, "ci95": [0.03509962966990479, 0.11121143250688702]},
+    {"ranker": "A_Mirror_prior_top100", "universe": "pool", "panel": "HOST", "mrr": 0.1091922277083845, "ci95": [0.07035821235922317, 0.1506728901118778]},
+    {"ranker": "A_Mirror_prior_top100", "universe": "pool", "panel": "EXT", "mrr": 0.33245124009666077, "ci95": [0.25701400213546705, 0.4037649694145025]},
+    {"ranker": "Fusion_LTR_corrected", "universe": "full", "panel": "HOST", "mrr": 0.024449035812672174, "ci95": [0.008925619834710744, 0.044370179063360854]},
+    {"ranker": "Fusion_LTR_corrected", "universe": "full", "panel": "EXT", "mrr": 0.07010032920290522, "ci95": [0.034924003440935776, 0.10835734575557181]},
+    {"ranker": "Fusion_LTR_corrected", "universe": "pool", "panel": "HOST", "mrr": 0.07913726597555884, "ci95": [0.045199143023292275, 0.11631276939583937]},
+    {"ranker": "Fusion_LTR_corrected", "universe": "pool", "panel": "EXT", "mrr": 0.31592101073992174, "ci95": [0.24148905993941236, 0.3858595584451199]}
+  ],
+  "corrected_prior_shortlist_recall": [
+    {"universe": "full", "panel": "HOST", "recall_at_25": 0.04132231404958678, "recall_at_100": 0.06446280991735537, "recall_at_300": 0.11074380165289256},
+    {"universe": "full", "panel": "EXT", "recall_at_25": 0.049586776859504134, "recall_at_100": 0.18181818181818182, "recall_at_300": 0.3603305785123967},
+    {"universe": "pool", "panel": "HOST", "recall_at_25": 0.20165289256198346, "recall_at_100": 0.2892561983471074, "recall_at_300": 0.2892561983471074},
+    {"universe": "pool", "panel": "EXT", "recall_at_25": 0.39173553719008264, "recall_at_100": 0.5785123966942148, "recall_at_300": 0.6115702479338843}
+  ],
+  "fusion_training": {
+    "internal_queries": 500,
+    "truth_in_top100_queries": 24,
+    "best_iteration": 5,
+    "warning": "Corrected fusion is diagnostic only because just 24 internal groups contain the truth."
+  },
+  "sid_bias": {
+    "method": "exact PMID/patent-count matching; ATT over global has_spectra exposure",
+    "universe_rows": 94465992,
+    "with_public_spectra": 277397,
+    "matched_with_spectra": 264871,
+    "matched_fraction": 0.9548445008417539,
+    "matched_strata": 4957,
+    "sid_with_spectra_mean": 11.017770914898195,
+    "sid_matched_without_spectra_mean": 6.146832293482337,
+    "sid_mean_difference": 4.870938621415859,
+    "sid_mean_ratio": 1.7924307007010187,
+    "log1p_sid_mean_difference": 0.4000976778228345,
+    "log1p_sid_difference_ci95": [0.39706367711018237, 0.40313167853548665]
+  },
+  "gates": {
+    "mirror": {
+      "condition": "ISO HOST top-1 >= B4 + 0.10",
+      "counts3": {"threshold": 0.6760000000000002, "value": 0.612, "passed": false},
+      "counts6": {"threshold": 0.7959999999999999, "value": 0.7240000000000001, "passed": false},
+      "passed": false,
+      "note": "Unbiased ISO v1.1 is unaffected by this correction."
+    },
+    "judge": {
+      "condition": "full-universe C2 MRR >= corrected B3 + 0.05 on both panels",
+      "host": {"threshold": 0.12487806695744932, "value": 0.03936091692945001, "passed": false},
+      "ext": {"threshold": 0.3011353943434337, "value": 0.10493346659120725, "passed": false},
+      "passed": false
+    },
+    "fusion": {
+      "condition": "full-universe C2 HOST MRR >= max(corrected B1, corrected B3) + 0.15",
+      "reference": 0.15056306870356456,
+      "threshold": 0.30056306870356453,
+      "value": 0.024449035812672174,
+      "margin": -0.27611403289089237,
+      "passed": false,
+      "original_pass_withdrawn": true
+    }
+  },
+  "models": {
+    "prior_ltr_corrected": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1_corrected/prior_ltr.txt",
+      "sha256": "cc058a2f87ac0ae6367b2bd2b09090e34be7024ff28835cc1f25339f9a37e0c7"
+    },
+    "np_likeness_corrected": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1_corrected/np_likeness.txt",
+      "sha256": "26d2bc8f8b3719c1e14a3e79a913ae1dd2f3425f4377748e9bbf9334eee49a72"
+    },
+    "fusion_ltr_corrected": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/fusion_ltr_corrected.txt",
+      "sha256": "19f5da26cf7ad09108211ab9b5d3d6287666fb7f44f21655cc6e2c0cbad8b6d0"
+    },
+    "mirror_frozen_for_correction": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror/best.ckpt",
+      "sha256": "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4"
+    },
+    "glacier_msg_frozen": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/msg_glacier/best.ckpt",
+      "sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11"
+    },
+    "judge_frozen_for_correction": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge/best.pt",
+      "sha256": "c76ed55f998fb93dba2fdaf6260da5f9176c448ce6e6d324ac5f6b4201cb0225"
+    }
+  },
+  "resources": {
+    "gpu_type": "H100",
+    "correction_gpu_hours": 0.9069444444444444,
+    "correction_gpu_hours_cap": 20,
+    "peak_concurrent_gpus": 3,
+    "peak_concurrent_gpus_cap": 4,
+    "cumulative_exp016_gpu_hours": 66.02444444444444,
+    "disk_bytes_after_correction": 9255095270,
+    "disk_bytes_added": 38952085,
+    "gpu_jobs": [
+      {"job_id": 319479, "name": "exp016-corr-b3", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 1065},
+      {"job_id": 319480, "name": "exp016-corr-judge", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 963},
+      {"job_id": 319481, "name": "exp016-corr-mirror", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 406},
+      {"job_id": 319482, "name": "exp016-corr-glacier", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 673},
+      {"job_id": 319483, "name": "exp016-corr-jscore", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 158}
+    ],
+    "cpu_jobs": [
+      {"job_id": 319472, "name": "exp016-corr-prior", "state": "COMPLETED", "elapsed_seconds": 1307},
+      {"job_id": 319473, "name": "exp016-corr-sid", "state": "COMPLETED", "elapsed_seconds": 41},
+      {"job_id": 319478, "name": "exp016-corr-fdata", "state": "COMPLETED", "elapsed_seconds": 861},
+      {"job_id": 319484, "name": "exp016-corr-ffit", "state": "COMPLETED", "elapsed_seconds": 1929}
+    ]
+  },
+  "source_manifests": {
+    "large_artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016",
+    "prior": "manifests/arm_c_corrected.json",
+    "b3": "manifests/b3_fold0_corrected.json",
+    "judge": "manifests/arm_b_corrected.json",
+    "fusion_data": "manifests/fusion_data_corrected.json",
+    "fusion": "manifests/fusion_corrected.json",
+    "sid_bias": "manifests/sid_bias_correction.json"
+  }
+}

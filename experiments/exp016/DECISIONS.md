@@ -102,3 +102,12 @@ rule. Prior v1 drops `has_spectra` entirely, including from its NP-likeness
 proxy. All corrected models, tables, scores and manifests use separate
 `*_corrected` paths. Neural checkpoints are frozen; only the explicitly
 requested LightGBM prior and fusion models are refitted.
+
+The correction confirmed the leak: corrected prior v1 fell to .004/.004 full
+HOST/EXT and its recall@100 fell to .064/.182. Only 24/500 fold-internal
+queries retained the truth in the top 100, so the refitted fusion is diagnostic
+rather than deployable. Corrected fusion scored .024/.070 full and .079/.316
+pool; its headline gate fails and the original PASS is withdrawn. The matched
+SID analysis also found 11.02 versus 6.15 mean SIDs (1.79x) for spectra-bearing
+structures versus exact PMID/patent-count controls, so SID remains a softer
+validation bias even after removal of the direct leak.
