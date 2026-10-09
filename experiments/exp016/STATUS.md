@@ -7,8 +7,10 @@ Updated: 2026-10-09 (Asia/Yerevan)
 - Stage: v1.2 correction running; original EXP016 results remain frozen
 - Branch/worktree: `exp/016-model-sprint-20261007` / `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp016`
 - Bootstrap commit: `cd75163`
-- Running/queued jobs: `319472` corrected prior v1 refit/evaluation (CPU),
-  `319473` matched SID-bias analysis (CPU)
+- Running/queued jobs: `319472` corrected prior v1 refit/evaluation; dependent
+  graph `319478` fusion data, `319479` B3, `319480` Judge, `319481` Mirror,
+  `319482` frozen GLACIER, `319483` fusion Judge, `319484` fusion fit/eval
+- Completed correction jobs: `319473` SID-bias analysis (CPU)
 - Blockers: none
 
 ## 2026-10-09 correction
@@ -23,6 +25,9 @@ Updated: 2026-10-09 (Asia/Yerevan)
 - Harness tag/commit: `casmi_harness-v1.2` / `82ae674`.
 - Current validation: 20 harness tests pass, including held-out availability
   and multi-fragment regression tests.
+- SID diagnostic: 264,871/277,397 spectra-bearing structures exact-matched on
+  PMID/patent counts; mean SID 11.02 versus matched 6.15 (1.79x), mean
+  log1p-SID difference +.400 [.397, .403].
 
 ## Arms
 
