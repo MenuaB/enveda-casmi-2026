@@ -42,8 +42,13 @@ EXPECTED_FIXTURE = {
     "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
     "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
 }
-FIXTURE_DATASET = "exp017-fixtures"
-FIXTURE_SLUG = f"menoobedrosian/{FIXTURE_DATASET}"
+
+
+def fixture_dataset(arm: str) -> str:
+    """One immutable private dataset per arm (a shared mutable dataset would break the pinned manifest hash)."""
+    return f"exp017-fixture-{arm.lower()}"
+
+
 MIRROR_DATASET = "exp017-mirror-v1"
 MIRROR_SLUG = f"menoobedrosian/{MIRROR_DATASET}"
 
@@ -262,6 +267,7 @@ except Exception as _dump_error:
 
 # --------------------------------------------------------------------------------------- guard ---
 def guard_cell(arm: str, assets_manifest_sha: str, fixture_file: str) -> str:
+    dataset = fixture_dataset(arm)
     fastpath_source = (EXP14 / "fastpath.py").read_text()
     ast.parse(fastpath_source)
     return f'''# EXP017 {arm}: visible-fixture quota-saving guard (library-independent; see experiments/exp014/fastpath.py).
@@ -269,7 +275,7 @@ EXP017_ARM = "{arm}"
 EXP017_EXPECTED_FIXTURE = {json.dumps(EXPECTED_FIXTURE, sort_keys=True)}
 EXP017_ASSET_MANIFEST_SHA256 = "{assets_manifest_sha}"
 _exp017_asset_candidates = sorted(set(
-    p.resolve() for p in _INPUT_ROOT.glob('**/{FIXTURE_DATASET}') if p.is_dir()
+    p.resolve() for p in _INPUT_ROOT.glob('**/{dataset}') if p.is_dir()
 ))
 if len(_exp017_asset_candidates) != 1:
     raise RuntimeError(f'EXP017 expected one fixture asset mount, found {{_exp017_asset_candidates}}')
@@ -483,7 +489,8 @@ def build(arm: str, assets_dir: Path, out_dir: Path, mirror_manifest: Path | Non
     path = folder / f"exp017_{arm.lower()}.ipynb"
     path.write_text(json.dumps(notebook, indent=1) + "\n")
     metadata = json.loads(CTRL_METADATA.read_text())
-    sources = list(metadata["dataset_sources"]) + [FIXTURE_SLUG] + ([MIRROR_SLUG] if arm == "F3" else [])
+    sources = list(metadata["dataset_sources"]) + [f"menoobedrosian/{fixture_dataset(arm)}"] + (
+        [MIRROR_SLUG] if arm == "F3" else [])
     metadata.update({
         "id": f"menoobedrosian/exp017-{arm.lower()}",
         "title": f"EXP017 {arm}",
