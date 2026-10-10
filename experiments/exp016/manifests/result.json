@@ -1,0 +1,322 @@
+{
+  "experiment": "EXP016",
+  "title": "local model sprint",
+  "completed_at_utc": "2026-10-08T12:26:49Z",
+  "branch": "exp/016-model-sprint-20261007",
+  "base_tag": "casmi_harness-v1.0",
+  "harness_tag": "casmi_harness-v1.1",
+  "harness_commit": "23afcbbae5c210f1fb51bd7c62b1a0c4bb9ef75a",
+  "regime": "C2",
+  "folds": [0],
+  "counts_target": 3,
+  "draws": 5,
+  "seed": 16,
+  "audit_passed": true,
+  "kaggle_used": false,
+  "nist_data_or_weights_used": false,
+  "answers": [
+    {
+      "id": 1,
+      "question": "Does a forward model fine-tuned on our spectra beat frozen MassSpecGym GLACIER at telling same-formula isomers apart?",
+      "answer": "Slightly, but not by the fixed gate: do not scale this arm from EXP016.",
+      "evidence": {
+        "iso_host_counts3_b4": 0.5760000000000001,
+        "iso_host_counts3_mirror": 0.612,
+        "iso_host_counts3_delta": 0.03599999999999992,
+        "iso_host_counts6_b4": 0.696,
+        "iso_host_counts6_mirror": 0.7240000000000001,
+        "iso_host_counts6_delta": 0.028000000000000136
+      }
+    },
+    {
+      "id": 2,
+      "question": "Does a modern inverse model, DreaMS-initialised, beat the popularity prior on class-2-like molecules?",
+      "answer": "No on the full universe; yes versus B1 on the restricted pool universe, but not versus B3 on pool EXT.",
+      "evidence": {
+        "full_host": {"judge": 0.03936091692945001, "b1": 0.15056306870356456, "b3": 0.07487806695744931},
+        "full_ext": {"judge": 0.10493346659120725, "b1": 0.22654087825612418, "b3": 0.25113539434343374},
+        "pool_host": {"judge": 0.3712834450005065, "b1": 0.17956406154862004, "b3": 0.3038893685320637},
+        "pool_ext": {"judge": 0.38820675992790016, "b1": 0.31446855745457164, "b3": 0.5088032492522925}
+      }
+    },
+    {
+      "id": 3,
+      "question": "How much does a learned prior add over the fixed one?",
+      "answer": "It adds on the full universe, especially EXT, but is effectively flat on the pool universe.",
+      "evidence": {
+        "full_host_delta_mrr": 0.02386350382028532,
+        "full_ext_delta_mrr": 0.10553501509620539,
+        "pool_host_delta_mrr": -0.00722911272492988,
+        "pool_ext_delta_mrr": 0.0024749406641289
+      }
+    },
+    {
+      "id": 4,
+      "question": "What does our own combined stack score on class-2-like molecules?",
+      "answer": "Fusion scores .628/.705 MRR on full HOST/EXT and .618/.671 on pool HOST/EXT; the headline gate passes.",
+      "evidence": {
+        "full_host": 0.6279165551702461,
+        "full_ext": 0.7051682572847396,
+        "pool_host": 0.6180677520232697,
+        "pool_ext": 0.6711838060350452
+      }
+    }
+  ],
+  "gates": {
+    "mirror": {
+      "condition": "ISO HOST top-1 >= B4 + 0.10",
+      "counts3": {"threshold": 0.6760000000000002, "value": 0.612, "passed": false},
+      "counts6": {"threshold": 0.7959999999999999, "value": 0.7240000000000001, "passed": false},
+      "passed": false
+    },
+    "judge": {
+      "condition": "full-universe C2 MRR >= B3 + 0.05 on both panels",
+      "host": {"threshold": 0.12487806695744932, "value": 0.03936091692945001, "passed": false},
+      "ext": {"threshold": 0.3011353943434337, "value": 0.10493346659120725, "passed": false},
+      "passed": false
+    },
+    "fusion": {
+      "condition": "full-universe C2 HOST MRR >= max(B1, B3) + 0.15",
+      "reference": 0.15056306870356456,
+      "threshold": 0.30056306870356453,
+      "value": 0.6279165551702461,
+      "margin": 0.32735348646668155,
+      "passed": true
+    }
+  },
+  "c2": {
+    "metric": "official MRR, top-25 truncated, structure-bootstrap 95% CI",
+    "n_queries_per_panel": 121,
+    "results": [
+      {"ranker": "B1_fixed_prior", "universe": "full", "panel": "HOST", "mrr": 0.15056306870356456, "ci95": [0.0986855747558227, 0.2080650409049169]},
+      {"ranker": "B1_fixed_prior", "universe": "full", "panel": "EXT", "mrr": 0.22654087825612418, "ci95": [0.1670679286102496, 0.2919015550406769]},
+      {"ranker": "B1_fixed_prior", "universe": "pool", "panel": "HOST", "mrr": 0.17956406154862004, "ci95": [0.12574706426674676, 0.2384090134286959]},
+      {"ranker": "B1_fixed_prior", "universe": "pool", "panel": "EXT", "mrr": 0.31446855745457164, "ci95": [0.2540295835625154, 0.38017625341422856]},
+      {"ranker": "B3_fp_plus_prior", "universe": "full", "panel": "HOST", "mrr": 0.07487806695744931, "ci95": [0.04604844628572337, 0.11001261137369225]},
+      {"ranker": "B3_fp_plus_prior", "universe": "full", "panel": "EXT", "mrr": 0.25113539434343374, "ci95": [0.19377380843158873, 0.31423007232994316]},
+      {"ranker": "B3_fp_plus_prior", "universe": "pool", "panel": "HOST", "mrr": 0.3038893685320637, "ci95": [0.24971555680562357, 0.35851170569797775]},
+      {"ranker": "B3_fp_plus_prior", "universe": "pool", "panel": "EXT", "mrr": 0.5088032492522925, "ci95": [0.44125576677545814, 0.5781745698399097]},
+      {"ranker": "A_Mirror_glacier", "universe": "full", "panel": "HOST", "mrr": 0.10904840234319638, "ci95": [0.0700123433953159, 0.1484903664087363]},
+      {"ranker": "A_Mirror_glacier", "universe": "full", "panel": "EXT", "mrr": 0.2888909695367362, "ci95": [0.22288886782253303, 0.3540512673045311]},
+      {"ranker": "A_Mirror_glacier", "universe": "pool", "panel": "HOST", "mrr": 0.4474529689994336, "ci95": [0.3791031424204414, 0.515206985717008]},
+      {"ranker": "A_Mirror_glacier", "universe": "pool", "panel": "EXT", "mrr": 0.5637266838971516, "ci95": [0.4928105459731825, 0.631471583365976]},
+      {"ranker": "B_Judge_dreams", "universe": "full", "panel": "HOST", "mrr": 0.03936091692945001, "ci95": [0.016364056835871905, 0.06756600724836691]},
+      {"ranker": "B_Judge_dreams", "universe": "full", "panel": "EXT", "mrr": 0.10493346659120725, "ci95": [0.06718586954764573, 0.14526485193951266]},
+      {"ranker": "B_Judge_dreams", "universe": "pool", "panel": "HOST", "mrr": 0.3712834450005065, "ci95": [0.3103885446962288, 0.4372864738615453]},
+      {"ranker": "B_Judge_dreams", "universe": "pool", "panel": "EXT", "mrr": 0.38820675992790016, "ci95": [0.326192087638779, 0.4508994514332997]},
+      {"ranker": "C_prior_v1", "universe": "full", "panel": "HOST", "mrr": 0.17442657252384988, "ci95": [0.1295104289932598, 0.2256819593808098]},
+      {"ranker": "C_prior_v1", "universe": "full", "panel": "EXT", "mrr": 0.33207589335232957, "ci95": [0.2690916107429497, 0.39710710736709887]},
+      {"ranker": "C_prior_v1", "universe": "pool", "panel": "HOST", "mrr": 0.17233494882369016, "ci95": [0.12811457747921426, 0.22053585998791553]},
+      {"ranker": "C_prior_v1", "universe": "pool", "panel": "EXT", "mrr": 0.31694349811870054, "ci95": [0.25775425147511183, 0.3745350050276521]},
+      {"ranker": "Fusion_LTR", "universe": "full", "panel": "HOST", "mrr": 0.6279165551702461, "ci95": [0.5634203977495622, 0.6909007391781842]},
+      {"ranker": "Fusion_LTR", "universe": "full", "panel": "EXT", "mrr": 0.7051682572847396, "ci95": [0.6473802566072652, 0.763801229630873]},
+      {"ranker": "Fusion_LTR", "universe": "pool", "panel": "HOST", "mrr": 0.6180677520232697, "ci95": [0.5586541357719955, 0.6804762225627501]},
+      {"ranker": "Fusion_LTR", "universe": "pool", "panel": "EXT", "mrr": 0.6711838060350452, "ci95": [0.6092768133833624, 0.7286108539092323]}
+    ],
+    "b4_applicability": "B4 is an ISO-only forward-model baseline in the fixed plan and was not evaluated as a C2 ranker."
+  },
+  "iso_v1_1": {
+    "panel_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/harness_v1.1/iso_panel.parquet",
+    "panel_sha256": "000c42dd8f9c15f9ab2d4addc0fa37273785ce54f15181a3c5b40eb32bb68387",
+    "n_structures": 100,
+    "host": 50,
+    "ext": 50,
+    "decoys": {"highest_b1": 15, "uniform_from_remainder": 15},
+    "metric": "top1 with 95% CI",
+    "results": [
+      {"ranker": "B1_fixed_prior", "counts": 3, "panel": "HOST", "top1": 0.12, "ci95": [0.04, 0.22]},
+      {"ranker": "B1_fixed_prior", "counts": 3, "panel": "EXT", "top1": 0.22, "ci95": [0.12, 0.34]},
+      {"ranker": "B1_fixed_prior", "counts": 6, "panel": "HOST", "top1": 0.12, "ci95": [0.04, 0.22]},
+      {"ranker": "B1_fixed_prior", "counts": 6, "panel": "EXT", "top1": 0.22, "ci95": [0.12, 0.34]},
+      {"ranker": "B3_fp_plus_prior", "counts": 3, "panel": "HOST", "top1": 0.28, "ci95": [0.17600000000000002, 0.396]},
+      {"ranker": "B3_fp_plus_prior", "counts": 3, "panel": "EXT", "top1": 0.248, "ci95": [0.14, 0.368]},
+      {"ranker": "B3_fp_plus_prior", "counts": 6, "panel": "HOST", "top1": 0.23600000000000002, "ci95": [0.124, 0.35600000000000004]},
+      {"ranker": "B3_fp_plus_prior", "counts": 6, "panel": "EXT", "top1": 0.264, "ci95": [0.15200000000000002, 0.38799999999999996]},
+      {"ranker": "B4_glacier_msg", "counts": 3, "panel": "HOST", "top1": 0.5760000000000001, "ci95": [0.47200000000000003, 0.68]},
+      {"ranker": "B4_glacier_msg", "counts": 3, "panel": "EXT", "top1": 0.32, "ci95": [0.2039, 0.44]},
+      {"ranker": "B4_glacier_msg", "counts": 6, "panel": "HOST", "top1": 0.696, "ci95": [0.5919, 0.8]},
+      {"ranker": "B4_glacier_msg", "counts": 6, "panel": "EXT", "top1": 0.37199999999999994, "ci95": [0.248, 0.5]},
+      {"ranker": "A_Mirror_glacier", "counts": 3, "panel": "HOST", "top1": 0.612, "ci95": [0.5038999999999999, 0.7280000000000001], "pairwise": 0.9156, "pairwise_ci95": [0.8786666666666667, 0.9488033333333333]},
+      {"ranker": "A_Mirror_glacier", "counts": 3, "panel": "EXT", "top1": 0.4, "ci95": [0.28, 0.5239999999999999], "pairwise": 0.7621333333333332, "pairwise_ci95": [0.6809299999999998, 0.8334733333333334]},
+      {"ranker": "A_Mirror_glacier", "counts": 6, "panel": "HOST", "top1": 0.7240000000000001, "ci95": [0.6198999999999999, 0.836], "pairwise": 0.9512, "pairwise_ci95": [0.9236, 0.9740033333333334]},
+      {"ranker": "A_Mirror_glacier", "counts": 6, "panel": "EXT", "top1": 0.424, "ci95": [0.3, 0.548], "pairwise": 0.7855999999999999, "pairwise_ci95": [0.7021066666666668, 0.86267]}
+    ],
+    "mirror_by_polarity": [
+      {"counts": 3, "polarity": "POS", "panel": "HOST", "top1": 0.6408163265306123, "ci95": [0.530263605442177, 0.7486479591836736], "pairwise": 0.9127097505668936},
+      {"counts": 3, "polarity": "POS", "panel": "EXT", "top1": 0.3952380952380953, "ci95": [0.26663690476190477, 0.5321428571428571], "pairwise": 0.8053439153439153},
+      {"counts": 3, "polarity": "NEG", "panel": "HOST", "top1": 0.3371212121212121, "ci95": [0.18181818181818182, 0.5189393939393939], "pairwise": 0.8815656565656564},
+      {"counts": 3, "polarity": "NEG", "panel": "EXT", "top1": 0.3259259259259259, "ci95": [0.1388888888888889, 0.5222222222222221], "pairwise": 0.7921296296296296},
+      {"counts": 6, "polarity": "POS", "panel": "HOST", "top1": 0.7061224489795918, "ci95": [0.5856632653061224, 0.8204081632653062], "pairwise": 0.9483333333333334},
+      {"counts": 6, "polarity": "POS", "panel": "EXT", "top1": 0.42500000000000004, "ci95": [0.2916666666666667, 0.5643154761904761], "pairwise": 0.8340873015873016},
+      {"counts": 6, "polarity": "NEG", "panel": "HOST", "top1": 0.3804347826086957, "ci95": [0.21086956521739134, 0.5674456521739129], "pairwise": 0.8821980676328502},
+      {"counts": 6, "polarity": "NEG", "panel": "EXT", "top1": 0.3407407407407408, "ci95": [0.16291666666666668, 0.5324537037037035], "pairwise": 0.7919444444444443}
+    ]
+  },
+  "training": {
+    "mirror": {
+      "selected_spectra": 500000,
+      "positive": 250000,
+      "negative": 250000,
+      "timstof": 281931,
+      "both_polarities": true,
+      "epochs": 8,
+      "best_val_loss": 0.3597182035446167
+    },
+    "judge": {
+      "training_spectra": 1571325,
+      "invalid_precursor_values_sanitized": 1683,
+      "epochs": 5,
+      "best_val_retrieval_accuracy": 0.8146874904632568
+    },
+    "prior": {
+      "groups": 1588,
+      "rows": 316558,
+      "features": 35,
+      "np_proxy_rows": 150000
+    },
+    "fusion": {
+      "internal_queries": 500,
+      "ltr_queries": 434,
+      "eval_queries": 2420,
+      "candidate_rows": 241507,
+      "eval_shortlist_recall": 0.9466942148760331,
+      "best_iteration": 4
+    }
+  },
+  "fusion_postrun_audit": {
+    "query_rows": 2920,
+    "unique_query_ids": 2920,
+    "internal_eval_structure_overlap": 0,
+    "internal_eval_truth_key_overlap": 0,
+    "label_cardinality_matches_truth_in_shortlist": true,
+    "duplicate_query_candidate_keys": 0,
+    "model_retrained_after_audit": false
+  },
+  "models": {
+    "mirror": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror/best.ckpt",
+      "sha256": "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4",
+      "base_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_009/models/msg_glacier/best.ckpt",
+      "base_sha256": "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11"
+    },
+    "judge": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge/best.pt",
+      "sha256": "c76ed55f998fb93dba2fdaf6260da5f9176c448ce6e6d324ac5f6b4201cb0225",
+      "base_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/dreams/ssl_model.ckpt",
+      "base_sha256": "4b73da583a4b4e4abef4bb3ab496dc12f716ed484ea0e4066ad45d6952856fef",
+      "base_provenance": "DreaMS self-supervised checkpoint, Zenodo 10997887; no NIST20 head"
+    },
+    "mirror_retry1": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror_retry1/best.ckpt",
+      "sha256": "e9c51a2d16634099f922cc4d62e8c753dada316614619d110ecd70c533ce690a",
+      "base_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/mirror/best.ckpt",
+      "base_sha256": "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4"
+    },
+    "judge_retry1": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge_retry1/best.pt",
+      "sha256": "02bcb943c1284a08c2e37ef682ed5ea7cd429d20935fbf74a55b887cb68f6aa7",
+      "base_path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/judge/best.pt",
+      "base_sha256": "c76ed55f998fb93dba2fdaf6260da5f9176c448ce6e6d324ac5f6b4201cb0225"
+    },
+    "prior_ltr": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1/prior_ltr.txt",
+      "sha256": "6472064057dbf1563441284506355eed0ff3af5bb98bf2561b3d5e0cc79f9b8b"
+    },
+    "np_likeness_proxy": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/prior_v1/np_likeness.txt",
+      "sha256": "c45fa28b9888b0924bd223dbc4ec8b6df234ba068cd8bae0c76dc387c6672568"
+    },
+    "fusion_ltr": {
+      "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/fusion_ltr.txt",
+      "sha256": "63904004cc6f17481cf5102bca7d96b192daf37a711c159feec2709bc52167ce"
+    }
+  },
+  "retries": {
+    "requested_after_original_result": true,
+    "original_results_frozen": true,
+    "kaggle_submissions": 0,
+    "mirror_retry1": {
+      "seed": 17,
+      "learning_rate": 0.000005,
+      "planned_epochs": 4,
+      "completed_epochs": 2,
+      "best_val_loss": 0.3582051,
+      "early_stop_reason": "Validation improvement flattened; fixed ISO gate remained out of reach, avoiding about 14 additional H100-hours.",
+      "iso_results": [
+        {"counts": 3, "panel": "HOST", "top1": 0.6080000000000001, "ci95": [0.508, 0.708], "pairwise": 0.9214666666666667},
+        {"counts": 3, "panel": "EXT", "top1": 0.4000000000000001, "ci95": [0.2799, 0.524], "pairwise": 0.7910666666666667},
+        {"counts": 6, "panel": "HOST", "top1": 0.7, "ci95": [0.5920000000000001, 0.8079999999999998], "pairwise": 0.9493333333333334},
+        {"counts": 6, "panel": "EXT", "top1": 0.436, "ci95": [0.312, 0.564], "pairwise": 0.8074666666666667}
+      ],
+      "c2_results": [
+        {"universe": "full", "panel": "HOST", "mrr": 0.11126780538753607, "ci95": [0.06986492085263006, 0.15381922676046775]},
+        {"universe": "full", "panel": "EXT", "mrr": 0.30699571642228024, "ci95": [0.24105134803800168, 0.3727251901002127]},
+        {"universe": "pool", "panel": "HOST", "mrr": 0.4693492520228435, "ci95": [0.3929770673724229, 0.5436449979025761]},
+        {"universe": "pool", "panel": "EXT", "mrr": 0.5733484521081019, "ci95": [0.5010425787754995, 0.6422073698340227]}
+      ],
+      "gate_passed": false
+    },
+    "judge_retry1": {
+      "seed": 17,
+      "epochs": 3,
+      "shortlist": 100,
+      "best_val_retrieval_accuracy": 0.859375,
+      "c2_results": [
+        {"universe": "full", "panel": "HOST", "mrr": 0.06257218659741495, "ci95": [0.03483274573585035, 0.09398674597779097]},
+        {"universe": "full", "panel": "EXT", "mrr": 0.14996964230883295, "ci95": [0.10738172280096832, 0.19663311716596277]},
+        {"universe": "pool", "panel": "HOST", "mrr": 0.29577502026632857, "ci95": [0.23769747929224258, 0.3572216477319195]},
+        {"universe": "pool", "panel": "EXT", "mrr": 0.43087000241761847, "ci95": [0.36739985573454986, 0.4993385582586744]}
+      ],
+      "gate_passed": false
+    }
+  },
+  "resources": {
+    "gpu_type": "H100",
+    "gpu_hours": 65.1175,
+    "gpu_hours_cap": 150,
+    "peak_concurrent_gpus": 8,
+    "peak_concurrent_gpus_cap": 8,
+    "disk_bytes": 9216143185,
+    "disk_gb_decimal": 9.216143185,
+    "disk_gib": 8.583202199079096,
+    "disk_cap_gb_decimal": 250,
+    "accounting_method": "allocated H100 count multiplied by Slurm elapsed seconds, including failed and cancelled allocations",
+    "gpu_jobs": [
+      {"job_id": 314798, "name": "exp016-iso-base", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 264},
+      {"job_id": 314799, "name": "exp016-b4-iso", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 210},
+      {"job_id": 314818, "name": "exp016-judge", "state": "FAILED", "gpus": 4, "elapsed_seconds": 46},
+      {"job_id": 314819, "name": "exp016-mirror", "state": "COMPLETED", "gpus": 4, "elapsed_seconds": 36577},
+      {"job_id": 314820, "name": "exp016-b3", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 1360},
+      {"job_id": 314821, "name": "exp016-judge-eval", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 804},
+      {"job_id": 314822, "name": "exp016-mirror-iso", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 69},
+      {"job_id": 314824, "name": "exp016-mirror-c2", "state": "FAILED", "gpus": 1, "elapsed_seconds": 44},
+      {"job_id": 314826, "name": "exp016-fusion-judge", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 232},
+      {"job_id": 314827, "name": "exp016-fusion-mirror", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 487},
+      {"job_id": 316319, "name": "exp016-judge", "state": "FAILED", "gpus": 4, "elapsed_seconds": 240},
+      {"job_id": 316336, "name": "exp016-judge", "state": "FAILED", "gpus": 4, "elapsed_seconds": 394},
+      {"job_id": 317112, "name": "exp016-judge-smoke", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 25},
+      {"job_id": 317113, "name": "exp016-mirror-c2", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 1667},
+      {"job_id": 317114, "name": "exp016-judge", "state": "CANCELLED", "gpus": 4, "elapsed_seconds": 148},
+      {"job_id": 317128, "name": "exp016-judge-smoke", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 18},
+      {"job_id": 317129, "name": "exp016-judge", "state": "COMPLETED", "gpus": 4, "elapsed_seconds": 1517},
+      {"job_id": 317154, "name": "exp016-mirror-r1", "state": "CANCELLED", "gpus": 4, "elapsed_seconds": 16595},
+      {"job_id": 317155, "name": "exp016-judge-r1", "state": "COMPLETED", "gpus": 4, "elapsed_seconds": 1115},
+      {"job_id": 317158, "name": "exp016-judge-r1-eval", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 663},
+      {"job_id": 317571, "name": "exp016-mirror-r1-iso", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 74},
+      {"job_id": 317572, "name": "exp016-mirror-r1-c2", "state": "COMPLETED", "gpus": 1, "elapsed_seconds": 1978}
+    ]
+  },
+  "source_manifests": {
+    "large_artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016",
+    "arm_a": "manifests/arm_a.json",
+    "arm_b": "manifests/arm_b.json",
+    "arm_c": "manifests/arm_c.json",
+    "fusion": "manifests/fusion.json",
+    "iso_b1_b3": "manifests/iso_b13_v11.json",
+    "iso_b4": "manifests/iso_b4_glacier_msg_v11.json",
+    "iso_mirror": "manifests/iso_a_mirror_glacier_v11.json",
+    "arm_a_retry1": "manifests/arm_a_retry1.json",
+    "iso_mirror_retry1": "manifests/iso_a_mirror_retry1_v11.json",
+    "arm_b_retry1": "manifests/arm_b_retry1.json"
+  }
+}

@@ -1,0 +1,13 @@
+{
+ "slurm_jobs": 457,
+ "cpu_hours": 981.1,
+ "gpu_hours": 24.43,
+ "gpu_node_days_h100x8": 0.127,
+ "gpu_jobs": 34,
+ "disk_bytes": {
+  "CASMI_Experiment_015": 20109820345,
+  "external_v2": 29690239628
+ },
+ "disk_tb": 0.05,
+ "note": "gpu_hours = GPU-allocated hours (idle GPU time while CPU-bound fingerprinting included)"
+}

@@ -1,0 +1,85 @@
+{
+  "experiment": "exp015",
+  "state": "complete (harness v1.0)",
+  "purpose": "data foundation, validation harness, baselines, class-3 reachability",
+  "kaggle_submissions": 0,
+  "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015",
+  "external_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/external_v2",
+  "download_manifest": "docs/DOWNLOADS_CHAPTER2.md",
+  "identity": {
+    "steps": [
+      "stereo-strip SMILES",
+      "RDKit 2026.03.3 TautomerEnumerator().Canonicalize",
+      "MolToInchiKey[:14]"
+    ],
+    "never_use": "shipped inchikey14 column"
+  },
+  "universe": {
+    "neutral_mass_da": [
+      100,
+      1300
+    ],
+    "window_ppm": 10
+  },
+  "queries": {
+    "neutral_mass_da": [
+      157,
+      1159
+    ],
+    "np_like": true,
+    "adducts": "the 10 test adduct types"
+  },
+  "folds": {
+    "n": 5,
+    "group": "murcko_generic_scaffold",
+    "also": "official_key"
+  },
+  "regimes": [
+    "C1",
+    "C2",
+    "C3-time",
+    "C3-del"
+  ],
+  "c3_time_target_queries": [
+    300,
+    800
+  ],
+  "panels": [
+    "HOST",
+    "EXT",
+    "ISO"
+  ],
+  "spectra_count_settings": [
+    {
+      "mean": 3,
+      "draws": 5
+    },
+    {
+      "mean": 6,
+      "draws": 5
+    }
+  ],
+  "baselines": [
+    "B0 library entropy",
+    "B1 prior only",
+    "B2 fold-trained FP model",
+    "B3 B2+B1",
+    "B4 frozen MSG GLACIER on ISO"
+  ],
+  "milestones": {
+    "harness_v1_c1_c2_b0_b1": "day 3",
+    "full": "day 6-7"
+  },
+  "caps": {
+    "disk_tb": 3,
+    "max_concurrent_gpus": 8,
+    "gpu_node_days": 1,
+    "workers_per_cpu_job": "as allocated"
+  },
+  "forbidden": [
+    "NIST-derived data or weights",
+    "visible test molecule_id or structures",
+    "NC/ND/HMDB records",
+    "Kaggle submissions"
+  ]
+}
