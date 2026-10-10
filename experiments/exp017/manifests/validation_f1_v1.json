@@ -1,0 +1,15 @@
+{
+  "arm": "F1",
+  "execution_path": "fast_commit",
+  "fast_path_decision_checks": {
+    "content": true,
+    "molecule_ids": true,
+    "source_bytes": true
+  },
+  "mirror_smoke": null,
+  "problems": [],
+  "receipt_sha256": "0e299f581e99a03b266e35ddc41685297043d993d11865322d1b57655dae6e34",
+  "rows": 400,
+  "submission_sha256": "fbaa4fc2cbf26b037f8e0ffba466bc0211ac38e754b3e459e8599aa63f39620b",
+  "valid": true
+}
