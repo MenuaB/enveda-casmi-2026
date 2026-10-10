@@ -343,6 +343,8 @@ if sha256(_exp017_m_path) != EXP017_MIRROR_MANIFEST_SHA256:
 EXP017_MIRROR_MANIFEST = json.loads(_exp017_m_path.read_text())
 _exp017_m_files = 0
 for _exp017_rel, _exp017_exp in EXP017_MIRROR_MANIFEST['files'].items():
+    if _exp017_rel == 'dataset-metadata.json':  # Kaggle replaces this upload-metadata file on its own mounts
+        continue
     _exp017_p = EXP017_MIRROR_ROOT / _exp017_rel
     if not _exp017_p.is_file() or _exp017_p.stat().st_size != _exp017_exp['bytes'] or sha256(_exp017_p) != _exp017_exp['sha256']:
         raise RuntimeError(f'EXP017 Mirror asset mismatch: {{_exp017_p}}')
@@ -350,7 +352,7 @@ for _exp017_rel, _exp017_exp in EXP017_MIRROR_MANIFEST['files'].items():
 EXP017_MIRROR_CKPT_SHA256 = EXP017_MIRROR_MANIFEST['checkpoint']['original_sha256']
 if EXP017_MIRROR_CKPT_SHA256 != '7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4':
     raise RuntimeError('EXP017 Mirror source checkpoint SHA is not the EXP016 best.ckpt')
-print('EXP017 Mirror dataset verified', _exp017_m_files, 'files')
+print('EXP017 Mirror dataset verified', _exp017_m_files, 'files (dataset-metadata.json is Kaggle-managed and excluded)')
 '''
 
 

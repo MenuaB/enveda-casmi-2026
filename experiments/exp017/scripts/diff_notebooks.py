@@ -17,6 +17,9 @@ def main() -> None:
     smoke_cells = []
     for i in differing:
         x, y = "".join(a["cells"][i]["source"]), "".join(b["cells"][i]["source"])
+        if "verify the private Mirror dataset" in x and "verify the private Mirror dataset" in y:
+            smoke_cells.append(i)  # dataset-mount verification cell (not scientific code)
+            continue
         if "EXP017 Mirror smoke" in x and "EXP017 Mirror smoke" in y:
             smoke_cells.append(i)  # fast-commit-only cell (never executed by a full-path rehearsal)
             continue

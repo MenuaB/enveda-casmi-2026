@@ -25,7 +25,7 @@
   "kernel": "menoobedrosian/exp017-f3",
   "metadata_sha256": "ef8728fa9853673cc2bd8c80d35c09a29945da71903a3d94109e92b8916165f5",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/final/f3/exp017_f3.ipynb",
-  "notebook_sha256": "f4892cad19d9812e58232156cf8e8d7243cef621ef4229c6ed915f98a4debc57",
+  "notebook_sha256": "ec4b1b2e9791c36f5d5295c39e90d5ec05792e12cf9db9241ca17ee4fc0cdf91",
   "ported_blocks": {
     "cell15_BASE_ICE": {
       "chars": 102,
