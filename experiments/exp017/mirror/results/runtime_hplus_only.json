@@ -1,0 +1,103 @@
+{
+ "tag": "hplus_only",
+ "wall_s_run_gl": 360.6,
+ "extra_args": "--adducts [M+H]+",
+ "budget_s": 3000.0,
+ "meta": {
+  "model": "mirror",
+  "runner": "exp017-mirror-v1",
+  "status": "ok",
+  "n_mols": 400,
+  "n_mols_scored": 366,
+  "n_mols_covered": 366,
+  "n_cands": 26215,
+  "n_scored": 24054,
+  "errors": [],
+  "rdkit": "2025.03.6",
+  "torch": "2.11.0+cu128",
+  "device": "cuda",
+  "adducts_supported": [
+   "[M+H]+"
+  ],
+  "adducts_trained_exp016": [
+   "[M+H]+"
+  ],
+  "t_load": 11.29,
+  "batching": "atoms",
+  "bs": 32,
+  "chunk_jobs": 3000,
+  "deterministic": true,
+  "n_pred": 48943,
+  "n_pred_fail": 0,
+  "n_feat_fail": 0,
+  "n_pred_cache_hits": 1967,
+  "t_pred": 329.35,
+  "t_feat": 262.97,
+  "t_gpu": 64.64,
+  "t_post": 1.52,
+  "n_bad_smiles": 0,
+  "pred_per_s": 148.61,
+  "bs_final": 32,
+  "max_mem_gb": 0.34,
+  "seconds": 357.12,
+  "log_tail": [
+   "[gl     0.3s] no wheel dir found; reusing the existing site /mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/runs/final_full_v2/ice_site",
+   "[gl     0.3s] stubbed (absent) modules: ['pygmtools', 'h5py', 'multiprocess']",
+   "[gl    11.3s] Mirror loaded: 15,108,154 params EXP016 Mirror = ms-pred GLACIER fine-tuned on both polarities from the MassSpecGym checkpoint sha256 5a47cecca707d3abd5a",
+   "[gl    11.3s] model loaded on cuda (rdkit 2025.03.6, torch 2.11.0+cu128, numba True, threads 8)",
+   "[gl    38.4s] chunk: 27 mols 3068 jobs 26.3s (27/366 covered mols scored)",
+   "[gl    56.6s] chunk: 19 mols 3028 jobs 17.6s (46/366 covered mols scored)",
+   "[gl    77.5s] chunk: 24 mols 3023 jobs 20.3s (70/366 covered mols scored)",
+   "[gl    95.5s] chunk: 19 mols 3047 jobs 17.5s (89/366 covered mols scored)",
+   "[gl   117.7s] chunk: 23 mols 3032 jobs 21.6s (112/366 covered mols scored)",
+   "[gl   139.9s] chunk: 20 mols 3202 jobs 21.5s (132/366 covered mols scored)",
+   "[gl   159.9s] chunk: 20 mols 3040 jobs 19.4s (152/366 covered mols scored)",
+   "[gl   179.1s] chunk: 21 mols 3175 jobs 18.7s (173/366 covered mols scored)",
+   "[gl   198.0s] chunk: 21 mols 3006 jobs 18.4s (194/366 covered mols scored)",
+   "[gl   218.3s] chunk: 22 mols 3092 jobs 19.7s (216/366 covered mols scored)",
+   "[gl   241.4s] chunk: 24 mols 3155 jobs 22.4s (240/366 covered mols scored)",
+   "[gl   261.9s] chunk: 24 mols 3056 jobs 19.9s (264/366 covered mols scored)",
+   "[gl   284.4s] chunk: 23 mols 3059 jobs 21.6s (287/366 covered mols scored)",
+   "[gl   305.7s] chunk: 22 mols 3010 jobs 20.6s (309/366 covered mols scored)",
+   "[gl   324.8s] chunk: 22 mols 3070 jobs 18.5s (331/366 covered mols scored)",
+   "[gl   343.7s] chunk: 22 mols 3015 jobs 18.4s (353/366 covered mols scored)",
+   "[gl   357.1s] chunk: 13 mols 1832 jobs 13.0s (366/366 covered mols scored)"
+  ],
+  "n_spectra": 1213,
+  "n_spectra_covered": 959,
+  "n_spectra_unsupported": 254,
+  "n_spectra_empty": 0,
+  "n_spectra_bad": 0,
+  "unsupported_adducts": {
+   "[M+Na]+": 22,
+   "[M-H]-": 193,
+   "[M+CH2O2-H]-": 31,
+   "[M+NH4]+": 4,
+   "[M+K]+": 2,
+   "[M+Cl]-": 2
+  },
+  "by_adduct": {
+   "[M+H]+": {
+    "n_spectra": 959,
+    "n_mols_covered": 366,
+    "n_mols_scored": 366,
+    "n_cands_scored": 24054
+   }
+  },
+  "by_polarity": {
+   "positive": {
+    "n_spectra": 959,
+    "n_mols_covered": 366,
+    "n_mols_scored": 366,
+    "n_cands_scored": 24054
+   }
+  },
+  "instrument_tokens": {
+   "QTOF": 959
+  },
+  "n_ce_nan_filled": 0,
+  "n_ce_clipped": 0
+ },
+ "n_mols_with_any_score": 366,
+ "n_nonnull": 24054
+}

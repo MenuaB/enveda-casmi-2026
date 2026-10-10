@@ -1,0 +1,291 @@
+{
+ "fixture": "visible test.parquet (400 molecules, 1213 spectra), candidate lists of final_full_v2/ice_in.json in item order, items via fuse.build_ice_input(covered_only=False)",
+ "driver": "gl_fuse.run_gl(PKG, items, device=\"cuda\", budget_s=3000, site=ice_site)  (RDKit 2025.3.6 site, production defaults: atoms batching, deterministic, bs 32, chunk 3000)",
+ "gpu": "H100 80GB (local)",
+ "plan": {
+  "n_items": 400,
+  "n_cands": 26215,
+  "n_spectra": 1213,
+  "unsupported_adducts": {
+   "[M+CH2O2-H]-": 31
+  },
+  "n_mols_covered": 398,
+  "covered_spectra_by_adduct": {
+   "[M+H]+": 959,
+   "[M+Na]+": 22,
+   "[M-H]-": 193,
+   "[M+NH4]+": 4,
+   "[M+K]+": 2,
+   "[M+Cl]-": 2
+  },
+  "covered_spectra_by_polarity": {
+   "positive": 987,
+   "negative": 195
+  },
+  "mols_by_adduct": {
+   "[M+H]+": 366,
+   "[M+Na]+": 16,
+   "[M-H]-": 109,
+   "[M+NH4]+": 3,
+   "[M+K]+": 1,
+   "[M+Cl]-": 1
+  },
+  "cands_by_adduct": {
+   "[M+H]+": 24054,
+   "[M+Na]+": 1064,
+   "[M-H]-": 7003,
+   "[M+NH4]+": 218,
+   "[M+K]+": 79,
+   "[M+Cl]-": 73
+  },
+  "n_mol_cand_pairs_all_supported": 26090,
+  "n_mol_cand_pairs_with_hplus": 24054,
+  "n_unique_jobs_all_supported": 61853,
+  "n_unique_jobs_hplus_only": 48943,
+  "n_unique_canonical_smiles": 24885,
+  "champion_glacier": {
+   "n_mols": 366,
+   "n_cands": 24054,
+   "n_pred": 48943,
+   "t_pred": 336.73,
+   "seconds": 365.63,
+   "pred_per_s": 145.35,
+   "device": "H100 (local rehearsal)"
+  },
+  "champion_glacier_kaggle_T4": {
+   "n_mols": 366,
+   "n_cands": 24041,
+   "n_pred": 48897,
+   "t_pred": 508.99,
+   "seconds": 545.89,
+   "pred_per_s": 96.07,
+   "device": "cuda"
+  }
+ },
+ "mirror_all_supported_adducts": {
+  "wall_s_run_gl": 470.8,
+  "meta": {
+   "model": "mirror",
+   "runner": "exp017-mirror-v1",
+   "status": "ok",
+   "n_mols": 400,
+   "n_mols_scored": 398,
+   "n_mols_covered": 398,
+   "n_cands": 26215,
+   "n_scored": 26090,
+   "errors": [],
+   "rdkit": "2025.03.6",
+   "torch": "2.11.0+cu128",
+   "device": "cuda",
+   "adducts_trained_exp016": [
+    "[M+H]+",
+    "[M+Na]+",
+    "[M+K]+",
+    "[M+NH4]+",
+    "[M-H2O+H]+",
+    "[M]+",
+    "[M-H]-",
+    "[M+Cl]-"
+   ],
+   "t_load": 11.51,
+   "batching": "atoms",
+   "bs": 32,
+   "chunk_jobs": 3000,
+   "deterministic": true,
+   "n_pred": 61853,
+   "n_pred_fail": 0,
+   "n_feat_fail": 0,
+   "n_pred_cache_hits": 2098,
+   "t_pred": 437.57,
+   "t_feat": 353.77,
+   "t_gpu": 81.59,
+   "t_post": 1.94,
+   "n_bad_smiles": 0,
+   "pred_per_s": 141.36,
+   "bs_final": 32,
+   "max_mem_gb": 0.35,
+   "seconds": 467.17,
+   "n_spectra": 1213,
+   "n_spectra_covered": 1182,
+   "n_spectra_unsupported": 31,
+   "n_spectra_empty": 0,
+   "n_spectra_bad": 0,
+   "unsupported_adducts": {
+    "[M+CH2O2-H]-": 31
+   },
+   "by_adduct": {
+    "[M+H]+": {
+     "n_spectra": 959,
+     "n_mols_covered": 366,
+     "n_mols_scored": 366,
+     "n_cands_scored": 24054
+    },
+    "[M+Na]+": {
+     "n_spectra": 22,
+     "n_mols_covered": 16,
+     "n_mols_scored": 16,
+     "n_cands_scored": 1064
+    },
+    "[M-H]-": {
+     "n_spectra": 193,
+     "n_mols_covered": 109,
+     "n_mols_scored": 109,
+     "n_cands_scored": 7003
+    },
+    "[M+NH4]+": {
+     "n_spectra": 4,
+     "n_mols_covered": 3,
+     "n_mols_scored": 3,
+     "n_cands_scored": 218
+    },
+    "[M+K]+": {
+     "n_spectra": 2,
+     "n_mols_covered": 1,
+     "n_mols_scored": 1,
+     "n_cands_scored": 79
+    },
+    "[M+Cl]-": {
+     "n_spectra": 2,
+     "n_mols_covered": 1,
+     "n_mols_scored": 1,
+     "n_cands_scored": 73
+    }
+   },
+   "by_polarity": {
+    "positive": {
+     "n_spectra": 987,
+     "n_mols_covered": 373,
+     "n_mols_scored": 373,
+     "n_cands_scored": 24565
+    },
+    "negative": {
+     "n_spectra": 195,
+     "n_mols_covered": 110,
+     "n_mols_scored": 110,
+     "n_cands_scored": 7076
+    }
+   },
+   "instrument_tokens": {
+    "QTOF": 1182
+   },
+   "n_ce_nan_filled": 0,
+   "n_ce_clipped": 0
+  }
+ },
+ "mirror_hplus_only_(champion_glacier_candidate_set)": {
+  "wall_s_run_gl": 360.6,
+  "meta": {
+   "model": "mirror",
+   "runner": "exp017-mirror-v1",
+   "status": "ok",
+   "n_mols": 400,
+   "n_mols_scored": 366,
+   "n_mols_covered": 366,
+   "n_cands": 26215,
+   "n_scored": 24054,
+   "errors": [],
+   "rdkit": "2025.03.6",
+   "torch": "2.11.0+cu128",
+   "device": "cuda",
+   "adducts_trained_exp016": [
+    "[M+H]+"
+   ],
+   "t_load": 11.29,
+   "batching": "atoms",
+   "bs": 32,
+   "chunk_jobs": 3000,
+   "deterministic": true,
+   "n_pred": 48943,
+   "n_pred_fail": 0,
+   "n_feat_fail": 0,
+   "n_pred_cache_hits": 1967,
+   "t_pred": 329.35,
+   "t_feat": 262.97,
+   "t_gpu": 64.64,
+   "t_post": 1.52,
+   "n_bad_smiles": 0,
+   "pred_per_s": 148.61,
+   "bs_final": 32,
+   "max_mem_gb": 0.34,
+   "seconds": 357.12,
+   "n_spectra": 1213,
+   "n_spectra_covered": 959,
+   "n_spectra_unsupported": 254,
+   "n_spectra_empty": 0,
+   "n_spectra_bad": 0,
+   "unsupported_adducts": {
+    "[M+Na]+": 22,
+    "[M-H]-": 193,
+    "[M+CH2O2-H]-": 31,
+    "[M+NH4]+": 4,
+    "[M+K]+": 2,
+    "[M+Cl]-": 2
+   },
+   "by_adduct": {
+    "[M+H]+": {
+     "n_spectra": 959,
+     "n_mols_covered": 366,
+     "n_mols_scored": 366,
+     "n_cands_scored": 24054
+    }
+   },
+   "by_polarity": {
+    "positive": {
+     "n_spectra": 959,
+     "n_mols_covered": 366,
+     "n_mols_scored": 366,
+     "n_cands_scored": 24054
+    }
+   },
+   "instrument_tokens": {
+    "QTOF": 959
+   },
+   "n_ce_nan_filled": 0,
+   "n_ce_clipped": 0
+  }
+ },
+ "ratios_vs_champion_glacier_set": {
+  "mol_cand_pairs_scored": [
+   26090,
+   24054,
+   1.0846
+  ],
+  "unique_jobs": [
+   61853,
+   48943,
+   1.2638
+  ],
+  "covered_spectra": [
+   1182,
+   959,
+   1.2325
+  ],
+  "runner_seconds": [
+   467.17,
+   357.12,
+   1.308
+  ]
+ },
+ "t4_projection": {
+  "empirical_ratio_champion_glacier_kaggle_T4_over_local_H100": [
+   1.493,
+   1.581
+  ],
+  "A_empirical_seconds": [
+   697,
+   738
+  ],
+  "B_conservative_seconds": {
+   "formula": "cpu_part*1.58 + gpu_part*(4..6)",
+   "cpu_part_s": 385.3,
+   "gpu_part_s": 81.6,
+   "range": [
+    935,
+    1098
+   ]
+  },
+  "C_pessimistic_all_x6_seconds": 2803,
+  "budget_s_recommended": 4000,
+  "derivation": "The H100 run is CPU-bound (featurisation 81 % of the prediction time, GPU forward 19 %), so a T4 6x slowdown of the whole run is a strict upper bound; the champion GLACIER stage (same architecture/code path, same 48.9k jobs) measured 545.9 s / 577.9 s on the Kaggle T4 vs 365.6 s on the local H100 = 1.49-1.58x. Projection A applies that ratio to the Mirror full-set run; B applies the instructed 4-6x to the GPU part only (CPU part scaled by the measured 1.58x); C scales everything by 6."
+ }
+}

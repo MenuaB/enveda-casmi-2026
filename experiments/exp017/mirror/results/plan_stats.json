@@ -1,0 +1,60 @@
+{
+ "n_items": 400,
+ "n_cands": 26215,
+ "n_spectra": 1213,
+ "unsupported_adducts": {
+  "[M+CH2O2-H]-": 31
+ },
+ "n_mols_covered": 398,
+ "covered_spectra_by_adduct": {
+  "[M+H]+": 959,
+  "[M+Na]+": 22,
+  "[M-H]-": 193,
+  "[M+NH4]+": 4,
+  "[M+K]+": 2,
+  "[M+Cl]-": 2
+ },
+ "covered_spectra_by_polarity": {
+  "positive": 987,
+  "negative": 195
+ },
+ "mols_by_adduct": {
+  "[M+H]+": 366,
+  "[M+Na]+": 16,
+  "[M-H]-": 109,
+  "[M+NH4]+": 3,
+  "[M+K]+": 1,
+  "[M+Cl]-": 1
+ },
+ "cands_by_adduct": {
+  "[M+H]+": 24054,
+  "[M+Na]+": 1064,
+  "[M-H]-": 7003,
+  "[M+NH4]+": 218,
+  "[M+K]+": 79,
+  "[M+Cl]-": 73
+ },
+ "n_mol_cand_pairs_all_supported": 26090,
+ "n_mol_cand_pairs_with_hplus": 24054,
+ "n_unique_jobs_all_supported": 61853,
+ "n_unique_jobs_hplus_only": 48943,
+ "n_unique_canonical_smiles": 24885,
+ "champion_glacier": {
+  "n_mols": 366,
+  "n_cands": 24054,
+  "n_pred": 48943,
+  "t_pred": 336.73,
+  "seconds": 365.63,
+  "pred_per_s": 145.35,
+  "device": "H100 (local rehearsal)"
+ },
+ "champion_glacier_kaggle_T4": {
+  "n_mols": 366,
+  "n_cands": 24041,
+  "n_pred": 48897,
+  "t_pred": 508.99,
+  "seconds": 545.89,
+  "pred_per_s": 96.07,
+  "device": "cuda"
+ }
+}
