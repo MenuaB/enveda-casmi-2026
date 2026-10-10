@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -16,7 +17,20 @@ def main() -> None:
     for i in differing:
         x, y = "".join(a["cells"][i]["source"]), "".join(b["cells"][i]["source"])
         pattern = r'EXP017_ASSET_MANIFEST_SHA256 = "[0-9a-f]{64}"'
-        if re.sub(pattern, "X", x) != re.sub(pattern, "X", y):
+
+        def norm(text: str) -> str:
+            text = re.sub(pattern, "X", text)
+
+            def canon(match):
+                expr = match.group(1).strip()
+                if expr.startswith("set(") and expr.endswith(")"):
+                    expr = expr[4:-1]
+                return "MIRROR_ADDUCTS = " + repr(sorted(ast.literal_eval(expr)))
+
+            # a set literal's element order is not semantic (older builds used repr(set(...)))
+            return re.sub(r"MIRROR_ADDUCTS = (.*?)(?=   #)", canon, text)
+
+        if norm(x) != norm(y):
             raise SystemExit(f"cell {i} differs beyond the fixture manifest constant")
     print(json.dumps({"differing_cells": differing, "only_manifest_constant_differs": True}))
 

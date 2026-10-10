@@ -496,7 +496,7 @@ def build(arm: str, assets_dir: Path, out_dir: Path, mirror_manifest: Path | Non
             raise RuntimeError("F3 needs the Mirror package manifest")
         runner = (mirror_manifest.parent / "gl_runner.py").read_text()
         trained = ast.literal_eval(runner.split("TRAINED_ADDUCTS = ", 1)[1].split("\n", 1)[0])
-        cells[15] = build_f3_stage(cells[15], mirror_budget_s, repr(set(trained)))
+        cells[15] = build_f3_stage(cells[15], mirror_budget_s, f"set({sorted(trained)!r})")
     cells[15] = cells[15].rstrip("\n") + "\n" + stage_dump_hook()
     ast.parse(cells[15])
     for i in (8, 13, 15, 17, 19):
