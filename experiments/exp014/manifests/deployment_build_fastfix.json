@@ -1,0 +1,34 @@
+{
+  "asset_bytes": 4889269,
+  "asset_manifest_sha256": "c7405fc205bc3e2d5d61600318146366bf62ecaf83d48063494491d85470da17",
+  "builds": [
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/d-top1",
+      "kernel": "menoobedrosian/exp014-probe-d-top1",
+      "metadata_sha256": "411e78860c655097d74f4555bc847ef104859e9b3456d0ecc5a13bba3f27631c",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/d-top1/exp014_probe.ipynb",
+      "notebook_sha256": "fb824452d854392edcd63ce3fd0e4bdbfec84977908560e55f98587ccf90d0d7",
+      "probe": "D-TOP1"
+    },
+    {
+      "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/e-libgate",
+      "kernel": "menoobedrosian/exp014-probe-e-libgate",
+      "metadata_sha256": "d856f89c0bf63763c249fe27ec7702d404b9f187839db6f40312e6d0755b83e2",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/e-libgate/exp014_probe.ipynb",
+      "notebook_sha256": "8a55fa9c6ee76a1d2865d7837232b8881ff941abfda6c206b9e90969d20a2845",
+      "probe": "E-LIBGATE"
+    }
+  ],
+  "expected_fixture": {
+    "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+    "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+    "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+    "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+  },
+  "experiment": "EXP014",
+  "fastpath_module_sha256": "66abd29db82a327bf19238c75d778aa98278190289413387ab0443da8adab5e9",
+  "normalized_notebook_sha256": "c88cafdfbe5f02410f83208eb244e9d1917f1806c6913b574e22af1b0745b091",
+  "probe_module_sha256": "ee6ed4ca0daffc57a00ea41b6490228ad7959066a6bcd8cfad4fce8c9e23ed16",
+  "source_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/control/exp013_parent_control.ipynb",
+  "source_notebook_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293"
+}
