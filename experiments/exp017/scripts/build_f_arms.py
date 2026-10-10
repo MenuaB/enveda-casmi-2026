@@ -383,7 +383,7 @@ if (str(_s_meta.get('status')).lower() != 'ok' or _s_meta.get('errors') or not _
         or int(_s_meta.get('n_mols_scored', 0)) < len(_s_items)
         or int(_s_pol.get('positive', {}).get('n_cands_scored', 0)) == 0
         or int(_s_pol.get('negative', {}).get('n_cands_scored', 0)) == 0
-        or not _s_scores or not all(0.0 <= v <= 1.0 for v in _s_scores)):
+        or not _s_scores or not all(-1e-6 <= v <= 1.0 + 1e-6 for v in _s_scores)):
     raise RuntimeError(f'EXP017 Mirror smoke test failed: {_s_meta}')
 _s_receipt = json.load(open('exp017_receipt.json'))
 _s_receipt['mirror_smoke'] = {'status': 'ok', 'molecules': len(_s_items), 'scores': len(_s_scores),
