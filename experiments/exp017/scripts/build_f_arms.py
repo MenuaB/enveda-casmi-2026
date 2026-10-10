@@ -266,6 +266,14 @@ except Exception as _dump_error:
 '''
 
 
+
+def src_ctrl_site_snippet(cell15: str) -> str:
+    start = cell15.index("# Kaggle changed its base interpreter from CPython 3.12 to 3.13 after EXP012.")
+    end_marker = "print('EXP013 forward dependency', EXP013_FORWARD_SITE_REPAIR)\n"
+    end = cell15.index(end_marker) + len(end_marker)
+    return cell15[start:end]
+
+
 # --------------------------------------------------------------------------------------- guard ---
 def guard_cell(arm: str, assets_manifest_sha: str, fixture_file: str) -> str:
     dataset = fixture_dataset(arm)
@@ -344,6 +352,47 @@ if EXP017_MIRROR_CKPT_SHA256 != '7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b
     raise RuntimeError('EXP017 Mirror source checkpoint SHA is not the EXP016 best.ckpt')
 print('EXP017 Mirror dataset verified', _exp017_m_files, 'files')
 '''
+
+
+def mirror_smoke_cell(site_snippet: str) -> str:
+    """Fast-commit only: exercise the Mirror stage on a tiny generic item set so Kaggle-side problems
+    (mount layout, LinSATNet on the T4, py3.13) surface at commit time, not at hidden scoring.
+    Uses generic molecules as candidates, never test structures, and never feeds the submission."""
+    body = site_snippet.rstrip("\n") + """
+
+import gc
+_s_ice_pkg = os.path.dirname(find('casmi26-iceberg/**/ice_runner.py'))
+sys.path.append(_s_ice_pkg)
+import fuse as _s_ice_fuse
+sys.path.append(os.path.dirname(find('casmi26-glacier/**/gl_runner.py')))
+import gl_fuse as _s_gl_fuse
+_s_pkg = os.path.dirname(find('%(dataset)s/**/gl_runner.py'))
+_SMOKE_CANDS = ['CN1C=NC2=C1C(=O)N(C(=O)N2C)C', 'CC(=O)OC1=CC=CC=C1C(=O)O', 'CC(C)CC1=CC=C(C=C1)C(C)C(=O)O',
+                'OC(=O)C1=CC=CC=C1O', 'C1=CC=C2C(=C1)C=CC=C2', 'CCO']
+_s_pos = te[te.adduct == '[M+H]+'].molecule_id.drop_duplicates().tolist()[:2]
+_s_neg = te[te.adduct == '[M-H]-'].molecule_id.drop_duplicates().tolist()[:2]
+_s_items = _s_ice_fuse.build_ice_input(te, {m: list(_SMOKE_CANDS) for m in _s_pos + _s_neg}, covered_only=False)
+_s_items = [dict(it, spectra=[s for s in it['spectra'] if s.get('adduct') in ('[M+H]+', '[M-H]-')]) for it in _s_items]
+_s_out = _s_gl_fuse.run_gl(_s_pkg, _s_items, workdir='/kaggle/working/mirror_smoke', device='cuda', budget_s=240,
+                           site='/kaggle/working/ice_site', wheels=os.path.join(_s_ice_pkg, 'wheels'),
+                           extra_args=['--adducts', 'trained'])
+_s_meta = json.load(open('/kaggle/working/mirror_smoke/gl_out.json.meta.json'))
+_s_scores = [v for row in _s_out.values() for v in row.values() if v is not None]
+_s_pol = _s_meta.get('by_polarity', {})
+if (str(_s_meta.get('status')).lower() != 'ok' or _s_meta.get('errors') or not _s_pos or not _s_neg
+        or int(_s_meta.get('n_mols_scored', 0)) < len(_s_items)
+        or int(_s_pol.get('positive', {}).get('n_cands_scored', 0)) == 0
+        or int(_s_pol.get('negative', {}).get('n_cands_scored', 0)) == 0
+        or not _s_scores or not all(0.0 <= v <= 1.0 for v in _s_scores)):
+    raise RuntimeError(f'EXP017 Mirror smoke test failed: {_s_meta}')
+_s_receipt = json.load(open('exp017_receipt.json'))
+_s_receipt['mirror_smoke'] = {'status': 'ok', 'molecules': len(_s_items), 'scores': len(_s_scores),
+                             'by_polarity': _s_pol, 'seconds': _s_meta.get('seconds'), 'rdkit': _s_meta.get('rdkit'),
+                             'device': _s_meta.get('device')}
+json.dump(_s_receipt, open('exp017_receipt.json', 'w'), indent=2, sort_keys=True)
+print('EXP017 Mirror smoke ok', _s_receipt['mirror_smoke'])
+""" % {"dataset": MIRROR_DATASET}
+    return "if EXP017_FAST_COMMIT:\n" + "".join("    " + line if line.strip() else line for line in body.splitlines(keepends=True))
 
 
 def receipt_cell(arm: str, ported: dict, v18_info: dict) -> str:
@@ -475,12 +524,16 @@ def build(arm: str, assets_dir: Path, out_dir: Path, mirror_manifest: Path | Non
             if arm == "F3":
                 if mirror_manifest is None:
                     raise RuntimeError("F3 needs the Mirror package manifest")
-                new_cells.append(code_cell(indent_guarded(mirror_dataset_cell(digest(mirror_manifest)), "EXP017_FAST_COMMIT")))
+                # runs on BOTH paths: verifies the dataset mount layout/hashes at commit time as well
+                new_cells.append(code_cell(mirror_dataset_cell(digest(mirror_manifest))))
+                snippet = src_ctrl_site_snippet(cells[15])
+                new_cells.append(code_cell(mirror_smoke_cell(snippet)))
     # wrap every code cell after the guard (and the Mirror verification cell) in the fast-path switch
     out_cells, past_guard = [], False
     for cell in new_cells:
         text = src(cell)
-        if cell["cell_type"] == "code" and past_guard and not text.startswith("if not EXP017_FAST_COMMIT:"):
+        exempt = text.startswith(("if not EXP017_FAST_COMMIT:", "if EXP017_FAST_COMMIT:", "# EXP017 F3: verify the private Mirror dataset"))
+        if cell["cell_type"] == "code" and past_guard and not exempt:
             cell = code_cell(indent_guarded(text, "EXP017_FAST_COMMIT"))
         if cell["cell_type"] == "code" and "EXP017_EXPECTED_FIXTURE" in text:
             past_guard = True
