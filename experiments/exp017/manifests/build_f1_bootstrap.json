@@ -1,0 +1,71 @@
+{
+  "arm": "F1",
+  "base_notebook_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293",
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-models-v2",
+    "menoobedrosian/exp013-pinned-popularity-prior-v1",
+    "prvsiyan/casmi26-ranker-features",
+    "megayak/casmi26-simulated-ranker-rows",
+    "ahmedberatozer/casmi26-fpnet-full1",
+    "ahmedberatozer/casmi26-glacier",
+    "ahmedberatozer/casmi26-iceberg",
+    "ahmedberatozer/casmi26-pubchem-tier",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v3-models",
+    "ahmedberatozer/casmi26-v4b-models",
+    "prvsiyan/chebi-lipidmaps-casmi26",
+    "prvsiyan/coconut-casmi26-candidates",
+    "metric/rdkit-2026-3-3-wheel",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "menoobedrosian/exp017-fixture-f1"
+  ],
+  "fixture_manifest_sha256": "c3adcf57ea41319a945bfbd6108ee2f7f6a76825d43475db897cf5179b4b7b23",
+  "folder": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/bootstrap/f1",
+  "kernel": "menoobedrosian/exp017-f1",
+  "metadata_sha256": "b1b181252b40ea5592e6d2c215336a0f091b971615aec9666e1c4eb014979709",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/bootstrap/f1/exp017_f1.ipynb",
+  "notebook_sha256": "fbd476a27d6931d793fbfbfccc9b234dc6c8e1bdc3e51bba79f704ca6caa3585",
+  "ported_blocks": {
+    "cell15_BASE_ICE": {
+      "chars": 102,
+      "sha256": "b9ca2f6bf99255beccc99a9e9831bb12749035ed1264fd5ac333c08e5ecb85c3"
+    },
+    "cell17_or_condition": {
+      "chars": 511,
+      "sha256": "a08ca36a51b1a3aa2517af9249c18e8c9449fad89e6dc13be89b0e92b6c00eb9"
+    },
+    "cell17_promotion_block": {
+      "chars": 2042,
+      "sha256": "a78c455d358e237eeab17fa0b3dda4359f92032c6c8029ef12d444672d49c747"
+    },
+    "cell19_CELL19_ICE_header": {
+      "chars": 470,
+      "sha256": "a940dc933a26a9e8d7c8e65ab7f47df0dfa2b6eba494bf2d844e84b8d2deb626"
+    },
+    "cell19_gl_rerank": {
+      "chars": 134,
+      "sha256": "e3abe5af9b226aabea4dcc9b132aaf16b0cdf4116c137ae21be7aa3106cfaaa0"
+    },
+    "cell19_ice_rerank": {
+      "chars": 117,
+      "sha256": "68b801c223e026eb007637126b8540071802d53fc69e7d5064b7b397448ad69d"
+    },
+    "cell8_runner_S_top_pop": {
+      "chars": 43,
+      "sha256": "6856212bca81bb130af862c9989828f4a8e46f3bc45c4fb083e54bbb0c8dc6f7"
+    },
+    "cell8_v17_patch:diag['n_listed'] = len(out)": {
+      "chars": 139,
+      "sha256": "10b1802ddb6bfdfc5bb34fccedbe9109964273fcd0837e0a138ff06fe4112a71"
+    },
+    "cell8_v17_patch:out, out_s, out_k, seen = [], [], [], se": {
+      "chars": 70,
+      "sha256": "801f2b37ac00f79ddc989d7c2a45b837ab458e27e6184c58e5785dcc61420cbe"
+    },
+    "cell8_v17_patch:out.append(smis[idx[j]]); out_s.append(f": {
+      "chars": 140,
+      "sha256": "35603e540776193290e37c0ab6652d838939f81a7aacb5100444a3df24712e8d"
+    }
+  },
+  "v18_source_sha256": "125f1850e10272cadbb58f6954fae00bf478a9a47529be4456731ad8328f21d4"
+}

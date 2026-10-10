@@ -225,7 +225,7 @@ try:
     GL_PKG = os.path.dirname(find('casmi26-glacier/**/gl_runner.py'))      # gl_fuse (run_gl / rerank_multi) only
     sys.path.append(GL_PKG)
     import gl_fuse
-    MIRROR_PKG = os.path.dirname(find('{MIRROR_DATASET}/**/gl_runner.py'))
+    MIRROR_PKG = str(EXP017_MIRROR_ROOT)      # verified by the Mirror dataset cell (find() only routes the champion's datasets)
     MIRROR_MANIFEST = json.load(open(os.path.join(MIRROR_PKG, 'MANIFEST.json')))
     MIRROR_ADDUCTS = {mirror_adducts_expr}   # the 8 adducts with EXP016 training data (== runner TRAINED_ADDUCTS)
     gc.collect(); torch.cuda.empty_cache()
@@ -366,7 +366,7 @@ sys.path.append(_s_ice_pkg)
 import fuse as _s_ice_fuse
 sys.path.append(os.path.dirname(find('casmi26-glacier/**/gl_runner.py')))
 import gl_fuse as _s_gl_fuse
-_s_pkg = os.path.dirname(find('%(dataset)s/**/gl_runner.py'))
+_s_pkg = str(EXP017_MIRROR_ROOT)
 _SMOKE_CANDS = ['CN1C=NC2=C1C(=O)N(C(=O)N2C)C', 'CC(=O)OC1=CC=CC=C1C(=O)O', 'CC(C)CC1=CC=C(C=C1)C(C)C(=O)O',
                 'OC(=O)C1=CC=CC=C1O', 'C1=CC=C2C(=C1)C=CC=C2', 'CCO']
 _s_pos = te[te.adduct == '[M+H]+'].molecule_id.drop_duplicates().tolist()[:2]
@@ -391,7 +391,7 @@ _s_receipt['mirror_smoke'] = {'status': 'ok', 'molecules': len(_s_items), 'score
                              'device': _s_meta.get('device')}
 json.dump(_s_receipt, open('exp017_receipt.json', 'w'), indent=2, sort_keys=True)
 print('EXP017 Mirror smoke ok', _s_receipt['mirror_smoke'])
-""" % {"dataset": MIRROR_DATASET}
+"""
     return "if EXP017_FAST_COMMIT:\n" + "".join("    " + line if line.strip() else line for line in body.splitlines(keepends=True))
 
 

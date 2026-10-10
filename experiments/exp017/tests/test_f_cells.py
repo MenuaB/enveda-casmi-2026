@@ -213,3 +213,23 @@ def test_receipt_cell_runs_on_a_complete_namespace():
     assert receipt["arm"] == "F1" and receipt["config"]["BASE_ICE"] is False and receipt["fusion"] == {
         "top1_changed": 3, "reordered_top25": 4}
     assert receipt["v18_source_sha256"].startswith("125f1850")
+
+
+# ---- find() routing (a regression for the first F3 rehearsal failure) ---------------------------------------
+def _find_routes_from_cell2() -> dict:
+    cell2 = next(c for c in cells() if "_FIND_ROUTE = {" in c)
+    tree = ast.parse(cell2)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "_FIND_ROUTE":
+            return ast.literal_eval(node.value)
+    raise AssertionError("_FIND_ROUTE not found")
+
+
+def test_every_find_pattern_has_a_declared_route():
+    import re
+    routes = _find_routes_from_cell2()
+    for notebook in [BUILD] + [p for p in (BUILD.parent.parent / "f3" / "exp017_f3.ipynb",) if p.exists()]:
+        sources = ["".join(c["source"]) for c in json.loads(notebook.read_text())["cells"] if c["cell_type"] == "code"]
+        for source in sources:
+            for pattern in re.findall(r"\bfind\('([^']+)'\)", source):
+                assert any(token in pattern for token in routes), (notebook.name, pattern)
