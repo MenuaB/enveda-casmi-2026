@@ -1,0 +1,55 @@
+{
+  "caveats": [
+    "public scores are rounded public-split values",
+    "cause of the RAM errors not established; no retry or repair possible within EXP017 caps"
+  ],
+  "derived": {
+    "A_share_of_full": 0.321,
+    "non_training_credit": 0.267,
+    "other_catalog": null,
+    "ranks_2_25_credit": null,
+    "weak_branch_credit": null
+  },
+  "experiment": "EXP014",
+  "fast_path": {
+    "fix": "experiments/exp014/fastpath.py",
+    "root_cause": "guard hashed notebook-re-serialised parquet; bytes depend on pandas/pyarrow versions",
+    "verified_on_kaggle": "D-TOP1 v1: 6.5 min, 270.85 s billed"
+  },
+  "full_p_control_public": 0.393,
+  "pre_registered_reading": "A-TRAIN <= .20 applies: catalog molecules (non-training answers) earn about .267 of .393; B, C, D, E unmeasured",
+  "probes": {
+    "A-TRAIN": {
+      "commit_path": "full",
+      "public_score": 0.126,
+      "submission": 56893243
+    },
+    "B-PUBCHEM": {
+      "commit_path": "full",
+      "error": "Your notebook requested more memory (RAM) than is available.",
+      "public_score": null,
+      "submission": 57044308
+    },
+    "C-GEN": {
+      "commit_path": "full",
+      "error": "Your notebook requested more memory (RAM) than is available.",
+      "public_score": null,
+      "submission": 57044311
+    },
+    "D-TOP1": {
+      "commit_path": "fast_commit",
+      "error": "Your notebook requested more memory (RAM) than is available.",
+      "gpu_s_billed": 270.85,
+      "public_score": null,
+      "submission": 57044527
+    },
+    "E-LIBGATE": {
+      "commit_path": "fast_commit",
+      "error": "Your notebook requested more memory (RAM) than is available.",
+      "gpu_s_billed": 156.96,
+      "public_score": null,
+      "submission": 57045402
+    }
+  },
+  "status": "partial: A-TRAIN scored; B-E rejected at hidden scoring (RAM)"
+}
