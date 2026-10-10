@@ -1,0 +1,26 @@
+{
+  "candidate_class_counts": null,
+  "execution_path": "fast_commit",
+  "kaggle_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/kaggle_outputs/d_v1",
+  "local_probe": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/assets/exp014-probe-assets/probe_D-TOP1.csv",
+  "local_probe_sha256": "0d2a49ccb15cd26e5e001eaa2e4a0b5ee63b44eb95f3005cc26343423af5e785",
+  "probe": "D-TOP1",
+  "problems": [],
+  "receipt_sha256": "94f468f53df4f1f89e9b6563b6cb2047a71eaa0b01c4a00197f9d8ffec207b38",
+  "stats": {
+    "guess_max": 1,
+    "guess_min": 1,
+    "placeholders": 0,
+    "real_candidates": 400,
+    "rows": 400
+  },
+  "submission_sha256": "0d2a49ccb15cd26e5e001eaa2e4a0b5ee63b44eb95f3005cc26343423af5e785",
+  "unmasked_p_control_sha256": null,
+  "valid": true,
+  "vs_local": {
+    "identical_rows": 400,
+    "kaggle_real_candidates": 400,
+    "kaggle_real_candidates_at_same_position_in_local": 400,
+    "local_real_candidates": 400
+  }
+}

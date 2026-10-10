@@ -24,7 +24,13 @@ LEDGER = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/
 
 
 def seconds(value: Any) -> float:
-    return float(re.sub(r"[^0-9.]", "", str(value)).rstrip(".") or 0)
+    """Kaggle formats durations as '21600s', '270.85.0s' or '77649.955217.0s' (a float plus '.0s')."""
+    text = str(value).strip()
+    if text.endswith("s"):
+        text = text[:-1]
+    if text.endswith(".0") and text.count(".") > 1:
+        text = text[:-2]
+    return float(text or 0)
 
 
 def plain(value: object) -> Any:
