@@ -21,6 +21,13 @@ def build(target: Path, fixtures: Path, mirror: Path | None) -> dict:
         links["exp017-mirror-v1"] = mirror.resolve()
     for name, destination in links.items():
         link = target / name
+        if name == "competition":  # glob("**") does not traverse symlinked dirs: use a real dir of file links
+            link.mkdir(exist_ok=True)
+            for source_file in destination.iterdir():
+                file_link = link / source_file.name
+                if not file_link.exists() and not file_link.is_symlink():
+                    file_link.symlink_to(source_file.resolve())
+            continue
         if link.is_symlink() or link.exists():
             if link.resolve() != destination:
                 link.unlink()
