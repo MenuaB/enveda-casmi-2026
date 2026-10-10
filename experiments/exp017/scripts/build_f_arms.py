@@ -227,14 +227,15 @@ try:
     import gl_fuse
     MIRROR_PKG = os.path.dirname(find('{MIRROR_DATASET}/**/gl_runner.py'))
     MIRROR_MANIFEST = json.load(open(os.path.join(MIRROR_PKG, 'MANIFEST.json')))
-    MIRROR_ADDUCTS = {mirror_adducts_expr}
+    MIRROR_ADDUCTS = {mirror_adducts_expr}   # the 8 adducts with EXP016 training data (== runner TRAINED_ADDUCTS)
     gc.collect(); torch.cuda.empty_cache()
     _all_items = ice_fuse.build_ice_input(te, cands, covered_only=False)
     gl_items = [dict(it, spectra=[s for s in it['spectra'] if s.get('adduct') in MIRROR_ADDUCTS]) for it in _all_items]
     gl_items = [it for it in gl_items if it['spectra']]
     print('F3 Mirror stage: molecules', len(gl_items), 'of', len(_all_items), 'adducts', sorted(MIRROR_ADDUCTS))
     GL_SCORES = gl_fuse.run_gl(MIRROR_PKG, gl_items, workdir='/kaggle/working/mirror_work', device='cuda', budget_s=GL_BUDGET,
-                               site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'))
+                               site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'),
+                               extra_args=['--adducts', 'trained'])
     meta_f = '/kaggle/working/mirror_work/gl_out.json.meta.json'
     print('Mirror meta', open(meta_f).read()[:2500] if os.path.exists(meta_f) else 'missing')
 except Exception as e:
@@ -338,7 +339,7 @@ for _exp017_rel, _exp017_exp in EXP017_MIRROR_MANIFEST['files'].items():
     if not _exp017_p.is_file() or _exp017_p.stat().st_size != _exp017_exp['bytes'] or sha256(_exp017_p) != _exp017_exp['sha256']:
         raise RuntimeError(f'EXP017 Mirror asset mismatch: {{_exp017_p}}')
     _exp017_m_files += 1
-EXP017_MIRROR_CKPT_SHA256 = EXP017_MIRROR_MANIFEST['source_ckpt_sha256']
+EXP017_MIRROR_CKPT_SHA256 = EXP017_MIRROR_MANIFEST['checkpoint']['original_sha256']
 if EXP017_MIRROR_CKPT_SHA256 != '7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4':
     raise RuntimeError('EXP017 Mirror source checkpoint SHA is not the EXP016 best.ckpt')
 print('EXP017 Mirror dataset verified', _exp017_m_files, 'files')
@@ -441,9 +442,12 @@ def build(arm: str, assets_dir: Path, out_dir: Path, mirror_manifest: Path | Non
     cells[13] = remove_e_arm_cell13(cells[13])
     cells[19] = fusion_part_cell19(cells[19])
     cells, ported = apply_v18(cells, v18_cells)
-    mirror_adducts_expr = "set(EXP017_MIRROR_MANIFEST['adducts'])"
     if arm == "F3":
-        cells[15] = build_f3_stage(cells[15], mirror_budget_s, mirror_adducts_expr)
+        if mirror_manifest is None:
+            raise RuntimeError("F3 needs the Mirror package manifest")
+        runner = (mirror_manifest.parent / "gl_runner.py").read_text()
+        trained = ast.literal_eval(runner.split("TRAINED_ADDUCTS = ", 1)[1].split("\n", 1)[0])
+        cells[15] = build_f3_stage(cells[15], mirror_budget_s, repr(set(trained)))
     cells[15] = cells[15].rstrip("\n") + "\n" + stage_dump_hook()
     ast.parse(cells[15])
     for i in (8, 13, 15, 17, 19):
