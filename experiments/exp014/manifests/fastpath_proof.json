@@ -2,7 +2,7 @@
   "all_ok": true,
   "fixture_output_sha256": "0d2a49ccb15cd26e5e001eaa2e4a0b5ee63b44eb95f3005cc26343423af5e785",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/d-top1/exp014_probe.ipynb",
-  "notebook_sha256": "fb824452d854392edcd63ce3fd0e4bdbfec84977908560e55f98587ccf90d0d7",
+  "notebook_sha256": "92438d8181c52491a15a2048a77643ac6bc35a837ecd3bcd2a09a644b21176a2",
   "probe": "D-TOP1",
   "scenarios": {
     "altered_full": {
@@ -18,7 +18,7 @@
       "rerun_env_present": false,
       "status": "stopped_by_harness",
       "stopped_by": "eng/eng_runner.py exists",
-      "wall_s": 24.114
+      "wall_s": 24.1
     },
     "fixture_fast": {
       "checks": {
@@ -30,7 +30,7 @@
       "path": "fast_commit",
       "rerun_env_present": false,
       "status": "complete",
-      "wall_s": 30.006
+      "wall_s": 24.006
     },
     "reencoded_fast": {
       "checks": {
@@ -42,7 +42,7 @@
       "path": "fast_commit",
       "rerun_env_present": false,
       "status": "complete",
-      "wall_s": 24.008
+      "wall_s": 24.007
     },
     "rerun_env_full": {
       "checks": {
@@ -57,7 +57,7 @@
       "rerun_env_present": true,
       "status": "stopped_by_harness",
       "stopped_by": "eng/eng_runner.py exists",
-      "wall_s": 22.098
+      "wall_s": 22.09
     }
   }
 }

@@ -7,7 +7,7 @@
       "kernel": "menoobedrosian/exp014-probe-d-top1",
       "metadata_sha256": "411e78860c655097d74f4555bc847ef104859e9b3456d0ecc5a13bba3f27631c",
       "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/d-top1/exp014_probe.ipynb",
-      "notebook_sha256": "fb824452d854392edcd63ce3fd0e4bdbfec84977908560e55f98587ccf90d0d7",
+      "notebook_sha256": "92438d8181c52491a15a2048a77643ac6bc35a837ecd3bcd2a09a644b21176a2",
       "probe": "D-TOP1"
     },
     {
@@ -15,7 +15,7 @@
       "kernel": "menoobedrosian/exp014-probe-e-libgate",
       "metadata_sha256": "d856f89c0bf63763c249fe27ec7702d404b9f187839db6f40312e6d0755b83e2",
       "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/exp014_fastfix/e-libgate/exp014_probe.ipynb",
-      "notebook_sha256": "8a55fa9c6ee76a1d2865d7837232b8881ff941abfda6c206b9e90969d20a2845",
+      "notebook_sha256": "b5410cdd74d9170873035d83dcf84cb0f2cf38ea9efc6dabd59528e27e5884a6",
       "probe": "E-LIBGATE"
     }
   ],
@@ -26,8 +26,8 @@
     "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
   },
   "experiment": "EXP014",
-  "fastpath_module_sha256": "66abd29db82a327bf19238c75d778aa98278190289413387ab0443da8adab5e9",
-  "normalized_notebook_sha256": "c88cafdfbe5f02410f83208eb244e9d1917f1806c6913b574e22af1b0745b091",
+  "fastpath_module_sha256": "7f8089df5668739442b728ca1e6874bcc58e1bceb775c83fe7754bcefeb094dc",
+  "normalized_notebook_sha256": "09a92433c2452da0a939a77d0b12e2acb0d3d7d96d7f0c8d940dcf0bd9dbe4fb",
   "probe_module_sha256": "ee6ed4ca0daffc57a00ea41b6490228ad7959066a6bcd8cfad4fce8c9e23ed16",
   "source_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_013/deployment/control/exp013_parent_control.ipynb",
   "source_notebook_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293"

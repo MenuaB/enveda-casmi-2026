@@ -79,12 +79,20 @@ def content_sha256(frame: Any) -> str:
     return digest.hexdigest()
 
 
+def _safely(call) -> str:
+    """Never raise: an observation that cannot be computed can never match the fixture."""
+    try:
+        return call()
+    except Exception as error:  # noqa: BLE001 - fail closed to the full path
+        return f"error:{type(error).__name__}"
+
+
 def observe(source_test: Path, source_sample: Path, frame: Any, ids: list[str]) -> dict[str, str]:
     return {
-        "source_test_sha256": file_sha256(source_test),
-        "source_sample_sha256": file_sha256(source_sample),
-        "content_sha256": content_sha256(frame),
-        "molecule_ids_sha256": molecule_ids_sha256(ids),
+        "source_test_sha256": _safely(lambda: file_sha256(source_test)),
+        "source_sample_sha256": _safely(lambda: file_sha256(source_sample)),
+        "content_sha256": _safely(lambda: content_sha256(frame)),
+        "molecule_ids_sha256": _safely(lambda: molecule_ids_sha256(ids)),
     }
 
 

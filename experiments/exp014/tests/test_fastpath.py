@@ -117,3 +117,16 @@ def test_guard_checks_the_real_process_environment_shape():
             os.environ.pop(fp.RERUN_ENV, None)
         else:
             os.environ[fp.RERUN_ENV] = original
+
+
+def test_observation_failures_fail_closed_to_the_full_path():
+    """Hidden data with unexpected cells must never crash the guard; it just goes full."""
+    frame = pd.DataFrame({"molecule_id": ["a"], "spectrum_id": ["s"], "odd": [{"unsupported": 1}]})
+    got = fp.observe(FIXTURE_DIR / "does-not-exist.parquet", FIXTURE_DIR / "sample_submission.csv", frame, ["a"])
+    assert got["source_test_sha256"].startswith("error:")
+    assert got["content_sha256"].startswith("error:")
+    assert got["source_sample_sha256"] == EXPECTED["source_sample_sha256"]
+    assert not fp.decide_fast_commit(CLEAN_ENV, got, EXPECTED)["fast"]
+    missing_column = pd.DataFrame({"molecule_id": ["a"]})
+    assert fp.observe(FIXTURE_DIR / "test.parquet", FIXTURE_DIR / "sample_submission.csv", missing_column, ["a"])[
+        "content_sha256"].startswith("error:")
