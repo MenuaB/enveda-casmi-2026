@@ -14,8 +14,12 @@ def main() -> None:
     if len(a["cells"]) != len(b["cells"]):
         raise SystemExit("cell counts differ")
     differing = [i for i, (x, y) in enumerate(zip(a["cells"], b["cells"])) if x["source"] != y["source"]]
+    smoke_cells = []
     for i in differing:
         x, y = "".join(a["cells"][i]["source"]), "".join(b["cells"][i]["source"])
+        if "EXP017 Mirror smoke" in x and "EXP017 Mirror smoke" in y:
+            smoke_cells.append(i)  # fast-commit-only cell (never executed by a full-path rehearsal)
+            continue
         pattern = r'EXP017_ASSET_MANIFEST_SHA256 = "[0-9a-f]{64}"'
 
         def norm(text: str) -> str:
@@ -32,7 +36,8 @@ def main() -> None:
 
         if norm(x) != norm(y):
             raise SystemExit(f"cell {i} differs beyond the fixture manifest constant")
-    print(json.dumps({"differing_cells": differing, "only_manifest_constant_differs": True}))
+    print(json.dumps({"differing_cells": differing, "fast_commit_only_smoke_cells": smoke_cells,
+                     "scientific_cells_identical_except_manifest_constant_and_set_order": True}))
 
 
 if __name__ == "__main__":

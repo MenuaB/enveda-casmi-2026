@@ -369,9 +369,9 @@ import gl_fuse as _s_gl_fuse
 _s_pkg = str(EXP017_MIRROR_ROOT)
 _SMOKE_CANDS = ['CN1C=NC2=C1C(=O)N(C(=O)N2C)C', 'CC(=O)OC1=CC=CC=C1C(=O)O', 'CC(C)CC1=CC=C(C=C1)C(C)C(=O)O',
                 'OC(=O)C1=CC=CC=C1O', 'C1=CC=C2C(=C1)C=CC=C2', 'CCO']
-_s_pos = te[te.adduct == '[M+H]+'].molecule_id.drop_duplicates().tolist()[:2]
-_s_neg = te[te.adduct == '[M-H]-'].molecule_id.drop_duplicates().tolist()[:2]
-_s_items = _s_ice_fuse.build_ice_input(te, {m: list(_SMOKE_CANDS) for m in _s_pos + _s_neg}, covered_only=False)
+_s_pos = _te[_te.adduct == '[M+H]+'].molecule_id.drop_duplicates().tolist()[:2]
+_s_neg = _te[_te.adduct == '[M-H]-'].molecule_id.drop_duplicates().tolist()[:2]
+_s_items = _s_ice_fuse.build_ice_input(_te, {m: list(_SMOKE_CANDS) for m in _s_pos + _s_neg}, covered_only=False)
 _s_items = [dict(it, spectra=[s for s in it['spectra'] if s.get('adduct') in ('[M+H]+', '[M-H]-')]) for it in _s_items]
 _s_out = _s_gl_fuse.run_gl(_s_pkg, _s_items, workdir='/kaggle/working/mirror_smoke', device='cuda', budget_s=240,
                            site='/kaggle/working/ice_site', wheels=os.path.join(_s_ice_pkg, 'wheels'),
