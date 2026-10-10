@@ -37,7 +37,7 @@ is post-processing on a pipeline that has already scored, not a new system.
    counts, the unmasked P-control SHA-256 and the selected probe. Validate:
    one row per sample-submission ID in order, 1–25 guesses per row, valid
    RDKit SMILES.
-   Duplicate `[Xe]` is allowed; duplicate real identities are not.
+   No duplicate identities in a row, placeholders included (see PLAN.md).
 
 5. **Fast commit path.** Add an early guard: if `KAGGLE_IS_COMPETITION_RERUN`
    is unset and both the canonical test SHA-256 and the molecule-ID SHA-256
@@ -52,7 +52,8 @@ is post-processing on a pipeline that has already scored, not a new system.
 6. **Tests (official scorer from EXP004's pinned notebook).**
    - Synthetic solutions: A+B+C+OTHER equals the full score exactly; D equals
      top-1 accuracy; E plus its complement equals the full score.
-   - `[Xe]` never matches, including when the answer is absent.
+   - No placeholder ever matches, and none collides with a real candidate's
+     key in the same row.
    - Classes are disjoint and cover every candidate.
    - Fast-path guard: fixture → fast; altered fixture (one row dropped, IDs
      renamed) → full path; rerun env var set → full path.

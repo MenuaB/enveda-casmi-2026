@@ -17,7 +17,7 @@ training identities, so no held-out cohort is clean for them.
 
 Masked submissions can. The official metric gives each molecule 1/rank of the
 first correct guess, so if we keep some candidates at their exact positions
-and replace everything else with a structure that can never match, the
+and replace everything else with structures that can never match, the
 public score is exactly the share of .393 earned by the kept candidates.
 Masks that partition the candidates add up to the full score.
 
@@ -35,11 +35,16 @@ probe outputs, and copies the one selected by the constant `EXP014_PROBE` to
 `submission.csv`. The five Kaggle kernels differ from each other only in that
 constant. Nothing upstream of the final lists changes.
 
-Placeholder: `[Xe]`. The official scorer skips any guess whose heavy-atom
-composition differs from the answer's, so `[Xe]` can never match. It is valid
-RDKit SMILES, and repeated guesses are explicitly legal in the scorer
-docstring. Keep placeholders at masked positions so kept candidates keep their
-rank; trailing placeholders may be trimmed; a fully masked row becomes `[Xe]`.
+Placeholders: 24 ordinary, distinct, valid molecules all under 143 Da, used
+in this order: `C, CC, CCC, CCCC, CCCCC, CCCCCC, CCCCCCC, CCCCCCCC, CCCCCCCCC,
+CCCCCCCCCC, O, N, CO, CN, CCO, CCN, OCCO, CC(C)C, CC(C)O, C=C, C#C, CC=O, OC=O,
+NC=O`. The hidden test's neutral masses start at 157 Da, so none can be an
+answer. All 24 have distinct official InChIKey14 keys (checked with RDKit
+2026.03.3). Don't use exotic or invalid strings: a participant reported that
+"junk SMILES" filler scored a whole submission 0.000 twice (CI-028), cause
+unknown. Fill masked positions in order with the placeholders not already used
+in that row, so kept candidates keep their rank. Trailing placeholders may be
+trimmed. A fully masked row becomes `C`.
 
 ## Candidate classes (disjoint, exhaustive)
 
@@ -66,11 +71,11 @@ credit on de novo answers.
 
 | ID | Output | Public score equals | Derived |
 | --- | --- | --- | --- |
-| **A-TRAIN** | TRAIN candidates at their positions, `[Xe]` elsewhere | credit from training-identity answers | |
+| **A-TRAIN** | TRAIN candidates at their positions, placeholders elsewhere | credit from training-identity answers | |
 | **B-PUBCHEM** | PUBCHEM candidates only | credit from the 105M PubChem tier | |
 | **C-GEN** | GEN candidates only | credit from generated structures | OTHER = .393 − A − B − C (±.002 from rounding) |
 | **D-TOP1** | first candidate only, every row | top-1 accuracy | ranks 2–25 credit = .393 − D |
-| **E-LIBGATE** | full P-control list where `lib_max ≥ 0.9`, `[Xe]` row elsewhere | credit from library-protected queries | weak-branch credit = .393 − E |
+| **E-LIBGATE** | full P-control list where `lib_max ≥ 0.9`, `C` row elsewhere | credit from library-protected queries | weak-branch credit = .393 − E |
 
 Public scores are rounded to .001 and cover only the public split. Treat
 differences under about .005 as zero.

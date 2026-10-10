@@ -1,0 +1,31 @@
+{
+  "candidate_class_counts": {
+    "GEN": 2585,
+    "OTHER": 1845,
+    "PUBCHEM": 12,
+    "TRAIN": 5330
+  },
+  "execution_path": "full",
+  "kaggle_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/kaggle_outputs/c_v1",
+  "local_probe": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/assets/exp014-probe-assets/probe_C-GEN.csv",
+  "local_probe_sha256": "4f68fb65954a97e9e1eb5171f85c0f2aba4548f24eb8f7546440d3c1b9cf4188",
+  "probe": "C-GEN",
+  "problems": [],
+  "receipt_sha256": "6a07b36060c9ff621ff66684939cabb4eeb5b638c8d68db4dca53171d4dd19b0",
+  "stats": {
+    "guess_max": 25,
+    "guess_min": 1,
+    "placeholders": 3155,
+    "real_candidates": 2585,
+    "rows": 400
+  },
+  "submission_sha256": "e62e3c684a2cd69e0ddbdb571253e052d22f38ff437a548818527ade5f01b494",
+  "unmasked_p_control_sha256": "a5c93bd4cb8211ef47f1c6c361c9973220009e9fc12bdfebb430d0675381688f",
+  "valid": true,
+  "vs_local": {
+    "identical_rows": 197,
+    "kaggle_real_candidates": 2585,
+    "kaggle_real_candidates_at_same_position_in_local": 2116,
+    "local_real_candidates": 2594
+  }
+}

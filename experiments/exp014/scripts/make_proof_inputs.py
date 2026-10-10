@@ -1,0 +1,62 @@
+"""Build simulated Kaggle input roots for the fast-path proof (fixture variants).
+
+Each root mirrors EXP014's `inputs/full` (all dataset mounts symlinked) and only
+`competition/` differs:
+  altered   - one molecule dropped, every other molecule ID renamed (must go full)
+  reencoded - identical rows, different parquet bytes (decoded content still matches)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+
+BASE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_014/inputs/full")
+
+
+def build(name: str, target: Path) -> dict:
+    source = BASE / "competition"
+    test = pd.read_parquet(source / "test.parquet")
+    sample = pd.read_csv(source / "sample_submission.csv")
+    if name == "altered":
+        dropped = sorted(sample.molecule_id)[0]
+        test = test[test.molecule_id != dropped].copy()
+        sample = sample[sample.molecule_id != dropped].copy()
+        test["molecule_id"] = "alt_" + test.molecule_id
+        sample["molecule_id"] = "alt_" + sample.molecule_id
+    elif name == "reencoded":
+        pass
+    else:
+        raise ValueError(name)
+    target.mkdir(parents=True, exist_ok=True)
+    for entry in BASE.iterdir():
+        link = target / entry.name
+        if entry.name == "competition" or link.exists() or link.is_symlink():
+            continue
+        link.symlink_to(entry.resolve(), target_is_directory=True)
+    competition = target / "competition"
+    competition.mkdir(exist_ok=True)
+    options = {"compression": "zstd", "row_group_size": 97} if name == "reencoded" else {}
+    test.to_parquet(competition / "test.parquet", index=False, **options)
+    if name == "reencoded":
+        (competition / "sample_submission.csv").write_bytes((source / "sample_submission.csv").read_bytes())
+    else:
+        sample.to_csv(competition / "sample_submission.csv", index=False)
+    train = competition / "train.parquet"
+    if not train.exists() and not train.is_symlink():
+        train.symlink_to((source / "train.parquet").resolve())
+    return {"name": name, "root": str(target), "molecules": int(sample.shape[0]), "spectra": int(test.shape[0])}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    print(json.dumps([build(n, args.out / n) for n in ("altered", "reencoded")], indent=2))
+
+
+if __name__ == "__main__":
+    main()

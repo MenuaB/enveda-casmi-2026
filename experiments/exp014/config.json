@@ -11,23 +11,59 @@
     "reference_public_score": 0.393,
     "reference_submission": 56856390
   },
-  "placeholder_smiles": "[Xe]",
+  "placeholder_smiles": [
+    "C",
+    "CC",
+    "CCC",
+    "CCCC",
+    "CCCCC",
+    "CCCCCC",
+    "CCCCCCC",
+    "CCCCCCCC",
+    "CCCCCCCCC",
+    "CCCCCCCCCC",
+    "O",
+    "N",
+    "CO",
+    "CN",
+    "CCO",
+    "CCN",
+    "OCCO",
+    "CC(C)C",
+    "CC(C)O",
+    "C=C",
+    "C#C",
+    "CC=O",
+    "OC=O",
+    "NC=O"
+  ],
+  "placeholder_rule": "valid, distinct, all below 157 Da (hidden minimum neutral mass); never exotic or invalid strings",
   "identity": "official tautomer-canonical InChIKey14, RDKit 2026.03.3 (chem.score_key)",
-  "class_order": ["TRAIN", "GEN", "PUBCHEM", "OTHER"],
+  "class_order": [
+    "TRAIN",
+    "GEN",
+    "PUBCHEM",
+    "OTHER"
+  ],
   "library_gate": 0.9,
   "probes": {
     "A-TRAIN": "keep TRAIN candidates at original positions",
     "B-PUBCHEM": "keep PUBCHEM candidates at original positions",
     "C-GEN": "keep GEN candidates at original positions",
     "D-TOP1": "keep first candidate of every row",
-    "E-LIBGATE": "keep full row when lib_max >= 0.9, else [Xe]"
+    "E-LIBGATE": "keep full row when lib_max >= 0.9, else C"
   },
   "fast_commit": {
-    "condition": "KAGGLE_IS_COMPETITION_RERUN unset AND canonical test sha256 AND molecule-id sha256 equal the visible fixture",
+    "condition": "KAGGLE_IS_COMPETITION_RERUN unset AND EXP014_FORCE_FULL!=1 AND molecule-id sha256 equal AND (raw mounted test.parquet+sample_submission.csv sha256 equal OR decoded-content sha256 equal) to the visible fixture",
+    "fixed_in": "EXP017 Step 0 (2026-10-10): the earlier guard hashed the notebook's own re-serialised parquet, which is pandas/pyarrow-version dependent and never matched on Kaggle",
     "still_runs": "all asset hash verification",
     "otherwise": "full champion path"
   },
   "submission_budget": 5,
   "repairs_allowed": 1,
-  "local_caps": {"gpu_hours": 6, "gpus": 1, "workers_per_job": 8}
+  "local_caps": {
+    "gpu_hours": 6,
+    "gpus": 1,
+    "workers_per_job": 8
+  }
 }

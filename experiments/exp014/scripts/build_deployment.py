@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 import hashlib
 import json
@@ -19,8 +20,16 @@ SOURCE_METADATA = SOURCE.with_name("kernel-metadata.json")
 ASSET = PRIVATE / "assets/exp014-probe-assets"
 DEPLOY = PRIVATE / "deployment"
 EXPECTED_SOURCE_SHA = "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293"
-EXPECTED_TEST_SHA = "22a25631bb303ea6274caf7686f2918b25b0df91f8b810446c7c43604be434bf"
-EXPECTED_IDS_SHA = "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c"
+# Visible-fixture identity. The old guard hashed the notebook's own re-serialised
+# parquet (22a25631...), which differs across pandas/pyarrow versions and never
+# matched on Kaggle (2d6d0978...). These hash the mounted source bytes and the
+# decoded content instead; see experiments/exp014/fastpath.py.
+EXPECTED_FIXTURE = {
+    "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
+    "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+    "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+    "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+}
 ASSET_SOURCE = "menoobedrosian/exp014-probe-assets"
 PROBES = {
     "A-TRAIN": ("a-train", "EXP014 probe A TRAIN"),
@@ -65,10 +74,11 @@ def asset_inventory() -> tuple[dict, str]:
 
 
 def guard_cell(manifest_sha: str) -> str:
-    return f'''# EXP014 selected probe and quota-saving visible-fixture guard.
+    fastpath_source = (EXP / "fastpath.py").read_text()
+    ast.parse(fastpath_source)
+    return f'''# EXP014 selected probe and quota-saving visible-fixture guard (library-independent).
 EXP014_PROBE = "__PROBE__"
-EXP014_EXPECTED_TEST_SHA256 = "{EXPECTED_TEST_SHA}"
-EXP014_EXPECTED_IDS_SHA256 = "{EXPECTED_IDS_SHA}"
+EXP014_EXPECTED_FIXTURE = {json.dumps(EXPECTED_FIXTURE, sort_keys=True)}
 EXP014_ASSET_MANIFEST_SHA256 = "{manifest_sha}"
 _exp014_asset_candidates = sorted(set(
     p.resolve() for p in _INPUT_ROOT.glob('**/exp014-probe-assets') if p.is_dir()
@@ -86,15 +96,17 @@ for _exp014_relative, _exp014_expected in EXP014_ASSET_MANIFEST['files'].items()
             or sha256(_exp014_path) != _exp014_expected['sha256']):
         raise RuntimeError(f'EXP014 asset mismatch: {{_exp014_path}}')
 EXP014_TRAIN_KEYS_PATH = EXP014_ASSET_ROOT / 'train_keys.txt'
-_exp014_test_sha = sha256(_canonical_comp / 'test.parquet')
+_exp014_test_sha = sha256(_canonical_comp / 'test.parquet')  # diagnostic only: library-dependent
 _exp014_ids_sha = hashlib.sha256(
     json.dumps(EXP012_EXPECTED_IDS, separators=(',', ':')).encode()
 ).hexdigest()
-EXP014_FAST_COMMIT = (
-    os.environ.get('EXP014_FORCE_FULL') != '1'
-    and _exp014_test_sha == EXP014_EXPECTED_TEST_SHA256
-    and _exp014_ids_sha == EXP014_EXPECTED_IDS_SHA256
-)
+_EXP014_FASTPATH_SOURCE = {fastpath_source!r}
+_exp014_fp = {{}}
+exec(compile(_EXP014_FASTPATH_SOURCE, 'exp014_fastpath.py', 'exec'), _exp014_fp)
+_exp014_observed = _exp014_fp['observe'](
+    _source_comp / 'test.parquet', _source_comp / 'sample_submission.csv', _te, EXP012_EXPECTED_IDS)
+EXP014_DECISION = _exp014_fp['decide_fast_commit'](os.environ, _exp014_observed, EXP014_EXPECTED_FIXTURE)
+EXP014_FAST_COMMIT = EXP014_DECISION['fast']
 if EXP014_FAST_COMMIT:
     import shutil as _exp014_shutil
     _exp014_fixture = EXP014_ASSET_ROOT / f'probe_{{EXP014_PROBE}}.csv'
@@ -105,13 +117,14 @@ if EXP014_FAST_COMMIT:
         'experiment': 'EXP014', 'status': 'ok', 'path': 'fast_commit',
         'selected_probe': EXP014_PROBE, 'canonical_test_sha256': _exp014_test_sha,
         'molecule_ids_sha256': _exp014_ids_sha, 'submission_sha256': sha256('submission.csv'),
-        'asset_manifest_sha256': EXP014_ASSET_MANIFEST_SHA256,
+        'asset_manifest_sha256': EXP014_ASSET_MANIFEST_SHA256, 'fast_path_decision': EXP014_DECISION,
     }}
     json.dump(_exp014_fast_receipt, open('exp014_probe_receipt.json', 'w'), indent=2, sort_keys=True)
     print('EXP014 fast commit complete', _exp014_fast_receipt)
 else:
-    print('EXP014 full path selected', {{'force_full': os.environ.get('EXP014_FORCE_FULL') == '1',
-          'canonical_test_sha256': _exp014_test_sha, 'molecule_ids_sha256': _exp014_ids_sha}})
+    print('EXP014 full path selected', {{
+        'canonical_test_sha256': _exp014_test_sha, 'molecule_ids_sha256': _exp014_ids_sha,
+        'decision': EXP014_DECISION}})
 '''
 
 
@@ -172,6 +185,7 @@ _exp014_receipt = {
     'experiment': 'EXP014', 'status': 'ok', 'path': 'full', 'selected_probe': EXP014_PROBE,
     'input': {'canonical_test_sha256': _exp014_test_sha, 'molecule_ids_sha256': _exp014_ids_sha,
               'rows': len(_exp014_control)},
+    'fast_path_decision': EXP014_DECISION,
     'unmasked_p_control_sha256': _exp014_unmasked_sha,
     'train_key_count': len(_exp014_train_keys), 'pool_key_count': len(_exp014_pool_keys),
     'candidate_class_counts': _exp014_class_counts, 'library_protected_rows': _exp014_lib_protected,
@@ -184,7 +198,7 @@ print('EXP014 full probe receipt', json.dumps(_exp014_receipt, indent=2))
 '''
 
 
-def build_one(probe: str, asset_manifest_sha: str, module_source: str) -> dict:
+def build_one(probe: str, asset_manifest_sha: str, module_source: str, deploy: Path) -> dict:
     slug, title = PROBES[probe]
     notebook = json.loads(SOURCE.read_text())
     base_cells = notebook["cells"]
@@ -210,7 +224,7 @@ def build_one(probe: str, asset_manifest_sha: str, module_source: str) -> dict:
             ast.parse(cell["source"])
     execute = module_source + "\n" + EXECUTE
     base_cells.append(code_cell(indent(execute)))
-    folder = DEPLOY / slug
+    folder = deploy / slug
     folder.mkdir(parents=True, exist_ok=True)
     notebook_path = folder / "exp014_probe.ipynb"
     notebook_path.write_text(json.dumps(notebook, indent=1) + "\n")
@@ -230,13 +244,21 @@ def build_one(probe: str, asset_manifest_sha: str, module_source: str) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--probes", default=",".join(PROBES), help="comma-separated probe IDs")
+    parser.add_argument("--deploy-dir", type=Path, default=DEPLOY)
+    parser.add_argument("--manifest-name", default="deployment_build.json")
+    args = parser.parse_args()
+    probes = [name for name in args.probes.split(",") if name]
+    if any(name not in PROBES for name in probes):
+        raise RuntimeError(f"unknown probe in {probes}")
     if digest(SOURCE) != EXPECTED_SOURCE_SHA:
         raise RuntimeError("EXP013 P-control source hash changed")
     assets, manifest_sha = asset_inventory()
     module_path = EXP / "exp014_probe.py"
     module_source = module_path.read_text().replace("from __future__ import annotations\n", "")
     ast.parse(module_source)
-    builds = [build_one(probe, manifest_sha, module_source) for probe in PROBES]
+    builds = [build_one(probe, manifest_sha, module_source, args.deploy_dir) for probe in probes]
     normalized = []
     for row in builds:
         text = Path(row["notebook"]).read_text().replace(f'EXP014_PROBE = \\"{row["probe"]}\\"', 'EXP014_PROBE = \\"__PROBE__\\"')
@@ -246,12 +268,13 @@ def main() -> None:
     result = {
         "experiment": "EXP014", "source_notebook": str(SOURCE),
         "source_notebook_sha256": EXPECTED_SOURCE_SHA,
-        "probe_module_sha256": digest(module_path), "asset_manifest_sha256": manifest_sha,
+        "probe_module_sha256": digest(module_path), "fastpath_module_sha256": digest(EXP / "fastpath.py"),
+        "expected_fixture": EXPECTED_FIXTURE, "asset_manifest_sha256": manifest_sha,
         "asset_bytes": sum(value["bytes"] for value in assets["files"].values()),
         "normalized_notebook_sha256": normalized[0], "builds": builds,
     }
     (EXP / "manifests").mkdir(parents=True, exist_ok=True)
-    (EXP / "manifests/deployment_build.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    (EXP / "manifests" / args.manifest_name).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(json.dumps(result, indent=2, sort_keys=True))
 
 

@@ -11,14 +11,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
+import test_fastpath
 import test_probes
 
 
 def main() -> None:
     tests = [
         value
-        for name, value in inspect.getmembers(test_probes, inspect.isfunction)
-        if name.startswith("test_")
+        for module in (test_probes, test_fastpath)
+        for name, value in inspect.getmembers(module, inspect.isfunction)
+        if name.startswith("test_") and value.__module__ == module.__name__
     ]
     started = time.monotonic()
     for test in tests:

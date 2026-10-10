@@ -1,0 +1,43 @@
+{
+  "aggravating_change": "Commit a1d1397 (after A-TRAIN was pushed, before B/C) replaced the KAGGLE_IS_COMPETITION_RERUN test by EXP014_FORCE_FULL and left the byte hash in place, so B-PUBCHEM and C-GEN also took the full path (B in-notebook 9,142 s). It also dropped the rerun-env condition the plan requires; restored here.",
+  "answer": "The guard compared a hash of /kaggle/working/exp012_competition/test.parquet, a file the notebook re-serialises itself with DataFrame.to_parquet. Parquet bytes embed the pandas schema metadata and parquet-cpp-arrow version, so the byte hash depends on the pandas/pyarrow versions of the runtime and never matched on Kaggle.",
+  "date_utc": "2026-10-10",
+  "evidence": {
+    "kaggle_serves_identical_source_bytes": {
+      "note": "kaggle competitions download equals the local fixture byte for byte (2026-10-10)",
+      "sample_submission.csv": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "test.parquet": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+    },
+    "local_reproduction": {
+      "decoded_content_sha256_both": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+      "pandas_2.2.3_pyarrow_17.0.0": "ee77565b67ff828551b63ae019cc5f00369da1d61a36ded9f833289c27a7a953",
+      "pandas_3.0.5_pyarrow_25.0.1": "22a25631bb303ea6274caf7686f2918b25b0df91f8b810446c7c43604be434bf"
+    },
+    "molecule_ids_sha256_stable_everywhere": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+    "same_fixture_three_hashes": {
+      "kaggle_exp012_p_v4": "4f3ff5e0e96da2ea4b7bd92c49bd508ee1dc483093e897c1ee80e44d90c23d4d",
+      "kaggle_exp014_a_train_v1_python3.13": "2d6d09788f2783e77e1f1d2cee66a0c16317a2b1081160e7dd78f2c6b27d49ec",
+      "kaggle_exp014_b_pubchem_v1": "2d6d09788f2783e77e1f1d2cee66a0c16317a2b1081160e7dd78f2c6b27d49ec",
+      "local_all_runs_pandas3.0.5_pyarrow25.0.1": "22a25631bb303ea6274caf7686f2918b25b0df91f8b810446c7c43604be434bf"
+    }
+  },
+  "experiment": "EXP017 Step 0",
+  "fix": {
+    "decision": "fast iff KAGGLE_IS_COMPETITION_RERUN absent AND EXP014_FORCE_FULL!=1 AND molecule-ID sha matches AND (raw mounted test.parquet + sample_submission.csv bytes match OR decoded-content sha matches)",
+    "expected_fixture": {
+      "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+      "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+      "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+    },
+    "module": "experiments/exp014/fastpath.py",
+    "proof": "experiments/exp014/manifests/fastpath_proof.json (scheduler job 320484, H100); unit tests 14/14 (job 320497)"
+  },
+  "question": "Why did EXP014 A-TRAIN (and B, C) commit on the full path instead of the fast path?",
+  "residual_risk": "Cannot be proven on Kaggle without a version. The first push (D-TOP1) is the check; a full-path first push would cost about 9,000-9,700 s of the 21,600 s weekly quota.",
+  "suspects": {
+    "guard_after_heavy_stages": "RULED OUT: guard ran at 331 s, before the first heavy stage; the full path then ran to 9,675 s in-notebook",
+    "hash_on_different_file_or_serialisation": "CONFIRMED (above)",
+    "rerun_env_var_present_at_commit": "RULED OUT: A-TRAIN receipt/log printed rerun_env_present=False"
+  }
+}
