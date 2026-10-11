@@ -5,16 +5,16 @@
     "waterloss_only": 720
   },
   "adduct_mix_shadow": {
-    "[M+CH2O2-H]-": 0.0047,
+    "[M+CH2O2-H]-": 0.0058,
     "[M+Cl]-": 0.0014,
-    "[M+H]+": 0.2446,
+    "[M+H]+": 0.2435,
     "[M+K]+": 0.0033,
-    "[M+NH4]+": 0.0874,
-    "[M+Na]+": 0.0206,
-    "[M-2H2O+H]+": 0.2028,
-    "[M-H2O+H]+": 0.2855,
+    "[M+NH4]+": 0.0885,
+    "[M+Na]+": 0.0184,
+    "[M-2H2O+H]+": 0.2029,
+    "[M-H2O+H]+": 0.2861,
     "[M-H2O-H]-": 0.0739,
-    "[M-H]-": 0.0758
+    "[M-H]-": 0.0761
   },
   "adduct_mix_visible_test": {
     "[M+CH2O2-H]-": 0.0256,
@@ -27,24 +27,30 @@
   },
   "ce_orig_mix_visible_vs_shadow": {
     "shadow": {
-      "": 0.1753,
-      "-40": 0.0308,
-      "-60": 0.0267,
-      "-60,-40,-20": 0.0203,
-      "20": 0.1072,
-      "20,40,60": 0.1998,
-      "40": 0.2141,
-      "60": 0.2069
+      "": 0.1693,
+      "-40": 0.0311,
+      "-60": 0.0272,
+      "-60,-40,-20": 0.0209,
+      "20": 0.108,
+      "20,40,60": 0.2009,
+      "40": 0.2155,
+      "60": 0.2081
     }
   },
-  "draw_requested_mean": 5.929349288940428,
+  "draw_requested_mean": 5.933897171020507,
+  "dropped_empty_pool_window": {
+    "by_source": {
+      "massbank": 1
+    },
+    "n": 1
+  },
   "eligible_before_msg": {
     "by_source": {
-      "massbank": 133,
+      "massbank": 125,
       "zenodo_timstof": 1913
     },
-    "n": 2046,
-    "np_like": 150
+    "n": 2038,
+    "np_like": 143
   },
   "excluded_by_train_identity": {
     "official_key_in_train": 7818,
@@ -52,35 +58,34 @@
   },
   "files": {
     "labels.parquet": {
-      "bytes": 78177,
-      "sha256": "14674c8bdfc26bda457fe0744ca11b3045494cbb660f7c640720227ffc06b917"
+      "bytes": 78046,
+      "sha256": "6dc14d224b1469442f033e289b9ac02dbc1c325db7489fc751d06160372edb5e"
     },
     "sample_submission.csv": {
       "bytes": 130819,
-      "sha256": "9a36fce81e293b14b62163086e32af1b375ab6fddea020fd481e3f947bc681c3"
+      "sha256": "2f6dc13a3a527c730ff4c16fb239df8e8d93954528de34b8f4cc9b1728f0577a"
     },
     "test.parquet": {
-      "bytes": 13462045,
-      "sha256": "de0297be55dc9146c5455da46cce18e5660539b64b2796243a232570724b3887"
+      "bytes": 13567504,
+      "sha256": "30026e86dacca84fa5bc4a825f386e345a71ffa34cd1e4dc5daeaad3a95181e0"
     }
   },
   "halves": {
     "S1": {
-      "mirror_clean": 542,
-      "n": 597,
-      "np_like": 74
+      "mirror_clean": 543,
+      "n": 595,
+      "np_like": 69
     },
     "S2": {
-      "mirror_clean": 537,
-      "n": 603,
-      "np_like": 76
+      "mirror_clean": 532,
+      "n": 605,
+      "np_like": 74
     }
   },
   "identity_recheck_mismatches": 0,
   "instrument_mix_spectra": {
     "Orbitrap": 627,
-    "QqQ": 23,
-    "timsTOF": 2989
+    "timsTOF": 3011
   },
   "massspecgym": {
     "official_keys": 28895,
@@ -91,54 +96,55 @@
   "mean_spectra_target": 3.0325,
   "mirror_subset": {
     "keys": 141997,
-    "overlap_with_eligible": 967
+    "overlap_with_eligible": 963
   },
   "polarity_mix_molecules": {
-    "both": 150,
+    "both": 151,
     "negative": 96,
-    "positive": 954
+    "positive": 953
   },
   "polarity_mix_spectra": {
-    "negative": 567,
-    "positive": 3072
+    "negative": 572,
+    "positive": 3066
   },
   "pool_vs_universe_coconut_2026": {
     "pipeline_pool_and_universe_coconut": 112,
     "pipeline_pool_only": 112,
-    "universe_coconut_only": 6
+    "universe_coconut_only": 0
   },
   "rdkit": "2026.03.3",
   "realised_spectra_per_molecule": {
     "max": 15,
-    "mean": 3.0325,
+    "mean": 3.0316666666666667,
     "min": 1,
     "test_visible_mean": 3.0325
   },
   "seed": 18,
   "selection": {
-    "fill_added": 13,
-    "mirror_clean": 1079,
-    "mirror_seen": 121,
+    "fill_added": 21,
+    "mirror_clean": 1075,
+    "mirror_seen": 125,
     "n": 1200,
-    "np_like": 150,
-    "np_like_share": 0.125
+    "np_like": 143,
+    "np_like_share": 0.11916666666666667
   },
   "source_mix": {
-    "massbank": 133,
-    "zenodo_timstof": 1067
+    "massbank": 125,
+    "zenodo_timstof": 1075
   },
+  "spectra_dropped_nan_precursor": 2341,
   "spectra_of_nontrain_structures_dropped_for_duplicating_a_train_spectrum": 210,
-  "spectra_query_ok": 15021,
+  "spectra_query_ok": 12680,
   "spectra_rows_two_sources": 85420,
   "strata_before_selection": {
-    "absent": 61,
+    "absent": 59,
     "pool_coconut": 112,
-    "pubchem_only": 1873
+    "pubchem_only": 1867
   },
   "strata_selected": {
-    "absent": 40,
+    "absent": 38,
     "pool_coconut": 112,
-    "pubchem_only": 1048
+    "pubchem_only": 1050
   },
   "train_key_counts": {
     "official": 274195,
