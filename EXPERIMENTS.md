@@ -3,7 +3,7 @@
 Review entry point: [problem, data, community and full EXP001–013 handoff](docs/RESEARCH_HANDOFF_THROUGH_EXP013.md).
 
 Project overview: [results and current state through EXP013](reports/PROJECT_SUMMARY_THROUGH_EXP013.md).
-Current: EXP012 P .393 is champion; EXP009 G .357 preserved.
+Current: EXP017 F3 .434 (kernel exp017-f3 v2) is the champion base; F1 .433; EXP012 P .393 and EXP009 G .357 preserved.
 EXP010 .294 and EXP011 .297 remain closed.
 EXP013 P-control .393 / exhaustive E .393 is scored and closed without promotion.
 Chapter 1 closes with EXP014; current working rules are in [AGENTS.md](AGENTS.md).
@@ -29,7 +29,8 @@ to rename the project. New experiments live under `experiments/expNNN/` here.
 | EXP011 | [Closed: MIST .297; retain G .357](experiments/exp011/reports/RESULT_REVIEW_20261003.md) | [Execution report](experiments/exp011/reports/SHORT_REPORT.md) |
 | EXP012 | [Completed: P .393, new champion](experiments/exp012/reports/RESULT_REVIEW_20261004.md) | [Scored artifact](experiments/exp012/manifests/champion.json) |
 | EXP013 | [Completed: exhaustive E .393 ties P-control .393](experiments/exp013/reports/SHORT_REPORT.md) | [Result manifests](experiments/exp013/manifests/result.json) |
-| EXP014 | [Attribution-probe plan](experiments/exp014/PLAN.md) | [Execution handoff](experiments/exp014/START_AGENT.md) |
+| EXP014 | [Partial: A-TRAIN .126; B-E rejected at scoring](experiments/exp014/reports/SHORT_REPORT.md) | [Plan](experiments/exp014/PLAN.md) |
+| EXP017 | [Complete: F1 .433, F3 .434 adopted](experiments/exp017/reports/SHORT_REPORT.md) | [Result manifest](experiments/exp017/manifests/result.json) |
 
 Keep root-level `AGENTS.md`, this index, and shared/master plans at project
 scope. `docs/COMMUNITY_INSIGHTS.md` is the cross-experiment research memory;

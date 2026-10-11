@@ -1,5 +1,22 @@
 # Experiment 001 execution status
 
+2026-10-11: **EXP017 complete: F1 .433 promoted, F3 .434 adopted; new champion base is
+`exp017-f3` v2 (previous best .393).** F1 (ICEBERG off on the base list and after fusion,
+GLACIER on [M+H]+, V18 promotion ported verbatim) scored .433 (submission 57047363); F3 (F1 with
+the EXP016 Mirror on its 8 trained adducts, incl. [M-H]-) scored .434 (57055215). Rules: F1 >= .405
+promotes; F3 >= F1 - .005 adopts. The +.001 is not evidence that Mirror helps on the public split,
+and the champion's GLACIER used a LinSATNet stand-in that real LinSATNet disagrees with (14/64
+predictions), so F1 vs F3 is confounded. Step 0: the fast-commit guard hashed a notebook-re-serialised
+parquet (bytes depend on pandas/pyarrow), so A-TRAIN, B and C ran the full path; fixed and proven
+locally, and on Kaggle D-TOP1 committed in 6.5 min for 270.85 s of quota. EXP014: only A-TRAIN
+.126 scored; B, C, D, E were rejected at scoring with a RAM error (cause not established; no repair
+fits the caps). Resources: 5.00 local H100-h, 1,092.7 s of Kaggle quota, 5 new versions (4 + the
+one repair), 6 of 6 submissions. No jobs or pending submissions remain. Quota refreshes 2026-10-17
+00:00 UTC. See the [report](../experiments/exp017/reports/SHORT_REPORT.md), the
+[result manifest](../experiments/exp017/manifests/result.json) and the
+[EXP014 report](../experiments/exp014/reports/SHORT_REPORT.md). AGENTS.md's "Where things stand"
+(2026-10-06) is historical: the champion base is now F3. Next: PubChem join on the F3 base.
+
 2026-10-07: **EXP014 paused on the Kaggle GPU quota; resume after the
 2026-10-10 00:00 UTC refresh.** Local tests, the fast path, and the exact H100
 full rehearsal passed; the unmasked P-control byte-matched EXP013. A-TRAIN was

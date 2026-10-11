@@ -1,0 +1,195 @@
+{
+  "adopted_base_package": {
+    "artifact_root": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017",
+    "kernel": "menoobedrosian/exp017-f3 v2",
+    "private_datasets": [
+      "menoobedrosian/exp017-fixture-f3",
+      "menoobedrosian/exp017-mirror-v1"
+    ],
+    "stage_dumps_for_cpu_replay": [
+      "runs/f3_bootstrap_full/exp017_stage_dump.pkl",
+      "runs/f3_bootstrap_full/eng_lists.json",
+      "runs/f3_bootstrap_full/pc_lists.json",
+      "runs/f3_bootstrap_full/mirror_work/gl_out.json"
+    ]
+  },
+  "branch": "exp/017-kaggle-integration-20261010",
+  "caps": {
+    "implementation_repair": {
+      "allowed": 1,
+      "local_fixes_before_any_kaggle_push": [
+        "find() routes only the champion's datasets: F3 rehearsal 1 failed after 1.29 H100-h",
+        "smoke cell used te (exists only on the full path): caught by the local proof",
+        "smoke range check rejected -8.9e-16: caught by the local proof"
+      ],
+      "used": 1,
+      "what": "F3 v1 commit ERROR: Mirror dataset mount verification included Kaggle's own dataset-metadata.json, which differs on the mount; excluded it, all 40 content files bit-identical to Kaggle's served copy"
+    },
+    "local_h100_hours": 5.001,
+    "local_h100_hours_cap": 6,
+    "new_kaggle_versions": {
+      "detail": "D-TOP1 v1, E-LIBGATE v1, F1 v1, F3 v1 (ERROR), F3 v2 (the repair)",
+      "planned": 4,
+      "used": 5
+    },
+    "peak_gpus": 2,
+    "submissions": {
+      "cap": 6,
+      "per_day": {
+        "2026-10-10": 5,
+        "2026-10-11": 1
+      },
+      "used": 6
+    }
+  },
+  "date_utc": "2026-10-11",
+  "decision_rules": {
+    "adopt_F3_if_F3_ge_F1_minus_.005": {
+      "F3": 0.434,
+      "result": "ADOPT",
+      "threshold": 0.428
+    },
+    "adopted_base": "F3 (menoobedrosian/exp017-f3 v2)",
+    "promote_F1_if_F1_ge_.405": {
+      "F1": 0.433,
+      "result": "PROMOTE",
+      "threshold": 0.405
+    },
+    "reading": "F3 is adopted under the non-inferiority rule; the +.001 difference from F1 is not evidence that Mirror helps on the public split"
+  },
+  "experiment": "EXP017",
+  "health_receipts_visible_fixture": {
+    "F1": {
+      "BASE_ICE": false,
+      "CELL19_ICE": false,
+      "engine2_lists_identical_to_control": "400/400",
+      "fusion_reordered_top25": 363,
+      "fusion_top1_changed": 4,
+      "glacier_hplus": "366 of 366 molecules, 24,053 of 24,053 candidates",
+      "iceberg_molecules_nonnull": 371,
+      "iceberg_scores": "24,417 of 26,214",
+      "library_protected": 400,
+      "promotions": 0,
+      "pubchem_lists_identical_to_control_ignoring_S_top_pop": "400/400",
+      "run": "runs/f1_bootstrap_full",
+      "wall_s": 6135.1
+    },
+    "F3": {
+      "fusion_reordered_top25": 394,
+      "fusion_top1_changed": 23,
+      "iceberg_molecules_nonnull": 371,
+      "mirror": "398 of 398 covered molecules, 26,091 of 26,091 candidates",
+      "mirror_negative": "110 molecules, 7,076 scores",
+      "mirror_positive": "373 molecules, 24,566 scores",
+      "promotions": 0,
+      "run": "runs/f3_bootstrap_full",
+      "unsupported_adduct": "[M+CH2O2-H]- (31 spectra, 2 molecules) -> null",
+      "wall_s": 5106.8
+    },
+    "caveat": "the visible fixture is entirely library-protected: promotion and the PubChem merge are not exercised locally; they are covered by replay tests on synthetic weak-library molecules"
+  },
+  "kaggle_gpu_quota_s": {
+    "after": {
+      "D-TOP1 v1": 270.85,
+      "E-LIBGATE v1": 427.814,
+      "F1 v1": 609.858,
+      "F3 v1 (ERROR)": 854.654,
+      "F3 v2": 1092.711
+    },
+    "allowance": 21600,
+    "before_first_push": 0,
+    "billed_each_s": {
+      "D-TOP1 v1": 270.85,
+      "E-LIBGATE v1": 156.96,
+      "F1 v1": 182.04,
+      "F3 v1": 244.8,
+      "F3 v2": 238.06
+    },
+    "ledger": "experiments/exp017/manifests/kaggle_ledger.jsonl (D-TOP1 and F3 v2 settled quota recorded manually; the helper's parser failed on D and the wait timed out on F3 v2)",
+    "note": "a running session displays provisional accrual (about 11,500 s for F3 v2) until it finalises; the settled value is 1,092.711 s",
+    "refresh_utc": "2026-10-17T00:00:00Z",
+    "total_s": 1092.711
+  },
+  "mirror_parity": {
+    "byte_match_float64_with_harness_batching": "200/200, max and mean abs diff 0.0, both RDKit 2026.03.3 and 2025.3.6",
+    "cause": "GLACIER outputs depend on batch composition/padding; not RDKit version, not GPU run-to-run noise",
+    "ckpt_sha256": "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4",
+    "kaggle_smoke_t4_py3.13": "2 molecules, both polarities, 12/12 scores, 36 s (F3 v2 commit receipt)",
+    "linsat": "the champion's LinSATNet stand-in changes breakpoint selection (14 of 64 predictions differ); the package ships real LinSATNet 0.1.3 (0 differ), so F3 differs from F1's frozen GLACIER by weights, scoring pipeline, adduct coverage AND this",
+    "package_manifest_sha256": "79e6267cabda28f7d5f2cfb5ffefef835e557f389f43576e5fd2d0a7a5f6cf6e",
+    "pairs": 200,
+    "pairs_sha256": "3f02a1a53a8b794eaa179e777c225426726d66e9f4d4e427694a9e92f8e30b49",
+    "production_batching_vs_OnlineMirror_per_query": "17/200 exact, max 0.26 (harness's own two paths differ equally: 24/200)",
+    "production_batching_vs_score_mirror": "169/200 exact, max abs 4.5e-3, mean 3.7e-5"
+  },
+  "scores": {
+    "F1": 0.433,
+    "F1_minus_champion": 0.04,
+    "F3": 0.434,
+    "F3_minus_F1": 0.001,
+    "champion_before_EXP012_P_EXP013_Pcontrol": 0.393,
+    "note": "public split, rounded to .001; public SE about +-.016; differences under about .005 are not evidence"
+  },
+  "step0_fast_path": {
+    "fix": "experiments/exp014/fastpath.py",
+    "kaggle_verification": "D-TOP1 first push: 6.5 min running, 270.85 s billed (old full commits: about 9,700 s)",
+    "local_proof": "fixture and re-encoded fixture -> fast; altered fixture and rerun env var -> full (real notebooks, simulated Kaggle layouts, H100)",
+    "manifests": [
+      "experiments/exp014/manifests/fastpath_diagnosis.json",
+      "experiments/exp014/manifests/fastpath_proof.json",
+      "experiments/exp017/manifests/fastpath_proof_f1.json",
+      "experiments/exp017/manifests/fastpath_proof_f3.json"
+    ],
+    "root_cause": "guard hashed a parquet file the notebook re-serialises; bytes depend on pandas/pyarrow versions",
+    "ruled_out": [
+      "rerun env var present at commit",
+      "guard evaluated after heavy stages"
+    ],
+    "same_fixture_hashes": {
+      "kaggle_py3.12": "4f3ff5e0",
+      "kaggle_py3.13": "2d6d0978",
+      "local": "22a25631"
+    }
+  },
+  "submissions": {
+    "EXP014_A-TRAIN": {
+      "public_score": 0.126,
+      "ref": 56893243
+    },
+    "EXP014_B_C_D_E": {
+      "error": "Your notebook requested more memory (RAM) than is available.",
+      "public_score": null,
+      "refs": [
+        57044308,
+        57044311,
+        57044527,
+        57045402
+      ]
+    },
+    "F1": {
+      "kernel": "menoobedrosian/exp017-f1",
+      "notebook_sha256": "138b3c04312bf84801f85c6fec2fb0b1a70e19c9d63b61b838c6e29734314c7d",
+      "public_score": 0.433,
+      "ref": 57047363,
+      "version": 1
+    },
+    "F3": {
+      "kernel": "menoobedrosian/exp017-f3",
+      "notebook_sha256": "ec4b1b2e9791c36f5d5295c39e90d5ec05792e12cf9db9241ca17ee4fc0cdf91",
+      "public_score": 0.434,
+      "ref": 57055215,
+      "version": 2
+    }
+  },
+  "tests": {
+    "exp014": "15/15",
+    "exp017": "6/6",
+    "scheduler_job": 321437
+  },
+  "v18_source": {
+    "kernel": "bobthebot369/enveda-casmi-2026-v18-sovereign-zenith",
+    "not_ported": "CLAW cp313 site pre-seed (our EXP013 repair is the validated equivalent), health prints, DreaMS tail injection (dead code, dataset not attached)",
+    "ported": "cell 8 S/top_pop plumbing, cell 15 BASE_ICE=False, cell 17 promotion rule, cell 19 CELL19_ICE=False",
+    "sha256": "125f1850e10272cadbb58f6954fae00bf478a9a47529be4456731ad8328f21d4"
+  }
+}
