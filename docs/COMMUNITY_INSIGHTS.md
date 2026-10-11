@@ -1132,3 +1132,25 @@ where needed. Team-formation and beginner threads had nothing technical.
 - Use: supports CHAPTER2_STRATEGY P1 (timsTOF forward model), P2
   (simulation-augmented inverse model), P5 (own prior) and the lowered P3
   gate.
+
+## CI-037 — public frontier after V1.1: what the three Oct 11 notebooks change, and what is only claimed
+
+Source: kernels pulled and hashed 2026-10-11 (`experiments/exp018/manifests/public_sources.json`); diffs against V18 and our F3.
+Evidence strength is stated per item.
+
+- **alexchilton lineage map** (`casmi26-public-lineage-0-34-to-0-44`): markdown only, 17 cells, no code. Its table ranks
+  the mechanisms: engine fusion, forward-model rescoring, popularity priors, **PubChem join** (the single largest documented
+  step, +.011, 0.409 → 0.420, huseyinemreaksoy, one submission; a second implementation by arman1o1 reports the same step),
+  tail backfill/dedup, rank-1 shields. Strength: low-moderate (single-submission differences, SE about ±.016).
+- **samanyu1808 `...iceberg-where-glacier-is-blind-lb-0-438`**: V1.1 (.433 measured when re-run verbatim) + GLACIER rerank
+  window 40 → 80 (v13) + ICEBERG-only rerank for molecules with no GLACIER score (v14). The .438 is the author's claim; the map says
+  a verbatim re-run was still scoring. Strength: low. EXP018 finding on our stack: only the window moves anything on
+  class-2/3 molecules (+.0012 MRR); the fallback is a no-op when the other forward model (our Mirror) covers the same
+  molecules as ICEBERG.
+- **canqiang `...e006-window-40-ice-fallback-true`**: the E004 reproduction of flexonafft v80 (author submission 57008151,
+  claimed .436) plus a factorial overlay (window 40/80 × ICE fallback). Its big cells are AST-identical to V18; its changes are
+  RDKit 2026.3.3 pins, simulator-wheel selection by tags, `BASE_TAIL_CANDIDATES`, and nursrijan's `metric_fusion` overlay
+  (.435 measured by alexchilton). Strength: moderate for .433–.436 (re-run verbatim), low for anything above.
+- **The host's ten adducts** (quoted by several notebooks; secondary source): `[M+H]+ [M+NH4]+ [M-H2O+H]+ [M-2H2O+H]+
+  [M+Na]+ [M+K]+ [M-H]- [M-H2O-H]- [M+CH2O2-H]- [M+Cl]-`, the three water-loss types only in the hidden set. Strength:
+  moderate; used to build EXP018's SHADOW, where water-loss adducts are 56% of spectra.
