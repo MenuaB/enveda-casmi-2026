@@ -1,0 +1,24 @@
+{
+  "F1": {
+    "arm": "F1",
+    "note": "EXP017 final notebook, byte-identical",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/notebooks/f1/exp017_f1.ipynb",
+    "sha256": "138b3c04312bf84801f85c6fec2fb0b1a70e19c9d63b61b838c6e29734314c7d"
+  },
+  "F3": {
+    "arm": "F3",
+    "note": "EXP017 final notebook, byte-identical",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/notebooks/f3/exp017_f3.ipynb",
+    "sha256": "ec4b1b2e9791c36f5d5295c39e90d5ec05792e12cf9db9241ca17ee4fc0cdf91"
+  },
+  "P": {
+    "arm": "P",
+    "base_control_sha256": "f15716d2a79df5ad4d54706507bb264f68a7c4721591893c556a00ca3632c293",
+    "changes": [
+      "remove E arm (cells 8, 13, 19 tails, alias cell 21): EXP017 functions",
+      "pre-rerank and post-rerank dump hooks"
+    ],
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/notebooks/p/exp018_p.ipynb",
+    "sha256": "a0db0269dee024e3734b33e250b55096e15b86ce53061907f3b9af1945eaa9c8"
+  }
+}

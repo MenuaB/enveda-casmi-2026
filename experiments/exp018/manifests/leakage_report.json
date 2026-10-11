@@ -1,0 +1,45 @@
+{
+  "deliberate_overlap_detected": true,
+  "every_molecule_has_spectra": true,
+  "format": {
+    "passed": true,
+    "problems": []
+  },
+  "halves": {
+    "passed": true,
+    "problems": [],
+    "sizes": {
+      "S1": 609,
+      "S2": 591
+    }
+  },
+  "identity_overlap": {
+    "examples": {},
+    "overlaps": {
+      "massspecgym_official_keys": 0,
+      "pool_train_structs_keys": 0,
+      "train_official_keys": 0,
+      "train_shipped_inchikey14": 0
+    },
+    "passed": true
+  },
+  "identity_sets": {
+    "massspecgym_official_keys": 28895,
+    "pool_train_structs_keys": 278555,
+    "train_official_keys": 274195,
+    "train_shipped_inchikey14": 275810
+  },
+  "labels_keys_unique": true,
+  "mirror_clean": 765,
+  "mirror_flag_matches_subset": true,
+  "mirror_seen": 435,
+  "molecules": 1200,
+  "passed": true,
+  "peak_hash_overlap_with_train_spectra": 0,
+  "plain_key14_overlap": {
+    "pool_train_structs_keys": 0,
+    "train_shipped_inchikey14": 0
+  },
+  "spectra_checked": 3639,
+  "truth_key_recheck": "recomputed from SMILES in build (0 mismatches)"
+}
