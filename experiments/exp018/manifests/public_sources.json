@@ -1,0 +1,38 @@
+{
+  "alexchilton/casmi26-public-lineage-0-34-to-0-44": {
+    "bytes": 24553,
+    "claim": "markdown-only lineage map (17 cells, no code); names the PubChem join (+0.011, huseyinemreaksoy) as the largest documented step and lists frontier claims",
+    "metadata_sha256": "574f91626f8e84a9fe7a9017086e4b5986135cf0657c651309f5b3fafd48e804",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/alexchilton_casmi26-public-lineage-0-34-to-0-44/casmi26-public-lineage-0-34-to-0-44.ipynb",
+    "notebook_sha256": "bbc24df9b1b7f8a0763ab062023e012fae77bedba989384c510c440c22a7decf",
+    "pulled_utc": "2026-10-11",
+    "role": "named source"
+  },
+  "canqiang/casmi26-e006-window-40-ice-fallback-true": {
+    "bytes": 141243,
+    "claim": "E006: window=40, ICE fallback=True on the E004 reproduction of flexonafft v80 (author 57008151 scored 0.436, quoted as source evidence, not their score); alexchilton's map lists the cluster at .433-.440",
+    "metadata_sha256": "2565b0637f002f15021dbfc72dde9bb98c5fc05305eeed4d9f8b89e26a9c9780",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/canqiang_casmi26-e006-window-40-ice-fallback-true/casmi26-e006-window-40-ice-fallback-true.ipynb",
+    "notebook_sha256": "ee55b55c7f5bdb08f1a8154396b18fdb0203fb7178b3a52429e0999e69ad7e53",
+    "pulled_utc": "2026-10-11",
+    "role": "named source"
+  },
+  "huseyinemreaksoy/casmi26-v4n-fusion-pubchem-on-public-0-421": {
+    "bytes": 182120,
+    "claim": "PubChem join (PC_JOIN_N=50, PC_JOIN_MAX_LIB=0.7): 0.409 -> 0.420 (v1); pulled because G2 needs its code and the three named notebooks do not contain it",
+    "metadata_sha256": "01f4cc3180f0bbde239b372cc37792397d6dffa7eb152851c36d131a5cd8fd01",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/huseyinemreaksoy_casmi26-v4n-fusion-pubchem-on-public-0-421/casmi26-v4n-fusion-pubchem-on-public-0-421.ipynb",
+    "notebook_sha256": "a88baef1c106c1032fc5c8340509daba3211e6824418870d4a4fe65ece5330d0",
+    "pulled_utc": "2026-10-11",
+    "role": "extra source for G2"
+  },
+  "samanyu1808/casmi26-iceberg-where-glacier-is-blind-lb-0-438": {
+    "bytes": 123513,
+    "claim": "title claims LB 0.438: V1.1 (0.433) + GLACIER rerank window 40 -> 80 + ICEBERG-only rerank where no GLACIER score; per alexchilton a verbatim re-run was still scoring",
+    "metadata_sha256": "10f3e1a137a0d235ac0f63078cbb5a364a9693122024d85d374100c58999625d",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/samanyu1808_casmi26-iceberg-where-glacier-is-blind-lb-0-438/casmi26-iceberg-where-glacier-is-blind-lb-0-438.ipynb",
+    "notebook_sha256": "506cfb296838f152f89a7f7eb4a95d38ad6ff9411f123e8325dcdaa84b097750",
+    "pulled_utc": "2026-10-11",
+    "role": "named source"
+  }
+}
