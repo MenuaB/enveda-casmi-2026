@@ -1,0 +1,88 @@
+{
+  "arm": "F3",
+  "exact": true,
+  "from_post_dump": {
+    "exact": 1200,
+    "mismatched": [],
+    "molecules": 1200,
+    "n_mismatched": 0,
+    "stats": {
+      "stage2": {
+        "aggressive": 100,
+        "gentle": 1078,
+        "no_pc": 0,
+        "promoted": 594,
+        "untouched": 22
+      },
+      "stage3": {
+        "fused": 1200,
+        "ice_fallback": 0,
+        "reordered": 868,
+        "top1_changed": 474
+      }
+    }
+  },
+  "from_raw_state": {
+    "exact": 1200,
+    "mismatched": [],
+    "molecules": 1200,
+    "n_mismatched": 0,
+    "stats": {
+      "stage2": {
+        "aggressive": 100,
+        "gentle": 1078,
+        "no_pc": 0,
+        "promoted": 594,
+        "untouched": 22
+      },
+      "stage3": {
+        "fused": 1200,
+        "ice_fallback": 0,
+        "reordered": 868,
+        "top1_changed": 474
+      }
+    }
+  },
+  "molecules": 1200,
+  "pinned": {
+    "chem.py": "99474f23d8a67040b0c0f8c70e73592a6f7f656f50103e350ca473451e2169f1",
+    "fuse.py": "6d1bdf0c63ff8844d6994bb83cdadf07951ee40ed87ea5a2d870577c6fc76bb1",
+    "gl_fuse.py": "ea390f5f29705c015f39c509cc2b86e6a360d0bb90db61c87c507068f38ae58e"
+  },
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/runs/shadow_f3",
+  "settings": {
+    "alpha": 0.6,
+    "base_ice": false,
+    "cell19_ice": false,
+    "gl_lam": 1.0,
+    "ice_fallback": "off",
+    "ice_lam": 1.0,
+    "ice_pc": true,
+    "krr": 3.0,
+    "lib_tau": 0.9,
+    "metric_fusion": false,
+    "pop_tau": 5.0,
+    "promotion": true,
+    "rel_promote": 250.0,
+    "rel_th": 600.0,
+    "s_tau": 6.0,
+    "safe_tail": false,
+    "slots_agg": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "slots_gentle": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "topn": 60,
+    "window": 40
+  },
+  "submission_sha256": "5151d81016ae0f279803cbb661148f4b23da0c58a9c75ef1901faaf8d2d4eeda"
+}

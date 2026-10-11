@@ -1,0 +1,17 @@
+{
+  "cell_vs_replay": {
+    "exact": 400,
+    "mismatched": [],
+    "molecules": 400,
+    "n_mismatched": 0
+  },
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/notebooks/g_test/w40_f0_m1_t1.ipynb",
+  "pass": true,
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/runs/f3_bootstrap_full",
+  "settings": {
+    "ice_fallback": false,
+    "metric_fusion": true,
+    "safe_tail": true,
+    "window": 40
+  }
+}

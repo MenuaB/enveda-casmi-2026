@@ -34,6 +34,7 @@ def main() -> None:
     ap.add_argument("--settings", required=True, help="G settings JSON used to build the notebook (for the replay comparison)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--cache", type=Path, default=None)
+    ap.add_argument("--write-csv", type=Path, default=None, help="write the cell's output as a submission.csv (visible-fixture for the fast path)")
     a = ap.parse_args()
     nb = json.loads(a.notebook.read_text())
     text = "".join(nb["cells"][FUSION_CELL]["source"])
@@ -63,6 +64,9 @@ def main() -> None:
         got = FR.read_submission(work / "submission.csv")
     finally:
         os.chdir(cwd)
+    if a.write_csv:
+        a.write_csv.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"molecule_id": mids, "smiles": [";".join(got[m]) for m in mids]}).to_csv(a.write_csv, index=False)
     report = {"notebook": str(a.notebook), "run": str(a.run), "settings": G}
     if G == {"window": 40, "ice_fallback": False, "metric_fusion": False, "safe_tail": False}:
         report["cell_vs_run_submission"] = FR.compare(got, sub_ref)
