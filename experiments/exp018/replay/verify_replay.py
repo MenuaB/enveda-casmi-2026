@@ -26,6 +26,7 @@ def main() -> None:
     ap.add_argument("--arm", choices=("P", "F1", "F3"), required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--cache", type=Path, default=None)
+    ap.add_argument("--pc-truncate", type=int, default=None, help="G2: PubChem lists are truncated to this depth after loading")
     a = ap.parse_args()
     sub = FR.read_submission(a.run / "submission.csv")
     mids = list(sub)
@@ -41,7 +42,7 @@ def main() -> None:
     final, stats, _ = FR.replay(post, S, R, from_post=True)
     report["from_post_dump"] = {**FR.compare(final, sub), "stats": stats}
     # (b) from the raw state
-    raw = FR.load_state(a.run, a.arm, mids)
+    raw = FR.load_state(a.run, a.arm, mids, pc_truncate=a.pc_truncate)
     final_b, stats_b, _ = FR.replay(raw, S, R, from_post=False)
     report["from_raw_state"] = {**FR.compare(final_b, sub), "stats": stats_b}
     report["exact"] = bool(report["from_post_dump"]["n_mismatched"] == 0 and report["from_raw_state"]["n_mismatched"] == 0)

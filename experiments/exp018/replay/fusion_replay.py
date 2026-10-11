@@ -187,7 +187,7 @@ class State:
     overflow: dict = field(default_factory=dict)
 
 
-def load_state(run: Path, arm: str, sample_ids: list[str]) -> State:
+def load_state(run: Path, arm: str, sample_ids: list[str], pc_truncate: int | None = None) -> State:
     """From a run directory: P uses the pre-rerank dump; F1/F3 use the post-rerank dump + pc_lists.json (their base list
     is not re-ranked, BASE_ICE is off) so stage 1 can be replayed from the raw PubChem lists."""
     if (run / "exp018_pre_dump.pkl").exists():
@@ -195,6 +195,10 @@ def load_state(run: Path, arm: str, sample_ids: list[str]) -> State:
         return State(d["BASE_PRE"], d["PC_PRE"], d["ENG"], d["ICE_SCORES"], d["GL_SCORES"], sample_ids)
     d = pickle.load(open(run / "exp017_stage_dump.pkl", "rb"))
     pc_raw = json.load(open(run / "pc_lists.json"))
+    if pc_truncate:  # G2: the notebook keeps the deep list for the join and truncates what every later stage sees
+        for p in pc_raw.values():
+            for k in ("pc", "pc_fz", "pc_keys"):
+                p[k] = p[k][:pc_truncate]
     return State(d["BASE"], pc_raw, d["ENG"], d["ICE_SCORES"], d["GL_SCORES"], sample_ids)
 
 
