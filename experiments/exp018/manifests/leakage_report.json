@@ -9,8 +9,8 @@
     "passed": true,
     "problems": [],
     "sizes": {
-      "S1": 609,
-      "S2": 591
+      "S1": 597,
+      "S2": 603
     }
   },
   "identity_overlap": {
@@ -30,9 +30,9 @@
     "train_shipped_inchikey14": 275810
   },
   "labels_keys_unique": true,
-  "mirror_clean": 765,
+  "mirror_clean": 1079,
   "mirror_flag_matches_subset": true,
-  "mirror_seen": 435,
+  "mirror_seen": 121,
   "molecules": 1200,
   "passed": true,
   "peak_hash_overlap_with_train_spectra": 0,

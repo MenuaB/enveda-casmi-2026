@@ -21,7 +21,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from casmi_harness import identity, paths
-from casmi_harness.adducts import TEST_LIKE
+from casmi_harness.adducts import parse
 from casmi_harness.counts import count_distribution
 from casmi_harness.design import QUERY_MASS, h32
 from casmi_harness.packed import Packed
@@ -36,9 +36,12 @@ SEED = 18
 MAX_N = 1200  # take every eligible molecule up to this size; beyond it thin by priority (NP-like, Mirror-clean, hash)
 MEAN_SPECTRA = 3.0325  # visible test.parquet: 1213 spectra / 400 molecules
 SPECTRA_SOURCES = ("enveda180_zenodo", "massbank_2026.03")
-# Eligibility follows PLAN.md: at least one query-ok spectrum in the ten TEST_LIKE adduct types. The visible test only ever
-# shows the seven below, so spectra are drawn in tiers (tier 0 = [M+H]+/[M-H]-, tier 1 = other visible-test adducts,
-# tier 2 = the remaining TEST_LIKE adducts) and `adduct_group` is a stratum: core / v7_other / tl_only.
+# The host's ten test adducts (docs/NOTEBOOK_SURVEY_20261006.md c11, official facts quoted by several notebooks; the three
+# water-loss types appear only in the hidden set). EXP015's TEST_LIKE guess differed: it had [M]+ and [M+C2H4O2-H]- instead of
+# [M-2H2O+H]+ and [M-H2O-H]-, so the harness flags those two as in-source fragments. Here they are test adducts.
+# Spectra are drawn in tiers (tier 0 = [M+H]+/[M-H]-, tier 1 = the other adducts the visible test shows, tier 2 = the
+# three water-loss adducts) and `adduct_group` is a stratum: core / v7_other / waterloss_only.
+HOST_TEN = ("[M+H]+", "[M+NH4]+", "[M-H2O+H]+", "[M-2H2O+H]+", "[M+Na]+", "[M+K]+", "[M-H]-", "[M-H2O-H]-", "[M+CH2O2-H]-", "[M+Cl]-")
 VISIBLE_TEST_ADDUCTS = ("[M+H]+", "[M-H]-", "[M+Na]+", "[M+CH2O2-H]-", "[M+NH4]+", "[M+Cl]-", "[M+K]+")
 
 
@@ -105,8 +108,21 @@ def build(out: Path, receipts: Path) -> dict:
     src_mask = meta["source"].isin(SPECTRA_SOURCES).to_numpy()
     sub = meta[src_mask].reset_index(drop=True)
     flags = spectrum_flags(sub, npk[src_mask])
-    sub["adduct_used"] = flags["adduct"]
-    sub["query_ok"] = flags["query_ok"]
+    host_sig = {parse(h): h for h in HOST_TEN}
+
+    def host_name(a):
+        p = parse(a) if isinstance(a, str) else None
+        if p is None:
+            return None
+        for q, h in host_sig.items():
+            if p[0] == q[0] and p[2] == q[2] and abs(p[1] - q[1]) < 1e-6:
+                return h
+        return None
+
+    sub["adduct_used"] = [host_name(a) for a in flags["adduct"]]  # canonical host name; [M-H4O2+H]+ -> [M-2H2O+H]+
+    # usable (official key, parseable adduct, no conflict) AND one of the host's ten AND >= 3 peaks. The harness's ISF flag is
+    # waived: it was set only because EXP015's guessed TEST_LIKE list lacked two of the host's adducts.
+    sub["query_ok"] = flags["usable"] & sub["adduct_used"].notna().to_numpy() & (npk[src_mask] >= 3)
     dup_train_spectrum = sub["peak_hash"].isin(train["peak_hash"]).to_numpy()
     nontrain_key = ~sub["official_key"].isin(train["official"]).to_numpy()
     log["spectra_of_nontrain_structures_dropped_for_duplicating_a_train_spectrum"] = int((sub["query_ok"] & dup_train_spectrum & nontrain_key).sum())
@@ -219,7 +235,7 @@ def build(out: Path, receipts: Path) -> dict:
     pool_sp = ok_spectra[ok_spectra.official_key.isin(sel.key)].copy()
     by_key = {k: g for k, g in pool_sp.groupby("official_key")}
 
-    tier_of = {a: (0 if a in ("[M+H]+", "[M-H]-") else 1) for a in VISIBLE_TEST_ADDUCTS}
+    tier_of = {a: (0 if a in ("[M+H]+", "[M-H]-") else (1 if a in VISIBLE_TEST_ADDUCTS else 2)) for a in HOST_TEN}
 
     def draw_all(target_mean):
         ks, pk = count_distribution(target_mean)
@@ -299,7 +315,7 @@ def build(out: Path, receipts: Path) -> dict:
     sel["n_spectra"] = sel.molecule_id.map(test.groupby("molecule_id").size())
     ad = test.groupby("molecule_id").adduct.agg(set)
     sel["adduct_group"] = sel.molecule_id.map(ad).map(
-        lambda a: "core" if a & {"[M+H]+", "[M-H]-"} else ("v7_other" if a & set(VISIBLE_TEST_ADDUCTS) else "tl_only"))
+        lambda a: "core" if a & {"[M+H]+", "[M-H]-"} else ("v7_other" if a & set(VISIBLE_TEST_ADDUCTS) else "waterloss_only"))
     sel["np_db_member"] = sel[["in_coconut_2026", "in_lotus_2022", "in_npatlas"]].fillna(False).any(axis=1)
     sel["half"] = assign_halves(sel, twins)
     log["realised_spectra_per_molecule"] = {"mean": float(sel.n_spectra.mean()), "min": int(sel.n_spectra.min()),
