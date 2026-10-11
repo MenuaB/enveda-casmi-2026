@@ -1,5 +1,14 @@
 # Experiment 001 execution status
 
+2026-10-11: **EXP018 in progress (branch `exp/018-shadow-and-port-20261011`, worktree `../wt-exp018`).** SHADOW v1 built and
+committed (1,200 molecules absent from every train identity, 1,079 Mirror-clean, S1/S2 by scaffold; leakage checks pass;
+[design](../experiments/exp018/SHADOW_V1.md)). Found on the way: the Mirror in F3 was fine-tuned on 47% of the eligible
+Zenodo/MassBank structures, so F3-side claims are read on the clean 1,079; the host's ten adducts include [M-2H2O+H]+ and
+[M-H2O-H]-, which EXP015's guess had flagged as in-source fragments. Running: P, F1, F3 full pipeline runs on SHADOW
+(scheduler jobs 321595-97, one H100 each, ~4-5 h), a G2 (PubChem join) integration test. Fusion replay tool reproduces the
+EXP017 visible F1 and F3 outputs exactly. No Kaggle activity yet (quota 1,092.7 of 21,600 s used). Next: A2 analysis, G2 run,
+S1 screen / S2 confirm, package at most two arms.
+
 2026-10-11: **EXP017 complete: F1 .433 promoted, F3 .434 adopted; new champion base is
 `exp017-f3` v2 (previous best .393).** F1 (ICEBERG off on the base list and after fusion,
 GLACIER on [M+H]+, V18 promotion ported verbatim) scored .433 (submission 57047363); F3 (F1 with

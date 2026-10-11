@@ -42,8 +42,46 @@ chem = _load("casmi_chem_pinned", CHEM_PY)
 
 
 # ------------------------------------------------------------------------------------------------ resolver ----
+def compute_sk(smiles: str):
+    return chem.score_key(smiles)
+
+
+def compute_form(smiles: str):
+    """CalcMolFormula, falling back to the SMILES itself (the notebooks' _form / _form2)."""
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    try:
+        return CalcMolFormula(Chem.MolFromSmiles(smiles))
+    except Exception:
+        return smiles
+
+
+def compute_mid(smiles: str):
+    """Metric identity of the public V1.1 tail: (official IK14 after stereo strip, heavy-atom composition)."""
+    from rdkit import Chem
+    key = comp = None
+    try:
+        mol = Chem.MolFromSmiles(smiles)
+        if mol is not None:
+            comp = {}
+            for atom in mol.GetAtoms():
+                if atom.GetSymbol() != "H":
+                    comp[atom.GetSymbol()] = comp.get(atom.GetSymbol(), 0) + 1
+            comp = tuple(sorted(comp.items()))
+            Chem.RemoveStereochemistry(mol)
+            ik = Chem.MolToInchiKey(_TAUT().Canonicalize(mol))
+            key = ik[:14] if ik else None
+    except (ValueError, RuntimeError, TypeError):
+        key = None
+    return (key, comp) if key else None
+
+
+def _all3(smiles: str):
+    return smiles, compute_sk(smiles), compute_form(smiles), compute_mid(smiles)
+
+
 class Resolver:
-    """Cached score_key (the notebook's fuse2 identity), formula and official/metric identity per SMILES."""
+    """Cached score_key (the notebook's fuse2 identity), formula and metric identity per SMILES."""
 
     def __init__(self, cache_path: Path | None = None):
         self.cache_path = cache_path
@@ -56,47 +94,34 @@ class Resolver:
 
     def save(self) -> None:
         if self.cache_path:
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.cache_path.with_suffix(".tmp")
             pickle.dump({"score_key": self.score_key, "formula": self.formula, "metric_id": self.metric_id}, open(tmp, "wb"))
             tmp.replace(self.cache_path)
 
+    def prefill(self, smiles, procs: int = 8) -> None:
+        """Compute score key, formula and metric identity for every missing SMILES in parallel."""
+        from multiprocessing import Pool
+        missing = sorted({x for x in smiles if x not in self.score_key or x not in self.formula or x not in self.metric_id})
+        if not missing:
+            return
+        with Pool(procs) as pool:
+            for sm, sk, fo, mi in pool.map(_all3, missing, chunksize=128):
+                self.score_key[sm], self.formula[sm], self.metric_id[sm] = sk, fo, mi
+
     def sk(self, smiles: str):
         if smiles not in self.score_key:
-            self.score_key[smiles] = chem.score_key(smiles)
+            self.score_key[smiles] = compute_sk(smiles)
         return self.score_key[smiles]
 
     def form(self, smiles: str):
-        """CalcMolFormula, falling back to the SMILES itself (the notebooks' _form / _form2)."""
         if smiles not in self.formula:
-            from rdkit import Chem
-            from rdkit.Chem.rdMolDescriptors import CalcMolFormula
-            try:
-                self.formula[smiles] = CalcMolFormula(Chem.MolFromSmiles(smiles))
-            except Exception:
-                self.formula[smiles] = smiles
+            self.formula[smiles] = compute_form(smiles)
         return self.formula[smiles]
 
     def mid(self, smiles: str):
-        """Metric identity of the public V1.1 tail: (official IK14 after stereo strip, heavy-atom composition)."""
         if smiles not in self.metric_id:
-            from rdkit import Chem
-            from rdkit.Chem.MolStandardize import rdMolStandardize
-            key = comp = None
-            try:
-                mol = Chem.MolFromSmiles(smiles)
-                if mol is not None:
-                    comp = {}
-                    for atom in mol.GetAtoms():
-                        if atom.GetSymbol() != "H":
-                            comp[atom.GetSymbol()] = comp.get(atom.GetSymbol(), 0) + 1
-                    comp = tuple(sorted(comp.items()))
-                    Chem.RemoveStereochemistry(mol)
-                    taut = _TAUT()
-                    ik = Chem.MolToInchiKey(taut.Canonicalize(mol))
-                    key = ik[:14] if ik else None
-            except (ValueError, RuntimeError, TypeError):
-                key = None
-            self.metric_id[smiles] = (key, comp) if key else None
+            self.metric_id[smiles] = compute_mid(smiles)
         return self.metric_id[smiles]
 
 
@@ -323,8 +348,8 @@ def safe_extend(R: Resolver, original, extra, limit=25):
     return out
 
 
-def stage3(v4: dict, state: State, S: Settings, R: Resolver):
-    """Cell-22 fusion. v4 = stage-2 lists. Returns ({mid: [smiles]}, stats)."""
+def stage3(v4: dict, state: State, S: Settings, R: Resolver, state_pc_lists: dict | None = None):
+    """Cell-22 fusion. v4 = stage-2 lists. Returns ({mid: [smiles]}, stats). `state_pc_lists` (post-rerank PubChem lists) feeds the safe tail."""
     out, stats = {}, dict(fused=0, ice_fallback=0, reordered=0, top1_changed=0)
     for mid in state.mids:
         vs = [x for x in v4[mid] if x and x != "CCO"]
@@ -353,9 +378,14 @@ def stage3(v4: dict, state: State, S: Settings, R: Resolver):
                 except Exception:
                     pass
             stats["top1_changed"] += int(bool(vs) and fsm[:1] != vs[:1])
+            overflow = fsm[25:]
             vs = fsm[:25]
             if S.safe_tail:
-                vs = safe_extend(R, vs[:25], vs[25:] + original)
+                # public V1.1 tail: first occurrence of every metric identity in order, then fill vacant ranks from the fused
+                # overflow, the stage-2 list, engine 2 and the PubChem list. (The base list beyond rank 25 is not in the F1/F3
+                # dumps; it matters only for molecules with fewer than 25 unique identities.)
+                pcl = (state_pc_lists.get(mid) or {}).get("pc", []) if state_pc_lists else []
+                vs = safe_extend(R, vs[:25], overflow + original + list(e["smiles"]) + list(pcl))
         elif S.safe_tail and vs:
             vs = safe_extend(R, vs, [])
         out[mid] = vs[:25] if vs else ["CCO"]
@@ -369,7 +399,7 @@ def replay(state: State, S: Settings, R: Resolver, from_post: bool = False):
     else:
         base_post, pc_post = stage1(state, S, R)
     v4, st2 = stage2(base_post, pc_post, state.mids, S)
-    final, st3 = stage3(v4, state, S, R)
+    final, st3 = stage3(v4, state, S, R, state_pc_lists=pc_post)
     return final, {"stage2": st2, "stage3": st3}, v4
 
 

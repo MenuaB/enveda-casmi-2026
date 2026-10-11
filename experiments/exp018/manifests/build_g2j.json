@@ -1,0 +1,35 @@
+{
+  "arm": "G2J",
+  "base_f3_sha256": "ec4b1b2e9791c36f5d5295c39e90d5ec05792e12cf9db9241ca17ee4fc0cdf91",
+  "constants": {
+    "PC_JOIN_MAX_LIB": 0.7,
+    "PC_JOIN_N": 50,
+    "PC_JOIN_ORDER": "first"
+  },
+  "join_source_sha256": "a88baef1c106c1032fc5c8340509daba3211e6824418870d4a4fe65ece5330d0",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/notebooks/g2j/exp018_g2j.ipynb",
+  "pc_join_py_sha256": "998e3e84761087f594013f52ac3f9c780c66a0904137c545a9928c1abf11f2b2",
+  "ported_blocks": {
+    "cell11_deep_list": {
+      "chars": 331,
+      "sha256": "7f9267df7037648f666b92f5dbe329558120c1d0a1b98b32b964ddffc655c939"
+    },
+    "cell11_probe_core_K": {
+      "chars": 41,
+      "sha256": "f0a1355bbd0bcf7a33a59775f3a78cca2b3686089079a297135390b4d0f117d4"
+    },
+    "cell14_install": {
+      "chars": 18556,
+      "sha256": "24656fe988d3755ad529c998bb9f77c89570419578c65503e0b80ef180a662f2"
+    },
+    "cell16_injection": {
+      "chars": 1945,
+      "sha256": "6e456bdef6ebe778fb885098a2242dc1a5461ee4bdac218f33dc0ad459a86ab1"
+    },
+    "cell16_placement": {
+      "chars": 158,
+      "sha256": "db9ba713da4d940e415e03e1374cac0b2a2bec0748b986db09e0afc3b987897a"
+    }
+  },
+  "sha256": "8fbd56c5a7ad317c3dc3fce97aab6551e3db43663cbcbed572996f810e21517f"
+}
