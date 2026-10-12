@@ -10,7 +10,7 @@ import numpy as np
 from numba import njit
 from . import paths
 from rdkit import RDLogger; RDLogger.DisableLog("rdApp.*")
-from .adducts import TEST_LIKE
+from .adducts import LEGACY_TEST_LIKE_V12 as TEST_LIKE  # frozen v1.2 feature layout (the v1.3 TEST_LIKE has other members)
 
 NFRAG, NLOSS, FRAG0 = 1200, 600, 50.0
 META_ADDUCTS = TEST_LIKE + ["other"]

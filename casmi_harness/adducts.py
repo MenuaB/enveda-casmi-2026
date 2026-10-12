@@ -48,8 +48,28 @@ def is_regular(name: str) -> bool:
     toks = re.findall(r"([+-])(\d*)([A-Za-z][A-Za-z0-9]*)", body)
     return all(f in _REGULAR_IONS and f != "H2O" for _, _, f in toks) and "[M]" not in nm or nm in ("[M]+", "[M]-")
 
-# test-like single-molecule adduct types (EXP015 decision D-004; the host lists 10, we do not know which)
-TEST_LIKE = ["[M+H]+", "[M-H]-", "[M+Na]+", "[M+CH2O2-H]-", "[M+NH4]+", "[M+Cl]-", "[M-H2O+H]+", "[M+K]+", "[M]+", "[M+C2H4O2-H]-"]
+# harness v1.2 and earlier (EXP015 decision D-004): a guess at the host's ten adducts. It had [M]+ and [M+C2H4O2-H]- where the host has
+# [M-2H2O+H]+ and [M-H2O-H]-, so the two water-loss adducts were flagged as in-source fragments. Kept only so b2's frozen feature layout
+# (META_ADDUCTS) does not change.
+LEGACY_TEST_LIKE_V12 = ["[M+H]+", "[M-H]-", "[M+Na]+", "[M+CH2O2-H]-", "[M+NH4]+", "[M+Cl]-", "[M-H2O+H]+", "[M+K]+", "[M]+", "[M+C2H4O2-H]-"]
+
+# harness v1.3 (EXP019): the host's ten test adducts, quoted by several public notebooks (docs/NOTEBOOK_SURVEY_20261006.md c11; a secondary
+# source, not checked against the host page). Names are matched NUMERICALLY (host_name), so spellings such as Zenodo's [M-H4O2+H]+ count.
+HOST_TEN = ["[M+H]+", "[M+NH4]+", "[M-H2O+H]+", "[M-2H2O+H]+", "[M+Na]+", "[M+K]+", "[M-H]-", "[M-H2O-H]-", "[M+CH2O2-H]-", "[M+Cl]-"]
+TEST_LIKE = list(HOST_TEN)
+
+def _signature(name):
+    p = parse(name) if isinstance(name, str) else None
+    return p
+
+def host_name(name):
+    """Canonical host adduct name for any spelling of one of the host's ten adducts (same M multiple, charge and mass shift), else None."""
+    p = _signature(name)
+    if p is None: return None
+    for h in HOST_TEN:
+        q = parse(h)
+        if p[0] == q[0] and p[2] == q[2] and abs(p[1] - q[1]) < 1e-6: return h
+    return None
 
 def polarity(name):
     p = parse(name); return None if p is None else (1 if p[2] > 0 else -1)
