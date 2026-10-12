@@ -1,5 +1,17 @@
 # Experiment 001 execution status
 
+2026-10-12: **EXP019: BENCH v1 built; G1's library gate is the one borrowed component whose removal helps (R); R and R+U2 submitted, scoring pending.**
+BENCH v1 (1,135 molecules: LIB 83, POOL 112, PUBCHEM 881, ABSENT 59; halves T/C by scaffold; leakage tests pass) replaced SHADOW as the selection instrument; the plan's >=150
+per stratum was impossible (99.6% of licence-clean MoNA/GNPS/MassBank spectra of train structures duplicate a train spectrum; ABSENT scores 0 for every system). The replay
+reproduces G1 and P exactly (1,135/1,135) and the F1-vs-P sanity check passes. Audit on half T: removing the library gate raises PUBCHEM (+.0096) and hurts nothing, V18 promotion
+is mixed (PUBCHEM +.035, POOL -.029), ICEBERG fallback / metric fusion / safe tail are exact no-ops on BENCH. **R** (G1 minus the library gate) passes the pre-registered rule on half
+C (PUBCHEM +.0042, 95% CI +.0015 to +.0078). **R+U2** (plus a gated, deeper PubChem channel) passes it on the Mirror-clean molecules (PUBCHEM +.0105) but POOL is -.0299 on all
+molecules (CI excludes 0). U1 failed half T. Submitted on the fast path: R 57114944 and R+U2 57116194 (exp019-r v1, exp019-ru2 v1); public scores pending (guard: >= .419).
+Resources: ~19 H100-h, 4.6 GB, 2 Kaggle versions, 2 submissions, 0 repairs, 510 s of Kaggle quota (refresh 2026-10-17 00:00 UTC). See the
+[report](../experiments/exp019/reports/SHORT_REPORT.md), [FINAL_CANDIDATES.md](FINAL_CANDIDATES.md), [BENCH_V1.md](../experiments/exp019/BENCH_V1.md) and the
+[result manifest](../experiments/exp019/manifests/result.json). Next: read the two public scores against the guard; if R passes, it is the new base; test ICEBERG-after-fusion
+(local PUBCHEM +.02, public evidence opposite) before more components.
+
 2026-10-12: **EXP018 complete: SHADOW fails calibration; G1 .439 adopted (new base `exp018-g1` v1), the PubChem join G2 .423 not.**
 SHADOW v1 (1,200 molecules absent from every train identity, 1,075 Mirror-clean, S1/S2 by scaffold, leakage tests pass) puts
 F1 only +.0055 above P (95% CI -.0018 to +.0129) against the public +.040, so it was not used to choose submissions. G1 (F3 +

@@ -1,0 +1,830 @@
+{
+  "R": {
+    "overrides_on_G1": {
+      "lib_tau": 1000000000.0
+    },
+    "removes": [
+      "lib_gate_off"
+    ]
+  },
+  "acceptance_C": {
+    "R": {
+      "benefit_strata": [
+        "PUBCHEM"
+      ],
+      "harm_strata": [],
+      "lib_point_estimate": 0.018292682926829267,
+      "numeric_rules_pass": true,
+      "population": "all molecules",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": true,
+      "rule3_lib_loses_at_most_.005": true,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    },
+    "R+U2": {
+      "benefit_strata": [
+        "PUBCHEM"
+      ],
+      "harm_strata": [],
+      "lib_point_estimate": 0.026470588235294117,
+      "numeric_rules_pass": true,
+      "population": "mirror-clean",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": true,
+      "rule3_lib_loses_at_most_.005": true,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    },
+    "R+U2_companion_all_molecules": [
+      {
+        "benefit": false,
+        "changed": 3,
+        "diff": 0.009146341463414634,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.053846153846153835,
+        "hi_mol": 0.05304878048780488,
+        "lo_clu": -0.023076923076923075,
+        "lo_mol": -0.02195121951219512,
+        "mrr_a": 0.8189024390243903,
+        "mrr_b": 0.828048780487805,
+        "n": 41,
+        "stratum": "LIB",
+        "subset": "",
+        "top1_a": 0.6829268292682927,
+        "top1_b": 0.7073170731707317
+      },
+      {
+        "benefit": false,
+        "changed": 5,
+        "diff": -0.029913969176187223,
+        "half": "C",
+        "harm": true,
+        "hi_clu": -0.0002260471700832101,
+        "hi_mol": -0.00015206441428245953,
+        "lo_clu": -0.073723079004329,
+        "lo_mol": -0.06840864336165088,
+        "mrr_a": 0.7808955627705627,
+        "mrr_b": 0.7509815935943756,
+        "n": 56,
+        "stratum": "POOL",
+        "subset": "",
+        "top1_a": 0.6785714285714286,
+        "top1_b": 0.625
+      },
+      {
+        "benefit": true,
+        "changed": 43,
+        "diff": 0.007296363122601512,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.011861178424939748,
+        "hi_mol": 0.012392965777908957,
+        "lo_clu": 0.0027489913801113427,
+        "lo_mol": 0.002684193259187103,
+        "mrr_a": 0.23513160417466636,
+        "mrr_b": 0.24242796729726787,
+        "n": 440,
+        "stratum": "PUBCHEM",
+        "subset": "",
+        "top1_a": 0.17045454545454544,
+        "top1_b": 0.17045454545454544
+      },
+      {
+        "benefit": false,
+        "changed": 0,
+        "diff": 0.0,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.0,
+        "hi_mol": 0.0,
+        "lo_clu": 0.0,
+        "lo_mol": 0.0,
+        "mrr_a": 0.0,
+        "mrr_b": 0.0,
+        "n": 29,
+        "stratum": "ABSENT",
+        "subset": "",
+        "top1_a": 0.0,
+        "top1_b": 0.0
+      }
+    ],
+    "R+U2_table": [
+      {
+        "benefit": false,
+        "changed": 2,
+        "diff": 0.026470588235294117,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.121875,
+        "hi_mol": 0.1323529411764706,
+        "lo_clu": -0.05294117647058823,
+        "lo_mol": -0.05294117647058823,
+        "mrr_a": 0.8970588235294118,
+        "mrr_b": 0.9235294117647058,
+        "n": 17,
+        "stratum": "LIB",
+        "subset": "",
+        "top1_a": 0.8235294117647058,
+        "top1_b": 0.8823529411764706
+      },
+      {
+        "benefit": false,
+        "changed": 2,
+        "diff": -0.06666666666666667,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.0,
+        "hi_mol": 0.0,
+        "lo_clu": -0.2222222222222222,
+        "lo_mol": -0.16666666666666666,
+        "mrr_a": 0.7082222222222222,
+        "mrr_b": 0.6415555555555555,
+        "n": 15,
+        "stratum": "POOL",
+        "subset": "",
+        "top1_a": 0.5333333333333333,
+        "top1_b": 0.4
+      },
+      {
+        "benefit": true,
+        "changed": 27,
+        "diff": 0.010489950163962184,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.01809661376974429,
+        "hi_mol": 0.01823475824545757,
+        "lo_clu": 0.003653513443184814,
+        "lo_mol": 0.0036351789032311706,
+        "mrr_a": 0.1631243270502618,
+        "mrr_b": 0.17361427721422398,
+        "n": 221,
+        "stratum": "PUBCHEM",
+        "subset": "",
+        "top1_a": 0.10407239819004525,
+        "top1_b": 0.10407239819004525
+      },
+      {
+        "benefit": false,
+        "changed": 0,
+        "diff": 0.0,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.0,
+        "hi_mol": 0.0,
+        "lo_clu": 0.0,
+        "lo_mol": 0.0,
+        "mrr_a": 0.0,
+        "mrr_b": 0.0,
+        "n": 18,
+        "stratum": "ABSENT",
+        "subset": "",
+        "top1_a": 0.0,
+        "top1_b": 0.0
+      }
+    ],
+    "R_table": [
+      {
+        "benefit": false,
+        "changed": 1,
+        "diff": 0.018292682926829267,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.060810810810810814,
+        "hi_mol": 0.054878048780487805,
+        "lo_clu": 0.0,
+        "lo_mol": 0.0,
+        "mrr_a": 0.8189024390243903,
+        "mrr_b": 0.8371951219512196,
+        "n": 41,
+        "stratum": "LIB",
+        "subset": "",
+        "top1_a": 0.6829268292682927,
+        "top1_b": 0.7073170731707317
+      },
+      {
+        "benefit": false,
+        "changed": 0,
+        "diff": 0.0,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.0,
+        "hi_mol": 0.0,
+        "lo_clu": 0.0,
+        "lo_mol": 0.0,
+        "mrr_a": 0.7808955627705627,
+        "mrr_b": 0.7808955627705627,
+        "n": 56,
+        "stratum": "POOL",
+        "subset": "",
+        "top1_a": 0.6785714285714286,
+        "top1_b": 0.6785714285714286
+      },
+      {
+        "benefit": true,
+        "changed": 9,
+        "diff": 0.004201019939656304,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.0074868900914259835,
+        "hi_mol": 0.007779282270759539,
+        "lo_clu": 0.0014565175884989714,
+        "lo_mol": 0.001454807818444182,
+        "mrr_a": 0.23513160417466636,
+        "mrr_b": 0.23933262411432268,
+        "n": 440,
+        "stratum": "PUBCHEM",
+        "subset": "",
+        "top1_a": 0.17045454545454544,
+        "top1_b": 0.17045454545454544
+      },
+      {
+        "benefit": false,
+        "changed": 0,
+        "diff": 0.0,
+        "half": "C",
+        "harm": false,
+        "hi_clu": 0.0,
+        "hi_mol": 0.0,
+        "lo_clu": 0.0,
+        "lo_mol": 0.0,
+        "mrr_a": 0.0,
+        "mrr_b": 0.0,
+        "n": 29,
+        "stratum": "ABSENT",
+        "subset": "",
+        "top1_a": 0.0,
+        "top1_b": 0.0
+      }
+    ]
+  },
+  "audit_T": {
+    "forward_slot_glacier": {
+      "class": "neutral",
+      "component": "Mirror in the GL slot (ours)",
+      "kind": "removal_ours",
+      "lists_changed_T": 109,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": []
+    },
+    "forward_slot_none": {
+      "class": "supported",
+      "component": "Mirror in the GL slot (ours)",
+      "kind": "removal_ours",
+      "lists_changed_T": 116,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": [
+        "PUBCHEM"
+      ]
+    },
+    "ice_base_on": {
+      "class": "adding it hurts (G1's off setting supported)",
+      "component": "ICEBERG on the base list (off in G1)",
+      "kind": "addition",
+      "lists_changed_T": 60,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": [
+        "LIB",
+        "PUBCHEM"
+      ]
+    },
+    "ice_fallback_off": {
+      "class": "untestable: exact no-op on BENCH half T (changes no list)",
+      "component": "ICEBERG fallback",
+      "kind": "removal",
+      "lists_changed_T": 0,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": []
+    },
+    "ice_pc_off": {
+      "class": "supported",
+      "component": "ICEBERG re-rank of the PubChem list",
+      "kind": "removal",
+      "lists_changed_T": 62,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": [
+        "PUBCHEM"
+      ]
+    },
+    "ice_postfusion_on": {
+      "class": "adding it helps (G1's off setting hurts)",
+      "component": "ICEBERG after fusion (off in G1)",
+      "kind": "addition",
+      "lists_changed_T": 66,
+      "removal_helps_strata": [
+        "PUBCHEM"
+      ],
+      "removal_hurts_strata": []
+    },
+    "lib_gate_off": {
+      "class": "harmful",
+      "component": "Library gate",
+      "kind": "removal",
+      "lists_changed_T": 17,
+      "removal_helps_strata": [
+        "PUBCHEM"
+      ],
+      "removal_hurts_strata": []
+    },
+    "metric_fusion_off": {
+      "class": "untestable: exact no-op on BENCH half T (changes no list)",
+      "component": "Metric fusion",
+      "kind": "removal",
+      "lists_changed_T": 0,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": []
+    },
+    "promotion_off": {
+      "class": "mixed",
+      "component": "V18 promotion",
+      "kind": "removal",
+      "lists_changed_T": 52,
+      "removal_helps_strata": [
+        "POOL"
+      ],
+      "removal_hurts_strata": [
+        "PUBCHEM"
+      ]
+    },
+    "rel_gate_off_all_gentle": {
+      "class": "neutral",
+      "component": "Relative gate / slots",
+      "kind": "removal",
+      "lists_changed_T": 13,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": []
+    },
+    "safe_tail_off": {
+      "class": "untestable: exact no-op on BENCH half T (changes no list)",
+      "component": "Safe tail",
+      "kind": "removal",
+      "lists_changed_T": 0,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": []
+    },
+    "window_40": {
+      "class": "neutral",
+      "component": "GLACIER/Mirror window 80",
+      "kind": "removal",
+      "lists_changed_T": 5,
+      "removal_helps_strata": [],
+      "removal_hurts_strata": []
+    }
+  },
+  "base": {
+    "name": "G1",
+    "public": 0.439,
+    "submission": 57082723
+  },
+  "bench": {
+    "halves": {
+      "C": {
+        "ABSENT": 29,
+        "LIB": 41,
+        "POOL": 56,
+        "PUBCHEM": 440
+      },
+      "T": {
+        "ABSENT": 30,
+        "LIB": 42,
+        "POOL": 56,
+        "PUBCHEM": 441
+      }
+    },
+    "halves_mirror_clean": {
+      "C": {
+        "ABSENT": 18,
+        "LIB": 17,
+        "POOL": 15,
+        "PUBCHEM": 221
+      },
+      "T": {
+        "ABSENT": 19,
+        "LIB": 18,
+        "POOL": 11,
+        "PUBCHEM": 224
+      }
+    },
+    "molecules": null,
+    "realised_spectra_per_molecule": {
+      "by_stratum": {
+        "ABSENT": 2.915,
+        "LIB": 3.048,
+        "POOL": 4.866,
+        "PUBCHEM": 2.806
+      },
+      "max": 16,
+      "mean": 3.0325991189427315,
+      "min": 1,
+      "visible_test_mean": 3.0325
+    },
+    "selected_by_stratum": {
+      "ABSENT": 59,
+      "LIB": 83,
+      "POOL": 112,
+      "PUBCHEM": 881
+    },
+    "spectra_after_train_dedup": {
+      "by_source": {
+        "enveda180_zenodo": 6897,
+        "gnps_library": 5,
+        "massbank_2026.03": 2914,
+        "mona_msnlib": 27
+      },
+      "n": 9843
+    },
+    "train_duplicate_spectra": {
+      "by_source": {
+        "enveda180_zenodo": 189,
+        "gnps_library": 4019,
+        "massbank_2026.03": 52339,
+        "mona_casmi2012": 16,
+        "mona_casmi2016": 573,
+        "mona_msnlib": 85548
+      },
+      "byte_identical_peak_hash": 75043,
+      "candidates_of_train_structures": 143319,
+      "max_merge_sim_ge_.99_only": 0,
+      "same_key_adduct_sim_ge_.99": 67641,
+      "total_dropped": 142684
+    }
+  },
+  "branch": "exp/019-robust-bench-20261012",
+  "c_ledger_entries": 34,
+  "commit": "1adb125a7c443b7fd3ab6ac15f2406a1f1d317a8",
+  "experiment": "EXP019",
+  "leakage_passed": true,
+  "replay_exact": true,
+  "replay_proofs": {
+    "G1": {
+      "from_post_dump": {
+        "exact": 1135,
+        "mismatched": [],
+        "molecules": 1135,
+        "n_mismatched": 0
+      },
+      "from_raw_state": {
+        "exact": 1135,
+        "mismatched": [],
+        "molecules": 1135,
+        "n_mismatched": 0
+      },
+      "molecules": 1135,
+      "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/bench_g1i",
+      "settings": {
+        "alpha": 0.6,
+        "base_ice": false,
+        "cell19_ice": false,
+        "gl2_weight": 0.0,
+        "gl_lam": 1.0,
+        "ice_fallback": "blind",
+        "ice_lam": 1.0,
+        "ice_pc": true,
+        "krr": 3.0,
+        "lib_tau": 0.9,
+        "metric_fusion": true,
+        "pop_tau": 5.0,
+        "promotion": true,
+        "rel_promote": 250.0,
+        "rel_th": 600.0,
+        "s_tau": 6.0,
+        "safe_tail": true,
+        "slots_agg": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "slots_gentle": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ],
+        "topn": 60,
+        "window": 80
+      },
+      "stats_raw": {
+        "stage2": {
+          "aggressive": 122,
+          "gentle": 941,
+          "no_pc": 0,
+          "promoted": 495,
+          "untouched": 72
+        },
+        "stage3": {
+          "fused": 1135,
+          "ice_fallback": 82,
+          "reordered": 1049,
+          "top1_changed": 486
+        }
+      }
+    },
+    "P": {
+      "from_post_dump": {
+        "exact": 1135,
+        "mismatched": [],
+        "molecules": 1135,
+        "n_mismatched": 0
+      },
+      "from_raw_state": {
+        "exact": 1135,
+        "mismatched": [],
+        "molecules": 1135,
+        "n_mismatched": 0
+      },
+      "molecules": 1135,
+      "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/bench_p",
+      "settings": {
+        "alpha": 0.6,
+        "base_ice": true,
+        "cell19_ice": true,
+        "gl2_weight": 0.0,
+        "gl_lam": 1.0,
+        "ice_fallback": "off",
+        "ice_lam": 1.0,
+        "ice_pc": true,
+        "krr": 3.0,
+        "lib_tau": 0.9,
+        "metric_fusion": false,
+        "pop_tau": 5.0,
+        "promotion": false,
+        "rel_promote": 250.0,
+        "rel_th": 600.0,
+        "s_tau": 6.0,
+        "safe_tail": false,
+        "slots_agg": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "slots_gentle": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ],
+        "topn": 60,
+        "window": 40
+      },
+      "stats_raw": {
+        "stage2": {
+          "aggressive": 122,
+          "gentle": 941,
+          "no_pc": 0,
+          "promoted": 0,
+          "untouched": 72
+        },
+        "stage3": {
+          "fused": 1135,
+          "ice_fallback": 0,
+          "reordered": 587,
+          "top1_changed": 318
+        }
+      }
+    }
+  },
+  "resources": {
+    "implementation_repairs": 0,
+    "kaggle_quota_used_s_by_exp019": 510.2,
+    "kaggle_versions": 2,
+    "local_h100_hours": 18.9,
+    "submissions": 2
+  },
+  "sanity_a3": {
+    "passed": true,
+    "table": [
+      {
+        "benefit": true,
+        "changed": 18,
+        "diff": 0.044549627079747564,
+        "half": "all",
+        "harm": false,
+        "hi_clu": 0.07879630188223936,
+        "hi_mol": 0.08493975903614458,
+        "lo_clu": 0.011237755102040819,
+        "lo_mol": 0.0036137406769936892,
+        "mrr_a": 0.7957831325301205,
+        "mrr_b": 0.8403327596098681,
+        "n": 83,
+        "stratum": "LIB",
+        "subset": "",
+        "top1_a": 0.6626506024096386,
+        "top1_b": 0.7349397590361446
+      },
+      {
+        "benefit": false,
+        "changed": 26,
+        "diff": -0.01893978605935128,
+        "half": "all",
+        "harm": false,
+        "hi_clu": 0.02462174386662876,
+        "hi_mol": 0.026076146264665267,
+        "lo_clu": -0.06537872592002764,
+        "lo_mol": -0.06400448585231194,
+        "mrr_a": 0.8162116114561766,
+        "mrr_b": 0.7972718253968255,
+        "n": 112,
+        "stratum": "POOL",
+        "subset": "",
+        "top1_a": 0.7232142857142857,
+        "top1_b": 0.6696428571428571
+      },
+      {
+        "benefit": false,
+        "changed": 145,
+        "diff": 0.005500482882644303,
+        "half": "all",
+        "harm": false,
+        "hi_clu": 0.015913503452374286,
+        "hi_mol": 0.016170902084487123,
+        "lo_clu": -0.00429835192356741,
+        "lo_mol": -0.00492925406947302,
+        "mrr_a": 0.21190064102812772,
+        "mrr_b": 0.21740112391077202,
+        "n": 881,
+        "stratum": "PUBCHEM",
+        "subset": "",
+        "top1_a": 0.13280363223609534,
+        "top1_b": 0.14301929625425652
+      },
+      {
+        "benefit": false,
+        "changed": 0,
+        "diff": 0.0,
+        "half": "all",
+        "harm": false,
+        "hi_clu": 0.0,
+        "hi_mol": 0.0,
+        "lo_clu": 0.0,
+        "lo_mol": 0.0,
+        "mrr_a": 0.0,
+        "mrr_b": 0.0,
+        "n": 59,
+        "stratum": "ABSENT",
+        "subset": "",
+        "top1_a": 0.0,
+        "top1_b": 0.0
+      }
+    ]
+  },
+  "screen_T": {
+    "R": {
+      "benefit_strata": [
+        "PUBCHEM"
+      ],
+      "harm_strata": [],
+      "lib_point_estimate": 0.0027777777777777783,
+      "numeric_rules_pass": true,
+      "population": "all molecules",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": true,
+      "rule3_lib_loses_at_most_.005": true,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    },
+    "R+U1": {
+      "benefit_strata": [],
+      "harm_strata": [],
+      "lib_point_estimate": -0.018518518518518517,
+      "numeric_rules_pass": false,
+      "population": "mirror-clean",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": false,
+      "rule3_lib_loses_at_most_.005": false,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    },
+    "R+U1b": {
+      "benefit_strata": [
+        "POOL"
+      ],
+      "harm_strata": [],
+      "lib_point_estimate": 0.0,
+      "numeric_rules_pass": true,
+      "population": "mirror-clean",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": true,
+      "rule3_lib_loses_at_most_.005": true,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    },
+    "R+U1b+U2": {
+      "benefit_strata": [
+        "POOL"
+      ],
+      "harm_strata": [],
+      "lib_point_estimate": 0.0,
+      "numeric_rules_pass": true,
+      "population": "mirror-clean",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": true,
+      "rule3_lib_loses_at_most_.005": true,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    },
+    "R+U2": {
+      "benefit_strata": [
+        "PUBCHEM"
+      ],
+      "harm_strata": [],
+      "lib_point_estimate": 0.0,
+      "numeric_rules_pass": true,
+      "population": "mirror-clean",
+      "rule1_no_stratum_significantly_worse": true,
+      "rule2_some_stratum_significantly_better": true,
+      "rule3_lib_loses_at_most_.005": true,
+      "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)"
+    }
+  },
+  "submissions": [
+    {
+      "candidate": "R",
+      "guard_threshold": 0.419,
+      "kernel": "menoobedrosian/exp019-r",
+      "passes_guard": null,
+      "path": "fast_commit",
+      "public": null,
+      "receipt": "kaggle_receipt_r_v1.json",
+      "submission": 57114944,
+      "version": 1
+    },
+    {
+      "candidate": "R+U2",
+      "guard_threshold": 0.419,
+      "kernel": "menoobedrosian/exp019-ru2",
+      "passes_guard": null,
+      "path": "fast_commit",
+      "public": null,
+      "receipt": "kaggle_receipt_ru2_v1.json",
+      "submission": 57116194,
+      "version": 1
+    }
+  ],
+  "u2": {
+    "recall_T": {
+      "ABSENT": {
+        "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0,
+        "in_26_200": 0,
+        "n": 30,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@100": 0.0,
+        "recall@200": 0.0,
+        "recall@25": 0.0,
+        "recall@5": 0.0,
+        "recall@50": 0.0
+      },
+      "LIB": {
+        "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0,
+        "in_26_200": 0,
+        "n": 42,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@100": 0.0,
+        "recall@200": 0.0,
+        "recall@25": 0.0,
+        "recall@5": 0.0,
+        "recall@50": 0.0
+      },
+      "POOL": {
+        "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0,
+        "in_26_200": 0,
+        "n": 56,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@100": 0.0,
+        "recall@200": 0.0,
+        "recall@25": 0.0,
+        "recall@5": 0.0,
+        "recall@50": 0.0
+      },
+      "PUBCHEM": {
+        "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0385,
+        "in_26_200": 34,
+        "n": 441,
+        "recall@1": 0.2358,
+        "recall@10": 0.4059,
+        "recall@100": 0.5057,
+        "recall@200": 0.5215,
+        "recall@25": 0.4444,
+        "recall@5": 0.3673,
+        "recall@50": 0.483
+      }
+    },
+    "selected_rule_on_R": {
+      "best": "g0.9_cinf_t0.25_d-0.05_k3_after1",
+      "gain_pubchem_clean_T": 0.004620808259201115,
+      "n_eligible_rules": 288,
+      "n_rules": 288,
+      "rule": {
+        "c_max": null,
+        "delta": -0.05,
+        "gate": 0.9,
+        "k": 3,
+        "place": "after1",
+        "tau": 0.25
+      }
+    }
+  }
+}

@@ -56,3 +56,8 @@ follow this directory convention without another legacy migration.
 `experiments/exp015/` (branch `exp/015-foundation-harness-20261007`, tag
 `casmi_harness-v1.0`). Shared package `casmi_harness/`; report
 `experiments/exp015/reports/SHORT_REPORT.md`; result `experiments/exp015/manifests/result.json`.
+
+## EXP019 (chapter 2): stratified benchmark, robustness audit of G1, our own components
+
+`experiments/exp019/` (branch `exp/019-robust-bench-20261012`, tag `casmi_harness-v1.3`: the host's ten adducts, numeric matching). BENCH v1 (`BENCH_V1.md`), pre-registration
+(`PREREG.md`), replay/audit tools (`replay/`), report `reports/SHORT_REPORT.md`, result `manifests/result.json`, candidates `docs/FINAL_CANDIDATES.md`.
