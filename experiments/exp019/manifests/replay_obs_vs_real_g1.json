@@ -1,0 +1,25 @@
+{
+  "exact": 577,
+  "mismatched": [
+    "m_a6d693",
+    "m_b10af5",
+    "m_85ab0f",
+    "m_ace665",
+    "m_30dd30",
+    "m_44fe67",
+    "m_a2985d",
+    "m_c62c15",
+    "m_d4b785",
+    "m_6548d8"
+  ],
+  "molecules": 1135,
+  "n_mismatched": 558,
+  "spectrum_coverage": {
+    "glacier": 1717,
+    "glacier_and_mirror": 1717,
+    "mirror": 3199,
+    "neither": 243,
+    "spectra": 3442
+  },
+  "top1_different": 19
+}

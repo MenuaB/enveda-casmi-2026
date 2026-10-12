@@ -134,6 +134,12 @@ def cmd_lists(a) -> None:
         lists, st, _ = FR.replay(BV.make_state(raw, sc, mode), BV.settings(over), R)
         save_lists(name, lists)
         stats[name] = {"component": comp, "kind": kind, "overrides": over, "gl_mode": mode, "stats": st, "secs": round(time.time() - t0, 1)}
+        if name == "G1":  # G1 replayed on the observation-stage scores vs the REAL G1 output (differences = score noise between two GPU runs)
+            real = FR.read_submission(G1_RUN / "submission.csv")
+            cmp_ = FR.compare(lists, real)
+            cmp_["top1_different"] = int(sum(lists[m][:1] != real[m][:1] for m in real))
+            cmp_["spectrum_coverage"] = sc.coverage
+            (MAN / "replay_obs_vs_real_g1.json").write_text(json.dumps(cmp_, indent=2, sort_keys=True, default=str) + "\n")
         print(name, stats[name]["secs"], flush=True)
     EVAL.mkdir(parents=True, exist_ok=True)
     (EVAL / f"grid_stats_{shard[0]}of{shard[1]}.json").write_text(json.dumps(stats, indent=1, sort_keys=True, default=str) + "\n")
@@ -177,9 +183,11 @@ def classify(tab_by_variant: dict) -> dict:
         hurts = [r.stratum for r in t.itertuples() if r.n and r.benefit]    # removing it significantly RAISES the stratum (cluster CI)
         helps = [r.stratum for r in t.itertuples() if r.n and r.harm]       # removing it significantly LOWERS the stratum (molecule CI)
         cls = "mixed" if (hurts and helps) else "harmful" if hurts else "supported" if helps else "neutral"
+        if kind == "addition":  # the variant ADDS a component G1 leaves off: "helps" = adding it lowers a stratum (G1's off setting is supported)
+            cls = {"mixed": "mixed", "harmful": "adding it helps (G1's off setting hurts)", "supported": "adding it hurts (G1's off setting supported)", "neutral": "neutral"}[cls]
         changed = int(t.changed.sum()) if "changed" in t else 0
         if changed == 0:
-            cls = "untestable: exact no-op on BENCH (changes no list)"
+            cls = "untestable: exact no-op on BENCH half T (changes no list)"
         out[name] = {"component": comp, "kind": kind, "class": cls, "removal_helps_strata": hurts, "removal_hurts_strata": helps, "lists_changed_T": changed}
     return out
 
@@ -195,9 +203,13 @@ def cmd_audit_t(a) -> None:
         rr = EB.per_molecule_rr(read_lists(name), lab, kc)
         tabs[name] = EB.contrast(base, rr, lab, halves=("T",))
         mrr[name] = EB.mrr_by_cell(rr, lab, halves=("T",))
-    tab = pd.concat([t.assign(variant=n, component=BV.GRID[n][0], kind=BV.GRID[n][1]) for n, t in tabs.items()])
+    # diagnostic: the REAL G1 output (native scores, partial coverage) against G1 replayed on the observation scores (full coverage), half T
+    rr_native = EB.per_molecule_rr(read_lists("native_G1"), lab, kc)
+    tabs["native_G1_vs_G1_OBS"] = EB.contrast(base, rr_native, lab, halves=("T",))
+    mrr["native_G1"] = EB.mrr_by_cell(rr_native, lab, halves=("T",))
+    tab = pd.concat([t.assign(variant=n, component=BV.GRID.get(n, ("diagnostic", "diagnostic"))[0], kind=BV.GRID.get(n, ("diagnostic", "diagnostic"))[1]) for n, t in tabs.items()])
     tab.to_csv(MAN / "audit_T.csv", index=False)
-    cls = classify(tabs)
+    cls = classify({k: v for k, v in tabs.items() if k in BV.GRID})
     removable = {n: c for n, c in cls.items() if BV.GRID[n][1] == "removal"}
     harmful = sorted(n for n, c in removable.items() if c["class"] == "harmful")
     R_over = {}
@@ -212,6 +224,12 @@ def cmd_audit_t(a) -> None:
     for n, c in cls.items():
         print(f"{n:28s} {c['class']:55s} helps={c['removal_hurts_strata']} hurts={c['removal_helps_strata']} changed={c['lists_changed_T']}")
     print("R removes:", harmful, "->", R_over)
+    print("== native G1 minus G1_OBS (half T)")
+    print(tabs["native_G1_vs_G1_OBS"][["stratum", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "changed"]].round(4).to_string(index=False))
+    print("== all variants, half T: variant - G1_OBS")
+    pd.set_option("display.max_rows", 400)
+    tt = tab[(tab.n > 0) & (tab.stratum != "ABSENT")]
+    print(tt[["variant", "stratum", "n", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "harm", "benefit", "changed"]].round(4).to_string(index=False))
 
 
 # ------------------------------------------------------------------------------------------------------- candidates

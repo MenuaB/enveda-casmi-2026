@@ -1,0 +1,149 @@
+{
+ "base_mrr_T": [
+  {
+   "half": "T",
+   "in_top25": 1.0,
+   "mrr": 0.826037851037851,
+   "n": 42,
+   "stratum": "LIB",
+   "top1": 0.7380952380952381
+  },
+  {
+   "half": "T",
+   "in_top25": 1.0,
+   "mrr": 0.7577380952380952,
+   "n": 56,
+   "stratum": "POOL",
+   "top1": 0.6428571428571429
+  },
+  {
+   "half": "T",
+   "in_top25": 0.3854875283446712,
+   "mrr": 0.2231063429065788,
+   "n": 441,
+   "stratum": "PUBCHEM",
+   "top1": 0.15192743764172337
+  },
+  {
+   "half": "T",
+   "in_top25": 0.0,
+   "mrr": 0.0,
+   "n": 30,
+   "stratum": "ABSENT",
+   "top1": 0.0
+  }
+ ],
+ "classification": {
+  "forward_slot_glacier": {
+   "class": "neutral",
+   "component": "Mirror in the GL slot (ours)",
+   "kind": "removal_ours",
+   "lists_changed_T": 109,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": []
+  },
+  "forward_slot_none": {
+   "class": "supported",
+   "component": "Mirror in the GL slot (ours)",
+   "kind": "removal_ours",
+   "lists_changed_T": 116,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": [
+    "PUBCHEM"
+   ]
+  },
+  "ice_base_on": {
+   "class": "supported",
+   "component": "ICEBERG on the base list (off in G1)",
+   "kind": "addition",
+   "lists_changed_T": 60,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": [
+    "LIB",
+    "PUBCHEM"
+   ]
+  },
+  "ice_fallback_off": {
+   "class": "untestable: exact no-op on BENCH (changes no list)",
+   "component": "ICEBERG fallback",
+   "kind": "removal",
+   "lists_changed_T": 0,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": []
+  },
+  "ice_pc_off": {
+   "class": "supported",
+   "component": "ICEBERG re-rank of the PubChem list",
+   "kind": "removal",
+   "lists_changed_T": 62,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": [
+    "PUBCHEM"
+   ]
+  },
+  "ice_postfusion_on": {
+   "class": "harmful",
+   "component": "ICEBERG after fusion (off in G1)",
+   "kind": "addition",
+   "lists_changed_T": 66,
+   "removal_helps_strata": [
+    "PUBCHEM"
+   ],
+   "removal_hurts_strata": []
+  },
+  "lib_gate_off": {
+   "class": "harmful",
+   "component": "Library gate",
+   "kind": "removal",
+   "lists_changed_T": 17,
+   "removal_helps_strata": [
+    "PUBCHEM"
+   ],
+   "removal_hurts_strata": []
+  },
+  "metric_fusion_off": {
+   "class": "untestable: exact no-op on BENCH (changes no list)",
+   "component": "Metric fusion",
+   "kind": "removal",
+   "lists_changed_T": 0,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": []
+  },
+  "promotion_off": {
+   "class": "mixed",
+   "component": "V18 promotion",
+   "kind": "removal",
+   "lists_changed_T": 52,
+   "removal_helps_strata": [
+    "POOL"
+   ],
+   "removal_hurts_strata": [
+    "PUBCHEM"
+   ]
+  },
+  "rel_gate_off_all_gentle": {
+   "class": "neutral",
+   "component": "Relative gate / slots",
+   "kind": "removal",
+   "lists_changed_T": 13,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": []
+  },
+  "safe_tail_off": {
+   "class": "untestable: exact no-op on BENCH (changes no list)",
+   "component": "Safe tail",
+   "kind": "removal",
+   "lists_changed_T": 0,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": []
+  },
+  "window_40": {
+   "class": "neutral",
+   "component": "GLACIER/Mirror window 80",
+   "kind": "removal",
+   "lists_changed_T": 5,
+   "removal_helps_strata": [],
+   "removal_hurts_strata": []
+  }
+ }
+}
