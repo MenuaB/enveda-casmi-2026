@@ -60,6 +60,12 @@ For each component X and stratum s, d = MRR(variant) − MRR(G1_OBS):
 A candidate is acceptable iff, against G1 (G1's own OBS replay, same score source): (1) no stratum has `harm`; (2) at least one stratum has `benefit`;
 (3) the LIB point estimate is ≥ −.005; (4) a written mechanism explains the gain. Otherwise nothing is submitted and G1 stays.
 
+**Population for the rule.** The hidden molecules are Mirror-clean by construction, and Mirror-seen BENCH molecules bias any Mirror-vs-GLACIER comparison toward
+the Mirror. So for every candidate that changes what enters the forward-model slot (U1, U1b, U2, anything built on them) the three numeric conditions are
+evaluated on the **Mirror-clean molecules of each stratum** (T/C: LIB 18/17, POOL 11/15, PUBCHEM 224/221, ABSENT 19/18); for candidates that do not touch the
+forward-model slot (R alone, whose components are Mirror-independent removals) they are evaluated on all molecules. Both populations are always reported.
+Audit classification (Part B) of the Mirror-independent components uses all molecules; the forward-slot variants are informational and use the clean subset.
+
 ## Submissions
 
 At most two acceptable candidates (the most complete and the most conservative), fast path, public guard `public ≥ G1 − .02`. Read the live quota before

@@ -73,17 +73,20 @@ def spectrum_items(te: pd.DataFrame, cands: dict, adducts: set, positive_only: b
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", type=Path, required=True)
+    ap.add_argument("--run", type=Path, required=True, help="the run dir (its ice_site is reused; its pre-rerank dump gives the superset)")
     ap.add_argument("--bench", type=Path, required=True)
     ap.add_argument("--model", choices=("ice", "gl", "mirror"), required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--limit", type=int, default=0, help="smoke test: first N molecules only")
     ap.add_argument("--budget", type=float, default=3 * 3600.0)
     ap.add_argument("--device", default="cuda", help="cuda | cpu (cpu only for smoke tests)")
+    ap.add_argument("--cands", default=None, help="JSON {molecule_id: [smiles]}: score exactly these candidates instead of the run's superset (U2 deep tail)")
     a = ap.parse_args()
-    dump = pickle.load(open(a.run / "exp018_pre_dump.pkl", "rb"))
     te = pd.read_parquet(a.bench / "test.parquet")
-    cands = superset(dump)
+    if a.cands:  # U2: an explicit {molecule_id: [smiles]} (the deep PubChem tail), no dump needed
+        cands = {str(m): list(v) for m, v in json.loads(Path(a.cands).read_text()).items() if v}
+    else:
+        cands = superset(pickle.load(open(a.run / "exp018_pre_dump.pkl", "rb")))
     if a.limit:  # smoke test: the first N molecules that have a spectrum every model covers ([M+H]+ / [M+Na]+, positive)
         covered = set(te[(te.ionization_mode == "positive") & te.adduct.isin(GL_COVERED)].molecule_id.astype(str))
         keep = [m for m in cands if m in covered][: a.limit]

@@ -83,8 +83,8 @@ def contrast(a: pd.DataFrame, b: pd.DataFrame, labels: pd.DataFrame, halves: tup
         g = m[m.stratum == s]
         for h in halves:
             cell(s, h, g if h == "all" else g[g.half == h])
-        for name, mask in (subsets or {}).items():
-            gg = g[g.molecule_id.isin(labels.molecule_id[mask.reindex(labels.index).fillna(False).to_numpy()])]
+        for name, mask in (subsets or {}).items():  # mask: bool Series indexed by molecule_id
+            gg = g[g.molecule_id.isin(set(mask.index[mask.fillna(False).to_numpy()]))]
             for h in halves:
                 cell(s, h, gg if h == "all" else gg[gg.half == h], tag=name)
     return pd.DataFrame(rows)
