@@ -121,7 +121,7 @@ STAGE1 = '''
         U2_BUDGET_GL_S, U2_BUDGET_MIR_S, U2_GATE = 3000, 4800, U2_RULE['gate']
         _u2_cands = {}
         for _m in BASE:
-            _s, _k, _lm = BASE[_m]
+            _s, _k, _lm = BASE[_m][:3]       # (smiles, keys, lib_max) -- the pre-rerank tuple also carries scores and formulas
             _p, _d = PC.get(_m), PC_DEEP.get(str(_m))
             if _lm >= U2_GATE or not _p or not _d:
                 continue
