@@ -1,0 +1,143 @@
+{
+  "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/final/f3/exp017_f3.ipynb",
+  "pub": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/samanyu1808_casmi26-iceberg-where-glacier-is-blind-lb-0-438/casmi26-iceberg-where-glacier-is-blind-lb-0-438.ipynb",
+  "matched": [
+    {
+      "pub_cell": 6,
+      "ref_cell": 9,
+      "ratio": 0.9928,
+      "identical": false,
+      "diff_lines": 33,
+      "pub_sha": "e5e4d2161b",
+      "ref_sha": "f3f9dac07f"
+    },
+    {
+      "pub_cell": 8,
+      "ref_cell": 11,
+      "ratio": 0.775,
+      "identical": false,
+      "diff_lines": 33,
+      "pub_sha": "7d7ff99fe5",
+      "ref_sha": "e0b9d44f97"
+    },
+    {
+      "pub_cell": 10,
+      "ref_cell": 13,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "55039a65a6",
+      "ref_sha": "55039a65a6"
+    },
+    {
+      "pub_cell": 11,
+      "ref_cell": 14,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "2e3179bc51",
+      "ref_sha": "2e3179bc51"
+    },
+    {
+      "pub_cell": 13,
+      "ref_cell": 16,
+      "ratio": 0.9217,
+      "identical": false,
+      "diff_lines": 20,
+      "pub_sha": "4fcc038625",
+      "ref_sha": "1478a06cb3"
+    },
+    {
+      "pub_cell": 17,
+      "ref_cell": 20,
+      "ratio": 0.9308,
+      "identical": false,
+      "diff_lines": 21,
+      "pub_sha": "4a82855ce4",
+      "ref_sha": "95e8cba948"
+    },
+    {
+      "pub_cell": 19,
+      "ref_cell": 22,
+      "ratio": 0.8894,
+      "identical": false,
+      "diff_lines": 44,
+      "pub_sha": "8e866add41",
+      "ref_sha": "6610c8ce3d"
+    }
+  ],
+  "pub_unmatched": [
+    {
+      "pub_cell": 2,
+      "chars": 3628,
+      "prose": false,
+      "sha": "698c27ca52",
+      "head": "# CASMI26 v4n = v4i + ICE_LAM = GL_LAM = 1.0 (v4l, LB 0.380) + engine FP bank fpnet_full1 (v4m, LB 0.378)\n# CASMI26 v4i "
+    },
+    {
+      "pub_cell": 4,
+      "chars": 1028,
+      "prose": false,
+      "sha": "e339278ab0",
+      "head": "# SMOKE switch: commits (dummy test) run 12 molecules; the scoring rerun (hidden test) runs everything.\nimport pandas as"
+    },
+    {
+      "pub_cell": 15,
+      "chars": 10779,
+      "prose": false,
+      "sha": "72688031a4",
+      "head": "# --- CLAW FIX (b418/b419): stage health is now RECORDED, never silently swallowed ---\n# `glob('/kaggle/input/**/x')` WI"
+    },
+    {
+      "pub_cell": 21,
+      "chars": 3988,
+      "prose": false,
+      "sha": "8219c49d43",
+      "head": "from functools import lru_cache\nfrom rdkit import Chem, RDLogger\nfrom rdkit.Chem.MolStandardize import rdMolStandardize\n"
+    },
+    {
+      "pub_cell": 22,
+      "chars": 5479,
+      "prose": false,
+      "sha": "efa5c65be7",
+      "head": "METRIC_SOURCE_SHA256 = 'c61d163f1bb768313fd0863822952f035f343924f37e3f5e4b5883ccef7e6201'\n# Final pass: no change to any"
+    }
+  ],
+  "ref_unmatched": [
+    {
+      "ref_cell": 2,
+      "chars": 35211,
+      "head": "# CASMI26 v4n = v4i + ICE_LAM = GL_LAM = 1.0 (v4l, LB 0.380) + engine FP bank fpnet_full1 (v4m, LB 0"
+    },
+    {
+      "ref_cell": 4,
+      "chars": 1622,
+      "head": "# EXP012: one uniform, order-invariant dynamic path for visible rehearsal and hidden scoring.\nimport"
+    },
+    {
+      "ref_cell": 5,
+      "chars": 8489,
+      "head": "# EXP017 F3: visible-fixture quota-saving guard (library-independent; see experiments/exp014/fastpat"
+    },
+    {
+      "ref_cell": 6,
+      "chars": 1599,
+      "head": "# EXP017 F3: verify the private Mirror dataset (fail closed on any mismatch).\nEXP017_MIRROR_MANIFEST"
+    },
+    {
+      "ref_cell": 7,
+      "chars": 6395,
+      "head": "if EXP017_FAST_COMMIT:\n    # Kaggle changed its base interpreter from CPython 3.12 to 3.13 after EXP"
+    },
+    {
+      "ref_cell": 18,
+      "chars": 13915,
+      "head": "\n# Kaggle changed its base interpreter from CPython 3.12 to 3.13 after EXP012.\n# Keep the forward mo"
+    },
+    {
+      "ref_cell": 24,
+      "chars": 5984,
+      "head": "# EXP017 F3: validate the final output, write the machine-readable receipt.\nfrom rdkit import Chem a"
+    }
+  ]
+}

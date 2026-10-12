@@ -1,0 +1,269 @@
+{
+  "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/final/f3/exp017_f3.ipynb",
+  "pub": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/canqiang_casmi26-e006-window-40-ice-fallback-true/casmi26-e006-window-40-ice-fallback-true.ipynb",
+  "matched": [
+    {
+      "pub_cell": 11,
+      "ref_cell": 9,
+      "ratio": 0.9927,
+      "identical": false,
+      "diff_lines": 37,
+      "pub_sha": "a721f1ea5e",
+      "ref_sha": "f3f9dac07f"
+    },
+    {
+      "pub_cell": 13,
+      "ref_cell": 11,
+      "ratio": 0.775,
+      "identical": false,
+      "diff_lines": 33,
+      "pub_sha": "15048e0c75",
+      "ref_sha": "e0b9d44f97"
+    },
+    {
+      "pub_cell": 15,
+      "ref_cell": 13,
+      "ratio": 0.9934,
+      "identical": false,
+      "diff_lines": 7,
+      "pub_sha": "c49cd15317",
+      "ref_sha": "55039a65a6"
+    },
+    {
+      "pub_cell": 16,
+      "ref_cell": 14,
+      "ratio": 0.9975,
+      "identical": false,
+      "diff_lines": 7,
+      "pub_sha": "3d4737aa01",
+      "ref_sha": "2e3179bc51"
+    },
+    {
+      "pub_cell": 18,
+      "ref_cell": 16,
+      "ratio": 0.9201,
+      "identical": false,
+      "diff_lines": 25,
+      "pub_sha": "ebe4470311",
+      "ref_sha": "1478a06cb3"
+    },
+    {
+      "pub_cell": 22,
+      "ref_cell": 20,
+      "ratio": 0.9203,
+      "identical": false,
+      "diff_lines": 60,
+      "pub_sha": "aa6f81464e",
+      "ref_sha": "95e8cba948"
+    },
+    {
+      "pub_cell": 24,
+      "ref_cell": 22,
+      "ratio": 0.9189,
+      "identical": false,
+      "diff_lines": 40,
+      "pub_sha": "28c5e7a69e",
+      "ref_sha": "6610c8ce3d"
+    }
+  ],
+  "pub_unmatched": [
+    {
+      "pub_cell": 1,
+      "chars": 764,
+      "prose": true,
+      "sha": "cabf8eaf41",
+      "head": "'''CASMI26: Metric-Identity Fusion \u2014 Aggressive Experiment\nOne vote per official metric identity per engine; compact uni"
+    },
+    {
+      "pub_cell": 2,
+      "chars": 1847,
+      "prose": true,
+      "sha": "087b8e08aa",
+      "head": "'''Credits & Attribution\n@obstacledeveloper \u2014 direct source: CASMI26 V1.1 Metric Audit and Safe Tail, version 1, scriptV"
+    },
+    {
+      "pub_cell": 3,
+      "chars": 888,
+      "prose": true,
+      "sha": "78c189d5cb",
+      "head": "'''Experiment provenance and reasoning\nDirect starting point: @obstacledeveloper, linked in Credits & Attribution below."
+    },
+    {
+      "pub_cell": 4,
+      "chars": 1033,
+      "prose": true,
+      "sha": "eb5032aedc",
+      "head": "'''# CASMI26 V1.1 \u2014 metric audit and safe tail\n\nStarting point: this account's V1 submission, public MRR **0.425** on 20"
+    },
+    {
+      "pub_cell": 5,
+      "chars": 237,
+      "prose": true,
+      "sha": "783aec683a",
+      "head": "'''## 1. Setup\n\nLocates every dataset, installs the competition's RDKit wheel, sets the popularity-prior parameters for "
+    },
+    {
+      "pub_cell": 6,
+      "chars": 4888,
+      "prose": true,
+      "sha": "2ded1db400",
+      "head": "'''CASMI26 v4n = v4i + ICE_LAM = GL_LAM = 1.0 (v4l, LB 0.380) + engine FP bank fpnet_full1 (v4m, LB 0.378)'''\n'''CASMI26"
+    },
+    {
+      "pub_cell": 7,
+      "chars": 1348,
+      "prose": false,
+      "sha": "000a7c8b2c",
+      "head": "\"\"\"Read-only E004 observer, before the source smoke switch.\"\"\"\n\n\ndef _e004_preflight(scope):\n    import json\n    import "
+    },
+    {
+      "pub_cell": 8,
+      "chars": 261,
+      "prose": true,
+      "sha": "d31b7fcca1",
+      "head": "'''## 2. Commit switch\n\nWhen the visible placeholder test is detected, the notebook runs only 12 molecules with a short "
+    },
+    {
+      "pub_cell": 9,
+      "chars": 1032,
+      "prose": false,
+      "sha": "5064b6cd90",
+      "head": "'''SMOKE switch: commits (dummy test) run 12 molecules; the scoring rerun (hidden test) runs everything.'''\nimport panda"
+    },
+    {
+      "pub_cell": 10,
+      "chars": 515,
+      "prose": true,
+      "sha": "bdaa34c570",
+      "head": "'''## 3. Engine 2: two-ranker engine (BIO + AFIX)\n\nThis engine runs first in its own process, while GPU memory is still "
+    },
+    {
+      "pub_cell": 12,
+      "chars": 571,
+      "prose": true,
+      "sha": "a9015f472a",
+      "head": "'''## 4. PubChem-only channel with a popularity prior\n\nThis channel searches about 105 million PubChem structures that a"
+    },
+    {
+      "pub_cell": 14,
+      "chars": 263,
+      "prose": true,
+      "sha": "1053f88537",
+      "head": "'''## 5. Engine 1: Ahmed Berat \u00d6zer's v4n\n\nThis step builds the spectral library from `train.parquet` and links the prec"
+    },
+    {
+      "pub_cell": 17,
+      "chars": 510,
+      "prose": true,
+      "sha": "b3bb80a6a5",
+      "head": "'''## 6. Main candidate lists + pool popularity re-rank\n\nFor each molecule, v4n scores candidates with FPNet fingerprint"
+    },
+    {
+      "pub_cell": 19,
+      "chars": 546,
+      "prose": true,
+      "sha": "091429d6c4",
+      "head": "'''## 7. ICEBERG + GLACIER spectrum simulators\n\nBoth models predict each candidate's spectrum and compare it with the me"
+    },
+    {
+      "pub_cell": 20,
+      "chars": 10527,
+      "prose": true,
+      "sha": "d27452178d",
+      "head": "'''--- CLAW FIX (b418/b419): stage health is now RECORDED, never silently swallowed ---'''\n'''`glob('/kaggle/input/**/x'"
+    },
+    {
+      "pub_cell": 21,
+      "chars": 303,
+      "prose": true,
+      "sha": "3a72611493",
+      "head": "'''## 8. Gated PubChem merge\n\nPubChem-only candidates enter the main list only when there is no strong library match (`l"
+    },
+    {
+      "pub_cell": 23,
+      "chars": 368,
+      "prose": true,
+      "sha": "6d5f258b5d",
+      "head": "'''## 9. Two-engine fusion + final simulator re-rank\n\nThe two lists are combined by weighted reciprocal-rank fusion. A c"
+    },
+    {
+      "pub_cell": 25,
+      "chars": 536,
+      "prose": true,
+      "sha": "45aacf15b7",
+      "head": "'''## Final metric audit\n\nThe final pass cannot demote any existing metric-equivalent answer: it retains the first\noccur"
+    },
+    {
+      "pub_cell": 26,
+      "chars": 3988,
+      "prose": false,
+      "sha": "8219c49d43",
+      "head": "from functools import lru_cache\nfrom rdkit import Chem, RDLogger\nfrom rdkit.Chem.MolStandardize import rdMolStandardize\n"
+    },
+    {
+      "pub_cell": 27,
+      "chars": 5483,
+      "prose": false,
+      "sha": "c31215bc24",
+      "head": "METRIC_SOURCE_SHA256 = 'c61d163f1bb768313fd0863822952f035f343924f37e3f5e4b5883ccef7e6201'\n'''Final pass: no change to an"
+    },
+    {
+      "pub_cell": 28,
+      "chars": 3434,
+      "prose": true,
+      "sha": "ff83e5e96f",
+      "head": "'''Independent experimental overlay\nOne vote per official metric identity per engine; compact unique ranks before the 40"
+    },
+    {
+      "pub_cell": 29,
+      "chars": 4034,
+      "prose": false,
+      "sha": "b4120c1fd0",
+      "head": "\"\"\"Observe the frozen source output and preserve same-run fusion inputs for later work.\"\"\"\n\n\ndef _e004_postflight(scope)"
+    },
+    {
+      "pub_cell": 31,
+      "chars": 9652,
+      "prose": false,
+      "sha": "e77bf8555c",
+      "head": "def _factorial_entry(scope):\n    \"\"\"Append-only E005\u2013E007 overlay; original v80 functions remain authoritative.\n\n    Emb"
+    }
+  ],
+  "ref_unmatched": [
+    {
+      "ref_cell": 2,
+      "chars": 35211,
+      "head": "# CASMI26 v4n = v4i + ICE_LAM = GL_LAM = 1.0 (v4l, LB 0.380) + engine FP bank fpnet_full1 (v4m, LB 0"
+    },
+    {
+      "ref_cell": 4,
+      "chars": 1622,
+      "head": "# EXP012: one uniform, order-invariant dynamic path for visible rehearsal and hidden scoring.\nimport"
+    },
+    {
+      "ref_cell": 5,
+      "chars": 8489,
+      "head": "# EXP017 F3: visible-fixture quota-saving guard (library-independent; see experiments/exp014/fastpat"
+    },
+    {
+      "ref_cell": 6,
+      "chars": 1599,
+      "head": "# EXP017 F3: verify the private Mirror dataset (fail closed on any mismatch).\nEXP017_MIRROR_MANIFEST"
+    },
+    {
+      "ref_cell": 7,
+      "chars": 6395,
+      "head": "if EXP017_FAST_COMMIT:\n    # Kaggle changed its base interpreter from CPython 3.12 to 3.13 after EXP"
+    },
+    {
+      "ref_cell": 18,
+      "chars": 13915,
+      "head": "\n# Kaggle changed its base interpreter from CPython 3.12 to 3.13 after EXP012.\n# Keep the forward mo"
+    },
+    {
+      "ref_cell": 24,
+      "chars": 5984,
+      "head": "# EXP017 F3: validate the final output, write the machine-readable receipt.\nfrom rdkit import Chem a"
+    }
+  ]
+}

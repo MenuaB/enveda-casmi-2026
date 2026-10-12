@@ -1,0 +1,117 @@
+{
+  "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/sources/v18/enveda-casmi-2026-v18-sovereign-zenith.ipynb",
+  "pub": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/samanyu1808_casmi26-iceberg-where-glacier-is-blind-lb-0-438/casmi26-iceberg-where-glacier-is-blind-lb-0-438.ipynb",
+  "matched": [
+    {
+      "pub_cell": 2,
+      "ref_cell": 2,
+      "ratio": 0.9734,
+      "identical": false,
+      "diff_lines": 22,
+      "pub_sha": "698c27ca52",
+      "ref_sha": "d238f79a0e"
+    },
+    {
+      "pub_cell": 4,
+      "ref_cell": 4,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "e339278ab0",
+      "ref_sha": "e339278ab0"
+    },
+    {
+      "pub_cell": 6,
+      "ref_cell": 6,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "e5e4d2161b",
+      "ref_sha": "e5e4d2161b"
+    },
+    {
+      "pub_cell": 8,
+      "ref_cell": 8,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "7d7ff99fe5",
+      "ref_sha": "7d7ff99fe5"
+    },
+    {
+      "pub_cell": 10,
+      "ref_cell": 10,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "55039a65a6",
+      "ref_sha": "55039a65a6"
+    },
+    {
+      "pub_cell": 11,
+      "ref_cell": 11,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "2e3179bc51",
+      "ref_sha": "2e3179bc51"
+    },
+    {
+      "pub_cell": 13,
+      "ref_cell": 13,
+      "ratio": 0.9811,
+      "identical": false,
+      "diff_lines": 7,
+      "pub_sha": "4fcc038625",
+      "ref_sha": "83a0a8b285"
+    },
+    {
+      "pub_cell": 15,
+      "ref_cell": 15,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "72688031a4",
+      "ref_sha": "72688031a4"
+    },
+    {
+      "pub_cell": 17,
+      "ref_cell": 17,
+      "ratio": 1.0,
+      "identical": true,
+      "diff_lines": 0,
+      "pub_sha": "4a82855ce4",
+      "ref_sha": "4a82855ce4"
+    }
+  ],
+  "pub_unmatched": [
+    {
+      "pub_cell": 19,
+      "chars": 3156,
+      "prose": false,
+      "sha": "8e866add41",
+      "head": "\nALPHA, KRR = 0.6, 3.0\nCELL19_ICE = False       # b421: cell-19 ICE contribution EXPLICITLY off.\n#   Reproduces BY DESIG"
+    },
+    {
+      "pub_cell": 21,
+      "chars": 3988,
+      "prose": false,
+      "sha": "8219c49d43",
+      "head": "from functools import lru_cache\nfrom rdkit import Chem, RDLogger\nfrom rdkit.Chem.MolStandardize import rdMolStandardize\n"
+    },
+    {
+      "pub_cell": 22,
+      "chars": 5479,
+      "prose": false,
+      "sha": "efa5c65be7",
+      "head": "METRIC_SOURCE_SHA256 = 'c61d163f1bb768313fd0863822952f035f343924f37e3f5e4b5883ccef7e6201'\n# Final pass: no change to any"
+    }
+  ],
+  "ref_unmatched": [
+    {
+      "ref_cell": 19,
+      "chars": 5964,
+      "head": "\nALPHA, KRR = 0.6, 3.0\nCELL19_ICE = False       # b421: cell-19 ICE contribution EXPLICITLY off.\n#  "
+    }
+  ]
+}

@@ -31,7 +31,7 @@ spectra, MassSpecGym). Formatted exactly like `test.parquet`; labels in a separa
 
 ## A2 — calibration, and what the Mirror adds
 
-MRR on SHADOW, 1,200 molecules (clean 1,075): **P .1479 (.0937), F1 .1533 (.0944), F3 .1548 (.0997)**. The pinned official
+MRR on SHADOW, 1,200 molecules (clean 1,075). "P" is the EXP013 P-control notebook (`f15716d2…`) with only its E arm removed (EXP017's removal functions; the control ran the E arm after P had written its output) plus two observation-only dump hooks, not the exact notebook that scored .393; F1 and F3 are EXP017's final notebooks, byte-identical. **P .1479 (.0937), F1 .1533 (.0944), F3 .1548 (.0997)**. The pinned official
 scorer agrees with the key-based MRR to 0.0 for all three.
 
 | Contrast | n | Difference | 95% CI (paired bootstrap) |
@@ -61,7 +61,7 @@ setting now scores on SHADOW in about a minute on CPU.
 
 ## Part B
 
-**Public sources** (hashed in `manifests/public_sources.json`). Alexchilton's map is markdown only. The two code notebooks are
+**Public sources** (hashed in `manifests/public_sources.json`; per-change table in [B1_PUBLIC_DIFF.md](B1_PUBLIC_DIFF.md)). Alexchilton's map is markdown only. The two code notebooks are
 the V18 stack plus: V1.1's official-identity dedup and backfill, nursrijan's one-vote-per-identity fusion (.435 measured), the
 GLACIER window 40 → 80, and ICEBERG where GLACIER has no score (.438 claimed). E006 is the window-40 + fallback variant.
 Everything else is AST-identical to V18 (RDKit pins and wheel selection are infrastructure). The PubChem join (+.011 claimed)
