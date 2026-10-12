@@ -129,3 +129,5 @@ G1 is the base. Do not stack the join as built. To decide whether a gated join i
 SHADOW variant with class-1 and pool-answer molecules at the leaderboard's shares (the one stratum where SHADOW and the
 leaderboard may agree is core adducts with pool/COCONUT truth), then replay a gated join there. Raise candidate recall for
 PubChem-only truths (19.6% in the top-25) before more reranking.
+
+Also: `casmi_harness.adducts.TEST_LIKE` is still EXP015's guess and flags `[M-2H2O+H]+` and `[M-H2O-H]-` (1,492 Zenodo spectra) as in-source fragments, so every harness query set drops them. It should be corrected to the host's ten adducts, with numeric adduct matching, and the flags rebuilt in a new versioned directory (not done here: it belongs to another experiment's package).
