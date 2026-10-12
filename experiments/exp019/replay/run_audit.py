@@ -194,12 +194,117 @@ def cmd_audit_t(a) -> None:
     print("R removes:", harmful, "->", R_over)
 
 
+# ------------------------------------------------------------------------------------------------------- candidates
+def candidate_defs() -> dict:
+    """name -> (overrides on G1, gl_mode, touches_forward_slot). R comes from R.json (frozen from half T before anything is read on C)."""
+    r = json.loads((MAN / "R.json").read_text())["overrides_on_G1"]
+    return {"G1": ({}, "mirror", False), "R": (dict(r), "mirror", False),
+            "R+U1": (dict(r), "u1", True), "R+U1b": (dict(r, gl2_weight=0.5), "u1b", True),
+            "G1+U1": ({}, "u1", True), "G1+U1b": (dict(gl2_weight=0.5), "u1b", True)}
+
+
+def cmd_cand_lists(a) -> None:
+    ids = sample_ids()
+    sc = load_scores()
+    raw = FR.load_state(G1_RUN, "F3", ids)
+    R = resolver("g1i", [raw])
+    for name, (over, mode, _) in candidate_defs().items():
+        lists, st, _ = FR.replay(BV.make_state(raw, sc, mode), BV.settings(over), R)
+        save_lists(name if name != "G1" else "G1_cand", lists)
+        print(name, st["stage3"], flush=True)
+
+
+def population(labels: pd.DataFrame, touches_forward: bool) -> pd.DataFrame:
+    return labels[~labels.mirror_seen].reset_index(drop=True) if touches_forward else labels
+
+
+def rule_verdict(tab: pd.DataFrame, touches_forward: bool) -> dict:
+    rows = tab[tab.n > 0]
+    harm = sorted(rows[rows.harm == True].stratum)  # noqa: E712
+    benefit = sorted(rows[rows.benefit == True].stratum)  # noqa: E712
+    lib = rows[rows.stratum == "LIB"]
+    lib_diff = float(lib["diff"].iloc[0]) if len(lib) else None
+    ok1, ok2 = not harm, bool(benefit)
+    ok3 = lib_diff is None or lib_diff >= -0.005
+    return {"population": "mirror-clean" if touches_forward else "all molecules", "harm_strata": harm, "benefit_strata": benefit, "lib_point_estimate": lib_diff,
+            "rule1_no_stratum_significantly_worse": ok1, "rule2_some_stratum_significantly_better": ok2, "rule3_lib_loses_at_most_.005": bool(ok3),
+            "rule4_mechanism": "to be written by hand in docs/FINAL_CANDIDATES.md (never automatic)",
+            "numeric_rules_pass": bool(ok1 and ok2 and ok3)}
+
+
+def cmd_u1_t(a) -> None:
+    labT = labels_for(("T",))
+    kc = EB.key_cache()
+    defs = candidate_defs()
+    rr = {n: EB.per_molecule_rr(read_lists(n if n != "G1" else "G1"), labT, kc) for n in ("G1",)}
+    for n in defs:
+        if n != "G1":
+            rr[n] = EB.per_molecule_rr(read_lists(n), labT, kc)
+    pd.set_option("display.width", 250)
+    out = {}
+    for cand, ref in (("R", "G1"), ("R+U1", "G1"), ("R+U1", "R"), ("R+U1b", "G1"), ("R+U1b", "R"), ("G1+U1", "G1"), ("G1+U1b", "G1")):
+        for pop_name, touches in (("all", False), ("mirror_clean", True)):
+            tab = EB.contrast(rr[ref], rr[cand], population(labT, touches), halves=("T",))
+            out[f"{cand} - {ref} [{pop_name}]"] = tab.to_dict("records")
+            print(f"== {cand} - {ref} [{pop_name}]  (half T)")
+            print(tab[["stratum", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "harm", "benefit", "changed"]].round(4).to_string(index=False))
+    (MAN / "u1_T.json").write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n")
+
+
+def cmd_audit_c(a) -> None:
+    """Part-B table on half C, read ONCE, after R.json is committed. Descriptive: it cannot change R."""
+    if EB.c_reads("audit_table", "Part-B audit table on half C") >= 1:
+        raise SystemExit("the Part-B audit table was already read on half C once; PREREG allows one read")
+    lab = labels_for(("C",))
+    kc = EB.key_cache()
+    base = EB.per_molecule_rr(read_lists("G1"), lab, kc)
+    rows = []
+    first = True
+    for name, (comp, kind, _, _) in BV.GRID.items():
+        if name == "G1":
+            continue
+        touches = kind == "removal_ours"
+        rr = EB.per_molecule_rr(read_lists(name), lab, kc)
+        tab = EB.contrast(base, rr, population(lab, touches), halves=("C",), candidate="audit_table" if first else "audit_table_cont", purpose="Part-B audit table on half C" if first else "Part-B audit table on half C (continuation of the same single read)")
+        first = False
+        rows.append(tab.assign(variant=name, component=comp, kind=kind, population="mirror-clean" if touches else "all"))
+    tab = pd.concat(rows)
+    tab.to_csv(MAN / "audit_C.csv", index=False)
+    print(tab[tab.n > 0][["variant", "stratum", "n", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "harm", "benefit", "changed"]].round(4).to_string(index=False))
+
+
+def cmd_accept(a) -> None:
+    name = a.name
+    defs = candidate_defs()
+    if name not in defs and name not in ("R+U1+U2",):
+        raise SystemExit(f"unknown candidate {name}")
+    touches = defs[name][2] if name in defs else True
+    if EB.c_reads(name, "acceptance") >= 1:
+        raise SystemExit(f"candidate {name} was already read on half C once (see manifests/c_ledger.jsonl); the rule is one acceptance read per candidate")
+    lab = labels_for(("C",))
+    kc = EB.key_cache()
+    pop = population(lab, touches)
+    base = EB.per_molecule_rr(read_lists("G1"), pop, kc)
+    cand = EB.per_molecule_rr(read_lists(name), pop, kc)
+    tab = EB.contrast(base, cand, pop, halves=("C",), candidate=name, purpose="acceptance")
+    v = rule_verdict(tab, touches)
+    other = population(lab, not touches)  # the other population, reported next to the rule's own (not ledgered separately: same single read)
+    tab2 = EB.contrast(EB.per_molecule_rr(read_lists("G1"), other, kc), EB.per_molecule_rr(read_lists(name), other, kc), other, halves=("C",), candidate=name, purpose="acceptance (companion population)")
+    rec = {"candidate": name, "reference": "G1 (OBS replay)", "verdict": v, "table": tab.to_dict("records"),
+           "companion_population": "all molecules" if touches else "mirror-clean", "companion_table": tab2.to_dict("records")}
+    (MAN / f"accept_{name.replace('+', '_')}.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
+    pd.set_option("display.width", 250)
+    print(tab[["stratum", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "harm", "benefit", "changed"]].round(4).to_string(index=False))
+    print(json.dumps(v, indent=1))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["proof", "lists", "sanity", "audit-T", "u1-T", "audit-C", "accept"])
+    ap.add_argument("cmd", choices=["proof", "lists", "sanity", "audit-T", "cand-lists", "u1-T", "audit-C", "accept"])
     ap.add_argument("name", nargs="?")
     a = ap.parse_args()
-    {"proof": cmd_proof, "lists": cmd_lists, "sanity": cmd_sanity, "audit-T": cmd_audit_t}[a.cmd](a)
+    {"proof": cmd_proof, "lists": cmd_lists, "sanity": cmd_sanity, "audit-T": cmd_audit_t, "cand-lists": cmd_cand_lists, "u1-T": cmd_u1_t,
+     "audit-C": cmd_audit_c, "accept": cmd_accept}[a.cmd](a)
 
 
 if __name__ == "__main__":
