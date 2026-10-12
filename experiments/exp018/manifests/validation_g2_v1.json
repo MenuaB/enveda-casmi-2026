@@ -1,0 +1,36 @@
+{
+  "arm": "G2",
+  "execution_path": "fast_commit",
+  "fast_path_decision_checks": {
+    "content": true,
+    "molecule_ids": true,
+    "source_bytes": true
+  },
+  "mirror_smoke": {
+    "by_polarity": {
+      "negative": {
+        "n_cands_scored": 12,
+        "n_mols_covered": 2,
+        "n_mols_scored": 2,
+        "n_spectra": 4
+      },
+      "positive": {
+        "n_cands_scored": 12,
+        "n_mols_covered": 2,
+        "n_mols_scored": 2,
+        "n_spectra": 6
+      }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 32.16,
+    "status": "ok"
+  },
+  "problems": [],
+  "receipt_sha256": "a1637f9cb87d01ee0401718d782696d2677c05007c3f5808736283145130618a",
+  "rows": 400,
+  "submission_sha256": "7a0ed0670da36bc523c27a6f817d35c76cd823af81ea339c3f722254444848a5",
+  "valid": true
+}

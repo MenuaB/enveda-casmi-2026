@@ -1,0 +1,461 @@
+{
+  "A2": {
+    "calibration": {
+      "F1_minus_P_all": {
+        "diff": 0.005477312039812041,
+        "hi": 0.012883390452140446,
+        "hi_cluster": 0.013201744297144932,
+        "lo": -0.001827274750712251,
+        "lo_cluster": -0.0021027604043168248
+      },
+      "passes": false,
+      "passes_cluster_bootstrap": false,
+      "public_gap": 0.04,
+      "rule": "paired 95% CI of F1 - P on all SHADOW molecules above zero"
+    },
+    "calibration_passed": false,
+    "mirror_F3_minus_F1": {
+      "clean": {
+        "diff": 0.00530070656937242,
+        "hi": 0.012537386374335565,
+        "hi_cluster": 0.012691406390805977,
+        "lo": -0.001876996142372519,
+        "lo_cluster": -0.001995313956357854,
+        "n": 1075.0
+      },
+      "seen": {
+        "diff": -0.03186574432103844,
+        "hi": 8.650790712555472e-05,
+        "hi_cluster": 0.0018961457139935066,
+        "lo": -0.06711924164724166,
+        "lo_cluster": -0.06726363807182068,
+        "n": 125.0
+      }
+    },
+    "mrr_all": {
+      "F1": 0.15334975094350095,
+      "F3": 0.15477895221178892,
+      "P": 0.1478724389036889
+    },
+    "mrr_mirror_clean": {
+      "F1": 0.09442988406941895,
+      "F3": 0.09973059063879137,
+      "P": 0.09368776830404738
+    },
+    "official_scorer_parity_gap": {
+      "F1": 0.0,
+      "F3": 0.0,
+      "P": 0.0
+    },
+    "tables": "manifests/a2/diff_*.csv"
+  },
+  "A3": {
+    "notebook_cell_equals_replay": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "proofs": [
+      "replay_shadow_p.json",
+      "replay_shadow_f1.json",
+      "replay_shadow_f3.json",
+      "replay_shadow_g2j.json",
+      "replay_visible_f1.json",
+      "replay_visible_f3.json"
+    ],
+    "shadow_exact": {
+      "f1": true,
+      "f3": true,
+      "g2j": true,
+      "p": true
+    },
+    "visible_exact": {
+      "f1": true,
+      "f3": true
+    }
+  },
+  "B1": {
+    "g1": {
+      "notebook_sha256": "e50817c337cd94c7c760764de771dea648aa2830f650620e3dcbac41f992ac72",
+      "settings": {
+        "ice_fallback": true,
+        "metric_fusion": true,
+        "safe_tail": true,
+        "window": 80
+      }
+    },
+    "g2": {
+      "join": true,
+      "notebook_sha256": "423851a06ff584e94fd9fe2bbe8765895d2e136fffe493f560fc8ea2238c9da2",
+      "pc_join_py_sha256": "998e3e84761087f594013f52ac3f9c780c66a0904137c545a9928c1abf11f2b",
+      "settings": {
+        "ice_fallback": true,
+        "metric_fusion": true,
+        "safe_tail": true,
+        "window": 80
+      }
+    },
+    "sources": {
+      "alexchilton/casmi26-public-lineage-0-34-to-0-44": {
+        "bytes": 24553,
+        "claim": "markdown-only lineage map (17 cells, no code); names the PubChem join (+0.011, huseyinemreaksoy) as the largest documented step and lists frontier claims",
+        "metadata_sha256": "574f91626f8e84a9fe7a9017086e4b5986135cf0657c651309f5b3fafd48e804",
+        "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/alexchilton_casmi26-public-lineage-0-34-to-0-44/casmi26-public-lineage-0-34-to-0-44.ipynb",
+        "notebook_sha256": "bbc24df9b1b7f8a0763ab062023e012fae77bedba989384c510c440c22a7decf",
+        "pulled_utc": "2026-10-11",
+        "role": "named source"
+      },
+      "canqiang/casmi26-e006-window-40-ice-fallback-true": {
+        "bytes": 141243,
+        "claim": "E006: window=40, ICE fallback=True on the E004 reproduction of flexonafft v80 (author 57008151 scored 0.436, quoted as source evidence, not their score); alexchilton's map lists the cluster at .433-.440",
+        "metadata_sha256": "2565b0637f002f15021dbfc72dde9bb98c5fc05305eeed4d9f8b89e26a9c9780",
+        "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/canqiang_casmi26-e006-window-40-ice-fallback-true/casmi26-e006-window-40-ice-fallback-true.ipynb",
+        "notebook_sha256": "ee55b55c7f5bdb08f1a8154396b18fdb0203fb7178b3a52429e0999e69ad7e53",
+        "pulled_utc": "2026-10-11",
+        "role": "named source"
+      },
+      "huseyinemreaksoy/casmi26-v4n-fusion-pubchem-on-public-0-421": {
+        "bytes": 182120,
+        "claim": "PubChem join (PC_JOIN_N=50, PC_JOIN_MAX_LIB=0.7): 0.409 -> 0.420 (v1); pulled because G2 needs its code and the three named notebooks do not contain it",
+        "metadata_sha256": "01f4cc3180f0bbde239b372cc37792397d6dffa7eb152851c36d131a5cd8fd01",
+        "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/huseyinemreaksoy_casmi26-v4n-fusion-pubchem-on-public-0-421/casmi26-v4n-fusion-pubchem-on-public-0-421.ipynb",
+        "notebook_sha256": "a88baef1c106c1032fc5c8340509daba3211e6824418870d4a4fe65ece5330d0",
+        "pulled_utc": "2026-10-11",
+        "role": "extra source for G2"
+      },
+      "samanyu1808/casmi26-iceberg-where-glacier-is-blind-lb-0-438": {
+        "bytes": 123513,
+        "claim": "title claims LB 0.438: V1.1 (0.433) + GLACIER rerank window 40 -> 80 + ICEBERG-only rerank where no GLACIER score; per alexchilton a verbatim re-run was still scoring",
+        "metadata_sha256": "10f3e1a137a0d235ac0f63078cbb5a364a9693122024d85d374100c58999625d",
+        "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/sources/samanyu1808_casmi26-iceberg-where-glacier-is-blind-lb-0-438/casmi26-iceberg-where-glacier-is-blind-lb-0-438.ipynb",
+        "notebook_sha256": "506cfb296838f152f89a7f7eb4a95d38ad6ff9411f123e8325dcdaa84b097750",
+        "pulled_utc": "2026-10-11",
+        "role": "named source"
+      }
+    }
+  },
+  "B2": {
+    "S1_clean": {
+      "FB": {
+        "a": "f3run:F3",
+        "b": "f3run:FB",
+        "gain": 0.0,
+        "half": "S1",
+        "hi": 0.0,
+        "hi_cluster": 0.0,
+        "lo": 0.0,
+        "lo_cluster": 0.0,
+        "mrr": 0.10767596080913906,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "G1": {
+        "a": "f3run:F3",
+        "b": "f3run:C3_W80+FB+MF+ST",
+        "gain": 0.0012116523346405643,
+        "half": "S1",
+        "hi": 0.0036167092609261688,
+        "hi_cluster": 0.003511928852253204,
+        "lo": -2.8009996782516572e-05,
+        "lo_cluster": -2.8483348098716693e-05,
+        "mrr": 0.10888761314377962,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "G2": {
+        "a": "f3run:F3",
+        "b": "g2jrun:C3_W80+FB+MF+ST",
+        "gain": 0.0348804732017749,
+        "half": "S1",
+        "hi": 0.048569029644615624,
+        "hi_cluster": 0.0485684653045443,
+        "lo": 0.022211123013658192,
+        "lo_cluster": 0.022956295876947135,
+        "mrr": 0.14255643401091395,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "G2_vs_G1": {
+        "a": "f3run:C3_W80+FB+MF+ST",
+        "b": "g2jrun:C3_W80+FB+MF+ST",
+        "gain": 0.03366882086713434,
+        "half": "S1",
+        "hi": 0.04733005931555655,
+        "hi_cluster": 0.04713693347746338,
+        "lo": 0.021306311690689417,
+        "lo_cluster": 0.021847237430991394,
+        "mrr": 0.14255643401091395,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "MF": {
+        "a": "f3run:F3",
+        "b": "f3run:MF",
+        "gain": 0.0,
+        "half": "S1",
+        "hi": 0.0,
+        "hi_cluster": 0.0,
+        "lo": 0.0,
+        "lo_cluster": 0.0,
+        "mrr": 0.10767596080913906,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "ST": {
+        "a": "f3run:F3",
+        "b": "f3run:ST",
+        "gain": 0.0,
+        "half": "S1",
+        "hi": 0.0,
+        "hi_cluster": 0.0,
+        "lo": 0.0,
+        "lo_cluster": 0.0,
+        "mrr": 0.10767596080913906,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "W80": {
+        "a": "f3run:F3",
+        "b": "f3run:W80",
+        "gain": 0.0012116523346405643,
+        "half": "S1",
+        "hi": 0.0036167092609261688,
+        "hi_cluster": 0.003511928852253204,
+        "lo": -2.8009996782516572e-05,
+        "lo_cluster": -2.8483348098716693e-05,
+        "mrr": 0.10888761314377962,
+        "n": 543,
+        "set": "Mirror-clean"
+      },
+      "_note": "S1 half, Mirror-clean molecules, paired bootstrap (10,000, seed 18). Screening only: calibration failed, so SHADOW did not select the submitted arms.",
+      "join_only": {
+        "a": "f3run:F3",
+        "b": "g2jrun:F3",
+        "gain": 0.03554025858199661,
+        "half": "S1",
+        "hi": 0.04944685195963922,
+        "hi_cluster": 0.049336637713502995,
+        "lo": 0.022678690680086863,
+        "lo_cluster": 0.023320922983881297,
+        "mrr": 0.14321621939113566,
+        "n": 543,
+        "set": "Mirror-clean"
+      }
+    },
+    "S2_confirm_G1": {
+      "a": "f3run:F3",
+      "b": "f3run:C3_W80+FB+MF+ST",
+      "gain": 0.00015664160401002508,
+      "half": "S2",
+      "hi": 0.00040726817042606515,
+      "hi_cluster": 0.0004065040650406504,
+      "lo": 0.0,
+      "lo_cluster": 0.0,
+      "mrr": 0.09177757810276607,
+      "n": 532,
+      "set": "Mirror-clean"
+    },
+    "S2_confirm_G2": {
+      "a": "f3run:F3",
+      "b": "g2jrun:C3_W80+FB+MF+ST",
+      "gain": 0.035962579745270166,
+      "half": "S2",
+      "hi": 0.0494590692233151,
+      "hi_cluster": 0.04912146792852658,
+      "lo": 0.023268641305096236,
+      "lo_cluster": 0.02379860087631751,
+      "mrr": 0.12758351624402622,
+      "n": 532,
+      "set": "Mirror-clean"
+    },
+    "calibration_failed_so_submitted_directly": true,
+    "eligible_under_shadow_rule": {
+      "G1": false,
+      "G2": true
+    },
+    "s2_ledger": "manifests/s2_ledger.jsonl"
+  },
+  "branch": "exp/018-shadow-and-port-20261011",
+  "caps": {
+    "disk_gb": {
+      "cap": 60,
+      "used": 9.2
+    },
+    "implementation_repairs": {
+      "cap": 1,
+      "local_fixes_before_any_run_or_push": [
+        "PubChem-join constants defined after their first use (caught by the 32-molecule integration run)",
+        "SHADOW rebuilt four times before a result existed (adduct list, precursor NaN, empty pool window)"
+      ],
+      "used": 0
+    },
+    "kaggle_versions": {
+      "cap": 3,
+      "used": 2
+    },
+    "local_h100_hours": {
+      "cap": 30,
+      "peak_gpus": 4,
+      "used": 19.29
+    },
+    "submissions": {
+      "cap": 2,
+      "used": 2
+    }
+  },
+  "commit": {
+    "G1_pushed_at": "1d78989",
+    "G2_pushed_at": "a555beb",
+    "SHADOW_v1_final_build": "0790f6a",
+    "final": "see git log (result written after both scores)"
+  },
+  "date_utc": "2026-10-11",
+  "decision_rule": {
+    "champion_after_EXP018": "G1 (menoobedrosian/exp018-g1 v1)",
+    "previous": {
+      "F1": 0.433,
+      "F3": 0.434,
+      "P": 0.393
+    },
+    "public": {
+      "G1": {
+        "meets_public_rule": true,
+        "public_score": 0.439,
+        "threshold_F3_minus_.005": 0.429
+      },
+      "G2": {
+        "meets_public_rule": false,
+        "public_score": 0.423,
+        "threshold_F3_minus_.005": 0.429
+      }
+    },
+    "reading": "G1 has the highest public score among arms >= F3 - .005; calibration failed, so adoption rests on the public rule alone (a difference under about .005 is not evidence)"
+  },
+  "experiment": "EXP018",
+  "gpu_hours_breakdown": {
+    "cancelled_or_failed": {
+      "G2J_cancelled_same_cause": 0.36,
+      "first_launch_cancelled_after_12_min_wrong_adduct_list": 0.39,
+      "first_mini_NameError": 0.15,
+      "second_launch_failed_closed_in_engine2_completeness_check": 2.31,
+      "subtotal": 3.21
+    },
+    "completed_jobs": {
+      "F1": 3.57,
+      "F3": 3.72,
+      "G2J": 3.9,
+      "G2J_mini_integration_test": 0.35,
+      "G2_visible_rehearsal": 1.08,
+      "P": 3.35,
+      "fastpath_proofs": 0.08,
+      "forward_smokes": 0.04,
+      "subtotal": 16.09
+    },
+    "total": 19.29
+  },
+  "kaggle_gpu_quota_s": {
+    "after_G1": 1282.574,
+    "after_G2": 1516.799,
+    "allowance": 21600,
+    "before_G1": 1092.711,
+    "billed_G1": 189.863,
+    "billed_G2": 234.225,
+    "commit_wall_s": {
+      "G1": 396,
+      "G2": 277
+    },
+    "note": "hidden scoring does not bill quota",
+    "refresh_utc": "2026-10-17T00:00:00Z"
+  },
+  "observations": {
+    "g1_components_on_shadow": {
+      "ice_fallback_engaged_molecules": 329,
+      "ice_fallback_molecules_with_any_ice_score": 0,
+      "metric_fusion_lists_changed": 10,
+      "safe_tail_lists_changed": 6,
+      "window80_lists_changed": 632,
+      "window80_top1_changed": 15
+    },
+    "join_on_shadow_by_stratum_G2J_minus_F3": {
+      "absent": 0.0,
+      "core": 0.0939,
+      "pool_coconut": -0.002,
+      "pubchem_only": 0.0401,
+      "waterloss_only": 0.0161
+    },
+    "join_on_shadow_top1_pool_coconut": {
+      "gained": 3,
+      "lost": 4
+    },
+    "join_on_shadow_top1_pubchem_only": {
+      "gained": 45,
+      "lost": 1
+    },
+    "peak_ram_gb_1200_molecules": {
+      "F1": 13.8,
+      "F3": 25.0,
+      "G2J": 27.9,
+      "P": 13.9
+    },
+    "shadow_did_not_predict_the_public_result": "SHADOW S1/S2 clean gain for G2 was +.0349/+.0360; the public score is .016 below G1. Calibration had already failed, so SHADOW was not used to choose the arms.",
+    "visible_G2_rehearsal": {
+      "lists_differing_from_F3_visible": 5,
+      "peak_ram_gb": 8.7,
+      "top1_differing": 0,
+      "wall_h": 1.08
+    }
+  },
+  "public_scores": {
+    "F1": 0.433,
+    "F3": 0.434,
+    "G1": 0.439,
+    "G1_minus_F3": 0.005,
+    "G2": 0.423,
+    "G2_minus_F3": -0.011,
+    "G2_minus_G1": -0.016,
+    "P": 0.393,
+    "note": "public split ~130 molecules, SE about +-.016 per submission; a difference under about .005 is not evidence"
+  },
+  "shadow_v1": {
+    "S1": 595,
+    "S2": 605,
+    "design": "SHADOW_V1.md",
+    "files": {
+      "labels.parquet": {
+        "bytes": 78046,
+        "sha256": "6dc14d224b1469442f033e289b9ac02dbc1c325db7489fc751d06160372edb5e"
+      },
+      "sample_submission.csv": {
+        "bytes": 130819,
+        "sha256": "2f6dc13a3a527c730ff4c16fb239df8e8d93954528de34b8f4cc9b1728f0577a"
+      },
+      "test.parquet": {
+        "bytes": 13567504,
+        "sha256": "30026e86dacca84fa5bc4a825f386e345a71ffa34cd1e4dc5daeaad3a95181e0"
+      }
+    },
+    "leakage_report": "manifests/leakage_report.json",
+    "mirror_clean": 1075,
+    "mirror_seen": 125,
+    "molecules": 1200,
+    "spectra": 3638
+  },
+  "submissions": {
+    "G1": {
+      "kernel": "menoobedrosian/exp018-g1",
+      "notebook_sha256": "e50817c337cd94c7c760764de771dea648aa2830f650620e3dcbac41f992ac72",
+      "public_score": 0.439,
+      "ref": 57082723,
+      "version": 1
+    },
+    "G2": {
+      "kernel": "menoobedrosian/exp018-g2",
+      "notebook_sha256": "423851a06ff584e94fd9fe2bbe8765895d2e136fffe493f560fc8ea2238c9da2",
+      "public_score": 0.423,
+      "ref": 57084212,
+      "version": 1
+    }
+  }
+}

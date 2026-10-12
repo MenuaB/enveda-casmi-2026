@@ -1,13 +1,17 @@
 # Experiment 001 execution status
 
-2026-10-11: **EXP018 in progress (branch `exp/018-shadow-and-port-20261011`, worktree `../wt-exp018`).** SHADOW v1 built and
-committed (1,200 molecules absent from every train identity, 1,079 Mirror-clean, S1/S2 by scaffold; leakage checks pass;
-[design](../experiments/exp018/SHADOW_V1.md)). Found on the way: the Mirror in F3 was fine-tuned on 47% of the eligible
-Zenodo/MassBank structures, so F3-side claims are read on the clean 1,079; the host's ten adducts include [M-2H2O+H]+ and
-[M-H2O-H]-, which EXP015's guess had flagged as in-source fragments. Running: P, F1, F3 full pipeline runs on SHADOW
-(scheduler jobs 321595-97, one H100 each, ~4-5 h), a G2 (PubChem join) integration test. Fusion replay tool reproduces the
-EXP017 visible F1 and F3 outputs exactly. No Kaggle activity yet (quota 1,092.7 of 21,600 s used). Next: A2 analysis, G2 run,
-S1 screen / S2 confirm, package at most two arms.
+2026-10-12: **EXP018 complete: SHADOW fails calibration; G1 .439 adopted (new base `exp018-g1` v1), the PubChem join G2 .423 not.**
+SHADOW v1 (1,200 molecules absent from every train identity, 1,075 Mirror-clean, S1/S2 by scaffold, leakage tests pass) puts
+F1 only +.0055 above P (95% CI -.0018 to +.0129) against the public +.040, so it was not used to choose submissions. G1 (F3 +
+the public frontier delta: window 80, ICEBERG fallback, metric fusion, safe tail; submission 57082723) scored .439, +.005
+over F3 and inside the public noise; it meets the rule (>= F3 - .005). G2 (G1 + the PubChem join; 57084212) scored .423: SHADOW
+had said +.035, the local gain did not transfer. The Mirror helps where GLACIER is blind (water-loss adducts +.0059, negative
+mode +.0246) and costs a little on pool/COCONUT truths. The replay tool reproduces P, F1, F3 and G2J on SHADOW exactly.
+Resources: 19.3 H100-h, 9.2 GB, 2 new Kaggle versions, 2 submissions, 1,516.8 s of quota (refresh 2026-10-17 00:00 UTC).
+No jobs or pending submissions remain. See the [report](../experiments/exp018/reports/SHORT_REPORT.md), the
+[result manifest](../experiments/exp018/manifests/result.json) and [SHADOW_V1.md](../experiments/exp018/SHADOW_V1.md).
+Next: do not stack the join as built; rebuild a SHADOW variant with class-1 and pool-answer molecules at the leaderboard's
+shares before trusting it, and raise PubChem-only candidate recall.
 
 2026-10-11: **EXP017 complete: F1 .433 promoted, F3 .434 adopted; new champion base is
 `exp017-f3` v2 (previous best .393).** F1 (ICEBERG off on the base list and after fusion,
