@@ -87,4 +87,4 @@ fails open to R.
 
 - **Robust: R** if its public score ≥ G1 − .02 (.419); otherwise G1.
 - **Aggressive: R+U2** only if its public score ≥ G1 − .02 *and* one accepts its POOL risk; it is the candidate with the larger PUBCHEM gain and the documented POOL harm.
-- Public scores: see `experiments/exp019/reports/SHORT_REPORT.md` and `manifests/result.json` (filled when Kaggle scoring completes).
+- Public scores: pending when written (2026-10-12 19:05 UTC; submissions 57114944 = R, 57116194 = R+U2); the final numbers and the guard outcome are in `manifests/result.json` and `docs/STATUS.md`.

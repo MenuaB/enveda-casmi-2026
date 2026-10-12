@@ -3,7 +3,7 @@
 **Verdict.** BENCH v1 passes its leakage tests and its sanity check, and the replay reproduces G1 and P exactly. The audit finds one component of G1 whose removal significantly
 helps a stratum without hurting any: the **library gate**. **R** (G1 minus the library gate) passes the pre-registered acceptance rule on half C (PUBCHEM +.0042, 95% CI +.0015
 to +.0078; no stratum worse). **R+U2** (R plus a gated, deeper PubChem channel) also passes the rule on the Mirror-clean population (PUBCHEM +.0105, +.0036 to +.0182) but has
-a significant POOL loss on all molecules (−.0299, −.0684 to −.0002). Both were submitted on the fast path; PUBLIC_RESULT_PLACEHOLDER
+a significant POOL loss on all molecules (−.0299, −.0684 to −.0002). Both were submitted on the fast path; their public scores were still pending when this report was written (2026-10-12 19:05 UTC); see `manifests/result.json` and `docs/STATUS.md` for the final numbers and the guard outcome.
 
 ## What BENCH is, and what it is not
 
@@ -68,12 +68,12 @@ effect on library-confident molecules (BENCH has ~72 gate-closed molecules; on t
 
 | Candidate | kernel | submission | public | rule: ≥ G1 − .02 (.419) |
 |---|---|---:|---:|---|
-| R | exp019-r v1 (fast path) | 57114944 | PUBLIC_R | GUARD_R |
-| R+U2 | exp019-ru2 v1 (fast path) | 57116194 | PUBLIC_RU2 | GUARD_RU2 |
+| R | exp019-r v1 (fast path) | 57114944 | pending | pending |
+| R+U2 | exp019-ru2 v1 (fast path) | 57116194 | pendingU2 | pendingU2 |
 
 Both committed on the fast path (receipt `fast_commit`, output equal to the fixture); the notebooks are reproduced exactly by the replay from their own dumps (R on the visible fixture: 400/400; R+U2 on a
 48-molecule BENCH slice with U2 active: 48/48). The public split (~130 molecules, SE ±.016) only guards against a large regression; it did not choose between candidates.
-DECISION_PLACEHOLDER
+**Decision rule (fixed in the plan):** a candidate is rejected only if its public score is below G1 − .02 = .419; the new base is the acceptable candidate with the strongest half-C evidence that passes the guard (R: PUBCHEM +.0042 on all molecules, no stratum worse; R+U2: larger PUBCHEM gain on the clean molecules but a significant POOL loss on all molecules). If R passes it becomes the base; if neither passes, G1 stays.
 
 ## Resources against caps
 
