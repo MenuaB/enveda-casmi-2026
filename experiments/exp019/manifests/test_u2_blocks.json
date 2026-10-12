@@ -1,0 +1,49 @@
+{
+  "embedded_stats": {
+    "gated": 1063,
+    "inserted": 1182,
+    "inserted_molecules": 524,
+    "molecules": 1135,
+    "no_scores": 81
+  },
+  "hook_differences": [],
+  "hook_identical": true,
+  "lists_changed_by_u2": 524,
+  "molecules": 1135,
+  "passed": true,
+  "replay_stats": {
+    "confident_pool": 0,
+    "gated": 1063,
+    "inserted": 1182,
+    "inserted_molecules": 524,
+    "molecules": 1135,
+    "no_scores": 81
+  },
+  "routing_identical": true,
+  "rule": {
+    "embedded": {
+      "c_max": null,
+      "delta": -0.05,
+      "gate": 0.9,
+      "k": 3,
+      "place": "after1",
+      "tau": 0.25
+    },
+    "frozen": {
+      "c_max": null,
+      "delta": -0.05,
+      "gate": 0.9,
+      "k": 3,
+      "place": "after1",
+      "tau": 0.25
+    }
+  },
+  "rule_matches_frozen": {
+    "c_max": true,
+    "delta": true,
+    "gate": true,
+    "k": true,
+    "place": true,
+    "tau": true
+  }
+}
