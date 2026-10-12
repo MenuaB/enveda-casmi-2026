@@ -76,8 +76,10 @@ every push; on refusal record the exact error and stop.
 - **T screen.** A candidate is read on half C only if it passes the three numeric acceptance rules on half T against G1 (same population rule as above). The
   screen is `run_audit.py screen-T` (`manifests/screen_T.json`). On half T: R passes; R+U1 does **not** (LIB −.0185 on n = 18 clean molecules, no
   stratum better); R+U1b passes (through POOL clean, n = 11, 4 changed lists); R+U2 passes; R+U1b+U2 passes (through POOL clean). R+U1 is therefore not read on C.
-  The four candidates read on C, once each, are R, R+U2, R+U1b, R+U1b+U2. Four reads share one confirmation half: that multiplicity is disclosed in the report and
-  the candidates are strongly correlated (all contain R).
+  **Amended before any half-C read of a candidate:** R+U1b and R+U1b+U2 pass the numeric screen on half T only through POOL clean (n = 11, 4 changed lists), U1b
+  lowers PUBCHEM clean relative to R (−.0092, n.s.), and it needs a second forward model (frozen GLACIER) plus per-spectrum routing inside the notebook. They are
+  **not read on C** (a T-only finding, reported as such). The two candidates read on C, once each, are **R** and **R+U2**. Two reads share one confirmation half;
+  they are correlated (R+U2 contains R).
 - **R** was frozen from half T (`manifests/R.json`, commit "half-T audit"): G1 minus the library gate (`lib_tau → ∞`), the only borrowed component whose
   removal significantly raised a stratum (PUBCHEM +.0096, cluster CI +.0044 to +.0158) while significantly lowering none.
 - **U2's rules** (`manifests/u2_rules.json`) come from the v2 grid (288 rules), defined after the v1 grid (48 rules; best half-T gain +.0014) and after the half-T
