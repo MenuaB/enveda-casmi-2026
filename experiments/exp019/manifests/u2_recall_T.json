@@ -1,0 +1,50 @@
+{
+  "ABSENT": {
+    "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0,
+    "in_26_200": 0,
+    "n": 30,
+    "recall@1": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 0.0,
+    "recall@200": 0.0,
+    "recall@25": 0.0,
+    "recall@5": 0.0,
+    "recall@50": 0.0
+  },
+  "LIB": {
+    "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0,
+    "in_26_200": 0,
+    "n": 42,
+    "recall@1": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 0.0,
+    "recall@200": 0.0,
+    "recall@25": 0.0,
+    "recall@5": 0.0,
+    "recall@50": 0.0
+  },
+  "POOL": {
+    "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0,
+    "in_26_200": 0,
+    "n": 56,
+    "recall@1": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 0.0,
+    "recall@200": 0.0,
+    "recall@25": 0.0,
+    "recall@5": 0.0,
+    "recall@50": 0.0
+  },
+  "PUBCHEM": {
+    "ceiling_mrr_gain_if_inserted_at_rank_2": 0.0385,
+    "in_26_200": 34,
+    "n": 441,
+    "recall@1": 0.2358,
+    "recall@10": 0.4059,
+    "recall@100": 0.5057,
+    "recall@200": 0.5215,
+    "recall@25": 0.4444,
+    "recall@5": 0.3673,
+    "recall@50": 0.483
+  }
+}

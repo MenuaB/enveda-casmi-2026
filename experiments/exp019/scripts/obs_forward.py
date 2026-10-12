@@ -92,6 +92,27 @@ def main() -> int:
         keep = [m for m in cands if m in covered][: a.limit]
         cands = {m: cands[m] for m in keep}
     te = te[te.molecule_id.astype(str).isin(cands)]
+    if a.model == "ice" and not a.cands:
+        # ICEBERG only enters a z-score inside a same-formula group of >= 2 members, and every variant's fused list is drawn from this union, so a union
+        # singleton can never be re-ranked by any variant: skip it (GLACIER / Mirror keep the full union: U2 needs their absolute scores).
+        from rdkit import Chem
+        from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+
+        def formula(smi):
+            try:
+                return CalcMolFormula(Chem.MolFromSmiles(smi))
+            except Exception:
+                return smi
+        before = sum(len(v) for v in cands.values())
+        kept = {}
+        for m, smis in cands.items():
+            forms = {x: formula(x) for x in smis}
+            count = {}
+            for x in smis:
+                count[forms[x]] = count.get(forms[x], 0) + 1
+            kept[m] = [x for x in smis if count[forms[x]] >= 2]
+        cands = {m: v for m, v in kept.items() if v}
+        print(f"ICE union filter: {before} -> {sum(len(v) for v in cands.values())} candidates (same-formula groups of >= 2)", flush=True)
     work = a.out.parent / f"work_{a.model}"
     site = str(a.run / "ice_site")
     t0 = time.time()
@@ -112,7 +133,7 @@ def main() -> int:
     attempted = sum(len(it["cands"]) for it in items if it["spectra"])  # an item without a covered spectrum is never attempted
     done = sum(v is not None for row in scores.values() if isinstance(row, dict) for v in row.values())
     rec = {"model": a.model, "run": str(a.run), "molecules": len(cands), "items": len(items), "attempted_candidates": attempted, "non_null_scores": done,
-           "candidates_total": sum(len(v) for v in cands.values()), "seconds": round(time.time() - t0, 1), "meta": {k: meta.get(k) for k in (
+           "candidates_total": sum(len(v) for v in cands.values()), "ice_union_filter": a.model == "ice" and not a.cands, "seconds": round(time.time() - t0, 1), "meta": {k: meta.get(k) for k in (
                "status", "n_mols", "n_mols_covered", "n_mols_scored", "n_cands", "n_scored", "seconds", "pred_per_s", "device", "rdkit", "max_mem_gb", "errors")}}
     if meta.get("status") != "ok" or (attempted and done == 0):
         print("UNHEALTHY forward stage", json.dumps(rec, default=str)[:2000], file=sys.stderr)

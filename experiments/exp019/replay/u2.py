@@ -42,8 +42,10 @@ GRID = [Rule(g, c, t, d, k) for g, c, t, d, k in itertools.product((0.7, 0.9), (
 class Context:
     """Label-free per-molecule inputs of the hook: lib_max, the channel's deep list, and forward scores (U1 routed means) for candidates."""
 
-    def __init__(self, lib_max: dict, deep: dict, fwd: dict, base: dict):
-        self.lib_max, self.deep, self.fwd, self.base = lib_max, deep, fwd, base  # base: mid -> list of pool SMILES (the base list)
+    def __init__(self, lib_max: dict, deep: dict, fwd: dict, base: dict, pc25: dict):
+        # base: mid -> pool SMILES (the base list); pc25: mid -> the PIPELINE's own 25-long PubChem list (the deep list is a separate K=200 pass whose
+        # first 25 differ from it by numerical noise in ~4% of molecules, so ranks beyond 25 are taken as "deep list minus the pipeline's 25")
+        self.lib_max, self.deep, self.fwd, self.base, self.pc25 = lib_max, deep, fwd, base, pc25
 
 
 class U2Hook:
@@ -64,7 +66,7 @@ class U2Hook:
             self.stats["no_scores"] += 1
             return final_list
         pool = set(c.base.get(mid, []))
-        pc25 = set(deep[:25])
+        pc25 = set(c.pc25.get(mid, []))
         in_list = set(final_list)
         pool_scores = [sc[x] for x in pool if sc.get(x) is not None]
         pc_scores = [sc[x] for x in pc25 if sc.get(x) is not None]
@@ -74,7 +76,7 @@ class U2Hook:
             return final_list
         ref = max([v for v in (pool_best, max(pc_scores) if pc_scores else None) if v is not None], default=0.0)
         keys_in = {R.sk(x) or x for x in final_list if x and x != "CCO"}
-        tail = [(sc[x], i, x) for i, x in enumerate(deep[25:200]) if sc.get(x) is not None and x not in in_list]
+        tail = [(sc[x], i, x) for i, x in enumerate(deep[:200]) if sc.get(x) is not None and x not in in_list and x not in pc25]
         tail.sort(key=lambda t: (-t[0], t[1]))
         pick = []
         for v, _, x in tail:
