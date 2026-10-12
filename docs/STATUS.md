@@ -7,7 +7,7 @@ reproduces G1 and P exactly (1,135/1,135) and the F1-vs-P sanity check passes. A
 is mixed (PUBCHEM +.035, POOL -.029), ICEBERG fallback / metric fusion / safe tail are exact no-ops on BENCH. **R** (G1 minus the library gate) passes the pre-registered rule on half
 C (PUBCHEM +.0042, 95% CI +.0015 to +.0078). **R+U2** (plus a gated, deeper PubChem channel) passes it on the Mirror-clean molecules (PUBCHEM +.0105) but POOL is -.0299 on all
 molecules (CI excludes 0). U1 failed half T. Submitted on the fast path: R 57114944 and R+U2 57116194 (exp019-r v1, exp019-ru2 v1); public scores pending (guard: >= .419).
-Resources: ~19 H100-h, 4.6 GB, 2 Kaggle versions, 2 submissions, 0 repairs, 510 s of Kaggle quota (refresh 2026-10-17 00:00 UTC). See the
+Resources: 18.4 H100-h, 4.6 GB, 2 Kaggle versions, 2 submissions, 0 repairs, 510 s of Kaggle quota (refresh 2026-10-17 00:00 UTC). See the
 [report](../experiments/exp019/reports/SHORT_REPORT.md), [FINAL_CANDIDATES.md](FINAL_CANDIDATES.md), [BENCH_V1.md](../experiments/exp019/BENCH_V1.md) and the
 [result manifest](../experiments/exp019/manifests/result.json). Next: read the two public scores against the guard; if R passes, it is the new base; test ICEBERG-after-fusion
 (local PUBCHEM +.02, public evidence opposite) before more components.

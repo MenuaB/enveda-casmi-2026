@@ -79,7 +79,7 @@ DECISION_PLACEHOLDER
 
 | | Cap | Used |
 |---|---:|---:|
-| Local H100-hours | ~25 | **~19.5** (runs 10.4, observation 4.4, deep-channel CPU 0, visible rehearsal 1.4, integration 1.8, proofs 0.1; the first integration job was disturbed by renaming its output) |
+| Local H100-hours | ~25 | **18.4** (G1i + P 10.4, observation stage 4.4, R visible rehearsal 1.4, R+U2 integration runs 2.2, fast-path proofs 0.1; the first integration job was disturbed by my renaming its output directory) |
 | GPUs at once | 4 | 4 |
 | Disk | ~50 GB | 4.6 GB |
 | Kaggle versions | 2 | 2 (R v1, R+U2 v1) |

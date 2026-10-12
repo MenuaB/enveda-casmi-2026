@@ -450,7 +450,7 @@
   },
   "branch": "exp/019-robust-bench-20261012",
   "c_ledger_entries": 34,
-  "commit": "1adb125a7c443b7fd3ab6ac15f2406a1f1d317a8",
+  "commit": "8712d643364c333de85c8b4665c9998288d57b4e",
   "experiment": "EXP019",
   "leakage_passed": true,
   "replay_exact": true,
@@ -592,7 +592,7 @@
     "implementation_repairs": 0,
     "kaggle_quota_used_s_by_exp019": 510.2,
     "kaggle_versions": 2,
-    "local_h100_hours": 18.9,
+    "local_h100_hours": 18.43,
     "submissions": 2
   },
   "sanity_a3": {
