@@ -289,6 +289,115 @@ def cmd_u1_t(a) -> None:
     (MAN / "u1_T.json").write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n")
 
 
+def u2_context(extra_dirs=None):
+    """Label-free U2 inputs: lib_max, the deep list, forward scores (U1-routed means over spectra, including the scored deep tail), pool and channel lists."""
+    import u2 as U2
+    ids = sample_ids()
+    sc = load_scores()
+    raw = FR.load_state(G1_RUN, "F3", ids)
+    gl_ps = {pid: dict(row) for pid, row in sc.gl_ps.items()}
+    mir_ps = {pid: dict(row) for pid, row in sc.mir_ps.items()}
+    for src, dst in ((OBS / "g1i_gl_tail.json", gl_ps), (OBS / "g1i_mirror_tail.json", mir_ps)):
+        for pid, row in BV.O.load(src).items():
+            dst.setdefault(pid, {}).update(row)
+    fwd = BV.O.routed_scores(gl_ps, mir_ps, sc.spectra)
+    deep = {m: d["pc"] for m, d in json.loads((D19 / "runs/pc200/pc_lists_k200.json").read_text()).items()}
+    ctx = U2.Context({m: t[2] for m, t in raw.base_pre.items()}, deep, fwd, {m: list(t[0][:25]) for m, t in raw.base_pre.items()},
+                     {m: list(p["pc"][:25]) for m, p in raw.pc_pre.items() if p.get("pc")})
+    return U2, sc, raw, ctx
+
+
+def cmd_u2_t(a) -> None:  # a.name: "v1" (default) or "v2"
+    """Define U2's rule on half T only: replay every rule of the fixed grid on R (Mirror slot) and on R+U1b, evaluate on T (Mirror-clean population for
+    the selection; all molecules reported). Selection (fixed in advance): among rules with NO stratum harmed (molecule-level CI upper < 0) on the clean
+    population versus the same base without U2, take the largest PUBCHEM clean gain; ties: smaller k, larger tau, larger delta. Writes u2_rules.json."""
+    U2, sc, raw, ctx = u2_context()
+    gname = a.name or "v1"
+    grid = {"v1": U2.GRID_V1, "v2": U2.GRID_V2}[gname]
+    R = resolver("g1i", [raw])
+    r_over = json.loads((MAN / "R.json").read_text())["overrides_on_G1"]
+    labT = labels_for(("T",))
+    kc = EB.key_cache()
+    bases = {"R": (dict(r_over), "mirror"), "R+U1b": (dict(r_over, gl2_weight=0.5), "u1b")}
+    out, rows = {}, []
+    for bname, (over, mode) in bases.items():
+        base_lists, _, _ = FR.replay(BV.make_state(raw, sc, mode), BV.settings(over), R)
+        rr0 = EB.per_molecule_rr(base_lists, labT, kc)
+        for rule in grid:
+            hook = U2.U2Hook(rule, ctx)
+            lists, _, _ = FR.replay(BV.make_state(raw, sc, mode), BV.settings(dict(over, u2=hook)), R)
+            rr1 = EB.per_molecule_rr(lists, labT, kc)
+            for pop_name, pop in (("mirror_clean", labT[~labT.mirror_seen].reset_index(drop=True)), ("all", labT)):
+                tab = EB.contrast(rr0, rr1, pop, halves=("T",))
+                for r in tab.itertuples():
+                    rows.append(dict(base=bname, rule=rule.name(), population=pop_name, stratum=r.stratum, n=r.n, diff=r.diff, lo_mol=r.lo_mol, hi_mol=r.hi_mol,
+                                     lo_clu=r.lo_clu, hi_clu=r.hi_clu, harm=bool(r.harm), benefit=bool(r.benefit), changed=r.changed, inserted=hook.stats["inserted"],
+                                     inserted_molecules=hook.stats["inserted_molecules"]))
+    tab = pd.DataFrame(rows)
+    tab.to_csv(MAN / f"u2_T_{gname}.csv", index=False)
+    sel = {}
+    for bname in bases:
+        t = tab[(tab.base == bname) & (tab.population == "mirror_clean")]
+        ok = []
+        for rule in {r for r in t.rule}:
+            tr = t[t.rule == rule]
+            if tr.harm.any():
+                continue
+            g = float(tr[tr.stratum == "PUBCHEM"]["diff"].iloc[0])
+            rl = next(x for x in grid if x.name() == rule)
+            ok.append((g, -rl.k, rl.tau, rl.delta, rule))
+        ok.sort(reverse=True)
+        sel[bname] = {"best": ok[0][4] if ok else None, "gain_pubchem_clean_T": ok[0][0] if ok else None, "n_eligible_rules": len(ok), "n_rules": len(grid)}
+        if ok:
+            best = next(x for x in grid if x.name() == ok[0][4])
+            sel[bname]["rule"] = U2.rule_to_json(best)
+    (MAN / f"u2_rules_{gname}.json").write_text(json.dumps({"defined_on": "half T only", "grid": gname, "selection": "no stratum harmed (clean population); max PUBCHEM clean gain; ties: smaller k, larger tau, larger delta",
+                                                    "grid_size": len(grid), "selected": sel}, indent=1, sort_keys=True, default=str) + "\n")
+    pd.set_option("display.width", 250)
+    for bname in bases:
+        t = tab[(tab.base == bname) & (tab.population == "mirror_clean") & (tab.stratum == "PUBCHEM")].sort_values("diff", ascending=False)
+        print(f"== U2 on {bname}: top rules by PUBCHEM clean gain (half T)")
+        print(t[["rule", "n", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "harm", "benefit", "changed", "inserted_molecules"]].head(12).round(4).to_string(index=False))
+    print(json.dumps(sel, indent=1, default=str))
+
+
+def cmd_u2_lists(a) -> None:
+    """After u2_rules.json is frozen: lists (all molecules, no labels) of the U2 candidates built on R and on R+U1b."""
+    U2, sc, raw, ctx = u2_context()
+    R = resolver("g1i", [raw])
+    r_over = json.loads((MAN / "R.json").read_text())["overrides_on_G1"]
+    sel = json.loads((MAN / "u2_rules.json").read_text())["selected"]
+    for bname, cand, mode, over in (("R", "R+U2", "mirror", dict(r_over)), ("R+U1b", "R+U1b+U2", "u1b", dict(r_over, gl2_weight=0.5))):
+        if not sel.get(bname, {}).get("rule"):
+            print(bname, "no eligible rule: no U2 candidate")
+            continue
+        hook = U2.U2Hook(U2.rule_from_json(sel[bname]["rule"]), ctx)
+        lists, st, _ = FR.replay(BV.make_state(raw, sc, mode), BV.settings(dict(over, u2=hook)), R)
+        save_lists(cand, lists)
+        print(cand, sel[bname]["rule"], hook.stats)
+
+
+def cmd_screen_t(a) -> None:
+    """The acceptance rule evaluated on half T for the candidates (a T-only screen: only candidates that pass here are read on half C)."""
+    labT = labels_for(("T",))
+    kc = EB.key_cache()
+    base = EB.per_molecule_rr(read_lists("G1"), labT, kc)
+    out = {}
+    for cand in ("R", "R+U1", "R+U1b", "R+U2", "R+U1b+U2"):
+        f = LISTS / f"{cand}.json"
+        if not f.exists():
+            continue
+        touches = cand != "R"
+        pop = population(labT, touches)
+        rr = EB.per_molecule_rr(read_lists(cand), pop, kc)
+        tab = EB.contrast(EB.per_molecule_rr(read_lists("G1"), pop, kc), rr, pop, halves=("T",))
+        out[cand] = {"verdict_T": rule_verdict(tab, touches), "table": tab.to_dict("records")}
+        print("==", cand, "[", out[cand]["verdict_T"]["population"], "]")
+        print(tab[["stratum", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "harm", "benefit", "changed"]].round(4).to_string(index=False))
+        print({k: v for k, v in out[cand]["verdict_T"].items() if k.startswith("rule") or k in ("harm_strata", "benefit_strata", "numeric_rules_pass")})
+    (MAN / "screen_T.json").write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n")
+
+
 def cmd_audit_c(a) -> None:
     """Part-B table on half C, read ONCE, after R.json is committed. Descriptive: it cannot change R."""
     if EB.c_reads("audit_table", "Part-B audit table on half C") >= 1:
@@ -314,9 +423,9 @@ def cmd_audit_c(a) -> None:
 def cmd_accept(a) -> None:
     name = a.name
     defs = candidate_defs()
-    if name not in defs and name not in ("R+U1+U2",):
+    if name not in defs and not (LISTS / f"{name}.json").exists():
         raise SystemExit(f"unknown candidate {name}")
-    touches = defs[name][2] if name in defs else True
+    touches = defs[name][2] if name in defs else True  # U2 candidates use forward scores: Mirror-clean population
     if EB.c_reads(name, "acceptance") >= 1:
         raise SystemExit(f"candidate {name} was already read on half C once (see manifests/c_ledger.jsonl); the rule is one acceptance read per candidate")
     lab = labels_for(("C",))
@@ -338,10 +447,10 @@ def cmd_accept(a) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["proof", "lists", "lists-f1", "sanity", "audit-T", "cand-lists", "u1-T", "audit-C", "accept"])
+    ap.add_argument("cmd", choices=["proof", "lists", "lists-f1", "sanity", "audit-T", "cand-lists", "u1-T", "u2-T", "u2-lists", "screen-T", "audit-C", "accept"])
     ap.add_argument("name", nargs="?")
     a = ap.parse_args()
-    {"proof": cmd_proof, "lists": cmd_lists, "lists-f1": cmd_lists_f1, "sanity": cmd_sanity, "audit-T": cmd_audit_t, "cand-lists": cmd_cand_lists, "u1-T": cmd_u1_t,
+    {"proof": cmd_proof, "lists": cmd_lists, "lists-f1": cmd_lists_f1, "sanity": cmd_sanity, "audit-T": cmd_audit_t, "cand-lists": cmd_cand_lists, "u1-T": cmd_u1_t, "u2-T": cmd_u2_t, "u2-lists": cmd_u2_lists, "screen-T": cmd_screen_t,
      "audit-C": cmd_audit_c, "accept": cmd_accept}[a.cmd](a)
 
 

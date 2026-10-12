@@ -36,7 +36,12 @@ class Rule:
         return f"g{self.gate}_c{self.c_max}_t{self.tau}_d{self.delta}_k{self.k}_{self.place}"
 
 
-GRID = [Rule(g, c, t, d, k) for g, c, t, d, k in itertools.product((0.7, 0.9), (0.40, math.inf), (0.40, 0.50, 0.60), (0.0, 0.10), (1, 3))]
+GRID_V1 = [Rule(g, c, t, d, k) for g, c, t, d, k in itertools.product((0.7, 0.9), (0.40, math.inf), (0.40, 0.50, 0.60), (0.0, 0.10), (1, 3))]
+# v2 (defined AFTER the v1 half-T result and the half-T diagnostic `u2_diag_T.json`, which showed the truth's median forward score is only ~.31, below v1's tau
+# floor of .40; still half T only; both grids and all their half-T results are kept in manifests/u2_T*.csv): lower tau, a negative-to-positive margin over the
+# best of the pool and the channel's own top-25, k in {1, 2, 3}, four confidence caps.
+GRID_V2 = [Rule(g, c, t, d, k) for g, c, t, d, k in itertools.product((0.7, 0.9), (0.30, 0.40, 0.50, math.inf), (0.25, 0.30, 0.35, 0.40), (-0.05, 0.0, 0.05), (1, 2, 3))]
+GRID = GRID_V1
 
 
 class Context:

@@ -1,0 +1,116 @@
+   stratum half    n     mrr    top1  in_top25
+0      LIB    T   42  0.8260  0.7381    1.0000
+1     POOL    T   56  0.7577  0.6429    1.0000
+2  PUBCHEM    T  441  0.2231  0.1519    0.3855
+3   ABSENT    T   30  0.0000  0.0000    0.0000
+promotion_off                mixed                                                   helps=['PUBCHEM'] hurts=['POOL'] changed=52
+ice_pc_off                   supported                                               helps=['PUBCHEM'] hurts=[] changed=62
+ice_base_on                  adding it hurts (G1's off setting supported)            helps=['LIB', 'PUBCHEM'] hurts=[] changed=60
+ice_postfusion_on            adding it helps (G1's off setting hurts)                helps=[] hurts=['PUBCHEM'] changed=66
+ice_fallback_off             untestable: exact no-op on BENCH half T (changes no list) helps=[] hurts=[] changed=0
+window_40                    neutral                                                 helps=[] hurts=[] changed=5
+metric_fusion_off            untestable: exact no-op on BENCH half T (changes no list) helps=[] hurts=[] changed=0
+safe_tail_off                untestable: exact no-op on BENCH half T (changes no list) helps=[] hurts=[] changed=0
+lib_gate_off                 harmful                                                 helps=[] hurts=['PUBCHEM'] changed=17
+rel_gate_off_all_gentle      neutral                                                 helps=[] hurts=[] changed=13
+forward_slot_none            supported                                               helps=['PUBCHEM'] hurts=[] changed=116
+forward_slot_glacier         neutral                                                 helps=[] hurts=[] changed=109
+R removes: ['lib_gate_off'] -> {'lib_tau': 1000000000.0}
+== native G1 minus G1_OBS (half T)
+stratum   n  mrr_a  mrr_b    diff  lo_mol  hi_mol  changed
+    LIB  42 0.8260 0.8010 -0.0250 -0.0607  0.0000        3
+   POOL  56 0.7577 0.7734  0.0156  0.0000  0.0469        1
+PUBCHEM 441 0.2231 0.2224 -0.0007 -0.0016 -0.0001        5
+ ABSENT  30 0.0000 0.0000  0.0000  0.0000  0.0000        0
+== all variants, half T: variant - G1_OBS
+                variant stratum   n    diff  lo_mol  hi_mol  lo_clu  hi_clu  harm  benefit  changed
+          promotion_off     LIB  42  0.0118 -0.0004  0.0357 -0.0004  0.0417 False    False        2
+          promotion_off    POOL  56  0.0292  0.0068  0.0580  0.0083  0.0529 False     True        7
+          promotion_off PUBCHEM 441 -0.0345 -0.0482 -0.0218 -0.0480 -0.0217  True    False       43
+              S_tau-30%     LIB  42 -0.0139 -0.0397  0.0000 -0.0427  0.0000 False    False        2
+              S_tau-30%    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+              S_tau-30% PUBCHEM 441  0.0006  0.0000  0.0017  0.0000  0.0017 False    False        1
+              S_tau+30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+              S_tau+30%    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+              S_tau+30% PUBCHEM 441  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+            pop_tau-30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+            pop_tau-30%    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+            pop_tau-30% PUBCHEM 441  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+            pop_tau+30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+            pop_tau+30%    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+            pop_tau+30% PUBCHEM 441  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+        rel_promote-30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+        rel_promote-30%    POOL  56 -0.0000 -0.0001  0.0000 -0.0001  0.0000 False    False        1
+        rel_promote-30% PUBCHEM 441  0.0057  0.0015  0.0112  0.0015  0.0112 False     True       10
+        rel_promote+30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+        rel_promote+30%    POOL  56  0.0223  0.0000  0.0491  0.0000  0.0476 False    False        3
+        rel_promote+30% PUBCHEM 441 -0.0061 -0.0125 -0.0012 -0.0122 -0.0012  True    False        8
+          promo_all-30%     LIB  42 -0.0139 -0.0397  0.0000 -0.0427  0.0000 False    False        2
+          promo_all-30%    POOL  56 -0.0000 -0.0001  0.0000 -0.0001  0.0000 False    False        1
+          promo_all-30% PUBCHEM 441  0.0063  0.0019  0.0119  0.0020  0.0119 False     True       11
+          promo_all+30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+          promo_all+30%    POOL  56  0.0223  0.0000  0.0491  0.0000  0.0476 False    False        3
+          promo_all+30% PUBCHEM 441 -0.0061 -0.0125 -0.0012 -0.0122 -0.0012  True    False        8
+             ice_pc_off     LIB  42  0.0119  0.0000  0.0357  0.0000  0.0417 False    False        1
+             ice_pc_off    POOL  56  0.0050 -0.0001  0.0146 -0.0001  0.0174 False    False        3
+             ice_pc_off PUBCHEM 441 -0.0216 -0.0374 -0.0068 -0.0374 -0.0072  True    False       58
+            ice_base_on     LIB  42 -0.0456 -0.0900 -0.0121 -0.0814 -0.0110  True    False        9
+            ice_base_on    POOL  56  0.0050 -0.0113  0.0275 -0.0143  0.0330 False    False        8
+            ice_base_on PUBCHEM 441 -0.0093 -0.0174 -0.0020 -0.0170 -0.0022  True    False       43
+      ice_postfusion_on     LIB  42 -0.0157 -0.0602  0.0257 -0.0590  0.0274 False    False        8
+      ice_postfusion_on    POOL  56  0.0019 -0.0230  0.0291 -0.0202  0.0357 False    False        6
+      ice_postfusion_on PUBCHEM 441  0.0210  0.0119  0.0309  0.0117  0.0308 False     True       52
+       ice_fallback_off     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+       ice_fallback_off    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+       ice_fallback_off PUBCHEM 441  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+              window_40     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+              window_40    POOL  56  0.0006  0.0000  0.0018  0.0000  0.0019 False    False        1
+              window_40 PUBCHEM 441 -0.0003 -0.0012  0.0003 -0.0012  0.0003 False    False        4
+      metric_fusion_off     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+      metric_fusion_off    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+      metric_fusion_off PUBCHEM 441  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+          safe_tail_off     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+          safe_tail_off    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+          safe_tail_off PUBCHEM 441  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+              alpha-30%     LIB  42 -0.0000 -0.0019  0.0021 -0.0017  0.0023 False    False        3
+              alpha-30%    POOL  56  0.0095 -0.0024  0.0304 -0.0026  0.0324 False    False        4
+              alpha-30% PUBCHEM 441  0.0119  0.0057  0.0186  0.0058  0.0185 False     True       44
+              alpha+30%     LIB  42  0.0107 -0.0262  0.0571 -0.0292  0.0541 False    False        4
+              alpha+30%    POOL  56 -0.0229 -0.0580  0.0039 -0.0577  0.0094 False    False        5
+              alpha+30% PUBCHEM 441 -0.0116 -0.0191 -0.0053 -0.0188 -0.0054  True    False       32
+                  k-30%     LIB  42 -0.0001 -0.0004  0.0000 -0.0005  0.0000 False    False        1
+                  k-30%    POOL  56 -0.0006 -0.0051  0.0039 -0.0057  0.0042 False    False        3
+                  k-30% PUBCHEM 441  0.0022 -0.0018  0.0065 -0.0017  0.0065 False    False       16
+                  k+30%     LIB  42 -0.0264 -0.0626 -0.0006 -0.0566 -0.0007  True    False        4
+                  k+30%    POOL  56  0.0055 -0.0009  0.0164 -0.0008  0.0177 False    False        3
+                  k+30% PUBCHEM 441 -0.0054 -0.0109 -0.0006 -0.0107 -0.0006  True    False       16
+           lib_gate_.85     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+           lib_gate_.85    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+           lib_gate_.85 PUBCHEM 441 -0.0019 -0.0043  0.0001 -0.0044  0.0001 False    False        6
+           lib_gate_.95     LIB  42  0.0008  0.0000  0.0024  0.0000  0.0028 False    False        1
+           lib_gate_.95    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+           lib_gate_.95 PUBCHEM 441  0.0036  0.0010  0.0070  0.0010  0.0071 False     True        7
+           lib_gate_off     LIB  42  0.0028  0.0000  0.0075  0.0000  0.0069 False    False        2
+           lib_gate_off    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+           lib_gate_off PUBCHEM 441  0.0096  0.0047  0.0155  0.0044  0.0158 False     True       15
+             rel_th-30%     LIB  42 -0.0004 -0.0013  0.0000 -0.0015  0.0000 False    False        1
+             rel_th-30%    POOL  56  0.0051  0.0000  0.0146  0.0000  0.0163 False    False        2
+             rel_th-30% PUBCHEM 441  0.0023 -0.0017  0.0070 -0.0018  0.0070 False    False        9
+             rel_th+30%     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+             rel_th+30%    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+             rel_th+30% PUBCHEM 441  0.0009 -0.0010  0.0037 -0.0010  0.0038 False    False        6
+rel_gate_off_all_gentle     LIB  42  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+rel_gate_off_all_gentle    POOL  56  0.0000  0.0000  0.0000  0.0000  0.0000 False    False        0
+rel_gate_off_all_gentle PUBCHEM 441 -0.0046 -0.0104  0.0004 -0.0104  0.0005 False    False       13
+   slots_all_aggressive     LIB  42 -0.0163 -0.0423 -0.0004 -0.0460 -0.0008  True    False        4
+   slots_all_aggressive    POOL  56  0.0133 -0.0023  0.0364 -0.0022  0.0384 False    False        7
+   slots_all_aggressive PUBCHEM 441  0.0164  0.0089  0.0248  0.0088  0.0247 False     True       52
+      forward_slot_none     LIB  42  0.0192 -0.0405  0.0781 -0.0319  0.0734 False    False       11
+      forward_slot_none    POOL  56  0.0086 -0.0497  0.0732 -0.0435  0.0704 False    False       14
+      forward_slot_none PUBCHEM 441 -0.0192 -0.0353 -0.0031 -0.0356 -0.0038  True    False       91
+   forward_slot_glacier     LIB  42  0.0013 -0.0541  0.0521 -0.0452  0.0445 False    False        9
+   forward_slot_glacier    POOL  56  0.0122 -0.0531  0.0835 -0.0431  0.0737 False    False       12
+   forward_slot_glacier PUBCHEM 441 -0.0095 -0.0252  0.0055 -0.0254  0.0065 False    False       88
+    native_G1_vs_G1_OBS     LIB  42 -0.0250 -0.0607  0.0000 -0.0531  0.0000 False    False        3
+    native_G1_vs_G1_OBS    POOL  56  0.0156  0.0000  0.0469  0.0000  0.0583 False    False        1
+    native_G1_vs_G1_OBS PUBCHEM 441 -0.0007 -0.0016 -0.0001 -0.0016 -0.0001  True    False        5

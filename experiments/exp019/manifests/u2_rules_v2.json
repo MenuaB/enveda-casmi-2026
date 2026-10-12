@@ -1,0 +1,36 @@
+{
+ "defined_on": "half T only",
+ "grid": "v2",
+ "grid_size": 288,
+ "selected": {
+  "R": {
+   "best": "g0.9_cinf_t0.25_d-0.05_k3_after1",
+   "gain_pubchem_clean_T": 0.004620808259201115,
+   "n_eligible_rules": 288,
+   "n_rules": 288,
+   "rule": {
+    "c_max": null,
+    "delta": -0.05,
+    "gate": 0.9,
+    "k": 3,
+    "place": "after1",
+    "tau": 0.25
+   }
+  },
+  "R+U1b": {
+   "best": "g0.9_c0.3_t0.25_d-0.05_k3_after1",
+   "gain_pubchem_clean_T": 0.004432397959183673,
+   "n_eligible_rules": 288,
+   "n_rules": 288,
+   "rule": {
+    "c_max": 0.3,
+    "delta": -0.05,
+    "gate": 0.9,
+    "k": 3,
+    "place": "after1",
+    "tau": 0.25
+   }
+  }
+ },
+ "selection": "no stratum harmed (clean population); max PUBCHEM clean gain; ties: smaller k, larger tau, larger delta"
+}
