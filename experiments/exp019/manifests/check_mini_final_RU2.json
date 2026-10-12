@@ -1,0 +1,50 @@
+{
+  "arm": "RU2",
+  "hook_stats": {
+    "confident_pool": 0,
+    "gated": 43,
+    "inserted": 43,
+    "inserted_molecules": 18,
+    "molecules": 48,
+    "no_scores": 2
+  },
+  "identical_lists": 48,
+  "mismatched_examples": [],
+  "molecules": 48,
+  "molecules_with_forward_scores": 41,
+  "n_mismatched": 0,
+  "passed": true,
+  "receipt": {
+    "candidates": 9336,
+    "enabled": true,
+    "gl_items": 60,
+    "glacier": {
+      "n_cands": 13073,
+      "n_scored": 13073
+    },
+    "mirror": {
+      "n_cands": 24411,
+      "n_scored": 24411
+    },
+    "mirror_items": 114,
+    "molecules": 43,
+    "molecules_scored": 41,
+    "seconds": 502.2
+  },
+  "replay_stats": {
+    "stage2": {
+      "aggressive": 4,
+      "gentle": 44,
+      "no_pc": 0,
+      "promoted": 20,
+      "untouched": 0
+    },
+    "stage3": {
+      "fused": 48,
+      "ice_fallback": 2,
+      "reordered": 46,
+      "top1_changed": 19
+    }
+  },
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/mini_ru2_final"
+}

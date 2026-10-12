@@ -1,0 +1,24 @@
+{
+  "arm": "R",
+  "identical_lists": 400,
+  "mismatched_examples": [],
+  "molecules": 400,
+  "n_mismatched": 0,
+  "passed": true,
+  "replay_stats": {
+    "stage2": {
+      "aggressive": 0,
+      "gentle": 400,
+      "no_pc": 0,
+      "promoted": 13,
+      "untouched": 0
+    },
+    "stage3": {
+      "fused": 400,
+      "ice_fallback": 2,
+      "reordered": 398,
+      "top1_changed": 32
+    }
+  },
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/visible_r_bootstrap"
+}

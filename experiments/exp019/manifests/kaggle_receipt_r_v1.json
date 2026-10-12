@@ -1,0 +1,48 @@
+{
+  "arm": "R",
+  "canonical_test_sha256": "2d6d09788f2783e77e1f1d2cee66a0c16317a2b1081160e7dd78f2c6b27d49ec",
+  "experiment": "EXP017",
+  "fast_path_decision": {
+    "checks": {
+      "content": true,
+      "molecule_ids": true,
+      "source_bytes": true
+    },
+    "fast": true,
+    "force_full": false,
+    "observed": {
+      "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+      "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+      "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+    },
+    "rerun_env_present": false
+  },
+  "fixture_manifest_sha256": "e3a36034f8c524f577492b123f1c622ea545a41968f6a1cfb6f3647e1f6ad953",
+  "mirror_smoke": {
+    "by_polarity": {
+      "negative": {
+        "n_cands_scored": 12,
+        "n_mols_covered": 2,
+        "n_mols_scored": 2,
+        "n_spectra": 4
+      },
+      "positive": {
+        "n_cands_scored": 12,
+        "n_mols_covered": 2,
+        "n_mols_scored": 2,
+        "n_spectra": 6
+      }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 48.06,
+    "status": "ok"
+  },
+  "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+  "path": "fast_commit",
+  "status": "ok",
+  "submission_sha256": "bc2e3d282ebc69fd8e3bd27f24031f2c6516cd22d27481c3501cc1755249d7ec"
+}

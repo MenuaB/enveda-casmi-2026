@@ -1,0 +1,90 @@
+# Final candidates after EXP019
+
+Written 2026-10-12 on branch `exp/019-robust-bench-20261012`. Evidence is BENCH v1 (1,135 molecules; LIB 83, POOL 112, PUBCHEM 881, ABSENT 59; halves T and C by
+scaffold), read per stratum with n and paired 95% intervals. There is no pooled headline: the hidden set's class shares are unknown. Rules are in
+[`experiments/exp019/PREREG.md`](../experiments/exp019/PREREG.md); the half-C ledger is `experiments/exp019/manifests/c_ledger.jsonl`.
+
+**Strata that carry no information.** ABSENT (answer in no database) scores exactly 0 for every system and every variant: no component here can reach a class-3 answer. POOL
+and ABSENT have 56/56 and 30/29 molecules per half, LIB 42/41; only PUBCHEM (441/440) has the power to show differences of about .01. BENCH's strata are also confounded
+with instrument (POOL and LIB are public Orbitrap/QTOF records with few peaks; PUBCHEM and ABSENT are Enveda-180 timsTOF), see `BENCH_V1.md`.
+
+## The systems
+
+| ID | Definition | Role |
+|---|---|---|
+| **G1** | `exp018-g1` v1: EXP017 F3 (V18 recipe + Mirror post-fusion re-rank) + window 80 + ICEBERG fallback + metric fusion + safe tail. Public .439. | current base |
+| **R** | G1 minus the library gate (`LIB_TAU` 0.9 → 1e9; replay `lib_tau`). The only borrowed component whose removal significantly raised a stratum on half T. | **robust pick** |
+| **R+U2** | R + a gated, deeper PubChem channel: the channel at depth 200; for molecules with `lib_max < 0.9`, GLACIER (where it scores) / the Mirror (elsewhere) score ranks 26-200; up to 3 candidates that beat both the pool and the channel's own top-25 by a margin enter after rank 1. | **aggressive pick** |
+
+Not carried: R+U1 (fails half T), R+U1b and R+U1b+U2 (pass the T numeric screen only through POOL-clean n = 11; not read on C), and the local-only findings below.
+
+## Evidence for R (all molecules; difference R − G1, replayed on one score source, "G1_OBS")
+
+| Stratum | half | n | G1 MRR | R MRR | diff | molecule-level 95% CI | scaffold-cluster 95% CI | changed lists |
+|---|---|---:|---:|---:|---:|---|---|---:|
+| LIB | T | 42 | .8260 | .8288 | +.0028 | 0.0000 to +.0075 | 0.0000 to +.0069 | 2 |
+| POOL | T | 56 | .7577 | .7577 | 0 | | | 0 |
+| **PUBCHEM** | T | 441 | .2231 | .2327 | **+.0096** | +.0047 to +.0155 | +.0044 to +.0158 | 15 |
+| ABSENT | T | 30 | 0 | 0 | 0 | | | 0 |
+| LIB | **C** | 41 | .8189 | .8372 | +.0183 | 0.0000 to +.0549 | 0.0000 to +.0608 | 1 |
+| POOL | **C** | 56 | .7809 | .7809 | 0 | | | 0 |
+| **PUBCHEM** | **C** | 440 | .2351 | .2393 | **+.0042** | +.0015 to +.0078 | +.0015 to +.0075 | 9 |
+| ABSENT | **C** | 29 | 0 | 0 | 0 | | | 0 |
+
+Acceptance on half C (read once): no stratum significantly worse; PUBCHEM significantly better; LIB +.0183 ≥ −.005. **Acceptable.** On the Mirror-clean molecules (companion
+population) PUBCHEM is +.0031 (+.0003 to +.0073), n = 221.
+
+**Mechanism.** The library gate stops the PubChem channel from entering the lists of molecules whose best library spectrum scores ≥ .9. In BENCH's PUBCHEM stratum 61% of
+spectra have a ≥ .99-similar train spectrum under *another* structure (a decoy), so `lib_max` is high for molecules whose answer is PubChem-only and the gate hides it.
+Removing the gate lets the channel's candidates (and V18's promotion) act on those molecules. 15 half-T and 9 half-C lists change, nearly all in PUBCHEM.
+
+**What BENCH does not show about R.** BENCH has few gate-closed molecules (72 of 1,135 had `lib_max ≥ .9` in G1's run; 3 LIB lists change in R). On the visible fixture
+(400 molecules, all with `lib_max ≥ .988` because the file is a sample of train), R puts PubChem candidates into all 400 lists at slots 4 and below and changes the top-1
+of 11 (2.75%, 13 promotions). If the hidden test holds many library-confident molecules whose library answer is right, R risks losing part of those 11/400; BENCH cannot
+price that. The public score is the only guard (below).
+
+## Evidence for R+U2 (the rule's population is the Mirror-clean molecules; difference vs G1)
+
+| Stratum | half | n | diff | molecule-level 95% CI | scaffold-cluster 95% CI | changed |
+|---|---|---:|---:|---|---|---:|
+| LIB | T | 18 | 0 | | | 0 |
+| POOL | T | 11 | −.0051 | −.0152 to 0.0000 | | 1 |
+| **PUBCHEM** | T | 224 | **+.0142** | +.0026 to +.0263 | +.0031 to +.0260 | 22 |
+| LIB | **C** | 17 | +.0265 | −.0529 to +.1324 | | 2 |
+| POOL | **C** | 15 | **−.0667** | −.1667 to 0.0000 | −.2222 to 0.0000 | 2 |
+| **PUBCHEM** | **C** | 221 | **+.0105** | +.0036 to +.0182 | +.0037 to +.0181 | 27 |
+
+Pre-registered rule on C: no stratum with CI upper bound < 0 (POOL's is exactly 0.0000), PUBCHEM significantly better, LIB ≥ −.005: **passes**. The companion population (all
+molecules, n = 41/56/440/29) tells a less comfortable story: **POOL −.0299 (−.0684 to −.0002), which would count as significantly worse; PUBCHEM +.0073 (+.0027 to +.0124);
+LIB +.0091 (−.0220 to +.0530).** U2's own increment over R is about +.003 (all) to +.007 (clean) in PUBCHEM, estimated from the two C reads' point estimates (no
+second R+U2 − R read was made).
+
+**Mechanism.** The channel's 25 proposals hold the PubChem-only answer for 44.4% of PUBCHEM half-T molecules; ranks 26-200 hold it for another 7.7% (34 of 441), a ceiling of
++.039 MRR if each were placed at rank 2. When the truth is in that tail the forward model puts it first among ~175 tail candidates in 11 of 31 molecules and in the top 3 in 15
+(half T, `u2_diag_T.json`). U2 inserts a tail candidate only when its forward score is ≥ .25 and within .05 of the best pool / channel-25 score. **The same mechanism harms
+POOL**: for a molecule whose answer is a pool structure, a decoy inserted at rank 2 displaces it (U2 has no confidence cap in the selected rule; the half-T rule search kept the
+rule with the largest PUBCHEM clean gain, not the one with the fewest POOL insertions).
+
+**Cost.** The notebook scores up to ~200 candidates per spectrum with GLACIER and the Mirror for every molecule below the gate (H100: ~12 s per molecule in the 48-molecule
+integration run). Extrapolated to a T4 with the ratio measured on the visible fixture's forward stages (1,890 s on Kaggle vs 1,119 s on the H100, ×1.7) and ~400 hidden
+molecules: roughly 1.5-2 h extra on top of a 4-5 h run. **This is an estimate, not a T4 measurement**; stage budgets (GLACIER 3,000 s, Mirror 4,800 s) bound it and the stage
+fails open to R.
+
+## Local findings that did not become candidates (half T unless stated)
+
+- **V18 promotion is mixed:** removing it costs PUBCHEM −.0345 (T) / −.0523 (C) and gains POOL +.0292 (T, cluster CI +.0083 to +.0529) / +.0149 (C, n.s.). Kept (R only removes "harmful").
+- **ICEBERG re-rank of the PubChem list is supported:** removing it costs PUBCHEM −.0216 (T) / −.0310 (C).
+- **ICEBERG on the base list (off in G1) hurts when added:** LIB −.0456 (T) / −.0520 (C), PUBCHEM −.0093 / −.0025.
+- **ICEBERG after fusion (off in G1) helps PUBCHEM when added** (+.0210 T, +.0201 C) and POOL on C (+.0484), but costs LIB (−.0157 T, −.0235 C). The public evidence (CI-035) says the opposite for the
+  whole leaderboard (.393 → .417 with it off). Additions are outside the "removals only" rule, so this is a lead for a public probe, not a candidate.
+- **ICEBERG fallback, metric fusion and safe tail are exact no-ops on BENCH** (no list changes on halves T or C), so they are untestable locally; they stay on public evidence.
+- **Window 80 vs 40:** 5 changed lists on T, 8 on C, differences under .001.
+- **Forward models:** removing the whole GL slot costs PUBCHEM −.0192 (T); swapping the Mirror for frozen GLACIER on [M+H]+ (U1) is not distinguishable on the clean molecules (T: PUBCHEM −.0044, LIB −.0185 with n = 18; fails the rule).
+- **Sensitivities, not adopted:** lowering fusion α by 30% gives PUBCHEM +.0119 (T) / +.0090 (C) and costs LIB on C (−.0183 n.s.); "all aggressive slots" gives PUBCHEM +.0164 / +.0130 and LIB −.0163 (T, harm) / −.0028.
+  Tuning these would be fitting BENCH; the plan forbids it.
+
+## The two final picks
+
+- **Robust: R** if its public score ≥ G1 − .02 (.419); otherwise G1.
+- **Aggressive: R+U2** only if its public score ≥ G1 − .02 *and* one accepts its POOL risk; it is the candidate with the larger PUBCHEM gain and the documented POOL harm.
+- Public scores: see `experiments/exp019/reports/SHORT_REPORT.md` and `manifests/result.json` (filled when Kaggle scoring completes).
