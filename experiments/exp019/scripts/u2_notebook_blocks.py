@@ -116,7 +116,9 @@ STAGE1 = '''
     U2_FWD = {}
     U2_RECEIPT = dict(enabled=True)
     try:
-        U2_BUDGET_S, U2_GATE = 2700, U2_RULE['gate']   # per model; incomplete -> fail-open (R unchanged)
+        # per-model wall budgets (s). T4 estimate for ~400 hidden molecules, from the H100 BENCH times x 1.7 (T4/H100 on the same forward stages of the visible
+        # fixture: 1,890 s vs 1,119 s): GLACIER ~1,700 s, Mirror ~3,800 s. An incomplete runner -> fail-open (R unchanged).
+        U2_BUDGET_GL_S, U2_BUDGET_MIR_S, U2_GATE = 3000, 4800, U2_RULE['gate']
         _u2_cands = {}
         for _m in BASE:
             _s, _k, _lm = BASE[_m]
@@ -129,11 +131,11 @@ STAGE1 = '''
         U2_RECEIPT.update(molecules=len(_u2_cands), candidates=sum(len(v) for v in _u2_cands.values()), gl_items=len(_u2_items_gl), mirror_items=len(_u2_items_mir))
         _u2_t0 = time.time()
         gc.collect(); torch.cuda.empty_cache()
-        _u2_gl = gl_fuse.run_gl(GL_PKG, _u2_items_gl, workdir='/kaggle/working/u2_gl_work', device='cuda', budget_s=U2_BUDGET_S,
+        _u2_gl = gl_fuse.run_gl(GL_PKG, _u2_items_gl, workdir='/kaggle/working/u2_gl_work', device='cuda', budget_s=U2_BUDGET_GL_S,
                                 site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'))
         _u2_gl_meta = json.load(open('/kaggle/working/u2_gl_work/gl_out.json.meta.json'))
         gc.collect(); torch.cuda.empty_cache()
-        _u2_mir = gl_fuse.run_gl(MIRROR_PKG, _u2_items_mir, workdir='/kaggle/working/u2_mirror_work', device='cuda', budget_s=U2_BUDGET_S,
+        _u2_mir = gl_fuse.run_gl(MIRROR_PKG, _u2_items_mir, workdir='/kaggle/working/u2_mirror_work', device='cuda', budget_s=U2_BUDGET_MIR_S,
                                  site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'), extra_args=['--adducts', 'trained'])
         _u2_mir_meta = json.load(open('/kaggle/working/u2_mirror_work/gl_out.json.meta.json'))
         for _name, _meta in (('glacier', _u2_gl_meta), ('mirror', _u2_mir_meta)):
