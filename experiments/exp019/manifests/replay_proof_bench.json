@@ -1,0 +1,135 @@
+{
+  "G1": {
+    "from_post_dump": {
+      "exact": 1135,
+      "mismatched": [],
+      "molecules": 1135,
+      "n_mismatched": 0
+    },
+    "from_raw_state": {
+      "exact": 1135,
+      "mismatched": [],
+      "molecules": 1135,
+      "n_mismatched": 0
+    },
+    "molecules": 1135,
+    "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/bench_g1i",
+    "settings": {
+      "alpha": 0.6,
+      "base_ice": false,
+      "cell19_ice": false,
+      "gl2_weight": 0.0,
+      "gl_lam": 1.0,
+      "ice_fallback": "blind",
+      "ice_lam": 1.0,
+      "ice_pc": true,
+      "krr": 3.0,
+      "lib_tau": 0.9,
+      "metric_fusion": true,
+      "pop_tau": 5.0,
+      "promotion": true,
+      "rel_promote": 250.0,
+      "rel_th": 600.0,
+      "s_tau": 6.0,
+      "safe_tail": true,
+      "slots_agg": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "slots_gentle": [
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "topn": 60,
+      "window": 80
+    },
+    "stats_raw": {
+      "stage2": {
+        "aggressive": 122,
+        "gentle": 941,
+        "no_pc": 0,
+        "promoted": 495,
+        "untouched": 72
+      },
+      "stage3": {
+        "fused": 1135,
+        "ice_fallback": 82,
+        "reordered": 1049,
+        "top1_changed": 486
+      }
+    }
+  },
+  "P": {
+    "from_post_dump": {
+      "exact": 1135,
+      "mismatched": [],
+      "molecules": 1135,
+      "n_mismatched": 0
+    },
+    "from_raw_state": {
+      "exact": 1135,
+      "mismatched": [],
+      "molecules": 1135,
+      "n_mismatched": 0
+    },
+    "molecules": 1135,
+    "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/bench_p",
+    "settings": {
+      "alpha": 0.6,
+      "base_ice": true,
+      "cell19_ice": true,
+      "gl2_weight": 0.0,
+      "gl_lam": 1.0,
+      "ice_fallback": "off",
+      "ice_lam": 1.0,
+      "ice_pc": true,
+      "krr": 3.0,
+      "lib_tau": 0.9,
+      "metric_fusion": false,
+      "pop_tau": 5.0,
+      "promotion": false,
+      "rel_promote": 250.0,
+      "rel_th": 600.0,
+      "s_tau": 6.0,
+      "safe_tail": false,
+      "slots_agg": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "slots_gentle": [
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "topn": 60,
+      "window": 40
+    },
+    "stats_raw": {
+      "stage2": {
+        "aggressive": 122,
+        "gentle": 941,
+        "no_pc": 0,
+        "promoted": 0,
+        "untouched": 72
+      },
+      "stage3": {
+        "fused": 1135,
+        "ice_fallback": 0,
+        "reordered": 587,
+        "top1_changed": 318
+      }
+    }
+  },
+  "exact": true
+}

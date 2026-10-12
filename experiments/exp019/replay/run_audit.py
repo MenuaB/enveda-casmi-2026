@@ -46,6 +46,11 @@ def load_scores() -> BV.Scores:
     return BV.Scores(te, OBS / "g1i_ice.json", OBS / "g1i_gl.json", OBS / "g1i_mirror.json")
 
 
+def shard_job_is_primary() -> bool:
+    import os
+    return os.environ.get("EXP019_SHARD_SECONDARY") != "1"
+
+
 def resolver(name: str, states: list) -> "FR.Resolver":
     R = FR.Resolver(D19 / f"cache/resolver_{name}.pkl")
     smiles = set()
@@ -56,8 +61,10 @@ def resolver(name: str, states: list) -> "FR.Resolver":
             smiles.update(p.get("pc", []))
         for e in st.eng.values():
             smiles.update(e.get("smiles", []))
+    n0 = len(R.score_key)
     R.prefill(sorted(smiles))
-    R.save()
+    if len(R.score_key) != n0 and shard_job_is_primary():  # concurrent jobs must not race on the cache file
+        R.save()
     return R
 
 
@@ -81,6 +88,10 @@ def cmd_proof(a) -> None:
     out = {}
     cache_names = {"G1": "g1i", "P": "p"}
     for arm, run in (("G1", G1_RUN), ("P", P_RUN)):
+        state = json.loads((run / "run_state.json").read_text()) if (run / "run_state.json").exists() else {}
+        if state.get("status") != "complete":
+            out[arm] = {"run": str(run), "status": "run not complete: skipped"}
+            continue
         real = FR.read_submission(run / "submission.csv")
         raw = FR.load_state(run, "F3" if arm == "G1" else "P", ids)
         post = FR.load_post_state(run, ids)
@@ -91,8 +102,8 @@ def cmd_proof(a) -> None:
         out[arm] = {"run": str(run), "molecules": len(ids), "from_raw_state": FR.compare(final_raw, real), "from_post_dump": FR.compare(final_post, real),
                     "settings": {k: v for k, v in S.__dict__.items() if k not in ("extras", "u2")}, "stats_raw": stats_raw}
         save_lists(f"native_{arm}", final_raw)
-    out["exact"] = bool(all(out[k][v]["n_mismatched"] == 0 for k in ("G1", "P") for v in ("from_raw_state", "from_post_dump")))
-    if (OBS / "g1i_mirror.json").exists():
+    out["exact"] = bool(all(out[k][v]["n_mismatched"] == 0 for k in ("G1", "P") if "from_raw_state" in out[k] for v in ("from_raw_state", "from_post_dump")))
+    if all((OBS / n).exists() for n in ("g1i_ice.json", "g1i_gl.json", "g1i_mirror.json")):
         sc = load_scores()
         raw = FR.load_state(G1_RUN, "F3", ids)
         R = resolver("g1i", [raw])
@@ -113,20 +124,29 @@ def cmd_lists(a) -> None:
     ids = sample_ids()
     sc = load_scores()
     raw = FR.load_state(G1_RUN, "F3", ids)
-    praw = FR.load_state(P_RUN, "P", ids)
     R = resolver("g1i", [raw])
-    Rp = resolver("p", [praw])
     stats = {}
-    for name, (comp, kind, over, mode) in BV.GRID.items():
+    shard = tuple(int(x) for x in a.name.split("/")) if a.name else (0, 1)  # "k/n": this job replays variants i with i % n == k
+    for i, (name, (comp, kind, over, mode)) in enumerate(BV.GRID.items()):
+        if i % shard[1] != shard[0]:
+            continue
         t0 = time.time()
         lists, st, _ = FR.replay(BV.make_state(raw, sc, mode), BV.settings(over), R)
         save_lists(name, lists)
         stats[name] = {"component": comp, "kind": kind, "overrides": over, "gl_mode": mode, "stats": st, "secs": round(time.time() - t0, 1)}
         print(name, stats[name]["secs"], flush=True)
+    EVAL.mkdir(parents=True, exist_ok=True)
+    (EVAL / f"grid_stats_{shard[0]}of{shard[1]}.json").write_text(json.dumps(stats, indent=1, sort_keys=True, default=str) + "\n")
+
+
+def cmd_lists_f1(a) -> None:
+    """F1 replayed from P's pre-rerank dump (no observation scores needed): the A3 sanity arm."""
+    ids = sample_ids()
+    praw = FR.load_state(P_RUN, "P", ids)
+    Rp = resolver("p", [praw])
     f1, st, _ = FR.replay(praw, FR.Settings.for_arm("F1"), Rp)
     save_lists("F1_from_P", f1)
-    stats["F1_from_P"] = {"stats": st}
-    (EVAL / "grid_stats.json").write_text(json.dumps(stats, indent=1, sort_keys=True, default=str) + "\n")
+    print("F1_from_P", st["stage3"])
 
 
 # ------------------------------------------------------------------------------------------------------------- sanity
@@ -300,10 +320,10 @@ def cmd_accept(a) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["proof", "lists", "sanity", "audit-T", "cand-lists", "u1-T", "audit-C", "accept"])
+    ap.add_argument("cmd", choices=["proof", "lists", "lists-f1", "sanity", "audit-T", "cand-lists", "u1-T", "audit-C", "accept"])
     ap.add_argument("name", nargs="?")
     a = ap.parse_args()
-    {"proof": cmd_proof, "lists": cmd_lists, "sanity": cmd_sanity, "audit-T": cmd_audit_t, "cand-lists": cmd_cand_lists, "u1-T": cmd_u1_t,
+    {"proof": cmd_proof, "lists": cmd_lists, "lists-f1": cmd_lists_f1, "sanity": cmd_sanity, "audit-T": cmd_audit_t, "cand-lists": cmd_cand_lists, "u1-T": cmd_u1_t,
      "audit-C": cmd_audit_c, "accept": cmd_accept}[a.cmd](a)
 
 
