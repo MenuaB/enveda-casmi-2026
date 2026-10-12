@@ -48,8 +48,9 @@ D19 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019")
 S2 = D19 / "spectra_v2"
 SEED = 19
 MEAN_SPECTRA = 3.0325
-TARGETS = {"LIB": 300, "POOL": 400, "PUBCHEM": 500, "ABSENT": 220}  # take all when fewer are available (POOL and ABSENT are all there is)
-EXCLUDE_MSG = True
+TARGETS = {"LIB": 400, "POOL": 400, "PUBCHEM": 1000, "ABSENT": 400}  # caps; every stratum is taken whole when it has fewer (LIB, POOL, ABSENT all do)
+PUBCHEM_WATERLOSS_CAP = 120  # PUBCHEM molecules whose drawn spectra are all water-loss adducts (5.4% reachable in SHADOW) are capped
+EXCLUDE_MSG = False  # MassSpecGym structures stay (flagged `msg_seen`): only 83 LIB structures survive deduplication and 47 of them are MSG structures
 QUERY_SOURCES = ("enveda180_zenodo", "massbank_2026.03", "mona_msnlib", "mona_casmi2012", "mona_casmi2016", "gnps_library")
 HIGH_RES = ("timsTOF", "Orbitrap", "QTOF")
 DUP_SIM = 0.99
@@ -242,25 +243,33 @@ def attach_exclusions(st: pd.DataFrame, spec_ok: pd.DataFrame, log: dict) -> pd.
 
 # -------------------------------------------------------------------------------------------------- selection ----
 def select(st: pd.DataFrame, spec_ok: pd.DataFrame, log: dict) -> pd.DataFrame:
-    ok_sp = spec_ok.set_index("official_key")
     vis = set(spec_ok[spec_ok.adduct_used.isin(VISIBLE_TEST_ADDUCTS)].official_key)
     tims = set(spec_ok[spec_ok.instrument_class == "timsTOF"].official_key)
     st = st.copy()
     st["has_visible_adduct"] = st.key.isin(vis)
     st["has_timstof"] = st.key.isin(tims)
     st["rank_hash"] = [h32(f"{SEED}:{k}") for k in st.key]
-    elig = st[st.stratum.isin(TARGETS) & st.has_pool_window & ((~st.msg_seen) if EXCLUDE_MSG else True)]
+    elig = st[st.stratum.isin(TARGETS) & st.has_pool_window & ((~st.msg_seen) | (st.stratum == "LIB") if EXCLUDE_MSG else True)]
     log["eligible_by_stratum"] = elig.stratum.value_counts().to_dict()
     log["eligible_by_stratum_mirror_clean"] = elig[~elig.mirror_seen].stratum.value_counts().to_dict()
+    log["eligible_by_stratum_visible_adduct_and_mirror"] = {s: {"visible_clean": int((g.has_visible_adduct & ~g.mirror_seen).sum()), "visible_seen": int((g.has_visible_adduct & g.mirror_seen).sum()),
+                                                              "waterloss_only_clean": int((~g.has_visible_adduct & ~g.mirror_seen).sum()),
+                                                              "waterloss_only_seen": int((~g.has_visible_adduct & g.mirror_seen).sum())} for s, g in elig.groupby("stratum")}
     picked = []
     for name, target in TARGETS.items():
         g = elig[elig.stratum == name].copy()
-        # POOL prefers NP-like molecules (plan A1); every stratum then prefers Mirror-clean, then molecules with a visible-test adduct, then timsTOF
+        # POOL prefers NP-like molecules (plan A1); every stratum then prefers molecules with a visible-test adduct, then Mirror-clean, then timsTOF
         g["_np"] = ~g.np_like if name == "POOL" else 0
-        g["_c"] = g.mirror_seen
         g["_v"] = ~g.has_visible_adduct
+        g["_c"] = g.mirror_seen
         g["_t"] = ~g.has_timstof
-        g = g.sort_values(["_np", "_c", "_v", "_t", "rank_hash"]).head(target)
+        g = g.sort_values(["_np", "_v", "_c", "_t", "rank_hash"])
+        if name == "PUBCHEM":
+            vis_part = g[~g._v].head(target)
+            wl_part = g[g._v].sort_values(["_c", "rank_hash"]).head(PUBCHEM_WATERLOSS_CAP)
+            g = pd.concat([vis_part, wl_part])
+        else:
+            g = g.head(target)
         picked.append(g.drop(columns=["_np", "_c", "_v", "_t"]))
     sel = pd.concat(picked).sort_values("key").reset_index(drop=True)
     log["selected_by_stratum"] = sel.stratum.value_counts().to_dict()

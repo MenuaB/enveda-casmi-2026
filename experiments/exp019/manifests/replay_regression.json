@@ -1,0 +1,51 @@
+{
+  "F1": {
+    "exp019_equals_exp018": true,
+    "molecules": 1200,
+    "vs_real_submission": {
+      "exp018": {
+        "exact": 1200,
+        "molecules": 1200,
+        "n_mismatched": 0
+      },
+      "exp019": {
+        "exact": 1200,
+        "molecules": 1200,
+        "n_mismatched": 0
+      }
+    }
+  },
+  "F3": {
+    "exp019_equals_exp018": true,
+    "molecules": 1200,
+    "vs_real_submission": {
+      "exp018": {
+        "exact": 1200,
+        "molecules": 1200,
+        "n_mismatched": 0
+      },
+      "exp019": {
+        "exact": 1200,
+        "molecules": 1200,
+        "n_mismatched": 0
+      }
+    }
+  },
+  "P": {
+    "exp019_equals_exp018": true,
+    "molecules": 1200,
+    "vs_real_submission": {
+      "exp018": {
+        "exact": 1200,
+        "molecules": 1200,
+        "n_mismatched": 0
+      },
+      "exp019": {
+        "exact": 1200,
+        "molecules": 1200,
+        "n_mismatched": 0
+      }
+    }
+  },
+  "passed": true
+}

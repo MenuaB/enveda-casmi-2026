@@ -115,7 +115,7 @@ def main() -> int:
     report["byte_identical_to_train_spectrum"] = int(n_hash)
     report["same_key_near_duplicates_ge_.99"] = int((sk >= BB.DUP_SIM).sum())
     report["same_key_max_entropy_sim_by_stratum_p50_p90_max"] = {
-        s: [float(x) for x in np.quantile(sk[test.spectrum_id.isin(test.spectrum_id[test.molecule_id.map(stratum_of) == s])].to_numpy(), [.5, .9, 1.0])]
+        s: [float(x) for x in np.quantile(sk[test.set_index("spectrum_id").molecule_id.map(stratum_of).reindex(sk.index) == s].to_numpy(), [.5, .9, 1.0])]
         for s in ("LIB",)}
     report["cross_structure_near_duplicates_ge_.99_by_stratum"] = {s: int(((cr.stratum == s) & (cr.sim >= BB.DUP_SIM)).sum()) for s in C.STRATA}
     report["note_cross_structure"] = ("a train spectrum with ANOTHER label at entropy sim >= .99 within 0.01 Da is a decoy, not an identity leak; "

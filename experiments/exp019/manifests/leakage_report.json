@@ -1,0 +1,89 @@
+{
+  "byte_identical_to_train_spectrum": 0,
+  "cross_structure_near_duplicates_ge_.99_by_stratum": {
+    "ABSENT": 117,
+    "LIB": 2,
+    "POOL": 0,
+    "PUBCHEM": 1505
+  },
+  "deliberate_overlap_detected": true,
+  "every_molecule_has_spectra": true,
+  "format": {
+    "passed": true,
+    "problems": []
+  },
+  "halves": {
+    "by_stratum": {
+      "ABSENT": {
+        "C": 29,
+        "T": 30
+      },
+      "LIB": {
+        "C": 41,
+        "T": 42
+      },
+      "POOL": {
+        "C": 56,
+        "T": 56
+      },
+      "PUBCHEM": {
+        "C": 440,
+        "T": 441
+      }
+    },
+    "passed": true,
+    "problems": [],
+    "sizes": {
+      "C": 566,
+      "T": 569
+    }
+  },
+  "identity_overlap_non_lib": {
+    "examples": {},
+    "overlaps": {
+      "massspecgym_official_keys": 0,
+      "pool_train_structs_keys": 0,
+      "train_official_keys": 0,
+      "train_shipped_inchikey14": 0
+    },
+    "passed": true
+  },
+  "identity_sets": {
+    "massspecgym": 28895,
+    "mirror_subset": 141997,
+    "pool_train": 278555,
+    "train_official": 274195,
+    "train_shipped": 275810
+  },
+  "labels_keys_unique": true,
+  "lib_truth_in_train_official": "83/83",
+  "massspecgym_overlap_all_strata": "not excluded",
+  "mirror_flag_matches_subset": true,
+  "molecules": 1135,
+  "note_cross_structure": "a train spectrum with ANOTHER label at entropy sim >= .99 within 0.01 Da is a decoy, not an identity leak; reported, not a failure",
+  "passed": true,
+  "plain_key14_overlap_non_lib": {
+    "pool_train": 0,
+    "shipped": 0
+  },
+  "same_key_max_entropy_sim_by_stratum_p50_p90_max": {
+    "LIB": [
+      0.6171968488074523,
+      0.9372350671015419,
+      0.9897337867449741
+    ]
+  },
+  "same_key_near_duplicates_ge_.99": 0,
+  "spectra_checked": 3442,
+  "strata_recomputed": {
+    "counts": {
+      "ABSENT": 59,
+      "LIB": 83,
+      "POOL": 112,
+      "PUBCHEM": 881
+    },
+    "passed": true,
+    "problems": []
+  },
+  "twin_in_train_non_lib": 0
+}

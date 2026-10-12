@@ -1,0 +1,66 @@
+# EXP019 pre-registration — fixed before any pipeline score on BENCH v1 existed
+
+Committed together with BENCH v1's build receipts, the leakage report and the instrumented notebooks. Nothing below was changed after a BENCH score
+was seen. Where the data forced a departure from `PLAN.md` it is listed in `BENCH_V1.md`.
+
+## Measurement
+
+- Metric: reciprocal rank of the official key (stereo-strip → RDKit 2026.03.3 tautomer-canonical InChIKey14) in the 25-structure list, per molecule;
+  per-cell MRR is the mean over molecules. The same function EXP018 used (`replay/evaluate.py`), wrapped by `experiments/exp019/replay/evaluate_bench.py`.
+- Cells: stratum (LIB / POOL / PUBCHEM / ABSENT) × half (T = tune, C = confirm). Every contrast is **paired** (same molecules, per-molecule difference)
+  and reported with n and two 95% intervals (10,000 percentile-bootstrap resamples, seed 19):
+  molecule-level (narrow) and scaffold-cluster (wide; halves are scaffold-disjoint and analogue series share errors).
+- No pooled headline: the hidden set's class shares are unknown, and BENCH's strata sizes are set by data availability, not by those shares.
+- Mirror-involving contrasts are also reported on the Mirror-clean molecules (`mirror_seen == False`); the Mirror was fine-tuned on a 500k-spectrum subset
+  that contains 48/83 LIB, 86/112 POOL, 22/59 ABSENT and 854/1,867 PUBCHEM candidate structures.
+
+## Asymmetric significance rule (so evidence needed to *change* the system is demanding, evidence of *harm* is sensitive)
+
+- `harm(cell)`    = the molecule-level CI of (candidate − reference) has its **upper** bound < 0.
+- `benefit(cell)` = the scaffold-cluster CI of (candidate − reference) has its **lower** bound > 0.
+
+## Half T versus half C
+
+- Half T: every choice, rule definition and threshold. Half C: acceptance reads only, appended to `manifests/c_ledger.jsonl` **before** the numbers are
+  computed (`evaluate_bench.log_c_read`; the evaluator refuses a half-C cell without a candidate name and a purpose).
+- Exactly one acceptance read per candidate. The only other half-C reads declared in advance: (i) the A3 sanity check (F1 vs P; neither is a
+  candidate), (ii) the Part-B audit table, read once **after** R is frozen and committed (descriptive; it cannot change R).
+
+## A3 sanity check
+
+BENCH fails the sanity check (and is not used for selection until resolved) iff `harm` holds for F1 − P in any stratum, on all molecules of that stratum.
+It does not have to reproduce the public +.040 and is never tuned to it. F1 is replayed from P's pre-rerank dump (Settings.for_arm("F1")); the replay's
+error against a real F1 run is quantified on SHADOW (where both exist).
+
+## Part B — audit classification (half T only)
+
+Variants are removals or ±30% moves of one G1 component at a time, replayed from observation-stage scores (one consistent score source, "OBS").
+For each component X and stratum s, d = MRR(variant) − MRR(G1_OBS):
+
+- `X helps s`   : harm(d) in s (removing X significantly lowers s).
+- `X hurts s`   : benefit(d) in s (removing X significantly raises s).
+- **supported** = helps ≥ 1 stratum and hurts none; **harmful** = hurts ≥ 1 stratum and helps none; **mixed** = both; **neutral** = neither;
+  **untestable** = the replay cannot exercise it (stated with the reason).
+- **R** = G1 minus every borrowed component classified **harmful**. Only removals; no threshold is moved to its locally best value.
+  Components that are neutral locally but backed by a large public difference (ICEBERG off on the base list and after fusion) stay.
+- Moves of ±30% (thresholds, α, k, gates, slots) are sensitivity probes: reported, never adopted.
+
+## Part C — our components
+
+- **U1** (replay, no tuning): per spectrum, frozen GLACIER where it scores (positive [M+H]+ / [M+Na]+), the Mirror otherwise; a candidate's score is the
+  mean over the molecule's spectra. **U1b**: on molecules with a GLACIER-covered spectrum, the GL slot is the average of z(GLACIER) and z(Mirror) over those
+  spectra (weights ½, ½ inside `rerank_multi`); other molecules as G1.
+- **U2** (GPU, rules defined on half T only, then frozen and written to `manifests/u2_rules.json` before half C is touched): the existing PubChem channel at
+  depth 200 (`CASMI_PC_K=200`); only molecules with `lib_max < gate` (gate ∈ {0.7, 0.9} fixed now) and **no confident pool candidate**; forward models score the
+  200; at most k ≤ 3 insertions placed by a forward-model margin rule. The grid of confidence thresholds and margin rules is small and fixed on T before any
+  C read; T runtime on a T4-equivalent is measured and must fit the hidden-run budget.
+
+## Acceptance on half C (once per candidate; candidates are R, R+U1, R+U1b, R+U1+U2, …)
+
+A candidate is acceptable iff, against G1 (G1's own OBS replay, same score source): (1) no stratum has `harm`; (2) at least one stratum has `benefit`;
+(3) the LIB point estimate is ≥ −.005; (4) a written mechanism explains the gain. Otherwise nothing is submitted and G1 stays.
+
+## Submissions
+
+At most two acceptable candidates (the most complete and the most conservative), fast path, public guard `public ≥ G1 − .02`. Read the live quota before
+every push; on refusal record the exact error and stop.

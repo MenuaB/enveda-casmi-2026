@@ -35,7 +35,7 @@ def check_halves(strata: pd.DataFrame) -> dict:
 
 def check_strata(labels: pd.DataFrame, strata: pd.DataFrame, sets: dict) -> dict:
     """Recompute every molecule's stratum membership from the identity sets and compare with the recorded stratum."""
-    m = labels.merge(strata, on="molecule_id", validate="one_to_one")
+    m = labels[["molecule_id", "truth_key"]].merge(strata.drop(columns=["truth_key"], errors="ignore"), on="molecule_id", validate="one_to_one")
     key = m.truth_key
     problems = []
     lib = m.stratum == "LIB"

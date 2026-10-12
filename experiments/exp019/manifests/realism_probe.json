@@ -1,0 +1,194 @@
+{
+  "bench": {
+    "ABSENT": {
+      "all": {
+        "ge_.90": 0.7326,
+        "ge_.95": 0.7209,
+        "ge_.99": 0.6802,
+        "median_peaks": 218.0,
+        "median_train_spectra_compared": 901.0,
+        "spectra": 172
+      },
+      "other_host_adduct": {
+        "ge_.90": 0.6557,
+        "ge_.95": 0.6557,
+        "ge_.99": 0.6557,
+        "median_peaks": 215.0,
+        "median_train_spectra_compared": 687.0,
+        "spectra": 61
+      },
+      "waterloss": {
+        "ge_.90": 0.7748,
+        "ge_.95": 0.7568,
+        "ge_.99": 0.6937,
+        "median_peaks": 221.0,
+        "median_train_spectra_compared": 995.0,
+        "spectra": 111
+      }
+    },
+    "LIB": {
+      "all": {
+        "ge_.90": 0.0198,
+        "ge_.95": 0.0158,
+        "ge_.99": 0.0079,
+        "median_peaks": 14.0,
+        "median_train_spectra_compared": 50.0,
+        "spectra": 253
+      },
+      "other_host_adduct": {
+        "ge_.90": 0.0198,
+        "ge_.95": 0.0158,
+        "ge_.99": 0.0079,
+        "median_peaks": 14.0,
+        "median_train_spectra_compared": 50.0,
+        "spectra": 253
+      }
+    },
+    "POOL": {
+      "all": {
+        "ge_.90": 0.0018,
+        "ge_.95": 0.0,
+        "ge_.99": 0.0,
+        "median_peaks": 10.0,
+        "median_train_spectra_compared": 8.0,
+        "spectra": 545
+      },
+      "other_host_adduct": {
+        "ge_.90": 0.0018,
+        "ge_.95": 0.0,
+        "ge_.99": 0.0,
+        "median_peaks": 10.0,
+        "median_train_spectra_compared": 8.0,
+        "spectra": 545
+      }
+    },
+    "PUBCHEM": {
+      "all": {
+        "ge_.90": 0.6416,
+        "ge_.95": 0.6262,
+        "ge_.99": 0.6088,
+        "median_peaks": 263.0,
+        "median_train_spectra_compared": 812.0,
+        "spectra": 2472
+      },
+      "other_host_adduct": {
+        "ge_.90": 0.6277,
+        "ge_.95": 0.6191,
+        "ge_.99": 0.6129,
+        "median_peaks": 267.0,
+        "median_train_spectra_compared": 790.0,
+        "spectra": 2095
+      },
+      "waterloss": {
+        "ge_.90": 0.7188,
+        "ge_.95": 0.6658,
+        "ge_.99": 0.5862,
+        "median_peaks": 224.0,
+        "median_train_spectra_compared": 873.0,
+        "spectra": 377
+      }
+    }
+  },
+  "bench_core_adducts_only": {
+    "ABSENT": {
+      "ge_.90": 0.4324,
+      "ge_.95": 0.4324,
+      "ge_.99": 0.4324,
+      "median_peaks": 211.0,
+      "median_train_spectra_compared": 478.0,
+      "spectra": 37
+    },
+    "LIB": {
+      "ge_.90": 0.0199,
+      "ge_.95": 0.0159,
+      "ge_.99": 0.008,
+      "median_peaks": 14.0,
+      "median_train_spectra_compared": 50.0,
+      "spectra": 251
+    },
+    "POOL": {
+      "ge_.90": 0.0018,
+      "ge_.95": 0.0,
+      "ge_.99": 0.0,
+      "median_peaks": 10.0,
+      "median_train_spectra_compared": 8.0,
+      "spectra": 545
+    },
+    "PUBCHEM": {
+      "ge_.90": 0.4018,
+      "ge_.95": 0.3887,
+      "ge_.99": 0.3829,
+      "median_peaks": 237.0,
+      "median_train_spectra_compared": 715.0,
+      "spectra": 1217
+    }
+  },
+  "visible_test": {
+    "all": {
+      "ge_.90": 1.0,
+      "ge_.95": 1.0,
+      "ge_.99": 1.0,
+      "median_peaks": 230.0,
+      "median_train_spectra_compared": 674.0,
+      "spectra": 1213
+    },
+    "by_adduct": {
+      "[M+CH2O2-H]-": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 27.0,
+        "median_train_spectra_compared": 157.0,
+        "spectra": 31
+      },
+      "[M+Cl]-": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 30.5,
+        "median_train_spectra_compared": 635.0,
+        "spectra": 2
+      },
+      "[M+H]+": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 276.0,
+        "median_train_spectra_compared": 884.0,
+        "spectra": 959
+      },
+      "[M+K]+": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 229.5,
+        "median_train_spectra_compared": 479.0,
+        "spectra": 2
+      },
+      "[M+NH4]+": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 215.5,
+        "median_train_spectra_compared": 1247.0,
+        "spectra": 4
+      },
+      "[M+Na]+": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 37.5,
+        "median_train_spectra_compared": 930.0,
+        "spectra": 22
+      },
+      "[M-H]-": {
+        "ge_.90": 1.0,
+        "ge_.95": 1.0,
+        "ge_.99": 1.0,
+        "median_peaks": 60.0,
+        "median_train_spectra_compared": 318.0,
+        "spectra": 193
+      }
+    }
+  }
+}

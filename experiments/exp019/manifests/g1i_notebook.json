@@ -1,0 +1,10 @@
+{
+  "base": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_018/package/g1/kaggle/exp018_g1.ipynb",
+  "base_sha256": "e50817c337cd94c7c760764de771dea648aa2830f650620e3dcbac41f992ac72",
+  "change": "one observation-only pre-rerank dump block inserted before the forward-model rerank loop (cell 18)",
+  "changed_cells": [
+    18
+  ],
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/notebooks/g1i/exp019_g1i.ipynb",
+  "sha256": "a081a74866fcb7cf4998e0cd9fa48c485fbbf55bab766b50cf12d79c40c00008"
+}

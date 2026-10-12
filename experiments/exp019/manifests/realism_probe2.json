@@ -1,0 +1,39 @@
+{
+  "bench": {
+    "labels_per_matching_hash": {
+      "median": null,
+      "share_with_>=2_labels": null
+    },
+    "peak_hash_in_train": 0,
+    "share": 0.0,
+    "spectra": 3442
+  },
+  "train": {
+    "hashes_with_>=2_official_keys": 1230,
+    "rows_in_such_hashes": 3574,
+    "rows_total": 2539608,
+    "unique_peak_hashes": 2411923
+  },
+  "train_by_source_multi_label_rows": {
+    "train/drug_plus": 1,
+    "train/enveda-180": 305,
+    "train/enveda-np-examples": 0,
+    "train/gnps": 390,
+    "train/masaryk": 0,
+    "train/massbank": 657,
+    "train/mona": 379,
+    "train/msdial": 454,
+    "train/pluskal_ms2": 362,
+    "train/riken": 970,
+    "train/spectraverse": 56
+  },
+  "visible_test": {
+    "labels_per_matching_hash": {
+      "median": 1.0,
+      "share_with_>=2_labels": 0.0008
+    },
+    "peak_hash_in_train": 1213,
+    "share": 1.0,
+    "spectra": 1213
+  }
+}

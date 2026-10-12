@@ -1,0 +1,329 @@
+{
+  "adduct_group_by_stratum": {
+    "ABSENT": {
+      "core": 14,
+      "v7_other": 8,
+      "waterloss_only": 37
+    },
+    "LIB": {
+      "core": 81,
+      "v7_other": 2
+    },
+    "POOL": {
+      "core": 112
+    },
+    "PUBCHEM": {
+      "core": 428,
+      "v7_other": 333,
+      "waterloss_only": 120
+    }
+  },
+  "adduct_mix_bench": {
+    "[M+CH2O2-H]-": 0.0148,
+    "[M+Cl]-": 0.0038,
+    "[M+H]+": 0.4619,
+    "[M+K]+": 0.0073,
+    "[M+NH4]+": 0.1999,
+    "[M+Na]+": 0.0369,
+    "[M-2H2O+H]+": 0.0424,
+    "[M-H2O+H]+": 0.086,
+    "[M-H2O-H]-": 0.0134,
+    "[M-H]-": 0.1336
+  },
+  "after_mass_157_1159": 2123,
+  "candidate_rows_by_source": {
+    "enveda180_zenodo": 14341,
+    "gnps_library": 5158,
+    "massbank_2026.03": 71079,
+    "mona_casmi2012": 26,
+    "mona_casmi2016": 622,
+    "mona_msnlib": 87948
+  },
+  "draw_requested_mean": 5.303029384613039,
+  "dup_entropy_threshold": 0.99,
+  "eligible_by_stratum": {
+    "ABSENT": 59,
+    "LIB": 83,
+    "POOL": 112,
+    "PUBCHEM": 1866
+  },
+  "eligible_by_stratum_mirror_clean": {
+    "ABSENT": 37,
+    "LIB": 35,
+    "POOL": 26,
+    "PUBCHEM": 1012
+  },
+  "eligible_by_stratum_visible_adduct_and_mirror": {
+    "ABSENT": {
+      "visible_clean": 12,
+      "visible_seen": 10,
+      "waterloss_only_clean": 25,
+      "waterloss_only_seen": 12
+    },
+    "LIB": {
+      "visible_clean": 35,
+      "visible_seen": 48,
+      "waterloss_only_clean": 0,
+      "waterloss_only_seen": 0
+    },
+    "POOL": {
+      "visible_clean": 26,
+      "visible_seen": 86,
+      "waterloss_only_clean": 0,
+      "waterloss_only_seen": 0
+    },
+    "PUBCHEM": {
+      "visible_clean": 325,
+      "visible_seen": 436,
+      "waterloss_only_clean": 687,
+      "waterloss_only_seen": 418
+    }
+  },
+  "empty_pool_window_by_stratum": {
+    "PUBCHEM": 1
+  },
+  "exclude_msg": false,
+  "files": {
+    "labels.parquet": {
+      "bytes": 75711,
+      "sha256": "34869eea6d1d7d37977e089a1739dac054a1b4030c312cfff0f0a62d102ed786"
+    },
+    "sample_submission.csv": {
+      "bytes": 123734,
+      "sha256": "75960b30ce0e65ec687064f745810dfa744d9fd5e3a21b11d1f8a431b7fb92bd"
+    },
+    "test.parquet": {
+      "bytes": 12481928,
+      "sha256": "42565a02e63a40c151df6c217abf6a327b3fa3d818c61909e2a1d24f7294bd56"
+    }
+  },
+  "halves": {
+    "C": {
+      "ABSENT": 29,
+      "LIB": 41,
+      "POOL": 56,
+      "PUBCHEM": 440
+    },
+    "T": {
+      "ABSENT": 30,
+      "LIB": 42,
+      "POOL": 56,
+      "PUBCHEM": 441
+    }
+  },
+  "halves_mirror_clean": {
+    "C": {
+      "ABSENT": 18,
+      "LIB": 17,
+      "POOL": 15,
+      "PUBCHEM": 221
+    },
+    "T": {
+      "ABSENT": 19,
+      "LIB": 18,
+      "POOL": 11,
+      "PUBCHEM": 224
+    }
+  },
+  "high_res_instruments": [
+    "timsTOF",
+    "Orbitrap",
+    "QTOF"
+  ],
+  "host_ten": [
+    "[M+H]+",
+    "[M+NH4]+",
+    "[M-H2O+H]+",
+    "[M-2H2O+H]+",
+    "[M+Na]+",
+    "[M+K]+",
+    "[M-H]-",
+    "[M-H2O-H]-",
+    "[M+CH2O2-H]-",
+    "[M+Cl]-"
+  ],
+  "identity_recheck_mismatches": 0,
+  "instrument_by_stratum": {
+    "ABSENT": {
+      "timsTOF": 59
+    },
+    "LIB": {
+      "Orbitrap": 57,
+      "QTOF": 26
+    },
+    "POOL": {
+      "Orbitrap": 112
+    },
+    "PUBCHEM": {
+      "Orbitrap": 12,
+      "timsTOF": 869
+    }
+  },
+  "instrument_mix_spectra": {
+    "Orbitrap": 743,
+    "QTOF": 70,
+    "timsTOF": 2629
+  },
+  "mass_range_selected": [
+    163.0381764,
+    1125.559392068
+  ],
+  "massspecgym": {
+    "official_keys": 28895,
+    "overlap_by_stratum": {
+      "LIB": 47
+    }
+  },
+  "mean_spectra_target": 3.0325,
+  "mirror_subset": {
+    "keys": 141997,
+    "overlap_by_stratum": {
+      "ABSENT": 22,
+      "GREY_NPDB": 1,
+      "LIB": 48,
+      "POOL": 86,
+      "PUBCHEM": 854
+    }
+  },
+  "polarity_mix_spectra": {
+    "negative": 570,
+    "positive": 2872
+  },
+  "rdkit": "2026.03.3",
+  "realised_spectra_per_molecule": {
+    "by_stratum": {
+      "ABSENT": 2.915,
+      "LIB": 3.048,
+      "POOL": 4.866,
+      "PUBCHEM": 2.806
+    },
+    "max": 16,
+    "mean": 3.0325991189427315,
+    "min": 1,
+    "visible_test_mean": 3.0325
+  },
+  "seed": 19,
+  "selected_by_stratum": {
+    "ABSENT": 59,
+    "LIB": 83,
+    "POOL": 112,
+    "PUBCHEM": 881
+  },
+  "spec_source_by_stratum": {
+    "ABSENT": {
+      "enveda180_zenodo": 59
+    },
+    "LIB": {
+      "gnps_library": 1,
+      "massbank_2026.03": 58,
+      "mona_msnlib": 24
+    },
+    "POOL": {
+      "massbank_2026.03": 112
+    },
+    "PUBCHEM": {
+      "enveda180_zenodo": 869,
+      "massbank_2026.03": 12
+    }
+  },
+  "spectra_after_train_dedup": {
+    "by_source": {
+      "enveda180_zenodo": 6897,
+      "gnps_library": 5,
+      "massbank_2026.03": 2914,
+      "mona_msnlib": 27
+    },
+    "n": 9843
+  },
+  "spectrum_funnel_before_train_dedup": {
+    "all": 179174,
+    "finite_precursor": 153146,
+    "high_res_instrument": 152555,
+    "single_component": 152527,
+    "usable_host_adduct_ge3_peaks": 155493,
+    "with_official_key": 178763
+  },
+  "spectrum_funnel_by_source": {
+    "enveda180_zenodo": 7086,
+    "gnps_library": 4024,
+    "massbank_2026.03": 55253,
+    "mona_casmi2012": 16,
+    "mona_casmi2016": 573,
+    "mona_msnlib": 85575
+  },
+  "strata_before_filters": {
+    "ABSENT": 59,
+    "GREY_NPDB": 1,
+    "GREY_TRAIN": 1,
+    "LIB": 83,
+    "POOL": 112,
+    "PUBCHEM": 1867
+  },
+  "strata_table_all_candidates": {
+    "ABSENT": {
+      "mirror_clean": 37,
+      "molecules": 59,
+      "msg_seen": 0,
+      "np_like": 1
+    },
+    "GREY_NPDB": {
+      "mirror_clean": 0,
+      "molecules": 1,
+      "msg_seen": 0,
+      "np_like": 1
+    },
+    "GREY_TRAIN": {
+      "mirror_clean": 1,
+      "molecules": 1,
+      "msg_seen": 0,
+      "np_like": 1
+    },
+    "LIB": {
+      "mirror_clean": 35,
+      "molecules": 83,
+      "msg_seen": 47,
+      "np_like": 60
+    },
+    "POOL": {
+      "mirror_clean": 26,
+      "molecules": 112,
+      "msg_seen": 0,
+      "np_like": 112
+    },
+    "PUBCHEM": {
+      "mirror_clean": 1013,
+      "molecules": 1867,
+      "msg_seen": 0,
+      "np_like": 29
+    }
+  },
+  "structures_with_surviving_spectra": 2142,
+  "targets": {
+    "ABSENT": 400,
+    "LIB": 400,
+    "POOL": 400,
+    "PUBCHEM": 1000
+  },
+  "train_duplicate_spectra": {
+    "by_source": {
+      "enveda180_zenodo": 189,
+      "gnps_library": 4019,
+      "massbank_2026.03": 52339,
+      "mona_casmi2012": 16,
+      "mona_casmi2016": 573,
+      "mona_msnlib": 85548
+    },
+    "byte_identical_peak_hash": 75043,
+    "candidates_of_train_structures": 143319,
+    "max_merge_sim_ge_.99_only": 0,
+    "same_key_adduct_sim_ge_.99": 67641,
+    "total_dropped": 142684
+  },
+  "train_key_counts": {
+    "official": 274195,
+    "peak_hash": 2411923,
+    "pool_train": 278555,
+    "shipped": 275810
+  },
+  "train_spectra_of_lib_candidate_keys": 923176
+}
