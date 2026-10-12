@@ -1,0 +1,17 @@
+{
+  "abs_diff": {
+    "frac_gt_1e-2": 0.0015771093838008337,
+    "frac_gt_1e-3": 0.005519882843302917,
+    "max": 0.3131843204120274,
+    "median": 0.0,
+    "p99": 0.00033047686125400676
+  },
+  "candidate_scores_compared": 8877,
+  "molecules": 41,
+  "none_mismatch": 9,
+  "notebook_vs_bench_replay_R+U2_lists": {
+    "identical": 21,
+    "molecules": 48,
+    "top1_identical": 48
+  }
+}

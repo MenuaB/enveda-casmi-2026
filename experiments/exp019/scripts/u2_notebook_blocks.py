@@ -126,25 +126,29 @@ STAGE1 = '''
             if _lm >= U2_GATE or not _p or not _d:
                 continue
             _u2_cands[str(_m)] = list(dict.fromkeys(list(_s[:25]) + list(_p['pc'][:25]) + list(_d['pc'][:200])))
-        _u2_items_gl = _u2_spectrum_items(te, _u2_cands, ('[M+H]+', '[M+Na]+'), True)
-        _u2_items_mir = _u2_spectrum_items(te, _u2_cands, MIRROR_ADDUCTS, False)
-        U2_RECEIPT.update(molecules=len(_u2_cands), candidates=sum(len(v) for v in _u2_cands.values()), gl_items=len(_u2_items_gl), mirror_items=len(_u2_items_mir))
-        _u2_t0 = time.time()
-        gc.collect(); torch.cuda.empty_cache()
-        _u2_gl = gl_fuse.run_gl(GL_PKG, _u2_items_gl, workdir='/kaggle/working/u2_gl_work', device='cuda', budget_s=U2_BUDGET_GL_S,
-                                site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'))
-        _u2_gl_meta = json.load(open('/kaggle/working/u2_gl_work/gl_out.json.meta.json'))
-        gc.collect(); torch.cuda.empty_cache()
-        _u2_mir = gl_fuse.run_gl(MIRROR_PKG, _u2_items_mir, workdir='/kaggle/working/u2_mirror_work', device='cuda', budget_s=U2_BUDGET_MIR_S,
-                                 site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'), extra_args=['--adducts', 'trained'])
-        _u2_mir_meta = json.load(open('/kaggle/working/u2_mirror_work/gl_out.json.meta.json'))
-        for _name, _meta in (('glacier', _u2_gl_meta), ('mirror', _u2_mir_meta)):
-            if str(_meta.get('status', '')).lower() != 'ok' or int(_meta.get('n_mols_scored', 0)) < int(_meta.get('n_mols_covered', 0)):
-                raise RuntimeError(f'U2 {_name} stage incomplete: {_meta}')
-        U2_FWD = _u2_routed(_u2_gl, _u2_mir, te)
-        U2_RECEIPT.update(seconds=round(time.time() - _u2_t0, 1), glacier=dict(n_scored=_u2_gl_meta.get('n_scored'), n_cands=_u2_gl_meta.get('n_cands')),
-                          mirror=dict(n_scored=_u2_mir_meta.get('n_scored'), n_cands=_u2_mir_meta.get('n_cands')), molecules_scored=len(U2_FWD))
-        print('EXP019 U2 forward stage', U2_RECEIPT, f'{time.time()-T0:.0f}s', flush=True)
+        if not _u2_cands:
+            U2_RECEIPT.update(note='no molecule below the library gate: U2 not needed')
+            print('EXP019 U2: no molecule below the library gate -> nothing to score', flush=True)
+        else:
+            _u2_items_gl = _u2_spectrum_items(te, _u2_cands, ('[M+H]+', '[M+Na]+'), True)
+            _u2_items_mir = _u2_spectrum_items(te, _u2_cands, MIRROR_ADDUCTS, False)
+            U2_RECEIPT.update(molecules=len(_u2_cands), candidates=sum(len(v) for v in _u2_cands.values()), gl_items=len(_u2_items_gl), mirror_items=len(_u2_items_mir))
+            _u2_t0 = time.time()
+            gc.collect(); torch.cuda.empty_cache()
+            _u2_gl = gl_fuse.run_gl(GL_PKG, _u2_items_gl, workdir='/kaggle/working/u2_gl_work', device='cuda', budget_s=U2_BUDGET_GL_S,
+                                    site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'))
+            _u2_gl_meta = json.load(open('/kaggle/working/u2_gl_work/gl_out.json.meta.json'))
+            gc.collect(); torch.cuda.empty_cache()
+            _u2_mir = gl_fuse.run_gl(MIRROR_PKG, _u2_items_mir, workdir='/kaggle/working/u2_mirror_work', device='cuda', budget_s=U2_BUDGET_MIR_S,
+                                     site='/kaggle/working/ice_site', wheels=os.path.join(ICE_PKG, 'wheels'), extra_args=['--adducts', 'trained'])
+            _u2_mir_meta = json.load(open('/kaggle/working/u2_mirror_work/gl_out.json.meta.json'))
+            for _name, _meta in (('glacier', _u2_gl_meta), ('mirror', _u2_mir_meta)):
+                if str(_meta.get('status', '')).lower() != 'ok' or int(_meta.get('n_mols_scored', 0)) < int(_meta.get('n_mols_covered', 0)):
+                    raise RuntimeError(f'U2 {_name} stage incomplete: {_meta}')
+            U2_FWD = _u2_routed(_u2_gl, _u2_mir, te)
+            U2_RECEIPT.update(seconds=round(time.time() - _u2_t0, 1), glacier=dict(n_scored=_u2_gl_meta.get('n_scored'), n_cands=_u2_gl_meta.get('n_cands')),
+                              mirror=dict(n_scored=_u2_mir_meta.get('n_scored'), n_cands=_u2_mir_meta.get('n_cands')), molecules_scored=len(U2_FWD))
+            print('EXP019 U2 forward stage', U2_RECEIPT, f'{time.time()-T0:.0f}s', flush=True)
     except Exception as _u2_error:
         print('EXP019 U2 forward stage failed -> U2 off, R unchanged:', repr(_u2_error), flush=True)
         U2_FWD = {}

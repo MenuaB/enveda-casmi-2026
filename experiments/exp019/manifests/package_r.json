@@ -1,0 +1,72 @@
+{
+  "arm": "R",
+  "base_f3_sha256": "ec4b1b2e9791c36f5d5295c39e90d5ec05792e12cf9db9241ca17ee4fc0cdf91",
+  "changed_cells_vs_f3_final": [
+    0,
+    2,
+    5,
+    22,
+    24
+  ],
+  "changed_cells_vs_packaged_g1": [
+    0,
+    2,
+    5,
+    24
+  ],
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-models-v2",
+    "menoobedrosian/exp013-pinned-popularity-prior-v1",
+    "prvsiyan/casmi26-ranker-features",
+    "megayak/casmi26-simulated-ranker-rows",
+    "ahmedberatozer/casmi26-fpnet-full1",
+    "ahmedberatozer/casmi26-glacier",
+    "ahmedberatozer/casmi26-iceberg",
+    "ahmedberatozer/casmi26-pubchem-tier",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v3-models",
+    "ahmedberatozer/casmi26-v4b-models",
+    "prvsiyan/chebi-lipidmaps-casmi26",
+    "prvsiyan/coconut-casmi26-candidates",
+    "metric/rdkit-2026-3-3-wheel",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "menoobedrosian/exp017-mirror-v1",
+    "menoobedrosian/exp019-fixture-r"
+  ],
+  "fixture_dataset": "menoobedrosian/exp019-fixture-r",
+  "fixture_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/package/r_final/fixture_r",
+  "fixture_file_sha256": "bc2e3d282ebc69fd8e3bd27f24031f2c6516cd22d27481c3501cc1755249d7ec",
+  "fixture_manifest_sha256": "e3a36034f8c524f577492b123f1c622ea545a41968f6a1cfb6f3647e1f6ad953",
+  "fusion_patch": {
+    "base": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/deployment/final/f3/exp017_f3.ipynb",
+    "base_sha256": "ec4b1b2e9791c36f5d5295c39e90d5ec05792e12cf9db9241ca17ee4fc0cdf91",
+    "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/package/r_final/_fused.ipynb",
+    "public_blocks": {
+      "metric_fusion": "bfce1d61100f23d2fafee4a639b2613f5b3dd9f2a18c8fd79ac75d747ba88607",
+      "v11_metric_identity": "36330c4e0b25e8bd16d0c35e6000c865b953b09ef797a700be7c7d7bc818eb58"
+    },
+    "settings": {
+      "ice_fallback": true,
+      "metric_fusion": true,
+      "safe_tail": true,
+      "window": 80
+    },
+    "sha256": "41af725fe0bac520d7f586ee63ea1052141748dbce98ae1de2652d4df77edd3e",
+    "sources": {
+      "canqiang": "ee55b55c7f5bdb08f1a8154396b18fdb0203fb7178b3a52429e0999e69ad7e53",
+      "samanyu": "506cfb296838f152f89a7f7eb4a95d38ad6ff9411f123e8325dcdaa84b097750"
+    }
+  },
+  "kernel": "menoobedrosian/exp019-r",
+  "kernel_metadata_sha256": "4cb28ca74299cd4eb51190f3d96ae05908bfe4a3e203abcbed0798e749cf303c",
+  "lib_tau": 1000000000.0,
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/package/r_final/kaggle/exp019_r.ipynb",
+  "notebook_sha256": "b55c2228735a6a1c378c4aa5d4be9112cc7cdff33d66e64537f55ffcdf4f2f75",
+  "settings": {
+    "ice_fallback": true,
+    "metric_fusion": true,
+    "safe_tail": true,
+    "window": 80
+  },
+  "source_note": "visible output of the bootstrap notebook (run visible_r_bootstrap, job 326489, H100)"
+}
