@@ -43,7 +43,7 @@ M1_BLOCK = '''
                        v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=str(MF_RUNNER), site='/kaggle/working/ice_site',
                        wheels=os.path.join(os.path.dirname(find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), formula_model='/kaggle/working/mf/formula_model.json', out='/kaggle/working/mf',
                        budget_s=SETTINGS_BUDGET_S, nmax=SETTINGS_NMAX, a0=SETTINGS_A0, a=SETTINGS_A, b=SETTINGS_B, agg=SETTINGS_AGG, two_step_x=SETTINGS_TWO_STEP_X, max_spectra=SETTINGS_MAX_SPECTRA, forward=SETTINGS_FORWARD,
-                       workers=max(1, (os.cpu_count() or 4) - 1), order='lib_max', max_molecules=0, device='cuda', group=SETTINGS_GROUP, lib_gate=MF_LIB_TAU)
+                       workers=max(1, (len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else (os.cpu_count() or 4)) - 1), order='lib_max', max_molecules=0, device='cuda', group=SETTINGS_GROUP, lib_gate=MF_LIB_TAU)
         json.dump(_mf_cfg, open('/kaggle/working/mf/cfg.json', 'w'))
         gc.collect(); torch.cuda.empty_cache()
         _mf_run = subprocess.run([sys.executable, '/kaggle/working/mf/mf_stage.py', '/kaggle/working/mf/cfg.json'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
