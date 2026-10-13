@@ -7,7 +7,7 @@ The notebook (R = G1 minus the library gate) is patched in three places, all FAI
 The settings below are the ones frozen on half T (manifests/frozen_T.json, frozen_C_integration.json).
 """
 
-SETTINGS = dict(MF_W3=1.5, MF_K=25, MF_LIB_TAU=0.7, nmax=1000, a0=1.0, a=0.5, b=4.0, agg="mean", two_step_x=4000, max_spectra=4, budget_s=10800, group=8)
+SETTINGS = dict(MF_W3=1.5, MF_K=25, MF_LIB_TAU=0.7, nmax=500, a0=1.0, a=0.5, b=4.0, agg="mean", two_step_x=4000, max_spectra=4, budget_s=10800, group=8, forward=True)
 
 M1_BLOCK = '''
     # ---- EXP020 M1: Mirror-first candidates (fail-open; settings frozen on half T) ---------------------------------------------------------------------
@@ -42,7 +42,7 @@ M1_BLOCK = '''
         _mf_cfg = dict(test=os.path.join(COMP, 'test.parquet'), dump='/kaggle/working/mf/dump.pkl', universe=str(MF_UNIVERSE), fp_bits=os.path.join(POOL_DIR, 'fp_bits.npy'), v3code=V3CODE,
                        v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=str(MF_RUNNER), site='/kaggle/working/ice_site',
                        wheels=os.path.join(os.path.dirname(find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), formula_model='/kaggle/working/mf/formula_model.json', out='/kaggle/working/mf',
-                       budget_s=SETTINGS_BUDGET_S, nmax=SETTINGS_NMAX, a0=SETTINGS_A0, a=SETTINGS_A, b=SETTINGS_B, agg=SETTINGS_AGG, two_step_x=SETTINGS_TWO_STEP_X, max_spectra=SETTINGS_MAX_SPECTRA,
+                       budget_s=SETTINGS_BUDGET_S, nmax=SETTINGS_NMAX, a0=SETTINGS_A0, a=SETTINGS_A, b=SETTINGS_B, agg=SETTINGS_AGG, two_step_x=SETTINGS_TWO_STEP_X, max_spectra=SETTINGS_MAX_SPECTRA, forward=SETTINGS_FORWARD,
                        workers=max(1, (os.cpu_count() or 4) - 1), order='lib_max', max_molecules=0, device='cuda', group=SETTINGS_GROUP, lib_gate=MF_LIB_TAU)
         json.dump(_mf_cfg, open('/kaggle/working/mf/cfg.json', 'w'))
         gc.collect(); torch.cuda.empty_cache()

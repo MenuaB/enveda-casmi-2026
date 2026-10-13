@@ -7,7 +7,7 @@ keeps R's lists) and is counted in the receipt; the script never raises out of m
 
     python mf_stage.py CONFIG.json
 CONFIG keys (paths are absolute): test, dump (pickle: BASE, PC, ENG), universe, fp_bits, v3code, probe_core, runner_pkg, site, wheels, formula_model, out, budget_s, nmax, a0, b, agg,
-workers, order ("lib_max"|"input"), max_molecules (0 = all), device, two_step_x, lib_gate, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
+workers, order ("lib_max"|"input"), max_molecules (0 = all), device, forward (False = no Mirror stage, FP-first variant), two_step_x, lib_gate, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
 Labels are never read; BENCH truths are never an input.
 """
 from __future__ import annotations
@@ -460,7 +460,10 @@ def main(cfg: dict) -> dict:
                     pr = {b_["mid"]: b_ for b_ in batch}
                     items, sids = spectrum_items(te[te.molecule_id.astype(str).isin(list(pr))], pr, cfg.get("max_spectra", 4))
                     t = time.time()
-                    scores, meta, tail = run_runner(cfg, items, out_dir / "work", deadline - time.time() - 10)
+                    if cfg.get("forward", True):
+                        scores, meta, tail = run_runner(cfg, items, out_dir / "work", deadline - time.time() - 10)
+                    else:                                   # FP-first variant: the list is ordered by fingerprint + prior only (no Mirror stage here; the notebook's own forward stages score the list)
+                        scores, meta, tail = {}, {"status": "ok", "n_pred": 0}, ""
                     t_run += time.time() - t
                     if meta.get("status") not in ("ok",) and not scores:
                         receipt["errors"]["runner"] = (meta.get("status"), tail[-300:])

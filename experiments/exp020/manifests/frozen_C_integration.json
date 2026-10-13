@@ -1,0 +1,54 @@
+{
+ "frozen_utc": "2026-10-13",
+ "scope": "Part C integration frozen on half T (Mirror-clean molecules; replay on EXP019's G1i dump and observation-stage scores) before any half-C label is read. Half-C Mirror scores for the two candidates below were computed before this file (scoring uses no labels).",
+ "grid_read_on_T": [
+  "manifests/c3_grid_T_N1000_noICE.csv",
+  "manifests/c3_grid_T_N1000_ICE.csv",
+  "manifests/c6_nsweep_T.csv",
+  "manifests/c5_ablation_T.csv",
+  "manifests/c7_guard_fp_T.csv"
+ ],
+ "selection_rule": "among I2 / I3 variants with LIB point estimate >= -.005 on half-T Mirror-clean molecules and no stratum with harm, the largest PUBCHEM gain",
+ "result_T": {
+  "I1 (replace channel)": "+.002 to +.015 n.s.",
+  "I2 all-candidate third engine": "+.04 to +.09 PUBCHEM but LIB -.09 (4 lists)",
+  "I2 non-pool-only third engine": "+.10 PUBCHEM but LIB -.51, POOL -.29",
+  "I3 lib gate .7 + I2 w=1.5 k=25": "PUBCHEM +.052 [+.031,+.076], LIB 0 (0 lists), POOL -.009 (5 lists)",
+  "I4 guards": "no better than unguarded (+.046 to +.050)"
+ },
+ "candidates_read_on_C": {
+  "MF": {
+   "what": "R + Mirror-first list (a=.5, b=4, agg mean, N_max=500, two-step preselection X=4000, <= 4 spectra) as a third reciprocal-rank engine, only for molecules with lib_max < 0.7",
+   "w3": 1.5,
+   "k": 25,
+   "lib_tau": 0.7,
+   "forward": true,
+   "ice_for_new_candidates": "not modelled in the replay (no effect on half T: +.0514 with vs +.0521 without)"
+  },
+  "FP": {
+   "what": "the same candidate generation ordered by fingerprint + prior only (no Mirror stage), same integration, w3 = 1.0 (the largest w3 that keeps LIB at 0 on half T)",
+   "w3": 1.0,
+   "k": 25,
+   "lib_tau": 0.7,
+   "forward": false
+  }
+ },
+ "variants_not_read_on_C": [
+  "MF N_max 300 / 1000",
+  "I1 replacement",
+  "I3 mirror-confidence gate",
+  "MF + insertion guard k_ins=2",
+  "Mirror vs frozen GLACIER retrieval"
+ ],
+ "acceptance_on_C": {
+  "population": "Mirror-clean molecules (rule), all molecules (companion), Mirror-seen molecules reported separately",
+  "read": "once per candidate, ledgered in manifests/c_ledger.jsonl",
+  "rules": [
+   "PUBCHEM MRR gain over R >= +.02 with the molecule-level AND the scaffold-cluster 95% CI lower bound > 0, and recall@25 higher",
+   "no stratum with molecule-level CI upper bound < 0",
+   "LIB point estimate >= -.005",
+   "a written mechanism"
+  ],
+  "reference": "R replayed on the same observation-stage scores (eval/lists/R.json of EXP019, reproduced exactly by replay20)"
+ }
+}

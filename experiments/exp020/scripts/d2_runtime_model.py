@@ -20,6 +20,8 @@ ap.add_argument("--gpu-rate", type=float, default=230.0, help="T4 predictions/s 
 ap.add_argument("--feat-ms", type=float, default=28.0, help="Mirror featurisation ms per candidate per core on the Kaggle CPU")
 ap.add_argument("--fp-ms", type=float, default=4.5, help="full fingerprint (fz) ms per candidate per core on the Kaggle CPU")
 ap.add_argument("--cores", type=float, default=3.5)
+ap.add_argument("--two-step-x", type=int, default=4000, help="full fingerprints are computed for the top X of the ECFP4 pre-ranking only (0 = all candidates)")
+ap.add_argument("--ecfp-ms", type=float, default=0.3)
 ap.add_argument("--molecules", type=int, default=400)
 ap.add_argument("--spectra", type=float, default=3.5, help="Mirror-supported spectra scored per molecule (after the cap)")
 ap.add_argument("--r-hours", type=float, default=4.0)
@@ -34,7 +36,8 @@ for N in (250, 500, 750, 1000, 1500, 2000):
     eff = np.minimum(pub.values, N)
     jobs = eff.mean() * a.molecules * a.spectra
     gpu_s = jobs / a.gpu_rate
-    cpu_core_s = a.molecules * (pub.values.mean() * a.fp_ms / 1000 + eff.mean() * a.feat_ms / 1000 * 1.0)
+    nfull = np.minimum(pub.values, a.two_step_x).mean() if a.two_step_x else pub.values.mean()
+    cpu_core_s = a.molecules * (nfull * a.fp_ms / 1000 + pub.values.mean() * a.ecfp_ms / 1000 + eff.mean() * a.feat_ms / 1000 * 1.0)
     cpu_s = cpu_core_s / a.cores
     p90_jobs = np.percentile(eff, 90) * a.molecules * a.spectra
     stage = max(gpu_s, cpu_s) * 1.15 + 120     # overlap imperfect: +15%, plus start-up (logits, index load)
