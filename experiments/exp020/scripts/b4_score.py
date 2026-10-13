@@ -20,6 +20,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import common as C  # noqa: E402
+import formula_lib as FL  # noqa: E402
+
+chem = FL.chem
 
 V2 = C.D20 / "mirror_pkg/exp020-mirror-v2"
 WHEELS = C.D14 / "casmi26-iceberg/wheels"
@@ -56,6 +59,8 @@ def main() -> None:
     ap.add_argument("--a0", type=float, default=1.0)
     ap.add_argument("--pre", default="fz", choices=("fz", "fp1"))
     ap.add_argument("--two-step-x", type=int, default=0, help="deployed preselection: ECFP4-only score + prior over all formula candidates -> top x, then the full fingerprint score + prior -> N_max")
+    ap.add_argument("--remap", default="", help="adduct remap for the forward model, 'src:dst,...' (e.g. '[M+NH4]+:[M+H]+'): such spectra are scored as if they were dst spectra of the same neutral molecule")
+    ap.add_argument("--only-remapped", action="store_true", help="score only the spectra whose adduct is a remap source (molecules without one are skipped)")
     ap.add_argument("--cf", type=float, default=0.0, help="weight of the log posterior of the candidate's formula in the preselection score")
     ap.add_argument("--model", default="mirror", choices=("mirror", "glacier"))
     ap.add_argument("--tag", required=True)
@@ -82,7 +87,13 @@ def main() -> None:
     mids = [m for i, m in enumerate(mids) if i % n == k][: a.limit or None]
     te = pd.read_parquet(C.BENCH / "test.parquet")
     te = te[te.molecule_id.isin(mids)]
+    remap = dict(x.split(":", 1) for x in a.remap.split(",") if ":" in x)
+    if a.only_remapped:
+        te = te[te.adduct.isin(set(remap))]
+        mids = [m for m in mids if m in set(te.molecule_id)]
     allowed = set(ADDUCTS[a.model].replace("trained", "[M+Cl]-,[M+H]+,[M+K]+,[M+NH4]+,[M+Na]+,[M-H2O+H]+,[M-H]-,[M]+").split(","))
+    if remap:
+        allowed |= set(remap)
     t0 = time.time()
     todo = [m for m in mids if not (out / f"{m}.npz").exists()]
     if todo and a.model == "mirror" and not (out / "parity_ok.json").exists():
@@ -129,7 +140,10 @@ def main() -> None:
             sub = te[(te.molecule_id == m) & te.adduct.isin(allowed)]
             sids = []
             for r in sub.itertuples(index=False):
-                sp = dict(mz=[float(x) for x in r.ms2_mzs], it=[float(x) for x in r.ms2_normalized_intensities], prec=float(r.precursor_mz), adduct=r.adduct, mode=r.ionization_mode,
+                ad, prec = r.adduct, float(r.precursor_mz)
+                if ad in remap:
+                    nm = float(chem.neutral_mass([prec], [ad])[0]); ad = remap[ad]; prec = float(chem.precursor_mz_from_mass(nm, ad))
+                sp = dict(mz=[float(x) for x in r.ms2_mzs], it=[float(x) for x in r.ms2_normalized_intensities], prec=prec, adduct=ad, mode=r.ionization_mode,
                           instrument=r.instrument_type, ce_ev=[float(x) for x in r.collision_energy_ev] if r.collision_energy_ev is not None else None,
                           ce_orig=r.collision_energy_orig, ce_units=r.collision_energy_orig_units)
                 items.append(dict(mid=f"{m}|{r.spectrum_id}", spectra=[sp], cands=smis))

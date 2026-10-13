@@ -7,7 +7,7 @@ keeps R's lists) and is counted in the receipt; the script never raises out of m
 
     python mf_stage.py CONFIG.json
 CONFIG keys (paths are absolute): test, dump (pickle: BASE, PC, ENG), universe, fp_bits, v3code, probe_core, runner_pkg, site, wheels, formula_model, out, budget_s, nmax, a0, b, agg,
-workers, order ("lib_max"|"input"), max_molecules (0 = all), device, forward (False = no Mirror stage, FP-first variant), two_step_x, lib_gate, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
+workers, order ("lib_max"|"input"), max_molecules (0 = all), device, runner_ckpt / runner_adducts (frozen-GLACIER variant), forward (False = no Mirror stage, FP-first variant), two_step_x, lib_gate, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
 Labels are never read; BENCH truths are never an input.
 """
 from __future__ import annotations
@@ -304,10 +304,10 @@ def prepare(mid: str):
 ADDUCT_PRIORITY = {"[M+H]+": 0, "[M+NH4]+": 1, "[M-H]-": 2, "[M+Na]+": 3, "[M-H2O+H]+": 4, "[M+K]+": 5, "[M+Cl]-": 6, "[M]+": 7}
 
 
-def spectrum_items(te: pd.DataFrame, prep: dict, max_spectra: int = 4):
+def spectrum_items(te: pd.DataFrame, prep: dict, max_spectra: int = 4, adducts=None):
     """one runner item per (molecule, spectrum); at most `max_spectra` Mirror-supported spectra per molecule, chosen by adduct priority then spectrum order (deterministic)."""
     items, sids = [], {}
-    te = te[te.adduct.isin(MIRROR_ADDUCTS)].copy()
+    te = te[te.adduct.isin(set(adducts) if adducts else MIRROR_ADDUCTS)].copy()
     te["_pri"] = te.adduct.map(ADDUCT_PRIORITY).fillna(9)
     te["_ord"] = np.arange(len(te))
     te = te.sort_values(["molecule_id", "_pri", "_ord"], kind="mergesort").groupby("molecule_id", sort=False).head(max_spectra) if max_spectra else te
@@ -333,7 +333,9 @@ def run_runner(cfg: dict, items: list, work: Path, budget_s: float):
             f.unlink()
     pkg = cfg["runner_pkg"]
     cmd = [sys.executable, os.path.join(pkg, "gl_runner.py"), pkg, str(fin), str(fout), "--device", cfg.get("device", "cuda"), "--site", cfg["site"], "--wheels", cfg["wheels"],
-           "--adducts", "trained", "--quiet", "--workers", str(cfg["workers"]), "--bs", "32", "--budget", str(max(30.0, budget_s))]
+           "--adducts", ",".join(cfg["runner_adducts"]) if cfg.get("runner_adducts") else "trained", "--quiet", "--workers", str(cfg["workers"]), "--bs", "32", "--budget", str(max(30.0, budget_s))]
+    if cfg.get("runner_ckpt"):          # the frozen-GLACIER variant: same runner and semantics, glacier.pt, [M+H]+ / [M+Na]+ only
+        cmd += ["--ckpt", cfg["runner_ckpt"]]
     try:
         r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=max(60.0, budget_s) + 300)
         tail = r.stdout[-1500:]
@@ -354,7 +356,9 @@ def combine(prep: dict, scores: dict, sids: list, cfg: dict) -> dict:
     with np.errstate(all="ignore"):
         fwd = np.nanmean(S, axis=1) if cfg["agg"] == "mean" else np.nanmax(S, axis=1)
     fz = prep["fz"].astype(float)
-    s = (z(fwd) if np.isfinite(fwd).any() else np.zeros(len(fwd))) + cfg["a"] * z(prep["pop"].astype(float)) + cfg["b"] * z(fz)
+    cov = float(np.isfinite(fwd).mean()) if len(fwd) else 0.0
+    forward_ok = cov >= 0.95                      # a budget stop can leave a molecule half scored: then the forward evidence is dropped (FP-first ordering), never mixed with z = -10 fill-ins
+    s = (z(fwd) if forward_ok else np.zeros(len(fwd))) + cfg["a"] * z(prep["pop"].astype(float)) + cfg["b"] * z(fz)
     o = np.argsort(-s, kind="stable")
     in_pool = np.asarray(prep["in_pool"])
     top = o[:60]
@@ -363,7 +367,7 @@ def combine(prep: dict, scores: dict, sids: list, cfg: dict) -> dict:
     keep = np.union1d(top, npl)
     return dict(all=dict(smiles=[smiles[i] for i in top], score=[float(s[i]) for i in top], in_pool=[bool(in_pool[i]) for i in top]),
                 nonpool=dict(smiles=[smiles[i] for i in npl], score=[float(s[i]) for i in npl]),
-                fwd={smiles[i]: float(meanf[i]) for i in keep if np.isfinite(meanf[i])}, n_scored=int(len(smiles)), n_sp=int(len(sids)), n_sp_covered=covered, has_fwd=bool(np.isfinite(fwd).any()),
+                fwd={smiles[i]: float(meanf[i]) for i in keep if np.isfinite(meanf[i])}, n_scored=int(len(smiles)), n_sp=int(len(sids)), n_sp_covered=covered, has_fwd=bool(forward_ok), fwd_coverage=round(cov, 4),
                 formulas=prep["formulas"], n_candidates=prep["n_candidates"])
 
 
@@ -458,7 +462,7 @@ def main(cfg: dict) -> dict:
                         stopped = True
                         break
                     pr = {b_["mid"]: b_ for b_ in batch}
-                    items, sids = spectrum_items(te[te.molecule_id.astype(str).isin(list(pr))], pr, cfg.get("max_spectra", 4))
+                    items, sids = spectrum_items(te[te.molecule_id.astype(str).isin(list(pr))], pr, cfg.get("max_spectra", 4), cfg.get("runner_adducts"))
                     t = time.time()
                     if cfg.get("forward", True):
                         scores, meta, tail = run_runner(cfg, items, out_dir / "work", deadline - time.time() - 10)

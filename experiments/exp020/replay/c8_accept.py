@@ -36,17 +36,18 @@ def recall25(rr: pd.DataFrame, pop: pd.DataFrame) -> pd.DataFrame:
     return m.groupby("stratum")["rank"].apply(lambda r: float(r.notna().mean())).rename("recall25")
 
 
-def main(name: str) -> None:
+def main(name: str, dry_t: bool = False) -> None:
     if name not in FROZEN["candidates_read_on_C"]:
         raise SystemExit(f"unknown candidate {name}")
-    if EV.c_reads(name, "acceptance") >= 1:
+    if not dry_t and EV.c_reads(name, "acceptance") >= 1:
         raise SystemExit(f"candidate {name} was already read on half C once (manifests/c_ledger.jsonl); one acceptance read per candidate")
     spec = FROZEN["candidates_read_on_C"][name]
     ids, sc, raw, state = S20.load()
     lab = EV.load_labels()
-    labC = lab[lab.half == "C"].reset_index(drop=True)          # labels are read here only to define strata / population (truth columns are used by per_molecule_rr below)
+    half = "T" if dry_t else "C"                                 # --dry-T: the same code path on half T (no ledger entry), to catch bugs before the single half-C read
+    labC = lab[lab.half == half].reset_index(drop=True)          # labels are read here only to define strata / population (truth columns are used by per_molecule_rr below)
     agg = "mean" if spec["forward"] else "nofwd"
-    mf = MFL.mf_state("mirror_C500", labC.molecule_id.tolist(), A, B_, agg, N, X, MAX_SP)
+    mf = MFL.mf_state("mirror_T10k" if dry_t else "mirror_C500", labC.molecule_id.tolist(), A, B_, agg, N, X, MAX_SP)
     pm = [m for m in labC.molecule_id if m in mf]
     smiles = {s for v in mf.values() for s in v["all"]["smiles"] + v["nonpool"]["smiles"]}
     R = S20.resolver(extra_smiles=smiles)
@@ -63,7 +64,7 @@ def main(name: str) -> None:
     for label, pop in (("clean", pop_clean), ("all", pop_all), ("seen", pop_seen)):
         rr_r, rr_c = EV.per_molecule_rr(base, pop, kc), EV.per_molecule_rr(cand, pop, kc)
         purpose = "acceptance" if label == "clean" else f"acceptance (companion population: {label})"
-        t = EV.contrast(rr_r, rr_c, pop, halves=("C",), candidate=name, purpose=purpose)
+        t = EV.contrast(rr_r, rr_c, pop, halves=(half,), candidate=name, purpose=purpose) if not dry_t else EV.contrast(rr_r, rr_c, pop, halves=("T",))
         rec_r, rec_c = recall25(rr_r, pop), recall25(rr_c, pop)
         t["recall25_a"] = t.stratum.map(rec_r); t["recall25_b"] = t.stratum.map(rec_c)
         tabs[label] = t
@@ -77,13 +78,19 @@ def main(name: str) -> None:
     out["verdict"] = {"rule1_pubchem_gain_ge_.02_ci_above_0_recall25_higher": rule1, "pubchem": {k: float(pub[k]) for k in ("n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "recall25_a", "recall25_b")},
                       "rule2_no_stratum_harm": not harm, "harm_strata": harm, "rule3_lib_ge_-.005": bool(lib >= -0.005), "lib_diff": float(lib),
                       "rule4_mechanism": "written by hand in docs/FINAL_CANDIDATES.md (never automatic)", "numeric_rules_pass": bool(rule1 and not harm and lib >= -0.005)}
-    (MAN / f"accept_{name}.json").write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n")
+    if dry_t:
+        print("DRY RUN on half T (no ledger, nothing written)")
+    else:
+        (MAN / f"accept_{name}.json").write_text(json.dumps(out, indent=1, sort_keys=True, default=str) + "\n")
     pd.set_option("display.width", 250)
     for label, tt in tabs.items():
         print(f"== {name}: population {label}")
-        print(tt[tt.n > 0][["stratum", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "recall25_a", "recall25_b", "changed", "harm", "benefit"]].round(4).to_string(index=False))
+        if (tt.n > 0).any():
+            print(tt[tt.n > 0][["stratum", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "recall25_a", "recall25_b", "changed", "harm", "benefit"]].round(4).to_string(index=False))
+        else:
+            print("(no molecules in this population)")
     print(json.dumps(out["verdict"], indent=1))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--dry-T" in sys.argv)
