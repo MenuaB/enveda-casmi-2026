@@ -1,0 +1,42 @@
+{
+ "frozen_utc": "2026-10-13",
+ "scope": "Parts A and B frozen on half T before any half-C molecule is scored or read; Part C integration is frozen in frozen_C_integration.json (also before any half-C read).",
+ "part_A": {
+  "formula_score": "full_noR conditional logit (features log_ncand, has_train, has_np, log_pop_max, v_PC, v_ENG, v_BASE, expl_int5, expl_cnt5, expl_int10, expl_miss, n_imp, abs_err, abs_err2); weights fitted on half T",
+  "weights_file": "experiments/exp020/manifests/formula_score_T.json",
+  "weights_sha256": "4fbbacacd1c2a274dc22fc52057e14bcf4298d1eadd32dbe826fc82c890fbb02",
+  "formula_rule": "keep formulas until cumulative posterior >= 0.99, at most 3",
+  "cv_recall_T": "manifests/formula_k_T.json (recall .982 all, .980 PUBCHEM at this rule; k=1 .917)",
+  "candidate_eligibility": "universe row neutral single-fragment AND (in PubChem OR in pool OR COCONUT/NP); the harness has_spectra flag is never used (manifests/leak_check_has_spectra.json)"
+ },
+ "part_B": {
+  "preselection": {
+   "kind": "two-step: ECFP4-only fingerprint score + prior over all formula candidates -> top X=4000; full fingerprint score (the PubChem channel's pass-2 fz) + prior within those",
+   "a0": 1.0,
+   "X": 4000,
+   "N_max": 500,
+   "note": "N_max 500 (variants 300 / 1000): the integrated gain on half T is flat above N=500 (manifests c6_nsweep_T)"
+  },
+  "forward_model": {
+   "runner": "exp020-mirror-v2 (bit-identical to exp017-mirror-v1 at batch 32 on the H100)",
+   "adducts": "the 8 trained adducts",
+   "per_spectrum": true,
+   "aggregation": "mean over at most 4 spectra per molecule (adduct priority, then order)",
+   "frozen_glacier_alternative": "same runner, glacier.pt, [M+H]+/[M+Na]+"
+  },
+  "combination": {
+   "final": "z(forward) + a z(prior) + b z(fingerprint) over the preselected set",
+   "a": 0.5,
+   "b": 4.0,
+   "agg": "mean",
+   "grid": "a in {-.5,0,.25,.5,1} x b in {.5,1,2,3,4,6} x agg {mean,max,zmean} x N {1k,3k,10k}: plateau MRR .322-.327 on 221 Mirror-clean PUBCHEM molecules; the centre of the plateau was taken"
+  },
+  "prior": "log1p(SID) + log1p(PMID) (the PubChem-channel popularity quantity)"
+ },
+ "population_rule": "Mirror-clean molecules (mirror_seen == False) for every candidate that touches the forward-model slot; Mirror-seen molecules are scored and reported separately",
+ "files": {
+  "stage": "experiments/exp020/stage/mf_stage.py",
+  "runner": "experiments/exp020/mirror_v2/gl_runner.py",
+  "blocks": "experiments/exp020/stage/notebook_blocks.py"
+ }
+}

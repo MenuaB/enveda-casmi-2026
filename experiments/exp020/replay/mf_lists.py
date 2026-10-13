@@ -26,7 +26,10 @@ def mf_one(d: pd.DataFrame, a: float, b: float, agg: str, n: int, k_all: int = K
     d = d[d.pre_rank < n]
     if not len(d):
         return {}
-    fwd = B5.z(d["fwd_" + agg].to_numpy(float)) if d["fwd_" + agg].notna().any() else np.zeros(len(d))
+    if agg == "nofwd":          # ablation: the same candidate set and fingerprint/prior terms, no forward-model evidence in the ordering
+        fwd = np.zeros(len(d))
+    else:
+        fwd = B5.z(d["fwd_" + agg].to_numpy(float)) if d["fwd_" + agg].notna().any() else np.zeros(len(d))
     s = fwd + a * B5.z(d["pop"].to_numpy(float)) + b * B5.z(d["fz"].to_numpy(float))
     o = np.argsort(-s, kind="stable")
     top = o[:k_all]
@@ -35,7 +38,7 @@ def mf_one(d: pd.DataFrame, a: float, b: float, agg: str, n: int, k_all: int = K
     out = dict(all=dict(smiles=d.smiles.to_numpy()[top].tolist(), keys=d.key.to_numpy()[top].tolist(), score=s[top].tolist(), in_pool=d.in_pool.to_numpy()[top].tolist()),
                nonpool=dict(smiles=d.smiles.to_numpy()[nonpool].tolist(), keys=d.key.to_numpy()[nonpool].tolist(), score=s[nonpool].tolist()),
                fwd={sm: float(v) for sm, v in zip(d.smiles.to_numpy()[np.union1d(top, nonpool)], f[np.union1d(top, nonpool)]) if np.isfinite(v)},
-               n_scored=int(len(d)), n_sp=int(d.n_sp.iat[0]), has_fwd=bool(d["fwd_" + agg].notna().any()))
+               n_scored=int(len(d)), n_sp=int(d.n_sp.iat[0]), has_fwd=bool(d["fwd_mean"].notna().any()))
     return out
 
 
