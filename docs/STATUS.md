@@ -1,5 +1,15 @@
 # Experiment 001 execution status
 
+2026-10-13: **EXP020 executed: formula-restricted candidate lists as a third fusion engine pass half C (FP1 accepted; MF1 fails one rule); public scores pending.**
+Part A (formula hypotheses, label-free score fixed on half T, a first version leaked via the harness `has_spectra` flag and was rebuilt): truth-formula recall .982 at posterior .99 (k = 1: .917). Part B: Mirror runner v2 (worker-pool
+featurisation, bit-identical to v1 at batch 32, 1.9x faster); Mirror scored 272 clean half-T molecules x 10k candidates x every spectrum; truth in the preselected top N: .63 @1k, .77 @3k, .96 @10k. Part C (replay): I1 ~0, I2 +.04 to +.09
+PUBCHEM but LIB -.09, **I3 (lib_max < .7) + I2 (w 1.5) +.051 [+.031, +.075], LIB 0**; ablation: the same list without forward evidence gives +.045, so the Mirror itself adds ~+.007. Acceptance on half C (once per candidate, Mirror-clean):
+**FP** (no Mirror stage) PUBCHEM +.0389 [+.0213, +.0586], LIB 0, no harm -> **passes all numeric rules**; **MF** (Mirror-first) +.0590 [+.0356, +.0836] but LIB -.0176 (one list of 17) -> fails rule 3. The gain is in core-adduct molecules; NH4 / water-loss
+molecules (~50% of BENCH-PUBCHEM) stay at MRR ~.02 for everything, adduct re-labelling does not help. Part D: hidden-run limit **9 h** (GPU notebook); Kaggle T4: ~220-270 Mirror predictions/s, stage 14 s/molecule at N 500 (~1.6 h for 400; FP-first ~0.9 h);
+fail-open tested; notebooks rehearsed on 48 molecules and reproduced exactly by the replay. Submitted on the fast path: **FP1 57150200** (accepted), **MF1 57150345** and **GF1 57151100** (labelled variants). PUBLIC_PENDING.
+Resources: ~11 H100-h, 15 GB, 5 Kaggle versions (3 candidates + 2 benchmark kernels), 3 submissions. See the [report](../experiments/exp020/reports/SHORT_REPORT.md), [FINAL_CANDIDATES.md](FINAL_CANDIDATES.md) and
+[result manifest](../experiments/exp020/manifests/result.json).
+
 2026-10-13: **EXP019 complete: BENCH v1 built; R (G1 minus the library gate) is the new base; R and R+U2 both scored .439 (= G1).**
 BENCH v1 (1,135 molecules: LIB 83, POOL 112, PUBCHEM 881, ABSENT 59; halves T/C by scaffold; leakage tests pass) replaced SHADOW as the selection instrument; the plan's >=150
 per stratum was impossible (99.6% of licence-clean MoNA/GNPS/MassBank spectra of train structures duplicate a train spectrum; ABSENT scores 0 for every system). The replay

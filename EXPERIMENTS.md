@@ -61,3 +61,8 @@ follow this directory convention without another legacy migration.
 
 `experiments/exp019/` (branch `exp/019-robust-bench-20261012`, tag `casmi_harness-v1.3`: the host's ten adducts, numeric matching). BENCH v1 (`BENCH_V1.md`), pre-registration
 (`PREREG.md`), replay/audit tools (`replay/`), report `reports/SHORT_REPORT.md`, result `manifests/result.json`, candidates `docs/FINAL_CANDIDATES.md`.
+
+## EXP020 (chapter 2): Mirror-first retrieval over the whole same-formula candidate set
+
+`experiments/exp020/` (branch `exp/020-mirror-first-20261013`, from exp/019). Plan `PLAN.md`; report `reports/SHORT_REPORT.md`; result `manifests/result.json`; frozen settings `manifests/frozen_T.json`, `frozen_C_integration.json`;
+half-C ledger `manifests/c_ledger.jsonl`; candidates in `docs/FINAL_CANDIDATES.md`. Code: `formula_lib.py`, `scripts/` (formula score, candidates, Mirror scoring, packaging), `mirror_v2/gl_runner.py`, `stage/` (the hidden-run stage), `replay/`.
