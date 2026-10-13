@@ -1,7 +1,7 @@
 """EXP020 Part A: per (molecule, formula-hypothesis) label-free features on BENCH.
 
 For every BENCH molecule: median neutral mass of its spectra (the pipeline's target), the +-10 ppm window of the universe (single-fragment neutral
-structures), the formulas present in it and, per formula: universe counts (all / library-known / COCONUT / NP / PubChem), popularity, mass error, rank-weighted votes from
+structures), the formulas present in it and, per formula: universe counts (all / train library / pipeline pool / COCONUT / NP / PubChem; NOT the harness has_spectra flag, which every BENCH truth carries), popularity, mass error, rank-weighted votes from
 R's final list, the PubChem channel list, engine 2's list and the base list (all taken from the G1i instrumented run), and the intensity fraction of the peaks explained
 by sub-formulas of the adduct ion (two tolerances). Labels are NOT read here.
 
@@ -81,16 +81,16 @@ def one(mid: str):
     meta.update(win_ppm=ppm, n_window=b - a)
     if b <= a:
         return meta, []
-    fid = np.asarray(idx.fid[a:b]); fl = np.asarray(idx.flags[a:b]); mass = np.asarray(idx.mass[a:b])
-    ok = (fl & FL.FLAG_NEUTRAL) > 0
+    fid = np.asarray(idx.fid[a:b]); fl = np.asarray(idx.flags[a:b]); fl2 = np.asarray(idx.flags2[a:b]); mass = np.asarray(idx.mass[a:b])
+    ok = (fl2 & FL.FLAG2_ELIG) > 0
     meta["n_neutral"] = int(ok.sum())
     if not ok.any():
         return meta, []
     pop = (np.log1p(np.asarray(idx.sid[a:b])) + np.log1p(np.asarray(idx.pmid[a:b])))
-    df = pd.DataFrame(dict(fid=fid[ok], fl=fl[ok], mass=mass[ok], pop=pop[ok]))
+    df = pd.DataFrame(dict(fid=fid[ok], fl=fl[ok], fl2=fl2[ok], mass=mass[ok], pop=pop[ok]))
     g = df.groupby("fid")
     h = pd.DataFrame(dict(
-        n_cand=g.size(), n_spec=g.fl.apply(lambda x: int(((x & FL.FLAG_SPECTRA) > 0).sum())), n_coco=g.fl.apply(lambda x: int(((x & FL.FLAG_COCONUT) > 0).sum())),
+        n_cand=g.size(), n_train=g.fl2.apply(lambda x: int(((x & FL.FLAG2_TRAIN) > 0).sum())), n_pool=g.fl2.apply(lambda x: int(((x & FL.FLAG2_POOL) > 0).sum())), n_coco=g.fl.apply(lambda x: int(((x & FL.FLAG_COCONUT) > 0).sum())),
         n_np=g.fl.apply(lambda x: int(((x & FL.FLAG_NP) > 0).sum())), n_pubchem=g.fl.apply(lambda x: int(((x & FL.FLAG_PUBCHEM) > 0).sum())),
         mass=g.mass.first(), pop_max=g.pop.max(), pop_sum=g.pop.apply(lambda x: float(np.expm1(x).sum()))))
     h["err_ppm"] = (h.mass - target) / target * 1e6

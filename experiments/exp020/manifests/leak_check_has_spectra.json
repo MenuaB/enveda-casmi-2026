@@ -1,0 +1,6 @@
+{
+  "finding": "The EXP015 universe flag `has_spectra` is True for every BENCH truth structure (all strata, half T: ABSENT 30/30, LIB 42/42, POOL 56/56, PUBCHEM 441/441 of those in the candidate sets) but for only 1.4-1.5% of other same-formula candidates (PUBCHEM / ABSENT windows) and 7-23% in LIB / POOL windows. The harness ingested the BENCH query spectra (Enveda-180 Zenodo, MassBank) into its spectra store. Used as a formula feature (first Part A model, weight 1.8) or a candidate filter it leaks the answer: the first Part A recall@1 (.944 all, .939 PUBCHEM) was inflated and 96.7% of ABSENT truths were 'in the candidate set'.",
+  "fix": "Never use has_spectra / n_spectra. Library membership = key in the train structures (pool_meta src == 1), pool membership = key in pool_meta, candidate eligibility = neutral single-fragment AND (in PubChem OR in pool OR COCONUT/NP): scripts/a0b_pool_flags.py (flags2.npy). Only 1,130 of 92.3M universe rows were spectra-only and are dropped.",
+  "effect": "Part A deployable model (no has_spectra, no R-list votes): truth-formula recall@1 .917 all / .914 PUBCHEM (was .944 / .939), @2 .982 / .982, @3 .991 / .991 (5-fold CV by scaffold cluster, half T). ABSENT truths are no longer in any candidate set, as in the pipeline.",
+  "found_utc": "2026-10-13"
+}

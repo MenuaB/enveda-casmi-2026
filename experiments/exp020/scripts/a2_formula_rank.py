@@ -25,17 +25,18 @@ FEATURE_SETS = {
     "prior": ["log_ncand"],
     "votes": ["v_R", "v_PC", "v_ENG", "v_BASE"],
     "explain": ["expl_int5", "expl_cnt5", "expl_int10", "expl_miss", "n_imp"],
-    "prior+votes": ["log_ncand", "has_spec", "has_np", "log_pop_max", "v_R", "v_PC", "v_ENG", "v_BASE"],
-    "prior+explain": ["log_ncand", "has_spec", "has_np", "log_pop_max", "expl_int5", "expl_cnt5", "expl_int10", "expl_miss", "n_imp", "abs_err", "abs_err2"],
-    "full": ["log_ncand", "has_spec", "has_np", "log_pop_max", "v_R", "v_PC", "v_ENG", "v_BASE", "expl_int5", "expl_cnt5", "expl_int10", "expl_miss", "n_imp", "abs_err", "abs_err2"],
+    "prior+votes": ["log_ncand", "has_train", "has_np", "log_pop_max", "v_R", "v_PC", "v_ENG", "v_BASE"],
+    "prior+explain": ["log_ncand", "has_train", "has_np", "log_pop_max", "expl_int5", "expl_cnt5", "expl_int10", "expl_miss", "n_imp", "abs_err", "abs_err2"],
+    "full_noR": ["log_ncand", "has_train", "has_np", "log_pop_max", "v_PC", "v_ENG", "v_BASE", "expl_int5", "expl_cnt5", "expl_int10", "expl_miss", "n_imp", "abs_err", "abs_err2"],
+    "full": ["log_ncand", "has_train", "has_np", "log_pop_max", "v_R", "v_PC", "v_ENG", "v_BASE", "expl_int5", "expl_cnt5", "expl_int10", "expl_miss", "n_imp", "abs_err", "abs_err2"],
 }
 
 
 def build(h: pd.DataFrame) -> pd.DataFrame:
     h = h.copy()
     h["log_ncand"] = np.log(h.n_cand.clip(lower=1))
-    h["has_spec"] = (h.n_spec > 0).astype(float)
-    h["has_np"] = ((h.n_np + h.n_coco) > 0).astype(float)
+    h["has_train"] = (h.n_train > 0).astype(float)
+    h["has_np"] = ((h.n_np + h.n_coco + (h.n_pool - h.n_train)) > 0).astype(float)
     h["log_pop_max"] = h.pop_max.fillna(0.0)
     h["expl_miss"] = h.expl_int5.isna().astype(float)
     # relative-to-molecule explained fractions: the best hypothesis of the molecule has the highest value; use raw (hypotheses share the same spectra) and z within molecule
@@ -107,6 +108,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--l2", type=float, default=1.0)
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--final", default="full", help="feature set of the model fitted on all of T and written to hyp_scored.parquet")
     a = ap.parse_args()
     h = pd.read_parquet(C.D20 / "cand/hyp_features.parquet")
     lab = pd.read_parquet(C.BENCH / "labels.parquet").merge(pd.read_parquet(C.BENCH / "strata.parquet"), on="molecule_id")
@@ -134,7 +136,7 @@ def main() -> None:
             gtr = pd.factorize(T.molecule_id[tr])[0]
             w = fit(Xtr, gtr, T.is_truth[tr].to_numpy(float), a.l2)
             pred[te] = ((X_all[te] - mu) / sd) @ w
-        if name == "full":
+        if name == a.final:
             cv_pred = pred.copy()
         r = ranks(T, pred)
         tab = recall_table(r, labT)
@@ -142,7 +144,7 @@ def main() -> None:
         print(f"== {name}")
         print(tab[["stratum", "n"] + [f"recall@{k}" for k in KS] + ["cost_k3_med", "cost_k3_p90"]].round(3).to_string(index=False))
     # final fit of the chosen full model on all of T
-    best = "full"
+    best = a.final
     cols = FEATURE_SETS[best]
     X_all = T[cols].to_numpy(float)
     mu, sd = X_all.mean(0), X_all.std(0) + 1e-9

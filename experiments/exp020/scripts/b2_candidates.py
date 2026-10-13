@@ -39,15 +39,13 @@ def select_formulas(h: pd.DataFrame, post_cum: float, kmax: int) -> pd.DataFrame
     return pd.DataFrame(rows)
 
 
-def init(logits: dict, form_sel: pd.DataFrame, nm: dict):
+def init(logits: dict, form_sel: pd.DataFrame, nm: dict, reuse: bool = False):
     idx = FL.Index(load_keys=True)
     f = pq.ParquetFile(C.UNIVERSE)
     sizes = [f.metadata.row_group(i).num_rows for i in range(f.metadata.num_row_groups)]
-    pm = pd.read_parquet(C.POOL_DIR / "pool_meta.parquet", columns=["key"]).key.values
-    pool_keys = np.sort(np.array([k.encode() for k in pm], dtype="S14"))
     bits = np.load("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/fp_bits.npy")
     sel_e = np.where(bits < 4096)[0]
-    _G.update(idx=idx, pf=f, starts=np.r_[0, np.cumsum(sizes)], pool_keys=pool_keys, bits=bits, sel_e=sel_e, raw_e=bits[sel_e], z=logits, fs=form_sel.groupby("molecule_id"), nm=nm, rg={})
+    _G.update(idx=idx, pf=f, starts=np.r_[0, np.cumsum(sizes)], bits=bits, sel_e=sel_e, raw_e=bits[sel_e], z=logits, fs=form_sel.groupby("molecule_id"), nm=nm, rg={}, reuse=reuse)
 
 
 def smiles_of(rows: np.ndarray) -> list:
@@ -71,12 +69,18 @@ def one(mid: str):
     fs = _G["fs"].get_group(mid) if mid in _G["fs"].groups else None
     if fs is None:
         return mid, 0, "no formula"
+    if _G["reuse"]:
+        f = C.D20 / f"cand/mol/{mid}.parquet"
+        if f.exists():
+            have = set(pd.read_parquet(f, columns=["fid"]).fid.unique().tolist())
+            if have == set(fs.fid.tolist()):
+                return mid, -1, "ok"
     target = _G["nm"][mid]
     a, b = idx.window(target, 10.0)
     if b <= a:
         a, b = idx.window(target, 30.0)
-    fid = np.asarray(idx.fid[a:b]); fl = np.asarray(idx.flags[a:b])
-    ok = ((fl & FL.FLAG_NEUTRAL) > 0) & np.isin(fid, fs.fid.values)
+    fid = np.asarray(idx.fid[a:b]); fl2 = np.asarray(idx.flags2[a:b])
+    ok = ((fl2 & FL.FLAG2_ELIG) > 0) & np.isin(fid, fs.fid.values)
     rows = a + np.flatnonzero(ok)
     if not len(rows):
         return mid, 0, "no candidates"
@@ -92,15 +96,17 @@ def one(mid: str):
         fz[i] = float(fp[bits].astype(np.float32) @ z)
         fp1[i] = float(fp[raw_e].astype(np.float32) @ z_e)
     keys = np.asarray(idx.key[rows])
-    pk = _G["pool_keys"]
-    pos = np.searchsorted(pk, keys); pos = np.minimum(pos, len(pk) - 1)
-    in_pool = pk[pos] == keys
+    f2 = np.asarray(idx.flags2[rows])
+    in_pool = (f2 & FL.FLAG2_POOL) > 0
     pop = np.log1p(np.asarray(idx.sid[rows])) + np.log1p(np.asarray(idx.pmid[rows]))
-    df = pd.DataFrame(dict(row=rows.astype(np.int64), smiles=smis, key=[k.decode() for k in keys], fid=np.asarray(idx.fid[rows]), fz=fz, fp1=fp1, pop=pop.astype(np.float32),
-                           in_pool=in_pool, has_spec=((np.asarray(idx.flags[rows]) & FL.FLAG_SPECTRA) > 0)))
+    lp = dict(zip(fs.fid.values.tolist(), np.log(np.clip(fs.posterior.values, 1e-6, 1.0)).tolist()))
+    df = pd.DataFrame(dict(row=rows.astype(np.int64), lpf=np.array([lp[int(f)] for f in np.asarray(idx.fid[rows])], np.float32), smiles=smis, key=[k.decode() for k in keys], fid=np.asarray(idx.fid[rows]), fz=fz, fp1=fp1, pop=pop.astype(np.float32),
+                           in_pool=in_pool, in_train=((f2 & FL.FLAG2_TRAIN) > 0)))
     out = C.D20 / "cand/mol"
     out.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(out / f"{mid}.parquet")
+    tmp = out / f"{mid}.parquet.tmp"
+    df.to_parquet(tmp)
+    tmp.replace(out / f"{mid}.parquet")
     return mid, len(df), "ok"
 
 
@@ -108,9 +114,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--procs", type=int, default=16)
-    ap.add_argument("--post-cum", type=float, default=0.95)
+    ap.add_argument("--post-cum", type=float, default=0.99)
     ap.add_argument("--kmax", type=int, default=3)
     ap.add_argument("--logits", default="fp_logits.npz")
+    ap.add_argument("--reuse", action="store_true", help="skip molecules whose existing candidate file already has exactly the selected formulas")
     a = ap.parse_args()
     t0 = time.time()
     h = pd.read_parquet(C.D20 / "cand/hyp_scored.parquet")
@@ -125,7 +132,7 @@ def main() -> None:
     if a.limit:
         mids = mids[: a.limit]
     done = 0
-    with Pool(a.procs, initializer=init, initargs=(logits, fs, nm)) as pool:
+    with Pool(a.procs, initializer=init, initargs=(logits, fs, nm, a.reuse)) as pool:
         for mid, n, msg in pool.imap(one, mids, chunksize=4):
             done += 1
             if msg != "ok":

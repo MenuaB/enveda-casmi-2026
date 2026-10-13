@@ -39,7 +39,7 @@ def load_molecule(mid: str, tag: str) -> pd.DataFrame | None:
     if not f.exists():
         return None
     s = np.load(f, allow_pickle=False)
-    d = pd.read_parquet(C.D20 / f"cand/mol/{mid}.parquet", columns=["key", "smiles", "in_pool", "fz", "fp1", "pop", "has_spec"])
+    d = pd.read_parquet(C.D20 / f"cand/mol/{mid}.parquet", columns=["key", "smiles", "in_pool", "fz", "fp1", "pop", "in_train"])
     pos = s["pos"]
     d = d.iloc[pos].reset_index(drop=True)
     S = s["S"]

@@ -19,7 +19,10 @@ CHEM_DIR = C.D14 / "casmi26-v4b-models/code"
 sys.path.insert(0, str(CHEM_DIR))
 from casmi import chem  # noqa: E402
 
+# flags.npy bits (NOTE: FLAG_SPECTRA is the harness `has_spectra` flag and is NOT deployable: every BENCH truth carries it; never use it as a feature or a filter)
 FLAG_NEUTRAL, FLAG_SPECTRA, FLAG_COCONUT, FLAG_PUBCHEM, FLAG_NP = 1, 2, 4, 8, 16
+# flags2.npy bits (scripts/a0b_pool_flags.py): in the pipeline pool, in train (library), eligible candidate
+FLAG2_POOL, FLAG2_TRAIN, FLAG2_ELIG = 1, 2, 4
 
 
 class Index:
@@ -29,6 +32,7 @@ class Index:
         self.mass = np.load(root / "mass.npy", mmap_mode="r")
         self.fid = np.load(root / "formula_id.npy", mmap_mode="r")
         self.flags = np.load(root / "flags.npy", mmap_mode="r")
+        self.flags2 = np.load(root / "flags2.npy", mmap_mode="r")
         self.sid = np.load(root / "sid.npy", mmap_mode="r")
         self.pmid = np.load(root / "pmid.npy", mmap_mode="r")
         self.patent = np.load(root / "patent.npy", mmap_mode="r")
