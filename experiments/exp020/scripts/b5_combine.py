@@ -21,8 +21,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import common as C  # noqa: E402
 
-A_GRID = (0.0, 0.25, 0.5, 1.0, 2.0)
-B_GRID = (0.0, 0.25, 0.5, 1.0, 2.0)
+A_GRID = (-0.5, 0.0, 0.25, 0.5, 1.0)
+B_GRID = (0.5, 1.0, 2.0, 3.0, 4.0, 6.0)
 N_GRID = (1000, 3000, 10000)
 
 
@@ -32,6 +32,15 @@ def z(x: np.ndarray) -> np.ndarray:
         return np.zeros(len(x))
     out = (x - np.nanmean(x)) / (np.nanstd(x) + 1e-9)
     return np.nan_to_num(out, nan=-10.0)
+
+
+def z_nan(x: np.ndarray) -> np.ndarray:
+    """z over the non-NaN entries; NaN stays NaN."""
+    ok = np.isfinite(x)
+    out = np.full(len(x), np.nan)
+    if ok.sum() > 1 and np.nanstd(x[ok]) > 0:
+        out[ok] = (x[ok] - np.nanmean(x[ok])) / np.nanstd(x[ok])
+    return out
 
 
 def load_molecule(mid: str, tag: str) -> pd.DataFrame | None:
@@ -45,6 +54,11 @@ def load_molecule(mid: str, tag: str) -> pd.DataFrame | None:
     S = s["S"]
     d["fwd_mean"] = np.nanmean(S, axis=1) if S.size else np.nan
     d["fwd_max"] = np.nanmax(S, axis=1) if S.size else np.nan
+    if S.size:
+        Zs = np.stack([z_nan(S[:, j]) for j in range(S.shape[1])], axis=1)   # per-spectrum z over the scored candidates, then the mean over spectra
+        d["fwd_zmean"] = np.where(np.isnan(Zs).all(axis=1), np.nan, np.nanmean(Zs, axis=1))
+    else:
+        d["fwd_zmean"] = np.nan
     d["n_sp"] = int(S.shape[1]) if S.ndim == 2 else 0
     d["pre_rank"] = np.arange(len(d))
     return d
@@ -105,7 +119,7 @@ def main() -> None:
                             r25_channel=float(r.truth_key in pcl.get(r.molecule_id, {}).get("pc_keys", [])[:25])) for r in mols.itertuples()])
     pd.set_option("display.width", 250)
     res = []
-    grid = list(itertools.product(A_GRID, B_GRID, ("mean", "max"), N_GRID)) if a.grid else [(1.0, 1.0, "mean", 10000), (0.0, 0.0, "mean", 10000)]
+    grid = list(itertools.product(A_GRID, B_GRID, ("mean", "max", "zmean"), N_GRID)) if a.grid else [(1.0, 1.0, "mean", 10000), (0.0, 0.0, "mean", 10000)]
     for aa, bb, agg, n in grid:
         ev = evaluate(mols, data, aa, bb, agg, n, a.nonpool).merge(ch, on="molecule_id")
         for (s, seen), g in list(ev.groupby(["stratum", "mirror_seen"])) + [((s, "all"), g) for s, g in ev.groupby("stratum")]:

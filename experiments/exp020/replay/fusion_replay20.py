@@ -24,8 +24,8 @@ def _load(name, path):
     return mod
 
 
-FR = sys.modules.get("fusion_replay19") or _load("fusion_replay19", HERE19 / "fusion_replay19.py")
-import bench_variants as BV  # noqa: E402
+import bench_variants as BV  # noqa: E402  (loads fusion_replay19 itself; use ITS module object so multiprocessing can pickle Resolver helpers)
+FR = BV.FR
 
 ice_fuse, gl_fuse = FR.ice_fuse, FR.gl_fuse
 
