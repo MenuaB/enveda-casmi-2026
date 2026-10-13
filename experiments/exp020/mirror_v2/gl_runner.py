@@ -585,6 +585,7 @@ class Predictor:
         self.m, self.dev, self.bs, self.log, self.batching = model, dev, bs, log, batching
         self.fz = featurizer
         self.amp = amp
+        self.prefetch = True
         self.pcache = OrderedDict()   # (canonical, adduct, token, ce) -> prep()-ed prediction (mz f64, it f64) | None
         self.n_pred = 0; self.n_fail = 0; self.n_feat_fail = 0; self.n_hit = 0
         self.t_pred = 0.0; self.t_feat = 0.0; self.t_gpu = 0.0; self.t_post = 0.0; self.last_err = ''
@@ -592,20 +593,27 @@ class Predictor:
     def n_atoms(self, c):
         return self.fz.n_atoms_of(c)
 
-    def _run(self, keys):
-        import torch
-        outs = [None] * len(keys)
-        t0 = time.time()
-        items, idx = [], []
+    def _prepare(self, keys):
+        """CPU part of a batch (thread-safe): assemble items from the feature cache and collate. -> (items_idx, collated batch | None, n_feat_fail)"""
+        items, idx, nfail = [], [], 0
         for n, (c, ad, ins, ce) in enumerate(keys):
             try:
                 items.append(self.fz.item(c, ad, float(ce), ins)); idx.append(n)
             except Exception as e:                       # no features (featurisation failure) -> that job only
-                self.n_feat_fail += 1
-                if self.n_feat_fail <= 5:
+                nfail += 1
+                if nfail + self.n_feat_fail <= 5:
                     self.log('no features', c[:80], ad, repr(e)[:160])
-        if items:
-            batch = _batch_to_device(self.fz.collate(items), self.dev)
+        batch = self.fz.collate(items) if items else None
+        return idx, batch, nfail
+
+    def _run(self, keys, prepared=None):
+        import torch
+        outs = [None] * len(keys)
+        t0 = time.time()
+        idx, batch, nfail = prepared if prepared is not None else self._prepare(keys)
+        self.n_feat_fail += nfail
+        if batch is not None:
+            batch = _batch_to_device(batch, self.dev)
             t1 = time.time(); self.t_feat += t1 - t0
             if self.amp != 'none' and self.dev.startswith('cuda'):
                 with torch.autocast('cuda', dtype=torch.float16 if self.amp == 'fp16' else torch.bfloat16):
@@ -623,10 +631,10 @@ class Predictor:
             self.t_post += time.time() - t2
         return outs
 
-    def _safe(self, keys):
+    def _safe(self, keys, prepared=None):
         import torch
         try:
-            return self._run(keys)
+            return self._run(keys, prepared)
         except Exception as e:
             self.last_err = repr(e)[:300]
             self.log('batch fail -> split', len(keys), repr(e)[:160])
@@ -661,25 +669,40 @@ class Predictor:
         self.n_hit += len(jobs) - len(todo)
         keys = sorted(todo, key=lambda k: (self.n_atoms(k[0]), k[0], k[1], k[2], k[3]))
         t0 = time.time()
-        i = 0
+        batches, i = [], 0
         while i < len(keys):
-            if time.time() > deadline:
-                self.t_pred += time.time() - t0
-                return False
             if self.batching == 'fixed':
                 bs = self.bs
             else:
                 L = max(self.n_atoms(k[0]) for k in keys[i:i + self.bs])
                 bs = batch_size_for(L, self.bs, self.bs * ATOM_BUDGET_PER_BS)
-            sub = keys[i:i + bs]; i += len(sub)
-            outs = self._safe(sub)
-            for k, o in zip(sub, outs):
-                self.pcache[k] = o
-                self.n_pred += 1; self.n_fail += int(o is None)
-            while len(self.pcache) > PCACHE_MAX:
-                self.pcache.popitem(last=False)
-            if self.n_pred >= FAILFAST_N and self.n_fail == self.n_pred:
-                raise RuntimeError(f'first {self.n_pred} predictions all failed -> abort; last error: {self.last_err}')
+            batches.append(keys[i:i + bs]); i += len(batches[-1])
+        from concurrent.futures import ThreadPoolExecutor
+        ex = ThreadPoolExecutor(1) if self.prefetch else None
+        fut = ex.submit(self._prepare, batches[0]) if (ex and batches) else None
+        try:
+            for bi, sub in enumerate(batches):
+                if time.time() > deadline:
+                    self.t_pred += time.time() - t0
+                    return False
+                prepared = None
+                if fut is not None:
+                    try:
+                        prepared = fut.result()
+                    except Exception:
+                        prepared = None
+                    fut = ex.submit(self._prepare, batches[bi + 1]) if bi + 1 < len(batches) else None   # collate the next batch while the GPU works on this one
+                outs = self._safe(sub, prepared)
+                for k, o in zip(sub, outs):
+                    self.pcache[k] = o
+                    self.n_pred += 1; self.n_fail += int(o is None)
+                while len(self.pcache) > PCACHE_MAX:
+                    self.pcache.popitem(last=False)
+                if self.n_pred >= FAILFAST_N and self.n_fail == self.n_pred:
+                    raise RuntimeError(f'first {self.n_pred} predictions all failed -> abort; last error: {self.last_err}')
+        finally:
+            if ex is not None:
+                ex.shutdown(wait=False, cancel_futures=True)
         self.t_pred += time.time() - t0
         return True
 
