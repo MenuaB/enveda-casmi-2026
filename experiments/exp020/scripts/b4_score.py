@@ -34,8 +34,8 @@ def z(x: np.ndarray) -> np.ndarray:
     return np.nan_to_num(out, nan=-10.0)
 
 
-def order_candidates(d: pd.DataFrame, pre: str, a0: float) -> np.ndarray:
-    s = z(d[pre].to_numpy(float)) + a0 * z(d["pop"].to_numpy(float))
+def order_candidates(d: pd.DataFrame, pre: str, a0: float, c: float = 0.0) -> np.ndarray:
+    s = z(d[pre].to_numpy(float)) + a0 * z(d["pop"].to_numpy(float)) + c * d["lpf"].to_numpy(float)
     return np.argsort(-s, kind="stable")
 
 
@@ -48,6 +48,7 @@ def main() -> None:
     ap.add_argument("--nmax", type=int, default=10000)
     ap.add_argument("--a0", type=float, default=1.0)
     ap.add_argument("--pre", default="fz", choices=("fz", "fp1"))
+    ap.add_argument("--cf", type=float, default=0.0, help="weight of the log posterior of the candidate's formula in the preselection score")
     ap.add_argument("--model", default="mirror", choices=("mirror", "glacier"))
     ap.add_argument("--tag", required=True)
     ap.add_argument("--shard", default="0/1")
@@ -76,6 +77,33 @@ def main() -> None:
     allowed = set(ADDUCTS[a.model].replace("trained", "[M+Cl]-,[M+H]+,[M+K]+,[M+NH4]+,[M+Na]+,[M-H2O+H]+,[M-H]-,[M]+").split(","))
     t0 = time.time()
     todo = [m for m in mids if not (out / f"{m}.npz").exists()]
+    if todo and a.model == "mirror" and not (out / "parity_ok.json").exists():
+        # built-in parity gate: the v2 runner must reproduce the v1 runner (exp017-mirror-v1) on a small sample before any GPU hour is spent
+        pm = todo[:2]
+        pitems = []
+        for m in pm:
+            d = pd.read_parquet(C.D20 / f"cand/mol/{m}.parquet", columns=["smiles", "fz", "fp1", "pop", "lpf"])
+            smis = d.smiles.to_numpy()[order_candidates(d, a.pre, a.a0, a.cf)[:60]].tolist()
+            for r in te[(te.molecule_id == m) & te.adduct.isin(allowed)].itertuples(index=False):
+                sp = dict(mz=[float(x) for x in r.ms2_mzs], it=[float(x) for x in r.ms2_normalized_intensities], prec=float(r.precursor_mz), adduct=r.adduct, mode=r.ionization_mode,
+                          instrument=r.instrument_type, ce_ev=[float(x) for x in r.collision_energy_ev] if r.collision_energy_ev is not None else None,
+                          ce_orig=r.collision_energy_orig, ce_units=r.collision_energy_orig_units)
+                pitems.append(dict(mid=f"{m}|{r.spectrum_id}", spectra=[sp], cands=smis))
+        pw = out / f"parity_{a.shard.replace('/', 'of')}"
+        pw.mkdir(exist_ok=True)
+        (pw / "in.json").write_text(json.dumps(pitems))
+        got = {}
+        for name, pkg, extra in (("v1", C.MIRROR_PKG, []), ("v2", V2, ["--workers", str(a.workers), "--bs", str(a.bs)])):
+            subprocess.run([str(C.GPU_PY), str(pkg / "gl_runner.py"), str(pkg), str(pw / "in.json"), str(pw / f"{name}.json"), "--device", "cuda", "--site", str(SITE), "--wheels", str(WHEELS),
+                            "--adducts", "trained", "--quiet"] + extra, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            got[name] = json.loads((pw / f"{name}.json").read_text())
+        diffs = [abs(v - got["v2"][mid][smi]) for mid, row in got["v1"].items() for smi, v in row.items() if v is not None and got["v2"][mid].get(smi) is not None]
+        nulls = sum((v is None) != (got["v2"][mid].get(smi) is None) for mid, row in got["v1"].items() for smi, v in row.items())
+        rec = dict(n=len(diffs), max_abs=max(diffs) if diffs else None, mean_abs=float(np.mean(diffs)) if diffs else None, null_mismatches=nulls)
+        print("parity v2 vs v1:", rec, flush=True)
+        if not diffs or rec["max_abs"] > 1e-3 or nulls:
+            sys.exit(f"v2 runner does not reproduce v1: {rec}")
+        (out / "parity_ok.json").write_text(json.dumps(rec))
     print(f"shard {a.shard}: {len(mids)} molecules, {len(todo)} to do", flush=True)
     deadline = t0 + a.budget
     for g0 in range(0, len(todo), a.group):
@@ -84,8 +112,8 @@ def main() -> None:
         for m in grp:
             if (C.D20 / f"cand/mol/{m}.parquet").exists() is False:
                 continue
-            d = pd.read_parquet(C.D20 / f"cand/mol/{m}.parquet", columns=["smiles", "fz", "fp1", "pop"])
-            pos = order_candidates(d, a.pre, a.a0)[: a.nmax]
+            d = pd.read_parquet(C.D20 / f"cand/mol/{m}.parquet", columns=["smiles", "fz", "fp1", "pop", "lpf"])
+            pos = order_candidates(d, a.pre, a.a0, a.cf)[: a.nmax]
             smis = d.smiles.to_numpy()[pos].tolist()
             sub = te[(te.molecule_id == m) & te.adduct.isin(allowed)]
             sids = []

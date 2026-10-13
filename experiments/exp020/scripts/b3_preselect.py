@@ -20,6 +20,7 @@ import common as C  # noqa: E402
 
 NS = (25, 200, 1000, 3000, 10000)
 A0 = (0.0, 0.25, 0.5, 1.0, 2.0)
+CF = (0.0, 0.5, 1.0)   # weight of the log posterior of the candidate's formula
 
 
 def z(x: np.ndarray) -> np.ndarray:
@@ -51,9 +52,11 @@ def main() -> None:
             for kind in ("fz", "fp1"):
                 base = z(d[kind].to_numpy(float))
                 zp = z(d["pop"].to_numpy(float))
+                lpf = d["lpf"].to_numpy(float)
                 for a0 in A0:
-                    s = base + a0 * zp
-                    rec[f"rank_{kind}_a{a0}"] = int((s > s[t]).sum()) + 1
+                    for c in (CF if kind == "fz" else (0.0,)):
+                        s = base + a0 * zp + c * lpf
+                        rec[f"rank_{kind}_a{a0}_c{c}"] = int((s > s[t]).sum()) + 1
         rows.append(rec)
     df = pd.DataFrame(rows)
     out = {"n": len(df)}
@@ -63,27 +66,29 @@ def main() -> None:
         rec = dict(stratum=s, n=len(g), truth_in_set=float(g.truth_in.mean()), cand_med=float(g.n.median()), cand_p90=float(g.n.quantile(0.9)))
         for kind in ("fz", "fp1"):
             for a0 in A0:
-                col = f"rank_{kind}_a{a0}"
-                for n in NS:
-                    rec[f"{kind}_a{a0}@{n}"] = float((g[col] <= n).sum() / len(g)) if col in g else None   # fraction of ALL molecules of the stratum with truth in the top n
+                for c in (CF if kind == "fz" else (0.0,)):
+                    col = f"rank_{kind}_a{a0}_c{c}"
+                    for n in NS:
+                        rec[f"{kind}_a{a0}_c{c}@{n}"] = float((g[col] <= n).sum() / len(g)) if col in g else None   # fraction of ALL molecules of the stratum with truth in the top n
         res.append(rec)
     tab = pd.DataFrame(res)
     pd.set_option("display.width", 250); pd.set_option("display.max_columns", 60)
-    for kind in ("fz", "fp1"):
-        cols = ["stratum", "n", "truth_in_set"] + [f"{kind}_a{a0}@{n}" for a0 in (0.0, 1.0) for n in (200, 1000, 3000, 10000)]
-        print(kind); print(tab[cols].round(3).to_string(index=False))
+    for kind, cs in (("fz", CF), ("fp1", (0.0,))):
+        for c in cs:
+            cols = ["stratum", "n", "truth_in_set"] + [f"{kind}_a{a0}_c{c}@{n}" for a0 in (0.0, 0.5, 1.0) for n in (1000, 3000, 10000)]
+            print(kind, "c", c); print(tab[cols].round(3).to_string(index=False))
     # clean molecules only
     cl = df[~df.mirror_seen]
     res_c = []
     for s in ("LIB", "POOL", "PUBCHEM", "ABSENT"):
         g = cl[cl.stratum == s]
         rec = dict(stratum=s, n=len(g))
-        for kind in ("fz",):
-            for a0 in A0:
+        for a0 in A0:
+            for c in CF:
                 for n in NS:
-                    rec[f"{kind}_a{a0}@{n}"] = float((g[f"rank_{kind}_a{a0}"] <= n).sum() / len(g))
+                    rec[f"fz_a{a0}_c{c}@{n}"] = float((g[f"rank_fz_a{a0}_c{c}"] <= n).sum() / len(g))
         res_c.append(rec)
-    print("Mirror-clean"); print(pd.DataFrame(res_c)[["stratum", "n"] + [f"fz_a{a0}@{n}" for a0 in A0 for n in (1000, 3000)]].round(3).to_string(index=False))
+    print("Mirror-clean"); print(pd.DataFrame(res_c)[["stratum", "n"] + [f"fz_a{a0}_c{c}@{n}" for a0 in (0.5, 1.0) for c in CF for n in (1000, 3000)]].round(3).to_string(index=False))
     (C.MAN / "preselect_T.json").write_text(json.dumps({"all": tab.to_dict("records"), "clean": res_c}, indent=1))
     df.to_parquet(C.D20 / "cand/preselect_T_ranks.parquet")
 

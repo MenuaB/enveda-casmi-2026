@@ -1,0 +1,23 @@
+{
+  "id": "menoobedrosian/exp020-t4-bench",
+  "title": "EXP020 T4 bench",
+  "code_file": "bench_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": ["gpu"],
+  "dataset_sources": [
+    "ahmedberatozer/casmi26-iceberg",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "menoobedrosian/exp017-mirror-v1",
+    "menoobedrosian/exp020-mirror-v2",
+    "menoobedrosian/exp020-bench-items"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

@@ -45,7 +45,9 @@ def init(logits: dict, form_sel: pd.DataFrame, nm: dict, reuse: bool = False):
     sizes = [f.metadata.row_group(i).num_rows for i in range(f.metadata.num_row_groups)]
     bits = np.load("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_012/assets/casmi26-v2-pool/fp_bits.npy")
     sel_e = np.where(bits < 4096)[0]
-    _G.update(idx=idx, pf=f, starts=np.r_[0, np.cumsum(sizes)], bits=bits, sel_e=sel_e, raw_e=bits[sel_e], z=logits, fs=form_sel.groupby("molecule_id"), nm=nm, rg={}, reuse=reuse)
+    off = np.cumsum([0, 4096, 4096, 2048, 2048, 2048, 2048, 167])    # ecfp4, ecfp6, fcfp4, rdk6, ap, tt, maccs
+    blk = [np.where((bits >= off[i]) & (bits < off[i + 1]))[0] for i in range(7)]
+    _G.update(blk=blk, idx=idx, pf=f, starts=np.r_[0, np.cumsum(sizes)], bits=bits, sel_e=sel_e, raw_e=bits[sel_e], z=logits, fs=form_sel.groupby("molecule_id"), nm=nm, rg={}, reuse=reuse)
 
 
 def smiles_of(rows: np.ndarray) -> list:
@@ -89,18 +91,22 @@ def one(mid: str):
     bits, raw_e, sel_e = _G["bits"], _G["raw_e"], _G["sel_e"]
     z_e = z[sel_e]
     fz = np.full(len(rows), -np.inf, np.float32); fp1 = np.full(len(rows), -np.inf, np.float32)
+    fzb = np.full((len(rows), 7), -np.inf, np.float32)      # per fingerprint block: sum_b over selected bits of z * fp  (fz = sum of the 7; fp1 = block 0)
+    blk = _G["blk"]
     for i, s in enumerate(smis):
         fp = chem.raw_fingerprint(s)
         if fp is None:
             continue
-        fz[i] = float(fp[bits].astype(np.float32) @ z)
-        fp1[i] = float(fp[raw_e].astype(np.float32) @ z_e)
+        v = fp[bits].astype(np.float32) * z
+        fzb[i] = [float(v[b_].sum()) for b_ in blk]
+        fz[i] = float(v.sum())
+        fp1[i] = fzb[i, 0]
     keys = np.asarray(idx.key[rows])
     f2 = np.asarray(idx.flags2[rows])
     in_pool = (f2 & FL.FLAG2_POOL) > 0
     pop = np.log1p(np.asarray(idx.sid[rows])) + np.log1p(np.asarray(idx.pmid[rows]))
     lp = dict(zip(fs.fid.values.tolist(), np.log(np.clip(fs.posterior.values, 1e-6, 1.0)).tolist()))
-    df = pd.DataFrame(dict(row=rows.astype(np.int64), lpf=np.array([lp[int(f)] for f in np.asarray(idx.fid[rows])], np.float32), smiles=smis, key=[k.decode() for k in keys], fid=np.asarray(idx.fid[rows]), fz=fz, fp1=fp1, pop=pop.astype(np.float32),
+    df = pd.DataFrame(dict(row=rows.astype(np.int64), lpf=np.array([lp[int(f)] for f in np.asarray(idx.fid[rows])], np.float32), smiles=smis, key=[k.decode() for k in keys], fid=np.asarray(idx.fid[rows]), fz=fz, fp1=fp1, **{f"fzb{j}": fzb[:, j] for j in range(7)}, pop=pop.astype(np.float32),
                            in_pool=in_pool, in_train=((f2 & FL.FLAG2_TRAIN) > 0)))
     out = C.D20 / "cand/mol"
     out.mkdir(parents=True, exist_ok=True)
