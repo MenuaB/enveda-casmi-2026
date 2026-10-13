@@ -34,7 +34,7 @@ for rel in list(m["files"]):
 (out / "MANIFEST.json").write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
 (out / "dataset-metadata.json").write_text(json.dumps({
     "id": "menoobedrosian/exp020-mirror-v2", "title": "CASMI EXP020 Mirror scorer v2",
-    "subtitle": "Private Mirror isomer re-scorer v2 (parallel featurisation), drop-in for exp017-mirror-v1",
+    "subtitle": "Private Mirror isomer re-scorer v2, faster drop-in for v1",
     "description": "Private competition dependency: exp017-mirror-v1 with a faster gl_runner.py (worker-pool featurisation). Private use only; see LICENSE-NOTICE.txt.",
     "isPrivate": True, "licenses": [{"name": "other"}]}, indent=2) + "\n")
 print("built", out, "manifest sha256", sha(out / "MANIFEST.json"))
