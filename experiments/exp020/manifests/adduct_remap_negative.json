@@ -1,0 +1,11 @@
+{
+ "question": "Does re-labelling the adduct of non-core spectra (NH4 / water-loss / formate / chloride -> [M+H]+ / [M-H]-) make the forward model or FPNet informative for molecules whose spectra are all non-core?",
+ "context": "BENCH PUBCHEM half T by adduct group: core ([M+H]+/[M-H]-) n=220: R MRR .48, channel top-25 recall .855, fingerprint rank of the truth median 48; v7_other (mostly [M+NH4]+) n=159: R MRR ~.016, channel top-25 recall .019, fingerprint rank median 2,346; waterloss_only n=62: R MRR ~.02, channel top-25 .081, rank median 1,753. These two groups are ~50% of BENCH-PUBCHEM molecules.",
+ "fpnet_remap": "CPU test on 205 half-T molecules: truth rank under the remapped-logit fingerprint score is NOT better (v7_other top-1000 .286 -> .226, top-200 .06 -> .068; waterloss_only top-1000 .39 -> .373).",
+ "mirror_remap": "85 Mirror-clean half-T molecules with remapped Mirror scores (N=1000): v7_other MRR .012-.027 native vs .008-.026 remapped; waterloss_only .007-.045 vs .000-.037. No gain. Even with native adducts and N=10k the Mirror-based list stays at MRR .008-.018 for v7_other although the truth is in the scored set for 88%.",
+ "reading": "The weakness on non-core-adduct molecules is not an adduct-labelling artefact: both the fingerprint model and the forward model are uninformative there. The gains of the Mirror-first / FP-first candidates come from the core group (MF +.111 [+.068,+.160], n=101).",
+ "files": [
+  "scores/mirror_T1k_remap (partial, job cancelled at 96/131)",
+  "eval/b8_fp_remap_T.csv"
+ ]
+}
