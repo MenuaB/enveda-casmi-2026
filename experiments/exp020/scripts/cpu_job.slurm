@@ -12,5 +12,5 @@ cd "$repo"
 n=${SLURM_CPUS_PER_TASK:-8}
 export PYTHONPATH="$repo" OMP_NUM_THREADS=$n MKL_NUM_THREADS=$n OPENBLAS_NUM_THREADS=$n NUMEXPR_NUM_THREADS=$n
 echo "node $(hostname) job $SLURM_JOB_ID start $(date -u +%FT%TZ)"
-/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/venv/bin/python "$@"
+${EXP020_PY:-/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/venv/bin/python} "$@"
 echo "end $(date -u +%FT%TZ)"
