@@ -1,3 +1,50 @@
+# Final candidates after EXP020
+
+Written 2026-10-13 on branch `exp/020-mirror-first-20261013` (worktree `wt-exp020`). Evidence: BENCH v1 (EXP019; halves T/C by scaffold), per stratum with n and paired 95% intervals; rule population = Mirror-clean
+molecules (the Mirror was fine-tuned on some BENCH structures), Mirror-seen molecules reported separately. Report: [`experiments/exp020/reports/SHORT_REPORT.md`](../experiments/exp020/reports/SHORT_REPORT.md); frozen
+settings: `experiments/exp020/manifests/frozen_T.json`, `frozen_C_integration.json`; half-C ledger `experiments/exp020/manifests/c_ledger.jsonl` (one acceptance read per candidate: MF and FP).
+
+## The systems (all = R + a third reciprocal-rank engine for molecules with `lib_max < 0.7`; settings frozen on half T)
+
+| ID | Definition | Role |
+|---|---|---|
+| **R** | EXP019 R (`exp019-r` v1, public .439): G1 minus the library gate | base until a candidate passes the guard |
+| **FP1** | `exp020-fp1` v1: formula hypotheses (Part A score) -> same-formula universe candidates -> top by fingerprint (the PubChem channel's pass-2 score) + popularity -> list of 25 as engine 3 (w = 1.0). CPU-only stage (~0.9 h on a T4). | **accepted candidate** (half-C numeric rules pass) |
+| **MF1** | `exp020-mf1` v1: same, preselected to N = 500 and ordered by `z(Mirror) + .5 z(prior) + 4 z(fingerprint)` (≤ 4 spectra, exp020-mirror-v2 runner), w = 1.5. Stage ~1.6 h on a T4. | variant (fails half-C rule 3: LIB −.0176) |
+| **GF1** | `exp020-gf1`: MF1 with the frozen MassSpecGym GLACIER ([M+H]+/[M+Na]+) as the retrieval forward model | variant |
+
+## Evidence on half C (read once per candidate; Mirror-clean, reference R replayed on the same scores)
+
+| Candidate | stratum | n | R MRR | candidate MRR | diff | molecule-level 95% CI | cluster 95% CI | recall@25 R → cand | changed |
+|---|---|---:|---:|---:|---:|---|---|---|---:|
+| **FP** | LIB | 17 | .9412 | .9412 | 0 | | | 1 → 1 | 0 |
+| **FP** | POOL | 15 | .7082 | .7356 | +.0273 | −.0731 to +.1218 | 0 to +.0647 | 1 → 1 | 5 |
+| **FP** | **PUBCHEM** | 221 | .1663 | .2052 | **+.0389** | +.0213 to +.0586 | +.0222 to +.0582 | .317 → .339 | 28 |
+| **FP** | ABSENT | 18 | 0 | 0 | 0 | | | | 0 |
+| MF | LIB | 17 | .9412 | .9235 | **−.0176** | −.0529 to 0 | −.0600 to 0 | 1 → 1 | 1 |
+| MF | POOL | 15 | .7082 | .7022 | −.0060 | −.1398 to +.1102 | −.2500 to +.0962 | 1 → 1 | 5 |
+| MF | **PUBCHEM** | 221 | .1663 | .2252 | **+.0590** | +.0356 to +.0836 | +.0358 to +.0851 | .317 → .357 | 37 |
+| MF | ABSENT | 18 | 0 | 0 | 0 | | | | 0 |
+
+Companions (all molecules, n = 41/56/440/29): FP PUBCHEM +.0354 (+.0231 to +.0491), LIB +.0329, POOL +.0118; MF PUBCHEM +.0470 (+.0311 to +.0641), LIB +.0186, POOL +.0013. Mirror-seen: FP PUBCHEM +.0319 (n = 219),
+MF +.0349. Acceptance rule (PUBCHEM ≥ +.02 with CI > 0 and higher recall@25; no stratum with CI upper < 0; LIB ≥ −.005; a written mechanism): **FP passes, MF fails rule 3 by one LIB list**.
+
+**Mechanism.** The channel ranks PubChem structures across ~45 formulas; restricting to the right formula (Part A, recall .98) and ranking by the same fingerprint score puts the truth into the top 25 where the channel's list loses it
+(core-adduct molecules: truth rank median 48 inside its formula group). Reciprocal-rank fusion as a third engine lifts those structures into R's list; the existing same-formula ICEBERG/Mirror re-rank orders them. The Mirror inside
+the list adds ~+.007 (n.s.): a forward model alone does not retrieve from thousands of isomers (Mirror-only list: MRR ≈ 0 for NH4 / water-loss adducts even with the truth in the scored set for 88%). The gain is in the core-adduct
+molecules (half T: MF +.111 [+.068, +.160], n = 101); molecules with only [M+NH4]+ / [M+Na]+ / water-loss / formate / chloride spectra (~50% of BENCH-PUBCHEM) stay at MRR ≈ .02, adduct re-labelling does not help.
+
+## Public scores and the picks
+
+PUBLIC_TABLE_PLACEHOLDER
+
+**Decision.** DECISION_PLACEHOLDER
+
+**What would change the picks.** Public scores for MF1/GF1 against FP1 (the public split cannot see +.04 on PUBCHEM; it is only a guard), and the hidden set's adduct and class mix (the gain lives in core-adduct,
+non-library molecules).
+
+---
+
 # Final candidates after EXP019
 
 Written 2026-10-12 on branch `exp/019-robust-bench-20261012`. Evidence is BENCH v1 (1,135 molecules; LIB 83, POOL 112, PUBCHEM 881, ABSENT 59; halves T and C by
