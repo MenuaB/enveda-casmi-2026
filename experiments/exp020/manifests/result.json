@@ -3,7 +3,7 @@
  "title": "Mirror-first retrieval over the whole same-formula candidate set",
  "branch": "exp/020-mirror-first-20261013",
  "base": "R (exp019-r v1, public .439)",
- "commit": "e88830814ae132cdfbd17481dd30f53195a449d5",
+ "commit": "38997a7c9530584d45b83387440dec6a22f06436",
  "hidden_run_limit": "9 h GPU notebook (competition page, Code Requirements)",
  "part_A": {
   "formula_recall_cv_T": "manifests/formula_score_T.json (full_noR) and formula_k_T.json",
@@ -100,21 +100,39 @@
    "submission": 57150345,
    "utc": "2026-10-13T16:44:42Z",
    "role": "variant (fails half-C rule 3)"
+  },
+  {
+   "candidate": "GF1",
+   "kernel": "menoobedrosian/exp020-gf1",
+   "version": 1,
+   "submission": 57151100,
+   "utc": "2026-10-13T17:13:26Z",
+   "role": "variant (frozen GLACIER retrieval; not read on half C)"
   }
  ],
- "public_scores": {},
- "hidden_run_hours": {},
- "decision": "pending",
+ "public_scores": {
+  "57150200": 0.417,
+  "57150345": 0.415,
+  "57151100": 0.416
+ },
+ "hidden_run_hours": {
+  "57150200": 4.8,
+  "57150345": 6.13,
+  "57151100": 5.48
+ },
+ "decision": "R",
  "resources": {
   "h100_hours_approx": 11,
   "max_gpus_at_once": 4,
-  "disk_gb": 15,
+  "disk_gb": 17,
   "kaggle_versions": [
    "exp020-t4-bench v1",
    "exp020-t4-stage-test v1",
+   "exp020-manifest-check v1",
    "exp020-fp1 v1",
    "exp020-mf1 v1",
-   "exp020-gf1 v1 (if pushed)"
-  ]
+   "exp020-gf1 v1"
+  ],
+  "submissions": 3
  }
 }

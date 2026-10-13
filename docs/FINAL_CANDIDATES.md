@@ -36,12 +36,23 @@ molecules (half T: MF +.111 [+.068, +.160], n = 101); molecules with only [M+NH4
 
 ## Public scores and the picks
 
-PUBLIC_TABLE_PLACEHOLDER
+| Candidate | submission | role | public | guard >= .419 | hidden-run time |
+|---|---:|---|---:|---|---|
+| FP1 | 57150200 | accepted candidate | 0.417 | FAILS (< .419) | ~4.8 h (submission to COMPLETE; polled every 5 min) |
+| MF1 | 57150345 | variant (fails rule 3) | 0.415 | FAILS (< .419) | ~6.1 h (submission to COMPLETE; polled every 5 min) |
+| GF1 | 57151100 | variant (frozen GLACIER retrieval) | 0.416 | FAILS (< .419) | ~5.5 h (submission to COMPLETE; polled every 5 min) |
+| (R, EXP019) | 57114944 | base | 0.439 | | ~4.0 h |
 
-**Decision.** DECISION_PLACEHOLDER
+Hidden-run durations (R ~4.0 h, R+U2 ~6.4 h in EXP019): FP1 ~4.8 h (submission to COMPLETE; polled every 5 min), MF1 ~6.1 h (submission to COMPLETE; polled every 5 min), GF1 ~5.5 h (submission to COMPLETE; polled every 5 min). The T4 test predicts the stage adds ~0.9 h (FP1, CPU only) / ~1.6 h (MF1); the measured excess over R is +0.8 h / +2.1 h / +1.5 h (FP1 / MF1 / GF1), consistent with the stage having run rather than failed open. These are wall-clock times from submission and include queueing, so they are evidence, not proof (the hidden logs are not visible).
 
-**What would change the picks.** Public scores for MF1/GF1 against FP1 (the public split cannot see +.04 on PUBCHEM; it is only a guard), and the hidden set's adduct and class mix (the gain lives in core-adduct,
-non-library molecules).
+**Decision.** **R stays the base.** FP1 passed the half-C numeric rules but its public score 0.417 is below the guard (.419), so the pre-registered guard rejects it. MF1 and GF1 are variants and are not adopted; nothing from EXP020 enters the submission.
+
+**Why the public scores are below BENCH's prediction.** The three hidden runs are .022-.024 below R although BENCH half C predicts a gain for FP and MF; the three are within .002 of each other, so the shared component (the
+formula-restricted fingerprint list as a third engine, or the patched notebook) is the suspect, not the forward model. The hidden logs are not visible and the cause is open: harm on the hidden mix (as EXP018's G2), or a
+patch/environment effect. The discriminating control, the same patched notebook with the stage disabled (`MF_W3 = 0`), is not run; it should score .439 if the patch is neutral. See the report, "Public scores versus half C".
+
+**What would change the picks.** A control run at .439 would put the harm on the third engine under the hidden mix, and a BENCH-side check of the hidden lib_max / adduct mix before any retrieval stage is reused. A control run
+below .439 would put it on the patch or environment, and fixing that could bring FP1 back to the guard. Until then R (`exp019-r` v1, public .439) is the base.
 
 ---
 

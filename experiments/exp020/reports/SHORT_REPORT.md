@@ -1,11 +1,11 @@
 # EXP020 — Mirror-first retrieval over the whole same-formula candidate set
 
-**Verdict (before the public scores).** The plan's bet, *let a forward model choose the candidates*, is only weakly true. A formula-restricted candidate list scored by fingerprint, prior and
-(optionally) the Mirror, added to R as a **third reciprocal-rank fusion engine** and applied to molecules without a strong library match (`lib_max < .7`), raises BENCH's PUBCHEM
-stratum by +.04 to +.06 MRR on half C, no stratum significantly worse. **Most of that gain does not need the Mirror**: the same list ordered by fingerprint + prior only (**FP**) gives
-about 75% of it (+.045 of +.052 on half T) and costs no GPU stage; the Mirror adds about +.007 (n.s.). Pre-registered acceptance on half C: **FP passes all numeric rules**; the Mirror-first
-candidate **MF** passes rules 1-2 but fails rule 3 (LIB −.0176: one list of 17). Both were submitted on the fast path (FP1 as the accepted candidate, MF1 labelled "variant"). Public scores:
-PUBLIC_PLACEHOLDER. R stays the base unless FP1 passes the guard (≥ R − .02 = .419); DECISION_PLACEHOLDER.
+**Verdict. R stays the base; nothing from EXP020 enters the submission.** The plan's bet, *let a forward model choose the candidates*, is only weakly true on BENCH. A formula-restricted candidate list scored by
+fingerprint, prior and (optionally) the Mirror, added to R as a **third reciprocal-rank fusion engine** for molecules without a strong library match (`lib_max < .7`), raises BENCH's PUBCHEM stratum by +.04 to +.06 MRR
+on half C with no stratum significantly worse. **Most of that gain does not need the Mirror**: the same list ordered by fingerprint + prior only (**FP**) gives about 75% of it (+.045 of +.052 on half T) and needs no GPU
+stage; the Mirror adds about +.007 (n.s.). Pre-registered acceptance on half C: **FP passes all numeric rules**; the Mirror-first candidate **MF** passes rules 1-2 but fails rule 3 (LIB −.0176: one list of 17).
+Both were submitted on the fast path (FP1 as the accepted candidate; MF1 and GF1, the frozen-GLACIER retrieval, as variants). **All three scored below the guard (≥ R − .02 = .419): FP1 .417, GF1 .416, MF1 .415 (R .439).**
+Under the pre-registered rule the guard rejects FP1, so R remains the base. The half-C gain did not transfer to the public split; see "Public scores versus half C" below.
 
 **What it does not do.** Half of BENCH's PUBCHEM molecules (those whose spectra are all [M+NH4]+, [M+Na]+, water-loss or formate/chloride adducts) are at MRR ≈ .02 for R and stay there for
 every variant here: FPNet and the Mirror are both uninformative on them, and re-labelling the adduct for the models ([M+NH4]+ → [M+H]+ …) does not repair it. The whole gain sits in the
@@ -84,11 +84,29 @@ rehearsal exposed a missing `import gc` in the stage block (it failed open, as d
 
 | Candidate | kernel | submission | role | public | guard ≥ .419 | hidden-run time |
 |---|---|---:|---|---:|---|---|
-| FP1 | exp020-fp1 v1 | 57150200 | accepted candidate | PUBLIC_FP1 | GUARD_FP1 | TIME_FP1 |
-| MF1 | exp020-mf1 v1 | 57150345 | variant (fails rule 3) | PUBLIC_MF1 | GUARD_MF1 | TIME_MF1 |
-| GF1 | exp020-gf1 | GF1_SUB | variant (frozen GLACIER retrieval) | PUBLIC_GF1 | GUARD_GF1 | TIME_GF1 |
+| FP1 | exp020-fp1 v1 | 57150200 | accepted candidate | 0.417 | FAILS (< .419) | ~4.8 h (submission to COMPLETE; polled every 5 min) |
+| MF1 | exp020-mf1 v1 | 57150345 | variant (fails rule 3) | 0.415 | FAILS (< .419) | ~6.1 h (submission to COMPLETE; polled every 5 min) |
+| GF1 | exp020-gf1 | 57151100 | variant (frozen GLACIER retrieval) | 0.416 | FAILS (< .419) | ~5.5 h (submission to COMPLETE; polled every 5 min) |
 
-The public split (~130 molecules, SE ±.016) cannot see an effect of this size and is only a guard.
+## Public scores versus half C (what the result does and does not say)
+
+BENCH half C predicted a gain (FP +.0389 PUBCHEM MRR, +.0354 over all PUBCHEM molecules); the hidden runs scored **−.022 (FP1), −.023 (GF1), −.024 (MF1)** against R. The three differences are
+almost the same although the three stages differ (CPU fingerprint only, Mirror, GLACIER). That points at what they share: the formula-restricted fingerprint list entering R's fusion as a third engine, or something in the patched
+notebook that is common to all three, not at the forward model.
+
+What can be said:
+- A difference between two runs of nearly the same pipeline is a paired difference: only molecules whose list changed contribute, so the unpaired ±.016 standard error of a single public score (~130 molecules) overstates the noise of
+  a **−.022** drop. I do not read it as noise. It is opposite in sign to the BENCH prediction, and the stage did run (hidden-run times above are 0.8 to 2.1 h longer than R's, close to the T4 prediction of 0.9 h / 1.6 h).
+- On BENCH the changed PUBCHEM molecules gain on average about +.3 MRR each (28 changed of 221 for FP). A public-split loss of this size means the hidden molecules the stage touched behave very differently from BENCH's.
+- This is the same shape as EXP018's G2: a BENCH/SHADOW gain that the hidden score did not show. BENCH's PUBCHEM truths are commercial screening compounds (the popularity and fingerprint evidence is optimistic for them), and the hidden
+  set's adduct, class and library-match mix is unknown. The lib_max < .7 gate was frozen on BENCH; the hidden public split's lib_max distribution is not visible (all 400 visible molecules have lib_max ≥ .988, so the visible commit never exercises the stage).
+
+What cannot be said: which of (a) harm from the third engine on the hidden mix, (b) a difference between the notebook patch and the replay that only appears on hidden data, or (c) something in the stage's behaviour on hidden spectra
+(fail-open on a subset, timing) explains the drop. The hidden logs are not visible, the replay reproduces the notebooks exactly on the 48-molecule rehearsal (48/48 for MF1 and FP1) but that slice is BENCH, not hidden data.
+**The cheapest discriminating experiment (not run; the quota allows 2 more submissions today):** the same patched notebook with the stage disabled (`MF_W3 = 0`, empty third-engine lists). It should score R's .439 if the patch
+and the environment are neutral, and any shortfall would be (b), a patch or environment effect. If it does score .439, (a) is the explanation and BENCH-trained retrieval gating needs a hidden-mix check before use.
+
+The public split cannot select a base on its own (the rule was set that way), and it did not: the accepted candidate failed the guard, so R stays.
 
 ## Limits and what to read with care
 
@@ -98,5 +116,4 @@ BENCH-PUBCHEM truths are commercial screening compounds, so the popularity prior
 
 ## Resources
 
-GPU ≈ 11 H100-h of 30-40 (half-T scoring 4.5, GLACIER 1, half-C scoring 1, runner/ICE/benchmarks 1, rehearsals 3.5); ≤ 4 GPUs at once; disk 15 GB of 150 GB; Kaggle: 5 versions (2 benchmark kernels, FP1, MF1, GF1), quota used by EXP020 ≈ 1,300 s,
-submissions 3 of the day's 5 (+ none refused).
+GPU ≈ 11 H100-h of 30-40 (half-T scoring 4.5, GLACIER 1, half-C scoring 1, runner/ICE/benchmarks 1, rehearsals 3.5); ≤ 4 GPUs at once, none held at the end; disk 17 GB of 150 GB; Kaggle: 6 kernel versions (t4-bench, t4-stage-test, manifest-check, FP1, MF1, GF1), 3 submissions of the day's 5 (none refused); GPU quota used this week 3,694 s of 21,600 s at the last read.

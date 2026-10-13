@@ -54,11 +54,13 @@ def main() -> None:
                     "The public split (~130 molecules, SE +-.016) cannot see an effect of this size, so the choice rests on BENCH; MF1 and GF1 are not adopted (MF1 failed half-C rule 3; GF1 was never read on half C).")
         base = "FP1"
     else:
-        decision = (f"**R stays the base.** FP1 is the accepted candidate but its public score {pub('FP1')} is below the guard (.419) or missing; the guard rejects it. MF1 and GF1 are variants and are not adopted.")
+        why = "had no public score (the run errored)" if fp["public"] is None else f"public score {pub('FP1')} is below the guard (.419)"
+        decision = (f"**R stays the base.** FP1 passed the half-C numeric rules but its {why}, so the pre-registered guard rejects it. MF1 and GF1 are variants and are not adopted; nothing from EXP020 enters the submission.")
         base = "R"
     # duration reading: did the stage run?
-    dur = (f"Hidden-run durations (R ~{R_HOURS:.1f} h, R+U2 ~6.4 h in EXP019): FP1 {hh('FP1')}, MF1 {hh('MF1')}, GF1 {hh('GF1')}. The stage adds ~0.9 h (FP1, CPU only) / ~1.6 h (MF1) on a T4 by the T4 test, so a run no longer "
-           "than R's is the signature of a fail-open; the hidden logs are not visible.")
+    dur = (f"Hidden-run durations (R ~{R_HOURS:.1f} h, R+U2 ~6.4 h in EXP019): FP1 {hh('FP1')}, MF1 {hh('MF1')}, GF1 {hh('GF1')}. The T4 test predicts the stage adds ~0.9 h (FP1, CPU only) / ~1.6 h (MF1); "
+           f"the measured excess over R is {rows['FP1']['hours'] - R_HOURS:+.1f} h / {rows['MF1']['hours'] - R_HOURS:+.1f} h / {rows['GF1']['hours'] - R_HOURS:+.1f} h (FP1 / MF1 / GF1), consistent with the stage having run rather than failed open. "
+           "These are wall-clock times from submission and include queueing, so they are evidence, not proof (the hidden logs are not visible).")
     table = "| Candidate | submission | role | public | guard >= .419 | hidden-run time |\n|---|---:|---|---:|---|---|\n" + "\n".join(
         f"| {c} | {rows[c]['ref']} | {ROLE[c]} | {pub(c)} | {gd(c)} | {hh(c)} |" for c in ("FP1", "MF1", "GF1")) + f"\n| (R, EXP019) | 57114944 | base | {R_PUBLIC:.3f} | | ~4.0 h |"
     public_line = f"FP1 {pub('FP1')}, MF1 {pub('MF1')}, GF1 {pub('GF1')} (R .439)"

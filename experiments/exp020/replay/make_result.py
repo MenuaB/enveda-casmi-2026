@@ -18,6 +18,6 @@ out = {
     "accepted": [n for n in acc if v(n)["numeric_rules_pass"]], "ledger": "manifests/c_ledger.jsonl",
     "runtime": {"t4_bench": "manifests/t4_bench.json", "t4_stage_test": "manifests/t4_stage_test.json", "model": "manifests/runtime_model_T4.json", "stage_budget_s": 9000},
     "submissions": subs, "public_scores": pub, "hidden_run_hours": times, "decision": a.decision,
-    "resources": {"h100_hours_approx": 11, "max_gpus_at_once": 4, "disk_gb": 15, "kaggle_versions": ["exp020-t4-bench v1", "exp020-t4-stage-test v1", "exp020-fp1 v1", "exp020-mf1 v1", "exp020-gf1 v1 (if pushed)"]},
+    "resources": {"h100_hours_approx": 11, "max_gpus_at_once": 4, "disk_gb": 17, "kaggle_versions": ["exp020-t4-bench v1", "exp020-t4-stage-test v1", "exp020-manifest-check v1", "exp020-fp1 v1", "exp020-mf1 v1", "exp020-gf1 v1"], "submissions": 3},
 }
 (M / "result.json").write_text(json.dumps(out, indent=1, default=str) + "\n"); print("written", list(out))
