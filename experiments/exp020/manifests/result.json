@@ -1,0 +1,120 @@
+{
+ "experiment": "EXP020",
+ "title": "Mirror-first retrieval over the whole same-formula candidate set",
+ "branch": "exp/020-mirror-first-20261013",
+ "base": "R (exp019-r v1, public .439)",
+ "commit": "e88830814ae132cdfbd17481dd30f53195a449d5",
+ "hidden_run_limit": "9 h GPU notebook (competition page, Code Requirements)",
+ "part_A": {
+  "formula_recall_cv_T": "manifests/formula_score_T.json (full_noR) and formula_k_T.json",
+  "rule": "posterior >= .99, kmax 3",
+  "recall": {
+   "all": 0.982,
+   "PUBCHEM": 0.98
+  },
+  "k1_recall": 0.917,
+  "leak_fixed": "manifests/leak_check_has_spectra.json"
+ },
+ "part_B": {
+  "table": "manifests/part_b_T_N500_twostep.json",
+  "pubchem_clean_T": {
+   "n": 224,
+   "mirror_first_mrr_nonpool": 0.336,
+   "channel_mrr": 0.273,
+   "diff": 0.063,
+   "ci": [
+    0.034,
+    0.095
+   ],
+   "recall25": [
+    0.442,
+    0.402
+   ]
+  }
+ },
+ "part_C": {
+  "grid": "manifests/c3_grid_T_N1000_ICE.csv",
+  "chosen": "I3 (lib_max<.7) + I2 (w3 1.5, k 25)",
+  "T_pubchem_gain": 0.0514,
+  "ablation_no_forward": 0.0449
+ },
+ "acceptance_half_C": {
+  "MF": {
+   "numeric_rules_pass": false,
+   "pubchem": {
+    "diff": 0.05895616681220396,
+    "hi_clu": 0.0851103295704711,
+    "hi_mol": 0.08364615446770424,
+    "lo_clu": 0.03576892884070764,
+    "lo_mol": 0.03560670052044487,
+    "mrr_a": 0.16627215960985905,
+    "mrr_b": 0.22522832642206303,
+    "n": 221.0,
+    "recall25_a": 0.3167420814479638,
+    "recall25_b": 0.3574660633484163
+   },
+   "lib_diff": -0.01764705882352941,
+   "harm_strata": []
+  },
+  "FP": {
+   "numeric_rules_pass": true,
+   "pubchem": {
+    "diff": 0.03889330483757728,
+    "hi_clu": 0.05815706741846982,
+    "hi_mol": 0.05857596906150133,
+    "lo_clu": 0.02218951486372392,
+    "lo_mol": 0.02125233889314623,
+    "mrr_a": 0.16627215960985905,
+    "mrr_b": 0.20516546444743636,
+    "n": 221.0,
+    "recall25_a": 0.3167420814479638,
+    "recall25_b": 0.3393665158371041
+   },
+   "lib_diff": 0.0,
+   "harm_strata": []
+  }
+ },
+ "accepted": [
+  "FP"
+ ],
+ "ledger": "manifests/c_ledger.jsonl",
+ "runtime": {
+  "t4_bench": "manifests/t4_bench.json",
+  "t4_stage_test": "manifests/t4_stage_test.json",
+  "model": "manifests/runtime_model_T4.json",
+  "stage_budget_s": 9000
+ },
+ "submissions": [
+  {
+   "candidate": "FP1",
+   "kernel": "menoobedrosian/exp020-fp1",
+   "version": 1,
+   "submission": 57150200,
+   "utc": "2026-10-13T16:39:04Z",
+   "role": "primary (half-C accepted)"
+  },
+  {
+   "candidate": "MF1",
+   "kernel": "menoobedrosian/exp020-mf1",
+   "version": 1,
+   "submission": 57150345,
+   "utc": "2026-10-13T16:44:42Z",
+   "role": "variant (fails half-C rule 3)"
+  }
+ ],
+ "public_scores": {},
+ "hidden_run_hours": {},
+ "decision": "pending",
+ "resources": {
+  "h100_hours_approx": 11,
+  "max_gpus_at_once": 4,
+  "disk_gb": 15,
+  "kaggle_versions": [
+   "exp020-t4-bench v1",
+   "exp020-t4-stage-test v1",
+   "exp020-fp1 v1",
+   "exp020-mf1 v1",
+   "exp020-gf1 v1 (if pushed)"
+  ]
+ }
+}
