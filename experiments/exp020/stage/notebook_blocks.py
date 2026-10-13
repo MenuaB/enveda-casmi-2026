@@ -7,7 +7,7 @@ The notebook (R = G1 minus the library gate) is patched in three places, all FAI
 The settings below are the ones frozen on half T (manifests/frozen_T.json, frozen_C_integration.json).
 """
 
-SETTINGS = dict(MF_W3=1.5, MF_K=25, MF_LIB_TAU=0.7, nmax=500, a0=1.0, a=0.5, b=4.0, agg="mean", two_step_x=4000, max_spectra=4, budget_s=10800, group=8, forward=True)
+SETTINGS = dict(MF_W3=1.5, MF_K=25, MF_LIB_TAU=0.7, nmax=500, a0=1.0, a=0.5, b=4.0, agg="mean", two_step_x=4000, max_spectra=4, budget_s=9000, group=8, forward=True, model='mirror')
 
 M1_BLOCK = '''
     # ---- EXP020 M1: Mirror-first candidates (fail-open; settings frozen on half T) ---------------------------------------------------------------------
@@ -44,6 +44,8 @@ M1_BLOCK = '''
                        wheels=os.path.join(os.path.dirname(find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), formula_model='/kaggle/working/mf/formula_model.json', out='/kaggle/working/mf',
                        budget_s=SETTINGS_BUDGET_S, nmax=SETTINGS_NMAX, a0=SETTINGS_A0, a=SETTINGS_A, b=SETTINGS_B, agg=SETTINGS_AGG, two_step_x=SETTINGS_TWO_STEP_X, max_spectra=SETTINGS_MAX_SPECTRA, forward=SETTINGS_FORWARD,
                        workers=max(1, (len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else (os.cpu_count() or 4)) - 1), order='lib_max', max_molecules=0, device='cuda', group=SETTINGS_GROUP, lib_gate=MF_LIB_TAU)
+        if SETTINGS_MODEL == 'glacier':      # variant: frozen MassSpecGym GLACIER as the retrieval forward model ([M+H]+ / [M+Na]+ spectra only), same runner and semantics
+            _mf_cfg.update(runner_ckpt=find('casmi26-glacier/**/glacier.pt'), runner_adducts=['[M+H]+', '[M+Na]+'])
         json.dump(_mf_cfg, open('/kaggle/working/mf/cfg.json', 'w'))
         gc.collect(); torch.cuda.empty_cache()
         _mf_run = subprocess.run([sys.executable, '/kaggle/working/mf/mf_stage.py', '/kaggle/working/mf/cfg.json'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,

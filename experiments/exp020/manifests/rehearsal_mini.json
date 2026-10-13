@@ -1,0 +1,124 @@
+{
+ "MF1": {
+  "run": "mini_mf1_v2",
+  "status": "complete",
+  "wall_s": 2202.275,
+  "notebook_sha256": "b06ce637c25ec5021dfe88ef3882790c54ca84b04779eae076981c84fa22d139",
+  "input": "48-molecule BENCH slice (EXP019 bench_mini), forced full path, H100",
+  "replay_exact": 48,
+  "molecules": 48,
+  "third_engine_molecules": 42,
+  "stage": {
+   "molecules": 42,
+   "prepared": 42,
+   "scored": 42,
+   "failed_open": 0,
+   "not_reached": 0,
+   "total_s": 248.1,
+   "phases": {
+    "logits_s": 31.5,
+    "prep_wait_s": 7.6,
+    "runner_s": 208.5
+   }
+  },
+  "exp020_receipt": {
+   "arm": "MF1",
+   "errors_sample": {},
+   "settings": {
+    "k": 25,
+    "lib_tau": 0.7,
+    "w3": 1.5
+   },
+   "stage": {
+    "a": 0.5,
+    "a0": 1.0,
+    "agg": "mean",
+    "b": 4.0,
+    "budget_s": 10800,
+    "enabled": true,
+    "failed_open": 0,
+    "k": 25,
+    "lib_tau": 0.7,
+    "molecules": 42,
+    "nmax": 500,
+    "not_reached": 0,
+    "phases": {
+     "logits_s": 31.5,
+     "prep_wait_s": 7.6,
+     "runner_s": 208.5
+    },
+    "prepared": 42,
+    "scored": 42,
+    "seconds": 250.1,
+    "stage": "exp020-mf-stage",
+    "started_utc": "2026-10-13T15:52:54Z",
+    "stopped_by_budget": false,
+    "third_engine_molecules": 42,
+    "total_s": 248.1,
+    "w3": 1.5
+   },
+   "third_engine_molecules": 42
+  }
+ },
+ "FP1": {
+  "run": "mini_fp1_v2",
+  "status": "complete",
+  "wall_s": 1916.25,
+  "notebook_sha256": "134f839f747187c1d16eada58dda74637c86f9849eeda65785dab193d4f85bdb",
+  "input": "48-molecule BENCH slice (EXP019 bench_mini), forced full path, H100",
+  "replay_exact": 48,
+  "molecules": 48,
+  "third_engine_molecules": 42,
+  "stage": {
+   "molecules": 42,
+   "prepared": 42,
+   "scored": 42,
+   "failed_open": 0,
+   "not_reached": 0,
+   "total_s": 83.0,
+   "phases": {
+    "logits_s": 31.4,
+    "prep_wait_s": 51.2,
+    "runner_s": 0.0
+   }
+  },
+  "exp020_receipt": {
+   "arm": "FP1",
+   "errors_sample": {},
+   "settings": {
+    "k": 25,
+    "lib_tau": 0.7,
+    "w3": 1.0
+   },
+   "stage": {
+    "a": 0.5,
+    "a0": 1.0,
+    "agg": "mean",
+    "b": 4.0,
+    "budget_s": 10800,
+    "enabled": true,
+    "failed_open": 0,
+    "k": 25,
+    "lib_tau": 0.7,
+    "molecules": 42,
+    "nmax": 500,
+    "not_reached": 0,
+    "phases": {
+     "logits_s": 31.4,
+     "prep_wait_s": 51.2,
+     "runner_s": 0.0
+    },
+    "prepared": 42,
+    "scored": 42,
+    "seconds": 84.9,
+    "stage": "exp020-mf-stage",
+    "started_utc": "2026-10-13T15:52:53Z",
+    "stopped_by_budget": false,
+    "third_engine_molecules": 42,
+    "total_s": 83.0,
+    "w3": 1.0
+   },
+   "third_engine_molecules": 42
+  }
+ }
+}
