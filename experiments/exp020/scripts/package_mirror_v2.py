@@ -25,7 +25,7 @@ def sha(p: Path) -> str:
 
 
 m = json.loads((out / "MANIFEST.json").read_text())
-m.update(name="exp020-mirror-v2", kaggle_id="menoobedrosian/exp020-mirror-v2", built=time.strftime("%Y-%m-%dT%H:%M:%S"),
+m.update(name="exp020-mirror-v2", kaggle_id="menoobedrosian/exp020-mirror-v2", built="2026-10-13",
          derived_from="exp017-mirror-v1 (same checkpoint, same ms_pred subset, same shims, same gl_fuse.py); only gl_runner.py differs (RUNNER_VERSION exp020-mirror-v2: featurisation in a worker pool and cached per canonical SMILES, "
                       "chunk pipelining, --workers / --amp / --cache-size options; scoring semantics unchanged, fp32 default)")
 for rel in list(m["files"]):

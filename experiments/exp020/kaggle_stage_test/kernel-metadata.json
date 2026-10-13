@@ -1,0 +1,21 @@
+{
+  "id": "menoobedrosian/exp020-t4-stage-test",
+  "title": "EXP020 T4 stage test",
+  "code_file": "stage_test.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": ["gpu"],
+  "dataset_sources": [
+    "menoobedrosian/exp020-universe-v1", "menoobedrosian/exp020-mirror-v2", "menoobedrosian/exp020-stage-test",
+    "ahmedberatozer/casmi26-v3-models", "ahmedberatozer/casmi26-v2-pool", "ahmedberatozer/casmi26-iceberg",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313", "metric/rdkit-2026-3-3-wheel"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

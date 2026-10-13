@@ -15,6 +15,7 @@ M1_BLOCK = '''
     MF_RECEIPT = dict(enabled=False)
     MF_W3, MF_K, MF_LIB_TAU = SETTINGS_MF_W3, SETTINGS_MF_K, SETTINGS_MF_LIB_TAU
     try:
+        import gc, hashlib, subprocess, pickle as _mfpk
         _mf_t0 = time.time()
         _mf_u = sorted(set(p.resolve() for p in _INPUT_ROOT.glob('**/exp020-universe-v1') if p.is_dir()))
         _mf_v = sorted(set(p.resolve() for p in _INPUT_ROOT.glob('**/exp020-mirror-v2') if p.is_dir()))
@@ -37,7 +38,6 @@ M1_BLOCK = '''
         os.makedirs('/kaggle/working/mf', exist_ok=True)
         open('/kaggle/working/mf/mf_stage.py', 'w').write(MF_STAGE_SRC)
         open('/kaggle/working/mf/formula_model.json', 'w').write(MF_FORMULA_MODEL)
-        import pickle as _mfpk
         _mfpk.dump(dict(BASE={m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2]) for m in BASE}, PC=PC, ENG=ENG, FORM={}), open('/kaggle/working/mf/dump.pkl', 'wb'))
         _mf_cfg = dict(test=os.path.join(COMP, 'test.parquet'), dump='/kaggle/working/mf/dump.pkl', universe=str(MF_UNIVERSE), fp_bits=os.path.join(POOL_DIR, 'fp_bits.npy'), v3code=V3CODE,
                        v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=str(MF_RUNNER), site='/kaggle/working/ice_site',

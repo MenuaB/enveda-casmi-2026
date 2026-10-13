@@ -1,0 +1,45 @@
+{
+ "kernel": "menoobedrosian/exp020-t4-stage-test v1 (Tesla T4, 4 vCPU, python 3.13, RDKit 2026.03.3 main + 2025.03.6 forward site)",
+ "inputs": "16 BENCH molecules (43 spectra), N_max 500, two-step X 4000, <= 4 spectra, runner exp020-mirror-v2 (v3 of the dataset), 3 featurisation workers",
+ "receipt": {
+  "stage": "exp020-mf-stage",
+  "started_utc": "2026-10-13T15:41:19Z",
+  "budget_s": 3000,
+  "nmax": 500,
+  "a0": 1.0,
+  "a": 0.5,
+  "b": 4.0,
+  "agg": "mean",
+  "molecules": 16,
+  "prepared": 16,
+  "scored": 16,
+  "failed_open": 0,
+  "not_reached": 0,
+  "errors": {},
+  "phases": {
+   "logits_s": 14.9,
+   "prep_wait_s": 42.5,
+   "runner_s": 182.5
+  },
+  "stopped_by_budget": false,
+  "total_s": 240.3
+ },
+ "summary": {
+  "total_s": 250.8,
+  "stage_s": 242.8,
+  "python": "3.13.15 (main, Aug  6 2026, 11:06:22) [GCC 13.3.0]",
+  "cpus": 4
+ },
+ "per_molecule_s_total": 14.1,
+ "runner_group_meta": {
+  "n_pred": 9000,
+  "t_gpu": 45.54,
+  "t_wait_features": 18.07,
+  "pred_per_s": 179.9
+ },
+ "extrapolation_400_molecules": {
+  "mf_forward_stage_h": 1.62,
+  "note": "all 400 ungated; the lib_max < .7 gate removes library-confident molecules; fp-first (no forward) is CPU-only: ~8 s/molecule (prep wait 42.5 s for 16) -> ~0.9 h"
+ },
+ "reading": "The stage runs unchanged on the Kaggle T4 (python 3.13): 240 s for 16 molecules, 14 s per molecule at N_max 500 -> ~1.6 h for 400 molecules; R's own hidden run is ~4.0 h (R+U2 6.4 h), the limit is 9 h."
+}

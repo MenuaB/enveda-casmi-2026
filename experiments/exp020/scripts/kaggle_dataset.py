@@ -29,11 +29,19 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("create")
     c.add_argument("folder", type=Path)
+    v = sub.add_parser("version")
+    v.add_argument("folder", type=Path)
+    v.add_argument("--notes", required=True)
     s = sub.add_parser("status")
     s.add_argument("slug")
     a = ap.parse_args()
     api = KaggleApi()
     api.authenticate()
+    if a.cmd == "version":
+        meta = json.loads((a.folder / "dataset-metadata.json").read_text())
+        resp = api.dataset_create_version(str(a.folder), a.notes, quiet=True, convert_to_csv=False, delete_old_versions=False, dir_mode="zip")
+        log("dataset_version", slug=meta["id"], notes=a.notes, response=str(resp)[:400])
+        return 0
     if a.cmd == "create":
         meta = json.loads((a.folder / "dataset-metadata.json").read_text())
         resp = api.dataset_create_new(str(a.folder), public=False, quiet=True, convert_to_csv=False, dir_mode="zip")
