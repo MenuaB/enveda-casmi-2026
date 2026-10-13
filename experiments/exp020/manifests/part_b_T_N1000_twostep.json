@@ -1,0 +1,77 @@
+{
+ "recipe": {
+  "tag": "mirror_T10k",
+  "a": 0.5,
+  "b": 4.0,
+  "agg": "mean",
+  "n": 1000,
+  "two_step_x": 4000,
+  "out": "experiments/exp020/manifests/part_b_T_N1000_twostep.json"
+ },
+ "table": [
+  {
+   "stratum": "LIB",
+   "n": 18,
+   "truth_in_scored_set": 1.0,
+   "recall25_mirror_first": 1.0,
+   "recall100_mirror_first": 1.0,
+   "mrr_mirror_first_all": 0.731125356125356,
+   "mrr_mirror_first_nonpool": 0.0,
+   "recall25_nonpool": 0.0,
+   "mrr_channel": 0.0,
+   "recall25_channel": 0.0,
+   "diff_nonpool_vs_channel": 0.0,
+   "ci_lo": 0.0,
+   "ci_hi": 0.0,
+   "molecules_without_forward_score": 0
+  },
+  {
+   "stratum": "POOL",
+   "n": 11,
+   "truth_in_scored_set": 1.0,
+   "recall25_mirror_first": 0.9090909090909091,
+   "recall100_mirror_first": 0.9090909090909091,
+   "mrr_mirror_first_all": 0.6076839826839827,
+   "mrr_mirror_first_nonpool": 0.0,
+   "recall25_nonpool": 0.0,
+   "mrr_channel": 0.0,
+   "recall25_channel": 0.0,
+   "diff_nonpool_vs_channel": 0.0,
+   "ci_lo": 0.0,
+   "ci_hi": 0.0,
+   "molecules_without_forward_score": 0
+  },
+  {
+   "stratum": "PUBCHEM",
+   "n": 224,
+   "truth_in_scored_set": 0.6026785714285714,
+   "recall25_mirror_first": 0.4419642857142857,
+   "recall100_mirror_first": 0.48214285714285715,
+   "mrr_mirror_first_all": 0.32572942714635256,
+   "mrr_mirror_first_nonpool": 0.3340017578177516,
+   "recall25_nonpool": 0.4419642857142857,
+   "mrr_channel": 0.2730994076355612,
+   "recall25_channel": 0.4017857142857143,
+   "diff_nonpool_vs_channel": 0.060902350182190416,
+   "ci_lo": 0.03180527650247509,
+   "ci_hi": 0.09106621145040691,
+   "molecules_without_forward_score": 23
+  },
+  {
+   "stratum": "ABSENT",
+   "n": 19,
+   "truth_in_scored_set": 0.0,
+   "recall25_mirror_first": 0.0,
+   "recall100_mirror_first": 0.0,
+   "mrr_mirror_first_all": 0.0,
+   "mrr_mirror_first_nonpool": 0.0,
+   "recall25_nonpool": 0.0,
+   "mrr_channel": 0.0,
+   "recall25_channel": 0.0,
+   "diff_nonpool_vs_channel": 0.0,
+   "ci_lo": 0.0,
+   "ci_hi": 0.0,
+   "molecules_without_forward_score": 9
+  }
+ ]
+}

@@ -34,6 +34,13 @@ def z(x: np.ndarray) -> np.ndarray:
     return np.nan_to_num(out, nan=-10.0)
 
 
+def order_candidates_two_step(d: pd.DataFrame, x: int, a0: float) -> np.ndarray:
+    s1 = z(d["fp1"].to_numpy(float)) + a0 * z(d["pop"].to_numpy(float))
+    top = np.argsort(-s1, kind="stable")[:x]
+    s2 = z(d["fz"].to_numpy(float)[top]) + a0 * z(d["pop"].to_numpy(float)[top])
+    return top[np.argsort(-s2, kind="stable")]
+
+
 def order_candidates(d: pd.DataFrame, pre: str, a0: float, c: float = 0.0) -> np.ndarray:
     s = z(d[pre].to_numpy(float)) + a0 * z(d["pop"].to_numpy(float)) + c * d["lpf"].to_numpy(float)
     return np.argsort(-s, kind="stable")
@@ -48,6 +55,7 @@ def main() -> None:
     ap.add_argument("--nmax", type=int, default=10000)
     ap.add_argument("--a0", type=float, default=1.0)
     ap.add_argument("--pre", default="fz", choices=("fz", "fp1"))
+    ap.add_argument("--two-step-x", type=int, default=0, help="deployed preselection: ECFP4-only score + prior over all formula candidates -> top x, then the full fingerprint score + prior -> N_max")
     ap.add_argument("--cf", type=float, default=0.0, help="weight of the log posterior of the candidate's formula in the preselection score")
     ap.add_argument("--model", default="mirror", choices=("mirror", "glacier"))
     ap.add_argument("--tag", required=True)
@@ -116,7 +124,7 @@ def main() -> None:
             if (C.D20 / f"cand/mol/{m}.parquet").exists() is False:
                 continue
             d = pd.read_parquet(C.D20 / f"cand/mol/{m}.parquet", columns=["smiles", "fz", "fp1", "pop", "lpf"])
-            pos = order_candidates(d, a.pre, a.a0, a.cf)[: a.nmax]
+            pos = (order_candidates_two_step(d, a.two_step_x, a.a0) if a.two_step_x else order_candidates(d, a.pre, a.a0, a.cf))[: a.nmax]
             smis = d.smiles.to_numpy()[pos].tolist()
             sub = te[(te.molecule_id == m) & te.adduct.isin(allowed)]
             sids = []

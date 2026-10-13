@@ -7,7 +7,7 @@ keeps R's lists) and is counted in the receipt; the script never raises out of m
 
     python mf_stage.py CONFIG.json
 CONFIG keys (paths are absolute): test, dump (pickle: BASE, PC, ENG), universe, fp_bits, v3code, probe_core, runner_pkg, site, wheels, formula_model, out, budget_s, nmax, a0, b, agg,
-workers, order ("lib_max"|"input"), max_molecules (0 = all), device, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
+workers, order ("lib_max"|"input"), max_molecules (0 = all), device, two_step_x, lib_gate, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
 Labels are never read; BENCH truths are never an input.
 """
 from __future__ import annotations
@@ -265,14 +265,34 @@ def prepare(mid: str):
         if z_ is None:
             return dict(mid=mid, error="no logits")
         bits = _G["bits"]
-        fz = np.full(len(rows), -np.inf, np.float32)
-        for i, sm in enumerate(smis):
-            fp = chem.raw_fingerprint(sm)
-            if fp is not None:
-                fz[i] = float((fp[bits].astype(np.float32) * z_).sum())
         pop = np.asarray(U.pop[rows]).astype(float)
-        pre = z(fz.astype(float)) + cfg["a0"] * z(pop)
-        top = np.argsort(-pre, kind="stable")[: cfg["nmax"]]
+        sel_e = np.flatnonzero(bits < 4096)
+        raw_e = bits[sel_e]
+        z_e = z_[sel_e]
+        X = int(cfg.get("two_step_x") or 0)
+        fz = np.full(len(rows), -np.inf, np.float32)
+        if X and len(rows) > X:
+            # deployed two-step preselection: step 1 = ECFP4-only fingerprint score + prior over ALL formula candidates, top X; step 2 = full fingerprint score + prior within those X
+            Chem = chem._rdkit()["Chem"]; gen = chem._fp_gens()["ecfp4"]
+            fp1 = np.full(len(rows), -np.inf, np.float32)
+            for i, sm in enumerate(smis):
+                m = Chem.MolFromSmiles(sm)
+                if m is not None:
+                    fp1[i] = float((gen.GetFingerprintAsNumPy(m)[raw_e].astype(np.float32) * z_e).sum())
+            top1 = np.argsort(-(z(fp1.astype(float)) + cfg["a0"] * z(pop)), kind="stable")[:X]
+            for i in top1:
+                fp = chem.raw_fingerprint(smis[i])
+                if fp is not None:
+                    fz[i] = float((fp[bits].astype(np.float32) * z_).sum())
+            s2 = z(fz[top1].astype(float)) + cfg["a0"] * z(pop[top1])
+            top = top1[np.argsort(-s2, kind="stable")][: cfg["nmax"]]
+        else:
+            for i, sm in enumerate(smis):
+                fp = chem.raw_fingerprint(sm)
+                if fp is not None:
+                    fz[i] = float((fp[bits].astype(np.float32) * z_).sum())
+            pre = z(fz.astype(float)) + cfg["a0"] * z(pop)
+            top = np.argsort(-pre, kind="stable")[: cfg["nmax"]]
         flg = np.asarray(U.flags[rows])
         return dict(mid=mid, smiles=[smis[i] for i in top], fz=fz[top], pop=pop[top].astype(np.float32), in_pool=((flg[top] & FLAG_POOL) > 0), n_formulas=int(k), n_candidates=int(len(rows)),
                     formulas=sel.formula.tolist(), secs=round(time.time() - t0, 2))
@@ -403,6 +423,8 @@ def main(cfg: dict) -> dict:
         mids = sorted(spectra)
         if cfg.get("order") == "lib_max":
             mids = sorted(mids, key=lambda m: (base.get(m) or [None, None, 1.0])[2])
+        if cfg.get("lib_gate") is not None:        # library-confident molecules (lib_max >= gate) are left to R: no candidates, no GPU time
+            mids = [m for m in mids if (base.get(m) or [None, None, 0.0])[2] < cfg["lib_gate"]]
         if cfg.get("max_molecules"):
             mids = mids[: cfg["max_molecules"]]
         receipt["molecules"] = len(mids)

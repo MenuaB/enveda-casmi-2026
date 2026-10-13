@@ -159,3 +159,30 @@ def run_i4(state, R, mf: dict, rule, only: set | None = None, ice_extra: dict | 
     lists, stats, _ = F20.replay20(st, S, R)
     stats["u2"] = dict(hook.stats)
     return lists, stats
+
+
+def guard_insertions(lists_i: dict, lists_r: dict, R, k_ins: int, fwd: dict | None = None, min_fwd: float | None = None) -> dict:
+    """I4 guardrail on top of an integration (I2 / I3): at most `k_ins` structures that R's own list does not hold may enter the 25-long list (the first ones in the integration's order,
+    optionally only those with Mirror forward score >= min_fwd); every other new entry is dropped and the list is back-filled from R's list in R's order."""
+    out = {}
+    for mid, li in lists_i.items():
+        lr = lists_r.get(mid, [])
+        rk = {R.sk(s) or s for s in lr}
+        kept, n_new = [], 0
+        for s in li:
+            k = R.sk(s) or s
+            if k in rk:
+                kept.append(s)
+            else:
+                ok = n_new < k_ins and (min_fwd is None or ((fwd or {}).get(mid, {}).get(s) is not None and fwd[mid][s] >= min_fwd))
+                if ok:
+                    kept.append(s); n_new += 1
+        seen = {R.sk(s) or s for s in kept}
+        for s in lr:
+            if len(kept) >= 25:
+                break
+            k = R.sk(s) or s
+            if k not in seen:
+                kept.append(s); seen.add(k)
+        out[mid] = kept[:25] if kept else ["CCO"]
+    return out

@@ -51,7 +51,18 @@ def two_step_order(d_all: pd.DataFrame, x: int, a0: float = 1.0) -> np.ndarray:
     return top[np.argsort(-s2, kind="stable")]
 
 
-def load_molecule(mid: str, tag: str, two_step_x: int = 0) -> pd.DataFrame | None:
+ADDUCT_PRIORITY = {"[M+H]+": 0, "[M+NH4]+": 1, "[M-H]-": 2, "[M+Na]+": 3, "[M-H2O+H]+": 4, "[M+K]+": 5, "[M+Cl]-": 6, "[M]+": 7}
+_ADD = {}
+
+
+def spectrum_adducts() -> dict:
+    if not _ADD:
+        te = pd.read_parquet(C.BENCH / "test.parquet", columns=["molecule_id", "spectrum_id", "adduct"])
+        _ADD.update({(str(r.molecule_id), str(r.spectrum_id)): r.adduct for r in te.itertuples()})
+    return _ADD
+
+
+def load_molecule(mid: str, tag: str, two_step_x: int = 0, max_spectra: int = 0) -> pd.DataFrame | None:
     f = C.D20 / "scores" / tag / f"{mid}.npz"
     if not f.exists():
         return None
@@ -59,6 +70,12 @@ def load_molecule(mid: str, tag: str, two_step_x: int = 0) -> pd.DataFrame | Non
     d_all = pd.read_parquet(C.D20 / f"cand/mol/{mid}.parquet", columns=["key", "smiles", "in_pool", "fz", "fp1", "pop", "in_train"])
     pos = s["pos"]
     S = s["S"]
+    if max_spectra and S.ndim == 2 and S.shape[1] > max_spectra:
+        # the deployed stage scores at most `max_spectra` spectra per molecule, chosen by adduct priority then spectrum order (stage/mf_stage.py::spectrum_items)
+        add = spectrum_adducts()
+        sids = [str(x) for x in s["spectrum_ids"]]
+        order = sorted(range(len(sids)), key=lambda j: (ADDUCT_PRIORITY.get(add[(mid, sids[j])], 9), j))[:max_spectra]
+        S = S[:, sorted(order)]
     if two_step_x:
         # emulate the deployed two-step preselection on the scored set: keep the candidates of the two-step order that carry scores (pos = full-fingerprint order, top 10k)
         order = two_step_order(d_all, two_step_x)

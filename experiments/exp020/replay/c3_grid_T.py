@@ -33,6 +33,8 @@ def main() -> None:
     ap.add_argument("--b", type=float, default=3.0)
     ap.add_argument("--agg", default="mean")
     ap.add_argument("--n", type=int, default=1000)
+    ap.add_argument("--two-step-x", type=int, default=0)
+    ap.add_argument("--max-spectra", type=int, default=0)
     ap.add_argument("--ice-extra", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--quick", action="store_true")
@@ -40,7 +42,7 @@ def main() -> None:
     ids, sc, raw, state = S20.load()
     lab = EV.load_labels()
     labT = lab[lab.half == "T"]
-    mf = MFL.mf_state(a.tag, labT.molecule_id.tolist(), a.a, a.b, a.agg, a.n)
+    mf = MFL.mf_state(a.tag, labT.molecule_id.tolist(), a.a, a.b, a.agg, a.n, a.two_step_x, a.max_spectra)
     pop = labT[labT.molecule_id.isin(mf) & ~labT.mirror_seen].reset_index(drop=True)
     pm = pop.molecule_id.tolist()
     mf = {m: mf[m] for m in pm}

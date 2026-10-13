@@ -39,10 +39,10 @@ def mf_one(d: pd.DataFrame, a: float, b: float, agg: str, n: int, k_all: int = K
     return out
 
 
-def mf_state(tag: str, mids, a: float, b: float, agg: str, n: int) -> dict:
+def mf_state(tag: str, mids, a: float, b: float, agg: str, n: int, two_step_x: int = 0, max_spectra: int = 0) -> dict:
     out = {}
     for m in mids:
-        d = B5.load_molecule(m, tag)
+        d = B5.load_molecule(m, tag, two_step_x, max_spectra)
         if d is None:
             continue
         r = mf_one(d, a, b, agg, n)
