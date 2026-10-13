@@ -80,16 +80,31 @@ def add_ice(state, ice_extra: dict | None):
     state.ice = d
 
 
+def restrict(st, mids):
+    """limit the replay to a molecule subset (per-molecule independent: lists equal those of a full replay)."""
+    if mids is not None:
+        keep = set(mids)
+        st.mids = [m for m in st.mids if m in keep]
+    return st
+
+
+def base_lists(state, R, mids=None):
+    import copy as _copy
+    st = restrict(_copy.copy(state), mids)
+    return F20.replay20(st, r_settings(), R)[0]
+
+
 def mf_for(mf: dict, mids) -> dict:
     return {m: mf[m] for m in mids if m in mf}
 
 
-def run_i1(state, R, mf: dict, keep_stage1: bool = True, only: set | None = None, S=None, ice_extra: dict | None = None):
+def run_i1(state, R, mf: dict, keep_stage1: bool = True, only: set | None = None, S=None, ice_extra: dict | None = None, mids=None):
     sel = {m: v["nonpool"] for m, v in mf.items() if v.get("nonpool", {}).get("smiles") and (only is None or m in only)}
     fwd = {m: mf[m]["fwd"] for m in sel}
     st = F20.replace_pubchem(state, sel, fwd)
     alias_scores(st, {m: v["smiles"] for m, v in sel.items()}, R)
     add_ice(st, ice_extra)
+    restrict(st, mids)
     if not keep_stage1:
         for m in sel:
             p = st.pc_pre.get(m)
@@ -99,7 +114,7 @@ def run_i1(state, R, mf: dict, keep_stage1: bool = True, only: set | None = None
     return lists, stats
 
 
-def run_i2(state, R, mf: dict, w3: float, k: int = 25, only: set | None = None, use_all: bool = True, ice_extra: dict | None = None):
+def run_i2(state, R, mf: dict, w3: float, k: int = 25, only: set | None = None, use_all: bool = True, ice_extra: dict | None = None, mids=None):
     S = r_settings(eng3_w=w3, eng3_k=k)
     eng3, fwd = {}, {}
     for m, v in mf.items():
@@ -113,11 +128,12 @@ def run_i2(state, R, mf: dict, w3: float, k: int = 25, only: set | None = None, 
     st = F20.replace_pubchem(state, {}, fwd)
     alias_scores(st, {m: list(eng3[m][0]) for m in eng3}, R)
     add_ice(st, ice_extra)
+    restrict(st, mids)
     lists, stats, _ = F20.replay20(st, S, R)
     return lists, stats
 
 
-def run_i4(state, R, mf: dict, rule, only: set | None = None, ice_extra: dict | None = None, base_i: str = "R"):
+def run_i4(state, R, mf: dict, rule, only: set | None = None, ice_extra: dict | None = None, base_i: str = "R", mids=None):
     """I4: U2-style guarded insertion of Mirror-first candidates into R's stage-2 list. rule: exp019 u2.Rule (gate on lib_max, c_max confidence cap on the best pool Mirror score, tau
     absolute forward floor, delta margin over max(best pool, best channel-top-25 forward score), k insertions, placement after rank 1)."""
     sys.path.insert(0, str(HERE.parents[1] / "exp019/replay"))
@@ -127,6 +143,7 @@ def run_i4(state, R, mf: dict, rule, only: set | None = None, ice_extra: dict | 
     st = F20.replace_pubchem(state, {}, fwd)
     alias_scores(st, {m: list(v["nonpool"]["smiles"]) for m, v in sel.items()}, R)
     add_ice(st, ice_extra)
+    restrict(st, mids)
     lib_max = {m: t[2] for m, t in state.base_pre.items()}
     ctx_fwd = {}
     for m in sel:

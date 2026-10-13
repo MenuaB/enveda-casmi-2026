@@ -1,0 +1,89 @@
+{
+ "assumptions": {
+  "gpu_rate": 230.0,
+  "feat_ms": 28.0,
+  "fp_ms": 4.5,
+  "cores": 3.5,
+  "molecules": 400,
+  "spectra": 3.5,
+  "r_hours": 4.0,
+  "r_hours_worst": 4.5
+ },
+ "rows": [
+  {
+   "N_max": 250,
+   "mean_candidates_scored": 248.66288308740067,
+   "jobs_M": 0.3481280363223609,
+   "gpu_h": 0.42044448831203013,
+   "cpu_h": 1.4723437111507487,
+   "stage_h": 1.726528601156694,
+   "total_h_with_R4": 5.726528601156694,
+   "total_h_with_R45": 6.226528601156694,
+   "p90_jobs_M": 0.35,
+   "under_limit_by_1h": true
+  },
+  {
+   "N_max": 500,
+   "mean_candidates_scored": 495.6503972758229,
+   "jobs_M": 0.693910556186152,
+   "gpu_h": 0.8380562272779614,
+   "cpu_h": 1.6918881682071238,
+   "stage_h": 1.9790047267715256,
+   "total_h_with_R4": 5.979004726771525,
+   "total_h_with_R45": 6.479004726771525,
+   "p90_jobs_M": 0.7,
+   "under_limit_by_1h": true
+  },
+  {
+   "N_max": 750,
+   "mean_candidates_scored": 741.560726447219,
+   "jobs_M": 1.0381850170261067,
+   "gpu_h": 1.2538466389204188,
+   "cpu_h": 1.9104751274705873,
+   "stage_h": 2.230379729924509,
+   "total_h_with_R4": 6.230379729924509,
+   "total_h_with_R45": 6.730379729924509,
+   "p90_jobs_M": 1.05,
+   "under_limit_by_1h": true
+  },
+  {
+   "N_max": 1000,
+   "mean_candidates_scored": 984.3620885357549,
+   "jobs_M": 1.3781069239500567,
+   "gpu_h": 1.6643803429348512,
+   "cpu_h": 2.1262985604381743,
+   "stage_h": 2.478576677837234,
+   "total_h_with_R4": 6.478576677837234,
+   "total_h_with_R45": 6.978576677837234,
+   "p90_jobs_M": 1.4,
+   "under_limit_by_1h": true
+  },
+  {
+   "N_max": 1500,
+   "mean_candidates_scored": 1461.0249716231556,
+   "jobs_M": 2.045434960272418,
+   "gpu_h": 2.4703320776236932,
+   "cpu_h": 2.5499989009603086,
+   "stage_h": 2.965832069437688,
+   "total_h_with_R4": 6.965832069437688,
+   "total_h_with_R45": 7.465832069437688,
+   "p90_jobs_M": 2.1,
+   "under_limit_by_1h": true
+  },
+  {
+   "N_max": 2000,
+   "mean_candidates_scored": 1923.0249716231556,
+   "jobs_M": 2.692234960272418,
+   "gpu_h": 3.2514914979135483,
+   "cpu_h": 2.9606655676269753,
+   "stage_h": 3.7725485559339136,
+   "total_h_with_R4": 7.772548555933914,
+   "total_h_with_R45": 8.272548555933913,
+   "p90_jobs_M": 2.8,
+   "under_limit_by_1h": false
+  }
+ ],
+ "limit_h": 9.0,
+ "margin_h": 1.0,
+ "note": "GPU rate from the T4 benchmark (manifests/t4_bench.json); CPU costs extrapolated from local H100-host measurements x2.5 for the Kaggle vCPUs; to be replaced by the rehearsal measurement"
+}

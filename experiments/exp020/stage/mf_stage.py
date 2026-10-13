@@ -7,7 +7,7 @@ keeps R's lists) and is counted in the receipt; the script never raises out of m
 
     python mf_stage.py CONFIG.json
 CONFIG keys (paths are absolute): test, dump (pickle: BASE, PC, ENG), universe, fp_bits, v3code, probe_core, runner_pkg, site, wheels, formula_model, out, budget_s, nmax, a0, b, agg,
-workers, order ("lib_max"|"input"), max_molecules (0 = all), device.
+workers, order ("lib_max"|"input"), max_molecules (0 = all), device, max_spectra (Mirror-scored spectra per molecule, default 4), group (molecules per runner call).
 Labels are never read; BENCH truths are never an input.
 """
 from __future__ import annotations
@@ -281,12 +281,20 @@ def prepare(mid: str):
 
 
 # ------------------------------------------------------------------------------------------------------------- phase B (runner)
-def spectrum_items(te: pd.DataFrame, prep: dict):
+ADDUCT_PRIORITY = {"[M+H]+": 0, "[M+NH4]+": 1, "[M-H]-": 2, "[M+Na]+": 3, "[M-H2O+H]+": 4, "[M+K]+": 5, "[M+Cl]-": 6, "[M]+": 7}
+
+
+def spectrum_items(te: pd.DataFrame, prep: dict, max_spectra: int = 4):
+    """one runner item per (molecule, spectrum); at most `max_spectra` Mirror-supported spectra per molecule, chosen by adduct priority then spectrum order (deterministic)."""
     items, sids = [], {}
-    for r in te.itertuples(index=False):
+    te = te[te.adduct.isin(MIRROR_ADDUCTS)].copy()
+    te["_pri"] = te.adduct.map(ADDUCT_PRIORITY).fillna(9)
+    te["_ord"] = np.arange(len(te))
+    te = te.sort_values(["molecule_id", "_pri", "_ord"], kind="mergesort").groupby("molecule_id", sort=False).head(max_spectra) if max_spectra else te
+    for r in te.sort_values("_ord").itertuples(index=False):
         mid = str(r.molecule_id)
         p = prep.get(mid)
-        if p is None or "smiles" not in p or r.adduct not in MIRROR_ADDUCTS:
+        if p is None or "smiles" not in p:
             continue
         sp = dict(mz=[float(x) for x in r.ms2_mzs], it=[float(x) for x in r.ms2_normalized_intensities], prec=float(r.precursor_mz), adduct=r.adduct, mode=r.ionization_mode,
                   instrument=r.instrument_type, ce_ev=[float(x) for x in r.collision_energy_ev] if r.collision_energy_ev is not None else None,
@@ -428,7 +436,7 @@ def main(cfg: dict) -> dict:
                         stopped = True
                         break
                     pr = {b_["mid"]: b_ for b_ in batch}
-                    items, sids = spectrum_items(te[te.molecule_id.astype(str).isin(pr)], pr)
+                    items, sids = spectrum_items(te[te.molecule_id.astype(str).isin(list(pr))], pr, cfg.get("max_spectra", 4))
                     t = time.time()
                     scores, meta, tail = run_runner(cfg, items, out_dir / "work", deadline - time.time() - 10)
                     t_run += time.time() - t

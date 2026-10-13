@@ -43,15 +43,30 @@ def z_nan(x: np.ndarray) -> np.ndarray:
     return out
 
 
-def load_molecule(mid: str, tag: str) -> pd.DataFrame | None:
+def two_step_order(d_all: pd.DataFrame, x: int, a0: float = 1.0) -> np.ndarray:
+    """deployed preselection: step 1 = ECFP4-only score + prior over ALL formula candidates -> top x; step 2 = full fingerprint score + prior within those x. -> candidate positions, best first."""
+    s1 = z(d_all["fp1"].to_numpy(float)) + a0 * z(d_all["pop"].to_numpy(float))
+    top = np.argsort(-s1, kind="stable")[:x]
+    s2 = z(d_all["fz"].to_numpy(float)[top]) + a0 * z(d_all["pop"].to_numpy(float)[top])
+    return top[np.argsort(-s2, kind="stable")]
+
+
+def load_molecule(mid: str, tag: str, two_step_x: int = 0) -> pd.DataFrame | None:
     f = C.D20 / "scores" / tag / f"{mid}.npz"
     if not f.exists():
         return None
     s = np.load(f, allow_pickle=False)
-    d = pd.read_parquet(C.D20 / f"cand/mol/{mid}.parquet", columns=["key", "smiles", "in_pool", "fz", "fp1", "pop", "in_train"])
+    d_all = pd.read_parquet(C.D20 / f"cand/mol/{mid}.parquet", columns=["key", "smiles", "in_pool", "fz", "fp1", "pop", "in_train"])
     pos = s["pos"]
-    d = d.iloc[pos].reset_index(drop=True)
     S = s["S"]
+    if two_step_x:
+        # emulate the deployed two-step preselection on the scored set: keep the candidates of the two-step order that carry scores (pos = full-fingerprint order, top 10k)
+        order = two_step_order(d_all, two_step_x)
+        where = {int(p): j for j, p in enumerate(pos)}
+        keep = [(i, where[int(c)]) for i, c in enumerate(order) if int(c) in where]
+        pos = np.array([int(order[i]) for i, _ in keep], dtype=int)
+        S = S[[j for _, j in keep]] if S.size else S
+    d = d_all.iloc[pos].reset_index(drop=True)
     d["fwd_mean"] = np.nanmean(S, axis=1) if S.size else np.nan
     d["fwd_max"] = np.nanmax(S, axis=1) if S.size else np.nan
     if S.size:
