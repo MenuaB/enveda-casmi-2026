@@ -1,0 +1,3 @@
+{"id": "menoobedrosian/exp020-manifest-check", "title": "EXP020 manifest check", "code_file": "manifest_check.py", "language": "python", "kernel_type": "script",
+ "is_private": true, "enable_gpu": false, "enable_tpu": false, "enable_internet": false, "keywords": [], "dataset_sources": ["menoobedrosian/exp020-universe-v1", "menoobedrosian/exp020-mirror-v2"],
+ "kernel_sources": [], "competition_sources": [], "model_sources": []}

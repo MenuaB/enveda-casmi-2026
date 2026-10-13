@@ -1,0 +1,12 @@
+{
+ "exp020-universe-v1": {
+  "manifest_sha_ok": true,
+  "manifest_sha": "22609aa0c2711ed78ffb121171a58ed4c233795cd77ca0f3c42ca7823b78a895",
+  "bad": []
+ },
+ "exp020-mirror-v2": {
+  "manifest_sha_ok": true,
+  "manifest_sha": "0f6dc57f2760c43b782ef6f8414b7c20421e40a9010a9ba3e7e86767dfa8c16b",
+  "bad": []
+ }
+}
