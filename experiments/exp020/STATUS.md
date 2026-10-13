@@ -1,6 +1,6 @@
 # EXP020 status (kept current)
 
-Updated 2026-10-13 ~16:15 UTC. Branch `exp/020-mirror-first-20261013` (worktree `wt-exp020`). Plan: [PLAN.md](PLAN.md). Base: R (`exp019-r` v1, public .439).
+Updated 2026-10-13 ~17:15 UTC. Branch `exp/020-mirror-first-20261013` (worktree `wt-exp020`). Plan: [PLAN.md](PLAN.md). Base: R (`exp019-r` v1, public .439).
 
 | Part | State |
 |---|---|
@@ -10,6 +10,6 @@ Updated 2026-10-13 ~16:15 UTC. Branch `exp/020-mirror-first-20261013` (worktree 
 | C integration | **frozen on half T** (manifests/frozen_C_integration.json): I1 ~0, I2 +.04..+.09 PUBCHEM but LIB -.09, I3 (lib_max < .7) + I2 (w 1.5, k 25): PUBCHEM +.052 [+.031, +.076], LIB 0, POOL -.009; I4 guards no better. Ablation: the same list WITHOUT forward evidence gives +.045, so most of the gain is the formula-restricted fingerprint list; the Mirror adds ~+.007 (GLACIER +.017, n.s.). |
 | C half-C acceptance | **done (once per candidate, ledgered)**, Mirror-clean molecules: **FP** PUBCHEM +.0389 [+.0213, +.0586] (n = 221), recall@25 .317 -> .339, LIB 0, no stratum harmed: **all numeric rules pass (accepted)**. **MF** PUBCHEM +.0590 [+.0356, +.0836], LIB -.0176 (one list of 17): fails rule 3 -> submitted only as a labelled variant. All molecules: MF +.047 / FP +.035; Mirror-seen: +.035 / +.032. Gain sits in the core-adduct molecules ([M+H]+/[M-H]-); NH4 / water-loss molecules (~50% of BENCH-PUBCHEM) stay at ~0 for R and for both (adduct remap does not help: manifests/adduct_remap_negative.json). |
 | D runtime / limit | limit **9 h** GPU notebook; R ~4.0 h. Kaggle T4 stage test (python 3.13): 16 molecules in 240 s, 14 s/molecule at N_max 500 -> ~1.6 h for 400 (FP-first, no Mirror stage: ~0.9 h); stage budget 9,000 s hard, fail-open per molecule with receipt (tested: tiny budget, broken runner, no-forward). Total run expected ~5.6-6.1 h, >= 2.9 h under the limit. |
-| E submissions | packages built (mf1_final, fp1_final); notebook rehearsals on the 48-molecule slice reproduced EXACTLY by the replay (48/48 each); fast-path proofs running (jobs 330841-2); fixture datasets uploaded; next: push kernels, submit FP1 (primary) and MF1 (variant). |
+| E submissions | **3 submitted on the fast path (receipts verified)**: FP1 57150200 (16:39 UTC, accepted candidate), MF1 57150345 (16:44, variant, fails rule 3), GF1 57151100 (17:13, variant, GLACIER retrieval). Fast-path proofs (4 scenarios each) and 48-molecule rehearsals (replay exact 48/48 for MF1 and FP1; GF1 stage ran) pass. **Waiting for the hidden runs (~5-6 h each) and public scores**; guard >= .419. Then: base decision, report, FINAL_CANDIDATES, docs/STATUS, result.json, commit. |
 
 Resources: GPU-h used ~13 of ~30-40 (half-T scoring ~5, GLACIER ~1, benchmarks ~0.5, ICE 0.1, half-C scoring ~1.5 so far); disk ~35 GB of 150; Kaggle: 1 benchmark kernel version (not a submission), quota 2,495 s of 21,600 s used this week.
