@@ -67,8 +67,7 @@ rule with the largest PUBCHEM clean gain, not the one with the fewest POOL inser
 
 **Cost.** The notebook scores up to ~200 candidates per spectrum with GLACIER and the Mirror for every molecule below the gate (H100: ~12 s per molecule in the 48-molecule
 integration run). Extrapolated to a T4 with the ratio measured on the visible fixture's forward stages (1,890 s on Kaggle vs 1,119 s on the H100, ×1.7) and ~400 hidden
-molecules: roughly 1.5-2 h extra on top of a 4-5 h run. **This is an estimate, not a T4 measurement**; stage budgets (GLACIER 3,000 s, Mirror 4,800 s) bound it and the stage
-fails open to R.
+molecules: roughly 1.5-2 h extra on top of a 4-5 h run. This was an estimate; the hidden runs later measured about +2.4 h (last section), roughly the stage budgets (GLACIER 3,000 s + Mirror 4,800 s = 2.2 h), which bound it; the stage fails open to R.
 
 ## Local findings that did not become candidates (half T unless stated)
 
@@ -83,8 +82,19 @@ fails open to R.
 - **Sensitivities, not adopted:** lowering fusion α by 30% gives PUBCHEM +.0119 (T) / +.0090 (C) and costs LIB on C (−.0183 n.s.); "all aggressive slots" gives PUBCHEM +.0164 / +.0130 and LIB −.0163 (T, harm) / −.0028.
   Tuning these would be fitting BENCH; the plan forbids it.
 
-## The two final picks
+## Public scores and the picks (2026-10-13)
 
-- **Robust: R** if its public score ≥ G1 − .02 (.419); otherwise G1.
-- **Aggressive: R+U2** only if its public score ≥ G1 − .02 *and* one accepts its POOL risk; it is the candidate with the larger PUBCHEM gain and the documented POOL harm.
-- Public scores: pending when written (2026-10-12 19:05 UTC; submissions 57114944 = R, 57116194 = R+U2); the final numbers and the guard outcome are in `manifests/result.json` and `docs/STATUS.md`.
+| Candidate | submission | public | guard ≥ .419 |
+|---|---:|---:|---|
+| G1 (base before EXP019) | 57082723 | .439 | |
+| R | 57114944 | **.439** | passes |
+| R+U2 | 57116194 | **.439** | passes |
+
+The three systems tie publicly (SE ±.016), so the public score only guards against a regression; it did not choose between them.
+
+- **New base: R.** It is the acceptable candidate with the strongest half-C evidence that passes the guard: no stratum worse on either population, PUBCHEM +.0042 (+.0015 to +.0078, n = 440).
+  The gain is small and rests on BENCH alone; the library-confident molecules, where R changes the top-1 of 11 of 400 visible lists, are not priced by BENCH or by the (tied) public score.
+- **Robust pick: R.  Aggressive pick: R+U2, not adopted:** a larger PUBCHEM gain on the clean molecules (+.0105) but a significant POOL loss on all molecules (−.0299), no public signal, and a hidden run
+  about 2.4 h longer than R's (R ≈ 4.0 h, R+U2 ≈ 6.4-6.5 h from submission to COMPLETE, polled every 10 min). That is about the sum of U2's stage budgets (2.2 h), so the stage probably ran to its
+  budgets; whether it completed or failed open to R's lists is unobservable (no hidden logs), and identical public scores fit either.
+- **What would change the picks:** a public score for ICEBERG-after-fusion (local PUBCHEM +.02, public evidence opposite) and any information on the hidden set's library-confident share.

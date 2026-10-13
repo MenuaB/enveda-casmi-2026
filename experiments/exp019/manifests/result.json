@@ -450,8 +450,25 @@
   },
   "branch": "exp/019-robust-bench-20261012",
   "c_ledger_entries": 34,
-  "commit": "8712d643364c333de85c8b4665c9998288d57b4e",
+  "commit": "334466dd6ad50a1192885ca00231a8cbbed7488f",
+  "decision": {
+    "aggressive_pick": "R+U2 (not adopted)",
+    "new_base": "R",
+    "note": "public scores tie; base chosen on BENCH evidence; R+U2 has a significant POOL loss on all molecules",
+    "public": {
+      "G1": 0.439,
+      "R": 0.439,
+      "R+U2": 0.439
+    },
+    "robust_pick": "R",
+    "rule": "new base = acceptable candidate with the strongest half-C evidence that passes the public guard (public >= G1 - .02 = .419)"
+  },
   "experiment": "EXP019",
+  "hidden_run_time_h": {
+    "R": "~4.0 (17:53 -> COMPLETE between 21:51 and 22:01 UTC)",
+    "R+U2": "~6.4-6.5 (18:49 -> COMPLETE between 01:12 and 01:22 UTC)",
+    "u2_extra_h": "~2.4 (u2 stage budgets sum to 2.2 h)"
+  },
   "leakage_passed": true,
   "replay_exact": true,
   "replay_proofs": {
@@ -742,9 +759,9 @@
       "candidate": "R",
       "guard_threshold": 0.419,
       "kernel": "menoobedrosian/exp019-r",
-      "passes_guard": null,
+      "passes_guard": true,
       "path": "fast_commit",
-      "public": null,
+      "public": 0.439,
       "receipt": "kaggle_receipt_r_v1.json",
       "submission": 57114944,
       "version": 1
@@ -753,9 +770,9 @@
       "candidate": "R+U2",
       "guard_threshold": 0.419,
       "kernel": "menoobedrosian/exp019-ru2",
-      "passes_guard": null,
+      "passes_guard": true,
       "path": "fast_commit",
-      "public": null,
+      "public": 0.439,
       "receipt": "kaggle_receipt_ru2_v1.json",
       "submission": 57116194,
       "version": 1

@@ -3,7 +3,7 @@
 **Verdict.** BENCH v1 passes its leakage tests and its sanity check, and the replay reproduces G1 and P exactly. The audit finds one component of G1 whose removal significantly
 helps a stratum without hurting any: the **library gate**. **R** (G1 minus the library gate) passes the pre-registered acceptance rule on half C (PUBCHEM +.0042, 95% CI +.0015
 to +.0078; no stratum worse). **R+U2** (R plus a gated, deeper PubChem channel) also passes the rule on the Mirror-clean population (PUBCHEM +.0105, +.0036 to +.0182) but has
-a significant POOL loss on all molecules (−.0299, −.0684 to −.0002). Both were submitted on the fast path; their public scores were still pending when this report was written (2026-10-12 19:05 UTC); see `manifests/result.json` and `docs/STATUS.md` for the final numbers and the guard outcome.
+a significant POOL loss on all molecules (−.0299, −.0684 to −.0002). Both were submitted on the fast path; **both scored .439 on the public split, the same as G1 (.439), and both pass the guard (≥ .419).** The public score cannot tell the three systems apart (SE ±.016; differences under .005 are not evidence), so the choice of base rests on BENCH.
 
 ## What BENCH is, and what it is not
 
@@ -50,7 +50,7 @@ No stratum shows F1 significantly worse than P: passed (not calibration; it repr
   through POOL (n = 11, 4 changed lists, +.117) and lowers PUBCHEM relative to R (−.0092, n.s.): not read on C.
 - **U2** (gated deeper PubChem channel): truth is in the channel's top 25 for 44.4% of PUBCHEM half-T molecules and in ranks 26-200 for 7.7% (ceiling +.039); the forward model puts the truth first
   among ~175 tail candidates in 11 of 31 molecules. Rules defined on half T (v1 grid of 48: best +.0014; v2 grid of 288, defined after v1 and a half-T diagnostic: +.0046 clean) and frozen
-  (`manifests/u2_rules.json`) before any half-C read. Extra T4 runtime: **estimate** 1.5-2 h for ~400 hidden molecules (H100 ~12 s/molecule × 1.7; no T4 measurement), bounded by stage budgets, fail-open to R.
+  (`manifests/u2_rules.json`) before any half-C read. Extra T4 runtime: estimated 1.5-2 h (H100 ~12 s/molecule × 1.7), **measured ~2.4 h** from the hidden-run window of the R+U2 submission against R's (below).
 
 ## Acceptance on half C (read once per candidate; `manifests/c_ledger.jsonl`)
 
@@ -68,12 +68,14 @@ effect on library-confident molecules (BENCH has ~72 gate-closed molecules; on t
 
 | Candidate | kernel | submission | public | rule: ≥ G1 − .02 (.419) |
 |---|---|---:|---:|---|
-| R | exp019-r v1 (fast path) | 57114944 | pending | pending |
-| R+U2 | exp019-ru2 v1 (fast path) | 57116194 | pendingU2 | pendingU2 |
+| R | exp019-r v1 (fast path) | 57114944 | **.439** | passes (≥ .419) |
+| R+U2 | exp019-ru2 v1 (fast path) | 57116194 | **.439** | passes (≥ .419) |
 
 Both committed on the fast path (receipt `fast_commit`, output equal to the fixture); the notebooks are reproduced exactly by the replay from their own dumps (R on the visible fixture: 400/400; R+U2 on a
 48-molecule BENCH slice with U2 active: 48/48). The public split (~130 molecules, SE ±.016) only guards against a large regression; it did not choose between candidates.
-**Decision rule (fixed in the plan):** a candidate is rejected only if its public score is below G1 − .02 = .419; the new base is the acceptable candidate with the strongest half-C evidence that passes the guard (R: PUBCHEM +.0042 on all molecules, no stratum worse; R+U2: larger PUBCHEM gain on the clean molecules but a significant POOL loss on all molecules). If R passes it becomes the base; if neither passes, G1 stays.
+**Decision.** Both pass the guard and tie G1 publicly. Following the plan (new base = the acceptable candidate with the strongest half-C evidence that passes the guard), **R becomes the new base**: it is the one with no stratum worse on either population (PUBCHEM +.0042, 95% CI +.0015 to +.0078, on all 440 half-C molecules). R+U2 is kept as the aggressive candidate and **not adopted**: its PUBCHEM gain is larger on the clean molecules, but POOL is significantly worse on all molecules (−.0299), its public score adds nothing, and its hidden run was longer. The base change is small and rests on BENCH alone; the risk BENCH cannot price (library-confident molecules, where R changes 11 of 400 visible top-1s) is untested by the public score because G1 and R tie.
+
+**Hidden-run time (measured, coarse).** From submission to COMPLETE (polled every 10 min): R about 4.0 h (17:53 → between 21:51 and 22:01 UTC), R+U2 about 6.4-6.5 h (18:49 → between 01:12 and 01:22 UTC). U2 therefore added roughly **2.4 h** on the Kaggle T4, above my 1.5-2 h estimate and about equal to its stage budgets (3,000 s + 4,800 s = 2.2 h): the stage probably ran to its budgets. The hidden logs are not visible, so whether it completed (and changed any list) or failed open to R's lists is not observable; identical public scores are consistent with either a tiny effect or a fail-open.
 
 ## Resources against caps
 
@@ -90,4 +92,4 @@ Both committed on the fast path (receipt `fast_commit`, output equal to the fixt
 ## Limits
 
 BENCH has 83 / 112 / 59 molecules in three strata and its strata are confounded with instrument; ABSENT is uninformative; the replay uses full-coverage forward scores while the pipeline scores only same-formula
-groups; ICEBERG fallback, metric fusion and safe tail cannot be tested locally; R+U2's T4 runtime is an estimate; two candidates were read on one confirmation half.
+groups; ICEBERG fallback, metric fusion and safe tail cannot be tested locally; R+U2's T4 time is a coarse measurement and its hidden-run outcome (completed or fail-open) is unobservable; two candidates were read on one confirmation half.
