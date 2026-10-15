@@ -1,0 +1,22 @@
+{
+  "arm": "CTRL",
+  "base_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/package/fp1_final/kaggle/exp020_fp1.ipynb",
+  "base_notebook_sha256": "f985455f374e030e12dcfaf75542755c5e92cf307663dd5875bd6d16c55a7bab",
+  "cell18_diff": [
+    "-    SETTINGS_MF_W3 = 1.0",
+    "+    SETTINGS_MF_W3 = 0.0",
+    "+        if not MF_W3:       # EXP021 control: stage off -> no dump, no subprocess; MF_LISTS = MF_THIRD = {} so the lists are R's exactly",
+    "+            raise RuntimeError('EXP021 control: MF_W3 = 0, third-engine stage switched off')"
+  ],
+  "changed_cells_vs_fp1": [
+    0,
+    18
+  ],
+  "dataset_sources_equal_fp1": true,
+  "fixture_dataset": "menoobedrosian/exp020-fixture-fp1",
+  "kernel": "menoobedrosian/exp021-ctrl",
+  "kernel_metadata_sha256": "262becabbb095034087a2b431ddabd77d969d43a367a5687955e7b90884cce49",
+  "note": "fixture = R's visible output (the lib_max<.7 gate excludes all 400 visible molecules), identical to R's fixture bytes",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/ctrl/kaggle/exp021_ctrl.ipynb",
+  "notebook_sha256": "b0658a4c0be2d94f406548658c2b4758f16b5e663d9f973513898d069dbe959f"
+}
