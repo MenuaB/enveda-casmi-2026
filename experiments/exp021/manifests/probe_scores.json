@@ -47,6 +47,18 @@
       }
     ]
   },
+  "P5": {
+    "publicScore": "0.401",
+    "submissions": [
+      {
+        "date": "2026-10-19T17:32:22.297Z",
+        "description": "EXP021 P5 TOP1: R with only the first candidate of each row (top-1 accuracy; R - P5 = credit from ranks 2-25)",
+        "publicScore": "0.401",
+        "ref": 57404187,
+        "status": "COMPLETE"
+      }
+    ]
+  },
   "R": {
     "note": "EXP019 R, 2026-10-12",
     "publicScore": "0.439",
