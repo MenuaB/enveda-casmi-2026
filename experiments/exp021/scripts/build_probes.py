@@ -203,7 +203,7 @@ def package(mode: str, out: Path, fixtures: Path | None) -> dict:
     for probe, row in built.items():
         text = Path(row["notebook"]).read_text()
         text = text.replace(f'EXP021_PROBE = \\"{probe}\\"', 'EXP021_PROBE = \\"__PROBE__\\"')
-        text = re.sub(r"# EXP021 probe P\d \([A-Z-]+\)", "# EXP021 probe __HEADER__", text)
+        text = re.sub(r"# EXP021 probe P\d \([A-Z0-9-]+\)", "# EXP021 probe __HEADER__", text)
         normal.add(hashlib.sha256(text.encode()).hexdigest())
     if len(normal) != 1:
         raise RuntimeError("probe notebooks differ beyond the probe constant and header")

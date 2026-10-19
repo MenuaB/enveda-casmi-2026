@@ -1,0 +1,83 @@
+{
+  "appended_cells": 1,
+  "assets": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/assets/exp021-probe-assets",
+  "assets_manifest_sha256": "180971c27f124b4f08b9cbbb65ed2aae20d7d0c9970fa1af54ae4651c8f80819",
+  "builds": {
+    "P1": {
+      "kernel": "menoobedrosian/exp021-p1",
+      "metadata_sha256": "2183b4cf0406397c7fa9bffdcf232344182728de59dd8bf73e6f3d0748332bd0",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p1/exp021_p1.ipynb",
+      "notebook_sha256": "ef73c5eedd9dbbea9d11994efe32dc17f18173eb2254c0f886c6671d4e4e7f11"
+    },
+    "P2": {
+      "kernel": "menoobedrosian/exp021-p2",
+      "metadata_sha256": "de64e3b73d5042649c30113397778b262d752b9ea417e2e80397752f63d6e795",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p2/exp021_p2.ipynb",
+      "notebook_sha256": "4062863524aa4e6ea216a0248ee9490eb3b12389d2267cab507c9e1ef8014225"
+    },
+    "P3": {
+      "kernel": "menoobedrosian/exp021-p3",
+      "metadata_sha256": "befb5ec4a49da4b5d764f8fbf46ac006cf4d08963542f3c1d9491e3b77ca5c4c",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p3/exp021_p3.ipynb",
+      "notebook_sha256": "fc5fb0bd3919f015cdaa959715b1eb5b2bb9618192297394e3f5345ad5d7464d"
+    },
+    "P4": {
+      "kernel": "menoobedrosian/exp021-p4",
+      "metadata_sha256": "4bd5ee8f183ead4fdec9fb026c8cc495341b2584f679f0bec00aa0d8cd70cd6b",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p4/exp021_p4.ipynb",
+      "notebook_sha256": "273cc8e526f7fae25125f75f3bcfa5b889b1aa431640ff2e1fa3fe20b6b599f0"
+    },
+    "P5": {
+      "kernel": "menoobedrosian/exp021-p5",
+      "metadata_sha256": "247dbf5a34850df7e15ee108bea2577d88b9980c081f0b4e3092b9ff478ed321",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p5/exp021_p5.ipynb",
+      "notebook_sha256": "5eb78892c8852412a86ebdec0fce09614b34c70fe47a8c09ed88b45516f8682e"
+    },
+    "P6": {
+      "kernel": "menoobedrosian/exp021-p6",
+      "metadata_sha256": "e73afc7afd59cb92a7cd52192c19c7f53bc59cb7e1b08982177000d887c48407",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p6/exp021_p6.ipynb",
+      "notebook_sha256": "84a67b71438035de5750328fff38113c2c447a4465ff5d1f8d6a452c26da6435"
+    },
+    "P7": {
+      "kernel": "menoobedrosian/exp021-p7",
+      "metadata_sha256": "234681f5dff7376696891fe4947ca689673e18ad14195920964b05130ed11e9e",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p7/exp021_p7.ipynb",
+      "notebook_sha256": "145b7e7f3569dd2eea6a473ea5f813df88518b78b15beabbc84937ac69a0d2ae"
+    },
+    "P8": {
+      "kernel": "menoobedrosian/exp021-p8",
+      "metadata_sha256": "0abb15de03bc585313088190d51f77e2db74e14568288cf936d40b2777b7a621",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/package/probes_final/kaggle/p8/exp021_p8.ipynb",
+      "notebook_sha256": "9a1680ab259a0aca696f7528e0ef36d0810359167a4141bd955678b8f93fa74e"
+    }
+  },
+  "changed_cells_vs_r": [
+    0,
+    5,
+    16
+  ],
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-models-v2",
+    "menoobedrosian/exp013-pinned-popularity-prior-v1",
+    "prvsiyan/casmi26-ranker-features",
+    "megayak/casmi26-simulated-ranker-rows",
+    "ahmedberatozer/casmi26-fpnet-full1",
+    "ahmedberatozer/casmi26-glacier",
+    "ahmedberatozer/casmi26-iceberg",
+    "ahmedberatozer/casmi26-pubchem-tier",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v3-models",
+    "ahmedberatozer/casmi26-v4b-models",
+    "prvsiyan/chebi-lipidmaps-casmi26",
+    "prvsiyan/coconut-casmi26-candidates",
+    "metric/rdkit-2026-3-3-wheel",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "menoobedrosian/exp017-mirror-v1",
+    "menoobedrosian/exp021-probe-assets"
+  ],
+  "mode": "final",
+  "module_sha256": "dc48e07b765711b61edf1bc5f6a77eca3b673607ee46ff1fb759cd347be5de7a",
+  "normalised_notebook_sha256": "02caa9d0ed61d30a1a95979c6cbb4aa5b18c52a3ae3300f86ba434edb6c1a2ad",
+  "r_notebook_sha256": "b55c2228735a6a1c378c4aa5d4be9112cc7cdff33d66e64537f55ffcdf4f2f75"
+}

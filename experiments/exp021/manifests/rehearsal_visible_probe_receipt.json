@@ -1,0 +1,99 @@
+{
+  "asset_manifest_sha256": "b8de5777f1de3c8d8c4eb2369c180f862a7f2afc9b9f62670686c76d953f94e5",
+  "epoch_end": 1792410111.5601041,
+  "epoch_start": 1792409882.247978,
+  "experiment": "EXP021",
+  "memory_mb": {
+    "peak_children_mb_at_end": 9839,
+    "peak_children_mb_at_start": 9839,
+    "peak_self_mb_at_end": 9841,
+    "peak_self_mb_at_start": 9841,
+    "rss_mb_after_free": 9495,
+    "rss_mb_after_provenance": 9511,
+    "rss_mb_at_end": 9511,
+    "rss_mb_at_start": 9830
+  },
+  "module_sha256": "dc48e07b765711b61edf1bc5f6a77eca3b673607ee46ff1fb759cd347be5de7a",
+  "path": "full",
+  "pool_key_count": 710701,
+  "probe": "P1",
+  "probe_name": "TRAIN",
+  "probe_sha256": {
+    "P1": "6cac536b3bd11e2a80709b1de7639ddb5dbad87dea54b68e61585792bc2d24a8",
+    "P2": "028f4c53e514f3534e2ffcf7707634b0ecb9cf4fca5b7fbf32e11c47b9f9caa4",
+    "P3": "4e4a913c785cce28043b07480f9b3f7484f39046f3af286c2c3f4c8f859ec2b8",
+    "P4": "2331c164aee800a4a6dcf5d083a9bc4709390cfcb7687b4d06bcaad9f3825109",
+    "P5": "48e370ae2ee96cfd9ae3337c0b7ca5530ec4a87f2b07d3fa65fbb5a70a076fb2",
+    "P6": "36b95f14747f2c569cf5e90b695b48704a993023db39435c10fd9eed388b5d31",
+    "P7": "9f9853fee3329e1f30fcf95004e7a8d9be800cbefdce4d5eb2b24c4a3ce11015",
+    "P8": "2b7db7101d52a23c087f4011023eaaa1708f60e69605121ae43da62b5744c8af"
+  },
+  "r_output_sha256": "36b95f14747f2c569cf5e90b695b48704a993023db39435c10fd9eed388b5d31",
+  "seconds": 229.3,
+  "stats": {
+    "bands": {
+      "HI": 400,
+      "LOW": 0,
+      "MID": 0
+    },
+    "by_probe": {
+      "P1": {
+        "placeholders": 5122,
+        "real": 4205,
+        "rows_kept": 400
+      },
+      "P2": {
+        "placeholders": 5092,
+        "real": 1990,
+        "rows_kept": 400
+      },
+      "P3": {
+        "placeholders": 5631,
+        "real": 1398,
+        "rows_kept": 317
+      },
+      "P4": {
+        "placeholders": 3389,
+        "real": 2407,
+        "rows_kept": 314
+      },
+      "P5": {
+        "placeholders": 0,
+        "real": 400,
+        "rows_kept": 400
+      },
+      "P6": {
+        "placeholders": 0,
+        "real": 10000,
+        "rows_kept": 400
+      },
+      "P7": {
+        "placeholders": 400,
+        "real": 0,
+        "rows_kept": 0
+      },
+      "P8": {
+        "placeholders": 9,
+        "real": 9775,
+        "rows_kept": 391
+      }
+    },
+    "candidates": 10000,
+    "class_counts": {
+      "GEN": 2407,
+      "OTHER": 1398,
+      "PUBCHEM": 1990,
+      "TRAIN": 4205
+    },
+    "core_adduct_rows": 391,
+    "fallback_candidates": 0,
+    "generated_in_pool": 0,
+    "orphan_rows": 0,
+    "orphans": 0,
+    "pubchem_and_engine2": 12,
+    "rows": 400
+  },
+  "status": "ok",
+  "submission_sha256": "6cac536b3bd11e2a80709b1de7639ddb5dbad87dea54b68e61585792bc2d24a8",
+  "train_key_count": 274195
+}
