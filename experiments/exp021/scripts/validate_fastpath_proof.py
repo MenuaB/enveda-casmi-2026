@@ -28,11 +28,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", required=True)
     parser.add_argument("--arm", required=True)
-    parser.add_argument("--fixtures", type=Path, required=True, help="final fixture dataset dir")
+    parser.add_argument("--fixtures", type=Path, default=None, help="final fixture dataset dir (fixture_<arm>.csv)")
+    parser.add_argument("--fixture-file", type=Path, default=None, help="the exact fixture CSV the fast commit must reproduce (probe kernels: probe_Pn.csv)")
     parser.add_argument("--notebook", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    fixture_sha = digest(args.fixtures / f"fixture_{args.arm}.csv")
+    fixture_sha = digest(args.fixture_file if args.fixture_file else args.fixtures / f"fixture_{args.arm}.csv")
     result = {"arm": args.arm, "notebook": str(args.notebook), "notebook_sha256": digest(args.notebook),
               "fixture_output_sha256": fixture_sha, "scenarios": {}}
     for name, expect_fast in (("fixture_fast", True), ("reencoded_fast", True),
