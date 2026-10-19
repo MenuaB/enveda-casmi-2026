@@ -1,0 +1,55 @@
+{
+  "CTRL": {
+    "publicScore": "0.439",
+    "submissions": [
+      {
+        "date": "2026-10-19T10:06:31.423Z",
+        "description": "EXP021 CTRL: EXP020 FP1 notebook with the third-engine stage off (MF_W3=0); expected R .439",
+        "publicScore": "0.439",
+        "ref": 57392316,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "P1": {
+    "publicScore": null,
+    "submissions": [
+      {
+        "date": "2026-10-19T12:10:33.870Z",
+        "description": "EXP021 P1 TRAIN: R with only training-identity candidates kept at their ranks (redo of EXP014 A-TRAIN on R)",
+        "publicScore": null,
+        "ref": 57395725,
+        "status": "PENDING"
+      }
+    ]
+  },
+  "P2": {
+    "publicScore": null,
+    "submissions": [
+      {
+        "date": "2026-10-19T12:09:44.437Z",
+        "description": "EXP021 P2 PUBCHEM: R with only channel-only PubChem candidates kept at their ranks (credit from the PubChem tier)",
+        "publicScore": null,
+        "ref": 57395702,
+        "status": "PENDING"
+      }
+    ]
+  },
+  "P3": {
+    "publicScore": null,
+    "submissions": [
+      {
+        "date": "2026-10-19T12:09:48.543Z",
+        "description": "EXP021 P3 OTHER: R with only pool/COCONUT/engine-2 non-train candidates kept at their ranks",
+        "publicScore": null,
+        "ref": 57395703,
+        "status": "PENDING"
+      }
+    ]
+  },
+  "R": {
+    "note": "EXP019 R, 2026-10-12",
+    "publicScore": "0.439",
+    "ref": 57114944
+  }
+}
