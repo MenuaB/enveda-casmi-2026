@@ -3,6 +3,7 @@ placeholder safety, class disjointness/exhaustiveness and the row builder."""
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -30,6 +31,7 @@ def official_scorer():
     return _cache["score"]
 
 
+@functools.lru_cache(maxsize=None)
 def score_key(value):
     """Official identity: stereo stripped, tautomer canonical, InChIKey14."""
     from rdkit import Chem
@@ -61,24 +63,31 @@ BIG = ["CC(C)Cc1ccc(cc1)C(C)C(=O)O", "COc1cc2c(cc1OC)C(=O)C(CC2)Cc1ccccc1", "CN1
 assert len(BIG) == len(set(BIG)) == 20
 
 
-def synthetic_world(rng, n_rows=40, depth=(1, 25)):
-    """Rows of candidates with random classes, lib_max and adducts, and answers inside (or outside) the rows."""
-    base_pool = []
+SUBSTITUENTS = ["Cl", "Br", "F", "I", "O", "OC", "OCC", "C(=O)OC", "C(=O)OCC", "C#N", "C(F)(F)F", "S(C)(=O)=O", "N(=O)=O", "OC(=O)C", "C(C)C", "C(C)(C)C", "c1ccccc1",
+                "Oc1ccccc1", "C=C", "SC", "CC#N", "C(=O)C", "OCCOC", "CCl", "CBr"]
+
+
+def unique_molecule(uid):
+    """750 distinct, valid, simple aromatics (all heavier than every placeholder); no hydrazine/enolisable oddities that slow tautomer canonicalisation."""
+    assert 0 <= uid < 30 * len(SUBSTITUENTS)
+    return "C" * (5 + uid % 30) + "c1ccc(" + SUBSTITUENTS[uid // 30] + ")cc1"
+
+
+def synthetic_world(rng, n_rows=40, depth=(1, 18)):
+    """Rows of globally unique candidates with random classes, lib_max and adducts, and answers inside (or outside) the rows."""
     rows, classes, answers, lib, adducts = [], [], [], [], []
-    # unique valid molecules: alkyl-substituted aromatics are cheap to enumerate and all >= 157 Da
-    def mol(i):
-        return "c1ccccc1" + "C" * (3 + i % 7) + "N" * (i // 7 % 3 + 1) + "C(=O)c1ccccc1" + "O" * (i % 2) + "C" * (i // 21 % 4)
-    for i in range(n_rows):
+    uids = list(range(30 * len(SUBSTITUENTS)))
+    rng.shuffle(uids)
+    for _ in range(n_rows):
         k = rng.randint(*depth)
-        row = [mol(i * 29 + j * 3) for j in range(k)]
-        row = list(dict.fromkeys(row))
-        if len({score_key(v) for v in row}) != len(row):
-            row = list({score_key(v): v for v in row}.values())
+        row = [unique_molecule(uids.pop()) for _ in range(k)]
+        assert len({score_key(v) for v in row}) == len(row)
         rows.append(row)
         classes.append([rng.choice(X.CLASSES) for _ in row])
         answers.append(rng.choice(row) if rng.random() < 0.8 else "N#N")
         lib.append(rng.choice([0.1, 0.5, 0.69, 0.7, 0.85, 0.899, 0.9, 0.95, 1.0]))
         adducts.append(rng.choice([["[M+H]+"], ["[M-H]-"], ["[M+Na]+"], ["[M+NH4]+", "[M+H]+"], ["[M+Cl]-", "[M+CH2O2-H]-"], ["[M+K]+"]]))
+    assert len({score_key(v) for r in rows for v in r}) == sum(len(r) for r in rows)      # unique across rows: class sets can be global
     return rows, classes, answers, lib, adducts
 
 
@@ -181,6 +190,7 @@ def test_build_probe_frames_closure_with_provenance_fallback_rows_and_orphans():
             expected[label] += 1
             if label == "TRAIN":
                 train.add(key)
+                base[mid].add(key)
             elif label == "GEN":
                 gen[mid].add(key)
                 base[mid].add(key)
