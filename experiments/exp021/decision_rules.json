@@ -1,0 +1,24 @@
+{
+  "written": "2026-10-19, before any EXP021 control or probe score was read; thresholds in `plan` come from experiments/exp021/PLAN.md, `operational` fixes the words PLAN.md leaves open",
+  "plan": {
+    "pubchem_stop": "P2 PUBCHEM credit <= .02  -> stop all PubChem-expansion work; drop BENCH PUBCHEM from selection",
+    "ranking_target": "R - P5 >= .06  -> ranking inside existing lists is the target (same-formula isomer ordering, where Mirror is strong)",
+    "weak_band_target": "weak band (lib_max < .7) credit = R - P6 - P7 >= .10  -> weak-library molecules are worth new work, but on the OTHER class, not PubChem",
+    "gen_option": "P4 GEN credit ~ 0 and the ABSENT share is non-trivial  -> class 3 is untouched by anyone: an option for a dedicated experiment",
+    "noncore_target": "non-core-adduct molecules carry little credit and are many  -> a model for those adducts is a target (FPNet and Mirror both fail on them locally)"
+  },
+  "operational": {
+    "N_public_molecules": 130,
+    "one_molecule_resolution": 0.0077,
+    "score_rounding_each": 0.0005,
+    "closure_tolerance": 0.003,
+    "control_expected": 0.439,
+    "control_ok_at_or_above": 0.435,
+    "gen_approximately_zero": "P4 <= .005 (less than one public molecule)",
+    "absent_share_non_trivial": "central implied share of hidden public molecules that R scores zero on and that no class credit explains >= .10",
+    "noncore_little_credit": "R - P8 <= .03",
+    "noncore_many": "central implied share of hidden public molecules without a core-adduct spectrum >= .10",
+    "stratum_drop_rule": "a BENCH stratum is dropped from selection when the upper end of its implied hidden share is < .03 (or, for ABSENT, when it is not representable); a cell is down-weighted to the implied share otherwise",
+    "ranges": "credits carry +-.0005 per score; BENCH per-stratum MRR carries a molecule-level 95% bootstrap interval; implied shares are credit / BENCH MRR of the matching stratum, never point claims"
+  }
+}
