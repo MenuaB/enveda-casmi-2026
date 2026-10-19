@@ -1,0 +1,6 @@
+{
+  "failure_mode": "HTTP 409 Conflict on SaveKernel when pushing P6 (and expected for P7, P8)",
+  "observed": "2026-10-19 15:40 UTC: pushes of P6, P7, P8 were refused with 'Maximum batch GPU session count of 2 reached.' (no version created) but left empty kernel records (kernels_list shows three entries with empty refs; kernels_status on slugs exp021-p6 / p7 / p8 answers a permission error). At 17:31-17:32 UTC the retry of P6 (kernel-metadata id exp021-p6) failed twice with 409 Conflict.",
+  "repair": "one implementation repair: kernel-metadata.json id changed to the slug Kaggle derives from the title (exp021-p6-lib-hi, exp021-p7-lib-mid, exp021-p8-core-adduct), as the successfully pushed kernels have. Notebooks unchanged (same sha256); only the id field of kernel-metadata.json differs.",
+  "not_a_score_based_retry": true
+}
