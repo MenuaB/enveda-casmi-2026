@@ -1,0 +1,539 @@
+{
+  "R_mrr": 0.32,
+  "by_band": [
+    {
+      "credit_sum": 38.708,
+      "in_list": 0.8611,
+      "lib_band": "HI",
+      "mrr": 0.5376,
+      "n": 72,
+      "top1": 0.4028
+    },
+    {
+      "credit_sum": 281.0,
+      "in_list": 0.4304,
+      "lib_band": "LOW",
+      "mrr": 0.3031,
+      "n": 927,
+      "top1": 0.2449
+    },
+    {
+      "credit_sum": 43.5299,
+      "in_list": 0.7132,
+      "lib_band": "MID",
+      "mrr": 0.3201,
+      "n": 136,
+      "top1": 0.1471
+    }
+  ],
+  "by_core": [
+    {
+      "core": false,
+      "credit_sum": 7.5595,
+      "in_list": 0.026,
+      "mrr": 0.0151,
+      "n": 500,
+      "top1": 0.012
+    },
+    {
+      "core": true,
+      "credit_sum": 355.6783,
+      "in_list": 0.8583,
+      "mrr": 0.5601,
+      "n": 635,
+      "top1": 0.4252
+    }
+  ],
+  "by_stratum": [
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "mrr": 0.0,
+      "n": 59,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "credit_sum": 69.1353,
+      "in_list": 1.0,
+      "mrr": 0.833,
+      "n": 83,
+      "stratum": "LIB",
+      "top1": 0.7229
+    },
+    {
+      "credit_sum": 86.1635,
+      "in_list": 1.0,
+      "mrr": 0.7693,
+      "n": 112,
+      "stratum": "POOL",
+      "top1": 0.6607
+    },
+    {
+      "credit_sum": 207.9391,
+      "in_list": 0.412,
+      "mrr": 0.236,
+      "n": 881,
+      "stratum": "PUBCHEM",
+      "top1": 0.1612
+    }
+  ],
+  "by_stratum_band": [
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "HI",
+      "mrr": 0.0,
+      "n": 1,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "LOW",
+      "mrr": 0.0,
+      "n": 54,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "MID",
+      "mrr": 0.0,
+      "n": 4,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "credit_sum": 31.95,
+      "in_list": 1.0,
+      "lib_band": "HI",
+      "mrr": 0.8875,
+      "n": 36,
+      "stratum": "LIB",
+      "top1": 0.8056
+    },
+    {
+      "credit_sum": 23.1519,
+      "in_list": 1.0,
+      "lib_band": "LOW",
+      "mrr": 0.7717,
+      "n": 30,
+      "stratum": "LIB",
+      "top1": 0.6333
+    },
+    {
+      "credit_sum": 14.0333,
+      "in_list": 1.0,
+      "lib_band": "MID",
+      "mrr": 0.8255,
+      "n": 17,
+      "stratum": "LIB",
+      "top1": 0.7059
+    },
+    {
+      "credit_sum": 0.3333,
+      "in_list": 1.0,
+      "lib_band": "HI",
+      "mrr": 0.3333,
+      "n": 1,
+      "stratum": "POOL",
+      "top1": 0.0
+    },
+    {
+      "credit_sum": 84.6302,
+      "in_list": 1.0,
+      "lib_band": "LOW",
+      "mrr": 0.7764,
+      "n": 109,
+      "stratum": "POOL",
+      "top1": 0.6697
+    },
+    {
+      "credit_sum": 1.2,
+      "in_list": 1.0,
+      "lib_band": "MID",
+      "mrr": 0.6,
+      "n": 2,
+      "stratum": "POOL",
+      "top1": 0.5
+    },
+    {
+      "credit_sum": 6.4246,
+      "in_list": 0.7353,
+      "lib_band": "HI",
+      "mrr": 0.189,
+      "n": 34,
+      "stratum": "PUBCHEM",
+      "top1": 0.0
+    },
+    {
+      "credit_sum": 173.2179,
+      "in_list": 0.3542,
+      "lib_band": "LOW",
+      "mrr": 0.236,
+      "n": 734,
+      "stratum": "PUBCHEM",
+      "top1": 0.1839
+    },
+    {
+      "credit_sum": 28.2965,
+      "in_list": 0.6903,
+      "lib_band": "MID",
+      "mrr": 0.2504,
+      "n": 113,
+      "stratum": "PUBCHEM",
+      "top1": 0.0619
+    }
+  ],
+  "by_stratum_band_core": [
+    {
+      "core": false,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "HI",
+      "mrr": 0.0,
+      "n": 1,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": false,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "LOW",
+      "mrr": 0.0,
+      "n": 41,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": true,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "LOW",
+      "mrr": 0.0,
+      "n": 13,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": false,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "MID",
+      "mrr": 0.0,
+      "n": 3,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": true,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "lib_band": "MID",
+      "mrr": 0.0,
+      "n": 1,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": false,
+      "credit_sum": 2.0,
+      "in_list": 1.0,
+      "lib_band": "HI",
+      "mrr": 1.0,
+      "n": 2,
+      "stratum": "LIB",
+      "top1": 1.0
+    },
+    {
+      "core": true,
+      "credit_sum": 29.95,
+      "in_list": 1.0,
+      "lib_band": "HI",
+      "mrr": 0.8809,
+      "n": 34,
+      "stratum": "LIB",
+      "top1": 0.7941
+    },
+    {
+      "core": true,
+      "credit_sum": 23.1519,
+      "in_list": 1.0,
+      "lib_band": "LOW",
+      "mrr": 0.7717,
+      "n": 30,
+      "stratum": "LIB",
+      "top1": 0.6333
+    },
+    {
+      "core": true,
+      "credit_sum": 14.0333,
+      "in_list": 1.0,
+      "lib_band": "MID",
+      "mrr": 0.8255,
+      "n": 17,
+      "stratum": "LIB",
+      "top1": 0.7059
+    },
+    {
+      "core": true,
+      "credit_sum": 0.3333,
+      "in_list": 1.0,
+      "lib_band": "HI",
+      "mrr": 0.3333,
+      "n": 1,
+      "stratum": "POOL",
+      "top1": 0.0
+    },
+    {
+      "core": true,
+      "credit_sum": 84.6302,
+      "in_list": 1.0,
+      "lib_band": "LOW",
+      "mrr": 0.7764,
+      "n": 109,
+      "stratum": "POOL",
+      "top1": 0.6697
+    },
+    {
+      "core": true,
+      "credit_sum": 1.2,
+      "in_list": 1.0,
+      "lib_band": "MID",
+      "mrr": 0.6,
+      "n": 2,
+      "stratum": "POOL",
+      "top1": 0.5
+    },
+    {
+      "core": false,
+      "credit_sum": 0.05,
+      "in_list": 0.1111,
+      "lib_band": "HI",
+      "mrr": 0.0056,
+      "n": 9,
+      "stratum": "PUBCHEM",
+      "top1": 0.0
+    },
+    {
+      "core": true,
+      "credit_sum": 6.3746,
+      "in_list": 0.96,
+      "lib_band": "HI",
+      "mrr": 0.255,
+      "n": 25,
+      "stratum": "PUBCHEM",
+      "top1": 0.0
+    },
+    {
+      "core": false,
+      "credit_sum": 5.1762,
+      "in_list": 0.0216,
+      "lib_band": "LOW",
+      "mrr": 0.0124,
+      "n": 416,
+      "stratum": "PUBCHEM",
+      "top1": 0.0096
+    },
+    {
+      "core": true,
+      "credit_sum": 168.0417,
+      "in_list": 0.7893,
+      "lib_band": "LOW",
+      "mrr": 0.5284,
+      "n": 318,
+      "stratum": "PUBCHEM",
+      "top1": 0.4119
+    },
+    {
+      "core": false,
+      "credit_sum": 0.3333,
+      "in_list": 0.0357,
+      "lib_band": "MID",
+      "mrr": 0.0119,
+      "n": 28,
+      "stratum": "PUBCHEM",
+      "top1": 0.0
+    },
+    {
+      "core": true,
+      "credit_sum": 27.9632,
+      "in_list": 0.9059,
+      "lib_band": "MID",
+      "mrr": 0.329,
+      "n": 85,
+      "stratum": "PUBCHEM",
+      "top1": 0.0824
+    }
+  ],
+  "by_stratum_core": [
+    {
+      "core": false,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "mrr": 0.0,
+      "n": 45,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": true,
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "mrr": 0.0,
+      "n": 14,
+      "stratum": "ABSENT",
+      "top1": 0.0
+    },
+    {
+      "core": false,
+      "credit_sum": 2.0,
+      "in_list": 1.0,
+      "mrr": 1.0,
+      "n": 2,
+      "stratum": "LIB",
+      "top1": 1.0
+    },
+    {
+      "core": true,
+      "credit_sum": 67.1353,
+      "in_list": 1.0,
+      "mrr": 0.8288,
+      "n": 81,
+      "stratum": "LIB",
+      "top1": 0.716
+    },
+    {
+      "core": true,
+      "credit_sum": 86.1635,
+      "in_list": 1.0,
+      "mrr": 0.7693,
+      "n": 112,
+      "stratum": "POOL",
+      "top1": 0.6607
+    },
+    {
+      "core": false,
+      "credit_sum": 5.5595,
+      "in_list": 0.0243,
+      "mrr": 0.0123,
+      "n": 453,
+      "stratum": "PUBCHEM",
+      "top1": 0.0088
+    },
+    {
+      "core": true,
+      "credit_sum": 202.3796,
+      "in_list": 0.8224,
+      "mrr": 0.4728,
+      "n": 428,
+      "stratum": "PUBCHEM",
+      "top1": 0.3224
+    }
+  ],
+  "by_stratum_truth_class": [
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "mrr": 0.0,
+      "n": 59,
+      "stratum": "ABSENT",
+      "top1": 0.0,
+      "truth_class": "MISS"
+    },
+    {
+      "credit_sum": 69.1353,
+      "in_list": 1.0,
+      "mrr": 0.833,
+      "n": 83,
+      "stratum": "LIB",
+      "top1": 0.7229,
+      "truth_class": "TRAIN"
+    },
+    {
+      "credit_sum": 86.1635,
+      "in_list": 1.0,
+      "mrr": 0.7693,
+      "n": 112,
+      "stratum": "POOL",
+      "top1": 0.6607,
+      "truth_class": "OTHER"
+    },
+    {
+      "credit_sum": 5.5417,
+      "in_list": 1.0,
+      "mrr": 0.5542,
+      "n": 10,
+      "stratum": "PUBCHEM",
+      "top1": 0.3,
+      "truth_class": "GEN"
+    },
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "mrr": 0.0,
+      "n": 518,
+      "stratum": "PUBCHEM",
+      "top1": 0.0,
+      "truth_class": "MISS"
+    },
+    {
+      "credit_sum": 202.3974,
+      "in_list": 1.0,
+      "mrr": 0.5734,
+      "n": 353,
+      "stratum": "PUBCHEM",
+      "top1": 0.3938,
+      "truth_class": "PUBCHEM"
+    }
+  ],
+  "by_truth_class": [
+    {
+      "credit_sum": 5.5417,
+      "in_list": 1.0,
+      "mrr": 0.5542,
+      "n": 10,
+      "top1": 0.3,
+      "truth_class": "GEN"
+    },
+    {
+      "credit_sum": 0.0,
+      "in_list": 0.0,
+      "mrr": 0.0,
+      "n": 577,
+      "top1": 0.0,
+      "truth_class": "MISS"
+    },
+    {
+      "credit_sum": 86.1635,
+      "in_list": 1.0,
+      "mrr": 0.7693,
+      "n": 112,
+      "top1": 0.6607,
+      "truth_class": "OTHER"
+    },
+    {
+      "credit_sum": 202.3974,
+      "in_list": 1.0,
+      "mrr": 0.5734,
+      "n": 353,
+      "top1": 0.3938,
+      "truth_class": "PUBCHEM"
+    },
+    {
+      "credit_sum": 69.1353,
+      "in_list": 1.0,
+      "mrr": 0.833,
+      "n": 83,
+      "top1": 0.7229,
+      "truth_class": "TRAIN"
+    }
+  ],
+  "n": 1135,
+  "note": "BENCH truths are not training identities (identity-disjoint), so there is no TRAIN class here; GEN = engine-1 key outside the pool.",
+  "top1": 0.2432
+}
