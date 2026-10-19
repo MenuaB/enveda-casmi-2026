@@ -12,38 +12,38 @@
     ]
   },
   "P1": {
-    "publicScore": null,
+    "publicScore": "0.146",
     "submissions": [
       {
         "date": "2026-10-19T12:10:33.870Z",
         "description": "EXP021 P1 TRAIN: R with only training-identity candidates kept at their ranks (redo of EXP014 A-TRAIN on R)",
-        "publicScore": null,
+        "publicScore": "0.146",
         "ref": 57395725,
-        "status": "PENDING"
+        "status": "COMPLETE"
       }
     ]
   },
   "P2": {
-    "publicScore": null,
+    "publicScore": "0.036",
     "submissions": [
       {
         "date": "2026-10-19T12:09:44.437Z",
         "description": "EXP021 P2 PUBCHEM: R with only channel-only PubChem candidates kept at their ranks (credit from the PubChem tier)",
-        "publicScore": null,
+        "publicScore": "0.036",
         "ref": 57395702,
-        "status": "PENDING"
+        "status": "COMPLETE"
       }
     ]
   },
   "P3": {
-    "publicScore": null,
+    "publicScore": "0.241",
     "submissions": [
       {
         "date": "2026-10-19T12:09:48.543Z",
         "description": "EXP021 P3 OTHER: R with only pool/COCONUT/engine-2 non-train candidates kept at their ranks",
-        "publicScore": null,
+        "publicScore": "0.241",
         "ref": 57395703,
-        "status": "PENDING"
+        "status": "COMPLETE"
       }
     ]
   },
