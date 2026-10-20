@@ -1,6 +1,6 @@
 # EXP022 Part B — what R's deep orders hold on BENCH v1
 
-Written 2026-10-20 ~15:10 UTC, before any EXP022 hidden score exists (the five probes are committed on Kaggle but not submitted).
+Written 2026-10-20 ~15:00 UTC, before any EXP022 hidden score exists (the five probes are committed on Kaggle but not submitted).
 Run: R + observation stage (`OBS` notebook) on BENCH v1, local H100, 20,271 s (5.6 h), 1,135 / 1,135 molecules, job 347814. Numbers: `manifests/bench_deep.json`,
 per molecule `manifests/bench_deep_per_molecule.csv` (script `scripts/bench_deep.py`). Every deep order excludes R's final 25, so a deep credit is credit R misses.
 Key matching was checked against the official per-molecule evaluator: R's BENCH MRR .3188 both ways, 0 of 1,135 per-molecule disagreements
