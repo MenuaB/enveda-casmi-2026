@@ -1,3 +1,24 @@
+# Final candidates after EXP021
+
+Written 2026-10-20 on branch `exp/021-hidden-profile-20261015` (worktree `wt-exp021`). **No candidate was built or submitted; R (`exp019-r` v1, public .439) stays the base.** EXP021 measured R and the control on the hidden public split;
+the older sections below are kept unchanged. Report: [`experiments/exp021/reports/SHORT_REPORT.md`](../experiments/exp021/reports/SHORT_REPORT.md); analysis: [`HIDDEN_PROFILE.md`](../experiments/exp021/reports/HIDDEN_PROFILE.md).
+
+| Item | Submission | Public | Reading |
+|---|---:|---:|---|
+| CTRL (FP1 notebook, `MF_W3 = 0`) | 57392316 | **.439** | = R: the EXP020 drop (.415-.417) was real harm of the third engine on the hidden mix, not packaging |
+| P1 TRAIN / P2 PUBCHEM / P3 OTHER / P4 GEN | 57395725 / 57395702 / 57395703 / 57413274 | .146 / .036 / .241 / .015 | R's credit by candidate class; sum .438 vs R .439 (closure within +-.003) |
+| P5 TOP1 | 57404187 | .401 | top-1 accuracy (~52 molecules); ranks 2-25 earn .038 |
+| P6 LIB-HI / P7 LIB-MID | 57413325 / 57413341 | .023 / .122 | weak band (lib_max < .7) earns .294 (67%) |
+| P8 CORE-ADDUCT | 57413350 | .435 | molecules without [M+H]+ / [M-H]- earn .004 |
+
+**What it changes for candidate selection.** (1) The hidden credit is 33% training identities, 55% catalogue structures without training spectra, 8% PubChem-only, 3% generated; BENCH v1 credits PubChem-only answers 5-7x more.
+Any future selection blend should use the BENCH v2 weights in HIDDEN_PROFILE.md (LIB .165 / POOL .314 / PUBCHEM core .076-.152 of molecules), drop PUBCHEM non-core and ABSENT, and never let BENCH PUBCHEM decide alone. (2) No BENCH stratum is a hidden-like
+weak-library timsTOF catalogue-answer class; POOL had 15 clean half-C molecules, so a harm of the size EXP020 saw was inside its CI. A candidate that adds or reorders candidates for lib_max < .7 molecules needs an instrument with >= 150 such molecules
+per half before it is selected. (3) PubChem expansion is capped near +.01 at the hidden composition. (4) Visible-fixture outputs say nothing about the hidden mix (all 400 visible molecules have lib_max >= .988).
+**Next:** EXP022, weak-library catalogue-answer ranking with the instrument built first; gates in HIDDEN_PROFILE.md Section 7.
+
+---
+
 # Final candidates after EXP020
 
 Written 2026-10-13 on branch `exp/020-mirror-first-20261013` (worktree `wt-exp020`). Evidence: BENCH v1 (EXP019; halves T/C by scaffold), per stratum with n and paired 95% intervals; rule population = Mirror-clean

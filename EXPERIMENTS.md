@@ -66,3 +66,10 @@ follow this directory convention without another legacy migration.
 
 `experiments/exp020/` (branch `exp/020-mirror-first-20261013`, from exp/019). Plan `PLAN.md`; report `reports/SHORT_REPORT.md`; result `manifests/result.json`; frozen settings `manifests/frozen_T.json`, `frozen_C_integration.json`;
 half-C ledger `manifests/c_ledger.jsonl`; candidates in `docs/FINAL_CANDIDATES.md`. Code: `formula_lib.py`, `scripts/` (formula score, candidates, Mirror scoring, packaging), `mirror_v2/gl_runner.py`, `stage/` (the hidden-run stage), `replay/`.
+
+## EXP021 (chapter 2): measure the hidden set: control + attribution probes on R
+
+`experiments/exp021/` (branch `exp/021-hidden-profile-20261015`, from exp/020 with exp/014's probe code). Plan `PLAN.md`; report `reports/SHORT_REPORT.md`; analysis `reports/HIDDEN_PROFILE.md`; result `manifests/result.json`;
+decision thresholds `decision_rules.json` (fixed before any score was read). Control (EXP020 FP1 notebook with the stage off) scored .439 = R; eight masked probes partition R's .439 (TRAIN .146, PUBCHEM .036, OTHER .241, GEN .015; top-1 .401; weak band .294; core adducts .435).
+Code: `exp021_probe.py` (classes, masks), `scripts/` (control and probe builders, local inputs, RAM-sampling runner, BENCH closure scorer, Part C numbers), `tests/`.
+

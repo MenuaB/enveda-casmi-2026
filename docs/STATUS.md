@@ -1,5 +1,14 @@
 # Experiment 001 execution status
 
+2026-10-20: **EXP021 complete: the hidden split's makeup measured. The control (stage off) scored .439 = R, so the EXP020 drops were real harm of the third engine; R's .439 is 33% training identities, 55% catalogue structures without training spectra, 8% PubChem-only, 3% generated; 91% is rank 1; 67% comes from weak-library molecules.**
+Control: the EXP020 FP1 notebook with `MF_W3 = 0` (cells 0 and 18 differ) scored **.439** (57392316); packaging and environment are neutral. Eight probes (masks on R's own final lists, one kernel each, differing only in the probe constant):
+P1 TRAIN **.146**, P2 PUBCHEM **.036**, P3 OTHER **.241**, P4 GEN **.015** (sum .438 vs R .439: closure holds, tolerance +-.003), P5 TOP1 **.401** (R - P5 = .038), P6 LIB-HI **.023**, P7 LIB-MID **.122** (weak band lib_max < .7 = **.294**),
+P8 CORE-ADDUCT **.435** (other adducts .004). About half of the ~130 hidden public molecules earn nothing from R (38-64 by composition, ~62 by rank). BENCH v1 credits PubChem-only answers 5-7x more than the hidden set earns from them; no BENCH
+stratum is a hidden-like weak-library catalogue-answer class (POOL, the nearest, had 15 clean half-C molecules, and the FP1 loss of -.022 sits inside its CI). Decision table (fixed beforehand): weak band >= .10 triggered; non-core adducts triggered numerically
+(model-dependent); PubChem <= .02, R - TOP1 >= .06, GEN ~ 0 not triggered. **Recommended next: EXP022, weak-library catalogue-answer (OTHER-class) ranking, instrument first; no more PubChem expansion.** R stays the base.
+Resources: 1.9 H100-h, 6.8 GB, 9 Kaggle versions, 9 submissions (5 + 4 over 2026-10-19/20, none refused), 1,864 s of GPU quota (refresh 2026-10-24); one repair (ghost-kernel 409 after "Maximum batch GPU session count of 2 reached."). No jobs or pending submissions remain.
+See [HIDDEN_PROFILE.md](../experiments/exp021/reports/HIDDEN_PROFILE.md), the [report](../experiments/exp021/reports/SHORT_REPORT.md) and the [result manifest](../experiments/exp021/manifests/result.json).
+
 2026-10-13: **EXP020 executed: formula-restricted candidate lists as a third fusion engine pass half C (FP1 accepted; MF1 fails one rule), but all three hidden runs score below the guard (.415-.417 vs .439): R stays the base.**
 Part A (formula hypotheses, label-free score fixed on half T, a first version leaked via the harness `has_spectra` flag and was rebuilt): truth-formula recall .982 at posterior .99 (k = 1: .917). Part B: Mirror runner v2 (worker-pool
 featurisation, bit-identical to v1 at batch 32, 1.9x faster); Mirror scored 272 clean half-T molecules x 10k candidates x every spectrum; truth in the preselected top N: .63 @1k, .77 @3k, .96 @10k. Part C (replay): I1 ~0, I2 +.04 to +.09

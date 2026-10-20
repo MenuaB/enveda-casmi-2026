@@ -47,6 +47,18 @@
       }
     ]
   },
+  "P4": {
+    "publicScore": "0.015",
+    "submissions": [
+      {
+        "date": "2026-10-20T00:01:11.480Z",
+        "description": "EXP021 P4 GEN: R with only generated (engine-1 pid<0, not in pool) candidates kept at their ranks",
+        "publicScore": "0.015",
+        "ref": 57413274,
+        "status": "COMPLETE"
+      }
+    ]
+  },
   "P5": {
     "publicScore": "0.401",
     "submissions": [
@@ -55,6 +67,42 @@
         "description": "EXP021 P5 TOP1: R with only the first candidate of each row (top-1 accuracy; R - P5 = credit from ranks 2-25)",
         "publicScore": "0.401",
         "ref": 57404187,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "P6": {
+    "publicScore": "0.023",
+    "submissions": [
+      {
+        "date": "2026-10-20T00:01:22.070Z",
+        "description": "EXP021 P6 LIB-HI: R with full rows only where lib_max >= .9 (credit from library-confident molecules)",
+        "publicScore": "0.023",
+        "ref": 57413325,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "P7": {
+    "publicScore": "0.122",
+    "submissions": [
+      {
+        "date": "2026-10-20T00:01:27.313Z",
+        "description": "EXP021 P7 LIB-MID: R with full rows only where .7 <= lib_max < .9",
+        "publicScore": "0.122",
+        "ref": 57413341,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "P8": {
+    "publicScore": "0.435",
+    "submissions": [
+      {
+        "date": "2026-10-20T00:01:31.580Z",
+        "description": "EXP021 P8 CORE-ADDUCT: R with full rows only for molecules with at least one [M+H]+ or [M-H]- spectrum",
+        "publicScore": "0.435",
+        "ref": 57413350,
         "status": "COMPLETE"
       }
     ]

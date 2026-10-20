@@ -1,0 +1,284 @@
+{
+  "bench_cells": {
+    "ABSENT": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "mrr": 0.0,
+      "n": 59
+    },
+    "ALL": {
+      "hi": 0.3437,
+      "lo": 0.296,
+      "mrr": 0.32,
+      "n": 1135
+    },
+    "ALL_core": {
+      "hi": 0.5916,
+      "lo": 0.5273,
+      "mrr": 0.5601,
+      "n": 635
+    },
+    "ALL_noncore": {
+      "hi": 0.0258,
+      "lo": 0.0064,
+      "mrr": 0.0151,
+      "n": 500
+    },
+    "LIB": {
+      "hi": 0.8898,
+      "lo": 0.7706,
+      "mrr": 0.833,
+      "n": 83
+    },
+    "LIB_POOL": {
+      "hi": 0.8394,
+      "lo": 0.7521,
+      "mrr": 0.7964,
+      "n": 195
+    },
+    "POOL": {
+      "hi": 0.8303,
+      "lo": 0.7067,
+      "mrr": 0.7693,
+      "n": 112
+    },
+    "PUBCHEM": {
+      "hi": 0.2602,
+      "lo": 0.2125,
+      "mrr": 0.236,
+      "n": 881
+    },
+    "PUBCHEM_core": {
+      "hi": 0.5097,
+      "lo": 0.4358,
+      "mrr": 0.4728,
+      "n": 428
+    },
+    "PUBCHEM_noncore": {
+      "hi": 0.0224,
+      "lo": 0.0043,
+      "mrr": 0.0123,
+      "n": 453
+    }
+  },
+  "bench_v2": {
+    "drop": {},
+    "drop_threshold": 0.03,
+    "identity": "sum over strata of weight_mid x R's BENCH MRR reproduces R's public score by construction (it is the calibration identity, not a validation)",
+    "weights": {
+      "ABSENT": {
+        "means": "molecules R scores ~0 on; BENCH ABSENT scores 0 for every system, so its weight does not move a blended number: use it only to rescale the others",
+        "weight_hi": 0.495,
+        "weight_lo": 0.296,
+        "weight_mid": 0.421
+      },
+      "LIB": {
+        "means": "answers with a library structure (hidden TRAIN class)",
+        "weight_hi": 0.19,
+        "weight_lo": 0.145,
+        "weight_mid": 0.165,
+        "weight_scored_strata_normalised": 0.285
+      },
+      "POOL": {
+        "means": "catalogue structures (pool / COCONUT / engine 2) without training spectra",
+        "weight_hi": 0.342,
+        "weight_lo": 0.29,
+        "weight_mid": 0.314,
+        "weight_scored_strata_normalised": 0.542
+      },
+      "PUBCHEM": {
+        "means": "PubChem-only answers",
+        "weight_hi": 0.172,
+        "weight_lo": 0.07,
+        "weight_mid": 0.1,
+        "weight_scored_strata_normalised": 0.173
+      }
+    }
+  },
+  "control": {
+    "expected": 0.439,
+    "ok": true,
+    "score": 0.439
+  },
+  "decision_table": {
+    "gen_option": {
+      "absent_non_trivial_lo": true,
+      "absent_non_trivial_mid": true,
+      "gen_approx_zero": false,
+      "gen_credit": 0.015,
+      "triggered": false,
+      "unexplained_share_lo": 0.296,
+      "unexplained_share_mid": 0.421
+    },
+    "noncore_target": {
+      "credit": 0.004,
+      "implied_noncore_share_mid": 0.248,
+      "little_credit": true,
+      "many": true,
+      "triggered": true
+    },
+    "pubchem_stop": {
+      "borderline": false,
+      "threshold": 0.02,
+      "triggered": false,
+      "value": 0.036
+    },
+    "ranking_target": {
+      "borderline": false,
+      "threshold": 0.06,
+      "triggered": false,
+      "value": 0.038
+    },
+    "weak_band_target": {
+      "borderline": false,
+      "threshold": 0.1,
+      "triggered": true,
+      "value": 0.294
+    }
+  },
+  "decomposition": {
+    "R": 0.439,
+    "class_sum": 0.438,
+    "classes": {
+      "GEN": 0.015,
+      "OTHER": 0.241,
+      "PUBCHEM": 0.036,
+      "TRAIN": 0.146
+    },
+    "closure_gap": -0.001,
+    "closure_ok": true,
+    "core_adduct": 0.435,
+    "lib_hi": 0.023,
+    "lib_mid": 0.122,
+    "lib_weak": 0.294,
+    "other_adducts": 0.004,
+    "ranks_2_25": 0.038,
+    "rounding": {
+      "class_sum_of_four": 0.002,
+      "difference_of_two": 0.001,
+      "single_score": 0.0005,
+      "weak_band": 0.0015
+    },
+    "shares_of_R": {
+      "GEN": 0.034,
+      "OTHER": 0.549,
+      "PUBCHEM": 0.082,
+      "TRAIN": 0.333,
+      "core_adduct": 0.991,
+      "lib_hi": 0.052,
+      "lib_mid": 0.278,
+      "lib_weak": 0.67,
+      "other_adducts": 0.009,
+      "ranks_2_25": 0.087,
+      "top1": 0.913
+    },
+    "top1": 0.401
+  },
+  "implied_composition": {
+    "OTHER": {
+      "credit": 0.241,
+      "mrr_range": [
+        0.707,
+        0.83
+      ],
+      "n_hi": 44.4,
+      "n_lo": 37.7,
+      "n_mid": 40.8,
+      "share_hi": 0.342,
+      "share_lo": 0.29,
+      "share_mid": 0.314
+    },
+    "PUBCHEM": {
+      "credit": 0.036,
+      "mrr_range": [
+        0.212,
+        0.51
+      ],
+      "n_hi": 22.3,
+      "n_lo": 9.1,
+      "n_mid": 13.0,
+      "share_hi": 0.172,
+      "share_lo": 0.07,
+      "share_mid": 0.1
+    },
+    "PUBCHEM_scenario_A_bench_adduct_mix": {
+      "credit": 0.036,
+      "mrr_range": [
+        0.212,
+        0.26
+      ],
+      "n_hi": 22.3,
+      "n_lo": 17.7,
+      "n_mid": 19.8,
+      "share_hi": 0.172,
+      "share_lo": 0.136,
+      "share_mid": 0.152
+    },
+    "PUBCHEM_scenario_B_all_core": {
+      "credit": 0.036,
+      "mrr_range": [
+        0.436,
+        0.51
+      ],
+      "n_hi": 10.9,
+      "n_lo": 9.1,
+      "n_mid": 9.9,
+      "share_hi": 0.084,
+      "share_lo": 0.07,
+      "share_mid": 0.076
+    },
+    "TRAIN": {
+      "credit": 0.146,
+      "mrr_range": [
+        0.771,
+        1.0
+      ],
+      "n_hi": 24.7,
+      "n_lo": 18.9,
+      "n_mid": 21.4,
+      "share_hi": 0.19,
+      "share_lo": 0.145,
+      "share_mid": 0.165
+    },
+    "model_free_credited_molecules": {
+      "GEN": {
+        "hi": 50.4,
+        "lo": 1.9
+      },
+      "OTHER": {
+        "hi": 784.9,
+        "lo": 31.3
+      },
+      "PUBCHEM": {
+        "hi": 118.6,
+        "lo": 4.6
+      },
+      "TRAIN": {
+        "hi": 476.1,
+        "lo": 18.9
+      }
+    },
+    "top1_hits_exact": {
+      "molecules": 52.1,
+      "note": "P5 is top-1 accuracy: hits = P5 x N, resolution one molecule"
+    },
+    "unexplained_zero_credit_share": {
+      "hi": 0.495,
+      "lo": 0.296,
+      "mid": 0.421,
+      "note": "molecules R scores ~0 on (truth outside the lists or in classes without BENCH analogue, e.g. GEN misses): 1 - sum of the three class shares"
+    }
+  },
+  "scores": {
+    "CTRL": 0.439,
+    "P1": 0.146,
+    "P2": 0.036,
+    "P3": 0.241,
+    "P4": 0.015,
+    "P5": 0.401,
+    "P6": 0.023,
+    "P7": 0.122,
+    "P8": 0.435,
+    "R": 0.439
+  }
+}

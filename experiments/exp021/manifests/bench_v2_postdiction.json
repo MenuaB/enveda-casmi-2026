@@ -1,0 +1,60 @@
+{
+  "weights_hidden_mid": {
+    "LIB": 0.165,
+    "POOL": 0.314,
+    "PUBCHEM": 0.1
+  },
+  "weights_bench_v1_molecule_share": {
+    "LIB": 0.073,
+    "POOL": 0.099,
+    "PUBCHEM": 0.776
+  },
+  "candidates": {
+    "FP1 (EXP020; public .417, -.022 vs R)": {
+      "public_delta": -0.022,
+      "hidden_weights": {
+        "predicted_delta": 0.0125,
+        "interval_lo": -0.0208,
+        "interval_hi": 0.0441,
+        "observed_inside_interval": false
+      },
+      "bench_v1_weights": {
+        "predicted_delta": 0.0329,
+        "interval_lo": 0.0093,
+        "interval_hi": 0.0575,
+        "observed_inside_interval": false
+      }
+    },
+    "MF1 (EXP020; public .415, -.024 vs R)": {
+      "public_delta": -0.024,
+      "hidden_weights": {
+        "predicted_delta": 0.0011,
+        "interval_lo": -0.0491,
+        "interval_hi": 0.043,
+        "observed_inside_interval": true
+      },
+      "bench_v1_weights": {
+        "predicted_delta": 0.0439,
+        "interval_lo": 0.01,
+        "interval_hi": 0.0758,
+        "observed_inside_interval": false
+      }
+    },
+    "R+U2 (EXP019; public .439, 0.000 vs R)": {
+      "public_delta": 0.0,
+      "hidden_weights": {
+        "predicted_delta": -0.0155,
+        "interval_lo": -0.0607,
+        "interval_hi": 0.0237,
+        "observed_inside_interval": true
+      },
+      "bench_v1_weights": {
+        "predicted_delta": 0.0035,
+        "interval_lo": -0.0175,
+        "interval_hi": 0.0238,
+        "observed_inside_interval": true
+      }
+    }
+  },
+  "note": "Intervals are sums of weight x stratum CI bounds (CIs of n = 17 / 15 / 221 molecules); observed public deltas are rounded to .001 and carry +-.001 on a difference. The OTHER (POOL) stratum has 15 clean half-C molecules and carries 31% of the hidden molecules / 55% of the credit."
+}

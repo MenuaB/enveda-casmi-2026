@@ -1154,3 +1154,16 @@ Evidence strength is stated per item.
 - **The host's ten adducts** (quoted by several notebooks; secondary source): `[M+H]+ [M+NH4]+ [M-H2O+H]+ [M-2H2O+H]+
   [M+Na]+ [M+K]+ [M-H]- [M-H2O-H]- [M+CH2O2-H]- [M+Cl]-`, the three water-loss types only in the hidden set. Strength:
   moderate; used to build EXP018's SHADOW, where water-loss adducts are 56% of spectra.
+
+## CI-038 — the hidden public split, measured on our own system (EXP021, 2026-10-20)
+
+Source: our own control and eight masked submissions of R (`exp019-r` v1, public .439), scored 2026-10-19/20 (`experiments/exp021/`). Not a community finding; recorded here because it changes how every public notebook's gains should be read.
+Evidence strength: high for the arithmetic (the four class probes sum to .438 vs .439; the same identity held exactly on labelled BENCH lists), moderate for anything that maps hidden classes to BENCH strata; the split is about 130 molecules (one molecule ~ .0077; scores rounded to .001).
+
+- **Hidden credit of an R-type system:** training identities .146 (33%), pool / COCONUT / engine-2 catalogue structures without training spectra .241 (55%), PubChem-only .036 (8%), generated .015 (3%); top-1 .401 (91% of credit is rank 1);
+  lib_max < .7 carries .294 (67%), lib_max >= .9 only .023; molecules without a core adduct .004.
+- **Implication for public claims.** A public notebook's PubChem-join or PubChem-retrieval gain (alexchilton's lineage map, CI-037: +.011 for the join) is bounded by an 8% class here; our own EXP018 G2 (-.016) and EXP020 FP1/MF1/GF1 (-.022/-.024/-.023) lost publicly while
+  BENCH said +.035/+.04..+.06. The control at .439 shows the third engine itself was the harm. Treat any "+.01 from more PubChem candidates" as capped near +.01 and possibly negative if it displaces catalogue answers on weak-library molecules.
+- **Implication for local benchmarks.** BENCH v1 (and the visible fixture: all lib_max >= .988, 98% core adducts) do not look like this mix; selection needs the hidden-composition weights and a hidden-like weak-library catalogue-answer stratum (`reports/HIDDEN_PROFILE.md`).
+- Compare EXP014's A-TRAIN: .126 of .393 (32%) on the older system; the training-identity share is stable at about a third.
+

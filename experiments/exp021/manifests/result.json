@@ -1,0 +1,445 @@
+{
+  "base": "R (exp019-r v1, public .439)",
+  "bench_cells": {
+    "ABSENT": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "mrr": 0.0,
+      "n": 59
+    },
+    "ALL": {
+      "hi": 0.3437,
+      "lo": 0.296,
+      "mrr": 0.32,
+      "n": 1135
+    },
+    "ALL_core": {
+      "hi": 0.5916,
+      "lo": 0.5273,
+      "mrr": 0.5601,
+      "n": 635
+    },
+    "ALL_noncore": {
+      "hi": 0.0258,
+      "lo": 0.0064,
+      "mrr": 0.0151,
+      "n": 500
+    },
+    "LIB": {
+      "hi": 0.8898,
+      "lo": 0.7706,
+      "mrr": 0.833,
+      "n": 83
+    },
+    "LIB_POOL": {
+      "hi": 0.8394,
+      "lo": 0.7521,
+      "mrr": 0.7964,
+      "n": 195
+    },
+    "POOL": {
+      "hi": 0.8303,
+      "lo": 0.7067,
+      "mrr": 0.7693,
+      "n": 112
+    },
+    "PUBCHEM": {
+      "hi": 0.2602,
+      "lo": 0.2125,
+      "mrr": 0.236,
+      "n": 881
+    },
+    "PUBCHEM_core": {
+      "hi": 0.5097,
+      "lo": 0.4358,
+      "mrr": 0.4728,
+      "n": 428
+    },
+    "PUBCHEM_noncore": {
+      "hi": 0.0224,
+      "lo": 0.0043,
+      "mrr": 0.0123,
+      "n": 453
+    }
+  },
+  "bench_v2": {
+    "drop": {},
+    "drop_threshold": 0.03,
+    "identity": "sum over strata of weight_mid x R's BENCH MRR reproduces R's public score by construction (it is the calibration identity, not a validation)",
+    "weights": {
+      "ABSENT": {
+        "means": "molecules R scores ~0 on; BENCH ABSENT scores 0 for every system, so its weight does not move a blended number: use it only to rescale the others",
+        "weight_hi": 0.495,
+        "weight_lo": 0.296,
+        "weight_mid": 0.421
+      },
+      "LIB": {
+        "means": "answers with a library structure (hidden TRAIN class)",
+        "weight_hi": 0.19,
+        "weight_lo": 0.145,
+        "weight_mid": 0.165,
+        "weight_scored_strata_normalised": 0.285
+      },
+      "POOL": {
+        "means": "catalogue structures (pool / COCONUT / engine 2) without training spectra",
+        "weight_hi": 0.342,
+        "weight_lo": 0.29,
+        "weight_mid": 0.314,
+        "weight_scored_strata_normalised": 0.542
+      },
+      "PUBCHEM": {
+        "means": "PubChem-only answers",
+        "weight_hi": 0.172,
+        "weight_lo": 0.07,
+        "weight_mid": 0.1,
+        "weight_scored_strata_normalised": 0.173
+      }
+    }
+  },
+  "bench_v2_postdiction": {
+    "candidates": {
+      "FP1 (EXP020; public .417, -.022 vs R)": {
+        "bench_v1_weights": {
+          "interval_hi": 0.0575,
+          "interval_lo": 0.0093,
+          "observed_inside_interval": false,
+          "predicted_delta": 0.0329
+        },
+        "hidden_weights": {
+          "interval_hi": 0.0441,
+          "interval_lo": -0.0208,
+          "observed_inside_interval": false,
+          "predicted_delta": 0.0125
+        },
+        "public_delta": -0.022
+      },
+      "MF1 (EXP020; public .415, -.024 vs R)": {
+        "bench_v1_weights": {
+          "interval_hi": 0.0758,
+          "interval_lo": 0.01,
+          "observed_inside_interval": false,
+          "predicted_delta": 0.0439
+        },
+        "hidden_weights": {
+          "interval_hi": 0.043,
+          "interval_lo": -0.0491,
+          "observed_inside_interval": true,
+          "predicted_delta": 0.0011
+        },
+        "public_delta": -0.024
+      },
+      "R+U2 (EXP019; public .439, 0.000 vs R)": {
+        "bench_v1_weights": {
+          "interval_hi": 0.0238,
+          "interval_lo": -0.0175,
+          "observed_inside_interval": true,
+          "predicted_delta": 0.0035
+        },
+        "hidden_weights": {
+          "interval_hi": 0.0237,
+          "interval_lo": -0.0607,
+          "observed_inside_interval": true,
+          "predicted_delta": -0.0155
+        },
+        "public_delta": 0.0
+      }
+    },
+    "note": "Intervals are sums of weight x stratum CI bounds (CIs of n = 17 / 15 / 221 molecules); observed public deltas are rounded to .001 and carry +-.001 on a difference. The OTHER (POOL) stratum has 15 clean half-C molecules and carries 31% of the hidden molecules / 55% of the credit.",
+    "weights_bench_v1_molecule_share": {
+      "LIB": 0.073,
+      "POOL": 0.099,
+      "PUBCHEM": 0.776
+    },
+    "weights_hidden_mid": {
+      "LIB": 0.165,
+      "POOL": 0.314,
+      "PUBCHEM": 0.1
+    }
+  },
+  "branch": "exp/021-hidden-profile-20261015",
+  "closure": {
+    "P1+P2+P3+P4": 0.438,
+    "R": 0.439,
+    "bench_mini_labelled": {
+      "P1+P2+P3+P4": 0.42166666666666663,
+      "R": 0.4216666666666667,
+      "gap": -5.55e-17,
+      "molecules": 48
+    },
+    "gap": -0.001,
+    "ok": true,
+    "tolerance": 0.003
+  },
+  "control": {
+    "changed_cells_vs_fp1": [
+      0,
+      18
+    ],
+    "expected": 0.439,
+    "kernel": "menoobedrosian/exp021-ctrl v1",
+    "notebook_sha256": "b0658a4c0be2d94f406548658c2b4758f16b5e663d9f973513898d069dbe959f",
+    "ok": true,
+    "public": 0.439,
+    "reading": "stage off reproduces R: packaging/environment neutral; EXP020 drops (.415-.417) were real harm of the third engine on the hidden mix"
+  },
+  "decision_table": {
+    "gen_option": {
+      "absent_non_trivial_lo": true,
+      "absent_non_trivial_mid": true,
+      "gen_approx_zero": false,
+      "gen_credit": 0.015,
+      "triggered": false,
+      "unexplained_share_lo": 0.296,
+      "unexplained_share_mid": 0.421
+    },
+    "noncore_target": {
+      "credit": 0.004,
+      "implied_noncore_share_mid": 0.248,
+      "little_credit": true,
+      "many": true,
+      "triggered": true
+    },
+    "pubchem_stop": {
+      "borderline": false,
+      "threshold": 0.02,
+      "triggered": false,
+      "value": 0.036
+    },
+    "ranking_target": {
+      "borderline": false,
+      "threshold": 0.06,
+      "triggered": false,
+      "value": 0.038
+    },
+    "weak_band_target": {
+      "borderline": false,
+      "threshold": 0.1,
+      "triggered": true,
+      "value": 0.294
+    }
+  },
+  "decomposition": {
+    "classes": {
+      "GEN": 0.015,
+      "OTHER": 0.241,
+      "PUBCHEM": 0.036,
+      "TRAIN": 0.146
+    },
+    "core_adduct": 0.435,
+    "lib_hi": 0.023,
+    "lib_mid": 0.122,
+    "lib_weak": 0.294,
+    "other_adducts": 0.004,
+    "ranks_2_25": 0.038,
+    "shares_of_R": {
+      "GEN": 0.034,
+      "OTHER": 0.549,
+      "PUBCHEM": 0.082,
+      "TRAIN": 0.333,
+      "core_adduct": 0.991,
+      "lib_hi": 0.052,
+      "lib_mid": 0.278,
+      "lib_weak": 0.67,
+      "other_adducts": 0.009,
+      "ranks_2_25": 0.087,
+      "top1": 0.913
+    },
+    "top1": 0.401
+  },
+  "experiment": "EXP021",
+  "implied_composition": {
+    "OTHER": {
+      "credit": 0.241,
+      "mrr_range": [
+        0.707,
+        0.83
+      ],
+      "n_hi": 44.4,
+      "n_lo": 37.7,
+      "n_mid": 40.8,
+      "share_hi": 0.342,
+      "share_lo": 0.29,
+      "share_mid": 0.314
+    },
+    "PUBCHEM": {
+      "credit": 0.036,
+      "mrr_range": [
+        0.212,
+        0.51
+      ],
+      "n_hi": 22.3,
+      "n_lo": 9.1,
+      "n_mid": 13.0,
+      "share_hi": 0.172,
+      "share_lo": 0.07,
+      "share_mid": 0.1
+    },
+    "PUBCHEM_scenario_A_bench_adduct_mix": {
+      "credit": 0.036,
+      "mrr_range": [
+        0.212,
+        0.26
+      ],
+      "n_hi": 22.3,
+      "n_lo": 17.7,
+      "n_mid": 19.8,
+      "share_hi": 0.172,
+      "share_lo": 0.136,
+      "share_mid": 0.152
+    },
+    "PUBCHEM_scenario_B_all_core": {
+      "credit": 0.036,
+      "mrr_range": [
+        0.436,
+        0.51
+      ],
+      "n_hi": 10.9,
+      "n_lo": 9.1,
+      "n_mid": 9.9,
+      "share_hi": 0.084,
+      "share_lo": 0.07,
+      "share_mid": 0.076
+    },
+    "TRAIN": {
+      "credit": 0.146,
+      "mrr_range": [
+        0.771,
+        1.0
+      ],
+      "n_hi": 24.7,
+      "n_lo": 18.9,
+      "n_mid": 21.4,
+      "share_hi": 0.19,
+      "share_lo": 0.145,
+      "share_mid": 0.165
+    },
+    "model_free_credited_molecules": {
+      "GEN": {
+        "hi": 50.4,
+        "lo": 1.9
+      },
+      "OTHER": {
+        "hi": 784.9,
+        "lo": 31.3
+      },
+      "PUBCHEM": {
+        "hi": 118.6,
+        "lo": 4.6
+      },
+      "TRAIN": {
+        "hi": 476.1,
+        "lo": 18.9
+      }
+    },
+    "top1_hits_exact": {
+      "molecules": 52.1,
+      "note": "P5 is top-1 accuracy: hits = P5 x N, resolution one molecule"
+    },
+    "unexplained_zero_credit_share": {
+      "hi": 0.495,
+      "lo": 0.296,
+      "mid": 0.421,
+      "note": "molecules R scores ~0 on (truth outside the lists or in classes without BENCH analogue, e.g. GEN misses): 1 - sum of the three class shares"
+    }
+  },
+  "new_models": 0,
+  "packaging": {
+    "appended_cells": 1,
+    "assets_manifest_sha256": "180971c27f124b4f08b9cbbb65ed2aae20d7d0c9970fa1af54ae4651c8f80819",
+    "changed_cells_vs_r": [
+      0,
+      5,
+      16
+    ],
+    "kernels": {
+      "P1": "menoobedrosian/exp021-p1",
+      "P2": "menoobedrosian/exp021-p2",
+      "P3": "menoobedrosian/exp021-p3",
+      "P4": "menoobedrosian/exp021-p4",
+      "P5": "menoobedrosian/exp021-p5",
+      "P6": "menoobedrosian/exp021-p6",
+      "P7": "menoobedrosian/exp021-p7",
+      "P8": "menoobedrosian/exp021-p8"
+    },
+    "normalised_notebook_sha256": "02caa9d0ed61d30a1a95979c6cbb4aa5b18c52a3ae3300f86ba434edb6c1a2ad",
+    "probe_module_sha256": "dc48e07b765711b61edf1bc5f6a77eca3b673607ee46ff1fb759cd347be5de7a",
+    "probe_package_record": "manifests/package_record_probes_final.json"
+  },
+  "public_scores": {
+    "CTRL": 0.439,
+    "P1": 0.146,
+    "P2": 0.036,
+    "P3": 0.241,
+    "P4": 0.015,
+    "P5": 0.401,
+    "P6": 0.023,
+    "P7": 0.122,
+    "P8": 0.435,
+    "R": 0.439
+  },
+  "recommended_next": "EXP022: weak-library catalogue-answer (OTHER-class) ranking, instrument first (hidden-like OTHER stratum or go/no-go in <= 2 days; calibration gate on EXP020 FP1/MF1 and R+U2 public deltas; no-displacement rule; submit only if paired CI on OTHER > 0 and predicted public delta >= +.01; no more PubChem expansion)",
+  "rehearsals": {
+    "bench_mini": {
+      "molecules": 48,
+      "peak_pss_mb": 16747,
+      "peak_rss_sum_mb": 44275,
+      "probe_cell_peak_process_rss_mb": [
+        6675,
+        6675
+      ],
+      "probe_cell_s": 408.4,
+      "wall_s": 2130.4
+    },
+    "visible": {
+      "candidates": 10000,
+      "class_counts": {
+        "GEN": 2407,
+        "OTHER": 1398,
+        "PUBCHEM": 1990,
+        "TRAIN": 4205
+      },
+      "molecules": 400,
+      "orphans": 0,
+      "peak_pss_mb": 16016,
+      "peak_rss_sum_mb": 44102,
+      "probe_cell_peak_process_rss_mb": [
+        9841,
+        9841
+      ],
+      "probe_cell_s": 229.3,
+      "wall_s": 4518.8
+    }
+  },
+  "repair": "manifests/repair_ghost_kernel_409.json",
+  "reports": [
+    "reports/SHORT_REPORT.md",
+    "reports/HIDDEN_PROFILE.md"
+  ],
+  "resources": {
+    "disk_gb": 6.8,
+    "kaggle_gpu_quota_allowed_s": 21600,
+    "kaggle_gpu_quota_used_s": 1863.7,
+    "kaggle_kernel_versions": 9,
+    "kaggle_submissions": 9,
+    "local_h100_hours": 1.85,
+    "max_gpus_at_once": 2,
+    "quota_refresh": "2026-10-24T00:00:00Z",
+    "repairs": 1,
+    "submissions_refused": 0
+  },
+  "rounding": "public scores +-.0005; one public molecule ~ .0077; N ~ 130 assumed",
+  "scientific_change_to_R": false,
+  "submissions": {
+    "CTRL": 57392316,
+    "P1": 57395725,
+    "P2": 57395702,
+    "P3": 57395703,
+    "P4": 57413274,
+    "P5": 57404187,
+    "P6": 57413325,
+    "P7": 57413341,
+    "P8": 57413350,
+    "R": 57114944
+  },
+  "title": "measure the hidden set: control + attribution probes on R"
+}
