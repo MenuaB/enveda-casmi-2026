@@ -1,0 +1,16 @@
+{
+  "label": "d3_v1",
+  "probe": "D3",
+  "slug": "menoobedrosian/exp022-d3-gen",
+  "arm": "R-D3",
+  "path": "fast_commit",
+  "fast": true,
+  "checks": {
+    "content": true,
+    "molecule_ids": true,
+    "source_bytes": true
+  },
+  "submission_sha256": "414efb43929479f634834c8ac5395d7902a9d7f85798736e7bd154cc8da0afe8",
+  "fixture_sha256": "414efb43929479f634834c8ac5395d7902a9d7f85798736e7bd154cc8da0afe8",
+  "ok": true
+}

@@ -1,0 +1,16 @@
+{
+  "label": "d5_v1",
+  "probe": "D5",
+  "slug": "menoobedrosian/exp022-d5-cat-a-weak",
+  "arm": "R-D5",
+  "path": "fast_commit",
+  "fast": true,
+  "checks": {
+    "content": true,
+    "molecule_ids": true,
+    "source_bytes": true
+  },
+  "submission_sha256": "9f9853fee3329e1f30fcf95004e7a8d9be800cbefdce4d5eb2b24c4a3ce11015",
+  "fixture_sha256": "9f9853fee3329e1f30fcf95004e7a8d9be800cbefdce4d5eb2b24c4a3ce11015",
+  "ok": true
+}

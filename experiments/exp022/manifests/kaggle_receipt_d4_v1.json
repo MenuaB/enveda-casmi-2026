@@ -1,0 +1,16 @@
+{
+  "label": "d4_v1",
+  "probe": "D4",
+  "slug": "menoobedrosian/exp022-d4-pc",
+  "arm": "R-D4",
+  "path": "fast_commit",
+  "fast": true,
+  "checks": {
+    "content": true,
+    "molecule_ids": true,
+    "source_bytes": true
+  },
+  "submission_sha256": "2c22cf4717a83828cd57b148ed56407c9aa030739716c38335c25c76d87f7c61",
+  "fixture_sha256": "2c22cf4717a83828cd57b148ed56407c9aa030739716c38335c25c76d87f7c61",
+  "ok": true
+}

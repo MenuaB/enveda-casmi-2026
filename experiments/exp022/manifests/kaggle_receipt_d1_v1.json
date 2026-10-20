@@ -1,0 +1,16 @@
+{
+  "label": "d1_v1",
+  "probe": "D1",
+  "slug": "menoobedrosian/exp022-d1-cat-a",
+  "arm": "R-D1",
+  "path": "fast_commit",
+  "fast": true,
+  "checks": {
+    "content": true,
+    "molecule_ids": true,
+    "source_bytes": true
+  },
+  "submission_sha256": "121710de7ee9b88f8e05fe1781b01ae122705297ca96c298d3a2ff2a11ab078a",
+  "fixture_sha256": "121710de7ee9b88f8e05fe1781b01ae122705297ca96c298d3a2ff2a11ab078a",
+  "ok": true
+}
