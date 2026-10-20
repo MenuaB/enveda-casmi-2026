@@ -1,0 +1,14 @@
+{
+  "experiment": "EXP022",
+  "fixed": "2026-10-20, copied from PLAN.md Part D before any EXP022 probe was built or scored",
+  "inputs": "public scores of D1-D5 (rounded to .001, +-.0005 each); CAT = D1 + D2 (+-.001)",
+  "rules": [
+    {"id": "CAT", "if": "D1 + D2 >= .015", "then": "EXP023 = catalogue deep re-ranking for weak-library molecules: bring deep catalogue answers into the top 25 without displacing current ones (gated insertion or Mirror/GLACIER + prior re-scoring), judged on a hidden-like instrument; Part B's weak-library numbers say whether BENCH can serve as that instrument"},
+    {"id": "GEN", "if": "D3 >= .008", "then": "EXP023 = generation scaling: improve ranking and gating of the current generator, widen it carefully (a wider generator once cost .024 publicly)"},
+    {"id": "PC", "if": "D4 >= .015", "then": "EXP023 = gated PubChem revisit (strict gating)"},
+    {"id": "NONE", "if": "all of the above below threshold", "then": "EXP023 = new candidates: de novo / class-3 generation (FOAM-style edits, SAFE-GPT / FRIGID retrained) or new structure sources, gated so nothing displaces current answers"}
+  ],
+  "tie_break": "if several fire, rank them by deep credit per GPU-day (credit = the probe score that fired; GPU-day = the estimated cost of the follow-up) and pick one",
+  "reading": "deep scores are 'deep MRR available'; differences under .003 are not read; counts of molecules use the Part B conversion (manifests/bench_deep.json, conversion)",
+  "d5_reading": "D5 / D1 = the weak-band share of the deep catalogue credit (informs where an EXP023 catalogue re-ranker must act)"
+}
