@@ -1,0 +1,81 @@
+{
+  "gate": "R's final lists byte-identical with the observation stage (visible fixture and 48-molecule BENCH slice)",
+  "notebook": "package/obs_bootstrap/kaggle/obs/exp022_obs.ipynb (EXP022_PROBE = OBS)",
+  "notebook_sha256": "420dc9619ca993ab1db11576193f6b15fde07ba31f7f5a328a5e9b50df860474",
+  "mini_48": {
+    "result": "PASS (exact)",
+    "submission_R_sha256": "f1c73c7add83248eacab5a743bdca7f4a5314548b32b9f0124f2846dd14f9321",
+    "byte_identical_to": [
+      "exp019_mini_u2off",
+      "exp021_probe_mini"
+    ],
+    "stage_identity": "eng_lists.json bytes identical to both refs; pc_lists.json content identical to EXP021 (byte order of keys differs); stage dump BASE/PC/ENG/ICE/GL identical to both refs",
+    "note": "EXP019's mini run was an R+U2 attempt with U2 off: its raw pc_lists.json differs in content but its final lists and stage dump equal R's"
+  },
+  "visible_400": {
+    "result": "byte identity NOT testable end-to-end: R itself is not run-to-run reproducible on visible",
+    "obs_vs_exp019_R": {
+      "rows_differ": 2,
+      "top1_differ": 0
+    },
+    "obs_vs_exp021": {
+      "rows_differ": 4,
+      "top1_differ": 0
+    },
+    "exp019_vs_exp021_without_this_stage": {
+      "rows_differ": 2,
+      "top1_differ": 0
+    },
+    "stage_identity": "stages the observation touches upstream are identical: eng_lists.json byte-identical to both refs; pc_lists.json content identical to both (key order differs)",
+    "drift_location": "ICEBERG input differs per run on 2-4 molecules (one engine-1 candidate at the top-60 cut, or order) in every pair of runs incl. EXP019 vs EXP021: engine-1 GPU near-ties; then ICEBERG/GLACIER scores (GPU)",
+    "code_identity": "cells 9 and 16 revert exactly to R's cells when the EXP022 blocks are removed (asserted by build_deep.py); cell 16 capture only reads C/order in its own try block; the engine-2 deep file is written after R's eng_lists.json"
+  },
+  "observation_stage": {
+    "visible": {
+      "seconds": {
+        "gather_s": 0.8,
+        "keys_s": 81.8,
+        "total_s": 83.0
+      },
+      "keys": 105245,
+      "key_timeouts": 0,
+      "workers": 8,
+      "pc_prefix_agree": "400/400",
+      "memory_mb": {
+        "peak_children_mb_at_end": 9802,
+        "peak_children_mb_at_start": 9802,
+        "peak_self_mb_at_end": 9910,
+        "peak_self_mb_at_start": 9803,
+        "rss_mb_after_free": 9463,
+        "rss_mb_after_gather": 9883,
+        "rss_mb_after_keys": 9901,
+        "rss_mb_at_end": 9909,
+        "rss_mb_at_start": 9798
+      }
+    },
+    "mini": {
+      "seconds": {
+        "gather_s": 0.3,
+        "keys_s": 79.7,
+        "total_s": 80.1
+      },
+      "keys": 14373,
+      "pc_prefix_agree": "2/48 (diagnostic read the cell-18-reranked PC; fixed, outputs unchanged; offline check 47/48 within 250 raw, the 48th needs >250 raw and is covered by the extension rounds)"
+    }
+  },
+  "ram": {
+    "visible_whole_tree_peak_pss_mb": 15959,
+    "exp021_visible_peak_pss_mb": 16000,
+    "process_peak_before_cell_mb": 9803,
+    "process_peak_after_cell_mb": 9910,
+    "mini_whole_tree_peak_pss_mb": 16758
+  },
+  "runtime": {
+    "visible_wall_s": 5155.0,
+    "exp021_visible_wall_s": 4518.7,
+    "exp019_visible_wall_s": 4916.7,
+    "stage_times_note": "per-stage times within the two refs' spread except the first stage (setup+engine 2: 1519 s vs 1101-1182 s; mini 585 s vs 618 s: node variance)",
+    "added_local_s": 83.0,
+    "hidden_estimate": "cell 25 ~83 s local x ~3.4 (half the CPUs, T4 host ~1.7x slower) ~ 5 min on Kaggle; EXP021 hidden runs 4.7-5.1 h -> about 5.2 h expected, limit 9 h, margin about 3.8 h (>= 1 h required)"
+  }
+}

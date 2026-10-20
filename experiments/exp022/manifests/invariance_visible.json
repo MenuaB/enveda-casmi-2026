@@ -1,0 +1,235 @@
+{
+  "byte_identical_to_any_ref": false,
+  "obs_submission_equals_R": true,
+  "receipt_probe": "OBS",
+  "ref_vs_ref": {
+    "differing_rows_explained_by_stage_diffs": true,
+    "eng_lists.json": {
+      "bytes_identical": true,
+      "molecules_differ": [],
+      "n_differ": 0
+    },
+    "pc_lists.json": {
+      "bytes_identical": false,
+      "molecules_differ": [],
+      "n_differ": 0
+    },
+    "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/runs/probe_visible",
+    "rows_differ": 2,
+    "rows_differ_ids": [
+      "m_517c87",
+      "m_62dd85"
+    ],
+    "same_ids_and_order": true,
+    "set_differ_rows": 1,
+    "stage_dump": {
+      "BASE": {
+        "ids": [
+          "m_517c87",
+          "m_62dd85"
+        ],
+        "n_differ": 2
+      },
+      "ENG": {
+        "ids": [],
+        "n_differ": 0
+      },
+      "GL_SCORES": {
+        "ids": [
+          "m_517c87",
+          "m_62dd85",
+          "m_637284",
+          "m_6817b1",
+          "m_6d224e",
+          "m_6d3dc0",
+          "m_6ebcf9"
+        ],
+        "n_differ": 7
+      },
+      "ICE_SCORES": {
+        "ids": [
+          "m_4b55af",
+          "m_4b86b5",
+          "m_4fb975",
+          "m_517c87",
+          "m_53dfe2",
+          "m_55fde0",
+          "m_5667e2",
+          "m_56bcbe",
+          "m_57bec0",
+          "m_59b1bd"
+        ],
+        "n_differ": 30
+      },
+      "PC": {
+        "ids": [
+          "m_637284"
+        ],
+        "n_differ": 1
+      },
+      "consts": {
+        "ids": [],
+        "n_differ": 0
+      }
+    },
+    "submission_R_bytes_identical": false,
+    "top1_differ": 0
+  },
+  "refs": {
+    "exp019_visible_r": {
+      "differing_rows_explained_by_stage_diffs": true,
+      "eng_lists.json": {
+        "bytes_identical": true,
+        "molecules_differ": [],
+        "n_differ": 0
+      },
+      "pc_lists.json": {
+        "bytes_identical": false,
+        "molecules_differ": [],
+        "n_differ": 0
+      },
+      "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_019/runs/visible_r_bootstrap",
+      "rows_differ": 2,
+      "rows_differ_ids": [
+        "m_068354",
+        "m_b8415b"
+      ],
+      "same_ids_and_order": true,
+      "set_differ_rows": 0,
+      "stage_dump": {
+        "BASE": {
+          "ids": [
+            "m_068354",
+            "m_b8415b"
+          ],
+          "n_differ": 2
+        },
+        "ENG": {
+          "ids": [],
+          "n_differ": 0
+        },
+        "GL_SCORES": {
+          "ids": [
+            "m_005e53",
+            "m_0259d4",
+            "m_0318b5",
+            "m_068354",
+            "m_18f297",
+            "m_3dc915"
+          ],
+          "n_differ": 6
+        },
+        "ICE_SCORES": {
+          "ids": [
+            "m_005e53",
+            "m_006153",
+            "m_0259d4",
+            "m_02d188",
+            "m_0318b5",
+            "m_050bf1",
+            "m_05b52e",
+            "m_068354",
+            "m_06f339",
+            "m_074e83"
+          ],
+          "n_differ": 14
+        },
+        "PC": {
+          "ids": [
+            "m_0318b5"
+          ],
+          "n_differ": 1
+        },
+        "consts": {
+          "ids": [],
+          "n_differ": 0
+        }
+      },
+      "submission_R_bytes_identical": false,
+      "top1_differ": 0
+    },
+    "exp021_probe_visible": {
+      "differing_rows_explained_by_stage_diffs": true,
+      "eng_lists.json": {
+        "bytes_identical": true,
+        "molecules_differ": [],
+        "n_differ": 0
+      },
+      "pc_lists.json": {
+        "bytes_identical": false,
+        "molecules_differ": [],
+        "n_differ": 0
+      },
+      "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_021/runs/probe_visible",
+      "rows_differ": 4,
+      "rows_differ_ids": [
+        "m_068354",
+        "m_517c87",
+        "m_62dd85",
+        "m_b8415b"
+      ],
+      "same_ids_and_order": true,
+      "set_differ_rows": 1,
+      "stage_dump": {
+        "BASE": {
+          "ids": [
+            "m_068354",
+            "m_517c87",
+            "m_62dd85",
+            "m_b8415b"
+          ],
+          "n_differ": 4
+        },
+        "ENG": {
+          "ids": [],
+          "n_differ": 0
+        },
+        "GL_SCORES": {
+          "ids": [
+            "m_005e53",
+            "m_0259d4",
+            "m_0318b5",
+            "m_068354",
+            "m_18f297",
+            "m_3dc915",
+            "m_517c87",
+            "m_62dd85",
+            "m_637284",
+            "m_6817b1"
+          ],
+          "n_differ": 13
+        },
+        "ICE_SCORES": {
+          "ids": [
+            "m_005e53",
+            "m_006153",
+            "m_0259d4",
+            "m_02d188",
+            "m_0318b5",
+            "m_050bf1",
+            "m_05b52e",
+            "m_068354",
+            "m_06f339",
+            "m_074e83"
+          ],
+          "n_differ": 44
+        },
+        "PC": {
+          "ids": [
+            "m_0318b5",
+            "m_637284"
+          ],
+          "n_differ": 2
+        },
+        "consts": {
+          "ids": [],
+          "n_differ": 0
+        }
+      },
+      "submission_R_bytes_identical": false,
+      "top1_differ": 0
+    }
+  },
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/runs/obs_visible",
+  "submission_R_sha256": "93369e58da0b52fc8ff9a2ca933a984216e631666a6704b93c6edb3ee5018a62"
+}
