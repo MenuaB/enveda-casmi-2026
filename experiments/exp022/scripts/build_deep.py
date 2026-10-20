@@ -193,8 +193,11 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     _tm22['keys_s'] = round(time.time() - _tk22, 1)
     _mem22['rss_mb_after_keys'] = _rss22()
     _deep22, _probe22, _stats22 = _x22['build_deep'](_rows22, _ids22, _keyof22, _e1_22, _e2_22, _pcraw22, _pool22, _lib22)
-    # diagnostic: the rebuilt PubChem walk reproduces the channel's own listed 25 (keys differ only where stereo stripping changes an identity)
-    _pcagree22 = sum(1 for _m in _ids22 if [v for v, _ in _x22['pc_walk'](_pcraw22.get(_m, []), _keyof22, _pool22, 25)] == list(((PC.get(_m) or {}).get('pc') or [])[:25]))
+    # diagnostic: the rebuilt PubChem walk reproduces the channel's own listed 25 as written by pc_runner (pc_lists.json; the in-memory PC is re-ranked later
+    # by cell 18), keys differing only where stereo stripping changes an identity
+    _pcfile22 = json.load(open('/kaggle/working/pc_lists.json'))
+    _pcagree22 = sum(1 for _m in _ids22 if [v for v, _ in _x22['pc_walk'](_pcraw22.get(_m, []), _keyof22, _pool22, 25)] == list(((_pcfile22.get(_m) or {}).get('pc') or [])[:25]))
+    del _pcfile22
     _hashes22 = {}
     for _p in _x22['PROBES']:
         pd.DataFrame(_probe22[_p], columns=['molecule_id', 'smiles']).to_csv(f'probe_{_p}.csv', index=False)
