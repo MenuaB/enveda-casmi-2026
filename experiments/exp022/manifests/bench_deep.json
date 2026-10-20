@@ -1,0 +1,1240 @@
+{
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/runs/obs_bench",
+  "n": 1135,
+  "n_public_assumed": 130,
+  "tables": {
+    "ALL": {
+      "n": 1135,
+      "R_mrr": 0.3188,
+      "R_in_list": 557,
+      "missed_by_R": 578,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 30,
+        "PC_26_100": 39,
+        "in_no_deep_list": 509
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0061,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0031,
+          0.0099
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 30,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.23,
+        "D5": null
+      }
+    },
+    "WEAK (lib_max<.7)": {
+      "n": 927,
+      "R_mrr": 0.302,
+      "R_in_list": 398,
+      "missed_by_R": 529,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 27,
+        "PC_26_100": 34,
+        "in_no_deep_list": 468
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0062,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0031,
+          0.0101
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 27,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.2143,
+        "D5": null
+      }
+    },
+    "NOT WEAK": {
+      "n": 208,
+      "R_mrr": 0.3934,
+      "R_in_list": 159,
+      "missed_by_R": 49,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 3,
+        "PC_26_100": 5,
+        "in_no_deep_list": 41
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0054,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0153
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 3,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.371,
+        "D5": null
+      }
+    },
+    "LIB": {
+      "n": 83,
+      "R_mrr": 0.8153,
+      "R_in_list": 83,
+      "missed_by_R": 0,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 0
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "LIB weak": {
+      "n": 30,
+      "R_mrr": 0.7256,
+      "R_in_list": 30,
+      "missed_by_R": 0,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 0
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "POOL": {
+      "n": 112,
+      "R_mrr": 0.7734,
+      "R_in_list": 112,
+      "missed_by_R": 0,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 0
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "POOL weak": {
+      "n": 109,
+      "R_mrr": 0.7806,
+      "R_in_list": 109,
+      "missed_by_R": 0,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 0
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "PUBCHEM": {
+      "n": 881,
+      "R_mrr": 0.2355,
+      "R_in_list": 362,
+      "missed_by_R": 519,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 30,
+        "PC_26_100": 39,
+        "in_no_deep_list": 450
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0078,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0036,
+          0.0128
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 30,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.23,
+        "D5": null
+      }
+    },
+    "PUBCHEM weak": {
+      "n": 734,
+      "R_mrr": 0.2358,
+      "R_in_list": 259,
+      "missed_by_R": 475,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 27,
+        "PC_26_100": 34,
+        "in_no_deep_list": 414
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0079,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0039,
+          0.0126
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 27,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.2143,
+        "D5": null
+      }
+    },
+    "ABSENT": {
+      "n": 59,
+      "R_mrr": 0.0,
+      "R_in_list": 0,
+      "missed_by_R": 59,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 59
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "ABSENT weak": {
+      "n": 54,
+      "R_mrr": 0.0,
+      "R_in_list": 0,
+      "missed_by_R": 54,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 54
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "PUBCHEM core": {
+      "n": 428,
+      "R_mrr": 0.4719,
+      "R_in_list": 351,
+      "missed_by_R": 77,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 25,
+        "PC_26_100": 27,
+        "in_no_deep_list": 25
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0127,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0061,
+          0.021
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 25,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.2181,
+        "D5": null
+      }
+    },
+    "PUBCHEM non-core": {
+      "n": 453,
+      "R_mrr": 0.0122,
+      "R_in_list": 11,
+      "missed_by_R": 442,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 5,
+        "PC_26_100": 12,
+        "in_no_deep_list": 425
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0032,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0002,
+          0.0089
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 5,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.2892,
+        "D5": null
+      }
+    },
+    "LIB+POOL": {
+      "n": 195,
+      "R_mrr": 0.7912,
+      "R_in_list": 195,
+      "missed_by_R": 0,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 0
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "LIB+POOL weak": {
+      "n": 139,
+      "R_mrr": 0.7688,
+      "R_in_list": 139,
+      "missed_by_R": 0,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 0,
+        "PC_26_100": 0,
+        "in_no_deep_list": 0
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0,
+          0.0
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": null,
+        "D5": null
+      }
+    },
+    "core adduct, weak": {
+      "n": 470,
+      "R_mrr": 0.5847,
+      "R_in_list": 389,
+      "missed_by_R": 81,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 22,
+        "PC_26_100": 24,
+        "in_no_deep_list": 35
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0092,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0043,
+          0.0159
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 22,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.1973,
+        "D5": null
+      }
+    },
+    "half T": {
+      "n": 569,
+      "R_mrr": 0.3165,
+      "R_in_list": 282,
+      "missed_by_R": 287,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 17,
+        "PC_26_100": 22,
+        "in_no_deep_list": 248
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0046,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0017,
+          0.0092
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 17,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.1552,
+        "D5": null
+      }
+    },
+    "half C": {
+      "n": 566,
+      "R_mrr": 0.3211,
+      "R_in_list": 275,
+      "missed_by_R": 291,
+      "missed_positions": {
+        "CAT_1_25": 0,
+        "CAT_26_50": 0,
+        "CAT_51_100": 0,
+        "GEN_1_25": 0,
+        "GEN_26_100": 0,
+        "PC_1_25": 13,
+        "PC_26_100": 17,
+        "in_no_deep_list": 261
+      },
+      "probe_score": {
+        "D1": 0.0,
+        "D2": 0.0,
+        "D3": 0.0,
+        "D4": 0.0075,
+        "D5": 0.0
+      },
+      "probe_score_ci": {
+        "D1": [
+          0.0,
+          0.0
+        ],
+        "D2": [
+          0.0,
+          0.0
+        ],
+        "D3": [
+          0.0,
+          0.0
+        ],
+        "D4": [
+          0.0025,
+          0.0142
+        ],
+        "D5": [
+          0.0,
+          0.0
+        ]
+      },
+      "probe_credited": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 13,
+        "D5": 0
+      },
+      "mean_credit_per_credited": {
+        "D1": null,
+        "D2": null,
+        "D3": null,
+        "D4": 0.3278,
+        "D5": null
+      }
+    }
+  },
+  "conversion": {
+    "D1": {
+      "mean_credit_by_subset": {
+        "ALL": null,
+        "WEAK (lib_max<.7)": null,
+        "LIB+POOL": null,
+        "PUBCHEM core": null,
+        "core adduct, weak": null
+      },
+      "c_low": 0.1526,
+      "c_high": 0.3538,
+      "molecules_per_0.001": [
+        0.367,
+        0.852
+      ],
+      "one_molecule_at_mean_credit_scores": [
+        0.0012,
+        0.0027
+      ],
+      "bench_events": 0,
+      "model_based_c": {
+        "uniform_slots_1_25": 0.1526,
+        "bench_pc_deep_shape": 0.23,
+        "r_rank_2_25_shape_lib_pool": 0.3538,
+        "model_free_bounds": [
+          0.04,
+          1.0
+        ]
+      }
+    },
+    "D2": {
+      "mean_credit_by_subset": {
+        "ALL": null,
+        "WEAK (lib_max<.7)": null,
+        "LIB+POOL": null,
+        "PUBCHEM core": null,
+        "core adduct, weak": null
+      },
+      "c_low": 0.1526,
+      "c_high": 0.3538,
+      "molecules_per_0.001": [
+        0.367,
+        0.852
+      ],
+      "one_molecule_at_mean_credit_scores": [
+        0.0012,
+        0.0027
+      ],
+      "bench_events": 0,
+      "model_based_c": {
+        "uniform_slots_1_25": 0.1526,
+        "bench_pc_deep_shape": 0.23,
+        "r_rank_2_25_shape_lib_pool": 0.3538,
+        "model_free_bounds": [
+          0.04,
+          1.0
+        ]
+      }
+    },
+    "D3": {
+      "mean_credit_by_subset": {
+        "ALL": null,
+        "WEAK (lib_max<.7)": null,
+        "LIB+POOL": null,
+        "PUBCHEM core": null,
+        "core adduct, weak": null
+      },
+      "c_low": 0.1526,
+      "c_high": 0.3538,
+      "molecules_per_0.001": [
+        0.367,
+        0.852
+      ],
+      "one_molecule_at_mean_credit_scores": [
+        0.0012,
+        0.0027
+      ],
+      "bench_events": 0,
+      "model_based_c": {
+        "uniform_slots_1_25": 0.1526,
+        "bench_pc_deep_shape": 0.23,
+        "r_rank_2_25_shape_lib_pool": 0.3538,
+        "model_free_bounds": [
+          0.04,
+          1.0
+        ]
+      }
+    },
+    "D4": {
+      "mean_credit_by_subset": {
+        "ALL": 0.23,
+        "WEAK (lib_max<.7)": 0.2143,
+        "LIB+POOL": null,
+        "PUBCHEM core": 0.2181,
+        "core adduct, weak": 0.1973
+      },
+      "c_low": 0.1973,
+      "c_high": 0.23,
+      "molecules_per_0.001": [
+        0.565,
+        0.659
+      ],
+      "one_molecule_at_mean_credit_scores": [
+        0.0015,
+        0.0018
+      ],
+      "bench_events": 30
+    },
+    "D5": {
+      "mean_credit_by_subset": {
+        "ALL": null,
+        "WEAK (lib_max<.7)": null,
+        "LIB+POOL": null,
+        "PUBCHEM core": null,
+        "core adduct, weak": null
+      },
+      "c_low": 0.1526,
+      "c_high": 0.3538,
+      "molecules_per_0.001": [
+        0.367,
+        0.852
+      ],
+      "one_molecule_at_mean_credit_scores": [
+        0.0012,
+        0.0027
+      ],
+      "bench_events": 0,
+      "model_based_c": {
+        "uniform_slots_1_25": 0.1526,
+        "bench_pc_deep_shape": 0.23,
+        "r_rank_2_25_shape_lib_pool": 0.3538,
+        "model_free_bounds": [
+          0.04,
+          1.0
+        ]
+      }
+    }
+  },
+  "deep_lengths": {
+    "CAT": {
+      "median": 100.0,
+      "share_ge_25": 0.789,
+      "share_ge_50": 0.707
+    },
+    "GEN": {
+      "median": 0.0,
+      "share_ge_25": 0.08,
+      "share_ge_50": 0.029
+    },
+    "PC": {
+      "median": 94.0,
+      "share_ge_25": 1.0,
+      "share_ge_50": 0.998
+    }
+  },
+  "hidden_expectation_from_bench": {
+    "weights": {
+      "LIB": 0.165,
+      "POOL": 0.314,
+      "PUBCHEM": 0.114
+    },
+    "expected_scores": {
+      "D1": 0.0,
+      "D2": 0.0,
+      "D3": 0.0,
+      "D4": 0.0009,
+      "D5": 0.0
+    },
+    "reading": "BENCH has no catalogue / generated answers below R's cut, so it predicts D1 = D2 = D3 = D5 = 0; any hidden CAT/GEN credit is a class BENCH does not contain"
+  },
+  "note": "probe_score = BENCH mean over molecules of the credit a deep probe row would earn; credit only for truths missed by R's final 25."
+}

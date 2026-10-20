@@ -96,7 +96,7 @@ def main() -> None:
     a = ap.parse_args()
     labels = EB.load_labels()
     deep = json.load(open(a.run / "exp022_deep_lists.json"))
-    EB.log_c_read("R+OBS deep profile", "EXP022 Part B: truth positions in R's deep orders on all of BENCH v1 (a measurement of R, not a candidate selection)")
+    EB.log_c_read("R+OBS deep profile", "EXP022 Part B: truth positions in R's deep orders on all of BENCH v1 (a measurement of R, not a candidate selection; reruns are continuations)")
     f = per_molecule(deep, labels)
     f.to_csv(str(a.out_prefix) + "_per_molecule.csv", index=False)
     cells = {"ALL": f, "WEAK (lib_max<.7)": f[f.weak], "NOT WEAK": f[~f.weak]}
@@ -119,13 +119,34 @@ def main() -> None:
         conv[p] = {"mean_credit_by_subset": cs, "c_low": min(vals) if vals else None, "c_high": max(vals) if vals else None,
                    "molecules_per_0.001": ([round(0.001 * N_PUBLIC / max(vals), 3), round(0.001 * N_PUBLIC / min(vals), 3)] if vals else None),
                    "one_molecule_at_mean_credit_scores": ([round(min(vals) / N_PUBLIC, 4), round(max(vals) / N_PUBLIC, 4)] if vals else None)}
+    # model-based mean credits for probes with no BENCH events (BENCH LIB / POOL truths are all inside R's 25, so CAT / GEN never fire on BENCH)
+    near = f[f.stratum.isin(["LIB", "POOL"]) & (f.r_rank >= 2)]
+    pc_hits = f.loc[f.D4 > 0, "D4"]
+    models = {"uniform_slots_1_25": round(float(np.mean(1.0 / np.arange(1, 26))), 4),
+              "bench_pc_deep_shape": round(float(pc_hits.mean()), 4) if len(pc_hits) else None,
+              "r_rank_2_25_shape_lib_pool": round(float((1.0 / near.r_rank).mean()), 4) if len(near) else None,
+              "model_free_bounds": [0.04, 1.0]}
+    vals = [v for k, v in models.items() if k != "model_free_bounds" and v]
+    for p in PROBES:
+        if conv[p]["c_low"] is None:
+            conv[p].update({"bench_events": 0, "model_based_c": models, "c_low": min(vals), "c_high": max(vals),
+                            "molecules_per_0.001": [round(0.001 * N_PUBLIC / max(vals), 3), round(0.001 * N_PUBLIC / min(vals), 3)],
+                            "one_molecule_at_mean_credit_scores": [round(min(vals) / N_PUBLIC, 4), round(max(vals) / N_PUBLIC, 4)]})
+        else:
+            conv[p]["bench_events"] = int((f[p] > 0).sum())
+    # pre-registered expectation of each hidden probe score from BENCH, weighted by EXP021's implied hidden composition (mid; ABSENT-like zero)
+    w = {"LIB": 0.165, "POOL": 0.314, "PUBCHEM": 0.114}
+    expect = {p: round(sum(w[s] * float(f.loc[f.stratum == s, p].mean()) for s in w), 4) for p in PROBES}
     lengths = {name: {"median": float(f[f"{name.lower()}_len"].median()), "share_ge_25": round(float((f[f"{name.lower()}_len"] >= 25).mean()), 3),
                       "share_ge_50": round(float((f[f"{name.lower()}_len"] >= 50).mean()), 3)} for name in ("CAT", "GEN", "PC")}
     out = {"run": str(a.run), "n": int(len(f)), "n_public_assumed": N_PUBLIC, "tables": tables, "conversion": conv, "deep_lengths": lengths,
+           "hidden_expectation_from_bench": {"weights": w, "expected_scores": expect,
+                                             "reading": "BENCH has no catalogue / generated answers below R's cut, so it predicts D1 = D2 = D3 = D5 = 0; any hidden CAT/GEN credit is a class BENCH does not contain"},
            "note": "probe_score = BENCH mean over molecules of the credit a deep probe row would earn; credit only for truths missed by R's final 25."}
     Path(str(a.out_prefix) + ".json").write_text(json.dumps(out, indent=2) + "\n")
-    print(json.dumps({k: out[k] for k in ("n", "conversion", "deep_lengths")}, indent=2))
-    for name in ("ALL", "WEAK (lib_max<.7)", "LIB", "POOL", "PUBCHEM", "ABSENT"):
+    print(json.dumps({k: out[k] for k in ("n", "deep_lengths", "hidden_expectation_from_bench")}, indent=2))
+    print(json.dumps({p: {k: v for k, v in c.items() if k != "model_based_c"} for p, c in conv.items()}))
+    for name in ("ALL", "WEAK (lib_max<.7)", "LIB", "POOL", "PUBCHEM", "PUBCHEM core", "PUBCHEM non-core", "ABSENT", "half T", "half C"):
         t = tables.get(name)
         if t:
             print(name, t["n"], "R", t["R_mrr"], "missed", t["missed_by_R"], t["missed_positions"], t["probe_score"])

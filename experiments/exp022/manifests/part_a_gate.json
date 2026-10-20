@@ -76,6 +76,18 @@
     "exp019_visible_wall_s": 4916.7,
     "stage_times_note": "per-stage times within the two refs' spread except the first stage (setup+engine 2: 1519 s vs 1101-1182 s; mini 585 s vs 618 s: node variance)",
     "added_local_s": 83.0,
-    "hidden_estimate": "cell 25 ~83 s local x ~3.4 (half the CPUs, T4 host ~1.7x slower) ~ 5 min on Kaggle; EXP021 hidden runs 4.7-5.1 h -> about 5.2 h expected, limit 9 h, margin about 3.8 h (>= 1 h required)"
+    "hidden_estimate": "cell 25: ~0.7 s/molecule local (BENCH, weak-library heavy) x ~400 hidden molecules x ~3.4 (4 vs 8 CPUs, T4 host ~1.7x slower) ~ 16 min; EXP021 hidden runs 4.7-5.1 h -> about 5.4 h expected, limit 9 h, margin about 3.6 h (>= 1 h required)"
+  },
+  "bench_1135": {
+    "cell_seconds": 796.1,
+    "keys": 250650,
+    "key_timeouts": 0,
+    "pc_prefix_agree": "1135/1135",
+    "process_peak_mb": [
+      12658,
+      13225
+    ],
+    "whole_tree_peak_pss_mb": 38022,
+    "wall_s": 20271
   }
 }
