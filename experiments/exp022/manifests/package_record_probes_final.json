@@ -1,0 +1,77 @@
+{
+  "appended_cells": 1,
+  "assets": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/package/probes_final/assets/exp022-probe-assets",
+  "assets_manifest_sha256": "6e5d8b2a16bcedb685aa54b8eef0bee1bf817674786b3130f77419b5d4a13cbc",
+  "builds": {
+    "D1": {
+      "kernel": "menoobedrosian/exp022-d1-cat-a",
+      "metadata_sha256": "02b7bd0bf2ed011d78866760ff01ca2eabf0cc2e1fc6af2b1c2ca8d7d66c043b",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/package/probes_final/kaggle/d1/exp022_d1.ipynb",
+      "notebook_sha256": "c902d26f26b7f1fefd9b544f65786197d053b5c3ab200575a9649f1a44a32f6d",
+      "title": "EXP022 D1 CAT-A"
+    },
+    "D2": {
+      "kernel": "menoobedrosian/exp022-d2-cat-b",
+      "metadata_sha256": "707b44f6413cd28f6f2872d297264b4fe59e7763065b089c325b79736a6a88d1",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/package/probes_final/kaggle/d2/exp022_d2.ipynb",
+      "notebook_sha256": "fba010d6ccfd0cbc3982c5d401756d5e75a3db7170e9f73a946c0315977344b6",
+      "title": "EXP022 D2 CAT-B"
+    },
+    "D3": {
+      "kernel": "menoobedrosian/exp022-d3-gen",
+      "metadata_sha256": "4ed3ae7d03a1285d800fec10cc6a5340262c9939505841c1c91489d944ff1112",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/package/probes_final/kaggle/d3/exp022_d3.ipynb",
+      "notebook_sha256": "1b31fd5e397cab541b67b395ec7fb7ec9e1181d2ca887ab49d44b7834f9e48bd",
+      "title": "EXP022 D3 GEN"
+    },
+    "D4": {
+      "kernel": "menoobedrosian/exp022-d4-pc",
+      "metadata_sha256": "1fc995ff8e2569f1e4cdc96aa1f7f229c19cc9d6b409c58078b675bf55a30322",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/package/probes_final/kaggle/d4/exp022_d4.ipynb",
+      "notebook_sha256": "fa47bb5de6ba3731df7f48e175bc549a088c403dcbe879180d68c7c38d57da0b",
+      "title": "EXP022 D4 PC"
+    },
+    "D5": {
+      "kernel": "menoobedrosian/exp022-d5-cat-a-weak",
+      "metadata_sha256": "e31e08ce83f72361bc1aee789b9f0393c5852e913068ff21a20985166f9cfc27",
+      "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_022/package/probes_final/kaggle/d5/exp022_d5.ipynb",
+      "notebook_sha256": "7c922ab59a5f1344d148ecc4775d1c2825ca83eea5124f304299fbeef2fa1bf8",
+      "title": "EXP022 D5 CAT-A-WEAK"
+    }
+  },
+  "changed_cells_vs_r": [
+    0,
+    5,
+    9,
+    16
+  ],
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-models-v2",
+    "menoobedrosian/exp013-pinned-popularity-prior-v1",
+    "prvsiyan/casmi26-ranker-features",
+    "megayak/casmi26-simulated-ranker-rows",
+    "ahmedberatozer/casmi26-fpnet-full1",
+    "ahmedberatozer/casmi26-glacier",
+    "ahmedberatozer/casmi26-iceberg",
+    "ahmedberatozer/casmi26-pubchem-tier",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v3-models",
+    "ahmedberatozer/casmi26-v4b-models",
+    "prvsiyan/chebi-lipidmaps-casmi26",
+    "prvsiyan/coconut-casmi26-candidates",
+    "metric/rdkit-2026-3-3-wheel",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "menoobedrosian/exp017-mirror-v1",
+    "menoobedrosian/exp022-probe-assets"
+  ],
+  "depths": {
+    "E1_DEPTH": 150,
+    "E2_RAW": 200,
+    "GEN_DEPTH": 80,
+    "PC_RAW": 150
+  },
+  "mode": "final",
+  "module_sha256": "1beed08b16ff731b5e60535f9b840d2795f4d56f25f9e7f00c23892736ea7a23",
+  "normalised_notebook_sha256": "746399bd00961f7492a6160c8048482ca732446cb55a74eb17c327b9cb29dac3",
+  "r_notebook_sha256": "b55c2228735a6a1c378c4aa5d4be9112cc7cdff33d66e64537f55ffcdf4f2f75"
+}
