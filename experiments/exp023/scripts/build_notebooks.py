@@ -120,7 +120,15 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     os.makedirs(_gdir23, exist_ok=True)
     for _n, _src in EXP023_SOURCES.items():
         open(os.path.join(_gdir23, _n), 'w').write(_src)
-    _dump23 = dict(BASE={m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2]) for m in BASE}, PC=PC, ENG=ENG, FORM={}, R=_rows23, AN=EXP023_AN)
+    _fwd23 = {}
+    for _m in _ids23:      # forward-model fit (ICEBERG, GLACIER) of R's own final candidates: detector features
+        try:
+            _ice = (ICE_SCORES.get(_m, {}) if isinstance(ICE_SCORES, dict) else {}) or {}
+            _gl = gl_of(_m) or {}
+            _fwd23[_m] = {s: (_ice.get(s), _gl.get(s)) for s in _rows23[_m]}
+        except Exception as _e:
+            _fwd23[_m] = {}
+    _dump23 = dict(BASE={m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2], [float(x) for x in BASE[m][3][:60]]) for m in BASE}, PC=PC, ENG=ENG, FORM={}, R=_rows23, AN=EXP023_AN, FWD=_fwd23)
     _pk23.dump(_dump23, open(os.path.join(_gdir23, 'dump.pkl'), 'wb'))
     _lists23, _stage_fatal23 = {}, None
     if EXP023_PROBE != 'DUMP':

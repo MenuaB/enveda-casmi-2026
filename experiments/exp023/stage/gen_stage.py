@@ -35,7 +35,7 @@ _W: dict = {}
 VARIANTS = ("V1", "V2", "V3", "V4", "V5")
 DEFAULTS = dict(variant="V1", n_gen=1000, n_pre=1500, seed_np_per_edit=60, seed_pc_per_edit=40, seed_pre_cap=2000, seed_pc_pre_cap=600, max_products=60000, key_timeout=5, topk_out=50,
                 weights=dict(mirror=1.0, glacier=0.5, fz=0.5, np=0.25, edit=0.1), glacier_k=100, v5_second_top=50, analog_k=6, analog_min_sim=0.2, edits="v1.0", max_spectra=2, pre_edit_w=0.5,
-                row_mask=None, record_pool=False, group=8, agg="mean", order="lib_max",
+                row_mask=None, record_pool=False, record_products=False, group=8, agg="mean", order="lib_max",
                 ga_generations=4, ga_parents=20, ga_children=120, ga_n0=400, ga_crossover_pairs=6)
 
 
@@ -211,7 +211,8 @@ def build_pool(mid):
         npp = np_prior(ksmi)
         recs = [products[s] for s in ksmi]
         return dict(mid=mid, smiles=ksmi, keys=[k for _, k in kept], fz=fz, np=npp, edit_lp=np.array([r_["lp"] for r_ in recs], np.float32), edit=[r_["edit"] for r_ in recs],
-                    tags=["+".join(sorted(r_["tags"])) for r_ in recs], seed=[r_["seed"] for r_ in recs], formulas=stats["formulas"], n_products=len(products), stats=stats, secs=round(time.time() - t0, 2))
+                    tags=["+".join(sorted(r_["tags"])) for r_ in recs], seed=[r_["seed"] for r_ in recs], formulas=stats["formulas"], n_products=len(products), stats=stats, secs=round(time.time() - t0, 2),
+                    products=(list(products)[:60000] if cfg.get("record_products") else None), r_smiles=list((_W["extra"]["R"].get(mid) or [])[:3]))
     except Exception as e:
         return dict(mid=mid, error=repr(e)[:300], tb=traceback.format_exc()[-800:])
 
@@ -301,7 +302,8 @@ def existing_keys_of(existing):
 def new_state(p):
     n = len(p["smiles"])
     return dict(mid=p["mid"], smiles=list(p["smiles"]), keys=list(p["keys"]), fz=np.asarray(p["fz"], np.float64), np=np.asarray(p["np"], np.float64), edit_lp=np.asarray(p["edit_lp"], np.float64),
-                edit=list(p["edit"]), tags=list(p["tags"]), mir=np.full(n, np.nan), formulas=p["formulas"], n_products=p["n_products"], stats=p["stats"], n_sp=0, n_sp_cov=0, ga=[])
+                edit=list(p["edit"]), tags=list(p["tags"]), mir=np.full(n, np.nan), formulas=p["formulas"], n_products=p["n_products"], stats=p["stats"], n_sp=0, n_sp_cov=0, ga=[],
+                products=p.get("products"), r_smiles=p.get("r_smiles") or [], r_mir=np.full(len(p.get("r_smiles") or []), np.nan))
 
 
 def extend_state(st, c):
@@ -315,9 +317,10 @@ def extend_state(st, c):
     st["mir"] = np.concatenate([st["mir"], np.full(len(c["smiles"]), np.nan)])
 
 
-def mirror_into(states, new_idx, te, cfg, work, budget_s):
-    """Mirror-score candidates new_idx[mid] (index lists) of the given states in one runner call; fills st['mir'] in place. Returns (meta, tail)."""
-    prep = {mid: {"mid": mid, "smiles": [states[mid]["smiles"][i] for i in idx]} for mid, idx in new_idx.items() if idx}
+def mirror_into(states, new_idx, te, cfg, work, budget_s, with_r=False):
+    """Mirror-score candidates new_idx[mid] (index lists) of the given states in one runner call; fills st['mir'] in place. with_r also scores R's top 3 (st['r_smiles']) in the same call
+    (detector feature: R's forward fit against the best generated candidate's). Returns (meta, tail)."""
+    prep = {mid: {"mid": mid, "smiles": [states[mid]["smiles"][i] for i in idx] + (list(states[mid]["r_smiles"]) if with_r else [])} for mid, idx in new_idx.items() if idx}
     if not prep:
         return {"status": "ok", "n_pred": 0}, ""
     items, sids = MF.spectrum_items(te[te.molecule_id.astype(str).isin(list(prep))], prep, cfg["max_spectra"], None)
@@ -328,13 +331,15 @@ def mirror_into(states, new_idx, te, cfg, work, budget_s):
     for mid, pr in prep.items():
         st, idx = states[mid], new_idx[mid]
         ss = sids.get(mid, [])
-        S = np.full((len(idx), len(ss)), np.nan)
+        S = np.full((len(pr["smiles"]), len(ss)), np.nan)
         for j, sid in enumerate(ss):
             row = scores.get(f"{mid}|{sid}", {})
             S[:, j] = [np.nan if row.get(sm) is None else row[sm] for sm in pr["smiles"]]
         with np.errstate(all="ignore"):
             mir = np.nanmean(S, axis=1) if cfg["agg"] == "mean" else np.nanmax(S, axis=1)
-        st["mir"][np.asarray(idx)] = mir
+        st["mir"][np.asarray(idx)] = mir[: len(idx)]
+        if with_r and len(mir) > len(idx):
+            st["r_mir"] = mir[len(idx):]
         st["n_sp"] = max(st["n_sp"], len(ss))
         st["n_sp_cov"] = max(st["n_sp_cov"], int((~np.isnan(S).all(axis=0)).sum()) if S.size else 0)
     return meta, tail
@@ -364,7 +369,12 @@ def result_of(st, cfg, glacier=None):
     top = order[: cfg["topk_out"]]
     out = dict(smiles=[st["smiles"][i] for i in top], keys=[st["keys"][i] for i in top], score=[float(total[i]) for i in top], edit=[st["edit"][i] for i in top], tags=[st["tags"][i] for i in top],
                n_pool=int(len(st["smiles"])), n_sp=int(st["n_sp"]), n_sp_covered=int(st["n_sp_cov"]), mirror_cov=round(float(np.isfinite(st["mir"]).mean()), 4), glacier_used=gl_used,
-               formulas=st["formulas"], n_products=st["n_products"], stats=st["stats"], ga=st["ga"])
+               formulas=st["formulas"], n_products=st["n_products"], stats=st["stats"], ga=st["ga"], r_mirror=[None if not np.isfinite(x) else float(x) for x in st["r_mir"]],
+               gen_mirror_top=[None if not np.isfinite(st["mir"][i]) else float(st["mir"][i]) for i in top[:5]],
+               gen_fz_top=[None if not np.isfinite(st["fz"][i]) else float(st["fz"][i]) for i in top[:5]], pool_mirror_mean=(None if not np.isfinite(st["mir"]).any() else float(np.nanmean(st["mir"]))),
+               pool_mirror_std=(None if not np.isfinite(st["mir"]).any() else float(np.nanstd(st["mir"]))))
+    if cfg.get("record_products") and st.get("products") is not None:
+        out["products"] = st["products"]
     if cfg.get("record_pool"):
         fin = lambda a: [None if not np.isfinite(x) else float(x) for x in a]    # noqa: E731
         out["pool"] = dict(smiles=st["smiles"], keys=st["keys"], mirror=fin(st["mir"]), fz=fin(st["fz"]), np=fin(st["np"]), edit_lp=[float(x) for x in st["edit_lp"]], edit=st["edit"], tags=st["tags"])
@@ -472,7 +482,7 @@ def main(cfg: dict) -> dict:
                 new[p["mid"]] = st
                 receipt["pooled"] += 1
             t = time.time()
-            meta, tail = mirror_into(new, {m: list(range(len(s["smiles"]))) for m, s in new.items()}, te, cfg, out_dir, deadline - time.time() - 10)
+            meta, tail = mirror_into(new, {m: list(range(len(s["smiles"]))) for m, s in new.items()}, te, cfg, out_dir, deadline - time.time() - 10, with_r=True)
             t_run += time.time() - t
             if meta.get("status") not in ("ok",) and not np.isfinite(next(iter(new.values()))["mir"]).any():
                 receipt["errors"]["runner"] = (meta.get("status"), tail[-300:])
