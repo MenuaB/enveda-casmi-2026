@@ -305,6 +305,8 @@ class UniverseView:
         sel &= (fl & FLAG_ELIG) > 0
         if kind == "np":
             sel &= (fl & SEED_NP_MASK) > 0
+        elif kind == "npdb":                      # NP databases only (COCONUT 2026 / LOTUS / NPAtlas): EXP015's seed definition; the pool and the train library are excluded
+            sel &= (fl & (FLAG_COCONUT | FLAG_NP)) > 0
         elif kind == "pubchem":
             sel &= (fl & SEED_NP_MASK) == 0
         rows = a + np.flatnonzero(sel)

@@ -29,15 +29,21 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--opt", action="append", default=[], help="key=python-literal overrides of the stage config")
     ap.add_argument("--python", default=C.GPU_PY)
+    ap.add_argument("--dump", default="dump.pkl", help="dump file in the set directory (dump_empty.pkl = no engine lists)")
+    ap.add_argument("--oracle", action="store_true", help="DEV DIAGNOSTIC: the formula hypotheses are the labels' true formulas")
     a = ap.parse_args()
     d = C.DEV / a.dset
     out = d / "runs" / f"{a.variant}_{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
-    over = dict(test=str(d / "test.parquet"), dump=str(d / "dump.pkl"), variant=a.variant, device=a.device, workers=a.workers, max_molecules=a.max_molecules, forward=not a.no_forward, record_pool=True)
+    over = dict(test=str(d / "test.parquet"), dump=str(d / a.dump), variant=a.variant, device=a.device, workers=a.workers, max_molecules=a.max_molecules, forward=not a.no_forward, record_pool=True)
     if (d / "row_mask.npy").exists():
         over["row_mask"] = str(d / "row_mask.npy")
     if (d / "keys_sorted.npy").exists():
         over["keys_sorted"] = str(d / "keys_sorted.npy")
+    if a.oracle:
+        import pandas as pd
+        lab = pd.read_parquet(d / "labels.parquet")
+        over["oracle_formulas"] = {r.molecule_id: [r.formula] for r in lab.itertuples()}
     if a.only:
         over["only"] = a.only.split(",")
     for kv in a.opt:

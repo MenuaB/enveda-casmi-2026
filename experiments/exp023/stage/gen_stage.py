@@ -156,11 +156,16 @@ def build_pool(mid):
         return dict(mid=mid, error="worker init failed: " + _W["init_error"])
     cfg = _W["cfg"]
     try:
-        r = MF.formula_scores(mid)
-        if r is None:
-            return dict(mid=mid, error="no window / formulas")
-        h, _a, _b, _target = r
-        hyps = select_hypotheses(h)
+        if cfg.get("oracle_formulas"):      # DEV DIAGNOSTIC ONLY (never in a probe): the formula hypotheses are given, isolating the generator and scorer from Part A's recall
+            hyps = [(f, G.parse_formula(f), 1.0) for f in cfg["oracle_formulas"].get(mid, [])]
+            if not hyps:
+                return dict(mid=mid, error="no oracle formula")
+        else:
+            r = MF.formula_scores(mid)
+            if r is None:
+                return dict(mid=mid, error="no window / formulas")
+            h, _a, _b, _target = r
+            hyps = select_hypotheses(h)
         targets = {hf: c for hf, c, _p in hyps}
         z_ = _W["logits"].get(mid)
         if z_ is None:
