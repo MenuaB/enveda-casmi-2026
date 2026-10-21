@@ -73,3 +73,10 @@ half-C ledger `manifests/c_ledger.jsonl`; candidates in `docs/FINAL_CANDIDATES.m
 decision thresholds `decision_rules.json` (fixed before any score was read). Control (EXP020 FP1 notebook with the stage off) scored .439 = R; eight masked probes partition R's .439 (TRAIN .146, PUBCHEM .036, OTHER .241, GEN .015; top-1 .401; weak band .294; core adducts .435).
 Code: `exp021_probe.py` (classes, masks), `scripts/` (control and probe builders, local inputs, RAM-sampling runner, BENCH closure scorer, Part C numbers), `tests/`.
 
+
+## EXP022 (chapter 2): deep probes to split R's zero-credit molecules
+
+`experiments/exp022/` (branch `exp/022-deep-probes-20261020`, from exp/021). Plan `PLAN.md`; report `reports/SHORT_REPORT.md`; analysis `reports/DEEP_PROFILE.md`; BENCH profile `reports/PART_B_BENCH.md`;
+result `manifests/result.json`; rules `decision_rules.json` (fixed before any probe was built). Five probes submit only candidates from R's deeper orders with R's final 25 removed: D1 CAT 1-25 .001, D2 CAT 26-50 .000,
+D3 GEN .000, D4 PC .002, D5 CAT weak band .000; no rule fires -> EXP023 = new candidates with a no-displacement gate. On BENCH, R lists every LIB/POOL truth, so BENCH has no deep catalogue credit.
+Code: `exp022_deep.py` (deep orders, rows, checks), `scripts/` (notebook builder, invariance check, BENCH deep profile, Part D, Kaggle and proof scripts), `tests/`.

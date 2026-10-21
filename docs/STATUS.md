@@ -1,5 +1,12 @@
 # Experiment 001 execution status
 
+2026-10-21: **EXP022 complete: R's missing answers are not in R's deeper lists. Five deep probes (R's final 25 removed) scored D1 catalogue 1-25 .001, D2 catalogue 26-50 .000, D3 generated .000, D4 PubChem past 25 .002, D5 catalogue on lib_max < .7 .000; no pre-registered rule fires -> EXP023 = new candidates (class 3 / de novo / new sources) behind a no-displacement gate.**
+Part A: the observation stage builds the deep orders without changing R; byte-identical on the 48-molecule BENCH slice at every stage; on visible R itself is not run-to-run reproducible (2/400 rows between two plain R runs), the stages the observation touches are identical; cell 25 adds 83 s (visible) / 796 s (BENCH) and < 0.6 GB.
+Part B (BENCH v1, committed before any score): R lists every LIB and POOL truth, so BENCH has no deep catalogue credit (it predicted D1 = D2 = D3 = D5 = 0, D4 ~ .001; the hidden set agrees) and cannot select a catalogue re-ranker. R stays the base.
+Resources: 7.6 H100-h, 5.6 GB, 5 Kaggle versions, 5 submissions (2026-10-21 00:03 UTC, none refused), 3,556 s of GPU quota (5,419 of 21,600 used; refresh 2026-10-24); no repairs. No jobs or pending submissions remain.
+**Next:** EXP023 Step 0 (CPU, <= 2 days): an absent-answer instrument (>= 150 identity-disjoint molecules whose answer is in no source we use) and a label-free "R is wrong" detector; gates in [DEEP_PROFILE.md](../experiments/exp022/reports/DEEP_PROFILE.md) Section 4.
+See the [report](../experiments/exp022/reports/SHORT_REPORT.md) and the [result manifest](../experiments/exp022/manifests/result.json).
+
 2026-10-20: **EXP021 complete: the hidden split's makeup measured. The control (stage off) scored .439 = R, so the EXP020 drops were real harm of the third engine; R's .439 is 33% training identities, 55% catalogue structures without training spectra, 8% PubChem-only, 3% generated; 91% is rank 1; 67% comes from weak-library molecules.**
 Control: the EXP020 FP1 notebook with `MF_W3 = 0` (cells 0 and 18 differ) scored **.439** (57392316); packaging and environment are neutral. Eight probes (masks on R's own final lists, one kernel each, differing only in the probe constant):
 P1 TRAIN **.146**, P2 PUBCHEM **.036**, P3 OTHER **.241**, P4 GEN **.015** (sum .438 vs R .439: closure holds, tolerance +-.003), P5 TOP1 **.401** (R - P5 = .038), P6 LIB-HI **.023**, P7 LIB-MID **.122** (weak band lib_max < .7 = **.294**),

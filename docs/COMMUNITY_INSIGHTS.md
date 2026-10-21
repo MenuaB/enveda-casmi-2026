@@ -1167,3 +1167,12 @@ Evidence strength: high for the arithmetic (the four class probes sum to .438 vs
 - **Implication for local benchmarks.** BENCH v1 (and the visible fixture: all lib_max >= .988, 98% core adducts) do not look like this mix; selection needs the hidden-composition weights and a hidden-like weak-library catalogue-answer stratum (`reports/HIDDEN_PROFILE.md`).
 - Compare EXP014's A-TRAIN: .126 of .393 (32%) on the older system; the training-identity share is stable at about a third.
 
+## CI-039 — R's missing answers are absent from its own deeper lists (EXP022, 2026-10-21)
+
+Source: our own five deep-probe submissions of R (`exp019-r` v1, public .439), scored 2026-10-21 (`experiments/exp022/`). Not a community finding; recorded because it bounds what re-ranking work (ours or a public notebook's) can still gain on an R-type system.
+Evidence strength: high for "little credit below the cut" (each probe submits only candidates outside R's final 25; scores rounded to .001, about 130 public molecules); moderate for the molecule counts (conversion from model-based mean credits; BENCH has no such events).
+
+- **Below R's cut:** catalogue order ranks 1-25 .001 (~1 molecule), ranks 26-50 .000, engine-1 generated .000, PubChem channel past its 25 .002 (1-2 molecules), catalogue on lib_max < .7 .000. Of the ~60 public molecules R earns nothing on, at most a few sit in any list R produces to these depths.
+- **Implication for public claims.** Gains from re-ranking, fusion tweaks, deeper PubChem windows or more of the same generator on an R-type system are capped at about +.001-.005 from candidates below the cut (plus the in-list reordering ceiling EXP021 found, ranks 2-25 earn .038). Claims above that need new candidate structures.
+- **Implication for local benchmarks.** On BENCH v1, R's top 25 already holds every LIB and POOL truth, so BENCH cannot measure catalogue re-ranking at all; the remaining headroom is answers absent from every source (BENCH ABSENT, 59 molecules, is the only such stratum).
+

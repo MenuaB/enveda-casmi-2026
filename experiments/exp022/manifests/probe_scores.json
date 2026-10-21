@@ -1,0 +1,67 @@
+{
+  "D1": {
+    "publicScore": "0.001",
+    "submissions": [
+      {
+        "date": "2026-10-21T00:03:11.330Z",
+        "description": "EXP022 D1 CAT-A: deep catalogue order (engine-1 pool + engine-2 top 100, R's RRF) ranks 1-25, R's final 25 excluded",
+        "publicScore": "0.001",
+        "ref": 57457219,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "D2": {
+    "publicScore": "0.000",
+    "submissions": [
+      {
+        "date": "2026-10-21T00:03:15.863Z",
+        "description": "EXP022 D2 CAT-B: deep catalogue order ranks 26-50, R's final 25 excluded",
+        "publicScore": "0.000",
+        "ref": 57457235,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "D3": {
+    "publicScore": "0.000",
+    "submissions": [
+      {
+        "date": "2026-10-21T00:03:21.410Z",
+        "description": "EXP022 D3 GEN: engine-1 generated candidates (not in pool) ranks 1-25, R's final 25 excluded",
+        "publicScore": "0.000",
+        "ref": 57457252,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "D4": {
+    "publicScore": "0.002",
+    "submissions": [
+      {
+        "date": "2026-10-21T00:03:26.357Z",
+        "description": "EXP022 D4 PC: PubChem channel order extended, non-pool, ranks 1-25, R's final 25 excluded",
+        "publicScore": "0.002",
+        "ref": 57457269,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "D5": {
+    "publicScore": "0.000",
+    "submissions": [
+      {
+        "date": "2026-10-21T00:03:31.273Z",
+        "description": "EXP022 D5 CAT-A-WEAK: D1 rows only where lib_max < .7, else placeholder",
+        "publicScore": "0.000",
+        "ref": 57457278,
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "R": {
+    "note": "EXP019 R, 2026-10-12",
+    "publicScore": "0.439",
+    "ref": 57114944
+  }
+}

@@ -1,3 +1,23 @@
+# Final candidates after EXP022
+
+Written 2026-10-21 on branch `exp/022-deep-probes-20261020` (worktree `wt-exp022`). **No candidate was built or submitted; R (`exp019-r` v1, public .439) stays the base and its submitted lists are unchanged.** EXP022 measured how much of R's missing
+credit sits in R's own deeper lists; the older sections below are kept unchanged. Report: [`experiments/exp022/reports/SHORT_REPORT.md`](../experiments/exp022/reports/SHORT_REPORT.md); analysis: [`DEEP_PROFILE.md`](../experiments/exp022/reports/DEEP_PROFILE.md).
+
+| Item | Submission | Public | Reading |
+|---|---:|---:|---|
+| D1 CAT-A (catalogue order ranks 1-25 below R's cut) | 57457219 | **.001** | ~1 molecule: almost no catalogue answer sits just below R's 25 |
+| D2 CAT-B (ranks 26-50) | 57457235 | **.000** | none |
+| D3 GEN (engine-1 generated, below R's cut) | 57457252 | **.000** | the current generator's deeper candidates hold no missing answer |
+| D4 PC (PubChem channel past its 25) | 57457269 | **.002** | 1-2 molecules; PubChem cannot pay |
+| D5 CAT-A on lib_max < .7 only | 57457278 | **.000** | the little catalogue credit is not on weak-library molecules |
+
+**What it changes for candidate selection.** (1) Re-ranking candidates R already produces (catalogue, generated, PubChem) has at most ~.001-.005 of public score left below R's cut; candidates of that kind are not worth building.
+(2) The ~60 zero-credit public molecules need structures that no current source produces: EXP023 = new candidates (class 3 / de novo / new sources) behind the gate in DEEP_PROFILE.md Section 4 (absent-answer instrument,
+generator recall, a label-free "R is wrong" detector, expected gain >= +.01 with displacement <= .005). (3) BENCH v1 cannot select such work or a catalogue re-ranker: R lists every BENCH LIB/POOL truth, so BENCH holds no
+missed catalogue answers. (4) New candidates in tail slots 16-25 cost almost nothing (0.2% of R's BENCH credit) but also earn little (~.0004 per hit).
+
+---
+
 # Final candidates after EXP021
 
 Written 2026-10-20 on branch `exp/021-hidden-profile-20261015` (worktree `wt-exp021`). **No candidate was built or submitted; R (`exp019-r` v1, public .439) stays the base.** EXP021 measured R and the control on the hidden public split;
