@@ -44,7 +44,7 @@ def main():
             files[str(p.relative_to(out))] = {"bytes": p.stat().st_size, "sha256": digest(p) if p.stat().st_size < (1 << 28) else "size-only"}
     (out / "MANIFEST.json").write_text(json.dumps({"name": "exp023-gen-assets", "built": "2026-10-21", "files": files}, indent=1, sort_keys=True))
     (out / "dataset-metadata.json").write_text(json.dumps({
-        "title": "EXP023 gen assets", "id": "menoobedrosian/exp023-gen-assets", "subtitle": "Private EXP023 class-3 generation assets (novelty-filter keys, NP prior, edit priors)", "licenses": [{"name": "other"}],
+        "title": "EXP023 gen assets", "id": "menoobedrosian/exp023-gen-assets", "subtitle": "Private EXP023 generation assets (keys, NP prior, edit priors)", "licenses": [{"name": "other"}],
         "description": "Private EXP023 assets: sorted official-key universe, RDKit Contrib NP_Score model (BSD), COCONUT edit priors, frozen formula score weights."}, indent=2) + "\n")
     print(json.dumps({"manifest_sha256": digest(out / "MANIFEST.json"), "files": {k: v["bytes"] for k, v in files.items()}}, indent=1))
 

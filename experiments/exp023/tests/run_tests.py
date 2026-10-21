@@ -139,6 +139,39 @@ def test_combine_scores_drops_sparse_parts_without_fill_in():
     assert np.allclose(full, none), "GLACIER covering < half of the pool must be dropped, not filled in"
 
 
+def _hang_or_square(x):
+    import time
+    if x == 3:
+        time.sleep(3600)        # a worker stuck in a non-interruptible call
+    return x * x
+
+
+def test_unordered_pool_survives_hung_worker():
+    """The stage's drain pattern (imap_unordered + bounded next() + terminate) returns every other molecule's result and honours the deadline when one worker never returns."""
+    import multiprocessing as mp
+    import time
+    t0 = time.time()
+    got = []
+    with mp.Pool(3) as pool:
+        it = pool.imap_unordered(_hang_or_square, range(8), chunksize=1)
+        while time.time() - t0 < 6:
+            try:
+                got.append(it.next(timeout=1))
+            except StopIteration:
+                break
+            except mp.TimeoutError:
+                continue
+        pool.terminate()
+    assert sorted(got) == [x * x for x in range(8) if x != 3], got
+    assert time.time() - t0 < 12
+
+
+def test_official_key_skips_tautomer_risky_molecules():
+    assert G.official_key("NN=NN=NN=NC") is None                      # N-N chain: no key (tautomer canonicalisation can hang)
+    assert G.official_key("C" * 120) is None                           # beyond MAX_KEY_HEAVY
+    assert G.official_key("CCO") is not None
+
+
 def main():
     names = sys.argv[1:]
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f) and (not names or n in names)]

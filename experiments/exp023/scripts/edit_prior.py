@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 import time
+import multiprocessing as mp
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -71,6 +72,7 @@ def main():
     ap.add_argument("--n", type=int, default=30000)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=23)
+    ap.add_argument("--max-seconds", type=float, default=5400.0)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     t0 = time.time()
@@ -82,23 +84,38 @@ def main():
     tmp = a.out.with_suffix(".npkeys.npy")
     np.save(tmp, npkeys)
     rng = np.random.default_rng(a.seed)
+    mass = np.load(UNI / "mass.npy", mmap_mode="r")
+    np_rows = np_rows[np.asarray(mass[np_rows]) < 900.0]       # larger molecules stall tautomer canonicalisation (not interruptible); the prior needs typical NPs
     rows = np.sort(rng.choice(np_rows, size=min(a.n, len(np_rows)), replace=False))
     U = G.UniverseView(UNI)
     smis = U.smiles(rows)
     pairs = {n: 0 for n in ALL}
     hit_structs = {n: 0 for n in ALL}
     match_structs = {n: 0 for n in ALL}
+    done = 0
     with Pool(a.workers, initializer=init, initargs=(str(tmp),)) as pool:
-        for i, res in enumerate(pool.imap_unordered(one, smis, chunksize=20), 1):
+        it = pool.imap_unordered(one, smis, chunksize=1)   # chunksize > 1 returns a plain generator (no bounded next)
+        while True:
+            try:
+                res = it.next(timeout=60)
+            except StopIteration:
+                break
+            except mp.TimeoutError:
+                if time.time() - t0 > a.max_seconds:
+                    print("time budget reached; stopping with", done, "structures", flush=True)
+                    break
+                continue
+            done += 1
             for n, (np_, hit) in res.items():
                 match_structs[n] += 1
                 pairs[n] += hit
                 hit_structs[n] += int(hit > 0)
-            if i % 2000 == 0:
-                print(i, f"{time.time() - t0:.0f}s", flush=True)
+            if done % 2000 == 0:
+                print(done, f"{time.time() - t0:.0f}s", flush=True)
+        pool.terminate()
     tot = sum(pairs.values())
     prior = {n: (pairs[n] + 1.0) / (tot + len(ALL)) for n in ALL}
-    out = {"edits_version": "1.0+1.1", "n_sampled": int(len(rows)), "np_database_rows": int(len(np_rows)), "pairs": pairs, "structures_with_np_parent": hit_structs,
+    out = {"edits_version": "1.0+1.1", "n_sampled": int(len(rows)), "n_completed": int(done), "np_database_rows": int(len(np_rows)), "pairs": pairs, "structures_with_np_parent": hit_structs,
            "structures_where_edit_matches": match_structs, "hit_rate_given_match": {n: hit_structs[n] / match_structs[n] if match_structs[n] else 0.0 for n in ALL}, "prior": prior,
            "seed": a.seed, "seconds": round(time.time() - t0, 1)}
     a.out.parent.mkdir(parents=True, exist_ok=True)

@@ -143,6 +143,9 @@ _GEM_DIOL = Chem.MolFromSmarts("[CX4]([OX2H1])[OX2H1]")
 _ENOL_ON_SP2N = Chem.MolFromSmarts("[OX2H1][CX3]=[CX3]")
 _PEROXIDE = Chem.MolFromSmarts("[OX2][OX2]")
 _SMALL_RING_LACTONE = Chem.MolFromSmarts("[C;r3,r4](=O)[O;r3,r4]")
+_NN = Chem.MolFromSmarts("[#7]~[#7]")
+MAX_KEY_HEAVY = 100
+MAX_KEY_NN = 2     # tautomer canonicalisation can run for hours on molecules with many N-N bonds (EXP021) and is not interruptible from Python: such molecules get no key and are dropped
 
 
 class KeyTimeout(Exception):
@@ -159,6 +162,8 @@ def official_key(smiles: str, timeout_s: int = 5):
     if mol is None:
         return None
     try:
+        if mol.GetNumHeavyAtoms() > MAX_KEY_HEAVY or len(mol.GetSubstructMatches(_NN)) > MAX_KEY_NN:
+            return None
         s = Chem.MolToSmiles(mol, isomericSmiles=False)
         mol = Chem.MolFromSmiles(s)
         if mol is None:

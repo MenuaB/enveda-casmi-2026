@@ -19,6 +19,7 @@ import pickle
 import sys
 import time
 import traceback
+import multiprocessing as mp
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -460,9 +461,13 @@ def main(cfg: dict) -> dict:
             while True:
                 t = time.time()
                 try:
-                    p = next(it)
+                    p = it.next(timeout=30)         # unordered, bounded wait: a worker stuck in a non-interruptible RDKit call loses its molecule, not the stage
                 except StopIteration:
                     p = None
+                except mp.TimeoutError:
+                    if time.time() > deadline - 60:
+                        return True
+                    continue
                 if p is not None:
                     t_prep += time.time() - t
                     if "error" in p:
@@ -497,7 +502,7 @@ def main(cfg: dict) -> dict:
             return meta.get("status") == "budget"
 
         with Pool(cfg["workers"], initializer=init_worker, initargs=(wcfg, spectra, lists, form_of, logits, extra)) as pool:
-            stopped = drain(pool.imap(build_pool, mids, chunksize=1), handle_pool, "pool")
+            stopped = drain(pool.imap_unordered(build_pool, mids, chunksize=1), handle_pool, "pool")
             if cfg["variant"] == "V4" and states and not stopped:
                 for gen in range(1, cfg["ga_generations"] + 1):
                     if time.time() > deadline - 300:
@@ -525,7 +530,7 @@ def main(cfg: dict) -> dict:
                         t_run += time.time() - t
                         return meta.get("status") == "budget"
 
-                    stopped = drain(pool.imap(ga_task, tasks, chunksize=1), handle_ga, f"ga{gen}")
+                    stopped = drain(pool.imap_unordered(ga_task, tasks, chunksize=1), handle_ga, f"ga{gen}")
                     receipt["ga"][f"gen{gen}"] = {"children": added[0], "molecules": len(tasks)}
                     log(f"GA generation {gen}: {added[0]} children over {len(tasks)} molecules, run {t_run:.0f}s")
                     if stopped:

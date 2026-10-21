@@ -225,7 +225,7 @@ def write_probe_assets(out: Path, fixtures: Path | None, variants: list) -> tupl
                 "source_run": str(fixtures) if fixtures else f"placeholder: R's visible output copied to every probe ({R_FIXTURE})", "files": files}
     (folder / "FIXTURE_MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     (folder / "dataset-metadata.json").write_text(json.dumps({
-        "title": "EXP023 probe assets", "id": f"menoobedrosian/{PROBE_DATASET}", "subtitle": "Private EXP023 generation-probe fast-commit fixtures", "licenses": [{"name": "other"}],
+        "title": "EXP023 probe assets", "id": f"menoobedrosian/{PROBE_DATASET}", "subtitle": "Private EXP023 probe fast-commit fixtures (visible only)", "licenses": [{"name": "other"}],
         "description": "Private EXP023 assets: each probe's own output on the visible fixture, used only for the quota-saving fast commit. Not predictions for hidden data."}, indent=2) + "\n")
     return folder, digest(folder / "FIXTURE_MANIFEST.json")
 
