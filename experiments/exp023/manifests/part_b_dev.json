@@ -25,7 +25,8 @@
     "edits_pc": {
      "hydroxylation": 1,
      "C-methylation": 1
-    }
+    },
+    "npdb_only_reach": null
    },
    "V1": {
     "run": "V1_r1",
@@ -69,6 +70,21 @@
     "mrr": 0.0,
     "mean_pool": 400.0,
     "mrr25": 0.0,
+    "mrr25_clean": 0.0,
+    "n_clean": 37
+   },
+   "V4": {
+    "run": "V4_r2",
+    "n": 59,
+    "stage_reached": 59,
+    "truth_in_products": 0,
+    "truth_in_pool": 1,
+    "top1": 0,
+    "top10": 1,
+    "top25": 1,
+    "mrr": 0.0034,
+    "mean_pool": 528.8,
+    "mrr25": 0.0033898305084745766,
     "mrr25_clean": 0.0,
     "n_clean": 37
    },
@@ -124,7 +140,8 @@
      "malonylation": 1,
      "hexosylation": 1,
      "dehydration": 1
-    }
+    },
+    "npdb_only_reach": 26
    },
    "V1": {
     "run": "V1_r1",
@@ -169,6 +186,21 @@
     "mean_pool": 398.3,
     "mrr25": 0.261551782768888,
     "mrr25_clean": 0.27632747829598225,
+    "n_clean": 127
+   },
+   "V4": {
+    "run": "V4_r2",
+    "n": 228,
+    "stage_reached": 225,
+    "truth_in_products": 0,
+    "truth_in_pool": 101,
+    "top1": 41,
+    "top10": 70,
+    "top25": 81,
+    "mrr": 0.224,
+    "mean_pool": 460.5,
+    "mrr25": 0.22257891141615396,
+    "mrr25_clean": 0.21588395913113473,
     "n_clean": 127
    },
    "V5": {
@@ -221,7 +253,8 @@
      "hydrogenation": 2,
      "dehydration": 1,
      "sulfation": 1
-    }
+    },
+    "npdb_only_reach": 19
    },
    "V1": {
     "run": "V1_r1",

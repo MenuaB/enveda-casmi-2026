@@ -17,9 +17,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dev_common as C  # noqa: E402
-import detector_features as DF  # noqa: E402
-
 sys.path.insert(0, str(C.STAGE_DIR))
+import detector_features as DF  # noqa: E402
 import genlib as G  # noqa: E402
 
 BENCH_RUN = C.D22 / "runs/obs_bench"
@@ -116,6 +115,9 @@ def fit():
     sc = StandardScaler().fit(X)
     model = LogisticRegression(C=0.5, max_iter=2000, class_weight="balanced").fit(sc.transform(X), y)
     res["final_model"] = {"mean": sc.mean_.tolist(), "scale": sc.scale_.tolist(), "coef": model.coef_[0].tolist(), "intercept": float(model.intercept_[0])}
+    final_scores = model.predict_proba(sc.transform(X))[:, 1]
+    for r in rows:      # the deployed model is the all-data fit: its threshold at each quantile is that quantile of its own scores on the same molecules
+        r["final_threshold"] = float(np.quantile(final_scores, r["quantile"]))
     (C.REPO / "experiments/exp023/manifests/detector.json").write_text(json.dumps(res, indent=1))
     print(json.dumps({k: v for k, v in res.items() if k not in ("operating_points", "final_model")}, indent=1))
     print(pd.DataFrame(rows).iloc[::5].to_string(index=False))

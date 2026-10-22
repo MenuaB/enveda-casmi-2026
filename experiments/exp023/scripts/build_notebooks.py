@@ -30,12 +30,13 @@ R_DIR = D19 / "package/r_final"
 R_NB = R_DIR / "kaggle/exp019_r.ipynb"
 R_FIXTURE = R_DIR / "fixture_r/fixture_R.csv"
 STAGE = REPO / "experiments/exp023/stage"
-SOURCES = ("genlib.py", "mf_stage.py", "gen_stage.py")
+SOURCES = ("genlib.py", "mf_stage.py", "gen_stage.py", "integrate.py", "detector_features.py")
 PROBE_DATASET = "exp023-probe-assets"
 GEN_DATASET = "exp023-gen-assets"
-VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5": "UNION-2"}
+VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5": "UNION-2", "DISP": "DISPLACEMENT", "ITAIL": "I-TAIL", "IGATE": "I-GATE"}
+GEN_PROBES = ("V1", "V2", "V3", "V4", "V5")
 
-SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, group=24, mol_budget_s=240, glacier_k=100, edits="v1.0",
+SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, run_cap_s=int(6.4 * 3600), group=24, mol_budget_s=240, glacier_k=100, edits="v1.0",
                 weights=dict(mirror=1.0, glacier=0.0, fz=4.0, np=0.0, edit=0.5))   # n_gen 400 (plan: ~1,000) from the T4 timing budget; weights fixed on the dev sets (Part B): GLACIER lowered dev MRR@25 and the NP prior carried no signal
 
 VARIANT_SETTINGS = {"V4": dict(ga_n0=300, ga_children=60, ga_generations=2, ga_parents=20)}   # V4: ~420 Mirror evaluations per molecule; the T4 stage test (24 molecules, 3 generations of ~75) took ~30 s per molecule, which would be ~3.3 h for 400
@@ -98,6 +99,8 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     EXP023_SOURCES = __SOURCES__
     EXP023_SOURCES_SHA256 = __SOURCE_HASHES__
     EXP023_GEN_MANIFEST_SHA256 = '__GEN_MANIFEST_SHA__'
+    EXP023_DETECTOR = __DETECTOR__
+    import math
     for _n, _src in EXP023_SOURCES.items():
         if hashlib.sha256(_src.encode()).hexdigest() != EXP023_SOURCES_SHA256[_n]:
             raise RuntimeError(f'EXP023 source hash mismatch: {_n}')
@@ -106,6 +109,12 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     if sha256('submission_R.csv') != sha256('submission.csv') or [str(m) for m in _r23.molecule_id] != _ids23:
         raise RuntimeError('EXP023: submission.csv is not the validated R output')
     _rows23 = {str(m): [x for x in str(s).split(';') if x] for m, s in zip(_r23.molecule_id, _r23.smiles)}
+    def _prog23(msg):
+        open('exp023_progress.log', 'a').write(f'{time.time() - T0:.0f}s {msg}\n')
+    _prog23('cell 25 start')
+    if EXP023_PROBE in ('V1', 'V2', 'V3', 'V4', 'V5', 'DISP'):
+        # a probe never carries R's lists: if anything below fails or the run is cut short, the file left behind is all placeholders (score 0), not R's output (round 1: V2-V5 ended with R's lists in the file)
+        pd.DataFrame({'molecule_id': _ids23, 'smiles': 'C'}).to_csv('submission.csv', index=False)
     if EXP023_AN_ERRORS:
         print('EXP023 analogue capture errors', EXP023_AN_ERRORS[:3], flush=True)
     _mem23 = {'rss_mb_at_start': _rss23()}
@@ -134,7 +143,9 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     _dump23 = dict(BASE={m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2]) for m in BASE}, PC=PC, ENG=ENG, FORM={}, R=_rows23, AN=EXP023_AN, FWD=_fwd23)
     _pk23.dump(_dump23, open(os.path.join(_gdir23, 'dump.pkl'), 'wb'))
     _lists23, _stage_fatal23 = {}, None
-    if EXP023_PROBE != 'DUMP':
+    _prog23('before stage')
+    _gv23 = EXP023_SETTINGS.get('gen_variant', EXP023_PROBE)      # the generator variant an integration candidate (ITAIL / IGATE) uses
+    if EXP023_PROBE not in ('DUMP', 'DISP'):
         try:    # FAIL OPEN: any failure of the stage leaves every molecule at the placeholder
             _u23 = sorted(set(p.resolve() for p in _INPUT_ROOT.glob('**/exp020-universe-v1') if p.is_dir()))
             _v23 = sorted(set(p.resolve() for p in _INPUT_ROOT.glob('**/exp020-mirror-v2') if p.is_dir()))
@@ -151,13 +162,13 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
                     if _p.stat().st_size < (1 << 28) and sha256(_p) != _exp['sha256']:
                         raise RuntimeError(f'EXP023 asset hash mismatch: {_p}')
             _elapsed23 = time.time() - T0
-            _budget23 = int(min(EXP023_SETTINGS['budget_s'], 8.1 * 3600 - _elapsed23 - 600))      # the whole notebook must end inside Kaggle's 9 h limit, whatever R's own run time was
+            _budget23 = int(min(EXP023_SETTINGS['budget_s'], EXP023_SETTINGS['run_cap_s'] - _elapsed23 - 600))      # the whole notebook must end inside the run cap (6.4 h = the longest hidden run known to complete), whatever R's own run time was
             _rec23.update(notebook_elapsed_before_stage_s=round(_elapsed23), stage_budget_s=_budget23)
             if _budget23 < 900:
                 raise RuntimeError(f'EXP023: only {_budget23} s of stage budget left after R ({_elapsed23:.0f} s elapsed): placeholders')
             _cfg23 = dict(EXP023_SETTINGS)
             _cfg23['budget_s'] = _budget23
-            _cfg23.update(variant=EXP023_PROBE, test=os.path.join(COMP, 'test.parquet'), dump=os.path.join(_gdir23, 'dump.pkl'), universe=str(_u23[0]), keys_sorted=str(_g23[0] / 'keys_sorted.npy'),
+            _cfg23.update(variant=_gv23, test=os.path.join(COMP, 'test.parquet'), dump=os.path.join(_gdir23, 'dump.pkl'), universe=str(_u23[0]), keys_sorted=str(_g23[0] / 'keys_sorted.npy'),
                           np_model=str(_g23[0] / 'np_model'), edit_prior=str(_g23[0] / 'edit_prior.json'), formula_model=str(_g23[0] / 'formula_model.json'), fp_bits=os.path.join(POOL_DIR, 'fp_bits.npy'),
                           v3code=V3CODE, v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=str(_v23[0]), site='/kaggle/working/ice_site',
                           wheels=os.path.join(os.path.dirname(find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), glacier_ckpt=find('casmi26-glacier/**/glacier.pt'), out=_gdir23,
@@ -174,27 +185,64 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
             _stage_fatal23 = repr(_e23)[:500]
             _rec23['stage_fatal'] = _stage_fatal23
             print('EXP023 stage failed open ->', _stage_fatal23, flush=True)
-    # probe rows: the variant's top-25 novel candidates, never one of R's final 25 (checked again here with the notebook's own identity function), else the placeholder
+    _prog23('after stage')
+    # rows. V1-V5: the variant's top-25 novel candidates, never one of R's final 25 (checked again with the notebook's own identity), else the placeholder. DISP: R's list on detector-selected molecules only.
+    # ITAIL / IGATE: R's lists with generated candidates in the tail (and, on detector-selected molecules, slots 2-5).
+    _ns23 = {}
+    for _n, _src in EXP023_SOURCES.items():
+        if _n in ('integrate.py', 'detector_features.py'):
+            exec(compile(_src, _n, 'exec'), _ns23.setdefault(_n, {}))
+    _I23, _DF23 = _ns23['integrate.py'], _ns23['detector_features.py']
+    _keyof23 = lambda s: (metric_identity(s) or (None,))[0]
     _out23, _stats23 = [], {'real_rows': 0, 'placeholder_rows': 0, 'candidates': 0, 'dropped_r_key': 0, 'dropped_dup': 0, 'dropped_bad': 0}
+    _det23 = {}
+    if EXP023_PROBE in ('DISP', 'IGATE'):
+        _D = EXP023_DETECTOR
+        for _m in _ids23:
+            try:
+                _f = _DF23['features'](_m, _dump23, _keyof23, _lists23.get(_m))
+                _z = [(_f[k] - mu) / sd for k, mu, sd in zip(_D['features'], _D['mean'], _D['scale'])]
+                _det23[_m] = 1.0 / (1.0 + math.exp(-(sum(c * x for c, x in zip(_D['coef'], _z)) + _D['intercept'])))
+            except Exception as _e:
+                _det23[_m] = 0.0
+        _stats23['detector_selected'] = sum(1 for v in _det23.values() if v >= _D['threshold'])
     for _m in _ids23:
-        _rk = {(metric_identity(s) or (None,))[0] for s in _rows23[_m]}
-        _keep, _seen = [], set()
-        for _s in (_lists23.get(_m) or {}).get('smiles', []):
-            if len(_keep) >= 25:
-                break
-            _mi = metric_identity(_s)
-            if _mi is None:
-                _stats23['dropped_bad'] += 1
-            elif _mi[0] in _rk:
-                _stats23['dropped_r_key'] += 1
-            elif _mi[0] in _seen:
-                _stats23['dropped_dup'] += 1
-            else:
-                _seen.add(_mi[0]); _keep.append(_s)
-        _stats23['candidates'] += len(_keep)
-        _stats23['real_rows' if _keep else 'placeholder_rows'] += 1
-        _out23.append((_m, ';'.join(_keep) if _keep else 'C'))
+        _gen = list((_lists23.get(_m) or {}).get('smiles', []))
+        if EXP023_PROBE in ('V1', 'V2', 'V3', 'V4', 'V5', 'DUMP'):
+            _rk = {(metric_identity(s) or (None,))[0] for s in _rows23[_m]}
+            _keep, _seen = [], set()
+            for _s in _gen:
+                if len(_keep) >= 25:
+                    break
+                _mi = metric_identity(_s)
+                if _mi is None:
+                    _stats23['dropped_bad'] += 1
+                elif _mi[0] in _rk:
+                    _stats23['dropped_r_key'] += 1
+                elif _mi[0] in _seen:
+                    _stats23['dropped_dup'] += 1
+                else:
+                    _seen.add(_mi[0]); _keep.append(_s)
+            _stats23['candidates'] += len(_keep)
+            _stats23['real_rows' if _keep else 'placeholder_rows'] += 1
+            _out23.append((_m, ';'.join(_keep) if _keep else 'C'))
+        elif EXP023_PROBE == 'DISP':
+            _row = _I23['displacement_rows'](_rows23[_m], _det23.get(_m, 0.0) >= EXP023_DETECTOR['threshold'])
+            _stats23['real_rows' if _row != ['C'] else 'placeholder_rows'] += 1
+            _out23.append((_m, ';'.join(_row)))
+        else:      # ITAIL / IGATE
+            _sel = EXP023_PROBE == 'IGATE' and _det23.get(_m, 0.0) >= EXP023_DETECTOR['threshold']
+            _e = _lists23.get(_m) or {}
+            _prom = bool(_sel and EXP023_SETTINGS.get('promote_gap') is not None and (_e.get('gen_mirror_top') and _e.get('r_mirror') and _e['gen_mirror_top'][0] is not None and _e['r_mirror'][0] is not None
+                                                                                   and _e['gen_mirror_top'][0] - _e['r_mirror'][0] >= EXP023_SETTINGS['promote_gap']))
+            _row = _I23['merge_gate'](_rows23[_m], _gen, _keyof23, _sel, _prom)
+            _stats23['real_rows'] += 1
+            _stats23['candidates'] += len([s for s in _row if s not in set(_rows23[_m])])
+            _stats23['gate_selected'] = _stats23.get('gate_selected', 0) + int(_sel)
+            _stats23['promoted_to_slot_1'] = _stats23.get('promoted_to_slot_1', 0) + int(_prom)
+            _out23.append((_m, ';'.join(_row)))
     _probe23 = pd.DataFrame(_out23, columns=['molecule_id', 'smiles'])
+    _prog23('rows built')
     if EXP023_PROBE != 'DUMP':
         _probe23.to_csv(f'probe_{EXP023_PROBE}.csv', index=False)
         _sh23.copyfile(f'probe_{EXP023_PROBE}.csv', 'submission.csv')
@@ -238,6 +286,9 @@ def write_probe_assets(out: Path, fixtures: Path | None, variants: list) -> tupl
     return folder, digest(folder / "FIXTURE_MANIFEST.json")
 
 
+DETECTOR: dict = {}   # set by main() from manifests/detector.json for the DISP / IGATE kernels
+
+
 def build_notebook(probe: str, manifest_sha: str, gen_manifest_sha: str, settings: dict, header_note: str, sim: bool) -> dict:
     nb = json.loads(R_NB.read_text())
     if len(nb["cells"]) != 25:
@@ -268,11 +319,11 @@ def build_notebook(probe: str, manifest_sha: str, gen_manifest_sha: str, setting
     for name, src in sources.items():
         ast.parse(src)
     cell = (PROBE_CELL.replace("__SETTINGS__", repr(settings)).replace("__SOURCES__", repr(sources)).replace("__SOURCE_HASHES__", repr({n: hashlib.sha256(s.encode()).hexdigest() for n, s in sources.items()}))
-            .replace("__GEN_MANIFEST_SHA__", gen_manifest_sha).replace("__VARIANT_NAMES__", repr(VARIANT_NAMES)).replace("__GEN_DATASET__", GEN_DATASET))
+            .replace("__GEN_MANIFEST_SHA__", gen_manifest_sha).replace("__DETECTOR__", repr(DETECTOR)).replace("__VARIANT_NAMES__", repr(VARIANT_NAMES)).replace("__GEN_DATASET__", GEN_DATASET))
     ast.parse(cell)
     cells.append({"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": cell})
     head = "".join(cells[0]["source"]) if cells[0]["cell_type"] == "markdown" else ""
-    label = f"generation probe {probe} ({VARIANT_NAMES[probe]})" if probe in VARIANT_NAMES else "dump notebook (DUMP: submission.csv stays R's)"
+    label = f"{'generation probe' if probe in GEN_PROBES else 'integration kernel'} {probe} ({VARIANT_NAMES[probe]})" if probe in VARIANT_NAMES else "dump notebook (DUMP: submission.csv stays R's)"
     cells[0]["source"] = f"# EXP023 {label}: R (exp019-r) + class-3 generation stage on novel candidates only. {header_note}\n\n---\n\n" + head
     return nb
 
@@ -311,7 +362,7 @@ def package(mode: str, out: Path, fixtures: Path | None, variants: list, setting
     for probe, row in built.items():
         text = Path(row["notebook"]).read_text()
         text = text.replace(f'EXP023_PROBE = \\"{probe}\\"', 'EXP023_PROBE = \\"__PROBE__\\"')
-        text = re.sub(r"# EXP023 (generation probe V\d \([A-Z0-9-]+\)|dump notebook)", "# EXP023 __HEADER__", text)
+        text = re.sub(r"# EXP023 (generation probe V\d \([A-Z0-9-]+\)|integration kernel [A-Z]+ \([A-Z-]+\)|dump notebook)", "# EXP023 __HEADER__", text)
         text = re.sub(r"EXP023_SETTINGS = \{.*?\}\\n", "EXP023_SETTINGS = __SETTINGS__\\n", text)      # per-variant settings (V4's GA budget) are the only other difference
         normal.add(hashlib.sha256(text.encode()).hexdigest())
     if len(normal) != 1:
@@ -331,6 +382,8 @@ def main() -> None:
     parser.add_argument("--variants", default="V1,V2,V3,V4,V5")
     parser.add_argument("--gen-manifest-sha", default="0" * 64, help="sha256 of the exp023-gen-assets MANIFEST.json (final)")
     parser.add_argument("--set", action="append", default=[], help="key=python-literal overrides of SETTINGS")
+    parser.add_argument("--detector-quantile", type=float, default=None, help="DISP / IGATE: operating point (quantile of the detector's own scores) from manifests/detector.json")
+    parser.add_argument("--gen-variant", default=None, help="ITAIL / IGATE: the generator variant (V1-V5) whose stage feeds the integration")
     args = parser.parse_args()
     if (args.mode == "final") != (args.fixtures is not None):
         raise SystemExit("final needs --fixtures; dump must not have it")
@@ -338,6 +391,13 @@ def main() -> None:
     for kv in args.set:
         k, v = kv.split("=", 1)
         settings[k] = ast.literal_eval(v)
+    global DETECTOR
+    if args.detector_quantile is not None:
+        det = json.loads((REPO / "experiments/exp023/manifests/detector.json").read_text())
+        row = min(det["operating_points"], key=lambda r: abs(r["quantile"] - args.detector_quantile))
+        DETECTOR = dict(features=det["features"], threshold=row["final_threshold"], quantile=row["quantile"], **det["final_model"])
+    if args.gen_variant:
+        settings["gen_variant"] = args.gen_variant
     print(json.dumps(package(args.mode, args.out, args.fixtures, args.variants.split(","), settings, args.gen_manifest_sha), indent=2, sort_keys=True))
 
 

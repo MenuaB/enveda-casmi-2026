@@ -1,0 +1,531 @@
+{
+ "features": [
+  "lib_max",
+  "e1_agree",
+  "e2_agree",
+  "e1_e2_agree",
+  "r1_in_e1_top5",
+  "r1_in_e2_top5",
+  "r1_ice",
+  "r1_gl",
+  "ice_margin",
+  "gl_margin",
+  "pc_gap",
+  "pc_S",
+  "n_pc"
+ ],
+ "n": 1707,
+ "n_bench": 1135,
+ "n_dev": 572,
+ "auc_cv_all": 0.8419804634140056,
+ "auc_cv_bench": 0.7950160565189468,
+ "operating_points": [
+  {
+   "quantile": 0.5,
+   "threshold": 0.6660874145301326,
+   "selected": 854,
+   "r_credit_share_bench": 0.1601,
+   "miss_coverage_all": 0.5748,
+   "miss_coverage_bench": 0.4659,
+   "final_threshold": 0.6594356305472042
+  },
+  {
+   "quantile": 0.51,
+   "threshold": 0.6774735281510894,
+   "selected": 836,
+   "r_credit_share_bench": 0.1494,
+   "miss_coverage_all": 0.5644,
+   "miss_coverage_bench": 0.4543,
+   "final_threshold": 0.6687214442801735
+  },
+  {
+   "quantile": 0.52,
+   "threshold": 0.6850943844454199,
+   "selected": 819,
+   "r_credit_share_bench": 0.1448,
+   "miss_coverage_all": 0.5532,
+   "miss_coverage_bench": 0.4451,
+   "final_threshold": 0.6815578449350436
+  },
+  {
+   "quantile": 0.53,
+   "threshold": 0.6958282942847617,
+   "selected": 802,
+   "r_credit_share_bench": 0.143,
+   "miss_coverage_all": 0.5414,
+   "miss_coverage_bench": 0.4301,
+   "final_threshold": 0.6932217628644839
+  },
+  {
+   "quantile": 0.54,
+   "threshold": 0.7102523887997365,
+   "selected": 785,
+   "r_credit_share_bench": 0.1393,
+   "miss_coverage_all": 0.5296,
+   "miss_coverage_bench": 0.415,
+   "final_threshold": 0.7082211678536341
+  },
+  {
+   "quantile": 0.55,
+   "threshold": 0.7229745265959299,
+   "selected": 768,
+   "r_credit_share_bench": 0.1328,
+   "miss_coverage_all": 0.5191,
+   "miss_coverage_bench": 0.4046,
+   "final_threshold": 0.7177926920663337
+  },
+  {
+   "quantile": 0.56,
+   "threshold": 0.7309066878495443,
+   "selected": 751,
+   "r_credit_share_bench": 0.1239,
+   "miss_coverage_all": 0.5087,
+   "miss_coverage_bench": 0.3931,
+   "final_threshold": 0.7257714957355865
+  },
+  {
+   "quantile": 0.57,
+   "threshold": 0.7387563860767921,
+   "selected": 734,
+   "r_credit_share_bench": 0.1197,
+   "miss_coverage_all": 0.4969,
+   "miss_coverage_bench": 0.385,
+   "final_threshold": 0.7377187808395652
+  },
+  {
+   "quantile": 0.58,
+   "threshold": 0.7505738899588318,
+   "selected": 717,
+   "r_credit_share_bench": 0.1114,
+   "miss_coverage_all": 0.4871,
+   "miss_coverage_bench": 0.378,
+   "final_threshold": 0.7467877571995943
+  },
+  {
+   "quantile": 0.59,
+   "threshold": 0.7619724187969964,
+   "selected": 700,
+   "r_credit_share_bench": 0.1076,
+   "miss_coverage_all": 0.4753,
+   "miss_coverage_bench": 0.3642,
+   "final_threshold": 0.7520651343344933
+  },
+  {
+   "quantile": 0.6,
+   "threshold": 0.7675877060633577,
+   "selected": 683,
+   "r_credit_share_bench": 0.1002,
+   "miss_coverage_all": 0.4649,
+   "miss_coverage_bench": 0.3526,
+   "final_threshold": 0.7597108513023942
+  },
+  {
+   "quantile": 0.61,
+   "threshold": 0.7736157473732401,
+   "selected": 666,
+   "r_credit_share_bench": 0.0952,
+   "miss_coverage_all": 0.4537,
+   "miss_coverage_bench": 0.341,
+   "final_threshold": 0.7716957498340198
+  },
+  {
+   "quantile": 0.62,
+   "threshold": 0.779252317346853,
+   "selected": 649,
+   "r_credit_share_bench": 0.0924,
+   "miss_coverage_all": 0.4426,
+   "miss_coverage_bench": 0.3306,
+   "final_threshold": 0.7832322929403159
+  },
+  {
+   "quantile": 0.63,
+   "threshold": 0.7909438470053263,
+   "selected": 632,
+   "r_credit_share_bench": 0.0854,
+   "miss_coverage_all": 0.4322,
+   "miss_coverage_bench": 0.3202,
+   "final_threshold": 0.7906950288300644
+  },
+  {
+   "quantile": 0.64,
+   "threshold": 0.799937645963746,
+   "selected": 615,
+   "r_credit_share_bench": 0.0854,
+   "miss_coverage_all": 0.4203,
+   "miss_coverage_bench": 0.3121,
+   "final_threshold": 0.8010612146283059
+  },
+  {
+   "quantile": 0.65,
+   "threshold": 0.808569821372769,
+   "selected": 598,
+   "r_credit_share_bench": 0.0802,
+   "miss_coverage_all": 0.4092,
+   "miss_coverage_bench": 0.2994,
+   "final_threshold": 0.8090038391415918
+  },
+  {
+   "quantile": 0.66,
+   "threshold": 0.8173879137224077,
+   "selected": 581,
+   "r_credit_share_bench": 0.0785,
+   "miss_coverage_all": 0.3974,
+   "miss_coverage_bench": 0.2867,
+   "final_threshold": 0.8178883993602891
+  },
+  {
+   "quantile": 0.67,
+   "threshold": 0.8243801388475864,
+   "selected": 563,
+   "r_credit_share_bench": 0.0752,
+   "miss_coverage_all": 0.3855,
+   "miss_coverage_bench": 0.274,
+   "final_threshold": 0.826799491827438
+  },
+  {
+   "quantile": 0.68,
+   "threshold": 0.8390533685830166,
+   "selected": 546,
+   "r_credit_share_bench": 0.0686,
+   "miss_coverage_all": 0.3744,
+   "miss_coverage_bench": 0.2601,
+   "final_threshold": 0.8354021425774283
+  },
+  {
+   "quantile": 0.69,
+   "threshold": 0.8464328191396252,
+   "selected": 529,
+   "r_credit_share_bench": 0.0667,
+   "miss_coverage_all": 0.3626,
+   "miss_coverage_bench": 0.252,
+   "final_threshold": 0.8447186485158156
+  },
+  {
+   "quantile": 0.7,
+   "threshold": 0.8527523220609443,
+   "selected": 512,
+   "r_credit_share_bench": 0.0639,
+   "miss_coverage_all": 0.3507,
+   "miss_coverage_bench": 0.237,
+   "final_threshold": 0.8526913992004945
+  },
+  {
+   "quantile": 0.71,
+   "threshold": 0.858913424785797,
+   "selected": 495,
+   "r_credit_share_bench": 0.0578,
+   "miss_coverage_all": 0.3396,
+   "miss_coverage_bench": 0.2277,
+   "final_threshold": 0.8621398186882446
+  },
+  {
+   "quantile": 0.72,
+   "threshold": 0.8679937236480734,
+   "selected": 478,
+   "r_credit_share_bench": 0.0548,
+   "miss_coverage_all": 0.3278,
+   "miss_coverage_bench": 0.215,
+   "final_threshold": 0.8672083924746805
+  },
+  {
+   "quantile": 0.73,
+   "threshold": 0.8742282164696707,
+   "selected": 461,
+   "r_credit_share_bench": 0.0511,
+   "miss_coverage_all": 0.3166,
+   "miss_coverage_bench": 0.2081,
+   "final_threshold": 0.8743907123994412
+  },
+  {
+   "quantile": 0.74,
+   "threshold": 0.8811173765636899,
+   "selected": 444,
+   "r_credit_share_bench": 0.0454,
+   "miss_coverage_all": 0.3048,
+   "miss_coverage_bench": 0.1942,
+   "final_threshold": 0.8807238183337576
+  },
+  {
+   "quantile": 0.75,
+   "threshold": 0.8877888537185414,
+   "selected": 427,
+   "r_credit_share_bench": 0.0417,
+   "miss_coverage_all": 0.2937,
+   "miss_coverage_bench": 0.1838,
+   "final_threshold": 0.8883197452997976
+  },
+  {
+   "quantile": 0.76,
+   "threshold": 0.8937694778568419,
+   "selected": 410,
+   "r_credit_share_bench": 0.0365,
+   "miss_coverage_all": 0.2825,
+   "miss_coverage_bench": 0.1757,
+   "final_threshold": 0.8943982385022259
+  },
+  {
+   "quantile": 0.77,
+   "threshold": 0.9007189861425988,
+   "selected": 393,
+   "r_credit_share_bench": 0.036,
+   "miss_coverage_all": 0.2707,
+   "miss_coverage_bench": 0.1665,
+   "final_threshold": 0.8997852750341765
+  },
+  {
+   "quantile": 0.78,
+   "threshold": 0.9056338487575575,
+   "selected": 376,
+   "r_credit_share_bench": 0.0343,
+   "miss_coverage_all": 0.2589,
+   "miss_coverage_bench": 0.1538,
+   "final_threshold": 0.9043142520310364
+  },
+  {
+   "quantile": 0.79,
+   "threshold": 0.9117387251794434,
+   "selected": 359,
+   "r_credit_share_bench": 0.0326,
+   "miss_coverage_all": 0.247,
+   "miss_coverage_bench": 0.141,
+   "final_threshold": 0.9092694068169248
+  },
+  {
+   "quantile": 0.8,
+   "threshold": 0.9154074863296636,
+   "selected": 342,
+   "r_credit_share_bench": 0.0298,
+   "miss_coverage_all": 0.2359,
+   "miss_coverage_bench": 0.1306,
+   "final_threshold": 0.91326004858719
+  },
+  {
+   "quantile": 0.81,
+   "threshold": 0.9197314891858097,
+   "selected": 325,
+   "r_credit_share_bench": 0.0282,
+   "miss_coverage_all": 0.2241,
+   "miss_coverage_bench": 0.1214,
+   "final_threshold": 0.9182344121609658
+  },
+  {
+   "quantile": 0.82,
+   "threshold": 0.9222426126676305,
+   "selected": 308,
+   "r_credit_share_bench": 0.0249,
+   "miss_coverage_all": 0.2122,
+   "miss_coverage_bench": 0.1098,
+   "final_threshold": 0.9223341333848671
+  },
+  {
+   "quantile": 0.83,
+   "threshold": 0.9260465028345901,
+   "selected": 291,
+   "r_credit_share_bench": 0.0228,
+   "miss_coverage_all": 0.2004,
+   "miss_coverage_bench": 0.0971,
+   "final_threshold": 0.9262694243089473
+  },
+  {
+   "quantile": 0.84,
+   "threshold": 0.9308715711392488,
+   "selected": 273,
+   "r_credit_share_bench": 0.0196,
+   "miss_coverage_all": 0.1886,
+   "miss_coverage_bench": 0.089,
+   "final_threshold": 0.9295226598235377
+  },
+  {
+   "quantile": 0.85,
+   "threshold": 0.9351918568464594,
+   "selected": 256,
+   "r_credit_share_bench": 0.0186,
+   "miss_coverage_all": 0.1768,
+   "miss_coverage_bench": 0.0786,
+   "final_threshold": 0.9345749080033973
+  },
+  {
+   "quantile": 0.86,
+   "threshold": 0.9386232508593949,
+   "selected": 239,
+   "r_credit_share_bench": 0.0181,
+   "miss_coverage_all": 0.1649,
+   "miss_coverage_bench": 0.0694,
+   "final_threshold": 0.9378580817195887
+  },
+  {
+   "quantile": 0.87,
+   "threshold": 0.9424485307844797,
+   "selected": 222,
+   "r_credit_share_bench": 0.0171,
+   "miss_coverage_all": 0.1531,
+   "miss_coverage_bench": 0.059,
+   "final_threshold": 0.9420032589025732
+  },
+  {
+   "quantile": 0.88,
+   "threshold": 0.9468431879828144,
+   "selected": 205,
+   "r_credit_share_bench": 0.0166,
+   "miss_coverage_all": 0.1413,
+   "miss_coverage_bench": 0.0486,
+   "final_threshold": 0.9468719934721802
+  },
+  {
+   "quantile": 0.89,
+   "threshold": 0.9509259344585481,
+   "selected": 188,
+   "r_credit_share_bench": 0.0161,
+   "miss_coverage_all": 0.1294,
+   "miss_coverage_bench": 0.0428,
+   "final_threshold": 0.9505879676914964
+  },
+  {
+   "quantile": 0.9,
+   "threshold": 0.954788489900886,
+   "selected": 171,
+   "r_credit_share_bench": 0.014,
+   "miss_coverage_all": 0.1176,
+   "miss_coverage_bench": 0.0358,
+   "final_threshold": 0.9552350664997498
+  },
+  {
+   "quantile": 0.91,
+   "threshold": 0.9583481058534826,
+   "selected": 154,
+   "r_credit_share_bench": 0.0119,
+   "miss_coverage_all": 0.1058,
+   "miss_coverage_bench": 0.0266,
+   "final_threshold": 0.959072688057588
+  },
+  {
+   "quantile": 0.92,
+   "threshold": 0.963609742089733,
+   "selected": 137,
+   "r_credit_share_bench": 0.0112,
+   "miss_coverage_all": 0.0939,
+   "miss_coverage_bench": 0.022,
+   "final_threshold": 0.9632377856717258
+  },
+  {
+   "quantile": 0.93,
+   "threshold": 0.9685251803616025,
+   "selected": 120,
+   "r_credit_share_bench": 0.0069,
+   "miss_coverage_all": 0.0828,
+   "miss_coverage_bench": 0.015,
+   "final_threshold": 0.9662578301221669
+  },
+  {
+   "quantile": 0.94,
+   "threshold": 0.9721409731342314,
+   "selected": 103,
+   "r_credit_share_bench": 0.0062,
+   "miss_coverage_all": 0.071,
+   "miss_coverage_bench": 0.0081,
+   "final_threshold": 0.9723507428073936
+  },
+  {
+   "quantile": 0.95,
+   "threshold": 0.9778594355961094,
+   "selected": 86,
+   "r_credit_share_bench": 0.0053,
+   "miss_coverage_all": 0.0592,
+   "miss_coverage_bench": 0.0046,
+   "final_threshold": 0.9761596558268727
+  },
+  {
+   "quantile": 0.96,
+   "threshold": 0.9812143213911331,
+   "selected": 69,
+   "r_credit_share_bench": 0.0042,
+   "miss_coverage_all": 0.0473,
+   "miss_coverage_bench": 0.0023,
+   "final_threshold": 0.9811722380645697
+  },
+  {
+   "quantile": 0.97,
+   "threshold": 0.9874937884405609,
+   "selected": 52,
+   "r_credit_share_bench": 0.0028,
+   "miss_coverage_all": 0.0355,
+   "miss_coverage_bench": 0.0,
+   "final_threshold": 0.9871074682496606
+  },
+  {
+   "quantile": 0.98,
+   "threshold": 0.9909179421639681,
+   "selected": 35,
+   "r_credit_share_bench": 0.0,
+   "miss_coverage_all": 0.0244,
+   "miss_coverage_bench": 0.0,
+   "final_threshold": 0.9910334326053026
+  },
+  {
+   "quantile": 0.99,
+   "threshold": 0.9942273223452511,
+   "selected": 18,
+   "r_credit_share_bench": 0.0,
+   "miss_coverage_all": 0.0125,
+   "miss_coverage_bench": 0.0,
+   "final_threshold": 0.9945305526039513
+  }
+ ],
+ "best_under_5pct_credit": {
+  "quantile": 0.74,
+  "threshold": 0.8811173765636899,
+  "selected": 444,
+  "r_credit_share_bench": 0.0454,
+  "miss_coverage_all": 0.3048,
+  "miss_coverage_bench": 0.1942,
+  "final_threshold": 0.8807238183337576
+ },
+ "final_model": {
+  "mean": [
+   0.445325396424154,
+   0.5190392501464558,
+   0.36965436438195665,
+   0.3362624487404804,
+   0.7504393673110721,
+   0.5723491505565319,
+   0.21482084963668024,
+   0.26900976078677485,
+   -0.020662994956231917,
+   -0.03404601914855025,
+   64.9764090510439,
+   3.579820168594274,
+   24.974809607498536
+  ],
+  "scale": [
+   0.27620325818431685,
+   0.49963737545730175,
+   0.4827111095420617,
+   0.4724299041207448,
+   0.4327587356724645,
+   0.4947379108313292,
+   0.2182437299309442,
+   0.16116658308024065,
+   0.09919228850278802,
+   0.11590742618523761,
+   437.1484808139528,
+   0.8496451070079126,
+   0.5246790595010187
+  ],
+  "coef": [
+   0.05206927339613758,
+   -0.7067270827999403,
+   0.12055592069362457,
+   -0.5345590736524245,
+   0.9813466042609732,
+   -0.328090152106104,
+   -0.7553003534951411,
+   0.5024953788649821,
+   -0.30586833436229555,
+   -0.14775796697826604,
+   -1.1720805773344793,
+   0.4673956437064203,
+   -0.30734942234661966
+  ],
+  "intercept": 0.8144834903657115
+ }
+}

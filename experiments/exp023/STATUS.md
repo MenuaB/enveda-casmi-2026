@@ -33,6 +33,14 @@ Kernels `menoobedrosian/exp023-v1-fwd-r`, `-v2-rev-np`, `-v3-rev-all`, `-v4-ga`,
 T4 stage test (24 dev molecules, Python 3.13, 4 vCPU): V2 ran ~10 s per molecule once files were cached (cold start adds ~5 min); V4 ~30 s per molecule with 3 generations (cut to 300 + 2 x 60 in the kernel); the stage budget is capped by the notebook's elapsed time (8.1 h - 10 min).
 Rule 1 (best round-1 probe >= .008, else round 2 once) applies when the scores arrive. Round 2 (next UTC day) may refine the best variant (edit set v1.1, N_gen, weights).
 
+## 2026-10-22 09:40 UTC - ROUND 1 RESULT: V1 .001 (valid); V2-V5 INVALID (all .439 = R)
+
+Public scores: V1 57505246 **.001**; V2 57505251, V3 57505256, V4 57505263, V5 57505265 **.439 each**. The submission file sizes (V2-V5: 562,237-562,315 bytes) match R's own hidden submissions (562,148-562,300; EXP019 R, EXP021 control)
+and V1's file is probe-sized (22,793 bytes): **V2-V5 submitted R's own lists**, so the generation stage's output never reached `submission.csv` in those four hidden runs. They measured nothing; rule 1 cannot be applied.
+Cause not yet known (hidden-run logs are not visible). Hypotheses: RAM or wall-clock pressure when the long stage runs after R in the same container (V1's stage is short and worked); the T4 stage test ran the stage standalone, not after R.
+Actions: (1) full local V2 run at hidden scale under a 29 GB / 4-CPU cap (job 353754, `runs/repro_v2`); (2) cell 25 now writes an all-placeholder `submission.csv` first (a failure can no longer leave R's lists in a probe), writes progress breadcrumbs,
+and the stage budget is capped by a 6.4 h run cap (longest hidden run known to complete) instead of 8.1 h; (3) rebuild, re-prove, re-push and resubmit V2-V5 after the 2026-10-23 00:00 UTC day boundary (the five submissions of 2026-10-22 are used).
+
 ## Next
 1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
 2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.

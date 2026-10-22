@@ -12,6 +12,7 @@ import numpy as np  # noqa: E402
 from rdkit import Chem  # noqa: E402
 
 import genlib as G  # noqa: E402
+import integrate as I  # noqa: E402
 
 PANEL = [
     "O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12",                                  # quercetin
@@ -189,6 +190,47 @@ def test_np_model_loads_from_neutral_name_and_scores():
     quercetin = Chem.MolFromSmiles("O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12")
     plain_drug = Chem.MolFromSmiles("CC(=O)Nc1ccc(O)cc1")
     assert npscorer.scoreMol(quercetin, fs) > 1.0 > npscorer.scoreMol(plain_drug, fs)
+
+
+def _k(s):
+    return s.lower().strip("x")      # a toy identity: x-padding and case do not change identity
+
+
+R25 = [f"r{i}" for i in range(1, 26)]
+GEN = [f"g{i}" for i in range(1, 15)]
+
+
+def test_integration_tail_keeps_head_and_fills_16_to_25():
+    out = I.merge_tail(R25, GEN, _k)
+    assert out[:15] == R25[:15] and out[15:25] == GEN[:10] and len(out) == 25
+    out = I.merge_tail(R25, GEN[:3], _k)                       # a short generator list: R's old tail fills the rest
+    assert out[:15] == R25[:15] and out[15:18] == GEN[:3] and out[18:] == R25[15:22] and len(out) == 25
+    assert I.merge_tail(R25, [], _k) == R25
+
+
+def test_integration_never_repeats_r_candidates_or_identities():
+    gen = ["R3", "g1", "G1x", "g2"]                            # R3 is R's third (identity); G1x repeats g1
+    out = I.merge_tail(R25, gen, _k)
+    assert out.count("r3") == 1 and "R3" not in out and out.count("g1") + out.count("G1x") == 1
+    assert len({_k(s) for s in out}) == len(out)
+
+
+def test_integration_gate_slots():
+    out = I.merge_gate(R25, GEN, _k, selected=True)
+    assert out[0] == "r1" and out[1] == "g1" and out[2:5] == ["g2", "g3", "g4"] and len(out) == 25
+    assert out[5:15] == R25[1:11]                              # R's candidates 2-11 follow in order
+    assert out[15:25] == GEN[4:14]                             # the generator's tail occupies slots 16-25
+    prom = I.merge_gate(R25, GEN, _k, selected=True, promote=True)
+    assert prom[0] == "g1" and prom[1] == "r1"
+    assert I.merge_gate(R25, GEN, _k, selected=False) == I.merge_tail(R25, GEN, _k)       # elsewhere I-TAIL
+    assert I.merge_gate(R25, [], _k, selected=True) == R25                                  # nothing generated: R unchanged
+    assert len({_k(s) for s in out}) == len(out) and all(s in set(R25) | set(GEN) for s in out)
+
+
+def test_integration_displacement_probe_is_a_mask_of_r():
+    assert I.displacement_rows(R25, True) == R25
+    assert I.displacement_rows(R25, False) == ["C"]
+    assert I.displacement_rows([], True) == ["C"]
 
 
 def main():
