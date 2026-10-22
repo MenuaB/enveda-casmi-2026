@@ -15,6 +15,17 @@ Base: R (`exp019-r` v1, public .439). Kaggle quota at start: 5,419 of 21,600 s u
   novelty universe / seed rows exclude the truth, its key twins and (C3-time) every post-cutoff structure. BENCH ABSENT (59) is the only forward-model-clean set; weights are judged on it first.
 - Running / queued: edit-prior job (COCONUT pairs), stage smoke on BENCH ABSENT (V1-V3), mini rehearsal of the dump notebook, then the two dev dump runs (R + engine-1 analogue capture).
 
+## 2026-10-22 (UTC), later
+
+- **Dev runs done (V1/V2/V3/V5 on all three sets, V4 on C3-absent; V4 at the hidden GA budget on C3-time / BENCH ABSENT still running).** MRR@25 with the fixed weights, V1 / V2 / V3 / V5: C3-time .19 / .25 / .26 / .31, C3-absent .17 / .38 / .39 / .41 (V4 .34);
+  BENCH ABSENT (forward-model clean) 0 for V2-V5, V1 .002. One-edit reach ceiling with the true formula: BENCH ABSENT 4/59, C3-time 96/228 (NP databases only 26), C3-absent 195/344 (NP databases only 19).
+  Reach with NP-database seeds only (11% / 5.5%) matches EXP015 (9-11% / 6%); the pool and train library add most of the dev reach (GNPS series), so dev overstates the hidden case.
+- **Weights fixed (Part B):** Mirror 1.0, f.z 4.0 (centre of EXP020's clean-BENCH plateau; the leaky dev optimum is at the grid edge), edit prior 0.5, GLACIER 0 (lowered dev MRR@25 by .01-.02), NP prior 0 (no signal); NP-likeness floor -3.0;
+  n_gen 400 (T4 timing), runner groups of 24, <= 2 spectra; V4 GA budget 300 + 3 x 80. Settings in `scripts/build_notebooks.py`.
+- **Notebook checks:** probe notebooks V2 and V4 rehearsed end to end locally on an 8-molecule slice; the dump notebook rehearsed; five fast-path proofs pass (`manifests/fastpath_proof_v*.json`).
+  Two bugs caught before any submission: cell-25 BASE tuple indexing (mini rehearsal) and Kaggle decompressing `*.gz` uploads (dataset listing check; the NP model now ships as `publicnp.model.bin`).
+- Kaggle: datasets `exp023-gen-assets` (manifest sha 5cfc51a6...), `exp023-probe-assets` (placeholder fixtures), `exp023-stage-test`; T4 stage-test kernel `exp023-t4-stage-test` v1 pushed 00:53 UTC (quota 5,419 of 21,600 s before it).
+
 ## Next
 1. dev dump runs -> run V1-V5 locally on the three dev sets -> fix weights (Part B) -> commit.
 2. Visible-fixture run, fast-path proofs, datasets, push in pairs, submit V1-V5 (round 1).
