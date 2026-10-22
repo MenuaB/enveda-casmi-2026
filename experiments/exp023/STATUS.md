@@ -26,6 +26,13 @@ Base: R (`exp019-r` v1, public .439). Kaggle quota at start: 5,419 of 21,600 s u
   Two bugs caught before any submission: cell-25 BASE tuple indexing (mini rehearsal) and Kaggle decompressing `*.gz` uploads (dataset listing check; the NP model now ships as `publicnp.model.bin`).
 - Kaggle: datasets `exp023-gen-assets` (manifest sha 5cfc51a6...), `exp023-probe-assets` (placeholder fixtures), `exp023-stage-test`; T4 stage-test kernel `exp023-t4-stage-test` v1 pushed 00:53 UTC (quota 5,419 of 21,600 s before it).
 
+## 2026-10-22 01:53 UTC - ROUND 1 SUBMITTED (code commit 724dc7b)
+
+Kernels `menoobedrosian/exp023-v1-fwd-r`, `-v2-rev-np`, `-v3-rev-all`, `-v4-ga`, `-v5-union-2` (v1 each; commits on the fast path, receipts verified, fixtures = placeholder rows) submitted as
+**V1 57505246, V2 57505251, V3 57505256, V4 57505263, V5 57505265**. Kaggle GPU quota 9,182 of 21,600 s used before the submissions (refresh 2026-10-24 00:00 UTC). Hidden runs are expected to take ~7-8 h each.
+T4 stage test (24 dev molecules, Python 3.13, 4 vCPU): V2 ran ~10 s per molecule once files were cached (cold start adds ~5 min); V4 ~30 s per molecule with 3 generations (cut to 300 + 2 x 60 in the kernel); the stage budget is capped by the notebook's elapsed time (8.1 h - 10 min).
+Rule 1 (best round-1 probe >= .008, else round 2 once) applies when the scores arrive. Round 2 (next UTC day) may refine the best variant (edit set v1.1, N_gen, weights).
+
 ## Next
-1. dev dump runs -> run V1-V5 locally on the three dev sets -> fix weights (Part B) -> commit.
-2. Visible-fixture run, fast-path proofs, datasets, push in pairs, submit V1-V5 (round 1).
+1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
+2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.
