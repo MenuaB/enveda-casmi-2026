@@ -1,7 +1,7 @@
 """EXP023: the generation-assets dataset (private Kaggle dataset `exp023-gen-assets`).
 
   keys_sorted.npy   sorted official-key universe (94.47M x S14): the novelty filter's universe
-  np_model/         RDKit Contrib NP_Score (BSD): npscorer.py + publicnp.model.gz (NP-likeness prior)
+  np_model/         RDKit Contrib NP_Score (BSD): npscorer.py + publicnp.model.bin (the gzip pickle publicnp.model.gz under a neutral name: Kaggle decompresses *.gz uploads)
   edit_prior.json   edit priors from COCONUT / NP-database pairs (scripts/edit_prior.py)
   formula_model.json  EXP020's frozen formula score weights (CV tables stripped)
   MANIFEST.json     bytes + sha256 (sha256 of files over 256 MB is size-checked only at run time)
@@ -31,8 +31,12 @@ def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     (out / "np_model").mkdir(exist_ok=True)
-    for name in ("npscorer.py", "publicnp.model.gz"):
-        shutil.copyfile(D23 / "assets/np_model" / name, out / "np_model" / name)
+    shutil.copyfile(D23 / "assets/np_model/npscorer.py", out / "np_model/npscorer.py")
+    # Kaggle silently decompresses *.gz uploads (the stored size changes): ship the gzip pickle under a neutral name
+    shutil.copyfile(D23 / "assets/np_model/publicnp.model.gz", out / "np_model/publicnp.model.bin")
+    stale = out / "np_model/publicnp.model.gz"
+    if stale.exists():
+        stale.unlink()
     shutil.copyfile(REPO / "experiments/exp023/manifests/edit_prior.json", out / "edit_prior.json")
     fm = json.loads((REPO / "experiments/exp020/manifests/formula_score_T.json").read_text()) | {"cv": None}
     (out / "formula_model.json").write_text(json.dumps(fm, sort_keys=True))

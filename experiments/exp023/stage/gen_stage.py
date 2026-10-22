@@ -64,7 +64,7 @@ def _init_worker(cfg, spectra, lists, form_of, logits, dump_extra):
     keys = np.load(cfg["keys_sorted"], mmap_mode="r")
     sys.path.insert(0, str(Path(cfg["np_model"])))
     import npscorer
-    _W.update(cfg=cfg, spectra=spectra, logits=logits, chem=chem, edits=edits, U=U, K=G.KeySet(keys), extra=dump_extra, np_fs=npscorer.readNPModel(str(Path(cfg["np_model"]) / "publicnp.model.gz")),
+    _W.update(cfg=cfg, spectra=spectra, logits=logits, chem=chem, edits=edits, U=U, K=G.KeySet(keys), extra=dump_extra, np_fs=npscorer.readNPModel(str(Path(cfg["np_model"]) / "publicnp.model.bin")),
               npscorer=npscorer, priors=json.loads(Path(cfg["edit_prior"]).read_text())["prior"])
     bits = _W["cfg_bits"] = MF._G["bits"]
     _W["sel_e"] = np.flatnonzero(bits < 4096)

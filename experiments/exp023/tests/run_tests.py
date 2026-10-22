@@ -178,6 +178,19 @@ def test_np_floor_keeps_unscored_and_drops_degenerate():
     assert G.np_floor_mask([-3.0]).tolist() == [True]      # the floor itself passes
 
 
+def test_np_model_loads_from_neutral_name_and_scores():
+    """Kaggle decompresses *.gz uploads, so the NP model ships as publicnp.model.bin (same gzip pickle); the scorer must read it by that name."""
+    assets = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_023/assets/np_model")
+    if not (assets / "publicnp.model.bin").exists():
+        return
+    sys.path.insert(0, str(assets))
+    import npscorer
+    fs = npscorer.readNPModel(str(assets / "publicnp.model.bin"))
+    quercetin = Chem.MolFromSmiles("O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12")
+    plain_drug = Chem.MolFromSmiles("CC(=O)Nc1ccc(O)cc1")
+    assert npscorer.scoreMol(quercetin, fs) > 1.0 > npscorer.scoreMol(plain_drug, fs)
+
+
 def main():
     names = sys.argv[1:]
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f) and (not names or n in names)]
