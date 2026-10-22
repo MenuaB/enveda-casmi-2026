@@ -38,7 +38,7 @@ VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5
 SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, group=24, mol_budget_s=240, glacier_k=100, edits="v1.0",
                 weights=dict(mirror=1.0, glacier=0.0, fz=4.0, np=0.0, edit=0.5))   # n_gen 400 (plan: ~1,000) from the T4 timing budget; weights fixed on the dev sets (Part B): GLACIER lowered dev MRR@25 and the NP prior carried no signal
 
-VARIANT_SETTINGS = {"V4": dict(ga_n0=300, ga_children=80, ga_generations=3, ga_parents=20)}   # V4's Mirror budget (~540 evaluations per molecule) is held near V2's 400 by the T4 timing limit
+VARIANT_SETTINGS = {"V4": dict(ga_n0=300, ga_children=60, ga_generations=2, ga_parents=20)}   # V4: ~420 Mirror evaluations per molecule; the T4 stage test (24 molecules, 3 generations of ~75) took ~30 s per molecule, which would be ~3.3 h for 400
 
 CELL16_ANCHORS = [
     ("    BASE, n_err = {}, 0\n",
@@ -150,7 +150,13 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
                         raise RuntimeError(f'EXP023 asset size mismatch: {_p}')
                     if _p.stat().st_size < (1 << 28) and sha256(_p) != _exp['sha256']:
                         raise RuntimeError(f'EXP023 asset hash mismatch: {_p}')
+            _elapsed23 = time.time() - T0
+            _budget23 = int(min(EXP023_SETTINGS['budget_s'], 8.1 * 3600 - _elapsed23 - 600))      # the whole notebook must end inside Kaggle's 9 h limit, whatever R's own run time was
+            _rec23.update(notebook_elapsed_before_stage_s=round(_elapsed23), stage_budget_s=_budget23)
+            if _budget23 < 900:
+                raise RuntimeError(f'EXP023: only {_budget23} s of stage budget left after R ({_elapsed23:.0f} s elapsed): placeholders')
             _cfg23 = dict(EXP023_SETTINGS)
+            _cfg23['budget_s'] = _budget23
             _cfg23.update(variant=EXP023_PROBE, test=os.path.join(COMP, 'test.parquet'), dump=os.path.join(_gdir23, 'dump.pkl'), universe=str(_u23[0]), keys_sorted=str(_g23[0] / 'keys_sorted.npy'),
                           np_model=str(_g23[0] / 'np_model'), edit_prior=str(_g23[0] / 'edit_prior.json'), formula_model=str(_g23[0] / 'formula_model.json'), fp_bits=os.path.join(POOL_DIR, 'fp_bits.npy'),
                           v3code=V3CODE, v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=str(_v23[0]), site='/kaggle/working/ice_site',
@@ -158,7 +164,7 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
                           workers=max(1, (len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else (os.cpu_count() or 4)) - 1), device='cuda', order='lib_max', max_molecules=0, record_pool=False)
             json.dump(_cfg23, open(os.path.join(_gdir23, 'cfg.json'), 'w'))
             _gc23.collect(); torch.cuda.empty_cache()
-            _run23 = _sp23.run([sys.executable, os.path.join(_gdir23, 'gen_stage.py'), os.path.join(_gdir23, 'cfg.json')], stdout=_sp23.PIPE, stderr=_sp23.STDOUT, text=True, timeout=EXP023_SETTINGS['budget_s'] + 900)
+            _run23 = _sp23.run([sys.executable, os.path.join(_gdir23, 'gen_stage.py'), os.path.join(_gdir23, 'cfg.json')], stdout=_sp23.PIPE, stderr=_sp23.STDOUT, text=True, timeout=_budget23 + 900)
             print(_run23.stdout[-3000:])
             _lists23 = json.load(open(os.path.join(_gdir23, 'gen_lists.json'))) if os.path.exists(os.path.join(_gdir23, 'gen_lists.json')) else {}
             _rec23['stage_receipt'] = json.load(open(os.path.join(_gdir23, 'gen_receipt.json')))
