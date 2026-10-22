@@ -172,6 +172,12 @@ def test_official_key_skips_tautomer_risky_molecules():
     assert G.official_key("CCO") is not None
 
 
+def test_np_floor_keeps_unscored_and_drops_degenerate():
+    keep = G.np_floor_mask([1.2, -0.9, -2.67, -3.5, float("nan")])
+    assert keep.tolist() == [True, True, True, False, True]
+    assert G.np_floor_mask([-3.0]).tolist() == [True]      # the floor itself passes
+
+
 def main():
     names = sys.argv[1:]
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f) and (not names or n in names)]

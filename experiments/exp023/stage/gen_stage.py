@@ -37,7 +37,7 @@ VARIANTS = ("V1", "V2", "V3", "V4", "V5")
 DEFAULTS = dict(variant="V1", n_gen=1000, n_pre=1500, seed_np_per_edit=60, seed_pc_per_edit=40, seed_pre_cap=2000, seed_pc_pre_cap=600, max_products=60000, key_timeout=5, topk_out=50,
                 weights=dict(mirror=1.0, glacier=0.5, fz=0.5, np=0.25, edit=0.1), glacier_k=100, v5_second_top=50, analog_k=6, analog_min_sim=0.2, edits="v1.0", max_spectra=2, pre_edit_w=0.5,
                 row_mask=None, record_pool=False, record_products=False, group=8, agg="mean", order="lib_max",
-                ga_generations=4, ga_parents=20, ga_children=120, ga_n0=400, ga_crossover_pairs=6)
+                np_floor=G.NP_FLOOR, ga_generations=4, ga_parents=20, ga_children=120, ga_n0=400, ga_crossover_pairs=6)
 
 
 def log(*a):
@@ -213,8 +213,16 @@ def build_pool(mid):
         if not kept:
             return dict(mid=mid, error="no novel candidates", stats=stats)
         ksmi = [s for s, _ in kept]
-        fz = fz_full(ksmi, z_)
         npp = np_prior(ksmi)
+        keep_np = G.np_floor_mask(npp, cfg["np_floor"])
+        stats["np_floor_dropped"] = int((~keep_np).sum())
+        if not keep_np.all():
+            kept = [kp for kp, ok in zip(kept, keep_np) if ok]
+            ksmi = [s for s, _ in kept]
+            npp = npp[keep_np]
+        if not kept:
+            return dict(mid=mid, error="no candidates above the NP-likeness floor", stats=stats)
+        fz = fz_full(ksmi, z_)
         recs = [products[s] for s in ksmi]
         return dict(mid=mid, smiles=ksmi, keys=[k for _, k in kept], fz=fz, np=npp, edit_lp=np.array([r_["lp"] for r_ in recs], np.float32), edit=[r_["edit"] for r_ in recs],
                     tags=["+".join(sorted(r_["tags"])) for r_ in recs], seed=[r_["seed"] for r_ in recs], formulas=stats["formulas"], n_products=len(products), stats=stats, secs=round(time.time() - t0, 2),
@@ -292,8 +300,15 @@ def ga_task(args):
         if not kept:
             return dict(mid=mid, error="no novel children", stats=nstats)
         ksmi = [x for x, _ in kept]
+        npp = np_prior(ksmi)
+        keep_np = G.np_floor_mask(npp, cfg["np_floor"])
+        kept = [kp for kp, ok in zip(kept, keep_np) if ok]
+        if not kept:
+            return dict(mid=mid, error="no children above the NP-likeness floor", stats=nstats)
+        ksmi = [x for x, _ in kept]
+        npp = npp[keep_np]
         recs = [kids[x] for x in ksmi]
-        return dict(mid=mid, smiles=ksmi, keys=[k for _, k in kept], fz=fz_full(ksmi, z_), np=np_prior(ksmi), edit_lp=np.array([r_["lp"] for r_ in recs], np.float32), edit=[r_["edit"] for r_ in recs],
+        return dict(mid=mid, smiles=ksmi, keys=[k for _, k in kept], fz=fz_full(ksmi, z_), np=npp, edit_lp=np.array([r_["lp"] for r_ in recs], np.float32), edit=[r_["edit"] for r_ in recs],
                     tags=["+".join(sorted(r_["tags"])) for r_ in recs], stats=nstats, secs=round(time.time() - t0, 2))
     except Exception as e:
         return dict(mid=mid, error=repr(e)[:300], tb=traceback.format_exc()[-800:])

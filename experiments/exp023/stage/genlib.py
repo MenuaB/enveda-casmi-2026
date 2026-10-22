@@ -227,6 +227,15 @@ def novel_keys(keys, universe: KeySet, blocked: set) -> np.ndarray:
 # ------------------------------------------------------------------------------------------------------------------------------- priors
 
 
+NP_FLOOR = -3.0   # sanity floor on Ertl NP-likeness (the dev truths run from -2.7 [drug-like timsTOF] to +3; EXP015's NP-like queries are >= 0): it removes degenerate structures, not drug-like answers
+
+
+def np_floor_mask(np_scores, floor: float = NP_FLOOR):
+    """Boolean keep-mask: candidates whose NP-likeness is below the floor are dropped; a candidate without a score (NaN) is kept."""
+    a = np.asarray(np_scores, np.float64)
+    return ~(np.isfinite(a) & (a < floor))
+
+
 def edit_log_prior(priors: dict, edit: str, n_sites: int) -> float:
     """log of (COCONUT edit prior / number of sites the edit had on this seed): sites of one edit on one seed are equally likely a priori."""
     return math.log(max(priors.get(edit, 1e-6), 1e-9)) - math.log(max(int(n_sites), 1))

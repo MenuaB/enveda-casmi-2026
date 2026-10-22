@@ -35,8 +35,10 @@ PROBE_DATASET = "exp023-probe-assets"
 GEN_DATASET = "exp023-gen-assets"
 VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5": "UNION-2"}
 
-SETTINGS = dict(n_gen=1000, n_pre=1500, max_spectra=2, budget_s=9000, group=8, mol_budget_s=240, glacier_k=100, edits="v1.0",
-                weights=dict(mirror=1.0, glacier=0.5, fz=0.5, np=0.25, edit=0.1))
+SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, group=24, mol_budget_s=240, glacier_k=100, edits="v1.0",
+                weights=dict(mirror=1.0, glacier=0.0, fz=4.0, np=0.0, edit=0.5))   # n_gen 400 (plan: ~1,000) from the T4 timing budget; weights fixed on the dev sets (Part B): GLACIER lowered dev MRR@25 and the NP prior carried no signal
+
+VARIANT_SETTINGS = {"V4": dict(ga_n0=300, ga_children=80, ga_generations=3, ga_parents=20)}   # V4's Mirror budget (~540 evaluations per molecule) is held near V2's 400 by the T4 timing limit
 
 CELL16_ANCHORS = [
     ("    BASE, n_err = {}, 0\n",
@@ -279,7 +281,7 @@ def package(mode: str, out: Path, fixtures: Path | None, variants: list, setting
                                                                                                 "menoobedrosian/exp020-mirror-v2"]
     built = {}
     for probe in (["DUMP"] if mode == "dump" else variants):
-        nb = build_notebook(probe, manifest_sha, gen_manifest_sha, settings, "Bootstrap (placeholder fixtures)." if mode == "dump" else "Hidden-set generation probe (EXP023).", sim=(mode == "dump"))
+        nb = build_notebook(probe, manifest_sha, gen_manifest_sha, {**settings, **VARIANT_SETTINGS.get(probe, {})}, "Bootstrap (placeholder fixtures)." if mode == "dump" else "Hidden-set generation probe (EXP023).", sim=(mode == "dump"))
         folder = out / "kaggle" / probe.lower()
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"exp023_{probe.lower()}.ipynb"
@@ -304,6 +306,7 @@ def package(mode: str, out: Path, fixtures: Path | None, variants: list, setting
         text = Path(row["notebook"]).read_text()
         text = text.replace(f'EXP023_PROBE = \\"{probe}\\"', 'EXP023_PROBE = \\"__PROBE__\\"')
         text = re.sub(r"# EXP023 (generation probe V\d \([A-Z0-9-]+\)|dump notebook)", "# EXP023 __HEADER__", text)
+        text = re.sub(r"EXP023_SETTINGS = \{.*?\}\\n", "EXP023_SETTINGS = __SETTINGS__\\n", text)      # per-variant settings (V4's GA budget) are the only other difference
         normal.add(hashlib.sha256(text.encode()).hexdigest())
     if len(normal) != 1:
         raise RuntimeError("probe notebooks differ beyond the probe constant and header")

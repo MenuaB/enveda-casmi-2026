@@ -86,7 +86,7 @@ def main():
     print(json.dumps({"set": a.dset, "run": a.run, "weights": w, **out}, indent=1))
     if a.grid:
         res = []
-        for wf, wp, we in itertools.product((0.0, 0.25, 0.5, 1.0, 2.0), (0.0, 0.25, 0.5), (0.0, 0.1, 0.25)):
+        for wf, wp, we in itertools.product((0.5, 1.0, 2.0, 3.0, 4.0, 6.0), (0.0, 0.1, 0.25), (0.0, 0.1, 0.25, 0.5)):
             ww = {"mirror": 1.0, "fz": wf, "np": wp, "edit": we}
             o, _ = evaluate(a.dset, a.run, ww)
             res.append({"w": ww, **{k: o["all"].get(k) for k in ("top1", "top10", "top25", "mrr")}, "clean_mrr": o["mirror_clean"].get("mrr")})
