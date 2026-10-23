@@ -36,8 +36,8 @@ GEN_DATASET = "exp023-gen-assets"
 VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5": "UNION-2", "DISP": "DISPLACEMENT", "ITAIL": "I-TAIL", "IGATE": "I-GATE"}
 GEN_PROBES = ("V1", "V2", "V3", "V4", "V5")
 
-SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, run_cap_s=int(6.4 * 3600), group=24, mol_budget_s=240, glacier_k=100, edits="v1.0",
-                weights=dict(mirror=1.0, glacier=0.0, fz=4.0, np=0.0, edit=0.5))   # n_gen 400 (plan: ~1,000) from the T4 timing budget; weights fixed on the dev sets (Part B): GLACIER lowered dev MRR@25 and the NP prior carried no signal
+SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, run_cap_s=int(6.4 * 3600), group=8, runner_workers=2, mol_budget_s=240, glacier_k=100, edits="v1.0",
+                weights=dict(mirror=1.0, glacier=0.0, fz=4.0, np=0.0, edit=0.5))   # n_gen 400 (plan: ~1,000) from the T4 timing budget; group 8 / 2 runner workers cut the stage's peak memory by ~4 GB (round-1 V2-V5 submitted R's lists: the stage most likely ran out of memory); weights fixed on the dev sets (Part B): GLACIER lowered dev MRR@25 and the NP prior carried no signal
 
 VARIANT_SETTINGS = {"V4": dict(ga_n0=300, ga_children=60, ga_generations=2, ga_parents=20)}   # V4: ~420 Mirror evaluations per molecule; the T4 stage test (24 molecules, 3 generations of ~75) took ~30 s per molecule, which would be ~3.3 h for 400
 
@@ -118,6 +118,26 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     if EXP023_AN_ERRORS:
         print('EXP023 analogue capture errors', EXP023_AN_ERRORS[:3], flush=True)
     _mem23 = {'rss_mb_at_start': _rss23()}
+    if os.environ.get('EXP023_DEBUG_GLOBALS'):      # local debugging only (never set on Kaggle): what the notebook process still holds
+        import sys as _sys23
+        def _deep23(o, depth=0):
+            try:
+                if hasattr(o, 'nbytes') and not isinstance(o, (list, dict)):
+                    return int(o.nbytes)
+                if hasattr(o, 'memory_usage'):
+                    return int(o.memory_usage(deep=True).sum())
+                size = _sys23.getsizeof(o)
+                if depth < 2 and isinstance(o, dict) and o:
+                    ks = list(o)[:200]
+                    return size + int(sum(_deep23(k, depth + 1) + _deep23(o[k], depth + 1) for k in ks) * len(o) / len(ks))
+                if depth < 2 and isinstance(o, (list, tuple)) and o:
+                    sm = o[:200]
+                    return size + int(sum(_deep23(x, depth + 1) for x in sm) * len(o) / len(sm))
+                return size
+            except Exception:
+                return 0
+        _gl23 = sorted(((_deep23(v), k, type(v).__name__) for k, v in list(globals().items()) if not k.startswith('__')), reverse=True)[:40]
+        json.dump([[sz // (1 << 20), k, t] for sz, k, t in _gl23], open('exp023_globals.json', 'w'))
     for _n in ('E', 'V', 'L', 'bank', 'RK', 'RK_B', 'tfp'):
         globals().pop(_n, None)
     _gc23.collect()
@@ -142,6 +162,11 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
             _fwd23[_m] = {}
     _dump23 = dict(BASE={m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2]) for m in BASE}, PC=PC, ENG=ENG, FORM={}, R=_rows23, AN=EXP023_AN, FWD=_fwd23)
     _pk23.dump(_dump23, open(os.path.join(_gdir23, 'dump.pkl'), 'wb'))
+    for _n in ('P', 'ICE_SCORES', 'GL_SCORES', 'te', '_te', 'mols', 'POOL_POP', 'gl_of'):      # what the stage and the rows no longer need (their content is in the dump): less memory next to the stage's workers
+        globals().pop(_n, None)
+    _gc23.collect()
+    _mem23['rss_mb_after_dump_free'] = _rss23()
+    _prog23('dump written, notebook memory freed (rss %d MB)' % _mem23['rss_mb_after_dump_free'])
     _lists23, _stage_fatal23 = {}, None
     _prog23('before stage')
     _gv23 = EXP023_SETTINGS.get('gen_variant', EXP023_PROBE)      # the generator variant an integration candidate (ITAIL / IGATE) uses

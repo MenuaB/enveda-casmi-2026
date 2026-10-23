@@ -346,7 +346,7 @@ def mirror_into(states, new_idx, te, cfg, work, budget_s, with_r=False):
         return {"status": "ok", "n_pred": 0}, ""
     items, sids = MF.spectrum_items(te[te.molecule_id.astype(str).isin(list(prep))], prep, cfg["max_spectra"], None)
     if cfg.get("forward", True):
-        scores, meta, tail = MF.run_runner(cfg, items, work / "work", budget_s)
+        scores, meta, tail = MF.run_runner(dict(cfg, workers=cfg.get("runner_workers", cfg["workers"])), items, work / "work", budget_s)
     else:                               # no-forward rehearsal: the scorer drops the Mirror term (all NaN)
         scores, meta, tail = {}, {"status": "ok", "n_pred": 0}, ""
     for mid, pr in prep.items():
@@ -412,7 +412,7 @@ def run_glacier(cfg, te, states, work, budget_s):
     if not items:
         return {}
     gcfg = dict(cfg, runner_ckpt=cfg["glacier_ckpt"], runner_adducts=["[M+H]+", "[M+Na]+"])
-    scores, meta, _tail = MF.run_runner(gcfg, items, work / "work_glacier", budget_s)
+    scores, meta, _tail = MF.run_runner(dict(gcfg, workers=cfg.get("runner_workers", cfg["workers"])), items, work / "work_glacier", budget_s)
     out = {}
     for mid, ss in sids.items():
         arr = {}
