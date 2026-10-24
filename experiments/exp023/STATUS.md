@@ -56,6 +56,24 @@ Lost day: the Oct 23 UTC submission window went unused (the session idled ~25 h 
 - **DISP 57593725: .015** (16:11 UTC, 4.0 h after submission; file 32,115 B => about 20 of 400 molecules selected at quantile .85): R's credit on the detector-selected molecules. Plan rule: high-slot insertion only if <= .01 -> not met; move the operating point and re-probe once.
 - **V3 57593697: .010** (18:20 UTC, <= 6.2 h after submission; file 521,412 B = a real probe file, not R's 562 KB). The memory-fixed kernel completes and its stage output reaches `submission.csv`. .010 is about one molecule at rank 1 (.0077) plus a little: rule 1's .008 line is passed by V3 alone; V2, V4, V5 still pending.
 
+## 2026-10-24 18:41 UTC - ROUND 1b COMPLETE
+
+| Probe | Submission | Public | submission.csv bytes | after submission |
+|---|---:|---:|---:|---|
+| V1 FWD-R (round 1, valid) | 57505246 | .001 | 22,793 | |
+| V2 REV-NP | 57593691 | **.010** | 521,413 | 6.2 h |
+| V3 REV-ALL | 57593697 | **.010** | 521,412 | 6.2 h |
+| V4 GA | 57593704 | **.009** | 439,301 | 6.5 h |
+| V5 UNION-2 | 57593710 | **.009** | 459,206 | 6.5 h |
+| DISP (displacement, q .85) | 57593725 | **.015** | 32,115 | 4.0 h |
+
+Reading (rules fixed in PLAN.md):
+- Rule 1 (best probe >= .008): passed (.010, about one hidden molecule at rank 1 = .0077 plus a little). The generator reaches 1-2 of ~130 public molecules, not the ~40-55 of the hypothesis.
+- Rule 3 (win by whole molecules): V2 .010 = V3 .010 > V4 .009 = V5 .009 within one rounding step: no variant wins; prefer the simpler, cheaper generator = **V2**. V1 (.001) shows the credit comes from the reverse-edit NP / pool / train seeds, not from forward edits of R's tops.
+  PubChem seeds (V3), the GA (V4) and a second edit (V5) add nothing measurable. V4 / V5 files are smaller (fewer molecules reached before the stage budget ended).
+- Part D arithmetic: a tail insertion (slots 16-25) of a generator whose total credit is .010 can add ~.0005; a slot-2 insertion on ~20 detector-selected molecules ~.004 per hit with ~30% chance a hit is among them. Rule 2 (public >= R + .008) is out of reach; I-TAIL / I-GATE are measured for the record.
+- DISP .015 > .01: high-slot insertion not allowed at q .85; one re-probe at a stricter point (q .92).
+
 ## Next
 1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
 2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.
