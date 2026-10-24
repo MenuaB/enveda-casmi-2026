@@ -51,6 +51,11 @@ Submitted 2026-10-24 12:09 UTC (Kaggle quota refreshed Oct 24: 1,230 of 21,600 s
 **DISP 57593725** (displacement probe: R's lists only where the label-free detector, operating point quantile .85, flags a molecule; its score is the R credit an insertion there could displace). V1 keeps its round-1 score .001 (valid).
 Lost day: the Oct 23 UTC submission window went unused (the session idled ~25 h waiting for input).
 
+## 2026-10-24 scores arriving (round 1b)
+
+- **DISP 57593725: .015** (16:11 UTC, 4.0 h after submission; file 32,115 B => about 20 of 400 molecules selected at quantile .85): R's credit on the detector-selected molecules. Plan rule: high-slot insertion only if <= .01 -> not met; move the operating point and re-probe once.
+- **V3 57593697: .010** (18:20 UTC, <= 6.2 h after submission; file 521,412 B = a real probe file, not R's 562 KB). The memory-fixed kernel completes and its stage output reaches `submission.csv`. .010 is about one molecule at rank 1 (.0077) plus a little: rule 1's .008 line is passed by V3 alone; V2, V4, V5 still pending.
+
 ## Next
 1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
 2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.
