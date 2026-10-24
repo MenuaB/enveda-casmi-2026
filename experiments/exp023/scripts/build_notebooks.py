@@ -33,8 +33,13 @@ STAGE = REPO / "experiments/exp023/stage"
 SOURCES = ("genlib.py", "mf_stage.py", "gen_stage.py", "integrate.py", "detector_features.py")
 PROBE_DATASET = "exp023-probe-assets"
 GEN_DATASET = "exp023-gen-assets"
-VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5": "UNION-2", "DISP": "DISPLACEMENT", "ITAIL": "I-TAIL", "IGATE": "I-GATE"}
-GEN_PROBES = ("V1", "V2", "V3", "V4", "V5")
+VARIANT_NAMES = {"V1": "FWD-R", "V2": "REV-NP", "V3": "REV-ALL", "V4": "GA", "V5": "UNION-2", "DISP": "DISPLACEMENT", "ITAIL": "I-TAIL", "IGATE": "I-GATE", "V2B": "REV-NP-V11", "EDITG1": "EDIT-GROUP-GENERIC", "EDITG2": "EDIT-GROUP-DECORATION", "DISP2": "DISPLACEMENT-Q92"}
+GEN_PROBES = ("V1", "V2", "V3", "V4", "V5", "V2B", "EDITG1", "EDITG2")
+GENERIC_EDITS = ["hydroxylation", "O-methylation", "N-methylation", "C-methylation", "hydrogenation", "dehydrogenation"]
+DECORATION_EDITS = ["hexosylation", "pentosylation", "deoxyhexosylation", "acetylation", "malonylation", "coumaroylation", "galloylation", "O-prenylation", "C-prenylation", "sulfation", "dehydration", "lactonisation"]
+PROBE_SETTINGS = {"V2B": dict(mode="gen", gen_variant="V2", edits="v1.1"), "EDITG1": dict(mode="edit_group", gen_variant="V2", edit_group_members=GENERIC_EDITS),
+                  "EDITG2": dict(mode="edit_group", gen_variant="V2", edit_group_members=DECORATION_EDITS), "DISP2": dict(mode="disp"), "ITAIL": dict(mode="itail", gen_variant="V2"), "IGATE": dict(mode="igate", gen_variant="V2")}
+PROBE_DETECTOR_Q = {"DISP": 0.85, "DISP2": 0.92, "IGATE": 0.92}
 
 SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, run_cap_s=int(6.4 * 3600), group=8, runner_workers=2, mol_budget_s=240, glacier_k=100, edits="v1.0",
                 weights=dict(mirror=1.0, glacier=0.0, fz=4.0, np=0.0, edit=0.5))   # n_gen 400 (plan: ~1,000) from the T4 timing budget; group 8 / 2 runner workers cut the stage's peak memory by ~4 GB (round-1 V2-V5 submitted R's lists: the stage most likely ran out of memory); weights fixed on the dev sets (Part B): GLACIER lowered dev MRR@25 and the NP prior carried no signal
@@ -101,6 +106,8 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     EXP023_GEN_MANIFEST_SHA256 = '__GEN_MANIFEST_SHA__'
     EXP023_DETECTOR = __DETECTOR__
     import math
+    _mode23 = EXP023_SETTINGS.get('mode') or {'V1': 'gen', 'V2': 'gen', 'V3': 'gen', 'V4': 'gen', 'V5': 'gen', 'DISP': 'disp', 'ITAIL': 'itail', 'IGATE': 'igate', 'DUMP': 'dump'}[EXP023_PROBE]
+    EXP023_DUMMIES = ['C', 'CC', 'CCC', 'CCCC', 'CCCCC', 'CCCCCC', 'CCCCCCC', 'CCCCCCCC', 'CO', 'CCO', 'CCCO', 'CCCCO', 'CCCCCO', 'CC=O', 'CCC=O', 'CC(C)=O', 'CN', 'CCN', 'CCCN', 'CCCCN', 'CC(=O)O', 'CCC(=O)O', 'CCCC(=O)O', 'OCCO', 'C1CC1']   # distinct molecules under 157 Da: never an answer (hidden neutral masses start at 157 Da); they keep a masked row's slots
     for _n, _src in EXP023_SOURCES.items():
         if hashlib.sha256(_src.encode()).hexdigest() != EXP023_SOURCES_SHA256[_n]:
             raise RuntimeError(f'EXP023 source hash mismatch: {_n}')
@@ -112,7 +119,7 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     def _prog23(msg):
         open('exp023_progress.log', 'a').write(f'{time.time() - T0:.0f}s {msg}\n')
     _prog23('cell 25 start')
-    if EXP023_PROBE in ('V1', 'V2', 'V3', 'V4', 'V5', 'DISP'):
+    if _mode23 in ('gen', 'disp', 'edit_group'):
         # a probe never carries R's lists: if anything below fails or the run is cut short, the file left behind is all placeholders (score 0), not R's output (round 1: V2-V5 ended with R's lists in the file)
         pd.DataFrame({'molecule_id': _ids23, 'smiles': 'C'}).to_csv('submission.csv', index=False)
     if EXP023_AN_ERRORS:
@@ -146,7 +153,7 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     except Exception:
         pass
     _mem23['rss_mb_after_free'] = _rss23()
-    _rec23 = {'experiment': 'EXP023', 'probe': EXP023_PROBE, 'variant_name': __VARIANT_NAMES__.get(EXP023_PROBE, 'dump only'), 'settings': EXP023_SETTINGS, 'sources_sha256': EXP023_SOURCES_SHA256,
+    _rec23 = {'experiment': 'EXP023', 'probe': EXP023_PROBE, 'mode': _mode23, 'variant_name': __VARIANT_NAMES__.get(EXP023_PROBE, 'dump only'), 'settings': EXP023_SETTINGS, 'sources_sha256': EXP023_SOURCES_SHA256,
               'r_output_sha256': sha256('submission_R.csv'), 'gen_manifest_sha256': EXP023_GEN_MANIFEST_SHA256, 'analogue_molecules': len(EXP023_AN), 'analogue_errors': len(EXP023_AN_ERRORS), 'sim_log': globals().get('EXP023_SIM_LOG')}
     _gdir23 = '/kaggle/working/gen'
     os.makedirs(_gdir23, exist_ok=True)
@@ -170,7 +177,7 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     _lists23, _stage_fatal23 = {}, None
     _prog23('before stage')
     _gv23 = EXP023_SETTINGS.get('gen_variant', EXP023_PROBE)      # the generator variant an integration candidate (ITAIL / IGATE) uses
-    if EXP023_PROBE not in ('DUMP', 'DISP'):
+    if _mode23 not in ('dump', 'disp'):
         try:    # FAIL OPEN: any failure of the stage leaves every molecule at the placeholder
             _u23 = sorted(set(p.resolve() for p in _INPUT_ROOT.glob('**/exp020-universe-v1') if p.is_dir()))
             _v23 = sorted(set(p.resolve() for p in _INPUT_ROOT.glob('**/exp020-mirror-v2') if p.is_dir()))
@@ -221,7 +228,7 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
     _keyof23 = lambda s: (metric_identity(s) or (None,))[0]
     _out23, _stats23 = [], {'real_rows': 0, 'placeholder_rows': 0, 'candidates': 0, 'dropped_r_key': 0, 'dropped_dup': 0, 'dropped_bad': 0}
     _det23 = {}
-    if EXP023_PROBE in ('DISP', 'IGATE'):
+    if _mode23 in ('disp', 'igate'):
         _D = EXP023_DETECTOR
         for _m in _ids23:
             try:
@@ -233,7 +240,7 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
         _stats23['detector_selected'] = sum(1 for v in _det23.values() if v >= _D['threshold'])
     for _m in _ids23:
         _gen = list((_lists23.get(_m) or {}).get('smiles', []))
-        if EXP023_PROBE in ('V1', 'V2', 'V3', 'V4', 'V5', 'DUMP'):
+        if _mode23 in ('gen', 'dump'):
             _rk = {(metric_identity(s) or (None,))[0] for s in _rows23[_m]}
             _keep, _seen = [], set()
             for _s in _gen:
@@ -251,12 +258,29 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
             _stats23['candidates'] += len(_keep)
             _stats23['real_rows' if _keep else 'placeholder_rows'] += 1
             _out23.append((_m, ';'.join(_keep) if _keep else 'C'))
-        elif EXP023_PROBE == 'DISP':
+        elif _mode23 == 'edit_group':      # the generator's own top-25 (V2), candidates of the other edit group replaced by dummies that keep every slot: attributes the probe's credit to an edit group
+            _grp = set(EXP023_SETTINGS['edit_group_members'])
+            _e = _lists23.get(_m) or {}
+            _rk = {(metric_identity(s) or (None,))[0] for s in _rows23[_m]}
+            _keep, _seen = [], set()
+            for _s, _ed in zip(_e.get('smiles', []), _e.get('edit', [])):
+                if len(_keep) >= 25:
+                    break
+                _mi = metric_identity(_s)
+                if _mi is None or _mi[0] in _rk or _mi[0] in _seen:
+                    continue
+                _seen.add(_mi[0]); _keep.append(_s if _ed in _grp else None)
+            _dm = iter(EXP023_DUMMIES)
+            _nreal = sum(1 for x in _keep if x)
+            _stats23['candidates'] += _nreal
+            _stats23['real_rows' if _nreal else 'placeholder_rows'] += 1
+            _out23.append((_m, ';'.join(x if x else next(_dm) for x in _keep) if _nreal else 'C'))
+        elif _mode23 == 'disp':
             _row = _I23['displacement_rows'](_rows23[_m], _det23.get(_m, 0.0) >= EXP023_DETECTOR['threshold'])
             _stats23['real_rows' if _row != ['C'] else 'placeholder_rows'] += 1
             _out23.append((_m, ';'.join(_row)))
         else:      # ITAIL / IGATE
-            _sel = EXP023_PROBE == 'IGATE' and _det23.get(_m, 0.0) >= EXP023_DETECTOR['threshold']
+            _sel = _mode23 == 'igate' and _det23.get(_m, 0.0) >= EXP023_DETECTOR['threshold']
             _e = _lists23.get(_m) or {}
             _prom = bool(_sel and EXP023_SETTINGS.get('promote_gap') is not None and (_e.get('gen_mirror_top') and _e.get('r_mirror') and _e['gen_mirror_top'][0] is not None and _e['r_mirror'][0] is not None
                                                                                    and _e['gen_mirror_top'][0] - _e['r_mirror'][0] >= EXP023_SETTINGS['promote_gap']))
@@ -268,13 +292,13 @@ PROBE_CELL = r'''if not EXP017_FAST_COMMIT:
             _out23.append((_m, ';'.join(_row)))
     _probe23 = pd.DataFrame(_out23, columns=['molecule_id', 'smiles'])
     _prog23('rows built')
-    if EXP023_PROBE != 'DUMP':
+    if _mode23 != 'dump':
         _probe23.to_csv(f'probe_{EXP023_PROBE}.csv', index=False)
         _sh23.copyfile(f'probe_{EXP023_PROBE}.csv', 'submission.csv')
     _chk23 = pd.read_csv('submission.csv')
     if list(_chk23.columns) != ['molecule_id', 'smiles'] or [str(m) for m in _chk23.molecule_id] != _ids23 or not all(1 <= len([x for x in str(s).split(';') if x]) <= 25 for s in _chk23.smiles):
         raise RuntimeError('EXP023: submission.csv failed validation')
-    if EXP023_PROBE == 'DUMP' and sha256('submission.csv') != sha256('submission_R.csv'):
+    if _mode23 == 'dump' and sha256('submission.csv') != sha256('submission_R.csv'):
         raise RuntimeError('EXP023: the dump notebook changed R output')
     _mem23['rss_mb_at_end'] = _rss23(); _mem23['peak_self_mb'] = round(_res23.getrusage(_res23.RUSAGE_SELF).ru_maxrss / 1024)
     _rec23.update(status='ok', path='full', probe_stats=_stats23, submission_sha256=sha256('submission.csv'), memory_mb=_mem23, seconds=round(time.time() - _t23, 1), epoch_start=_t23, epoch_end=time.time(),
@@ -311,7 +335,7 @@ def write_probe_assets(out: Path, fixtures: Path | None, variants: list) -> tupl
     return folder, digest(folder / "FIXTURE_MANIFEST.json")
 
 
-DETECTOR: dict = {}   # set by main() from manifests/detector.json for the DISP / IGATE kernels
+DETECTORS: dict = {}   # quantile -> detector (manifests/detector.json) for the DISP / IGATE kernels, filled by main()
 
 
 def build_notebook(probe: str, manifest_sha: str, gen_manifest_sha: str, settings: dict, header_note: str, sim: bool) -> dict:
@@ -344,7 +368,7 @@ def build_notebook(probe: str, manifest_sha: str, gen_manifest_sha: str, setting
     for name, src in sources.items():
         ast.parse(src)
     cell = (PROBE_CELL.replace("__SETTINGS__", repr(settings)).replace("__SOURCES__", repr(sources)).replace("__SOURCE_HASHES__", repr({n: hashlib.sha256(s.encode()).hexdigest() for n, s in sources.items()}))
-            .replace("__GEN_MANIFEST_SHA__", gen_manifest_sha).replace("__DETECTOR__", repr(DETECTOR)).replace("__VARIANT_NAMES__", repr(VARIANT_NAMES)).replace("__GEN_DATASET__", GEN_DATASET))
+            .replace("__GEN_MANIFEST_SHA__", gen_manifest_sha).replace("__DETECTOR__", repr(DETECTORS.get(PROBE_DETECTOR_Q.get(probe), {}))).replace("__VARIANT_NAMES__", repr(VARIANT_NAMES)).replace("__GEN_DATASET__", GEN_DATASET))
     ast.parse(cell)
     cells.append({"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": cell})
     head = "".join(cells[0]["source"]) if cells[0]["cell_type"] == "markdown" else ""
@@ -363,7 +387,7 @@ def package(mode: str, out: Path, fixtures: Path | None, variants: list, setting
                                                                                                 "menoobedrosian/exp020-mirror-v2"]
     built = {}
     for probe in (["DUMP"] if mode == "dump" else variants):
-        nb = build_notebook(probe, manifest_sha, gen_manifest_sha, {**settings, **VARIANT_SETTINGS.get(probe, {})}, "Bootstrap (placeholder fixtures)." if mode == "dump" else "Hidden-set generation probe (EXP023).", sim=(mode == "dump"))
+        nb = build_notebook(probe, manifest_sha, gen_manifest_sha, {**settings, **VARIANT_SETTINGS.get(probe, {}), **PROBE_SETTINGS.get(probe, {})}, "Bootstrap (placeholder fixtures)." if mode == "dump" else "Hidden-set generation probe (EXP023).", sim=(mode == "dump"))
         folder = out / "kaggle" / probe.lower()
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"exp023_{probe.lower()}.ipynb"
@@ -387,7 +411,8 @@ def package(mode: str, out: Path, fixtures: Path | None, variants: list, setting
     for probe, row in built.items():
         text = Path(row["notebook"]).read_text()
         text = text.replace(f'EXP023_PROBE = \\"{probe}\\"', 'EXP023_PROBE = \\"__PROBE__\\"')
-        text = re.sub(r"# EXP023 (generation probe V\d \([A-Z0-9-]+\)|integration kernel [A-Z]+ \([A-Z-]+\)|dump notebook)", "# EXP023 __HEADER__", text)
+        text = re.sub(r"# EXP023 .*?: R \(exp019-r\)", "# EXP023 __HEADER__: R (exp019-r)", text)
+        text = re.sub(r"EXP023_DETECTOR = \{[^{}]*\}\\n", "EXP023_DETECTOR = __DETECTOR__\\n", text)
         text = re.sub(r"EXP023_SETTINGS = \{.*?\}\\n", "EXP023_SETTINGS = __SETTINGS__\\n", text)      # per-variant settings (V4's GA budget) are the only other difference
         normal.add(hashlib.sha256(text.encode()).hexdigest())
     if len(normal) != 1:
@@ -407,7 +432,6 @@ def main() -> None:
     parser.add_argument("--variants", default="V1,V2,V3,V4,V5")
     parser.add_argument("--gen-manifest-sha", default="0" * 64, help="sha256 of the exp023-gen-assets MANIFEST.json (final)")
     parser.add_argument("--set", action="append", default=[], help="key=python-literal overrides of SETTINGS")
-    parser.add_argument("--detector-quantile", type=float, default=None, help="DISP / IGATE: operating point (quantile of the detector's own scores) from manifests/detector.json")
     parser.add_argument("--gen-variant", default=None, help="ITAIL / IGATE: the generator variant (V1-V5) whose stage feeds the integration")
     args = parser.parse_args()
     if (args.mode == "final") != (args.fixtures is not None):
@@ -416,11 +440,10 @@ def main() -> None:
     for kv in args.set:
         k, v = kv.split("=", 1)
         settings[k] = ast.literal_eval(v)
-    global DETECTOR
-    if args.detector_quantile is not None:
-        det = json.loads((REPO / "experiments/exp023/manifests/detector.json").read_text())
-        row = min(det["operating_points"], key=lambda r: abs(r["quantile"] - args.detector_quantile))
-        DETECTOR = dict(features=det["features"], threshold=row["final_threshold"], quantile=row["quantile"], **det["final_model"])
+    det = json.loads((REPO / "experiments/exp023/manifests/detector.json").read_text())
+    for q in sorted(set(PROBE_DETECTOR_Q.values())):
+        row = min(det["operating_points"], key=lambda r: abs(r["quantile"] - q))
+        DETECTORS[q] = dict(features=det["features"], threshold=row["final_threshold"], quantile=row["quantile"], **det["final_model"])
     if args.gen_variant:
         settings["gen_variant"] = args.gen_variant
     print(json.dumps(package(args.mode, args.out, args.fixtures, args.variants.split(","), settings, args.gen_manifest_sha), indent=2, sort_keys=True))
