@@ -41,6 +41,16 @@ Cause not yet known (hidden-run logs are not visible). Hypotheses: RAM or wall-c
 Actions: (1) full local V2 run at hidden scale under a 29 GB / 4-CPU cap (job 353754, `runs/repro_v2`); (2) cell 25 now writes an all-placeholder `submission.csv` first (a failure can no longer leave R's lists in a probe), writes progress breadcrumbs,
 and the stage budget is capped by a 6.4 h run cap (longest hidden run known to complete) instead of 8.1 h; (3) rebuild, re-prove, re-push and resubmit V2-V5 after the 2026-10-23 00:00 UTC day boundary (the five submissions of 2026-10-22 are used).
 
+## 2026-10-24 12:09 UTC - ROUND 1b SUBMITTED (code commit 7b9044a): memory-fixed reruns of V2-V5 + displacement probe
+
+Findings since round 1: a full V2 notebook at 400 molecules under a 29 GB / 4-CPU cap completes locally (probe written); the stage is the memory peak (whole-tree PSS 16.0 GB before cell 25, 26.3 GB during the stage);
+the stage alone peaks at 16.9 GB with groups of 24 / 3 runner workers and 12.7 GB with groups of 8 / 2 workers (+22% time). Round-1 V2-V5 therefore most likely died of memory inside the hidden container (not proven).
+Changes: runner groups of 8, 2 runner workers, all-placeholder `submission.csv` written first (a probe can never carry R's lists), pool / score tables freed after the dump, progress breadcrumbs, total-run cap 6.4 h.
+Proofs for the five final kernels pass (`manifests/fastpath_proof_{v2..v5,disp}.json`); mini rehearsals of the final V2 and DISP notebooks pass (`runs/final_reh_*`).
+Submitted 2026-10-24 12:09 UTC (Kaggle quota refreshed Oct 24: 1,230 of 21,600 s used before submitting): **V2 57593691** (kernel v2), **V3 57593697** (v2), **V4 57593704** (v2), **V5 57593710** (v3; v2 errored at commit with an empty log, a retry succeeded),
+**DISP 57593725** (displacement probe: R's lists only where the label-free detector, operating point quantile .85, flags a molecule; its score is the R credit an insertion there could displace). V1 keeps its round-1 score .001 (valid).
+Lost day: the Oct 23 UTC submission window went unused (the session idled ~25 h waiting for input).
+
 ## Next
 1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
 2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.
