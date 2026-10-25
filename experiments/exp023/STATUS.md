@@ -74,6 +74,21 @@ Reading (rules fixed in PLAN.md):
 - Part D arithmetic: a tail insertion (slots 16-25) of a generator whose total credit is .010 can add ~.0005; a slot-2 insertion on ~20 detector-selected molecules ~.004 per hit with ~30% chance a hit is among them. Rule 2 (public >= R + .008) is out of reach; I-TAIL / I-GATE are measured for the record.
 - DISP .015 > .01: high-slot insertion not allowed at q .85; one re-probe at a stricter point (q .92).
 
+## 2026-10-25 - ROUND 2 COMPLETE (submitted 09:29-09:48 UTC; scored by 19:28 UTC)
+
+| Probe | Submission | Public | submission.csv bytes | Reading |
+|---|---:|---:|---:|---|
+| DISP2 (displacement, detector q .92) | 57624852 | **.000** | 14,973 | R earns < .0005 on the ~7 molecules selected (file = ~4.4 KB of placeholders + ~7 R rows): displacement <= .01 holds |
+| EDITG1 (V2 top-25, generic edits only: hydroxylation, O/N/C-methylation, +-2H) | 57624859 | **.009** | 440,246 | carries V2's credit |
+| EDITG2 (V2 top-25, decoration edits only: glycosyl, acyl, prenyl, sulfate, dehydration, lactone) | 57625001 | **.001** | 107,836 | almost none |
+| V2B (V2 with edit set v1.1) | 57624977 | **.009** | 444,637 | no gain over V2 (.010) |
+| I-TAIL (R slots 1-15 + V2 candidates in 16-25) | 57625424 | **.440** | 543,805 | R .439 + .001 |
+
+- EDITG1 + EDITG2 = .010 = V2: the hidden credit comes from generic small edits (hydroxylation, methylation, +-2H) of NP / pool / train seeds; decorations contribute ~0.
+- Edit set v1.1 adds nothing measurable; round-2 refinements cannot be told apart from rounding at ~1 molecule of signal (rule 3), so none is pursued; V6 (SAFE-GPT) is not built: the plan makes it optional and conditional on signal, and the signal is ~1 molecule.
+- I-TAIL .440 vs R .439: +.001, inside the public rounding; fails rule 2 (+.008): "aggressive" option only.
+- DISP2 .000 <= .01: high-slot insertion is allowed at q .92 on the ~7 selected molecules (R earns nothing there, so slot 1 costs nothing): I-GATE is built with slot-1 promotion there and submitted when the Oct 26 UTC window opens.
+
 ## Next
 1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
 2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.

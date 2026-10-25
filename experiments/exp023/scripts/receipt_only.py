@@ -21,7 +21,7 @@ if not receipt_path.exists():
     time.sleep(3)
     proc.kill()
 receipt = json.loads(receipt_path.read_text())
-fixture = D22 / "package/probes_final/assets/exp023-probe-assets" / f"probe_{probe}.csv"
+fixture = next(p for p in (D22 / f"package/{pk}/assets/exp023-probe-assets/probe_{probe}.csv" for pk in ("probes_r2", "probes_final")) if p.exists())
 want = hashlib.sha256(fixture.read_bytes()).hexdigest()
 ok = (receipt.get("path") == "fast_commit" and receipt.get("status") == "ok" and receipt["fast_path_decision"]["fast"]
       and receipt["submission_sha256"] == want and receipt.get("arm") == f"R-{probe}")

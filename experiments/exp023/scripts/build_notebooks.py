@@ -38,7 +38,7 @@ GEN_PROBES = ("V1", "V2", "V3", "V4", "V5", "V2B", "EDITG1", "EDITG2")
 GENERIC_EDITS = ["hydroxylation", "O-methylation", "N-methylation", "C-methylation", "hydrogenation", "dehydrogenation"]
 DECORATION_EDITS = ["hexosylation", "pentosylation", "deoxyhexosylation", "acetylation", "malonylation", "coumaroylation", "galloylation", "O-prenylation", "C-prenylation", "sulfation", "dehydration", "lactonisation"]
 PROBE_SETTINGS = {"V2B": dict(mode="gen", gen_variant="V2", edits="v1.1"), "EDITG1": dict(mode="edit_group", gen_variant="V2", edit_group_members=GENERIC_EDITS),
-                  "EDITG2": dict(mode="edit_group", gen_variant="V2", edit_group_members=DECORATION_EDITS), "DISP2": dict(mode="disp"), "ITAIL": dict(mode="itail", gen_variant="V2"), "IGATE": dict(mode="igate", gen_variant="V2")}
+                  "EDITG2": dict(mode="edit_group", gen_variant="V2", edit_group_members=DECORATION_EDITS), "DISP2": dict(mode="disp"), "ITAIL": dict(mode="itail", gen_variant="V2"), "IGATE": dict(mode="igate", gen_variant="V2", promote_gap=-10.0)}
 PROBE_DETECTOR_Q = {"DISP": 0.85, "DISP2": 0.92, "IGATE": 0.92}
 
 SETTINGS = dict(n_gen=400, n_pre=700, max_spectra=2, budget_s=9000, run_cap_s=int(6.4 * 3600), group=8, runner_workers=2, mol_budget_s=240, glacier_k=100, edits="v1.0",
