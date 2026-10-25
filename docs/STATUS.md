@@ -1,5 +1,11 @@
 # Experiment 001 execution status
 
+2026-10-25: **EXP023 complete: small-edit class-3 generation reaches 1-2 of ~130 public molecules (V2/V3 .010, V4/V5 .009); no integration clears the +.008 rule; R stays the base (I-TAIL .440 is the aggressive option; I-GATE IGATE_SCORE).**
+Probes (hidden public split, each submits only novel candidates or the placeholder): V1 forward edits .001, V2 reverse-edit NP/pool/train seeds .010, V3 + PubChem seeds .010, V4 GA .009, V5 + second edit .009; V2 split by edit type: generic edits (hydroxyl, methyl, +-2H) .009, decorations .001; edit set v1.1 .009.
+Detector (label-free "R is wrong", CV AUC .84): displacement probes R .015 at q .85, .000 at q .92; I-TAIL .440 (R .439). Round 1's first V2-V5 submissions (.439 each) held R's own lists (stage output never reached the file, most likely memory); fixed (groups of 8, 2 workers, placeholder-first) and rerun cleanly.
+Resources: 21.7 H100-h, 29 GB, 15 competition submissions, quota 3,990 s this week (refresh 2026-10-31). Reports: [SHORT_REPORT](../experiments/exp023/reports/SHORT_REPORT.md), [CLASS3_PROFILE](../experiments/exp023/reports/CLASS3_PROFILE.md), [result](../experiments/exp023/manifests/result.json).
+**Next:** the evidence points at spectrum handling for non-core-adduct molecules (R .435 on core adducts, .004 on the rest) before more candidate generation.
+
 2026-10-21: **EXP022 complete: R's missing answers are not in R's deeper lists. Five deep probes (R's final 25 removed) scored D1 catalogue 1-25 .001, D2 catalogue 26-50 .000, D3 generated .000, D4 PubChem past 25 .002, D5 catalogue on lib_max < .7 .000; no pre-registered rule fires -> EXP023 = new candidates (class 3 / de novo / new sources) behind a no-displacement gate.**
 Part A: the observation stage builds the deep orders without changing R; byte-identical on the 48-molecule BENCH slice at every stage; on visible R itself is not run-to-run reproducible (2/400 rows between two plain R runs), the stages the observation touches are identical; cell 25 adds 83 s (visible) / 796 s (BENCH) and < 0.6 GB.
 Part B (BENCH v1, committed before any score): R lists every LIB and POOL truth, so BENCH has no deep catalogue credit (it predicted D1 = D2 = D3 = D5 = 0, D4 ~ .001; the hidden set agrees) and cannot select a catalogue re-ranker. R stays the base.

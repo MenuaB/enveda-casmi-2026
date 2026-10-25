@@ -1,3 +1,27 @@
+# Final candidates after EXP023
+
+Written 2026-10-25 on branch `exp/023-class3-generation-20261021` (worktree `wt-exp023`). **R (`exp019-r` v1, public .439) stays the base; no candidate passes the adoption rule.** EXP023 generated novel (class-3) candidates per molecule by biosynthetic edits of known structures and measured each generator on the hidden public split with masked probes
+(a probe submits only novel candidates or the placeholder, so its score is credit R does not earn). Report: [`experiments/exp023/reports/SHORT_REPORT.md`](../experiments/exp023/reports/SHORT_REPORT.md); profile: [`CLASS3_PROFILE.md`](../experiments/exp023/reports/CLASS3_PROFILE.md). The older sections below are kept unchanged.
+
+| Item | Submission | Public | Reading |
+|---|---:|---:|---|
+| V2 REV-NP (reverse-edit seeds from NP databases / pool / train library, one forward edit) | 57593691 | **.010** | the generator: about one hidden molecule |
+| V3 (+ PubChem seeds) / V4 (genetic search) / V5 (+ forward seeds and a second edit) | 57593697 / 57593704 / 57593710 | .010 / .009 / .009 | nothing beyond V2 |
+| V1 forward edits of R's tops and analogues | 57505246 | .001 | the credit is not in forward edits of R's candidates |
+| EDITG1 / EDITG2 (V2 split by edit type) | 57624859 / 57625001 | .009 / .001 | generic edits (hydroxyl, methyl, ±2H) carry it; decorations do not |
+| V2B (edit set v1.1) | 57624977 | .009 | no gain |
+| DISP q .85 / DISP2 q .92 (R's credit on label-free detector selections) | 57593725 / 57624852 | .015 / .000 | the displacement an insertion could cause |
+| **I-TAIL** (R's slots 1-15, V2 candidates in 16-25) | 57625424 | **.440** | **aggressive option**: >= R, +.001 inside rounding, fails the +.008 margin |
+| I-GATE (I-TAIL + V2's best candidate in slot 1 on ~7 detector-selected molecules) | IGATE_SUBMISSION | IGATE_SCORE | IGATE_READING |
+
+Round 1's first submission of V2-V5 (.439 each) held R's own lists (the generation stage's output never reached the file, most likely memory); the memory-fixed reruns above are the valid measurements.
+
+**What it changes for candidate selection.** (1) Generating candidates by small edits of known structures reaches 1-2 of ~130 public molecules (~.010 at rank 1); it cannot move a submission by the +.008 an adopted candidate must show, and a tail insertion earns ~.001.
+(2) The zero-credit molecules are not mostly one-edit neighbours of known structures; more edits, PubChem seeds, a GA or a second edit did not change the score. (3) EXP021's P8 (R .435 on core-adduct molecules, .004 on the rest) and EXP020 (non-core spectra MRR ~.02 for every retrieval variant) point at spectrum handling for NH4 / Na / water-loss molecules as the lever, ahead of candidate generation.
+(4) A hidden probe must be checked for the stage's output reaching the file: a 562 KB `submission.csv` with R's score is R, not a probe.
+
+---
+
 # Final candidates after EXP022
 
 Written 2026-10-21 on branch `exp/022-deep-probes-20261020` (worktree `wt-exp022`). **No candidate was built or submitted; R (`exp019-r` v1, public .439) stays the base and its submitted lists are unchanged.** EXP022 measured how much of R's missing

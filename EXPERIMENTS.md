@@ -80,3 +80,10 @@ Code: `exp021_probe.py` (classes, masks), `scripts/` (control and probe builders
 result `manifests/result.json`; rules `decision_rules.json` (fixed before any probe was built). Five probes submit only candidates from R's deeper orders with R's final 25 removed: D1 CAT 1-25 .001, D2 CAT 26-50 .000,
 D3 GEN .000, D4 PC .002, D5 CAT weak band .000; no rule fires -> EXP023 = new candidates with a no-displacement gate. On BENCH, R lists every LIB/POOL truth, so BENCH has no deep catalogue credit.
 Code: `exp022_deep.py` (deep orders, rows, checks), `scripts/` (notebook builder, invariance check, BENCH deep profile, Part D, Kaggle and proof scripts), `tests/`.
+
+
+## EXP023 (chapter 2): class-3 generation scored by hidden masked probes
+
+`experiments/exp023/` (branch `exp/023-class3-generation-20261021`, from exp/022). Plan `PLAN.md`; status log `STATUS.md`; reports `reports/SHORT_REPORT.md`, `reports/CLASS3_PROFILE.md`, `reports/PART_B_DEV_TABLE.md`; result `manifests/result.json`.
+Generators of novel candidates (reverse-edit index from NP databases / pool / train library, forward edits, GA, second edit) run after R in the notebook and are scored by probes that submit only novel candidates: V2/V3 .010, V4/V5 .009, V1 .001; edit-type split generic .009 / decoration .001; label-free detector and displacement probes (.015 at q .85, .000 at q .92); I-TAIL .440; I-GATE IGATE_SCORE. R stays the base.
+Code: `stage/` (genlib, gen_stage, integrate, detector_features, mf_stage), `scripts/` (notebook builder, dev-set builders, evaluators, Kaggle and proof scripts, detector fit), `tests/` (16 unit tests), `kaggle_stage_test/`.
