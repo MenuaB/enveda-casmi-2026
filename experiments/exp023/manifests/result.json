@@ -1,0 +1,157 @@
+{
+ "experiment": "EXP023",
+ "title": "Class-3 candidate generation scored on the hidden set by masked probes",
+ "branch": "exp/023-class3-generation-20261021",
+ "commit_at_write": "7043fd59be6e16c9ada206d9cad7b3258d2262e6",
+ "base": {
+  "system": "R (exp019-r v1)",
+  "public": 0.439,
+  "changed": false
+ },
+ "verdict": "Small-edit generation reaches 1-2 of ~130 public molecules (V2/V3 .010, V4/V5 .009); credit comes from generic edits on reverse-edit NP/pool/train seeds; no integration clears rule 2; R stays the base; I-TAIL .440 is the aggressive option.",
+ "probes": {
+  "V1": {
+   "submission": 57505246,
+   "public": 0.001,
+   "bytes": 22793,
+   "round": "1 (valid)"
+  },
+  "V2": {
+   "submission": 57593691,
+   "public": 0.01,
+   "bytes": 521413,
+   "round": "1b"
+  },
+  "V3": {
+   "submission": 57593697,
+   "public": 0.01,
+   "bytes": 521412,
+   "round": "1b"
+  },
+  "V4": {
+   "submission": 57593704,
+   "public": 0.009,
+   "bytes": 439301,
+   "round": "1b"
+  },
+  "V5": {
+   "submission": 57593710,
+   "public": 0.009,
+   "bytes": 459206,
+   "round": "1b"
+  },
+  "DISP_q85": {
+   "submission": 57593725,
+   "public": 0.015,
+   "bytes": 32115
+  },
+  "DISP2_q92": {
+   "submission": 57624852,
+   "public": 0.0,
+   "bytes": 14973
+  },
+  "EDITG1_generic": {
+   "submission": 57624859,
+   "public": 0.009,
+   "bytes": 440246
+  },
+  "EDITG2_decoration": {
+   "submission": 57625001,
+   "public": 0.001,
+   "bytes": 107836
+  },
+  "V2B_edits_v11": {
+   "submission": 57624977,
+   "public": 0.009,
+   "bytes": 444637
+  },
+  "I_TAIL": {
+   "submission": 57625424,
+   "public": 0.44,
+   "bytes": 543805
+  },
+  "I_GATE": {
+   "submission": null,
+   "public": null,
+   "bytes": null,
+   "note": "IGATE_PENDING"
+  },
+  "round1_invalid": {
+   "V2": 57505251,
+   "V3": 57505256,
+   "V4": 57505263,
+   "V5": 57505265,
+   "public_each": 0.439,
+   "reason": "submission.csv held R's own lists (562 KB): the stage output never reached the file, most likely memory"
+  }
+ },
+ "rules": {
+  "rule1_best_probe_ge_.008": "met (V2/V3 .010, about one molecule)",
+  "rule2_adopt": "not met: public >= R + .008 unreachable (I-TAIL .440); R stays the base; I-TAIL is the aggressive option",
+  "rule3_win_by_whole_molecules": "no winner; V2 chosen for cost"
+ },
+ "dev": {
+  "sets": {
+   "absent59": 59,
+   "c3time": 228,
+   "c3abs": 344
+  },
+  "mrr25_fixed_weights": {
+   "absent59": {
+    "V1": 0.002,
+    "V2": 0.0,
+    "V3": 0.0,
+    "V4": 0.003,
+    "V5": 0.0
+   },
+   "c3time": {
+    "V1": 0.187,
+    "V2": 0.249,
+    "V3": 0.262,
+    "V4": 0.223,
+    "V5": 0.31
+   },
+   "c3abs": {
+    "V1": 0.165,
+    "V2": 0.378,
+    "V3": 0.39,
+    "V4": 0.341,
+    "V5": 0.414
+   }
+  },
+  "weights": {
+   "mirror": 1.0,
+   "fz": 4.0,
+   "edit": 0.5,
+   "glacier": 0.0,
+   "np": 0.0
+  },
+  "n_gen": 400,
+  "np_floor": -3.0
+ },
+ "detector": {
+  "auc_cv_bench_plus_dev": 0.842,
+  "auc_cv_bench": 0.795,
+  "features": 13,
+  "manifest": "manifests/detector.json"
+ },
+ "resources": {
+  "h100_hours": 21.7,
+  "disk_gb": 29,
+  "kaggle_kernel_versions": 18,
+  "competition_submissions": 15,
+  "kaggle_gpu_seconds_this_week": 3990,
+  "unit_tests": 16
+ },
+ "incidents": [
+  "round-1 V2-V5 submitted R's lists (stage output never reached submission.csv; likely memory)",
+  "Kaggle decompresses *.gz uploads",
+  "cell-25 BASE tuple indexing",
+  "two long idle stretches cost the 2026-10-23 submission day"
+ ],
+ "reports": [
+  "reports/SHORT_REPORT.md",
+  "reports/CLASS3_PROFILE.md",
+  "reports/PART_B_DEV_TABLE.md"
+ ]
+}
