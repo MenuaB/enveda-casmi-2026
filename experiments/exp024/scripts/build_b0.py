@@ -29,6 +29,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import arms as A  # noqa: E402
 D24 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024")
 D17 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017")
 SRC_NB = D24 / "sources/ahmedberatozer__latest/casmi26-v22-n1-challenger.ipynb"
@@ -43,6 +45,17 @@ EXPECTED_FIXTURE = {
     "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
 }
 FLAG = "EXP017_FAST_COMMIT"
+MIRROR_LOCAL = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/mirror_pkg/exp020-mirror-v2")
+MIRROR_CKPT_SHA = "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4"
+ARMS = {  # logic = what the final overlay does; lam = the Mirror weight; passes = extra overlay passes of the local multi-arm notebook
+    "B0": dict(logic="B0", lam=1.0, slug="b0", mirror=False),
+    "B1": dict(logic="B1", lam=1.0, slug="b1", mirror=True),
+    "B2": dict(logic="B2", lam=1.0, slug="b2", mirror=True),
+    "B1W05": dict(logic="B1", lam=0.5, slug="b1w05", mirror=True),
+    "B1W20": dict(logic="B1", lam=2.0, slug="b1w20", mirror=True),
+    "BX": dict(logic="B0", lam=1.0, slug="bx", mirror=True, bx=True),
+}
+BX_PASSES = [("B1", "B1", 1.0), ("B2", "B2", 1.0), ("B1W05", "B1", 0.5), ("B1W20", "B1", 2.0)]
 
 # logical dataset -> mount name (the private copies keep the file names the source looks up by name)
 MOUNTS = {
@@ -208,15 +221,16 @@ def canonical_cell(r_cell4: str) -> str:
     return text
 
 
-def guard_cell(fixture_manifest_sha: str) -> str:
+def guard_cell(fixture_manifest_sha: str, arm: str = "B0") -> str:
+    slug = arm.lower()
     fastpath_source = FASTPATH.read_text()
     ast.parse(fastpath_source)
     return f'''# EXP024 B0: visible-fixture quota-saving guard (library-independent; see experiments/exp014/fastpath.py).
-EXP017_ARM = "B0"
+EXP017_ARM = "{arm}"
 EXP017_EXPECTED_FIXTURE = {json.dumps(EXPECTED_FIXTURE, sort_keys=True)}
 EXP017_ASSET_MANIFEST_SHA256 = "{fixture_manifest_sha}"
 _exp017_asset_candidates = sorted(set(
-    p.resolve() for p in _INPUT_ROOT.glob('**/exp024-fixture-b0') if p.is_dir()
+    p.resolve() for p in _INPUT_ROOT.glob('**/exp024-fixture-{slug}') if p.is_dir()
 ))
 if len(_exp017_asset_candidates) != 1:
     raise RuntimeError(f'EXP024 expected one fixture asset mount, found {{_exp017_asset_candidates}}')
@@ -243,7 +257,7 @@ EXP017_DECISION = _exp017_fp['decide_fast_commit'](os.environ, _exp017_observed,
 EXP017_FAST_COMMIT = EXP017_DECISION['fast']
 if EXP017_FAST_COMMIT:
     import shutil as _exp017_shutil
-    _exp017_fixture = EXP017_ASSET_ROOT / 'fixture_B0.csv'
+    _exp017_fixture = EXP017_ASSET_ROOT / 'fixture_{arm}.csv'
     if not _exp017_fixture.is_file():
         raise RuntimeError(f'EXP024 fast-path fixture is absent: {{_exp017_fixture}}')
     _exp017_shutil.copyfile(_exp017_fixture, 'submission.csv')
@@ -263,7 +277,7 @@ else:
 '''
 
 
-def smoke_cell(preseed_source: str, r_cell7: str) -> str:
+def smoke_cell(preseed_source: str, r_cell7: str, extra: str = "") -> str:
     """Commit-time forward-model environment check: runs the source's own site preparation and scores a few toy molecules with ICEBERG and GLACIER."""
     return f'''if EXP017_FAST_COMMIT:
     # EXP024: the quota-saving commit still proves the forward-model environment (interpreter, RDKit 2025.03.6 site, both runners, GPU).
@@ -297,7 +311,7 @@ def smoke_cell(preseed_source: str, r_cell7: str) -> str:
                                    'gl': {{k: _s_meta['gl'].get(k) for k in ('status', 'device', 'rdkit', 'n_mols_scored', 'seconds')}}}}
     json.dump(_s_receipt, open('exp017_receipt.json', 'w'), indent=2, sort_keys=True)
     print('EXP024 forward smoke ok', _s_receipt['forward_smoke'])
-'''
+''' + (_indent(extra, 4) if extra else '')
 
 
 def _indent(text: str, n: int) -> str:
@@ -423,7 +437,7 @@ def dump_cell() -> str:
 '''
 
 
-def receipt_cell() -> str:
+def receipt_cell(arm_block: str = "") -> str:
     return '''# EXP024 B0: validate the final output, write the machine-readable receipt (D5).
 from rdkit import Chem as _ValidateChem
 _expected = list(pd.read_csv(os.path.join(COMP, 'sample_submission.csv')).molecule_id)
@@ -447,7 +461,7 @@ for _row in _final.itertuples(index=False):
 if _bad:
     raise RuntimeError(f'invalid or duplicate outputs: {_bad[:3]}')
 import shutil as _exp017_shutil2
-_exp017_shutil2.copyfile('submission.csv', 'submission_B0.csv')
+_exp017_shutil2.copyfile('submission.csv', f"submission_{EXP017_ARM}.csv")
 
 
 def _meta(path):
@@ -464,7 +478,7 @@ def _nonnull_molecules(scores):
 _ice_meta, _gl_meta = _meta('ice_work/ice_out.json.meta.json'), _meta('gl_work/gl_out.json.meta.json')
 _e2r2 = globals().get('E2R2_STATS')
 _receipt = {
-    'experiment': 'EXP024', 'arm': 'B0', 'path': 'full', 'status': 'ok',
+    'experiment': 'EXP024', 'arm': EXP017_ARM, 'path': 'full', 'status': 'ok',
     'source': 'ahmedberatozer/casmi26-v22-n1-challenger', 'source_notebook_sha256': '%(src_sha)s',
     'input': {'molecules': len(EXP012_EXPECTED_IDS), 'spectra': len(_te), 'canonical_test_sha256': sha256(os.path.join(COMP, 'test.parquet')),
               'molecule_ids_sha256': hashlib.sha256(json.dumps(EXP012_EXPECTED_IDS, separators=(',', ':')).encode()).hexdigest(),
@@ -490,7 +504,7 @@ _receipt = {
                'manifest_sha256': hashlib.sha256(json.dumps(EXP012_ASSET_FILES, sort_keys=True, separators=(',', ':')).encode()).hexdigest()},
     'find_resolutions_multi_hit': {k: v for k, v in EXP024_FIND_LOG.items() if len(v) > 1},
 }
-if _receipt['forward_models']['ice_nonnull_molecules'] == 0 or _receipt['forward_models']['gl_nonnull_molecules'] == 0:
+%(arm_block)sif _receipt['forward_models']['ice_nonnull_molecules'] == 0 or _receipt['forward_models']['gl_nonnull_molecules'] == 0:
     raise RuntimeError('EXP024 health: a forward-model stage returned no non-null scores')
 if _e2r2 is None:
     _receipt['status'] = 'degraded: E2R2 did not apply (the E006 list is the submission)'
@@ -498,11 +512,13 @@ if not str(N1_HEALTH).startswith('N1 OK') and N1_MIDS:
     _receipt['status'] = 'degraded: ' + str(N1_HEALTH)[:200]
 json.dump(_receipt, open('exp017_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
 print('EXP024 receipt', json.dumps(_receipt, indent=2, default=str)[:9000])
-''' % {"src_sha": SRC_SHA}
+''' % {"src_sha": SRC_SHA, "arm_block": arm_block}
 
 
 # ------------------------------------------------------------------------------------------------------------ build ---
-def build(visible_csv: Path, out: Path, note: str) -> dict:
+def build(visible_csv: Path, out: Path, note: str, arm_name: str = "B0") -> dict:
+    arm = ARMS[arm_name]
+    slug = arm["slug"]
     if digest(SRC_NB) != SRC_SHA or digest(R_NB) != R_SHA:
         raise RuntimeError("pinned source notebook hash changed")
     source = json.loads(SRC_NB.read_text())
@@ -512,15 +528,16 @@ def build(visible_csv: Path, out: Path, note: str) -> dict:
     assert len(cells) == 35
 
     # --- fixture dataset -----------------------------------------------------------------------------------------------
-    fixture_dir = out / "fixture_b0"
+    fixture_dir = out / f"fixture_{slug}"
     fixture_dir.mkdir(parents=True, exist_ok=True)
-    (fixture_dir / "fixture_B0.csv").write_bytes(visible_csv.read_bytes())
-    fx_manifest = {"arm": "B0", "schema": "exp017-fixture-v1", "source_run": note,
-                   "files": {"fixture_B0.csv": {"bytes": (fixture_dir / "fixture_B0.csv").stat().st_size, "sha256": digest(fixture_dir / "fixture_B0.csv")}}}
+    fixture_file = f"fixture_{arm_name}.csv"
+    (fixture_dir / fixture_file).write_bytes(visible_csv.read_bytes())
+    fx_manifest = {"arm": arm_name, "schema": "exp017-fixture-v1", "source_run": note,
+                   "files": {fixture_file: {"bytes": (fixture_dir / fixture_file).stat().st_size, "sha256": digest(fixture_dir / fixture_file)}}}
     (fixture_dir / "FIXTURE_MANIFEST.json").write_text(json.dumps(fx_manifest, indent=2, sort_keys=True) + "\n")
     (fixture_dir / "dataset-metadata.json").write_text(json.dumps({
-        "title": "EXP024 fixture B0", "id": "menoobedrosian/exp024-fixture-b0", "licenses": [{"name": "other"}],
-        "description": "Private EXP024 B0 visible-fixture output for the quota-saving fast commit. Not a prediction for hidden data."}, indent=2) + "\n")
+        "title": f"EXP024 fixture {arm_name}", "id": f"menoobedrosian/exp024-fixture-{slug}", "licenses": [{"name": "other"}],
+        "description": f"Private EXP024 {arm_name} visible-fixture output for the quota-saving fast commit. Not a prediction for hidden data."}, indent=2) + "\n")
     fx_sha = digest(fixture_dir / "FIXTURE_MANIFEST.json")
 
     # --- D1 setup cell ----------------------------------------------------------------------------------------------------
@@ -533,11 +550,12 @@ def build(visible_csv: Path, out: Path, note: str) -> dict:
     # D3 canonical input (R cell 4) -------------------------------------------------------------------------------------
     r4 = src(rnb["cells"][4])
     canon = canonical_cell(r4)
-    guard = guard_cell(fx_sha)
+    guard = guard_cell(fx_sha, arm_name)
     preseed = re.search(r"def _claw_preseed_site\(pkg, site\):\n.*?    return want\n", cells[21], re.S)
     if not preseed:
         raise RuntimeError("claw preseed function not found in source cell 21")
-    smoke = smoke_cell(preseed.group(0), src(rnb["cells"][7]))
+    smoke = smoke_cell(preseed.group(0), src(rnb["cells"][7]), A.mirror_smoke_addition() if arm["mirror"] else "")
+    mirror_manifest_sha = digest(MIRROR_LOCAL / "MANIFEST.json")
 
     # --- D4 stage cells ------------------------------------------------------------------------------------------------------
     c12 = replace_once(cells[12], ENG_OLD, ENG_NEW, "cell 12 engine 2")
@@ -546,7 +564,8 @@ def build(visible_csv: Path, out: Path, note: str) -> dict:
     c19 = replace_once(c19, C19_OLD_TAIL, C19_NEW_TAIL, "cell 19 tail")
 
     out_cells: list[dict] = [md_cell(
-        "# EXP024 B0: ahmedberatozer/casmi26-v22-n1-challenger, reproduced with packaging-only deviations\n\n"
+        f"# EXP024 {arm_name}: ahmedberatozer/casmi26-v22-n1-challenger, reproduced with packaging-only deviations" + (
+            "" if not arm["mirror"] else f" + the EXP016 Mirror ({arm['logic']}, weight {arm['lam']}) in the final joint re-rank") + "\n\n"
         f"Source notebook sha256 `{SRC_SHA}` (public .463 per the EXP024 brief; its credits are in the cells below, unchanged). "
         "Deviations (all packaging; the scientific code is the source's): D1 integrity layer (asset size+sha256 verification, fail closed); "
         "D2 recording-only preflight instead of the Python-3.12/T4/mount-path asserts; D3 uniform full-input execution with canonical input order "
@@ -561,6 +580,8 @@ def build(visible_csv: Path, out: Path, note: str) -> dict:
                              "the visible fixture takes the quota-saving fast path on a commit only."))
     out_cells.append(code_cell(canon))
     out_cells.append(code_cell(guard))
+    if arm["mirror"]:
+        out_cells.append(code_cell(A.mirror_dataset_cell(mirror_manifest_sha, MIRROR_CKPT_SHA)))
     out_cells.append(code_cell(smoke))
     # source cells 11..34 (9 and 10 are the commit switch)
     replaced = {12: c12, 14: c14, 19: c19}
@@ -569,26 +590,36 @@ def build(visible_csv: Path, out: Path, note: str) -> dict:
             out_cells.append(md_cell(cells[i]))
             continue
         text = replaced.get(i, cells[i])
-        if i == 33:  # the dump hook runs right before the final overlay
+        if i == 33:  # the Mirror stage and the dump hook run right before the final overlay
+            if arm["mirror"]:
+                out_cells.append(code_cell(wrap_cell(A.mirror_stage_cell(arm["logic"], arm["lam"]))))
             out_cells.append(code_cell(wrap_cell(dump_cell())))
+            if arm["mirror"]:
+                text = replace_once(text, A.OVERLAY_AUDIT_OLD, A.OVERLAY_AUDIT_NEW, "cell 33 audit")
+                text = replace_once(text, A.OVERLAY_BRANCH_OLD, A.OVERLAY_BRANCH_NEW, "cell 33 branch")
+                text = replace_once(text, A.OVERLAY_REPORT_OLD, A.OVERLAY_REPORT_NEW, "cell 33 report")
+                if arm.get("bx"):
+                    text = replace_once(text, A.OVERLAY_DEL_OLD, A.OVERLAY_DEL_NEW, "cell 33 keep function")
         out_cells.append(code_cell(wrap_cell(text)))
-    out_cells.append(code_cell(wrap_cell(receipt_cell())))
+        if i == 34 and arm.get("bx"):
+            out_cells.append(code_cell(wrap_cell(A.bx_cell(cells[34], BX_PASSES))))
+    out_cells.append(code_cell(wrap_cell(receipt_cell(A.receipt_mirror_block() if arm["mirror"] else ""))))
 
     nb = {k: v for k, v in source.items() if k != "cells"}
     nb["cells"] = out_cells
     folder = out / "kaggle"
     folder.mkdir(exist_ok=True)
-    nb_path = folder / "exp024_b0.ipynb"
+    nb_path = folder / f"exp024_{slug}.ipynb"
     nb_path.write_text(json.dumps(nb, indent=1) + "\n")
     meta = json.loads((REPO / "experiments/exp024/manifests/kernel_metadata_template.json").read_text())
-    meta.update({"id": "menoobedrosian/exp024-b0", "title": "EXP024 B0", "code_file": nb_path.name,
-                 "dataset_sources": DATASET_SOURCES + ["menoobedrosian/exp024-fixture-b0"]})
+    meta.update({"id": f"menoobedrosian/exp024-{slug}", "title": f"EXP024 {arm_name}", "code_file": nb_path.name,
+                 "dataset_sources": DATASET_SOURCES + (["menoobedrosian/exp020-mirror-v2"] if arm["mirror"] else []) + [f"menoobedrosian/exp024-fixture-{slug}"]})
     (folder / "kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     wrapped = sum(1 for c in out_cells if c["cell_type"] == "code" and src(c).startswith("if not "))
     exec_fallback = [i for i, c in enumerate(out_cells) if "exp024_cell" in src(c)]
-    record = {"arm": "B0", "notebook": str(nb_path), "notebook_sha256": digest(nb_path), "kernel_metadata_sha256": digest(folder / "kernel-metadata.json"),
-              "kernel": meta["id"], "source_sha256": SRC_SHA, "fixture_dataset": "menoobedrosian/exp024-fixture-b0", "fixture_manifest_sha256": fx_sha,
-              "fixture_file_sha256": fx_manifest["files"]["fixture_B0.csv"]["sha256"], "fixture_dir": str(fixture_dir), "source_note": note,
+    record = {"arm": arm_name, "logic": arm["logic"], "mirror_lam": arm["lam"], "notebook": str(nb_path), "notebook_sha256": digest(nb_path), "kernel_metadata_sha256": digest(folder / "kernel-metadata.json"),
+              "kernel": meta["id"], "source_sha256": SRC_SHA, "fixture_dataset": f"menoobedrosian/exp024-fixture-{slug}", "fixture_manifest_sha256": fx_sha,
+              "fixture_file_sha256": fx_manifest["files"][fixture_file]["sha256"], "fixture_dir": str(fixture_dir), "source_note": note,
               "dataset_sources": meta["dataset_sources"], "expected_assets": len(assets), "expected_asset_bytes": sum(a[2] for a in assets),
               "cells": len(out_cells), "wrapped_cells": wrapped, "exec_fallback_cells": exec_fallback}
     (out / "package_record.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
@@ -601,8 +632,9 @@ def main() -> None:
     ap.add_argument("--visible-csv", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--note", default="")
+    ap.add_argument("--arm", default="B0", choices=sorted(ARMS))
     a = ap.parse_args()
-    rec = build(a.visible_csv, a.out, a.note or ("placeholder fixture (bootstrap)" if a.mode == "bootstrap" else "visible output of the bootstrap notebook"))
+    rec = build(a.visible_csv, a.out, a.note or ("placeholder fixture (bootstrap)" if a.mode == "bootstrap" else "visible output of the bootstrap notebook"), a.arm)
     print(json.dumps({k: v for k, v in rec.items() if k != "dataset_sources"}, indent=2))
 
 
