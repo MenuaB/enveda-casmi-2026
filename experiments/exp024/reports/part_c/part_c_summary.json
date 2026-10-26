@@ -1,0 +1,108 @@
+{
+  "summary": {
+    "n_molecules": 1135,
+    "groups": {
+      "HAS_H": 555,
+      "NH4_WL": 416,
+      "NEG_ONLY": 113,
+      "OTHER": 51
+    },
+    "mirror_covered_no_H": 498,
+    "mrr": {
+      "B0": 0.3139166303593616,
+      "B1": 0.31598199768904617,
+      "B2": 0.31631973630872307,
+      "B1W05": 0.3145282531956541,
+      "B1W20": 0.31320048807545564
+    },
+    "top1": {
+      "B0": 0.23876651982378855,
+      "B1": 0.24140969162995596,
+      "B2": 0.24140969162995596,
+      "B1W05": 0.239647577092511,
+      "B1W20": 0.23612334801762114
+    },
+    "official_parity_B0": {
+      "official_mrr": 0.3139166303593616,
+      "own_mrr": 0.3139166303593616
+    }
+  },
+  "rule2_mechanism_checks": {
+    "B1": {
+      "CLEAN": {
+        "any_stratum_significantly_worse": false,
+        "any_group_significantly_worse": false,
+        "no_H_groups_point_estimates": {
+          "NH4_WL": 0.0002457701660888912,
+          "NEG_ONLY": 0.009166666666666667,
+          "OTHER": 0.0
+        },
+        "no_H_groups_all_nonneg": true,
+        "HAS_H_changed": 0,
+        "no_H_pooled": {
+          "diff": 0.0013641878291559822,
+          "lo_mol": -0.0018675552154851516,
+          "hi_mol": 0.005504315217691014,
+          "lo_clu": -0.0018492563730533337,
+          "hi_clu": 0.00555730790740934
+        }
+      },
+      "ALL": {
+        "any_stratum_significantly_worse": true,
+        "any_group_significantly_worse": false,
+        "no_H_groups_point_estimates": {
+          "NH4_WL": 0.002071366133866134,
+          "NEG_ONLY": 0.013119500951359359,
+          "OTHER": 0.0
+        },
+        "no_H_groups_all_nonneg": true,
+        "HAS_H_changed": 0,
+        "no_H_pooled": {
+          "diff": 0.004041710205503309,
+          "lo_mol": -0.001240409016271085,
+          "hi_mol": 0.010075833768721686,
+          "lo_clu": -0.0012601705814517946,
+          "hi_clu": 0.010089931035611661
+        }
+      }
+    },
+    "B2": {
+      "CLEAN": {
+        "any_stratum_significantly_worse": false,
+        "any_group_significantly_worse": false,
+        "no_H_groups_point_estimates": {
+          "NH4_WL": 0.0031389593142581193,
+          "NEG_ONLY": 0.008333333333333333,
+          "OTHER": 0.0
+        },
+        "no_H_groups_all_nonneg": true,
+        "HAS_H_changed": 0,
+        "no_H_pooled": {
+          "diff": 0.003570739239529048,
+          "lo_mol": -0.0012373507596437532,
+          "hi_mol": 0.010123011277469875,
+          "lo_clu": -0.0012543033652575057,
+          "hi_clu": 0.010064989540660681
+        }
+      },
+      "ALL": {
+        "any_stratum_significantly_worse": true,
+        "any_group_significantly_worse": false,
+        "no_H_groups_point_estimates": {
+          "NH4_WL": 0.003817016317016317,
+          "NEG_ONLY": 0.01008536694377402,
+          "OTHER": 0.0
+        },
+        "no_H_groups_all_nonneg": true,
+        "HAS_H_changed": 0,
+        "no_H_pooled": {
+          "diff": 0.004702629745733195,
+          "lo_mol": -0.0005557281559436734,
+          "hi_mol": 0.010506810718017614,
+          "lo_clu": -0.000547151431141157,
+          "hi_clu": 0.01053285203928068
+        }
+      }
+    }
+  }
+}
