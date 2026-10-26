@@ -94,10 +94,16 @@ def main() -> None:
     exec(compile(cell("def metric_identity"), "cell27", "exec"), g)                       # metric_identity, safe_extend, first_ranks, assert_monotone
     exec(compile(extract_def(cell("def metric_fusion"), "metric_fusion"), "metric_fusion", "exec"), g)
     exec(compile(extract_def(cell("def gl_of(m):"), "gl_of"), "gl_of", "exec"), g)
+    exec("from rdkit.Chem.rdMolDescriptors import CalcMolFormula as _CMF2\nfrom rdkit import Chem as _Ch2", g)   # the imports _form2 uses (cell 25)
     exec(compile(extract_def(cell("def _form2(s):"), "_form2"), "_form2", "exec"), g)
+    g["N1_COMPLEMENT"] = False
     overlay = cell("def _factorial_entry")
     overlay = overlay.replace("FACTORIAL_REPORT = _factorial_entry(globals())      # EXP024 BX: the function is kept for the multi-arm loop below", "")
     overlay = overlay.replace("FACTORIAL_REPORT = _factorial_entry(globals())\ndel _factorial_entry", "")
+    if os.environ.get("REPLAY_DIAGNOSE") == "1":   # report control-reconstruction mismatches instead of asserting
+        key = 'assert ";".join(rebuilt) == controls[mid], f"E004 control reconstruction mismatch: {mid}"'
+        assert key in overlay
+        overlay = overlay.replace(key, 'if ";".join(rebuilt) != controls[mid]:\n                print("MISMATCH", mid, ";".join(rebuilt).split(";")[:6], controls[mid].split(";")[:6], flush=True)')
     exec(compile(overlay, "cell33", "exec"), g)
     e2r2 = cell("def e2r2_make_key")
     want = set(a.labels.split(",")) if a.labels else None
