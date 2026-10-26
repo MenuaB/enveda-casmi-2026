@@ -303,7 +303,7 @@ def smoke_cell(preseed_source: str, r_cell7: str, extra: str = "") -> str:
             'gl': sum(v is not None for row in _s_gl.values() for v in row.values())}}
     for _k, _m in _s_meta.items():
         if (str(_m.get('status')).lower() != 'ok' or _m.get('errors') or not _s_pos or _s_n[_k] == 0
-                or not str(_m.get('device', '')).startswith('cuda') or _m.get('rdkit') != '2025.03.6'):
+                or (not str(_m.get('device', '')).startswith('cuda') and os.environ.get('EXP024_ALLOW_CPU') != '1') or _m.get('rdkit') != '2025.03.6'):
             raise RuntimeError(f'EXP024 commit-time {{_k}} smoke failed: {{_m}} scores={{_s_n[_k]}}')
     _s_receipt = json.load(open('exp017_receipt.json'))
     _s_receipt['forward_smoke'] = {{'status': 'ok', 'python': platform.python_version(), 'scores': _s_n,

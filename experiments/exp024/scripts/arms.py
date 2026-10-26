@@ -57,6 +57,7 @@ _s_mm = json.load(open('/kaggle/working/smoke_mirror/gl_out.json.meta.json'))
 _s_mscores = [v for row in _s_mir.values() for v in row.values() if v is not None]
 _s_pol = _s_mm.get('by_polarity', {})
 if (str(_s_mm.get('status')).lower() != 'ok' or _s_mm.get('errors') or not _s_pos or not _s_neg or int(_s_mm.get('n_mols_scored', 0)) < len(_s_items2)
+        or (not str(_s_mm.get('device', '')).startswith('cuda') and os.environ.get('EXP024_ALLOW_CPU') != '1')
         or int(_s_pol.get('positive', {}).get('n_cands_scored', 0)) == 0 or int(_s_pol.get('negative', {}).get('n_cands_scored', 0)) == 0
         or not _s_mscores or not all(-1e-6 <= v <= 1.0 + 1e-6 for v in _s_mscores)):
     raise RuntimeError(f'EXP024 Mirror smoke test failed: {_s_mm}')
