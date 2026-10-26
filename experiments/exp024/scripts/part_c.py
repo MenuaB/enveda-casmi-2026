@@ -91,6 +91,15 @@ def contrast_tables(a: pd.DataFrame, b: pd.DataFrame, labels: pd.DataFrame, n: i
     return pd.DataFrame(rows)
 
 
+def to_md(df: pd.DataFrame) -> str:
+    """Markdown table without the optional `tabulate` dependency."""
+    cols = list(df.columns)
+    fmt = lambda v: ("" if v != v else f"{v:.4f}") if isinstance(v, (float, np.floating)) else str(v)
+    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    lines += ["| " + " | ".join(fmt(v) for v in row) + " |" for row in df.itertuples(index=False)]
+    return "\n".join(lines)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir", type=Path)
@@ -152,7 +161,7 @@ def main() -> None:
 
     def md(t: pd.DataFrame, pop: str, axes: tuple) -> str:
         s = t[(t.population == pop) & t.axis.isin(axes)][["axis", "level", "n", "mrr_a", "mrr_b", "diff", "lo_mol", "hi_mol", "lo_clu", "hi_clu", "changed", "harm", "benefit"]]
-        return s.to_markdown(index=False, floatfmt=".4f")
+        return to_md(s)
 
     with open(a.out_dir / "PART_C_TABLES.md", "w") as f:
         f.write("# EXP024 Part C: paired BENCH v1 contrasts\n\n")
