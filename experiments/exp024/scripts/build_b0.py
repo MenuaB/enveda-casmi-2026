@@ -429,6 +429,7 @@ def dump_cell() -> str:
         _pk.dump(dict(BASE=BASE, PC=PC, ENG=ENG, ICE_SCORES=ICE_SCORES, GL_SCORES=GL_SCORES, FRAG_GAP=globals().get('FRAG_GAP', {}),
                       PREFUSION_LISTS=PREFUSION_LISTS, FUSION_OVERFLOW=FUSION_OVERFLOW, BASE_TAIL_CANDIDATES=BASE_TAIL_CANDIDATES,
                       N1_MIDS=N1_MIDS, N1_GL_MIDS=N1_GL_MIDS, N1_STATS=N1_STATS, N1_HEALTH=N1_HEALTH,
+                      MIRROR_SCORES=globals().get('MIRROR_SCORES', {}), MIRROR_MIDS=globals().get('MIRROR_MIDS', set()), MIRROR_STATS=globals().get('MIRROR_STATS', {}),
                       consts=dict(ALPHA=ALPHA, KRR=KRR, ICE_LAM=ICE_LAM, GL_LAM=GL_LAM, TOPN=TOPN, LIB_TAU=LIB_TAU, REL_TH=REL_TH)),
                  open('/kaggle/working/exp024_stage_dump.pkl', 'wb'))
         print('EXP024 stage dump written')
@@ -489,7 +490,8 @@ _receipt = {
     'stages': EXP012_STAGE_RECEIPTS,
     'forward_models': {'ice_meta': {k: _ice_meta.get(k) for k in ('status', 'device', 'rdkit', 'n_mols_scored', 'n_mols_covered', 'n_scored', 'seconds')},
                        'gl_meta': {k: _gl_meta.get(k) for k in ('status', 'device', 'rdkit', 'n_mols_scored', 'n_mols_covered', 'n_scored', 'seconds')},
-                       'ice_health': CLAW_ICE_HEALTH, 'gl_health': CLAW_GL_HEALTH,
+                       'ice_health': ('ICE OK' if _ice_meta.get('status') == 'ok' and CLAW_ICE_HEALTH == 'ICE NOT RUN' else CLAW_ICE_HEALTH),
+                       'gl_health': ('GL OK' if _gl_meta.get('status') == 'ok' and CLAW_GL_HEALTH == 'GL NOT RUN' else CLAW_GL_HEALTH),
                        'ice_nonnull_molecules': _nonnull_molecules(ICE_SCORES), 'gl_nonnull_molecules': _nonnull_molecules(GL_SCORES)},
     'n1': {'health': N1_HEALTH, 'eligible_molecules': len(N1_MIDS), 'gl_scored_molecules': len(N1_GL_MIDS), 'stats': N1_STATS,
            'driver': {k: N1_DRV.get(k) for k in ('status', 'n_spec_covered', 'n_pred', 'n_pred_fail', 'seconds')}},
