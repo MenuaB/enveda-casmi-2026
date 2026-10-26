@@ -93,6 +93,7 @@ def main() -> None:
     ap.add_argument("--input-root", type=Path, default=None)
     ap.add_argument("--compare", type=Path, default=None)
     ap.add_argument("--labels", default=None, help="comma list of pass labels to run (default: all)")
+    ap.add_argument("--mirror", type=Path, default=None, help="mirror_scores.pkl (from mirror_offline.py) overriding the dump's Mirror scores")
     ap.add_argument("--workers", type=int, default=1, help="worker processes that precompute metric_identity (1 = compute on demand)")
     a = ap.parse_args()
     run, out = a.run_dir.resolve(), a.out_dir.resolve()
@@ -124,6 +125,11 @@ def main() -> None:
         if k != "consts":
             g[k] = v
     g.update(dump["consts"])
+    if a.mirror:
+        m = pickle.load(open(a.mirror, "rb"))
+        g["MIRROR_SCORES"], g["MIRROR_MIDS"], g["MIRROR_STATS"] = m["MIRROR_SCORES"], m["MIRROR_MIDS"], m["MIRROR_STATS"]
+    g.setdefault("MIRROR_SCORES", {})
+    g.setdefault("MIRROR_MIDS", set())
     g["COMP"] = str(run / "exp012_competition")
     g["te"] = g["pd"].read_parquet(Path(g["COMP"]) / "test.parquet")
     g["IS_RERUN"] = True
