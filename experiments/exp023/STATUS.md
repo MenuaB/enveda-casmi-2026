@@ -91,7 +91,7 @@ Reading (rules fixed in PLAN.md):
 
 ## 2026-10-26 - EXPERIMENT COMPLETE
 
-I-GATE 57645829 (submitted 2026-10-26 00:01 UTC): **.440** = I-TAIL. All probes scored; no jobs or submissions pending; Kaggle quota 3,990 of 21,600 s this week (refresh 2026-10-31).
+I-GATE 57645829 (submitted 2026-10-26 00:01 UTC): **.440** = I-TAIL. All probes scored; no jobs or submissions pending; Kaggle quota 4,175 of 21,600 s this week (refresh 2026-10-31).
 Final reading in `reports/SHORT_REPORT.md`; R stays the base; I-TAIL (.440, +.001) is the aggressive option.
 
 ## Next

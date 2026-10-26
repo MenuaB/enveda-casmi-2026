@@ -71,7 +71,7 @@ MRR@25 with the fixed weights, V1 / V2 / V3 / V4 / V5: C3-time .19 / .25 / .26 /
 ## Resources and rules kept
 
 Local: 21.7 H100-hours (budget ~30; at most 4 GPUs at once), ~22 CPU-core-hours, 29 GB under `CASMI_Experiment_023/` (limit 100). Kaggle: 18 kernel versions (incl. a T4 stage test, V5's errored commit retried once) and 16 competition submissions over 2026-10-22, 10-24, 10-25 and 10-26 (none refused);
-GPU quota used this week 3,990 of 21,600 s (9,182 s in the week of round 1). Quota was read before every push (`ledger.jsonl`). No visible ID or structure was used as a prediction (the visible dump only fed placeholder fast-commit fixtures); FOAM-style GA code was written here, no FRIGID weights and no NIST data were used.
+GPU quota used this week 4,175 of 21,600 s (9,182 s in the week of round 1). Quota was read before every push (`ledger.jsonl`). No visible ID or structure was used as a prediction (the visible dump only fed placeholder fast-commit fixtures); FOAM-style GA code was written here, no FRIGID weights and no NIST data were used.
 Several long stretches (up to ~25 h) in which the session sat idle waiting for input cost the 2026-10-23 submission day; nothing was lost beyond time.
 
 ## Limits
