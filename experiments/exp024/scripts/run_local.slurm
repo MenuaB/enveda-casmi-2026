@@ -1,0 +1,27 @@
+#!/bin/bash
+#SBATCH --job-name=exp024-run
+#SBATCH --partition=research
+#SBATCH --gres=gpu:h100:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=192G
+#SBATCH --time=14:00:00
+#SBATCH --output=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/logs/slurm-%x-%j.out
+# One full local H100 pipeline run of a notebook on an input root (full path forced).
+# usage: sbatch --job-name=exp024-<name> [--mem=29G] run_local.slurm <run_name> <notebook.ipynb> <input_root> [extra run_local_f.py args]
+set -euo pipefail
+repo=/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp024
+d24=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024
+run_name=${1:?run name}
+notebook=${2:?notebook path}
+input_root=${3:?input root}
+shift 3
+cd "$repo"
+mkdir -p "$d24/runs"
+export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8
+export EXP024_DUMP=${EXP024_DUMP:-1}
+nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv,noheader
+echo "node $(hostname) job $SLURM_JOB_ID start $(date -u +%FT%TZ)"
+/usr/bin/time -v /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python \
+  experiments/exp017/scripts/run_local_f.py \
+  --input-root "$input_root" --notebook "$notebook" --output "$d24/runs/$run_name" --force-full "$@"
+echo "end $(date -u +%FT%TZ)"

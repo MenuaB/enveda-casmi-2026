@@ -1,0 +1,13 @@
+{
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": ["gpu"],
+  "kernel_sources": [],
+  "competition_sources": ["enveda-CASMI26-molecule-id-mass-spectra"],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
