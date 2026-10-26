@@ -26,6 +26,10 @@ report_mem() {  # the job cgroup's peak memory (all processes of the tree) and i
 trap report_mem EXIT
 nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv,noheader
 echo "node $(hostname) job $SLURM_JOB_ID start $(date -u +%FT%TZ)"
+if [ "${EXP024_RSS:-0}" = "1" ]; then
+  /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python experiments/exp024/scripts/rss_tree.py \
+    --match "run_local_f.py.*--output .*/runs/$run_name" --out "$d24/runs/${run_name}_rss.csv" > "$d24/runs/${run_name}_rss.log" 2>&1 &
+fi
 /usr/bin/time -v /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python \
   experiments/exp017/scripts/run_local_f.py \
   --input-root "$input_root" --notebook "$notebook" --output "$d24/runs/$run_name" --force-full "$@"
