@@ -8,7 +8,7 @@ inside its same-formula candidate group (>= 2 members) by each source alone:
 Ties get the average rank; a source that does not score the truth contributes nothing for that molecule. Paired contrasts (mirror vs proxy, on the molecules both score)
 carry a molecule-level bootstrap CI. Per adduct group (part_c.GROUPS) and population (ALL / CLEAN).
 
-    fwd_discrimination.py RUN_DIR OUT_DIR
+    fwd_discrimination.py RUN_DIR OUT_DIR [DUMP_DIR]
 """
 
 from __future__ import annotations
@@ -53,7 +53,10 @@ def rank_in_group(scores: dict, group: list, truth_smi: str):
 def main() -> None:
     run_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
     out_dir.mkdir(parents=True, exist_ok=True)
-    dump = pickle.load(open(run_dir / "exp024_stage_dump.pkl", "rb"))
+    dump_dir = Path(sys.argv[3]) if len(sys.argv) > 3 else run_dir          # optional: the run dir holding the stage dump (when RUN_DIR is a replay output)
+    dump = pickle.load(open(dump_dir / "exp024_stage_dump.pkl", "rb"))
+    if (dump_dir / "mirror_scores.pkl").exists():
+        dump.update(pickle.load(open(dump_dir / "mirror_scores.pkl", "rb")))
     mirror, gl, ice = dump["MIRROR_SCORES"], dump["GL_SCORES"], dump["ICE_SCORES"]
     n1 = set(dump["N1_GL_MIDS"])
     labels = PC.add_groups(EB.load_labels())
