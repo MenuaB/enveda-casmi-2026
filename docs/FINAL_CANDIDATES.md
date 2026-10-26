@@ -12,7 +12,7 @@ Written 2026-10-25 on branch `exp/023-class3-generation-20261021` (worktree `wt-
 | V2B (edit set v1.1) | 57624977 | .009 | no gain |
 | DISP q .85 / DISP2 q .92 (R's credit on label-free detector selections) | 57593725 / 57624852 | .015 / .000 | the displacement an insertion could cause |
 | **I-TAIL** (R's slots 1-15, V2 candidates in 16-25) | 57625424 | **.440** | **aggressive option**: >= R, +.001 inside rounding, fails the +.008 margin |
-| I-GATE (I-TAIL + V2's best candidate in slot 1 on ~7 detector-selected molecules) | IGATE_SUBMISSION | IGATE_SCORE | IGATE_READING |
+| I-GATE (I-TAIL + V2's best candidate in slot 1 on ~7 detector-selected molecules) | 57645829 | .440 | = I-TAIL: the gate on ~7 molecules adds nothing measurable (no hit among them, or inside rounding); I-TAIL is the simpler of the two aggressive options |
 
 Round 1's first submission of V2-V5 (.439 each) held R's own lists (the generation stage's output never reached the file, most likely memory); the memory-fixed reruns above are the valid measurements.
 

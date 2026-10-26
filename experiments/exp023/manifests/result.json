@@ -2,13 +2,13 @@
  "experiment": "EXP023",
  "title": "Class-3 candidate generation scored on the hidden set by masked probes",
  "branch": "exp/023-class3-generation-20261021",
- "commit_at_write": "7043fd59be6e16c9ada206d9cad7b3258d2262e6",
+ "commit_at_write": "1b134341b1a046b6505dcbc0c4460809c371fcb6",
  "base": {
   "system": "R (exp019-r v1)",
   "public": 0.439,
   "changed": false
  },
- "verdict": "Small-edit generation reaches 1-2 of ~130 public molecules (V2/V3 .010, V4/V5 .009); credit comes from generic edits on reverse-edit NP/pool/train seeds; no integration clears rule 2; R stays the base; I-TAIL .440 is the aggressive option.",
+ "verdict": "Small-edit generation reaches 1-2 of ~130 public molecules (V2/V3 .010, V4/V5 .009); credit comes from generic edits on reverse-edit NP/pool/train seeds; no integration clears rule 2; R stays the base; I-TAIL .440 and I-GATE .440 are >= R but fail the +.008 margin; I-TAIL (simpler) is the aggressive option.",
  "probes": {
   "V1": {
    "submission": 57505246,
@@ -71,10 +71,10 @@
    "bytes": 543805
   },
   "I_GATE": {
-   "submission": null,
-   "public": null,
-   "bytes": null,
-   "note": "IGATE_PENDING"
+   "submission": 57645829,
+   "public": 0.44,
+   "bytes": 543653,
+   "note": "I-TAIL plus V2's best candidate in slot 1 on ~7 detector-selected molecules (q .92); equal to I-TAIL"
   },
   "round1_invalid": {
    "V2": 57505251,
@@ -139,7 +139,7 @@
   "h100_hours": 21.7,
   "disk_gb": 29,
   "kaggle_kernel_versions": 18,
-  "competition_submissions": 15,
+  "competition_submissions": 16,
   "kaggle_gpu_seconds_this_week": 3990,
   "unit_tests": 16
  },
@@ -147,7 +147,7 @@
   "round-1 V2-V5 submitted R's lists (stage output never reached submission.csv; likely memory)",
   "Kaggle decompresses *.gz uploads",
   "cell-25 BASE tuple indexing",
-  "two long idle stretches cost the 2026-10-23 submission day"
+  "several long idle stretches (up to ~25 h) while waiting for input cost the 2026-10-23 submission day; an I-GATE proof job also failed on stale output folders and was rerun"
  ],
  "reports": [
   "reports/SHORT_REPORT.md",

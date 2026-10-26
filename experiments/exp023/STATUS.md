@@ -89,6 +89,10 @@ Reading (rules fixed in PLAN.md):
 - I-TAIL .440 vs R .439: +.001, inside the public rounding; fails rule 2 (+.008): "aggressive" option only.
 - DISP2 .000 <= .01: high-slot insertion is allowed at q .92 on the ~7 selected molecules (R earns nothing there, so slot 1 costs nothing): I-GATE is built with slot-1 promotion there and submitted when the Oct 26 UTC window opens.
 
+## 2026-10-26 - EXPERIMENT COMPLETE
+
+I-GATE 57645829 (submitted 2026-10-26 00:01 UTC): **.440** = I-TAIL. All probes scored; no jobs or submissions pending; Kaggle quota 3,990 of 21,600 s this week (refresh 2026-10-31).
+Final reading in `reports/SHORT_REPORT.md`; R stays the base; I-TAIL (.440, +.001) is the aggressive option.
+
 ## Next
-1. Collect the five public scores (`scripts/kaggle_ops.py submissions`), apply rule 1 and rule 3.
-2. Part D while waiting: detector fit (`scripts/detector_fit.py build|fit`), displacement-probe and I-TAIL / I-GATE kernels.
+None for EXP023. Suggested follow-up: spectrum handling for non-core-adduct molecules (see CLASS3_PROFILE.md section 5).

@@ -3,7 +3,7 @@
 **Verdict.** Small-edit generation from known structures reaches about **one to two of the ~130 public molecules** (probe scores V2/V3 **.010**, V4/V5 **.009**), not the 40–55 the plan's elimination argument allowed for.
 The credit comes from generic edits (hydroxylation, methylation, ±2H) on reverse-edit seeds from NP databases, the pipeline pool and the train library; decorations, PubChem seeds, a genetic search, a second edit and the v1.1 edit set add nothing measurable.
 Rule 1 is formally met (best probe ≥ .008) but the signal is one molecule; rule 3 finds no winner (V2 = V3, V4 = V5 within rounding), so the simpler **V2** is the generator. **No integration clears rule 2 (public ≥ R + .008):**
-I-TAIL scored **.440** (R .439), a tail insertion cannot be worth more than about .001, and the I-GATE result is IGATE_PENDING. **R (`exp019-r` v1, public .439) stays the base**; I-TAIL is listed as the "aggressive" option (≥ R, fails the margin).
+I-TAIL scored **.440** (R .439), a tail insertion cannot be worth more than about .001, and the I-GATE (slot 1 on the ~7 detector-selected molecules) scored the same **.440**. **R (`exp019-r` v1, public .439) stays the base**; I-TAIL is listed as the "aggressive" option (≥ R, fails the margin).
 Profile of what the generators reach: [CLASS3_PROFILE.md](CLASS3_PROFILE.md).
 
 ## Hidden public scores (about 130 public molecules; one molecule at rank 1 ≈ .0077; rounded to .001)
@@ -21,7 +21,7 @@ Profile of what the generators reach: [CLASS3_PROFILE.md](CLASS3_PROFILE.md).
 | DISP | R's lists only where the label-free detector flags R (quantile .85); placeholder elsewhere | 57593725 | **.015** | 32,115 |
 | DISP2 | the same at quantile .92 | 57624852 | **.000** | 14,973 |
 | I-TAIL | R's slots 1–15, V2's novel candidates in slots 16–25 | 57625424 | **.440** | 543,805 |
-| I-GATE | I-TAIL plus V2's best candidate in slot 1 on the ~7 molecules DISP2 selects | IGATE_SUBMISSION | **IGATE_SCORE** | IGATE_BYTES |
+| I-GATE | I-TAIL plus V2's best candidate in slot 1 on the ~7 molecules DISP2 selects | 57645829 | **.440** | 543,653 |
 
 A probe submits only novel generated candidates (official key not in the universe, R's lists or the engines' lists) or the placeholder `C`, so its score is credit that R does not earn. A row's size tells whether the generation stage reached it: R's own hidden submissions are 562 KB, probe files 22–540 KB.
 
@@ -65,14 +65,14 @@ MRR@25 with the fixed weights, V1 / V2 / V3 / V4 / V5: C3-time .19 / .25 / .26 /
 | Rule | Result |
 |---|---|
 | 1. best round-1 probe ≥ .008, else one more round, else stop | V2/V3 .010 ≥ .008 (about one molecule); round 2 run for attribution and v1.1; no further rounds: nothing distinguishable at one molecule of signal |
-| 2. adopt only if public ≥ R + .008, BENCH LIB/POOL top-1 change ≤ 1%, dev gain > 0 | not met: I-TAIL .440, I-GATE IGATE_SCORE; R stays the base |
+| 2. adopt only if public ≥ R + .008, BENCH LIB/POOL top-1 change ≤ 1%, dev gain > 0 | not met: I-TAIL .440, I-GATE .440; R stays the base |
 | 3. a variant wins by whole molecules | no winner (.010/.010/.009/.009); V2 chosen for cost |
 
 ## Resources and rules kept
 
-Local: 21.7 H100-hours (budget ~30; at most 4 GPUs at once), ~22 CPU-core-hours, 29 GB under `CASMI_Experiment_023/` (limit 100). Kaggle: 18 kernel versions (incl. a T4 stage test, V5's errored commit retried once) and 15 competition submissions over 2026-10-22, 10-24 and 10-25 (none refused);
+Local: 21.7 H100-hours (budget ~30; at most 4 GPUs at once), ~22 CPU-core-hours, 29 GB under `CASMI_Experiment_023/` (limit 100). Kaggle: 18 kernel versions (incl. a T4 stage test, V5's errored commit retried once) and 16 competition submissions over 2026-10-22, 10-24, 10-25 and 10-26 (none refused);
 GPU quota used this week 3,990 of 21,600 s (9,182 s in the week of round 1). Quota was read before every push (`ledger.jsonl`). No visible ID or structure was used as a prediction (the visible dump only fed placeholder fast-commit fixtures); FOAM-style GA code was written here, no FRIGID weights and no NIST data were used.
-Two 10–25 h stretches in which the session sat idle waiting for input cost the 2026-10-23 submission day; nothing was lost beyond time.
+Several long stretches (up to ~25 h) in which the session sat idle waiting for input cost the 2026-10-23 submission day; nothing was lost beyond time.
 
 ## Limits
 
