@@ -87,3 +87,11 @@ Code: `exp022_deep.py` (deep orders, rows, checks), `scripts/` (notebook builder
 `experiments/exp023/` (branch `exp/023-class3-generation-20261021`, from exp/022). Plan `PLAN.md`; status log `STATUS.md`; reports `reports/SHORT_REPORT.md`, `reports/CLASS3_PROFILE.md`, `reports/PART_B_DEV_TABLE.md`; result `manifests/result.json`.
 Generators of novel candidates (reverse-edit index from NP databases / pool / train library, forward edits, GA, second edit) run after R in the notebook and are scored by probes that submit only novel candidates: V2/V3 .010, V4/V5 .009, V1 .001; edit-type split generic .009 / decoration .001; label-free detector and displacement probes (.015 at q .85, .000 at q .92); I-TAIL .440; I-GATE .440. R stays the base.
 Code: `stage/` (genlib, gen_stage, integrate, detector_features, mf_stage), `scripts/` (notebook builder, dev-set builders, evaluators, Kaggle and proof scripts, detector fit), `tests/` (16 unit tests), `kaggle_stage_test/`.
+
+
+## EXP024 (chapter 2): base refresh to the public frontier + Mirror adduct coverage
+
+`experiments/exp024/` (branch `exp/024-frontier-refresh-20261026`, from exp/023). Plan `PLAN.md`; brief `START_AGENT.md`; status log `STATUS.md`; report `reports/SHORT_REPORT.md`; BENCH tables `reports/part_c/`; result `manifests/result.json`; source choice `manifests/source_selection.json` (recorded before any score).
+B0 = `ahmedberatozer/casmi26-v22-n1-challenger` reproduced with packaging-only deviations: **public .463, new base** (R .439 = fallback). B1 / B2 (EXP016 Mirror in / next to the N1 proxy GLACIER slot of the joint ICEBERG re-rank for no-[M+H]+ molecules) .466 / B2_SCORE publicly, +.002 on BENCH with a significant POOL loss on all molecules: not adopted; variants B1W05 / B1W20.
+Code: `scripts/build_b0.py` (+ `arms.py`) builds every arm, `audit_sources.py`, `make_inputs.py`, `run_local.slurm`, `part_c.py` / `decide.py` / `fwd_discrimination.py` (BENCH), `replay_overlay.py` / `mirror_offline.py`, `mirror_parity.py`, Kaggle and proof scripts.
+
