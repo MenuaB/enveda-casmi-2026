@@ -1,0 +1,146 @@
+{
+ "experiment": "EXP024",
+ "title": "Base refresh to the public frontier + Mirror adduct coverage",
+ "branch": "exp/024-frontier-refresh-20261026",
+ "commit_at_write": "09410a1b148f9b94cae0dc27820aac627f42a0cf",
+ "base": {
+  "previous": {
+   "system": "R (exp019-r v1)",
+   "public": 0.439
+  },
+  "new": "B0",
+  "new_system": "B0 (exp024-b0 v1)",
+  "fallback": "R"
+ },
+ "verdict": "B0, a faithful reproduction of ahmedberatozer/casmi26-v22-n1-challenger, scores .463 (= its source, +.024 over R): rule 1 met, new base. The Mirror in the N1 slot (B1 .466, B2 None) is not adopted: public inside the noise, BENCH POOL -.0125 [-.0275, -.0014] on all molecules (five negative-mode lists), +.002 overall; retrieval-limited (truth scored for 65 of 498 Mirror-eligible BENCH molecules).",
+ "source": {
+  "selected": "ahmedberatozer/casmi26-v22-n1-challenger",
+  "notebook_sha256": "6ed28d3c353cc0d5703ec5c1df3c68a66ff9777c2e59bcd3737ded2a9aa49466",
+  "stated_public": 0.463,
+  "version_pull_blocked": "403 for versioned pulls; only the latest of dmitriigluzdov / flexonafft could be pulled and is not v16 / v47",
+  "selection_recorded_before_any_score": true
+ },
+ "submissions": {
+  "B1W05": {
+   "submission": 57680589,
+   "status": "PENDING",
+   "public": null,
+   "date_utc": "2026-10-26T22:58:04.473Z"
+  },
+  "B2": {
+   "submission": 57677454,
+   "status": "PENDING",
+   "public": null,
+   "date_utc": "2026-10-26T20:10:06.283Z"
+  },
+  "B1": {
+   "submission": 57675568,
+   "status": "COMPLETE",
+   "public": 0.466,
+   "date_utc": "2026-10-26T18:40:33.487Z"
+  },
+  "B0": {
+   "submission": 57669743,
+   "status": "COMPLETE",
+   "public": 0.463,
+   "date_utc": "2026-10-26T14:43:21.820Z"
+  }
+ },
+ "rule1": {
+  "threshold": 0.455,
+  "b0_public": 0.463,
+  "met": true
+ },
+ "rule2": {
+  "B1": {
+   "public": 0.466,
+   "public_non_inferior": true,
+   "no_significant_harm_clean": true,
+   "no_significant_harm_all": false,
+   "no_H_groups_nonneg_clean": true,
+   "no_H_groups_point_estimates_clean": {
+    "NH4_WL": 0.0002457701660888912,
+    "NEG_ONLY": 0.009166666666666667,
+    "OTHER": 0.0
+   },
+   "has_H_rows_changed": 0,
+   "pooled_no_H_gain_clean": 0.0013641878291559822,
+   "bench_ok": false,
+   "adopt": false
+  },
+  "B2": {
+   "public": null,
+   "public_non_inferior": null,
+   "no_significant_harm_clean": true,
+   "no_significant_harm_all": false,
+   "no_H_groups_nonneg_clean": true,
+   "no_H_groups_point_estimates_clean": {
+    "NH4_WL": 0.0031389593142581193,
+    "NEG_ONLY": 0.008333333333333333,
+    "OTHER": 0.0
+   },
+   "has_H_rows_changed": 0,
+   "pooled_no_H_gain_clean": 0.003570739239529048,
+   "bench_ok": false,
+   "adopt": false
+  }
+ },
+ "decision": {
+  "choice": "B0",
+  "new_base": "B0"
+ },
+ "bench_v1": {
+  "molecules": 1135,
+  "groups": {
+   "HAS_H": 555,
+   "NH4_WL": 416,
+   "NEG_ONLY": 113,
+   "OTHER": 51
+  },
+  "mirror_covered_no_H": 498,
+  "mrr": {
+   "B0": 0.3139166303593616,
+   "B1": 0.31598199768904617,
+   "B2": 0.31631973630872307,
+   "B1W05": 0.3145282531956541,
+   "B1W20": 0.31320048807545564
+  },
+  "top1": {
+   "B0": 0.23876651982378855,
+   "B1": 0.24140969162995596,
+   "B2": 0.24140969162995596,
+   "B1W05": 0.239647577092511,
+   "B1W20": 0.23612334801762114
+  },
+  "official_parity_B0": {
+   "official_mrr": 0.3139166303593616,
+   "own_mrr": 0.3139166303593616
+  },
+  "tables": "experiments/exp024/reports/part_c/PART_C_TABLES.md",
+  "run": "bx_bench (Mirror stage offline, arms by replay_overlay.py)"
+ },
+ "hidden_run_time_h": {
+  "B0": 4.0,
+  "B1": 4.3,
+  "note": "submission to COMPLETE by polling, includes queueing"
+ },
+ "rehearsals": {
+  "b0_visible": "400 molecules, 92 min H100, receipt ok",
+  "shadow400_29gb": {
+   "B0": 9564,
+   "B1": 14106,
+   "B2": 9413,
+   "unit": "s wall on H100, no OOM",
+   "tree_anon_pss_peak_gb": 10.3
+  },
+  "mirror_parity_pairs": 200,
+  "fastpath_proofs": "4/4 scenarios for B0, B1, B2, B1W05, B1W20"
+ },
+ "resources": {
+  "h100_hours_wall": 22.8,
+  "disk_gb": 14,
+  "kaggle_kernel_versions": 5,
+  "competition_submissions": 5,
+  "gpu_quota_s": "4175 -> 6224 of 21600 (refresh 2026-10-31)"
+ }
+}
