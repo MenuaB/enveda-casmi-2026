@@ -77,7 +77,9 @@ MIRROR_LAM = {lam!r}      # the Mirror's weight in the joint re-rank (the N1 pro
 MIRROR_SCORES, MIRROR_MIDS, MIRROR_STATS, MIRROR_HEALTH = {{}}, set(), {{}}, 'MIRROR NOT RUN'
 MIRROR_TRAINED = {TRAINED!r}
 MIRROR_BUDGET_S, MIRROR_GROUP, MIRROR_WORKERS = 3000.0, 8, 2   # EXP023's memory settings: runner groups of 8 molecules, 2 featurisation workers
+MIRROR_RUN_CAP_S = 27000.0   # the whole notebook must end inside 7.5 h (the hidden limit is 9 h): the stage never starts later than this allows
 _mr_t0 = time.time()
+MIRROR_BUDGET_S = min(MIRROR_BUDGET_S, MIRROR_RUN_CAP_S - (time.time() - T0) - 900.0)
 import gc as _mr_gc
 for _n in ('P', 'POOL_POP', 'mols', 'bank'):       # large pool structures no later cell needs (memory under the 29 GB cap)
     globals().pop(_n, None)
@@ -111,7 +113,7 @@ print(f'[MIRROR] molecules in the ICE input {{len(_mr_all)}} | with real [M+H]+ 
 _mr_metas, _mr_done_mols = [], 0
 os.makedirs('/kaggle/working/mirror_work', exist_ok=True)
 for _g0 in range(0, len(_mr_items), MIRROR_GROUP):
-    _left = MIRROR_BUDGET_S - (time.time() - _mr_t0)
+    _left = MIRROR_BUDGET_S - (time.time() - _mr_t0)   # (budget already capped by the run cap above)
     if _left < 60:
         print(f'[MIRROR] budget exhausted after {{_g0}} of {{len(_mr_items)}} molecules', flush=True)
         break
@@ -135,9 +137,11 @@ MIRROR_STATS = dict(eligible=len(_mr_items), spectra=_mr_n_spectra, by_adduct=_m
                     statuses=_mr_status, blind=_mr_blind, with_real_h=_mr_with_h, seconds=round(time.time() - _mr_t0, 1),
                     max_mem_gb=max([m.get('max_mem_gb') or 0 for m in _mr_metas] or [0]),
                     n_errors=sum(len(m.get('errors') or []) for m in _mr_metas))
-if _mr_items and not MIRROR_MIDS:
+_mr_skipped = MIRROR_BUDGET_S < 120
+if _mr_items and not MIRROR_MIDS and not _mr_skipped:
     raise RuntimeError(f'EXP024 health: the Mirror stage scored no molecule: {{MIRROR_STATS}} {{_mr_metas[:2]}}')
-MIRROR_HEALTH = f"MIRROR OK: {{len(MIRROR_MIDS)}} of {{len(_mr_items)}} eligible molecules scored ({{MIRROR_STATS['scored_candidates']}} candidates), statuses {{_mr_status}}"
+MIRROR_HEALTH = (f"MIRROR SKIPPED: run cap leaves {{MIRROR_BUDGET_S:.0f}} s" if _mr_skipped else
+                 f"MIRROR OK: {{len(MIRROR_MIDS)}} of {{len(_mr_items)}} eligible molecules scored ({{MIRROR_STATS['scored_candidates']}} candidates), statuses {{_mr_status}}")
 EXP012_STAGE_RECEIPTS['mirror'] = dict(MIRROR_STATS, health=MIRROR_HEALTH, groups_meta=_mr_metas[:3])
 print('[MIRROR]', MIRROR_HEALTH, '|', f'{{time.time()-T0:.0f}}s', flush=True)
 '''
