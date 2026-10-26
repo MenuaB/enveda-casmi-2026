@@ -39,6 +39,53 @@ def extract_def(text: str, name: str) -> str:
     raise KeyError(name)
 
 
+_ID_FN = None
+_SK_FN = None
+
+
+def _id_init(cell27_text: str, v4code: str) -> None:
+    global _ID_FN, _SK_FN
+    ns: dict = {}
+    exec(compile(cell27_text, "cell27", "exec"), ns)
+    _ID_FN = ns["metric_identity"]
+    sys.path.append(v4code)
+    from casmi import chem
+
+    _SK_FN = chem.score_key
+
+
+def _id_one(smiles: str):
+    out = []
+    for fn in (_ID_FN, _SK_FN):
+        try:
+            out.append(fn(smiles))
+        except Exception:
+            out.append(None)
+    return smiles, out[0], out[1]
+
+
+def identity_cache(g: dict, run: Path, cell27_text: str, v4code: str, workers: int) -> tuple[dict, dict]:
+    """metric_identity (RDKit tautomer canonicalisation, ~30 ms per SMILES) is pure: precompute it for every SMILES the overlay can touch in a worker pool."""
+    import multiprocessing as mp
+
+    import pandas as pd
+
+    smiles = set()
+    for lists in (g["PREFUSION_LISTS"].values(), (v.get("smiles", []) for v in g["ENG"].values()), g["FUSION_OVERFLOW"].values(), g["BASE_TAIL_CANDIDATES"].values()):
+        for lst in lists:
+            smiles.update(x for x in lst if isinstance(x, str))
+    ref = pd.read_csv(run / "submission_reference.csv", dtype=str, keep_default_na=False)
+    for row in ref.smiles:
+        smiles.update(x for x in row.split(";") if x)
+    smiles = sorted(smiles)
+    print(f"REPLAY identity cache: {len(smiles)} smiles, {workers} workers", flush=True)
+    ident, skey = {}, {}
+    with mp.get_context("fork").Pool(workers, initializer=_id_init, initargs=(cell27_text, v4code)) as pool:
+        for smi, i, k in pool.imap_unordered(_id_one, smiles, chunksize=200):
+            ident[smi], skey[smi] = i, k
+    return ident, skey
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir", type=Path)
@@ -46,6 +93,7 @@ def main() -> None:
     ap.add_argument("--input-root", type=Path, default=None)
     ap.add_argument("--compare", type=Path, default=None)
     ap.add_argument("--labels", default=None, help="comma list of pass labels to run (default: all)")
+    ap.add_argument("--workers", type=int, default=1, help="worker processes that precompute metric_identity (1 = compute on demand)")
     a = ap.parse_args()
     run, out = a.run_dir.resolve(), a.out_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -92,6 +140,20 @@ def main() -> None:
 
     g.update(ice_fuse=ice_fuse, gl_fuse=gl_fuse, chem=chem)
     exec(compile(cell("def metric_identity"), "cell27", "exec"), g)                       # metric_identity, safe_extend, first_ranks, assert_monotone
+    if a.workers > 1:
+        ident, skey = identity_cache(g, run, cell("def metric_identity"), str(v4code), a.workers)
+        slow = g["metric_identity"]
+        g["metric_identity"] = lambda smiles, _c=ident, _f=slow: _c[smiles] if smiles in _c else _f(smiles)
+
+        class _ChemProxy:                      # chem.score_key is pure but uncached (17 ms per SMILES); everything else is delegated
+            def __getattr__(self, name):
+                return getattr(chem, name)
+
+            @staticmethod
+            def score_key(smiles, _c=skey, _f=chem.score_key):
+                return _c[smiles] if smiles in _c else _f(smiles)
+
+        g["chem"] = _ChemProxy()
     exec(compile(extract_def(cell("def metric_fusion"), "metric_fusion"), "metric_fusion", "exec"), g)
     exec(compile(extract_def(cell("def gl_of(m):"), "gl_of"), "gl_of", "exec"), g)
     exec("from rdkit.Chem.rdMolDescriptors import CalcMolFormula as _CMF2\nfrom rdkit import Chem as _Ch2", g)   # the imports _form2 uses (cell 25)
