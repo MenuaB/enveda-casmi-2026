@@ -516,7 +516,7 @@ print('EXP024 receipt', json.dumps(_receipt, indent=2, default=str)[:9000])
 
 
 # ------------------------------------------------------------------------------------------------------------ build ---
-def build(visible_csv: Path, out: Path, note: str, arm_name: str = "B0") -> dict:
+def build(visible_csv: Path, out: Path, note: str, arm_name: str = "B0", budget_scale: float = 1.0) -> dict:
     arm = ARMS[arm_name]
     slug = arm["slug"]
     if digest(SRC_NB) != SRC_SHA or digest(R_NB) != R_SHA:
@@ -545,6 +545,8 @@ def build(visible_csv: Path, out: Path, note: str, arm_name: str = "B0") -> dict
     c7 = cells[7]
     c7 = replace_once(c7, "POP_LAM, POP_UNION = 0.25, 200            # v17: popularity prior for the PubChem-only list",
                       integrity_layer(assets) + "POP_LAM, POP_UNION = 0.25, 200            # v17: popularity prior for the PubChem-only list", "cell 7 integrity")
+    if budget_scale != 1.0:
+        c7 = replace_once(c7, "TOPN, ICE_LAM, ICE_BUDGET, ICE_PC = 60, 1.0, 5400, True", f"TOPN, ICE_LAM, ICE_BUDGET, ICE_PC = 60, 1.0, {int(5400 * budget_scale)}, True", "budget ICE")
     # D2 cell 8 replaced
     c8 = preflight_cell()
     # D3 canonical input (R cell 4) -------------------------------------------------------------------------------------
@@ -585,6 +587,10 @@ def build(visible_csv: Path, out: Path, note: str, arm_name: str = "B0") -> dict
     out_cells.append(code_cell(smoke))
     # source cells 11..34 (9 and 10 are the commit switch)
     replaced = {12: c12, 14: c14, 19: c19}
+    if budget_scale != 1.0:   # local evidence runs only (BENCH on an H100 holds ~3x the hidden run's molecules): the simulator budgets are caps, scaled so no stage is truncated
+        k = budget_scale
+        replaced[21] = replace_once(replace_once(cells[21], "1.0, 4000\n", f"1.0, {int(4000 * k)}\n", "budget GL"),
+                                    "N1_BUDGET = 1200.0 if IS_RERUN else 600.0", f"N1_BUDGET = {1200.0 * k} if IS_RERUN else 600.0", "budget N1")
     for i in range(11, 35):
         if kinds[i] == "markdown":
             out_cells.append(md_cell(cells[i]))
@@ -592,7 +598,10 @@ def build(visible_csv: Path, out: Path, note: str, arm_name: str = "B0") -> dict
         text = replaced.get(i, cells[i])
         if i == 33:  # the Mirror stage and the dump hook run right before the final overlay
             if arm["mirror"]:
-                out_cells.append(code_cell(wrap_cell(A.mirror_stage_cell(arm["logic"], arm["lam"]))))
+                _ms = A.mirror_stage_cell(arm["logic"], arm["lam"])
+                if budget_scale != 1.0:
+                    _ms = replace_once(_ms, "MIRROR_BUDGET_S, MIRROR_GROUP, MIRROR_WORKERS = 3000.0,", f"MIRROR_BUDGET_S, MIRROR_GROUP, MIRROR_WORKERS = {3000.0 * budget_scale},", "budget Mirror")
+                out_cells.append(code_cell(wrap_cell(_ms)))
             out_cells.append(code_cell(wrap_cell(dump_cell())))
             if arm["mirror"]:
                 text = replace_once(text, A.OVERLAY_AUDIT_OLD, A.OVERLAY_AUDIT_NEW, "cell 33 audit")
@@ -633,8 +642,9 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--note", default="")
     ap.add_argument("--arm", default="B0", choices=sorted(ARMS))
+    ap.add_argument("--budget-scale", type=float, default=1.0, help="local evidence runs only: multiply the ICE / GL / N1 / Mirror stage budgets")
     a = ap.parse_args()
-    rec = build(a.visible_csv, a.out, a.note or ("placeholder fixture (bootstrap)" if a.mode == "bootstrap" else "visible output of the bootstrap notebook"), a.arm)
+    rec = build(a.visible_csv, a.out, a.note or ("placeholder fixture (bootstrap)" if a.mode == "bootstrap" else "visible output of the bootstrap notebook"), a.arm, a.budget_scale)
     print(json.dumps({k: v for k, v in rec.items() if k != "dataset_sources"}, indent=2))
 
 
