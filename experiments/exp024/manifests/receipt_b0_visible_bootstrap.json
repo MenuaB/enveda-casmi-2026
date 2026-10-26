@@ -1,0 +1,186 @@
+{
+  "arm": "B0",
+  "assets": {
+    "bytes": 13449315673,
+    "files": 205,
+    "manifest_sha256": "3d328b366494de6f3b96d87dbc3aea5b3fa3adc1daf2b2ea5ab6b80520ee2a07"
+  },
+  "config": {
+    "ALPHA": 0.6,
+    "BASE_ICE": false,
+    "CELL19_ICE": false,
+    "GL_BUDGET": 4000,
+    "GL_LAM": 1.0,
+    "ICE_BUDGET": 5400,
+    "ICE_LAM": 1.0,
+    "ICE_PC": true,
+    "IS_RERUN": true,
+    "KRR": 3.0,
+    "LIB_TAU": 0.9,
+    "N1_ARM": "N1A_D",
+    "N1_BUDGET": 1200.0,
+    "N1_COMPLEMENT": false,
+    "REL_TH": 600.0,
+    "TOPN": 60
+  },
+  "e006": {
+    "changed_rows": 31,
+    "changed_top1": 1,
+    "fallback_finite_rows": 5,
+    "fallback_rows": 5,
+    "ice_fallback": true,
+    "n1_challenger": {
+      "complement": false,
+      "joint_finite_both_rows": 0,
+      "joint_finite_ice_rows": 0,
+      "joint_rerank_rows": 2,
+      "proxy_covered_molecules": 2
+    },
+    "window": 40
+  },
+  "e2r2": {
+    "already_rank2": 3,
+    "base_sha256": "6196ae628953234515a386aeaed6ad306d4d449ecf288af6b9e99345c5815393",
+    "changed_rows": 3,
+    "eligible": 400,
+    "extra_twins_dropped": 0,
+    "inserted": 3,
+    "invalid_x2": 0,
+    "is_rerun": true,
+    "key": "metric_identity",
+    "mode": "rank2",
+    "moved_from": {
+      "2": 3,
+      "3": 3
+    },
+    "no_eng": 0,
+    "rows": 400,
+    "same_as_rank1": 394,
+    "skipped": 0,
+    "submission_sha256": "5d0d59642b3f63db23c14354c9b754abdff51fb6ffd45e2eb0f21cd1e4ce9887",
+    "tail_dropped": 0
+  },
+  "experiment": "EXP024",
+  "find_resolutions_multi_hit": {},
+  "forward_models": {
+    "gl_health": "GL NOT RUN",
+    "gl_meta": {
+      "device": "cuda",
+      "n_mols_covered": 366,
+      "n_mols_scored": 366,
+      "n_scored": 25318,
+      "rdkit": "2025.03.6",
+      "seconds": 711.0,
+      "status": "ok"
+    },
+    "gl_nonnull_molecules": 368,
+    "ice_health": "ICE NOT RUN",
+    "ice_meta": {
+      "device": "cuda",
+      "n_mols_covered": 371,
+      "n_mols_scored": 371,
+      "n_scored": 25695,
+      "rdkit": "2025.03.6",
+      "seconds": 621.81,
+      "status": "ok"
+    },
+    "ice_nonnull_molecules": 371
+  },
+  "input": {
+    "canonical_test_sha256": "22a25631bb303ea6274caf7686f2918b25b0df91f8b810446c7c43604be434bf",
+    "fast_path_decision": {
+      "checks": {
+        "content": true,
+        "molecule_ids": true,
+        "source_bytes": true
+      },
+      "fast": false,
+      "force_full": true,
+      "observed": {
+        "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+        "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+        "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+        "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+      },
+      "rerun_env_present": true
+    },
+    "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+    "molecules": 400,
+    "source_order_canonicalized": false,
+    "spectra": 1213
+  },
+  "n1": {
+    "driver": {
+      "n_pred": 215,
+      "n_pred_fail": 0,
+      "n_spec_covered": 3,
+      "seconds": 68.96,
+      "status": "ok"
+    },
+    "eligible_molecules": 2,
+    "gl_scored_molecules": 2,
+    "health": "N1 OK: 2 of 2 N1 molecules GL-scored (148 candidates), driver ok, clashes dropped 0",
+    "stats": {
+      "NH4p": 3,
+      "WLp": 0,
+      "blind": 34,
+      "blind_nh4_wl": 2,
+      "molecules": 400,
+      "n1": 2,
+      "proxies": 3,
+      "proxy_empty": 0,
+      "with_H": 366
+    }
+  },
+  "output": {
+    "max_identities": 25,
+    "min_identities": 25,
+    "rows": 400,
+    "sha256": "5d0d59642b3f63db23c14354c9b754abdff51fb6ffd45e2eb0f21cd1e4ce9887"
+  },
+  "path": "full",
+  "runtime": {
+    "elapsed_s": 5506.298,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "python": "3.12.3",
+    "rdkit": "2026.03.3"
+  },
+  "source": "ahmedberatozer/casmi26-v22-n1-challenger",
+  "source_notebook_sha256": "6ed28d3c353cc0d5703ec5c1df3c68a66ff9777c2e59bcd3737ded2a9aa49466",
+  "stages": {
+    "main_engine_and_ranker": {
+      "attempted": 400,
+      "completed": 400,
+      "errors": 0,
+      "expected": 400,
+      "unsupported": 0
+    },
+    "pubchem_channel": {
+      "completed": 400,
+      "elapsed_s": 1340.974,
+      "expected": 400,
+      "missing": 0,
+      "returncode": 0
+    },
+    "public_popularity": {
+      "pool_rows": 710701,
+      "reranked_molecules": 400,
+      "weight": 0.15
+    },
+    "second_engine": {
+      "chebi_lmsd_new": [
+        "98,433"
+      ],
+      "completed": 400,
+      "elapsed_s": 1470.14,
+      "empty": 0,
+      "expected": 400,
+      "pubchemlite_new": [
+        "356,820"
+      ],
+      "returncode": 0
+    }
+  },
+  "status": "ok",
+  "v7c_frag_gap_molecules": 27
+}

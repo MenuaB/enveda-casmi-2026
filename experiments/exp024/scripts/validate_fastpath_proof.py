@@ -16,7 +16,7 @@ def digest(path: Path) -> str:
 
 
 def full_decision(log: str) -> dict:
-    line = next(row for row in log.splitlines() if row.startswith("EXP017 full path selected"))
+    line = next(row for row in log.splitlines() if row.startswith("EXP024 full path selected"))
     return {
         "fast": "'fast': True" in line,
         "rerun_env_present": "'rerun_env_present': True" in line,
