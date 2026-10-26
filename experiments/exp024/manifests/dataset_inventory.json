@@ -1,0 +1,3119 @@
+{
+ "ahmedberatozer/casmi26-fpnet-full1": {
+  "datasetId": 12268894,
+  "files": [
+   {
+    "bytes": 198791233,
+    "created": "2026-09-29 10:10:54",
+    "name": "fpnet_full1.pt"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 1,
+  "newest_file": "2026-09-29 10:10:54",
+  "subtitle": "",
+  "title": "casmi26-fpnet-full1",
+  "total_bytes": 198791233,
+  "used_by_r": true
+ },
+ "ahmedberatozer/casmi26-glacier": {
+  "datasetId": 12248560,
+  "files": [
+   {
+    "bytes": 1489,
+    "created": "2026-09-28 09:32:43",
+    "name": "LICENSE-NOTICE.txt"
+   },
+   {
+    "bytes": 6286,
+    "created": "2026-09-28 09:32:43",
+    "name": "MANIFEST.json"
+   },
+   {
+    "bytes": 2423,
+    "created": "2026-09-28 09:32:43",
+    "name": "README.md"
+   },
+   {
+    "bytes": 60531887,
+    "created": "2026-09-28 09:32:47",
+    "name": "ckpt/glacier.pt"
+   },
+   {
+    "bytes": 7533,
+    "created": "2026-09-28 09:32:43",
+    "name": "gl_fuse.py"
+   },
+   {
+    "bytes": 39880,
+    "created": "2026-09-28 09:32:43",
+    "name": "gl_runner.py"
+   },
+   {
+    "bytes": 3656,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/LinSATNet/__init__.py"
+   },
+   {
+    "bytes": 10029,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/dgl/__init__.py"
+   },
+   {
+    "bytes": 36,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/dgl/backend/__init__.py"
+   },
+   {
+    "bytes": 964,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/dgl/backend/pytorch.py"
+   },
+   {
+    "bytes": 1803,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/dgl/function.py"
+   },
+   {
+    "bytes": 1958,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/dgl/nn/__init__.py"
+   },
+   {
+    "bytes": 3120,
+    "created": "2026-09-28 09:32:44",
+    "name": "shim/torch_scatter/__init__.py"
+   },
+   {
+    "bytes": 1092,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/LICENSE"
+   },
+   {
+    "bytes": 266,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/__init__.py"
+   },
+   {
+    "bytes": 381,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/__init__.py"
+   },
+   {
+    "bytes": 26034,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/chem_utils.py"
+   },
+   {
+    "bytes": 3478,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/denoising_utils.py"
+   },
+   {
+    "bytes": 1649,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/fingerprint.py"
+   },
+   {
+    "bytes": 96988,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/misc_utils.py"
+   },
+   {
+    "bytes": 13635,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/parallel_utils.py"
+   },
+   {
+    "bytes": 2676,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/common/splitter.py"
+   },
+   {
+    "bytes": 46377,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/glacier/dataset.py"
+   },
+   {
+    "bytes": 76110,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/glacier/joint_model.py"
+   },
+   {
+    "bytes": 351,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/graphormer/__init__.py"
+   },
+   {
+    "bytes": 6925,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/graphormer/graphormer_graph_encoder.py"
+   },
+   {
+    "bytes": 3593,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/graphormer/graphormer_graph_encoder_layer.py"
+   },
+   {
+    "bytes": 5937,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/graphormer/graphormer_layers.py"
+   },
+   {
+    "bytes": 2404,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/graphormer/multihead_attention.py"
+   },
+   {
+    "bytes": 36155,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/iceberg/dag_data.py"
+   },
+   {
+    "bytes": 9359,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/iceberg/graph_mutate.py"
+   },
+   {
+    "bytes": 28327,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/magma/fragmentation.py"
+   },
+   {
+    "bytes": 378,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/__init__.py"
+   },
+   {
+    "bytes": 18955,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/dgl_graph_ops.py"
+   },
+   {
+    "bytes": 23408,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/dgl_modules.py"
+   },
+   {
+    "bytes": 10681,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/form_embedder.py"
+   },
+   {
+    "bytes": 10573,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/mol_graph.py"
+   },
+   {
+    "bytes": 41337,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/nn_utils.py"
+   },
+   {
+    "bytes": 30192,
+    "created": "2026-09-28 09:32:44",
+    "name": "src/ms_pred/nn_utils/transformer_layer.py"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 39,
+  "newest_file": "2026-09-28 09:32:47",
+  "subtitle": "",
+  "title": "casmi26-glacier",
+  "total_bytes": 61108325,
+  "used_by_r": true
+ },
+ "ahmedberatozer/casmi26-iceberg": {
+  "datasetId": 12205763,
+  "files": [
+   {
+    "bytes": 1003,
+    "created": "2026-09-26 09:48:08",
+    "name": "LICENSE-NOTICE.txt"
+   },
+   {
+    "bytes": 6163,
+    "created": "2026-09-26 09:48:08",
+    "name": "MANIFEST.json"
+   },
+   {
+    "bytes": 3879,
+    "created": "2026-09-26 09:48:08",
+    "name": "README.md"
+   },
+   {
+    "bytes": 14561244,
+    "created": "2026-09-26 09:48:08",
+    "name": "ckpt/gen.pt"
+   },
+   {
+    "bytes": 13793037,
+    "created": "2026-09-26 09:48:09",
+    "name": "ckpt/inten.pt"
+   },
+   {
+    "bytes": 8349,
+    "created": "2026-09-26 09:48:08",
+    "name": "fuse.py"
+   },
+   {
+    "bytes": 31551,
+    "created": "2026-09-26 09:48:08",
+    "name": "ice_runner.py"
+   },
+   {
+    "bytes": 10029,
+    "created": "2026-09-26 09:48:08",
+    "name": "shim/dgl/__init__.py"
+   },
+   {
+    "bytes": 36,
+    "created": "2026-09-26 09:48:08",
+    "name": "shim/dgl/backend/__init__.py"
+   },
+   {
+    "bytes": 964,
+    "created": "2026-09-26 09:48:08",
+    "name": "shim/dgl/backend/pytorch.py"
+   },
+   {
+    "bytes": 1803,
+    "created": "2026-09-26 09:48:08",
+    "name": "shim/dgl/function.py"
+   },
+   {
+    "bytes": 1958,
+    "created": "2026-09-26 09:48:08",
+    "name": "shim/dgl/nn/__init__.py"
+   },
+   {
+    "bytes": 3120,
+    "created": "2026-09-26 09:48:08",
+    "name": "shim/torch_scatter/__init__.py"
+   },
+   {
+    "bytes": 1092,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/LICENSE"
+   },
+   {
+    "bytes": 266,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/__init__.py"
+   },
+   {
+    "bytes": 381,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/__init__.py"
+   },
+   {
+    "bytes": 26034,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/chem_utils.py"
+   },
+   {
+    "bytes": 3478,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/denoising_utils.py"
+   },
+   {
+    "bytes": 1649,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/fingerprint.py"
+   },
+   {
+    "bytes": 96988,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/misc_utils.py"
+   },
+   {
+    "bytes": 13635,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/parallel_utils.py"
+   },
+   {
+    "bytes": 2676,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/common/splitter.py"
+   },
+   {
+    "bytes": 36155,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/iceberg/dag_data.py"
+   },
+   {
+    "bytes": 34864,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/iceberg/gen_model.py"
+   },
+   {
+    "bytes": 34601,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/iceberg/inten_model.py"
+   },
+   {
+    "bytes": 7968,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/iceberg/joint_model.py"
+   },
+   {
+    "bytes": 28327,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/magma/fragmentation.py"
+   },
+   {
+    "bytes": 23083,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/magma/run_magma.py"
+   },
+   {
+    "bytes": 378,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/__init__.py"
+   },
+   {
+    "bytes": 18955,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/dgl_graph_ops.py"
+   },
+   {
+    "bytes": 23408,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/dgl_modules.py"
+   },
+   {
+    "bytes": 10681,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/form_embedder.py"
+   },
+   {
+    "bytes": 10573,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/mol_graph.py"
+   },
+   {
+    "bytes": 41337,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/nn_utils.py"
+   },
+   {
+    "bytes": 30192,
+    "created": "2026-09-26 09:48:08",
+    "name": "src/ms_pred/nn_utils/transformer_layer.py"
+   },
+   {
+    "bytes": 65638,
+    "created": "2026-09-26 09:48:08",
+    "name": "wheels/einops-0.8.2-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 31906,
+    "created": "2026-09-26 09:48:08",
+    "name": "wheels/lightning_utilities-0.15.3-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 853045,
+    "created": "2026-09-26 09:48:08",
+    "name": "wheels/pytorch_lightning-2.6.6-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 36119142,
+    "created": "2026-09-26 09:48:09",
+    "name": "wheels/rdkit-2025.3.6-cp312-cp312-manylinux_2_28_x86_64.whl.ice"
+   },
+   {
+    "bytes": 983384,
+    "created": "2026-09-26 09:48:08",
+    "name": "wheels/torchmetrics-1.9.0-py3-none-any.whl.ice"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 40,
+  "newest_file": "2026-09-26 09:48:09",
+  "subtitle": "",
+  "title": "casmi26-iceberg",
+  "total_bytes": 66922972,
+  "used_by_r": true
+ },
+ "ahmedberatozer/casmi26-pubchem-tier": {
+  "datasetId": 12151798,
+  "files": [
+   {
+    "bytes": 847004040,
+    "created": "2026-09-23 11:12:54",
+    "name": "pc_mass.npy"
+   },
+   {
+    "bytes": 847004048,
+    "created": "2026-09-23 11:13:00",
+    "name": "pc_off.npy"
+   },
+   {
+    "bytes": 5520120190,
+    "created": "2026-09-23 11:14:32",
+    "name": "pc_smiles.npy"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 3,
+  "newest_file": "2026-09-23 11:14:32",
+  "subtitle": "",
+  "title": "casmi26-pubchem-tier",
+  "total_bytes": 7214128278,
+  "used_by_r": true
+ },
+ "ahmedberatozer/casmi26-v2-pool": {
+  "datasetId": 12114353,
+  "files": [
+   {
+    "bytes": 41032,
+    "created": "2026-09-21 08:19:00",
+    "name": "fp_bits.npy"
+   },
+   {
+    "bytes": 908986707,
+    "created": "2026-09-21 08:19:19",
+    "name": "pool_fp.npy"
+   },
+   {
+    "bytes": 357116708,
+    "created": "2026-09-21 08:19:06",
+    "name": "pool_frag_mass.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-09-21 08:19:00",
+    "name": "pool_frag_off.npy"
+   },
+   {
+    "bytes": 36692358,
+    "created": "2026-09-21 08:19:01",
+    "name": "pool_meta.parquet"
+   },
+   {
+    "bytes": 352761118,
+    "created": "2026-09-21 08:19:06",
+    "name": "train_fp_sel.npy"
+   },
+   {
+    "bytes": 23306834,
+    "created": "2026-09-21 08:19:01",
+    "name": "train_structs.parquet"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 7,
+  "newest_file": "2026-09-21 08:19:19",
+  "subtitle": "",
+  "title": "casmi26-v2-pool",
+  "total_bytes": 1684590501,
+  "used_by_r": true
+ },
+ "ahmedberatozer/casmi26-v3-models": {
+  "datasetId": 12122643,
+  "files": [
+   {
+    "bytes": 0,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/__init__.py"
+   },
+   {
+    "bytes": 4979,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/build.py"
+   },
+   {
+    "bytes": 12328,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/chem.py"
+   },
+   {
+    "bytes": 6929,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/derive.py"
+   },
+   {
+    "bytes": 26449,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/engine.py"
+   },
+   {
+    "bytes": 9551,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/fpnet.py"
+   },
+   {
+    "bytes": 11172,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/frag.py"
+   },
+   {
+    "bytes": 2850,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/graphs.py"
+   },
+   {
+    "bytes": 7577,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/library.py"
+   },
+   {
+    "bytes": 2370,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/pool.py"
+   },
+   {
+    "bytes": 4189,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/ranker.py"
+   },
+   {
+    "bytes": 10057,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/spectra.py"
+   },
+   {
+    "bytes": 2791,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/structs.py"
+   },
+   {
+    "bytes": 9425,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/traindata.py"
+   },
+   {
+    "bytes": 6938,
+    "created": "2026-09-23 10:45:16",
+    "name": "code/casmi/xenc.py"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-09-23 10:45:20",
+    "name": "fpnet_0.pt"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-09-23 10:45:19",
+    "name": "fpnet_1.pt"
+   },
+   {
+    "bytes": 14162986,
+    "created": "2026-09-23 10:45:16",
+    "name": "ranker_0.pkl"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 18,
+  "newest_file": "2026-09-23 10:45:20",
+  "subtitle": "",
+  "title": "casmi26-v3-models",
+  "total_bytes": 411860921,
+  "used_by_r": true
+ },
+ "ahmedberatozer/casmi26-v4b-models": {
+  "datasetId": 12183464,
+  "files": [
+   {
+    "bytes": 1363,
+    "created": "2026-09-26 12:21:49",
+    "name": "LICENSE-NOTICE.txt"
+   },
+   {
+    "bytes": 9209,
+    "created": "2026-09-26 12:21:49",
+    "name": "MANIFEST.json"
+   },
+   {
+    "bytes": 0,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/__init__.py"
+   },
+   {
+    "bytes": 4979,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/build.py"
+   },
+   {
+    "bytes": 12328,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/chem.py"
+   },
+   {
+    "bytes": 6929,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/derive.py"
+   },
+   {
+    "bytes": 32798,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/dreams_model.py"
+   },
+   {
+    "bytes": 26449,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/engine.py"
+   },
+   {
+    "bytes": 9551,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/fpnet.py"
+   },
+   {
+    "bytes": 14661,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/fpnet6.py"
+   },
+   {
+    "bytes": 11172,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/frag.py"
+   },
+   {
+    "bytes": 2850,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/graphs.py"
+   },
+   {
+    "bytes": 7577,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/library.py"
+   },
+   {
+    "bytes": 2370,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/pool.py"
+   },
+   {
+    "bytes": 4189,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/ranker.py"
+   },
+   {
+    "bytes": 10057,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/spectra.py"
+   },
+   {
+    "bytes": 2791,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/structs.py"
+   },
+   {
+    "bytes": 9425,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/traindata.py"
+   },
+   {
+    "bytes": 6938,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/casmi/xenc.py"
+   },
+   {
+    "bytes": 6158,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/chemfeat.py"
+   },
+   {
+    "bytes": 20737,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/ctxlib.py"
+   },
+   {
+    "bytes": 8635,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/derive6.py"
+   },
+   {
+    "bytes": 0,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fams/__init__.py"
+   },
+   {
+    "bytes": 30583,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fams/analog_struct.py"
+   },
+   {
+    "bytes": 29276,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fams/derivation.py"
+   },
+   {
+    "bytes": 29368,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fams/frag2.py"
+   },
+   {
+    "bytes": 46806,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fams/fragnet.py"
+   },
+   {
+    "bytes": 3492,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fams/model_views.py"
+   },
+   {
+    "bytes": 6766,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/fragcaps.py"
+   },
+   {
+    "bytes": 4338,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/hooks_v1.py"
+   },
+   {
+    "bytes": 19703633,
+    "created": "2026-09-26 12:21:52",
+    "name": "code/fe_v4/res/analog_struct/pool_coresmi_buf.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-09-26 12:21:52",
+    "name": "code/fe_v4/res/analog_struct/pool_coresmi_off.npy"
+   },
+   {
+    "bytes": 35033614,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/pool_elsmi_buf.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-09-26 12:21:52",
+    "name": "code/fe_v4/res/analog_struct/pool_elsmi_off.npy"
+   },
+   {
+    "bytes": 14214148,
+    "created": "2026-09-26 12:21:52",
+    "name": "code/fe_v4/res/analog_struct/pool_fvec.npy"
+   },
+   {
+    "bytes": 45484992,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/pool_hash.npy"
+   },
+   {
+    "bytes": 11371344,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/pool_num.npy"
+   },
+   {
+    "bytes": 6940196,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/train_coresmi_buf.npy"
+   },
+   {
+    "bytes": 2206616,
+    "created": "2026-09-26 12:21:52",
+    "name": "code/fe_v4/res/analog_struct/train_coresmi_off.npy"
+   },
+   {
+    "bytes": 10880676,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/train_elsmi_buf.npy"
+   },
+   {
+    "bytes": 2206616,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/train_elsmi_off.npy"
+   },
+   {
+    "bytes": 5516328,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/train_fvec.npy"
+   },
+   {
+    "bytes": 17651968,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/train_hash.npy"
+   },
+   {
+    "bytes": 4413088,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/analog_struct/train_num.npy"
+   },
+   {
+    "bytes": 98158,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/derivation/parity_fixture.pkl"
+   },
+   {
+    "bytes": 20738118,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/derivation/prior_tables.pkl"
+   },
+   {
+    "bytes": 149,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/frag2/caps.txt"
+   },
+   {
+    "bytes": 15635550,
+    "created": "2026-09-26 12:21:53",
+    "name": "code/fe_v4/res/frag2/pool_cap.npy"
+   },
+   {
+    "bytes": 62531984,
+    "created": "2026-09-26 12:21:55",
+    "name": "code/fe_v4/res/frag2/pool_f1_mass.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-09-26 12:21:54",
+    "name": "code/fe_v4/res/frag2/pool_f1_off.npy"
+   },
+   {
+    "bytes": 1568346,
+    "created": "2026-09-26 12:21:54",
+    "name": "code/fe_v4/res/fragnet/countsA.npz"
+   },
+   {
+    "bytes": 131473600,
+    "created": "2026-09-26 12:21:57",
+    "name": "code/fe_v4/res/fragnet/featB.npz"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-09-26 12:21:54",
+    "name": "code/fe_v4/res/fragnet/rec_aoff.npy"
+   },
+   {
+    "bytes": 66704036,
+    "created": "2026-09-26 12:21:56",
+    "name": "code/fe_v4/res/fragnet/rec_atom.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-09-26 12:21:55",
+    "name": "code/fe_v4/res/fragnet/rec_boff.npy"
+   },
+   {
+    "bytes": 71602625,
+    "created": "2026-09-26 12:21:57",
+    "name": "code/fe_v4/res/fragnet/rec_bond.npy"
+   },
+   {
+    "bytes": 710829,
+    "created": "2026-09-26 12:21:55",
+    "name": "code/fe_v4/res/fragnet/rec_ok.npy"
+   },
+   {
+    "bytes": 9343635,
+    "created": "2026-09-26 12:21:55",
+    "name": "code/fe_v4/res/fragnet/sets.pkl"
+   },
+   {
+    "bytes": 268385,
+    "created": "2026-09-26 12:21:55",
+    "name": "code/fe_v4/res/fragnet/stageA.npz"
+   },
+   {
+    "bytes": 544829,
+    "created": "2026-09-26 12:21:55",
+    "name": "code/fe_v4/res/fragnet/stageB.txt"
+   },
+   {
+    "bytes": 8391,
+    "created": "2026-09-26 12:21:51",
+    "name": "code/fe_v4/v1engine.py"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-09-26 12:21:53",
+    "name": "fe_A.pt"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-09-26 12:21:53",
+    "name": "fe_B.pt"
+   },
+   {
+    "bytes": 486278727,
+    "created": "2026-09-26 12:21:58",
+    "name": "fe_D.pt"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-09-26 12:21:53",
+    "name": "fpnet_0.pt"
+   },
+   {
+    "bytes": 14301548,
+    "created": "2026-09-26 12:21:49",
+    "name": "ranker_v4b.pkl"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 66,
+  "newest_file": "2026-09-26 12:21:58",
+  "subtitle": "",
+  "title": "casmi26-v4b-models",
+  "total_bytes": 1682593139,
+  "used_by_r": true
+ },
+ "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets": {
+  "datasetId": 12249083,
+  "files": [
+   {
+    "bytes": 4656,
+    "created": "2026-10-20 17:24:39",
+    "name": "ATTRIBUTION.md"
+   },
+   {
+    "bytes": 44286,
+    "created": "2026-10-20 17:24:39",
+    "name": "MANIFEST.json"
+   },
+   {
+    "bytes": 8602,
+    "created": "2026-10-20 17:24:39",
+    "name": "README.md"
+   },
+   {
+    "bytes": 1962,
+    "created": "2026-10-20 17:24:39",
+    "name": "SOURCE-LICENSES.md"
+   },
+   {
+    "bytes": 2428,
+    "created": "2026-10-20 17:24:40",
+    "name": "casmi-chebi-lmsd-structures/ATTRIBUTION.md"
+   },
+   {
+    "bytes": 85341539,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi-chebi-lmsd-structures/bio_fp.npy"
+   },
+   {
+    "bytes": 787592,
+    "created": "2026-10-20 17:24:40",
+    "name": "casmi-chebi-lmsd-structures/bio_mass.npy"
+   },
+   {
+    "bytes": 14266637,
+    "created": "2026-10-20 17:24:40",
+    "name": "casmi-chebi-lmsd-structures/bio_meta.pkl"
+   },
+   {
+    "bytes": 5407545,
+    "created": "2026-10-20 17:24:40",
+    "name": "casmi-chebi-lmsd-structures/bio_structures.parquet"
+   },
+   {
+    "bytes": 608,
+    "created": "2026-10-20 17:24:40",
+    "name": "casmi-chebi-lmsd-structures/stats.json"
+   },
+   {
+    "bytes": 144110255,
+    "created": "2026-10-20 17:24:52",
+    "name": "casmi26-fp-models-v2/fp_merged_m1.pt"
+   },
+   {
+    "bytes": 144110255,
+    "created": "2026-10-20 17:24:50",
+    "name": "casmi26-fp-models-v2/fp_single_s2.pt"
+   },
+   {
+    "bytes": 198791233,
+    "created": "2026-10-20 17:24:52",
+    "name": "casmi26-fpnet-full1/fpnet_full1.pt"
+   },
+   {
+    "bytes": 1489,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-glacier/LICENSE-NOTICE.txt"
+   },
+   {
+    "bytes": 6286,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-glacier/MANIFEST.json"
+   },
+   {
+    "bytes": 2423,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-glacier/README.md"
+   },
+   {
+    "bytes": 60531887,
+    "created": "2026-10-20 17:24:47",
+    "name": "casmi26-glacier/ckpt/glacier.pt"
+   },
+   {
+    "bytes": 7533,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-glacier/gl_fuse.py"
+   },
+   {
+    "bytes": 39880,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-glacier/gl_runner.py"
+   },
+   {
+    "bytes": 3656,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/LinSATNet/__init__.py"
+   },
+   {
+    "bytes": 10029,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/dgl/__init__.py"
+   },
+   {
+    "bytes": 36,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/dgl/backend/__init__.py"
+   },
+   {
+    "bytes": 964,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/dgl/backend/pytorch.py"
+   },
+   {
+    "bytes": 1803,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/dgl/function.py"
+   },
+   {
+    "bytes": 1958,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/dgl/nn/__init__.py"
+   },
+   {
+    "bytes": 3120,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/shim/torch_scatter/__init__.py"
+   },
+   {
+    "bytes": 1092,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/LICENSE"
+   },
+   {
+    "bytes": 266,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/__init__.py"
+   },
+   {
+    "bytes": 381,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/__init__.py"
+   },
+   {
+    "bytes": 26034,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/chem_utils.py"
+   },
+   {
+    "bytes": 3478,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/denoising_utils.py"
+   },
+   {
+    "bytes": 1649,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/fingerprint.py"
+   },
+   {
+    "bytes": 96988,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/misc_utils.py"
+   },
+   {
+    "bytes": 13635,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/parallel_utils.py"
+   },
+   {
+    "bytes": 2676,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/common/splitter.py"
+   },
+   {
+    "bytes": 46377,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/glacier/dataset.py"
+   },
+   {
+    "bytes": 76110,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/glacier/joint_model.py"
+   },
+   {
+    "bytes": 351,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/graphormer/__init__.py"
+   },
+   {
+    "bytes": 6925,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/graphormer/graphormer_graph_encoder.py"
+   },
+   {
+    "bytes": 3593,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/graphormer/graphormer_graph_encoder_layer.py"
+   },
+   {
+    "bytes": 5937,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/graphormer/graphormer_layers.py"
+   },
+   {
+    "bytes": 2404,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/graphormer/multihead_attention.py"
+   },
+   {
+    "bytes": 36155,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/iceberg/dag_data.py"
+   },
+   {
+    "bytes": 9359,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/iceberg/graph_mutate.py"
+   },
+   {
+    "bytes": 28327,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/magma/fragmentation.py"
+   },
+   {
+    "bytes": 378,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/__init__.py"
+   },
+   {
+    "bytes": 18955,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/dgl_graph_ops.py"
+   },
+   {
+    "bytes": 23408,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/dgl_modules.py"
+   },
+   {
+    "bytes": 10681,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/form_embedder.py"
+   },
+   {
+    "bytes": 10573,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/mol_graph.py"
+   },
+   {
+    "bytes": 41337,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/nn_utils.py"
+   },
+   {
+    "bytes": 30192,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-glacier/src/ms_pred/nn_utils/transformer_layer.py"
+   },
+   {
+    "bytes": 1003,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/LICENSE-NOTICE.txt"
+   },
+   {
+    "bytes": 6163,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/MANIFEST.json"
+   },
+   {
+    "bytes": 3879,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/README.md"
+   },
+   {
+    "bytes": 14561244,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/ckpt/gen.pt"
+   },
+   {
+    "bytes": 13793037,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/ckpt/inten.pt"
+   },
+   {
+    "bytes": 8349,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/fuse.py"
+   },
+   {
+    "bytes": 31551,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/ice_runner.py"
+   },
+   {
+    "bytes": 10029,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/shim/dgl/__init__.py"
+   },
+   {
+    "bytes": 36,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/shim/dgl/backend/__init__.py"
+   },
+   {
+    "bytes": 964,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/shim/dgl/backend/pytorch.py"
+   },
+   {
+    "bytes": 1803,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/shim/dgl/function.py"
+   },
+   {
+    "bytes": 1958,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/shim/dgl/nn/__init__.py"
+   },
+   {
+    "bytes": 3120,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/shim/torch_scatter/__init__.py"
+   },
+   {
+    "bytes": 1092,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/LICENSE"
+   },
+   {
+    "bytes": 266,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/__init__.py"
+   },
+   {
+    "bytes": 381,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/__init__.py"
+   },
+   {
+    "bytes": 26034,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/chem_utils.py"
+   },
+   {
+    "bytes": 3478,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/denoising_utils.py"
+   },
+   {
+    "bytes": 1649,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/fingerprint.py"
+   },
+   {
+    "bytes": 96988,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/misc_utils.py"
+   },
+   {
+    "bytes": 13635,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/parallel_utils.py"
+   },
+   {
+    "bytes": 2676,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/common/splitter.py"
+   },
+   {
+    "bytes": 36155,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/iceberg/dag_data.py"
+   },
+   {
+    "bytes": 34864,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/iceberg/gen_model.py"
+   },
+   {
+    "bytes": 34601,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/iceberg/inten_model.py"
+   },
+   {
+    "bytes": 7968,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/iceberg/joint_model.py"
+   },
+   {
+    "bytes": 28327,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/magma/fragmentation.py"
+   },
+   {
+    "bytes": 23083,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/magma/run_magma.py"
+   },
+   {
+    "bytes": 378,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/__init__.py"
+   },
+   {
+    "bytes": 18955,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/dgl_graph_ops.py"
+   },
+   {
+    "bytes": 23408,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/dgl_modules.py"
+   },
+   {
+    "bytes": 10681,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/form_embedder.py"
+   },
+   {
+    "bytes": 10573,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/mol_graph.py"
+   },
+   {
+    "bytes": 41337,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/nn_utils.py"
+   },
+   {
+    "bytes": 30192,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-iceberg/src/ms_pred/nn_utils/transformer_layer.py"
+   },
+   {
+    "bytes": 65638,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/wheels/einops-0.8.2-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 31906,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/wheels/lightning_utilities-0.15.3-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 853045,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/wheels/pytorch_lightning-2.6.6-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 36119142,
+    "created": "2026-10-20 17:24:45",
+    "name": "casmi26-iceberg/wheels/rdkit-2025.3.6-cp312-cp312-manylinux_2_28_x86_64.whl.ice"
+   },
+   {
+    "bytes": 983384,
+    "created": "2026-10-20 17:24:44",
+    "name": "casmi26-iceberg/wheels/torchmetrics-1.9.0-py3-none-any.whl.ice"
+   },
+   {
+    "bytes": 920,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-pubchemlite-cc0-candidate-fingerprints/MANIFEST.json"
+   },
+   {
+    "bytes": 334454048,
+    "created": "2026-10-20 17:24:56",
+    "name": "casmi26-pubchemlite-cc0-candidate-fingerprints/pubchemlite_fp.npy"
+   },
+   {
+    "bytes": 3086208,
+    "created": "2026-10-20 17:24:48",
+    "name": "casmi26-pubchemlite-cc0-candidate-fingerprints/pubchemlite_mass.npy"
+   },
+   {
+    "bytes": 23642096,
+    "created": "2026-10-20 17:24:49",
+    "name": "casmi26-pubchemlite-cc0-candidate-fingerprints/pubchemlite_meta.pkl"
+   },
+   {
+    "bytes": 9553020,
+    "created": "2026-10-20 17:24:43",
+    "name": "casmi26-ranker-features/rank_train.npz"
+   },
+   {
+    "bytes": 1879,
+    "created": "2026-10-20 17:24:47",
+    "name": "casmi26-simulated-ranker-rows/README.md"
+   },
+   {
+    "bytes": 144111564,
+    "created": "2026-10-20 17:24:50",
+    "name": "casmi26-simulated-ranker-rows/ours_fpnet_merged_26k.pt"
+   },
+   {
+    "bytes": 144111657,
+    "created": "2026-10-20 17:24:54",
+    "name": "casmi26-simulated-ranker-rows/ours_fpnet_single_16k.pt"
+   },
+   {
+    "bytes": 25439306,
+    "created": "2026-10-20 17:24:49",
+    "name": "casmi26-simulated-ranker-rows/sim_rank_rows_fp16k.npz"
+   },
+   {
+    "bytes": 25437252,
+    "created": "2026-10-20 17:24:48",
+    "name": "casmi26-simulated-ranker-rows/sim_rank_rows_fppair.npz"
+   },
+   {
+    "bytes": 26872207,
+    "created": "2026-10-20 17:24:52",
+    "name": "casmi26-simulated-ranker-rows/sim_rank_rows_nofp.npz"
+   },
+   {
+    "bytes": 41032,
+    "created": "2026-10-20 17:24:50",
+    "name": "casmi26-v2-pool/fp_bits.npy"
+   },
+   {
+    "bytes": 908986707,
+    "created": "2026-10-20 17:25:36",
+    "name": "casmi26-v2-pool/pool_fp.npy"
+   },
+   {
+    "bytes": 357116708,
+    "created": "2026-10-20 17:25:06",
+    "name": "casmi26-v2-pool/pool_frag_mass.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-10-20 17:24:56",
+    "name": "casmi26-v2-pool/pool_frag_off.npy"
+   },
+   {
+    "bytes": 36692358,
+    "created": "2026-10-20 17:24:52",
+    "name": "casmi26-v2-pool/pool_meta.parquet"
+   },
+   {
+    "bytes": 352761118,
+    "created": "2026-10-20 17:25:29",
+    "name": "casmi26-v2-pool/train_fp_sel.npy"
+   },
+   {
+    "bytes": 23306834,
+    "created": "2026-10-20 17:24:57",
+    "name": "casmi26-v2-pool/train_structs.parquet"
+   },
+   {
+    "bytes": 0,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/__init__.py"
+   },
+   {
+    "bytes": 4979,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/build.py"
+   },
+   {
+    "bytes": 12328,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/chem.py"
+   },
+   {
+    "bytes": 6929,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/derive.py"
+   },
+   {
+    "bytes": 26449,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/engine.py"
+   },
+   {
+    "bytes": 9551,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/fpnet.py"
+   },
+   {
+    "bytes": 11172,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/frag.py"
+   },
+   {
+    "bytes": 2850,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/graphs.py"
+   },
+   {
+    "bytes": 7577,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/library.py"
+   },
+   {
+    "bytes": 2370,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/pool.py"
+   },
+   {
+    "bytes": 4189,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/ranker.py"
+   },
+   {
+    "bytes": 10057,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/spectra.py"
+   },
+   {
+    "bytes": 2791,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/structs.py"
+   },
+   {
+    "bytes": 9425,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/traindata.py"
+   },
+   {
+    "bytes": 6938,
+    "created": "2026-10-20 17:24:58",
+    "name": "casmi26-v3-models/code/casmi/xenc.py"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-10-20 17:25:03",
+    "name": "casmi26-v3-models/fpnet_0.pt"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-10-20 17:24:59",
+    "name": "casmi26-v3-models/fpnet_1.pt"
+   },
+   {
+    "bytes": 14162986,
+    "created": "2026-10-20 17:24:59",
+    "name": "casmi26-v3-models/ranker_0.pkl"
+   },
+   {
+    "bytes": 1363,
+    "created": "2026-10-20 17:25:00",
+    "name": "casmi26-v4b-models/LICENSE-NOTICE.txt"
+   },
+   {
+    "bytes": 9209,
+    "created": "2026-10-20 17:24:55",
+    "name": "casmi26-v4b-models/MANIFEST.json"
+   },
+   {
+    "bytes": 0,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/__init__.py"
+   },
+   {
+    "bytes": 4979,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/build.py"
+   },
+   {
+    "bytes": 12328,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/chem.py"
+   },
+   {
+    "bytes": 6929,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/derive.py"
+   },
+   {
+    "bytes": 32798,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/dreams_model.py"
+   },
+   {
+    "bytes": 26449,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/engine.py"
+   },
+   {
+    "bytes": 9551,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/fpnet.py"
+   },
+   {
+    "bytes": 14661,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/fpnet6.py"
+   },
+   {
+    "bytes": 11172,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/frag.py"
+   },
+   {
+    "bytes": 2850,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/graphs.py"
+   },
+   {
+    "bytes": 7577,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/library.py"
+   },
+   {
+    "bytes": 2370,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/pool.py"
+   },
+   {
+    "bytes": 4189,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/ranker.py"
+   },
+   {
+    "bytes": 10057,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/spectra.py"
+   },
+   {
+    "bytes": 2791,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/structs.py"
+   },
+   {
+    "bytes": 9425,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/traindata.py"
+   },
+   {
+    "bytes": 6938,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/casmi/xenc.py"
+   },
+   {
+    "bytes": 6158,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/chemfeat.py"
+   },
+   {
+    "bytes": 20737,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/ctxlib.py"
+   },
+   {
+    "bytes": 8635,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/derive6.py"
+   },
+   {
+    "bytes": 0,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/fams/__init__.py"
+   },
+   {
+    "bytes": 30583,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/fams/analog_struct.py"
+   },
+   {
+    "bytes": 29276,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/fams/derivation.py"
+   },
+   {
+    "bytes": 29368,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/fams/frag2.py"
+   },
+   {
+    "bytes": 46806,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/fams/fragnet.py"
+   },
+   {
+    "bytes": 3492,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/fams/model_views.py"
+   },
+   {
+    "bytes": 6766,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/fragcaps.py"
+   },
+   {
+    "bytes": 4338,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/hooks_v1.py"
+   },
+   {
+    "bytes": 19703633,
+    "created": "2026-10-20 17:25:22",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_coresmi_buf.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-10-20 17:25:21",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_coresmi_off.npy"
+   },
+   {
+    "bytes": 35033614,
+    "created": "2026-10-20 17:25:21",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_elsmi_buf.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-10-20 17:25:22",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_elsmi_off.npy"
+   },
+   {
+    "bytes": 14214148,
+    "created": "2026-10-20 17:25:23",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_fvec.npy"
+   },
+   {
+    "bytes": 45484992,
+    "created": "2026-10-20 17:25:22",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_hash.npy"
+   },
+   {
+    "bytes": 11371344,
+    "created": "2026-10-20 17:25:20",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/pool_num.npy"
+   },
+   {
+    "bytes": 6940196,
+    "created": "2026-10-20 17:25:22",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_coresmi_buf.npy"
+   },
+   {
+    "bytes": 2206616,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_coresmi_off.npy"
+   },
+   {
+    "bytes": 10880676,
+    "created": "2026-10-20 17:25:23",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_elsmi_buf.npy"
+   },
+   {
+    "bytes": 2206616,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_elsmi_off.npy"
+   },
+   {
+    "bytes": 5516328,
+    "created": "2026-10-20 17:25:21",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_fvec.npy"
+   },
+   {
+    "bytes": 17651968,
+    "created": "2026-10-20 17:25:23",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_hash.npy"
+   },
+   {
+    "bytes": 4413088,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/res/analog_struct/train_num.npy"
+   },
+   {
+    "bytes": 98158,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/res/derivation/parity_fixture.pkl"
+   },
+   {
+    "bytes": 20738118,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/res/derivation/prior_tables.pkl"
+   },
+   {
+    "bytes": 149,
+    "created": "2026-10-20 17:25:26",
+    "name": "casmi26-v4b-models/code/fe_v4/res/frag2/caps.txt"
+   },
+   {
+    "bytes": 15635550,
+    "created": "2026-10-20 17:25:27",
+    "name": "casmi26-v4b-models/code/fe_v4/res/frag2/pool_cap.npy"
+   },
+   {
+    "bytes": 62531984,
+    "created": "2026-10-20 17:25:29",
+    "name": "casmi26-v4b-models/code/fe_v4/res/frag2/pool_f1_mass.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-10-20 17:25:26",
+    "name": "casmi26-v4b-models/code/fe_v4/res/frag2/pool_f1_off.npy"
+   },
+   {
+    "bytes": 1568346,
+    "created": "2026-10-20 17:25:26",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/countsA.npz"
+   },
+   {
+    "bytes": 131473600,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/featB.npz"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-10-20 17:25:26",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_aoff.npy"
+   },
+   {
+    "bytes": 66704036,
+    "created": "2026-10-20 17:25:26",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_atom.npy"
+   },
+   {
+    "bytes": 5685744,
+    "created": "2026-10-20 17:25:26",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_boff.npy"
+   },
+   {
+    "bytes": 71602625,
+    "created": "2026-10-20 17:25:28",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_bond.npy"
+   },
+   {
+    "bytes": 710829,
+    "created": "2026-10-20 17:25:25",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_ok.npy"
+   },
+   {
+    "bytes": 9343635,
+    "created": "2026-10-20 17:25:24",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/sets.pkl"
+   },
+   {
+    "bytes": 268385,
+    "created": "2026-10-20 17:25:25",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/stageA.npz"
+   },
+   {
+    "bytes": 544829,
+    "created": "2026-10-20 17:25:24",
+    "name": "casmi26-v4b-models/code/fe_v4/res/fragnet/stageB.txt"
+   },
+   {
+    "bytes": 8391,
+    "created": "2026-10-20 17:25:19",
+    "name": "casmi26-v4b-models/code/fe_v4/v1engine.py"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-10-20 17:25:13",
+    "name": "casmi26-v4b-models/fe_A.pt"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-10-20 17:25:08",
+    "name": "casmi26-v4b-models/fe_B.pt"
+   },
+   {
+    "bytes": 486278727,
+    "created": "2026-10-20 17:25:31",
+    "name": "casmi26-v4b-models/fe_D.pt"
+   },
+   {
+    "bytes": 198790165,
+    "created": "2026-10-20 17:25:04",
+    "name": "casmi26-v4b-models/fpnet_0.pt"
+   },
+   {
+    "bytes": 14301548,
+    "created": "2026-10-20 17:25:00",
+    "name": "casmi26-v4b-models/ranker_v4b.pkl"
+   },
+   {
+    "bytes": 54399176,
+    "created": "2026-10-20 17:24:57",
+    "name": "chebi-lipidmaps-casmi26/bio_fp.npy"
+   },
+   {
+    "bytes": 502080,
+    "created": "2026-10-20 17:24:55",
+    "name": "chebi-lipidmaps-casmi26/bio_mass.npy"
+   },
+   {
+    "bytes": 5545993,
+    "created": "2026-10-20 17:24:55",
+    "name": "chebi-lipidmaps-casmi26/bio_meta.pkl"
+   },
+   {
+    "bytes": 378349391,
+    "created": "2026-10-20 17:25:11",
+    "name": "coconut-casmi26-candidates/coco_fp.npy"
+   },
+   {
+    "bytes": 3491240,
+    "created": "2026-10-20 17:24:56",
+    "name": "coconut-casmi26-candidates/coco_mass.npy"
+   },
+   {
+    "bytes": 41450156,
+    "created": "2026-10-20 17:24:57",
+    "name": "coconut-casmi26-candidates/coco_meta.pkl"
+   }
+  ],
+  "license": [
+   "CC-BY-NC-SA-4.0"
+  ],
+  "n_files": 200,
+  "newest_file": "2026-10-20 17:25:36",
+  "subtitle": "FPNet, LightGBM, ICEBERG, GLACIER, DreaMS weights and candidate sets, credited",
+  "title": "CASMI26 Public Models and Candidate Sets",
+  "total_bytes": 5720401649,
+  "used_by_r": false
+ },
+ "dmitriigluzdov/casmi26-fold-safe-fpnet": {
+  "datasetId": 12294307,
+  "files": [
+   {
+    "bytes": 3117,
+    "created": "2026-10-21 14:41:38",
+    "name": "FILE_DESCRIPTIONS.json"
+   },
+   {
+    "bytes": 17997,
+    "created": "2026-10-21 14:41:38",
+    "name": "FILE_DESCRIPTIONS_FIVEFOLD.json"
+   },
+   {
+    "bytes": 11755,
+    "created": "2026-10-21 14:41:38",
+    "name": "FIVEFOLD_VALIDATION.json"
+   },
+   {
+    "bytes": 5578,
+    "created": "2026-10-21 14:41:38",
+    "name": "MANIFEST_20261019.json"
+   },
+   {
+    "bytes": 9013,
+    "created": "2026-10-21 14:41:38",
+    "name": "MANIFEST_FIVEFOLD.json"
+   },
+   {
+    "bytes": 910,
+    "created": "2026-10-21 14:41:38",
+    "name": "MODEL_INPUTS.json"
+   },
+   {
+    "bytes": 12718,
+    "created": "2026-10-21 14:41:38",
+    "name": "PANEL_REPLAY_PUBLIC.json"
+   },
+   {
+    "bytes": 6597,
+    "created": "2026-10-21 14:41:38",
+    "name": "README.md"
+   },
+   {
+    "bytes": 4890,
+    "created": "2026-10-21 14:41:38",
+    "name": "SHA256SUMS_FIVEFOLD.txt"
+   },
+   {
+    "bytes": 1351,
+    "created": "2026-10-21 14:41:38",
+    "name": "SOURCE_CHECK_20261019.md"
+   },
+   {
+    "bytes": 1337,
+    "created": "2026-10-21 14:41:38",
+    "name": "SPLIT_AUDIT.json"
+   },
+   {
+    "bytes": 2245,
+    "created": "2026-10-21 14:41:38",
+    "name": "VALIDATION_20261019.json"
+   },
+   {
+    "bytes": 3346,
+    "created": "2026-10-21 14:41:38",
+    "name": "audit_public_split.py"
+   },
+   {
+    "bytes": 116402,
+    "created": "2026-10-21 14:41:38",
+    "name": "check_inputs_fold0.json"
+   },
+   {
+    "bytes": 113100,
+    "created": "2026-10-21 14:41:38",
+    "name": "check_inputs_fold1.json"
+   },
+   {
+    "bytes": 114814,
+    "created": "2026-10-21 14:41:38",
+    "name": "check_inputs_fold2.json"
+   },
+   {
+    "bytes": 114520,
+    "created": "2026-10-21 14:41:38",
+    "name": "check_inputs_fold3.json"
+   },
+   {
+    "bytes": 113878,
+    "created": "2026-10-21 14:41:38",
+    "name": "check_inputs_fold4.json"
+   },
+   {
+    "bytes": 3791,
+    "created": "2026-10-21 14:41:38",
+    "name": "eval_ckpt.py"
+   },
+   {
+    "bytes": 6806,
+    "created": "2026-10-21 14:41:38",
+    "name": "eval_prior.py"
+   },
+   {
+    "bytes": 552,
+    "created": "2026-10-21 14:41:38",
+    "name": "fivefold_retrieval_fold0.json"
+   },
+   {
+    "bytes": 523,
+    "created": "2026-10-21 14:41:38",
+    "name": "fivefold_retrieval_fold1.json"
+   },
+   {
+    "bytes": 548,
+    "created": "2026-10-21 14:41:38",
+    "name": "fivefold_retrieval_fold2.json"
+   },
+   {
+    "bytes": 534,
+    "created": "2026-10-21 14:41:38",
+    "name": "fivefold_retrieval_fold3.json"
+   },
+   {
+    "bytes": 535,
+    "created": "2026-10-21 14:41:38",
+    "name": "fivefold_retrieval_fold4.json"
+   },
+   {
+    "bytes": 10041,
+    "created": "2026-10-21 14:41:38",
+    "name": "fold0_history.json"
+   },
+   {
+    "bytes": 9991,
+    "created": "2026-10-21 14:41:38",
+    "name": "fold1_history.json"
+   },
+   {
+    "bytes": 10140,
+    "created": "2026-10-21 14:41:38",
+    "name": "fold2_history.json"
+   },
+   {
+    "bytes": 10013,
+    "created": "2026-10-21 14:41:38",
+    "name": "fold3_history.json"
+   },
+   {
+    "bytes": 9970,
+    "created": "2026-10-21 14:41:38",
+    "name": "fold4_history.json"
+   },
+   {
+    "bytes": 41032,
+    "created": "2026-10-21 14:41:38",
+    "name": "fp_bits.npy"
+   },
+   {
+    "bytes": 198789484,
+    "created": "2026-10-21 14:41:41",
+    "name": "fpnet_fold0.pt"
+   },
+   {
+    "bytes": 198791276,
+    "created": "2026-10-21 14:41:41",
+    "name": "fpnet_fold1.pt"
+   },
+   {
+    "bytes": 198791276,
+    "created": "2026-10-21 14:41:41",
+    "name": "fpnet_fold2.pt"
+   },
+   {
+    "bytes": 198791276,
+    "created": "2026-10-21 14:41:41",
+    "name": "fpnet_fold3.pt"
+   },
+   {
+    "bytes": 198791276,
+    "created": "2026-10-21 14:41:42",
+    "name": "fpnet_fold4.pt"
+   },
+   {
+    "bytes": 365797,
+    "created": "2026-10-21 14:41:38",
+    "name": "gate_diagnostics.csv"
+   },
+   {
+    "bytes": 41499,
+    "created": "2026-10-21 14:41:38",
+    "name": "identity_audit.json"
+   },
+   {
+    "bytes": 144245,
+    "created": "2026-10-21 14:41:38",
+    "name": "input_subgroup_diagnostics_fold0.csv"
+   },
+   {
+    "bytes": 140202,
+    "created": "2026-10-21 14:41:39",
+    "name": "input_subgroup_diagnostics_fold1.csv"
+   },
+   {
+    "bytes": 143247,
+    "created": "2026-10-21 14:41:39",
+    "name": "input_subgroup_diagnostics_fold2.csv"
+   },
+   {
+    "bytes": 142695,
+    "created": "2026-10-21 14:41:39",
+    "name": "input_subgroup_diagnostics_fold3.csv"
+   },
+   {
+    "bytes": 141887,
+    "created": "2026-10-21 14:41:39",
+    "name": "input_subgroup_diagnostics_fold4.csv"
+   },
+   {
+    "bytes": 1438,
+    "created": "2026-10-21 14:41:38",
+    "name": "make_split.py"
+   },
+   {
+    "bytes": 23269,
+    "created": "2026-10-21 14:41:39",
+    "name": "panel.parquet"
+   },
+   {
+    "bytes": 270090,
+    "created": "2026-10-21 14:41:39",
+    "name": "panel_fpnet_per_molecule.csv"
+   },
+   {
+    "bytes": 51937874,
+    "created": "2026-10-21 14:41:40",
+    "name": "panel_fpnet_scores.parquet"
+   },
+   {
+    "bytes": 20466740,
+    "created": "2026-10-21 14:41:38",
+    "name": "panel_logits.npz"
+   },
+   {
+    "bytes": 926118,
+    "created": "2026-10-21 14:41:39",
+    "name": "panel_metric_identities.parquet"
+   },
+   {
+    "bytes": 581,
+    "created": "2026-10-21 14:41:38",
+    "name": "results_eval_fold0.json"
+   },
+   {
+    "bytes": 577,
+    "created": "2026-10-21 14:41:38",
+    "name": "results_eval_public_A.json"
+   },
+   {
+    "bytes": 9194,
+    "created": "2026-10-21 14:41:38",
+    "name": "results_prior_fold0.json"
+   },
+   {
+    "bytes": 2204455,
+    "created": "2026-10-21 14:41:39",
+    "name": "split.parquet"
+   },
+   {
+    "bytes": 2015,
+    "created": "2026-10-21 14:41:38",
+    "name": "summarize_panel_fpnet.py"
+   },
+   {
+    "bytes": 12969,
+    "created": "2026-10-21 14:41:38",
+    "name": "train_fivefold.py"
+   },
+   {
+    "bytes": 53968,
+    "created": "2026-10-21 14:41:38",
+    "name": "train_fold0.log"
+   },
+   {
+    "bytes": 9744,
+    "created": "2026-10-21 14:41:38",
+    "name": "train_fpnet.py"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 57,
+  "newest_file": "2026-10-21 14:41:42",
+  "subtitle": "Five FPNet checkpoints, each trained without one identity fold",
+  "title": "CASMI26 Fold-Safe FPNet: Training and Checkpoints",
+  "total_bytes": 1071751236,
+  "used_by_r": false
+ },
+ "dmitriigluzdov/casmi26-pubchem-popularity-prior": {
+  "datasetId": 12284543,
+  "files": [
+   {
+    "bytes": 1077,
+    "created": "2026-10-20 18:37:43",
+    "name": "ATTRIBUTION.md"
+   },
+   {
+    "bytes": 3291,
+    "created": "2026-10-20 18:37:43",
+    "name": "BENCHMARK_EXTRAS.csv"
+   },
+   {
+    "bytes": 3140,
+    "created": "2026-10-20 18:37:43",
+    "name": "BENCHMARK_EXTRAS_METHOD.json"
+   },
+   {
+    "bytes": 2667,
+    "created": "2026-10-20 18:37:43",
+    "name": "BENCHMARK_METHOD.json"
+   },
+   {
+    "bytes": 14461,
+    "created": "2026-10-20 18:37:43",
+    "name": "BENCHMARK_SOURCES.csv"
+   },
+   {
+    "bytes": 1069,
+    "created": "2026-10-20 18:37:43",
+    "name": "COVERAGE_SOURCES.json"
+   },
+   {
+    "bytes": 14388,
+    "created": "2026-10-20 18:37:43",
+    "name": "FILE_DESCRIPTIONS.json"
+   },
+   {
+    "bytes": 1216,
+    "created": "2026-10-20 18:37:43",
+    "name": "FORMULA_COUNTS.json"
+   },
+   {
+    "bytes": 1401,
+    "created": "2026-10-20 18:37:43",
+    "name": "FORMULA_JOINS.json"
+   },
+   {
+    "bytes": 8258,
+    "created": "2026-10-20 18:37:43",
+    "name": "GROWTH_INPUTS.json"
+   },
+   {
+    "bytes": 6352,
+    "created": "2026-10-20 18:37:43",
+    "name": "GROWTH_MANIFEST.json"
+   },
+   {
+    "bytes": 1750,
+    "created": "2026-10-20 18:37:43",
+    "name": "GROWTH_README.md"
+   },
+   {
+    "bytes": 1397,
+    "created": "2026-10-20 18:37:43",
+    "name": "JOIN_NOTES.json"
+   },
+   {
+    "bytes": 14743,
+    "created": "2026-10-20 18:37:43",
+    "name": "LOTUS_REFRESH.json"
+   },
+   {
+    "bytes": 894,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST.json"
+   },
+   {
+    "bytes": 13125,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_20261019.json"
+   },
+   {
+    "bytes": 2274,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_20261019_2.json"
+   },
+   {
+    "bytes": 3384,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_20261020.json"
+   },
+   {
+    "bytes": 1789,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_ANNOTATIONS.json"
+   },
+   {
+    "bytes": 1581,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_DELTA.json"
+   },
+   {
+    "bytes": 3596,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_LOTUS2026.json"
+   },
+   {
+    "bytes": 9614,
+    "created": "2026-10-20 18:37:43",
+    "name": "MANIFEST_SOURCES.json"
+   },
+   {
+    "bytes": 3370,
+    "created": "2026-10-20 18:37:43",
+    "name": "PUBCHEM_EXTRAS.json"
+   },
+   {
+    "bytes": 11230,
+    "created": "2026-10-20 18:37:43",
+    "name": "README.md"
+   },
+   {
+    "bytes": 1268,
+    "created": "2026-10-20 18:37:43",
+    "name": "REPORT.json"
+   },
+   {
+    "bytes": 108529,
+    "created": "2026-10-20 18:37:43",
+    "name": "SOURCE_CATALOGUE.csv"
+   },
+   {
+    "bytes": 1351,
+    "created": "2026-10-20 18:37:43",
+    "name": "SOURCE_CHECK_20261019.md"
+   },
+   {
+    "bytes": 87779,
+    "created": "2026-10-20 18:37:43",
+    "name": "SOURCE_GROUPS.csv"
+   },
+   {
+    "bytes": 1398,
+    "created": "2026-10-20 18:37:43",
+    "name": "SOURCE_GROUPS_SUMMARY.json"
+   },
+   {
+    "bytes": 41842,
+    "created": "2026-10-20 18:37:43",
+    "name": "SOURCE_GROUP_STATUS.csv"
+   },
+   {
+    "bytes": 48280,
+    "created": "2026-10-20 18:37:43",
+    "name": "SOURCE_INVENTORY.csv"
+   },
+   {
+    "bytes": 39742,
+    "created": "2026-10-20 18:37:43",
+    "name": "TECHNICAL_NOTES.md"
+   },
+   {
+    "bytes": 2248,
+    "created": "2026-10-20 18:37:43",
+    "name": "VALIDATION_20261019.json"
+   },
+   {
+    "bytes": 830,
+    "created": "2026-10-20 18:37:43",
+    "name": "VALIDATION_SOURCES.json"
+   },
+   {
+    "bytes": 2189,
+    "created": "2026-10-20 18:37:43",
+    "name": "VISIBLE_WINDOW_COVERAGE.json"
+   },
+   {
+    "bytes": 1178,
+    "created": "2026-10-20 18:37:43",
+    "name": "aligned_public_priors.py"
+   },
+   {
+    "bytes": 10588,
+    "created": "2026-10-20 18:37:43",
+    "name": "build_annot.py"
+   },
+   {
+    "bytes": 4318,
+    "created": "2026-10-20 18:37:43",
+    "name": "build_delta.py"
+   },
+   {
+    "bytes": 12053,
+    "created": "2026-10-20 18:37:43",
+    "name": "build_pop.py"
+   },
+   {
+    "bytes": 14959,
+    "created": "2026-10-20 18:37:43",
+    "name": "build_sources.py"
+   },
+   {
+    "bytes": 847004040,
+    "created": "2026-10-20 18:39:08",
+    "name": "casmi26-pubchem-tier/pc_mass.npy"
+   },
+   {
+    "bytes": 847004048,
+    "created": "2026-10-20 18:39:08",
+    "name": "casmi26-pubchem-tier/pc_off.npy"
+   },
+   {
+    "bytes": 5520120190,
+    "created": "2026-10-20 18:40:55",
+    "name": "casmi26-pubchem-tier/pc_smiles.npy"
+   },
+   {
+    "bytes": 355,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_meta.json"
+   },
+   {
+    "bytes": 145340,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_cid.npy"
+   },
+   {
+    "bytes": 508370,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_ik14.npy"
+   },
+   {
+    "bytes": 145340,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_lotus_refs.npy"
+   },
+   {
+    "bytes": 72734,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_lpmid.npy"
+   },
+   {
+    "bytes": 72734,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_lsid.npy"
+   },
+   {
+    "bytes": 72734,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_lsynonyms.npy"
+   },
+   {
+    "bytes": 290552,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_mass.npy"
+   },
+   {
+    "bytes": 36431,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_np.npy"
+   },
+   {
+    "bytes": 290560,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_off.npy"
+   },
+   {
+    "bytes": 2320603,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_smiles.npy"
+   },
+   {
+    "bytes": 72734,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_src_mask.npy"
+   },
+   {
+    "bytes": 36431,
+    "created": "2026-10-20 18:37:43",
+    "name": "delta_pc_src_observed.npy"
+   },
+   {
+    "bytes": 4058259,
+    "created": "2026-10-20 18:37:54",
+    "name": "delta_pubchem_tier.csv"
+   },
+   {
+    "bytes": 3195,
+    "created": "2026-10-20 18:37:43",
+    "name": "download_sources.py"
+   },
+   {
+    "bytes": 9490,
+    "created": "2026-10-20 18:37:43",
+    "name": "evaluate_sources.py"
+   },
+   {
+    "bytes": 149570,
+    "created": "2026-10-20 18:37:54",
+    "name": "formula_failures.parquet"
+   },
+   {
+    "bytes": 44836,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_cid.npy"
+   },
+   {
+    "bytes": 156606,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_ik14.npy"
+   },
+   {
+    "bytes": 44836,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_lotus_refs.npy"
+   },
+   {
+    "bytes": 22482,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_lpmid.npy"
+   },
+   {
+    "bytes": 22482,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_lsid.npy"
+   },
+   {
+    "bytes": 22482,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_lsynonyms.npy"
+   },
+   {
+    "bytes": 89544,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_mass.npy"
+   },
+   {
+    "bytes": 11305,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_np.npy"
+   },
+   {
+    "bytes": 89552,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_off.npy"
+   },
+   {
+    "bytes": 559296,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_smiles.npy"
+   },
+   {
+    "bytes": 22482,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_src_mask.npy"
+   },
+   {
+    "bytes": 11305,
+    "created": "2026-10-20 18:37:43",
+    "name": "growth_pc_src_observed.npy"
+   },
+   {
+    "bytes": 2040254,
+    "created": "2026-10-20 18:37:54",
+    "name": "growth_pubchem_tier.csv"
+   },
+   {
+    "bytes": 3564,
+    "created": "2026-10-20 18:37:43",
+    "name": "make_preview.py"
+   },
+   {
+    "bytes": 5262,
+    "created": "2026-10-20 18:37:43",
+    "name": "make_source_groups.py"
+   },
+   {
+    "bytes": 423502084,
+    "created": "2026-10-20 18:37:50",
+    "name": "pc_cid.npy"
+   },
+   {
+    "bytes": 1037228,
+    "created": "2026-10-20 18:37:43",
+    "name": "pc_different_parent_rows.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:46",
+    "name": "pc_formula_isomers.npy"
+   },
+   {
+    "bytes": 1482256974,
+    "created": "2026-10-20 18:38:07",
+    "name": "pc_ik14.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:46",
+    "name": "pc_lmesh.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:46",
+    "name": "pc_lotus_refs.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:47",
+    "name": "pc_lpatent.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:46",
+    "name": "pc_lpmid.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:47",
+    "name": "pc_lsid.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:46",
+    "name": "pc_lsynonyms.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:47",
+    "name": "pc_n_depositors.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:47",
+    "name": "pc_n_vendors.npy"
+   },
+   {
+    "bytes": 105875617,
+    "created": "2026-10-20 18:37:44",
+    "name": "pc_np.npy"
+   },
+   {
+    "bytes": 211751106,
+    "created": "2026-10-20 18:37:47",
+    "name": "pc_src_mask.npy"
+   },
+   {
+    "bytes": 2842932,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_cid.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_formula_isomers.npy"
+   },
+   {
+    "bytes": 710829,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_has_different_parent.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_lmesh.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_lotus_refs.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_lpatent.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_lpmid.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_lsid.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_lsynonyms.npy"
+   },
+   {
+    "bytes": 40,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_match.json"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_n_depositors.npy"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_n_vendors.npy"
+   },
+   {
+    "bytes": 710829,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_np.npy"
+   },
+   {
+    "bytes": 2842932,
+    "created": "2026-10-20 18:37:44",
+    "name": "pool_parent_cid.npy"
+   },
+   {
+    "bytes": 180875134,
+    "created": "2026-10-20 18:37:58",
+    "name": "pool_popularity.csv"
+   },
+   {
+    "bytes": 1421530,
+    "created": "2026-10-20 18:37:43",
+    "name": "pool_src_mask.npy"
+   },
+   {
+    "bytes": 3571,
+    "created": "2026-10-20 18:37:43",
+    "name": "prepare_source_benchmark.py"
+   },
+   {
+    "bytes": 5840,
+    "created": "2026-10-20 18:37:43",
+    "name": "pubchem_gap.py"
+   },
+   {
+    "bytes": 2456397,
+    "created": "2026-10-20 18:37:54",
+    "name": "pubchem_tier_sample.csv"
+   },
+   {
+    "bytes": 13570437,
+    "created": "2026-10-20 18:37:54",
+    "name": "pubchemlite_annotations.parquet"
+   },
+   {
+    "bytes": 74,
+    "created": "2026-10-20 18:37:43",
+    "name": "subtitle.txt"
+   },
+   {
+    "bytes": 101,
+    "created": "2026-10-20 18:37:43",
+    "name": "tier_match.json"
+   },
+   {
+    "bytes": 4013,
+    "created": "2026-10-20 18:37:43",
+    "name": "visible_window_coverage.py"
+   }
+  ],
+  "license": [
+   "other"
+  ],
+  "n_files": 112,
+  "newest_file": "2026-10-20 18:40:55",
+  "subtitle": "PubChem source groups, depositor counts, MeSH and popularity for CASMI26",
+  "title": "CASMI26 PubChem Popularity Prior",
+  "total_bytes": 11574486009,
+  "used_by_r": false
+ },
+ "franciscoangulo/casmi26-pubchemlite-cc0-candidate-fingerprints": {
+  "datasetId": 12136258,
+  "files": [
+   {
+    "bytes": 920,
+    "created": "2026-09-22 14:07:45",
+    "name": "MANIFEST.json"
+   },
+   {
+    "bytes": 334454048,
+    "created": "2026-09-22 14:07:50",
+    "name": "pubchemlite_fp.npy"
+   },
+   {
+    "bytes": 3086208,
+    "created": "2026-09-22 14:07:45",
+    "name": "pubchemlite_mass.npy"
+   },
+   {
+    "bytes": 23642096,
+    "created": "2026-09-22 14:07:45",
+    "name": "pubchemlite_meta.pkl"
+   }
+  ],
+  "license": [
+   "CC0-1.0"
+  ],
+  "n_files": 4,
+  "newest_file": "2026-09-22 14:07:50",
+  "subtitle": "",
+  "title": "CASMI26 PubChemLite CC0 Candidate Fingerprints",
+  "total_bytes": 361183272,
+  "used_by_r": false
+ },
+ "megayak/casmi26-simulated-ranker-rows": {
+  "datasetId": 12057585,
+  "files": [
+   {
+    "bytes": 1879,
+    "created": "2026-09-20 14:03:40",
+    "name": "README.md"
+   },
+   {
+    "bytes": 144111564,
+    "created": "2026-09-20 14:03:42",
+    "name": "ours_fpnet_merged_26k.pt"
+   },
+   {
+    "bytes": 144111657,
+    "created": "2026-09-20 14:03:42",
+    "name": "ours_fpnet_single_16k.pt"
+   },
+   {
+    "bytes": 25439306,
+    "created": "2026-09-20 14:03:40",
+    "name": "sim_rank_rows_fp16k.npz"
+   },
+   {
+    "bytes": 25437252,
+    "created": "2026-09-20 14:03:40",
+    "name": "sim_rank_rows_fppair.npz"
+   },
+   {
+    "bytes": 26872207,
+    "created": "2026-09-20 14:03:40",
+    "name": "sim_rank_rows_nofp.npz"
+   }
+  ],
+  "license": [
+   "CC0-1.0"
+  ],
+  "n_files": 6,
+  "newest_file": "2026-09-20 14:03:42",
+  "subtitle": "",
+  "title": "CASMI26 Simulated Ranker Rows",
+  "total_bytes": 365973865,
+  "used_by_r": true
+ },
+ "metric/rdkit-2026-3-3-wheel": {
+  "datasetId": 11951175,
+  "files": [
+   {
+    "bytes": 37258660,
+    "created": "2026-09-08 22:23:25",
+    "name": "rdkit-2026.3.3-cp310-cp310-manylinux_2_28_x86_64.whl"
+   },
+   {
+    "bytes": 37257559,
+    "created": "2026-09-08 22:23:25",
+    "name": "rdkit-2026.3.3-cp311-cp311-manylinux_2_28_x86_64.whl"
+   },
+   {
+    "bytes": 37188323,
+    "created": "2026-09-08 22:23:25",
+    "name": "rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl"
+   },
+   {
+    "bytes": 37187145,
+    "created": "2026-09-08 22:23:25",
+    "name": "rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl"
+   }
+  ],
+  "license": [
+   "unknown"
+  ],
+  "n_files": 4,
+  "newest_file": "2026-09-08 22:23:25",
+  "subtitle": "",
+  "title": "rdkit 2026.3.3 wheel",
+  "total_bytes": 148891687,
+  "used_by_r": true
+ },
+ "prvsiyan/casmi26-fp-models-v2": {
+  "datasetId": 12054715,
+  "files": [
+   {
+    "bytes": 144110255,
+    "created": "2026-09-16 22:50:52",
+    "name": "fp_merged_m1.pt"
+   },
+   {
+    "bytes": 144110255,
+    "created": "2026-09-16 22:50:52",
+    "name": "fp_single_s2.pt"
+   }
+  ],
+  "license": [
+   "CC-BY-NC-SA-4.0"
+  ],
+  "n_files": 2,
+  "newest_file": "2026-09-16 22:50:52",
+  "subtitle": "Training-derived artefacts for the CASMI 2026 notebooks (CC BY-NC-SA)",
+  "title": "CASMI26 fingerprint models (single + merged)",
+  "total_bytes": 288220510,
+  "used_by_r": true
+ },
+ "prvsiyan/casmi26-ranker-features": {
+  "datasetId": 12039490,
+  "files": [
+   {
+    "bytes": 9553020,
+    "created": "2026-09-17 08:28:44",
+    "name": "rank_train.npz"
+   }
+  ],
+  "license": [
+   "CC-BY-NC-SA-4.0"
+  ],
+  "n_files": 1,
+  "newest_file": "2026-09-17 08:28:44",
+  "subtitle": "142,762 candidate rows, 31 features, one .npz archive",
+  "title": "CASMI26 candidate-ranker training features",
+  "total_bytes": 9553020,
+  "used_by_r": true
+ },
+ "prvsiyan/chebi-lipidmaps-casmi26": {
+  "datasetId": 12051681,
+  "files": [
+   {
+    "bytes": 54399176,
+    "created": "2026-09-16 16:35:46",
+    "name": "bio_fp.npy"
+   },
+   {
+    "bytes": 502080,
+    "created": "2026-09-16 16:35:45",
+    "name": "bio_mass.npy"
+   },
+   {
+    "bytes": 5545993,
+    "created": "2026-09-16 16:35:45",
+    "name": "bio_meta.pkl"
+   }
+  ],
+  "license": [
+   "CC-BY-NC-SA-4.0"
+  ],
+  "n_files": 3,
+  "newest_file": "2026-09-16 16:35:46",
+  "subtitle": "62,744 candidate rows: neutral masses and packed fingerprints",
+  "title": "ChEBI + LIPID MAPS candidates for CASMI26",
+  "total_bytes": 60447249,
+  "used_by_r": true
+ },
+ "prvsiyan/coconut-casmi26-candidates": {
+  "datasetId": 12039473,
+  "files": [
+   {
+    "bytes": 378349391,
+    "created": "2026-09-15 19:42:51",
+    "name": "coco_fp.npy"
+   },
+   {
+    "bytes": 3491240,
+    "created": "2026-09-15 19:42:46",
+    "name": "coco_mass.npy"
+   },
+   {
+    "bytes": 41450156,
+    "created": "2026-09-15 19:42:47",
+    "name": "coco_meta.pkl"
+   },
+   {
+    "bytes": 55568,
+    "created": "2026-09-15 19:42:46",
+    "name": "fp_bits.npy"
+   }
+  ],
+  "license": [
+   "CC-BY-NC-SA-4.0"
+  ],
+  "n_files": 4,
+  "newest_file": "2026-09-15 19:42:51",
+  "subtitle": "436,389 candidate rows: masses, fingerprints and identifiers",
+  "title": "COCONUT 2.0 candidates + fingerprints (CASMI26)",
+  "total_bytes": 423346355,
+  "used_by_r": true
+ },
+ "sergiomalv/casmi-chebi-lmsd-structures": {
+  "datasetId": 12431882,
+  "files": [
+   {
+    "bytes": 2428,
+    "created": "2026-10-07 19:52:08",
+    "name": "ATTRIBUTION.md"
+   },
+   {
+    "bytes": 85341539,
+    "created": "2026-10-07 19:52:10",
+    "name": "bio_fp.npy"
+   },
+   {
+    "bytes": 787592,
+    "created": "2026-10-07 19:52:08",
+    "name": "bio_mass.npy"
+   },
+   {
+    "bytes": 14266637,
+    "created": "2026-10-07 19:52:08",
+    "name": "bio_meta.pkl"
+   },
+   {
+    "bytes": 5407545,
+    "created": "2026-10-07 19:52:08",
+    "name": "bio_structures.parquet"
+   },
+   {
+    "bytes": 608,
+    "created": "2026-10-07 19:52:08",
+    "name": "stats.json"
+   }
+  ],
+  "license": [
+   "Attribution 4.0 International (CC BY 4.0)"
+  ],
+  "n_files": 6,
+  "newest_file": "2026-10-07 19:52:10",
+  "subtitle": "98k standardised ChEBI/LMSD structures with fingerprints; CC BY 4.0",
+  "title": "ChEBI + LIPID MAPS structures (CASMI 2026)",
+  "total_bytes": 105806349,
+  "used_by_r": false
+ }
+}

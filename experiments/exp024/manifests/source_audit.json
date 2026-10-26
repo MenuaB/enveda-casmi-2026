@@ -1,0 +1,1073 @@
+{
+  "audits": {
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/sources/ahmedberatozer__latest/casmi26-v22-n1-challenger.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [
+        {
+          "cell": 21,
+          "kind": "List",
+          "n": 457,
+          "sample": [
+            "\"\"\"casmi26 kdev_glbench_n1 -- pure-python core of the roadmap 3.2 GLACIER bench (no torch / rdkit import).\n",
+            "\n",
+            "Query handling (N1, roadmap 3.2), on fuse.build_ice_input(..., covered_only=False) spectrum dicts:\n"
+          ]
+        },
+        {
+          "cell": 21,
+          "kind": "List",
+          "n": 337,
+          "sample": [
+            "#!/usr/bin/env python\n",
+            "\"\"\"casmi26 kdev_glbench_n1 -- GLACIER bench driver (runs in its OWN process, like gl_runner.py).\n",
+            "\n"
+          ]
+        }
+      ],
+      "bytes": 249100,
+      "cells": 35,
+      "code_cells": 32,
+      "code_sha256": "3cd02eceacfd234aa36ae914da41a8ef18f07c55fb19dba5fbc4f707a11ebf25",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/sources/ahmedberatozer__latest/casmi26-v22-n1-challenger.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {
+        "/kaggle/input/competitions/": 1,
+        "/kaggle/input/datasets/": 1
+      },
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 12,
+          "head": "\"\"\"prvsiyan analog-propagation pipeline components (public notebook, version of ",
+          "len": 14503
+        },
+        {
+          "cell": 12,
+          "head": "\"\"\"Spectrum -> fingerprint model (prvsiyan FPNet), kept apart so CPU worker proc",
+          "len": 8181
+        },
+        {
+          "cell": 12,
+          "head": "\"\"\"End-to-end inference (Kaggle notebook body). Mirrors e02_channels.py + e05_ra",
+          "len": 25206
+        },
+        {
+          "cell": 14,
+          "head": "\n\n# ---- v17 patch: popularity prior (log1p SID + log1p PMID from PubChem, mappe",
+          "len": 3677
+        },
+        {
+          "cell": 14,
+          "head": "\"\"\"P_pubchem probe core (lever 3). Embedded verbatim into the Kaggle notebook (w",
+          "len": 6303
+        },
+        {
+          "cell": 14,
+          "head": "\"\"\"PubChem-only channel for the final submission (runs in its own process so its",
+          "len": 4531
+        },
+        {
+          "cell": 32,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        }
+      ],
+      "markdown_cells": 3,
+      "molecule_id_lines": [
+        {
+          "cell": 8,
+          "line": "columns=['molecule_id']).molecule_id.astype(str)))"
+        },
+        {
+          "cell": 8,
+          "line": "assert ids and set(sample.molecule_id) == set(ids)"
+        },
+        {
+          "cell": 10,
+          "line": "_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])"
+        },
+        {
+          "cell": 10,
+          "line": "_keep = sorted(_full.molecule_id.unique())[:SMOKE_N]"
+        },
+        {
+          "cell": 10,
+          "line": "_full[_full.molecule_id.isin(_keep)].to_parquet(os.path.join(SM, 'test.parquet'))"
+        },
+        {
+          "cell": 12,
+          "line": "ENG_FILES = {'pv.py': '\"\"\"prvsiyan analog-propagation pipeline components (public notebook, version of 2026-09-16), copied\\nverbatim where possible so local simulations and the Kaggle notebook share o"
+        },
+        {
+          "cell": 12,
+          "line": "open(os.path.join(ENG_DIR, 'eng_runner.py'), 'w').write('\"\"\"Our engine (two-ranker, BIO + AFIX) -> {molecule_id: {smiles: [...], keys: [...]}} (blend order, top 40).\"\"\"\\nimport os, sys, json, time\\nim"
+        },
+        {
+          "cell": 14,
+          "line": "V17_PATCH = \"\\n\\n# ---- v17 patch: popularity prior (log1p SID + log1p PMID from PubChem, mapped onto this store by stereo-stripped SMILES) ----\\n_POP_DIR = os.environ.get('CASMI_POP_DIR'); _POP_LAM ="
+        },
+        {
+          "cell": 14,
+          "line": "CORE = '\"\"\"P_pubchem probe core (lever 3). Embedded verbatim into the Kaggle notebook (written to /kaggle/working and imported,\\nso worker processes can import it) and imported directly by the local s"
+        },
+        {
+          "cell": 14,
+          "line": "RUNNER = '\"\"\"PubChem-only channel for the final submission (runs in its own process so its casmi package\\n(S1 snapshot, FPNet A+B) never collides with the v1 engine\\'s casmi package).\\n\\nPer molecule:"
+        },
+        {
+          "cell": 19,
+          "line": "mols = list(te.groupby('molecule_id', sort=False))"
+        },
+        {
+          "cell": 21,
+          "line": "for mid, sub in te_df.groupby(te_df.molecule_id.astype(str), sort=False):"
+        },
+        {
+          "cell": 21,
+          "line": "r = dict(r, molecule_id=xm)"
+        },
+        {
+          "cell": 21,
+          "line": "_n1_gdf = pd.concat([te[te.molecule_id.astype(str) == _n1_src], _n1_tx[_n1_tx.molecule_id == f'n1x:{_n1_src}']],"
+        },
+        {
+          "cell": 21,
+          "line": "ignore_index=True).assign(molecule_id=f'n1b:{_n1_src}')"
+        },
+        {
+          "cell": 23,
+          "line": "for mid in te.molecule_id.unique():"
+        },
+        {
+          "cell": 23,
+          "line": "sub = pd.DataFrame(rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 23,
+          "line": "sub = samp[['molecule_id']].merge(sub, on='molecule_id', how='left')"
+        },
+        {
+          "cell": 23,
+          "line": "assert len(sub) == len(samp) and sub.molecule_id.is_unique and sub.smiles.notna().all()"
+        },
+        {
+          "cell": 25,
+          "line": "PREFUSION_LISTS = {str(r.molecule_id): str(r.smiles).split(';') for r in pd.read_csv('submission.csv').itertuples(index=False)}"
+        },
+        {
+          "cell": 25,
+          "line": "for mid, s in zip(v4.molecule_id, v4.smiles):"
+        },
+        {
+          "cell": 25,
+          "line": "fs = pd.DataFrame(out, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 25,
+          "line": "assert len(fs) == len(v4) and fs.molecule_id.is_unique and fs.smiles.notna().all()"
+        },
+        {
+          "cell": 28,
+          "line": "_active = set(te.molecule_id.astype(str))"
+        },
+        {
+          "cell": 28,
+          "line": "_targets = te.groupby('molecule_id').nm.median().to_dict()"
+        },
+        {
+          "cell": 28,
+          "line": "_mid = str(_row.molecule_id)"
+        },
+        {
+          "cell": 28,
+          "line": "_out.append((_row.molecule_id, _row.smiles))"
+        },
+        {
+          "cell": 28,
+          "line": "_pc = PC.get(_row.molecule_id, PC.get(_mid, {}))"
+        },
+        {
+          "cell": 28,
+          "line": "_target = float(_targets.get(_row.molecule_id, _targets.get(_mid, np.nan)))"
+        },
+        {
+          "cell": 28,
+          "line": "_audit_rows.append(dict(molecule_id=_mid, original_count=len(_original),"
+        },
+        {
+          "cell": 28,
+          "line": "_out.append((_row.molecule_id, ';'.join(_revised)))"
+        },
+        {
+          "cell": 28,
+          "line": "_final = pd.DataFrame(_out, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 28,
+          "line": "_expected = pd.read_csv(os.path.join(COMP, 'sample_submission.csv')).molecule_id"
+        },
+        {
+          "cell": 28,
+          "line": "assert _final.molecule_id.is_unique and set(_final.molecule_id) == set(_expected)"
+        },
+        {
+          "cell": 29,
+          "line": "_mid = str(_row.molecule_id)"
+        },
+        {
+          "cell": 29,
+          "line": "_rows.append((_row.molecule_id, ';'.join(_revised)))"
+        },
+        {
+          "cell": 29,
+          "line": "_audit.append(dict(molecule_id=_mid, collapsed_source_votes=_collapsed,"
+        },
+        {
+          "cell": 29,
+          "line": "_result = pd.DataFrame(_rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 29,
+          "line": "assert list(_result.molecule_id) == list(_reference.molecule_id)"
+        },
+        {
+          "cell": 29,
+          "line": "assert _result.molecule_id.is_unique and _result.smiles.notna().all()"
+        },
+        {
+          "cell": 30,
+          "line": "processed = set(scope['te'].molecule_id.astype(str))"
+        },
+        {
+          "cell": 30,
+          "line": "assert list(frame.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 30,
+          "line": "assert frame.molecule_id.is_unique and set(frame.molecule_id) == ids"
+        },
+        {
+          "cell": 32,
+          "line": "_by = {str(m): g for m, g in te.groupby('molecule_id', sort=False)}"
+        },
+        {
+          "cell": 33,
+          "line": "\"molecule_id\": mid,"
+        },
+        {
+          "cell": 33,
+          "line": "assert list(reference.columns) == list(control.columns) == [\"molecule_id\", \"smiles\"]"
+        },
+        {
+          "cell": 33,
+          "line": "assert list(reference.molecule_id) == list(control.molecule_id)"
+        },
+        {
+          "cell": 33,
+          "line": "assert control.molecule_id.is_unique"
+        },
+        {
+          "cell": 33,
+          "line": "assert processed == set(scope[\"te\"].molecule_id.astype(str))"
+        },
+        {
+          "cell": 33,
+          "line": "controls = dict(zip(control.molecule_id, control.smiles))"
+        },
+        {
+          "cell": 33,
+          "line": "mid, original = str(row.molecule_id), str(row.smiles).split(\";\")"
+        },
+        {
+          "cell": 33,
+          "line": "frame = pd.DataFrame(output, columns=[\"molecule_id\", \"smiles\"])"
+        },
+        {
+          "cell": 33,
+          "line": "assert list(frame.molecule_id) == list(control.molecule_id)"
+        },
+        {
+          "cell": 34,
+          "line": "active = set(scope['te'].molecule_id.astype(str))"
+        },
+        {
+          "cell": 34,
+          "line": "assert list(frame.columns) == ['molecule_id', 'smiles'], list(frame.columns)"
+        },
+        {
+          "cell": 34,
+          "line": "assert list(frame.molecule_id) == list(base.molecule_id)"
+        },
+        {
+          "cell": 34,
+          "line": "assert len(frame) == len(sample) and frame.molecule_id.is_unique"
+        },
+        {
+          "cell": 34,
+          "line": "assert set(frame.molecule_id) == set(sample.molecule_id)"
+        },
+        {
+          "cell": 34,
+          "line": "for mid, s in zip(base.molecule_id, base.smiles):"
+        },
+        {
+          "cell": 34,
+          "line": "examples.append(dict(molecule_id=mid, tag=tag, moved_from=moved_from, before=old[:3], after=new[:3]))"
+        },
+        {
+          "cell": 34,
+          "line": "result = pd.DataFrame(rows, columns=['molecule_id', 'smiles'])"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info"
+      ],
+      "pip_installs": [
+        "pip', 'install', '-q', '--no-index', '--no-deps',",
+        "pip', 'install', '-q', '--no-index', '--no-deps', whl[0]], capture_output=True, text=True)"
+      ],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 12,
+            "pattern": "eval("
+          },
+          {
+            "cell": 12,
+            "pattern": "compile("
+          }
+        ],
+        "encoded": [],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 12,
+            "pattern": "pickle.load"
+          },
+          {
+            "cell": 12,
+            "pattern": "torch.load"
+          },
+          {
+            "cell": 17,
+            "pattern": "pickle.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 7,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 8,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 12,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 14,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 21,
+            "pattern": "subprocess."
+          }
+        ]
+      },
+      "sha256": "6ed28d3c353cc0d5703ec5c1df3c68a66ff9777c2e59bcd3737ded2a9aa49466",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 10,
+          "line": "_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])"
+        },
+        {
+          "cell": 10,
+          "line": "_sig = hashlib.md5(','.join(sorted(_te.spectrum_id.astype(str))).encode()).hexdigest()"
+        }
+      ],
+      "train_table_reads": [
+        "CORE = '\"\"\"P_pubchem probe core (lever 3). Embedded verbatim into the Kaggle notebook (written to /kaggle/working and imported,\\nso worker processes can import it) and imported directly by the local s",
+        "ENG_FILES = {'pv.py': '\"\"\"prvsiyan analog-propagation pipeline components (public notebook, version of 2026-09-16), copied\\nverbatim where possible so local simulations and the Kaggle notebook share o",
+        "POOL_POP = np.load(find('pool_lsid.npy')).astype(np.float64) + np.load(find('pool_lpmid.npy')).astype(np.float64)",
+        "PREFUSION_LISTS = {str(r.molecule_id): str(r.smiles).split(';') for r in pd.read_csv('submission.csv').itertuples(index=False)}",
+        "RUNNER = '\"\"\"PubChem-only channel for the final submission (runs in its own process so its casmi package\\n(S1 snapshot, FPNet A+B) never collides with the v1 engine\\'s casmi package).\\n\\nPer molecule:",
+        "V17_PATCH = \"\\n\\n# ---- v17 patch: popularity prior (log1p SID + log1p PMID from PubChem, mapped onto this store by stereo-stripped SMILES) ----\\n_POP_DIR = os.environ.get('CASMI_POP_DIR'); _POP_LAM =",
+        "_before = pd.read_csv('submission.csv')",
+        "_dm_mass = np.load(_dd / 'dreams_np_mass.npy').astype(np.float64)",
+        "_dm_smiles = np.load(_dd / 'dreams_np_smiles.npy', allow_pickle=True)",
+        "_expected = pd.read_csv(os.path.join(COMP, 'sample_submission.csv')).molecule_id",
+        "_full = pd.read_parquet(os.path.join(COMP, 'test.parquet'))",
+        "_reference = pd.read_csv('submission.csv')",
+        "_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])",
+        "back = pd.read_csv(tmp_path, dtype=str, keep_default_na=False)",
+        "base = pd.read_csv(root / 'submission_base_e2r2.csv', dtype=str, keep_default_na=False)",
+        "control = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "frame = pd.read_csv('submission.csv', dtype=str, keep_default_na=False)",
+        "ids = sorted(set(pd.read_parquet(os.path.join(comp, 'test.parquet'),",
+        "reference = pd.read_csv(root / \"submission_reference.csv\", dtype=str, keep_default_na=False)",
+        "samp = pd.read_csv(os.path.join(COMP, 'sample_submission.csv'))",
+        "sample = pd.read_csv(os.path.join(comp, 'sample_submission.csv'), dtype=str)",
+        "sample = pd.read_csv(os.path.join(scope['COMP'], 'sample_submission.csv'), dtype=str, keep_default_na=False)",
+        "te = pd.read_parquet(os.path.join(COMP, 'test.parquet'))",
+        "tfp = np.load('work/train_fp_sel.npy')",
+        "v4 = pd.read_csv('submission.csv')"
+      ]
+    },
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/sources/dmitriigluzdov__latest/casmi-26-the-data-behind-spectra-to-structures.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [
+        {
+          "cell": 53,
+          "kind": "List",
+          "n": 457,
+          "sample": [
+            "\"\"\"casmi26 kdev_glbench_n1 -- pure-python core of the roadmap 3.2 GLACIER bench (no torch / rdkit import).\n",
+            "\n",
+            "Query handling (N1, roadmap 3.2), on fuse.build_ice_input(..., covered_only=False) spectrum dicts:\n"
+          ]
+        },
+        {
+          "cell": 53,
+          "kind": "List",
+          "n": 337,
+          "sample": [
+            "#!/usr/bin/env python\n",
+            "\"\"\"casmi26 kdev_glbench_n1 -- GLACIER bench driver (runs in its OWN process, like gl_runner.py).\n",
+            "\n"
+          ]
+        }
+      ],
+      "bytes": 352035,
+      "cells": 71,
+      "code_cells": 52,
+      "code_sha256": "f8b755193d257336a6f1b627081dc965b4e1ec9a0da86c8cc8d228af5203ee93",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/sources/dmitriigluzdov__latest/casmi-26-the-data-behind-spectra-to-structures.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {
+        "/kaggle/input/competitions/": 1,
+        "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra": 1,
+        "/kaggle/input/datasets/": 1,
+        "/kaggle/input/enveda-CASMI26-molecule-id-mass-spectra": 1,
+        "/kaggle/input/enveda-casmi26-molecule-id-mass-spectra": 1
+      },
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 44,
+          "head": "\"\"\"prvsiyan analog-propagation pipeline components (public notebook, version of ",
+          "len": 14562
+        },
+        {
+          "cell": 44,
+          "head": "\"\"\"Spectrum -> fingerprint model (prvsiyan FPNet), kept apart so CPU worker proc",
+          "len": 8181
+        },
+        {
+          "cell": 44,
+          "head": "\"\"\"End-to-end inference (Kaggle notebook body). Mirrors e02_channels.py + e05_ra",
+          "len": 25423
+        },
+        {
+          "cell": 46,
+          "head": "\n\n# ---- v17 patch: popularity prior (log1p SID + log1p PMID from PubChem, mappe",
+          "len": 9605
+        },
+        {
+          "cell": 46,
+          "head": "\"\"\"P_pubchem probe core (lever 3). Embedded verbatim into the Kaggle notebook (w",
+          "len": 6376
+        },
+        {
+          "cell": 46,
+          "head": "\"\"\"PubChem-only channel for the final submission (runs in its own process so its",
+          "len": 7400
+        },
+        {
+          "cell": 63,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        }
+      ],
+      "markdown_cells": 19,
+      "molecule_id_lines": [
+        {
+          "cell": 5,
+          "line": "sub = pd.read_csv(SAMPLE_PATH, usecols=['molecule_id'])"
+        },
+        {
+          "cell": 5,
+          "line": "n_test = pq.read_table(TEST_PATH, columns=['molecule_id']).column('molecule_id').to_pandas().nunique()"
+        },
+        {
+          "cell": 40,
+          "line": "columns=['molecule_id']).molecule_id.astype(str)))"
+        },
+        {
+          "cell": 40,
+          "line": "assert ids and set(sample.molecule_id) == set(ids)"
+        },
+        {
+          "cell": 42,
+          "line": "_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])"
+        },
+        {
+          "cell": 42,
+          "line": "_keep = sorted(_full.molecule_id.unique())[:SMOKE_N]"
+        },
+        {
+          "cell": 42,
+          "line": "_full[_full.molecule_id.isin(_keep)].to_parquet(os.path.join(SM, 'test.parquet'))"
+        },
+        {
+          "cell": 44,
+          "line": "ENG_FILES = {'pv.py': '\"\"\"prvsiyan analog-propagation pipeline components (public notebook, version of 2026-09-16), copied\\nverbatim where possible so local simulations and the Kaggle notebook share o"
+        },
+        {
+          "cell": 44,
+          "line": "open(os.path.join(ENG_DIR, 'eng_runner.py'), 'w').write('\"\"\"Our engine (two-ranker, BIO + AFIX) -> {molecule_id: {smiles: [...], keys: [...]}} (blend order, top 40).\"\"\"\\nimport os, sys, json, time\\nim"
+        },
+        {
+          "cell": 46,
+          "line": "V17_PATCH = '\\n\\n# ---- v17 patch: popularity prior (log1p SID + log1p PMID from PubChem, mapped onto this store by stereo-stripped SMILES) ----\\n_POP_DIR = os.environ.get(\\'CASMI_POP_DIR\\'); _POP_LAM"
+        },
+        {
+          "cell": 46,
+          "line": "CORE = '\"\"\"P_pubchem probe core (lever 3). Embedded verbatim into the Kaggle notebook (written to /kaggle/working and imported,\\nso worker processes can import it) and imported directly by the local s"
+        },
+        {
+          "cell": 46,
+          "line": "RUNNER = '\"\"\"PubChem-only channel for the final submission (runs in its own process so its casmi package\\n(S1 snapshot, FPNet A+B) never collides with the v1 engine\\'s casmi package).\\n\\nPer molecule:"
+        },
+        {
+          "cell": 51,
+          "line": "mols = list(te.groupby('molecule_id', sort=False))"
+        },
+        {
+          "cell": 53,
+          "line": "for mid, sub in te_df.groupby(te_df.molecule_id.astype(str), sort=False):"
+        },
+        {
+          "cell": 53,
+          "line": "r = dict(r, molecule_id=xm)"
+        },
+        {
+          "cell": 53,
+          "line": "_n1_gdf = pd.concat([te[te.molecule_id.astype(str) == _n1_src], _n1_tx[_n1_tx.molecule_id == f'n1x:{_n1_src}']],"
+        },
+        {
+          "cell": 53,
+          "line": "ignore_index=True).assign(molecule_id=f'n1b:{_n1_src}')"
+        },
+        {
+          "cell": 55,
+          "line": "for mid in te.molecule_id.unique():"
+        },
+        {
+          "cell": 55,
+          "line": "sub = pd.DataFrame(rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 55,
+          "line": "sub = samp[['molecule_id']].merge(sub, on='molecule_id', how='left')"
+        },
+        {
+          "cell": 55,
+          "line": "assert len(sub) == len(samp) and sub.molecule_id.is_unique and sub.smiles.notna().all()"
+        },
+        {
+          "cell": 57,
+          "line": "PREFUSION_LISTS = {str(r.molecule_id): str(r.smiles).split(';') for r in pd.read_csv('submission.csv').itertuples(index=False)}"
+        },
+        {
+          "cell": 57,
+          "line": "for mid, s in zip(v4.molecule_id, v4.smiles):"
+        },
+        {
+          "cell": 57,
+          "line": "fs = pd.DataFrame(out, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 57,
+          "line": "assert len(fs) == len(v4) and fs.molecule_id.is_unique and fs.smiles.notna().all()"
+        },
+        {
+          "cell": 60,
+          "line": "_active = set(te.molecule_id.astype(str))"
+        },
+        {
+          "cell": 60,
+          "line": "_targets = te.groupby('molecule_id').nm.median().to_dict()"
+        },
+        {
+          "cell": 60,
+          "line": "_mid = str(_row.molecule_id)"
+        },
+        {
+          "cell": 60,
+          "line": "_out.append((_row.molecule_id, _row.smiles))"
+        },
+        {
+          "cell": 60,
+          "line": "_pc = PC.get(_row.molecule_id, PC.get(_mid, {}))"
+        },
+        {
+          "cell": 60,
+          "line": "_target = float(_targets.get(_row.molecule_id, _targets.get(_mid, np.nan)))"
+        },
+        {
+          "cell": 60,
+          "line": "_audit_rows.append(dict(molecule_id=_mid, original_count=len(_original),"
+        },
+        {
+          "cell": 60,
+          "line": "_out.append((_row.molecule_id, ';'.join(_revised)))"
+        },
+        {
+          "cell": 60,
+          "line": "_final = pd.DataFrame(_out, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 60,
+          "line": "_expected = pd.read_csv(os.path.join(COMP, 'sample_submission.csv')).molecule_id"
+        },
+        {
+          "cell": 60,
+          "line": "assert _final.molecule_id.is_unique and set(_final.molecule_id) == set(_expected)"
+        },
+        {
+          "cell": 61,
+          "line": "_mid = str(_row.molecule_id)"
+        },
+        {
+          "cell": 61,
+          "line": "_rows.append((_row.molecule_id, ';'.join(_revised)))"
+        },
+        {
+          "cell": 61,
+          "line": "_audit.append(dict(molecule_id=_mid, collapsed_source_votes=_collapsed,"
+        },
+        {
+          "cell": 61,
+          "line": "_result = pd.DataFrame(_rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 61,
+          "line": "assert list(_result.molecule_id) == list(_reference.molecule_id)"
+        },
+        {
+          "cell": 61,
+          "line": "assert _result.molecule_id.is_unique and _result.smiles.notna().all()"
+        },
+        {
+          "cell": 62,
+          "line": "processed = set(scope['te'].molecule_id.astype(str))"
+        },
+        {
+          "cell": 62,
+          "line": "assert list(frame.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 62,
+          "line": "assert frame.molecule_id.is_unique and set(frame.molecule_id) == ids"
+        },
+        {
+          "cell": 63,
+          "line": "_by = {str(m): g for m, g in te.groupby('molecule_id', sort=False)}"
+        },
+        {
+          "cell": 64,
+          "line": "\"molecule_id\": mid,"
+        },
+        {
+          "cell": 64,
+          "line": "assert list(reference.columns) == list(control.columns) == [\"molecule_id\", \"smiles\"]"
+        },
+        {
+          "cell": 64,
+          "line": "assert list(reference.molecule_id) == list(control.molecule_id)"
+        },
+        {
+          "cell": 64,
+          "line": "assert control.molecule_id.is_unique"
+        },
+        {
+          "cell": 64,
+          "line": "assert processed == set(scope[\"te\"].molecule_id.astype(str))"
+        },
+        {
+          "cell": 64,
+          "line": "controls = dict(zip(control.molecule_id, control.smiles))"
+        },
+        {
+          "cell": 64,
+          "line": "mid, original = str(row.molecule_id), str(row.smiles).split(\";\")"
+        },
+        {
+          "cell": 64,
+          "line": "frame = pd.DataFrame(output, columns=[\"molecule_id\", \"smiles\"])"
+        },
+        {
+          "cell": 64,
+          "line": "assert list(frame.molecule_id) == list(control.molecule_id)"
+        },
+        {
+          "cell": 65,
+          "line": "out = pd.DataFrame(rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 65,
+          "line": "assert out.molecule_id.tolist() == frame.molecule_id.tolist() and out.smiles.notna().all()"
+        },
+        {
+          "cell": 66,
+          "line": "assert list(frame.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 66,
+          "line": "assert frame.molecule_id.tolist() == sample.molecule_id.tolist()"
+        },
+        {
+          "cell": 66,
+          "line": "assert frame.molecule_id.is_unique and frame.smiles.notna().all()"
+        },
+        {
+          "cell": 66,
+          "line": "processed = set(scope['te'].molecule_id.astype(str))"
+        },
+        {
+          "cell": 68,
+          "line": "example_ids = list(te.molecule_id.drop_duplicates())"
+        },
+        {
+          "cell": 68,
+          "line": "example_query = te[te.molecule_id.eq(example_mid)]"
+        },
+        {
+          "cell": 68,
+          "line": "_v43_row = next(row for row in _v43_audits if row['molecule_id'] == str(example_mid))"
+        },
+        {
+          "cell": 68,
+          "line": "_v43_final = pd.read_csv('submission.csv', dtype=str, keep_default_na=False).set_index('molecule_id')"
+        }
+      ],
+      "nb_metadata_keys": [
+        "casmi",
+        "kernelspec",
+        "language_info"
+      ],
+      "pip_installs": [
+        "pip', 'install', '-q', '--no-index', '--no-deps',",
+        "pip', 'install', '-q', '--no-index', '--no-deps', whl[0]], capture_output=True, text=True)",
+        "pip','install','--no-index','--no-deps','-q',str(wheels[0])], env={**os.environ, 'PYTHONHASHSEED': '0'})"
+      ],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 44,
+            "pattern": "eval("
+          },
+          {
+            "cell": 44,
+            "pattern": "compile("
+          }
+        ],
+        "encoded": [],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 44,
+            "pattern": "pickle.load"
+          },
+          {
+            "cell": 44,
+            "pattern": "torch.load"
+          },
+          {
+            "cell": 49,
+            "pattern": "pickle.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 1,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 38,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 40,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 44,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 46,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 53,
+            "pattern": "subprocess."
+          }
+        ]
+      },
+      "sha256": "316bdf68a697818b51eb9b8532711d2590ea664eff5e97d378a60e7e4bdafc8d",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 42,
+          "line": "_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])"
+        },
+        {
+          "cell": 42,
+          "line": "_sig = hashlib.md5(','.join(sorted(_te.spectrum_id.astype(str))).encode()).hexdigest()"
+        }
+      ],
+      "train_table_reads": [
+        "CORE = '\"\"\"P_pubchem probe core (lever 3). Embedded verbatim into the Kaggle notebook (written to /kaggle/working and imported,\\nso worker processes can import it) and imported directly by the local s",
+        "ENG_FILES = {'pv.py': '\"\"\"prvsiyan analog-propagation pipeline components (public notebook, version of 2026-09-16), copied\\nverbatim where possible so local simulations and the Kaggle notebook share o",
+        "POOL_POP = np.load(find('pool_lsid.npy')).astype(np.float64) + np.load(find('pool_lpmid.npy')).astype(np.float64)",
+        "PREFUSION_LISTS = {str(r.molecule_id): str(r.smiles).split(';') for r in pd.read_csv('submission.csv').itertuples(index=False)}",
+        "RUNNER = '\"\"\"PubChem-only channel for the final submission (runs in its own process so its casmi package\\n(S1 snapshot, FPNet A+B) never collides with the v1 engine\\'s casmi package).\\n\\nPer molecule:",
+        "V17_PATCH = '\\n\\n# ---- v17 patch: popularity prior (log1p SID + log1p PMID from PubChem, mapped onto this store by stereo-stripped SMILES) ----\\n_POP_DIR = os.environ.get(\\'CASMI_POP_DIR\\'); _POP_LAM",
+        "_before = pd.read_csv('submission.csv')",
+        "_dm_mass = np.load(_dd / 'dreams_np_mass.npy').astype(np.float64)",
+        "_dm_smiles = np.load(_dd / 'dreams_np_smiles.npy', allow_pickle=True)",
+        "_expected = pd.read_csv(os.path.join(COMP, 'sample_submission.csv')).molecule_id",
+        "_full = pd.read_parquet(os.path.join(COMP, 'test.parquet'))",
+        "_reference = pd.read_csv('submission.csv')",
+        "_te = pd.read_parquet(os.path.join(COMP, 'test.parquet'), columns=['molecule_id', 'spectrum_id'])",
+        "_v43_final = pd.read_csv('submission.csv', dtype=str, keep_default_na=False).set_index('molecule_id')",
+        "b = pd.read_csv(POP / 'BENCHMARK_SOURCES.csv')",
+        "candidate_joins = pd.read_parquet(TABLE / 'candidate_joins.parquet',",
+        "control = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "extended = np.load(target / name, mmap_mode='r')",
+        "frame = pd.read_csv('submission.csv', dtype=str, keep_default_na=False)",
+        "frame = pd.read_csv(final_path, dtype=str, keep_default_na=False)",
+        "frame = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "ids = sorted(set(pd.read_parquet(os.path.join(comp, 'test.parquet'),",
+        "it = np.load(base / 'spec_it.npy', mmap_mode='r')",
+        "keys = pd.read_parquet(TABLE / 'natural_products.parquet', columns=['ik14']).ik14",
+        "len(_np.load(POP / 'growth_pc_mass.npy', mmap_mode='r')), 'rows', flush=True)",
+        "links = pq.read_table(source / 'external_scorer_sid_links.parquet').to_pylist()",
+        "mz = np.load(base / 'spec_mz.npy', mmap_mode='r')",
+        "n_test = pq.read_table(TEST_PATH, columns=['molecule_id']).column('molecule_id').to_pandas().nunique()",
+        "n_train = pq.read_table(TRAIN_PATH, columns=['inchikey14']).column('inchikey14').to_pandas().nunique()",
+        "names = pq.read_schema(f).names",
+        "nt = pd.read_parquet(TABLE / 'natural_products.parquet',",
+        "off = np.load(base / 'spec_off.npy', mmap_mode='r')",
+        "panel = pd.read_parquet(PANEL / 'panel.parquet')",
+        "pcl_docs = pd.read_parquet(POP / 'pubchemlite_annotations.parquet',",
+        "pool = pd.read_csv(POP / 'pool_popularity.csv', usecols=cols)",
+        "print('PubChem supplements: legacy delta', len(_np.load(POP / 'delta_pc_mass.npy', mmap_mode='r')), 'rows + growth',",
+        "prior_summary = (pd.read_csv(PANEL / 'prior_rule_summary.csv')",
+        "quality = pq.read_table(source / 'external_record_quality.parquet').to_pylist()",
+        "reference = pd.read_csv(root / \"submission_reference.csv\", dtype=str, keep_default_na=False)",
+        "samp = pd.read_csv(os.path.join(COMP, 'sample_submission.csv'))",
+        "sample = pd.read_csv(Path(scope['COMP']) / 'sample_submission.csv', dtype=str)",
+        "sample = pd.read_csv(os.path.join(comp, 'sample_submission.csv'), dtype=str)",
+        "sub = pd.read_csv(SAMPLE_PATH, usecols=['molecule_id'])",
+        "te = pd.read_parquet(os.path.join(COMP, 'test.parquet'))",
+        "tfp = np.load('work/train_fp_sel.npy')",
+        "v4 = pd.read_csv('submission.csv')"
+      ]
+    },
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/sources/flexonafft__latest/casmi26-closing-the-evidence-gap.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [],
+      "bytes": 574653,
+      "cells": 8,
+      "code_cells": 3,
+      "code_sha256": "f125f95bfc301a948977502d5fff807eeeb9cec475643da564ea53e57ac3c5b5",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/sources/flexonafft__latest/casmi26-closing-the-evidence-gap.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {},
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 5,
+          "head": "# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+          "len": 6314
+        },
+        {
+          "cell": 5,
+          "head": "# \u2500\u2500 Pinned sources (generated; hidden in the viewer) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
+          "len": 529114
+        },
+        {
+          "cell": 5,
+          "head": "# \u2500\u2500 Stage machinery: process runner, compact trace, and the four stage function",
+          "len": 13843
+        }
+      ],
+      "markdown_cells": 5,
+      "molecule_id_lines": [
+        {
+          "cell": 5,
+          "line": "PUBLIC_SOURCE_CELLS = {3: '# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\\nimport os, sys, re, io, json, time, math, base64, shutil, hashlib, subproce"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info",
+        "kaggle",
+        "casmi_experiment",
+        "casmi_resources"
+      ],
+      "pip_installs": [],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 3,
+            "pattern": "exec("
+          },
+          {
+            "cell": 3,
+            "pattern": "compile("
+          },
+          {
+            "cell": 5,
+            "pattern": "eval("
+          },
+          {
+            "cell": 5,
+            "pattern": "exec("
+          },
+          {
+            "cell": 5,
+            "pattern": "compile("
+          },
+          {
+            "cell": 5,
+            "pattern": "importlib.import_module"
+          }
+        ],
+        "encoded": [
+          {
+            "cell": 5,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 5,
+            "pattern": "base64."
+          }
+        ],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 5,
+            "pattern": "torch.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 5,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 5,
+            "pattern": "Popen("
+          }
+        ]
+      },
+      "sha256": "6dbc649ac2c274b06a4265d789cadf2a9d97fdf4d80da5136a5c889a26b0370f",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 5,
+          "line": "PUBLIC_SOURCE_CELLS = {3: '# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\\nimport os, sys, re, io, json, time, math, base64, shutil, hashlib, subproce"
+        }
+      ],
+      "train_table_reads": [
+        "PUBLIC_SOURCE_CELLS = {3: '# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\\nimport os, sys, re, io, json, time, math, base64, shutil, hashlib, subproce",
+        "frame=pd.read_csv(path,dtype=str,keep_default_na=False)",
+        "restored=pd.read_csv(temporary,dtype=str,keep_default_na=False)"
+      ]
+    }
+  },
+  "visible_mol_ids": 400,
+  "visible_spec_ids": 1213
+}
