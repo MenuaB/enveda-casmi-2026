@@ -1,0 +1,77 @@
+{
+  "pairs": 200,
+  "settings": {
+    "a_harness_rdkit_production": {
+      "returncode": 0,
+      "seconds": 31.0,
+      "status": "ok",
+      "n_scored": 191,
+      "rdkit": "2025.03.6",
+      "device": "cuda",
+      "ref_online": {
+        "compared": 191,
+        "max_abs": 0.2601005616470875,
+        "mean_abs": 0.005111691300544012,
+        "within_1e-6": 0.675392670157068,
+        "within_1e-4": 0.7329842931937173,
+        "unscored_in_runner": 0
+      },
+      "ref_online_aligned": {
+        "compared": 191,
+        "max_abs": 0.05901955874599596,
+        "mean_abs": 0.00044408468231269286,
+        "within_1e-6": 0.900523560209424,
+        "within_1e-4": 0.93717277486911,
+        "unscored_in_runner": 0
+      }
+    },
+    "b_harness_rdkit_fixed32": {
+      "returncode": 0,
+      "seconds": 20.3,
+      "status": "ok",
+      "n_scored": 191,
+      "rdkit": "2025.03.6",
+      "device": "cuda",
+      "ref_online": {
+        "compared": 191,
+        "max_abs": 0.2601005616470875,
+        "mean_abs": 0.0050882385677167435,
+        "within_1e-6": 0.675392670157068,
+        "within_1e-4": 0.7329842931937173,
+        "unscored_in_runner": 0
+      },
+      "ref_online_aligned": {
+        "compared": 191,
+        "max_abs": 0.05901955874599596,
+        "mean_abs": 0.00040720735723728997,
+        "within_1e-6": 0.93717277486911,
+        "within_1e-4": 0.9685863874345549,
+        "unscored_in_runner": 0
+      }
+    },
+    "c_kaggle_site_production": {
+      "returncode": 0,
+      "seconds": 20.9,
+      "status": "ok",
+      "n_scored": 191,
+      "rdkit": "2025.03.6",
+      "device": "cuda",
+      "ref_online": {
+        "compared": 191,
+        "max_abs": 0.2601005616470875,
+        "mean_abs": 0.005111691300544012,
+        "within_1e-6": 0.675392670157068,
+        "within_1e-4": 0.7329842931937173,
+        "unscored_in_runner": 0
+      },
+      "ref_online_aligned": {
+        "compared": 191,
+        "max_abs": 0.05901955874599596,
+        "mean_abs": 0.00044408468231269286,
+        "within_1e-6": 0.900523560209424,
+        "within_1e-4": 0.93717277486911,
+        "unscored_in_runner": 0
+      }
+    }
+  }
+}

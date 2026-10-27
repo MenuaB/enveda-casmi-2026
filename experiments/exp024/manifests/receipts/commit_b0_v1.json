@@ -1,0 +1,52 @@
+{
+  "arm": "B0",
+  "assets": {
+    "bytes": 13449315673,
+    "files": 205
+  },
+  "canonical_test_sha256": "2d6d09788f2783e77e1f1d2cee66a0c16317a2b1081160e7dd78f2c6b27d49ec",
+  "experiment": "EXP024",
+  "fast_path_decision": {
+    "checks": {
+      "content": true,
+      "molecule_ids": true,
+      "source_bytes": true
+    },
+    "fast": true,
+    "force_full": false,
+    "observed": {
+      "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
+      "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+      "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+      "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"
+    },
+    "rerun_env_present": false
+  },
+  "fixture_manifest_sha256": "1b1e09fc6df24f100cc22a9a61db2c60618adeac05d0d8cc2fdcd54bb40f6ac5",
+  "forward_smoke": {
+    "gl": {
+      "device": "cuda",
+      "n_mols_scored": 2,
+      "rdkit": "2025.03.6",
+      "seconds": 25.05,
+      "status": "ok"
+    },
+    "ice": {
+      "device": "cuda",
+      "n_mols_scored": 2,
+      "rdkit": "2025.03.6",
+      "seconds": 45.48,
+      "status": "ok"
+    },
+    "python": "3.13.15",
+    "scores": {
+      "gl": 12,
+      "ice": 12
+    },
+    "status": "ok"
+  },
+  "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
+  "path": "fast_commit",
+  "status": "ok",
+  "submission_sha256": "5d0d59642b3f63db23c14354c9b754abdff51fb6ffd45e2eb0f21cd1e4ce9887"
+}

@@ -34,3 +34,7 @@
 {"candidate": "audit_table_cont", "halves": ["C"], "purpose": "Part-B audit table on half C (continuation of the same single read)", "utc": "2026-10-12T15:41:35Z"}
 {"candidate": "R+OBS deep profile", "purpose": "EXP022 Part B: truth positions in R's deep orders on all of BENCH v1 (a measurement of R, not a candidate selection)", "utc": "2026-10-20T14:57:41Z"}
 {"candidate": "R+OBS deep profile", "purpose": "EXP022 Part B: truth positions in R's deep orders on all of BENCH v1 (a measurement of R, not a candidate selection; reruns are continuations)", "utc": "2026-10-20T14:58:36Z"}
+{"candidate": "B1", "halves": ["T", "C"], "kind": "contrast", "purpose": "exp024 part C all-halves", "utc": "2026-10-26T23:12:14Z"}
+{"candidate": "B2", "halves": ["T", "C"], "kind": "contrast", "purpose": "exp024 part C all-halves", "utc": "2026-10-26T23:12:14Z"}
+{"candidate": "B1W05", "halves": ["T", "C"], "kind": "contrast", "purpose": "exp024 part C all-halves", "utc": "2026-10-26T23:12:14Z"}
+{"candidate": "B1W20", "halves": ["T", "C"], "kind": "contrast", "purpose": "exp024 part C all-halves", "utc": "2026-10-26T23:12:14Z"}
