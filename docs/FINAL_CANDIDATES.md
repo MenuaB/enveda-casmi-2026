@@ -8,7 +8,7 @@ B0 reproduces its source's public score exactly and is +.024 over R (about three
 | **B0** reproduction of ahmedberatozer v22 (N1 challenger; E006 window 40, ICE fallback, v7c, E2R2, ChEBI/LMSD + PubChemLite in engine 2) | `exp024-b0` v1 / 57669743 | **.463** | .3139 / .2486 | **new base (robust pick)** |
 | B1: Mirror takes the GLACIER slot of the joint ICEBERG re-rank (no-[M+H]+ molecules) | `exp024-b1` v1 / 57675568 | **.466** | .3160 / .2494 | alternative: public >= B0 - .003, but BENCH POOL -.0125 [-.0275, -.0014] (5 negative-mode molecules) fails rule 2 |
 | B2: B0's re-scorers + z(Mirror), weight 1.0 | `exp024-b2` v1 / 57677454 | .467 | .3163 / .2507 | alternative on the same terms |
-| B1W05 / B1W20 (B1 with Mirror weight 0.5 / 2.0), labelled variants | `exp024-b1w05` / `exp024-b1w20` v1 | B1W05_SCORE / B1W20_SCORE | .3145 / .3132 | variants, never a base on their own score; the BENCH POOL harm grows with the weight (-.010 / -.025) |
+| B1W05 / B1W20 (B1 with Mirror weight 0.5 / 2.0), labelled variants | `exp024-b1w05` / `exp024-b1w20` v1 | .464 / B1W20_SCORE | .3145 / .3132 | variants, never a base on their own score; the BENCH POOL harm grows with the weight (-.010 / -.025) |
 | (R) | `exp019-r` v1 / 57114944 | .439 | | fallback |
 
 **What it changes for candidate selection.** (1) The public chain's gain over R (+.024) is real and reproducible on our packaging: the new base is B0, and every later experiment fuses into B0, not R (a hidden run takes about 4 h on Kaggle, 205 pinned assets / 13.4 GB, 10 GB process-tree memory).
