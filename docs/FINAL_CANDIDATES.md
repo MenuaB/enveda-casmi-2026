@@ -8,13 +8,14 @@ B0 reproduces its source's public score exactly and is +.024 over R (about three
 | **B0** reproduction of ahmedberatozer v22 (N1 challenger; E006 window 40, ICE fallback, v7c, E2R2, ChEBI/LMSD + PubChemLite in engine 2) | `exp024-b0` v1 / 57669743 | **.463** | .3139 / .2486 | **new base (robust pick)** |
 | B1: Mirror takes the GLACIER slot of the joint ICEBERG re-rank (no-[M+H]+ molecules) | `exp024-b1` v1 / 57675568 | **.466** | .3160 / .2494 | alternative: public >= B0 - .003, but BENCH POOL -.0125 [-.0275, -.0014] (5 negative-mode molecules) fails rule 2 |
 | B2: B0's re-scorers + z(Mirror), weight 1.0 | `exp024-b2` v1 / 57677454 | .467 | .3163 / .2507 | alternative on the same terms |
-| B1W05 / B1W20 (B1 with Mirror weight 0.5 / 2.0), labelled variants | `exp024-b1w05` / `exp024-b1w20` v1 | .464 / B1W20_SCORE | .3145 / .3132 | variants, never a base on their own score; the BENCH POOL harm grows with the weight (-.010 / -.025) |
+| B1W05 / B1W20 (B1 with Mirror weight 0.5 / 2.0), labelled variants | `exp024-b1w05` / `exp024-b1w20` v1 | .464 / .471 | .3145 / .3132 | variants, never a base on their own score: the public score rises with the Mirror weight (.464 / .466 / **.471**) while the BENCH POOL harm grows with it (-.010 / -.0125 / -.025): the instruments disagree |
 | (R) | `exp019-r` v1 / 57114944 | .439 | | fallback |
 
 **What it changes for candidate selection.** (1) The public chain's gain over R (+.024) is real and reproducible on our packaging: the new base is B0, and every later experiment fuses into B0, not R (a hidden run takes about 4 h on Kaggle, 205 pinned assets / 13.4 GB, 10 GB process-tree memory).
 (2) Forward-model coverage of the no-[M+H]+ molecules (the N1 step's +.006-.008 in the public chain) is retrieval-limited: for only 65 of 498 Mirror-eligible BENCH molecules is the truth among the candidates the forward models score (NH4 / water loss 17 of 366), so replacing the GLACIER proxy by the native Mirror moves 18-20 lists and changes the score by about +.002 (BENCH) / +.003 (public). The lever for the NH4 / water-loss and negative-mode molecules is the candidate list, not the re-scorer.
 (3) A Mirror re-rank on negative-mode molecules can demote library-backed answers (POOL), so any later use needs a stratum-level guard.
-(4) Eligibility review: B0 adds ChEBI / LIPID MAPS (CC BY 4.0) and PubChemLite (CC0) snapshots to R's assets; prvsiyan's datasets (CC-BY-NC-SA) and ahmedberatozer's / dmitriigluzdov's ("other") are unchanged flags.
+(4) The Mirror-weight variants (.464 at 0.5, .466 at 1, .471 at 2) are a lead, not evidence: +.008 is about one public molecule, BENCH moves the other way, and no rule lets a variant become the base. If the Mirror is used later, test weight >= 2 on a hidden-like instrument with a stratum guard first.
+(5) Eligibility review: B0 adds ChEBI / LIPID MAPS (CC BY 4.0) and PubChemLite (CC0) snapshots to R's assets; prvsiyan's datasets (CC-BY-NC-SA) and ahmedberatozer's / dmitriigluzdov's ("other") are unchanged flags.
 
 ---
 

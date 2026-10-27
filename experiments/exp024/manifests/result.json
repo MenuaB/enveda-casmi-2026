@@ -2,7 +2,7 @@
  "experiment": "EXP024",
  "title": "Base refresh to the public frontier + Mirror adduct coverage",
  "branch": "exp/024-frontier-refresh-20261026",
- "commit_at_write": "84cd5a461e536d09f40290f3d34dd483cd0dfcde",
+ "commit_at_write": "0523ad0a0aac294be48ee56a1301db4bd6386086",
  "base": {
   "previous": {
    "system": "R (exp019-r v1)",
@@ -23,14 +23,14 @@
  "submissions": {
   "B1W20": {
    "submission": 57682979,
-   "status": "PENDING",
-   "public": null,
+   "status": "COMPLETE",
+   "public": 0.471,
    "date_utc": "2026-10-27T00:17:27.653Z"
   },
   "B1W05": {
    "submission": 57680589,
-   "status": "PENDING",
-   "public": null,
+   "status": "COMPLETE",
+   "public": 0.464,
    "date_utc": "2026-10-26T22:58:04.473Z"
   },
   "B2": {
