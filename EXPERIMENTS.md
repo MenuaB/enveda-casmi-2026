@@ -92,6 +92,6 @@ Code: `stage/` (genlib, gen_stage, integrate, detector_features, mf_stage), `scr
 ## EXP024 (chapter 2): base refresh to the public frontier + Mirror adduct coverage
 
 `experiments/exp024/` (branch `exp/024-frontier-refresh-20261026`, from exp/023). Plan `PLAN.md`; brief `START_AGENT.md`; status log `STATUS.md`; report `reports/SHORT_REPORT.md`; BENCH tables `reports/part_c/`; result `manifests/result.json`; source choice `manifests/source_selection.json` (recorded before any score).
-B0 = `ahmedberatozer/casmi26-v22-n1-challenger` reproduced with packaging-only deviations: **public .463, new base** (R .439 = fallback). B1 / B2 (EXP016 Mirror in / next to the N1 proxy GLACIER slot of the joint ICEBERG re-rank for no-[M+H]+ molecules) .466 / B2_SCORE publicly, +.002 on BENCH with a significant POOL loss on all molecules: not adopted; variants B1W05 / B1W20.
+B0 = `ahmedberatozer/casmi26-v22-n1-challenger` reproduced with packaging-only deviations: **public .463, new base** (R .439 = fallback). B1 / B2 (EXP016 Mirror in / next to the N1 proxy GLACIER slot of the joint ICEBERG re-rank for no-[M+H]+ molecules) .466 / .467 publicly, +.002 on BENCH with a significant POOL loss on all molecules: not adopted; variants B1W05 / B1W20.
 Code: `scripts/build_b0.py` (+ `arms.py`) builds every arm, `audit_sources.py`, `make_inputs.py`, `run_local.slurm`, `part_c.py` / `decide.py` / `fwd_discrimination.py` (BENCH), `replay_overlay.py` / `mirror_offline.py`, `mirror_parity.py`, Kaggle and proof scripts.
 

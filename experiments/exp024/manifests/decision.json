@@ -2,7 +2,7 @@
   "public": {
     "B0": 0.463,
     "B1": 0.466,
-    "B2": null,
+    "B2": 0.467,
     "B1W05": null,
     "B1W20": null
   },
@@ -29,8 +29,8 @@
       "adopt": false
     },
     "B2": {
-      "public": null,
-      "public_non_inferior": null,
+      "public": 0.467,
+      "public_non_inferior": true,
       "no_significant_harm_clean": true,
       "no_significant_harm_all": false,
       "no_H_groups_nonneg_clean": true,

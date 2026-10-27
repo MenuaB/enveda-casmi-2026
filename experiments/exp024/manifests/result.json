@@ -2,7 +2,7 @@
  "experiment": "EXP024",
  "title": "Base refresh to the public frontier + Mirror adduct coverage",
  "branch": "exp/024-frontier-refresh-20261026",
- "commit_at_write": "09410a1b148f9b94cae0dc27820aac627f42a0cf",
+ "commit_at_write": "84cd5a461e536d09f40290f3d34dd483cd0dfcde",
  "base": {
   "previous": {
    "system": "R (exp019-r v1)",
@@ -12,7 +12,7 @@
   "new_system": "B0 (exp024-b0 v1)",
   "fallback": "R"
  },
- "verdict": "B0, a faithful reproduction of ahmedberatozer/casmi26-v22-n1-challenger, scores .463 (= its source, +.024 over R): rule 1 met, new base. The Mirror in the N1 slot (B1 .466, B2 None) is not adopted: public inside the noise, BENCH POOL -.0125 [-.0275, -.0014] on all molecules (five negative-mode lists), +.002 overall; retrieval-limited (truth scored for 65 of 498 Mirror-eligible BENCH molecules).",
+ "verdict": "B0, a faithful reproduction of ahmedberatozer/casmi26-v22-n1-challenger, scores .463 (= its source, +.024 over R): rule 1 met, new base. The Mirror in the N1 slot (B1 .466, B2 0.467) is not adopted: public inside the noise, BENCH POOL -.0125 [-.0275, -.0014] on all molecules (five negative-mode lists), +.002 overall; retrieval-limited (truth scored for 65 of 498 Mirror-eligible BENCH molecules).",
  "source": {
   "selected": "ahmedberatozer/casmi26-v22-n1-challenger",
   "notebook_sha256": "6ed28d3c353cc0d5703ec5c1df3c68a66ff9777c2e59bcd3737ded2a9aa49466",
@@ -21,6 +21,12 @@
   "selection_recorded_before_any_score": true
  },
  "submissions": {
+  "B1W20": {
+   "submission": 57682979,
+   "status": "PENDING",
+   "public": null,
+   "date_utc": "2026-10-27T00:17:27.653Z"
+  },
   "B1W05": {
    "submission": 57680589,
    "status": "PENDING",
@@ -29,8 +35,8 @@
   },
   "B2": {
    "submission": 57677454,
-   "status": "PENDING",
-   "public": null,
+   "status": "COMPLETE",
+   "public": 0.467,
    "date_utc": "2026-10-26T20:10:06.283Z"
   },
   "B1": {
@@ -69,8 +75,8 @@
    "adopt": false
   },
   "B2": {
-   "public": null,
-   "public_non_inferior": null,
+   "public": 0.467,
+   "public_non_inferior": true,
    "no_significant_harm_clean": true,
    "no_significant_harm_all": false,
    "no_H_groups_nonneg_clean": true,
