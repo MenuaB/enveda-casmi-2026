@@ -2,7 +2,7 @@
  "experiment": "EXP024",
  "title": "Base refresh to the public frontier + Mirror adduct coverage",
  "branch": "exp/024-frontier-refresh-20261026",
- "commit_at_write": "0523ad0a0aac294be48ee56a1301db4bd6386086",
+ "commit_at_write": "77c1fa2f48a03309f19ed76972448584aea3d888",
  "base": {
   "previous": {
    "system": "R (exp019-r v1)",
