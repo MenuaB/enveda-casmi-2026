@@ -46,7 +46,7 @@ B2 - B0 (all molecules): +.0024 [-.0003, +.0054], LIB +.0110, POOL **-.0125 [-.0
 | Rule | Result |
 |---|---|
 | 1. B0 public >= .455 | **met: .463** (the source's own score); B0 is the new base, R the fallback |
-| 2. B1 / B2 over B0: public >= B0 - .003 | B1 .466 yes; B2 .467 |
+| 2. B1 / B2 over B0: public >= B0 - .003 | B1 .466 yes; B2 .467 yes (both +.003 / +.004 over B0, inside the noise) |
 | 2. no stratum / adduct group significantly worse (Mirror-clean **and** all molecules, either blocks) | **fails for both**: Mirror-clean no harm (POOL -.0096, upper bound 0.0000 on one changed molecule), **all molecules: POOL -.0125 [-.0275, -.0014]** |
 | 2. no-[M+H]+ groups not worse in point estimate (Mirror-clean) | met: NH4_WL +.0002 / +.0031, NEG_ONLY +.0092 / +.0083, OTHER 0 (B1 / B2) |
 | 2. result | **not adopted**; B0 stays the base. B1 (public .466 >= .460) and B2 are listed as alternatives (rule 4); the variants never decide |
