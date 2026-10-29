@@ -39,3 +39,6 @@ Kaggle quota at start: 6,224 / 21,600 s (refresh 2026-10-31 00:00 UTC). Disk bud
 
 ## Next
 Scores of A0 and A0N; A0M mini -> push -> submit; variants if slots remain; docs and reports.
+
+- **A0 scored .477** (2026-10-29 ~19:00 UTC, 57773927): equals the source's stated public score. **Rule A met (>= .470): A0 is the new base**; B0 (.463) is the fallback. A0M pushed 19:04 UTC (v1, commit running).
+- **A0M** (A0 + NOH-MIR: fingerprint + prior + Mirror forward list, K25, W3 2.0): v1 committed on Kaggle 19:19 UTC (receipt ok: 636 assets / 25.8 GB, forward smoke ok, 886 s quota, 8,312 / 21,600 s used), submitted 19:19 UTC = 57780744. In flight now: A0N, A0M (two GPU sessions); variants A0V1 / A0V2 wait for a free slot (4 of 5 submissions used on 2026-10-29).
