@@ -56,5 +56,17 @@ def create(slugs: list[str]) -> None:
         KD.log("dataset_create", slug=meta["id"], response=str(resp)[:400])
 
 
+def version(slugs: list[str], notes: str) -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import kaggle_dataset as KD  # noqa: E402
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    for slug in slugs:
+        folder = D25 / "snapshots" / slug
+        resp = api.dataset_create_version(str(folder), notes, quiet=True, convert_to_csv=False, delete_old_versions=False, dir_mode="zip")
+        KD.log("dataset_version", slug=f"{OWNER}/{slug}", notes=notes, response=str(resp)[:400])
+
+
 if __name__ == "__main__":
-    {"build": lambda: build(), "create": lambda: create(sys.argv[2:])}[sys.argv[1]]()
+    {"build": lambda: build(), "create": lambda: create(sys.argv[2:]), "version": lambda: version(sys.argv[3:], sys.argv[2])}[sys.argv[1]]()

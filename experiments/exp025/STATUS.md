@@ -25,5 +25,14 @@ Kaggle quota at start: 6,224 / 21,600 s (refresh 2026-10-31 00:00 UTC). Disk bud
   7 datasets downloaded (17.2 GB) and hashed (568 files incl. wheels); private snapshots created on Kaggle (same slugs under menoobedrosian). Local rehearsal jobs queued: mini (369141), visible bootstrap (369146).
   Local-only: IPython / matplotlib / seaborn overlay (conda env copy) because the venv lacks them; frozen-pipeline /kaggle paths rewritten at run time (D7, never active on Kaggle).
 
+- **Part C half T / half C done** (`manifests/frozen_T.json`, `manifests/c_ledger.jsonl`, `reports/part_c/`): 24 settings replayed on B0's BENCH dump (fix-off parity byte-identical to EXP024's replay); selection frozen on half T before any half-C read:
+  FP_K25_W1.0, MIR_K25_W2.0, FPR_K25_W0.5. Half C (one ledgered read each): **FP +.0192 [+.0084, +.0321] on NH4_WL + NEG_ONLY (cluster lower bound +.0085), HAS_H rows unchanged, no stratum / adduct cell harmed -> passes**;
+  **MIR +.0113 [+.0021, +.0218] (clean molecules +.0204) -> passes**; **FPR +.0053 [-.0045, +.0155] -> fails rule 3**. The packaged stage (stage/noh_stage.py on B0's dump) reproduces 553 of 580 offline lists exactly; replaying the stage lists gives identical T / C numbers (second ledgered C read, disclosed).
+  Mechanism: 20 of 580 no-[M+H]+ molecules move the truth up (median rank 4.5 -> 1.5, the NOH list agrees with engine evidence), 12 gain the truth into the list (final ranks 6-24), 3 move down.
+- **NOH probe** submitted 2026-10-29 12:47 UTC = 57771265 (pending).
+- **A0 assets repair**: the first listing page of the v4g bundle held 200 of 237 files; the missing v4b weights / fragnet / COCONUT / wheel files (1.9 GB) were fetched and the snapshot re-versioned (225 files, 6.0 GB; the 12 files of hengck23-dreams-enveda-casmi26/ and the pubchem_tier__* root copies, 14.1 GB, are not read by the pipeline's code paths and stay out).
+  The Kaggle commit of A0 v1 passed the integrity layer on the real mounts (about 17 GB verified in under 4 minutes) and failed only on a wheel-mount listing I have since removed (the bundle carries the wheels; no separate wheel datasets, as in the source).
+- Local rehearsals queued (GPU queue estimate 14:00 UTC): A0 mini 369169, A0N (A0 + NOH-FP) mini 369170. B0N builder ready as insurance.
+
 ## Next
-A0 mini + visible bootstrap -> fixture -> final notebook -> proofs -> push -> submit; NOH lists + replay on half T; NOH probe submission when its commit completes.
+A0 / A0N mini pass -> push A0 (+ A0N) -> submit; A0M (Mirror) after; variants after the first scores; docs and reports.

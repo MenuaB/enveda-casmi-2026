@@ -1,0 +1,21 @@
+candidate,half,kind,n,sum_drr
+FP,C,same rank,26,0.0
+FP,C,truth absent before and after,257,0.0
+FP,C,truth moved down,1,-0.05714285714285722
+FP,C,truth moved up,12,5.031746031746032
+FP,C,truth newly in list,4,0.2613636363636362
+FP,T,same rank,13,0.0
+FP,T,truth absent before and after,249,0.0
+FP,T,truth moved down,2,-0.2238095238095239
+FP,T,truth moved up,8,2.0136363636363637
+FP,T,truth newly in list,8,0.5879901960784312
+MIR,C,same rank,7,0.0
+MIR,C,truth absent before and after,147,0.0
+MIR,C,truth moved down,2,-0.5178571428571428
+MIR,C,truth moved up,6,2.5
+MIR,C,truth newly in list,4,1.0909090909090908
+MIR,T,same rank,4,0.0
+MIR,T,truth absent before and after,133,0.0
+MIR,T,truth moved down,1,-0.001976284584980198
+MIR,T,truth moved up,4,1.4666666666666668
+MIR,T,truth newly in list,6,0.5672008547008546

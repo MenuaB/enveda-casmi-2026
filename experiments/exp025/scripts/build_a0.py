@@ -54,8 +54,8 @@ OWNER = "menoobedrosian"
 # public slug -> our private snapshot (same slug, so the source's slug-based lookups and its mounted-inventory cell work unchanged)
 SNAPSHOT_SLUGS = ["casmi26-attributed-v4g-reproduction-assets", "casmi26-pubchem-popularity-prior", "casmi26-natural-product-panel-benchmark",
                   "casmi26-natural-product-knowledge-table", "casmi26-fold-safe-fpnet", "casmi-spectrum-model-v1"]
-WHEEL_MOUNTS = ["rdkit-2026-3-3-wheel", "exp013-rdkit-2025-3-6-cp313"]
-DATASET_SOURCES = [f"{OWNER}/{s}" for s in SNAPSHOT_SLUGS] + ["metric/rdkit-2026-3-3-wheel", f"{OWNER}/exp013-rdkit-2025-3-6-cp313"]
+WHEEL_MOUNTS: list[str] = []   # the v4g bundle carries rdkit-2026-3-3-wheel/ and rdkit-wheels/ (RDKit 2025.03.6 for cp313): no separate wheel datasets (as in the source)
+DATASET_SOURCES = [f"{OWNER}/{s}" for s in SNAPSHOT_SLUGS]
 DS_DIR = {  # downloaded directory name per slug
     "casmi26-attributed-v4g-reproduction-assets": "dmitriigluzdov__casmi26-attributed-v4g-reproduction-assets",
     "casmi26-pubchem-popularity-prior": "dmitriigluzdov__casmi26-pubchem-popularity-prior",
@@ -292,7 +292,7 @@ print('EXP025 stage receipt', _rj.dumps(EXP025_STAGE_RECEIPTS, default=str)[:300
 """
 
 
-def noh_stage_cell(w3: float, k: int, forward: bool, with_mirror: bool) -> str:
+def noh_stage_cell(w3: float, k: int, forward: bool, with_mirror: bool, elapsed_expr: str = 'time.monotonic() - NOTEBOOK_STARTED') -> str:
     stage_src = STAGE_SRC.read_text()
     model_text = FORMULA_MODEL.read_text()
     return f'''# ---- EXP025 NOH stage (fail open): third-engine candidates for molecules WITHOUT an [M+H]+ spectrum (EXP020 mf_stage.py + a molecule filter; settings frozen on half T, not retuned) ----
@@ -322,7 +322,7 @@ try:
     open('/kaggle/working/noh/noh_stage.py', 'w').write(NOH_STAGE_SRC)
     open('/kaggle/working/noh/formula_model.json', 'w').write(NOH_FORMULA_MODEL)
     _nohpk.dump(dict(BASE={{m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2]) for m in BASE}}, PC=PC, ENG=ENG, FORM={{}}), open('/kaggle/working/noh/dump.pkl', 'wb'))
-    _noh_elapsed = time.monotonic() - NOTEBOOK_STARTED
+    _noh_elapsed = {elapsed_expr}
     _noh_budget = int(max(300, min(9000, 6.0 * 3600 - _noh_elapsed)))       # the stage must end by 6 h of the 9 h session; molecules not reached keep the base lists (receipt)
     _noh_cfg = dict(mids=_noh_mids, test=os.path.join(COMP, 'test.parquet'), dump='/kaggle/working/noh/dump.pkl', universe=str(_noh_u[0]), fp_bits=os.path.join(POOL_DIR, 'fp_bits.npy'),
                     v3code=V3CODE, v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=_noh_runner, site='/kaggle/working/ice_site',

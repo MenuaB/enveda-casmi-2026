@@ -51,10 +51,20 @@ def fetch(api: KaggleApi, dataset: str, name: str, size: int) -> str:
     return f"FAILED {last}"
 
 
+def second_page_jobs() -> list:
+    """The first listing page of the v4g bundle held 200 of its 237 files; the rest (audit/v4g_second_page.json) is fetched here. Excluded as unread by the pipeline's code paths:
+    hengck23-dreams-enveda-casmi26/ (6.9 GB, named only in the EDA role table and the credits) and the three top-level pubchem_tier__*.npy copies (7.2 GB; the pipeline reads casmi26-pubchem-tier/ of the popularity dataset)."""
+    need = json.loads((D / "audit/v4g_second_page.json").read_text())
+    return [("dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets", n, b) for n, b in need]
+
+
 def main() -> int:
     api = KaggleApi()
     api.authenticate()
     jobs = []
+    if "--second-page" in sys.argv:
+        jobs = second_page_jobs()
+        DATASETS.clear()
     for dataset in DATASETS:
         for name, size in listing(dataset):
             if dataset.endswith("popularity-prior") and SKIP.match(name):

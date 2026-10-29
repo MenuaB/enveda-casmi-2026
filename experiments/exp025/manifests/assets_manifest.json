@@ -999,6 +999,131 @@
    "bytes": 5685744,
    "path": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_boff.npy",
    "sha256": "0d15c8c4072a3bdd23637edeb24843f6adbf9d9dd270adc8fdf82c00436d91da"
+  },
+  {
+   "bytes": 71602625,
+   "path": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_bond.npy",
+   "sha256": "ca1caa5d1c8a2dc3dfcca0031cba402b99e9546c5fb85aaee21a6f7ea1eb901b"
+  },
+  {
+   "bytes": 710829,
+   "path": "casmi26-v4b-models/code/fe_v4/res/fragnet/rec_ok.npy",
+   "sha256": "efa48d27dbc1ee7b512b8b376076bd6a6c544c5b86013166e6a52c352b451c68"
+  },
+  {
+   "bytes": 9343635,
+   "path": "casmi26-v4b-models/code/fe_v4/res/fragnet/sets.pkl",
+   "sha256": "922fafcbb454509f1397de6da7bafb19d46edb43520f54405abdbc994c760551"
+  },
+  {
+   "bytes": 268385,
+   "path": "casmi26-v4b-models/code/fe_v4/res/fragnet/stageA.npz",
+   "sha256": "3a501ecbfae647d86d7fda87605eda2d573475201b2482ca02a130aa2a3d7a68"
+  },
+  {
+   "bytes": 544829,
+   "path": "casmi26-v4b-models/code/fe_v4/res/fragnet/stageB.txt",
+   "sha256": "6916c25c6f32fdea4a20f5c0b4b5cf45a3f6bbbfa625552195a7909e8ae8685b"
+  },
+  {
+   "bytes": 8391,
+   "path": "casmi26-v4b-models/code/fe_v4/v1engine.py",
+   "sha256": "9074546910ba850a98bb95afe531669c62a26c15ab8b6bf9d6b6020c77ea0e8a"
+  },
+  {
+   "bytes": 198790165,
+   "path": "casmi26-v4b-models/fe_A.pt",
+   "sha256": "edccf479a2a2e53461a06bc5e1aee4341b22abb32302c4f6d2c45281000d742a"
+  },
+  {
+   "bytes": 198790165,
+   "path": "casmi26-v4b-models/fe_B.pt",
+   "sha256": "6f60a22b3c3b21aa48d47328bb9523bdf07cc004bfb72966e0f9713507c24f2e"
+  },
+  {
+   "bytes": 486278727,
+   "path": "casmi26-v4b-models/fe_D.pt",
+   "sha256": "8ae5bee2c978f4f01ea7cfe29b514cd3e9112006ab51aa8b13f20e26e9365362"
+  },
+  {
+   "bytes": 198790165,
+   "path": "casmi26-v4b-models/fpnet_0.pt",
+   "sha256": "edccf479a2a2e53461a06bc5e1aee4341b22abb32302c4f6d2c45281000d742a"
+  },
+  {
+   "bytes": 14301548,
+   "path": "casmi26-v4b-models/ranker_v4b.pkl",
+   "sha256": "6172e926fb2de244f0b9189ed54e1ed8a15e76d166592b724129a4d6a34931da"
+  },
+  {
+   "bytes": 54399176,
+   "path": "chebi-lipidmaps-casmi26/bio_fp.npy",
+   "sha256": "e1c0687abc73ca093920aa5b19c93db934c6064543289b7ef37dd8f6a7449f51"
+  },
+  {
+   "bytes": 502080,
+   "path": "chebi-lipidmaps-casmi26/bio_mass.npy",
+   "sha256": "7b67b125f7bed307c2ac08bf41ad92044bfc2177519c5d4bb36c2c51789a2921"
+  },
+  {
+   "bytes": 5545993,
+   "path": "chebi-lipidmaps-casmi26/bio_meta.pkl",
+   "sha256": "b94aaa0c68d6a0d7bb36db267d271f679e4286b0cd2de31f982f14f0f1bcc051"
+  },
+  {
+   "bytes": 378349391,
+   "path": "coconut-casmi26-candidates/coco_fp.npy",
+   "sha256": "5d960d7355e0e10b22f1b2fa97c9fde37e86ddffbea8e562ec1873bdbb0e5f88"
+  },
+  {
+   "bytes": 3491240,
+   "path": "coconut-casmi26-candidates/coco_mass.npy",
+   "sha256": "2b2af92c3185fa8cd52a4a3e3e7fd7eda4d94e8b9402662a3a4c55ffb13c6e5c"
+  },
+  {
+   "bytes": 41450156,
+   "path": "coconut-casmi26-candidates/coco_meta.pkl",
+   "sha256": "29eab3083adcb329b52ac7909b4d3ce21f9f95a4008a93356bc526310ab44091"
+  },
+  {
+   "bytes": 55568,
+   "path": "coconut-casmi26-candidates/fp_bits.npy",
+   "sha256": "a61e372fc41091bf5c7467e08134081266262665077cb9e2c56d73e4887f3013"
+  },
+  {
+   "bytes": 37258660,
+   "path": "rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp310-cp310-manylinux_2_28_x86_64.whl",
+   "sha256": "40ccbd73bb8480dcba6033681ad9e8d4c3cdad297f99ff7e086c2ab82bc95af8"
+  },
+  {
+   "bytes": 37257559,
+   "path": "rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp311-cp311-manylinux_2_28_x86_64.whl",
+   "sha256": "49daed64f54ca589590cf63c5ec4c43afb94301cdf4ca85fec270fcd675e2c4d"
+  },
+  {
+   "bytes": 37188323,
+   "path": "rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl",
+   "sha256": "c69a40ad52a2489cf592d55b41f5f6fa482f028341c038f3ed7d6b46834d1d3d"
+  },
+  {
+   "bytes": 37187145,
+   "path": "rdkit-2026-3-3-wheel/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl",
+   "sha256": "9a21f96d92c434c32a4c0d1cc6ebde5f0e57ddbbf24cbfbfd085a3a80e1ceab3"
+  },
+  {
+   "bytes": 16708577,
+   "path": "rdkit-wheels/numpy-2.5.3-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "a5fa86b80fd24bcd1aff83ad23be44ea323de3f787be8f8b15d4a65621e25321"
+  },
+  {
+   "bytes": 6937129,
+   "path": "rdkit-wheels/pillow-12.3.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "0847a763afefb695bc912d7c131e7e0632d4edc1d8698f58ddabec8e46b8b6d3"
+  },
+  {
+   "bytes": 36117945,
+   "path": "rdkit-wheels/rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl",
+   "sha256": "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f"
   }
  ],
  "dmitriigluzdov__casmi26-fold-safe-fpnet": [
@@ -2712,40 +2837,6 @@
    "bytes": 101,
    "path": "tier_match.json",
    "sha256": "4ecf39284ce3391fc0cbcd92d5706331f06843c903043639d9fd5e55559be13b"
-  }
- ],
- "exp013-rdkit-2025-3-6-cp313": [
-  {
-   "bytes": 36117945,
-   "path": "rdkit-2025.3.6-cp313-cp313-manylinux_2_28_x86_64.whl",
-   "sha256": "8bb52f5fc9f1a93817264dffc0ac8b20cea71091f9b8a253ebd288aeae26032f"
-  }
- ],
- "rdkit-2026-3-3-wheel": [
-  {
-   "bytes": 0,
-   "path": ".exp012_complete",
-   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-  },
-  {
-   "bytes": 37258660,
-   "path": "rdkit-2026.3.3-cp310-cp310-manylinux_2_28_x86_64.whl",
-   "sha256": "40ccbd73bb8480dcba6033681ad9e8d4c3cdad297f99ff7e086c2ab82bc95af8"
-  },
-  {
-   "bytes": 37257559,
-   "path": "rdkit-2026.3.3-cp311-cp311-manylinux_2_28_x86_64.whl",
-   "sha256": "49daed64f54ca589590cf63c5ec4c43afb94301cdf4ca85fec270fcd675e2c4d"
-  },
-  {
-   "bytes": 37188323,
-   "path": "rdkit-2026.3.3-cp312-cp312-manylinux_2_28_x86_64.whl",
-   "sha256": "c69a40ad52a2489cf592d55b41f5f6fa482f028341c038f3ed7d6b46834d1d3d"
-  },
-  {
-   "bytes": 37187145,
-   "path": "rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl",
-   "sha256": "9a21f96d92c434c32a4c0d1cc6ebde5f0e57ddbbf24cbfbfd085a3a80e1ceab3"
   }
  ],
  "sanpier__casmi-spectrum-model-v1": [

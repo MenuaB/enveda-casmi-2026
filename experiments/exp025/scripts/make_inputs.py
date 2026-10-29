@@ -19,8 +19,6 @@ MOUNTS = {
     "casmi26-natural-product-knowledge-table": D25 / "assets/dmitriigluzdov__casmi26-natural-product-knowledge-table",
     "casmi26-fold-safe-fpnet": D25 / "assets/dmitriigluzdov__casmi26-fold-safe-fpnet",
     "casmi-spectrum-model-v1": D25 / "assets/sanpier__casmi-spectrum-model-v1/casmi_spectrum_model_v1",   # Kaggle flattened the single top-level folder on upload
-    "rdkit-2026-3-3-wheel": D25 / "wheels/rdkit-2026-3-3-wheel",
-    "exp013-rdkit-2025-3-6-cp313": D25 / "wheels/exp013-rdkit-2025-3-6-cp313",
 }
 
 
