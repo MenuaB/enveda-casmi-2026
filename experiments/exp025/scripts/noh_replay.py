@@ -64,12 +64,16 @@ def once(text: str, old: str, new: str, what: str) -> str:
 
 
 def patch_c49(text: str) -> str:
+    if "NOH_THIRD" in text:        # already patched (a fix notebook's own cell)
+        return text
     text = once(text, FUSION_FN_OLD, FUSION_FN_NEW, "metric_fusion definition")
     text = once(text, C49_OLD_COND, C49_NEW_COND, "c49 condition")
     return once(text, C49_OLD_CALL, C49_NEW_CALL, "c49 call")
 
 
 def patch_c52(text: str) -> str:
+    if "NOH_THIRD" in text:
+        return text
     text = once(text, C52_OLD_COND, C52_NEW_COND, "c52 condition")
     return once(text, C52_OLD_CALL, C52_NEW_CALL, "c52 call")
 
@@ -100,19 +104,28 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--compare", type=Path, default=REPLAY0)
     ap.add_argument("--only", default=None, help="comma list of variant labels to run (B0 always runs first)")
+    ap.add_argument("--run", type=Path, default=RUN, help="run directory holding the stage dump, submission_reference.csv, baseline_submission.csv (default: EXP024's B0 BENCH run)")
+    ap.add_argument("--notebook", type=Path, default=B0_NB, help="notebook whose cell texts are executed (an A0 run: its p2s_code/frozen_0465*.ipynb)")
+    ap.add_argument("--dump-name", default="exp024_stage_dump.pkl")
+    ap.add_argument("--e2r2-marker", default="def e2r2_make_key", help="text that identifies the engine-2 rank-2 cell (an A0 run: 'Rank-2 placement of the second engine')")
+    ap.add_argument("--verification", type=Path, default=REPLAY0 / "e004_verification.json")
+    ap.add_argument("--pkg-root", type=Path, default=INPUT_ROOT, help="directory holding casmi26-iceberg / casmi26-glacier / casmi26-v4b-models")
+    ap.add_argument("--comp", type=Path, default=None, help="directory with the test.parquet the run processed (default: <run>/exp012_competition)")
+    ap.add_argument("--parity-label", default="B0", help="pass whose output must equal --final-name (fix-on parity: the variant label)")
+    ap.add_argument("--final-name", default=None, help="file in --run whose bytes the fix-off pass must reproduce (default: compare against --compare/submission_B0.csv)")
     a = ap.parse_args()
     out = a.out_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    run = RUN
+    run = a.run
     variants = json.loads(a.variants.read_text())
     lists = {lab: json.loads(Path(v["lists"]).read_text()) for lab, v in variants.items()}
-    nb = json.loads(B0_NB.read_text())
+    nb = json.loads(a.notebook.read_text())
     cells = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
 
     def cell(marker: str, nth: int = 0) -> str:
         return [RO.unwrap(c) for c in cells if marker in c][nth]
 
-    ver = json.loads((REPLAY0 / "e004_verification.json").read_text())
+    ver = json.loads(a.verification.read_text())
     for name in ("submission_reference.csv", "baseline_submission.csv"):
         shutil.copyfile(run / name, out / name)
     os.chdir(out)
@@ -120,17 +133,17 @@ def main() -> None:
 
     g: dict = {"__name__": "replay"}
     exec("import os, sys, json, glob, re, time, hashlib, pickle\nimport numpy as np, pandas as pd\nfrom pathlib import Path\nT0 = time.time()", g)
-    dump = pickle.load(open(run / "exp024_stage_dump.pkl", "rb"))
+    dump = pickle.load(open(run / a.dump_name, "rb"))
     for k, v in dump.items():
         if k != "consts":
             g[k] = v
     g.update(dump["consts"])
-    g["COMP"] = str(run / "exp012_competition")
+    g["COMP"] = str(a.comp or (run / "exp012_competition"))
     g["te"] = pd.read_parquet(Path(g["COMP"]) / "test.parquet")
     g["IS_RERUN"] = True
     g["EXP017_FAST_COMMIT"] = False
     g["EXP024_ARM"], g["MIRROR_LAM"], g["MIRROR_SCORES"], g["MIRROR_MIDS"] = "B0", 1.0, {}, set()
-    ice_pkg, gl_pkg, v4code = INPUT_ROOT / "casmi26-iceberg", INPUT_ROOT / "casmi26-glacier", INPUT_ROOT / "casmi26-v4b-models" / "code"
+    ice_pkg, gl_pkg, v4code = a.pkg_root / "casmi26-iceberg", a.pkg_root / "casmi26-glacier", a.pkg_root / "casmi26-v4b-models" / "code"
     for p in (str(ice_pkg), str(gl_pkg), str(v4code)):
         sys.path.append(p)
     import fuse as ice_fuse  # noqa: E402
@@ -161,7 +174,7 @@ def main() -> None:
     c49 = patch_c49(cell("Independent experimental overlay"))
     overlay = patch_c52(cell("def _factorial_entry").replace("FACTORIAL_REPORT = _factorial_entry(globals())\ndel _factorial_entry", ""))
     exec(compile(overlay, "cell33", "exec"), g)
-    e2r2 = cell("def e2r2_make_key")
+    e2r2 = cell(a.e2r2_marker)
     reference = (out / "submission_reference.csv").read_bytes()
     passes = [("B0", {}, 0.0)] + [(lab, lists[lab], float(v["w3"])) for lab, v in variants.items() if lab != "B0" and (not a.only or lab in a.only.split(","))]
     for label, third, w3 in passes:
@@ -175,18 +188,21 @@ def main() -> None:
         shutil.copyfile(out / "submission.csv", out / f"control_{label}.csv")
         report = g["_factorial_entry"](g)
         exec(compile(e2r2, "e2r2", "exec"), g)
-        for src, dst in (("submission.csv", f"submission_{label}.csv"), ("experiment_audit_factorial.json", f"audit_{label}.json"), ("e2r2_stats.json", f"e2r2_{label}.json")):
-            shutil.copyfile(out / src, out / dst)
+        for src, dst in (("submission.csv", f"submission_{label}.csv"), ("experiment_audit_factorial.json", f"audit_{label}.json"), ("e2r2_stats.json", f"e2r2_{label}.json"),
+                         ("rank2_overlay.json", f"rank2_{label}.json")):
+            if (out / src).exists():
+                shutil.copyfile(out / src, out / dst)
         print("REPLAY pass", label, "w3", w3, "noh molecules", len(third), "changed rows", report.get("changed_rows"), flush=True)
     bad = {}
-    for label, _, _ in passes[:1]:
-        x, y = out / f"submission_{label}.csv", a.compare / f"submission_{label}.csv"
+    for label, _, _ in [p_ for p_ in passes if p_[0] == a.parity_label]:
+        x = out / f"submission_{label}.csv"
+        y = (a.run / a.final_name) if a.final_name else a.compare / f"submission_{label}.csv"
         if y.exists():
             bad[label] = hashlib.sha256(x.read_bytes()).hexdigest() == hashlib.sha256(y.read_bytes()).hexdigest()
     print("PARITY (fix off) vs", a.compare, bad, flush=True)
     (out / "parity.json").write_text(json.dumps(bad))
     if not all(bad.values()):
-        sys.exit("fix-off replay does not reproduce B0 byte for byte")
+        sys.exit("the replay does not reproduce the reference file byte for byte")
 
 
 if __name__ == "__main__":

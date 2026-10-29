@@ -15,6 +15,7 @@ for A in "$@"; do
   case "$A" in
   NOHP) l=nohp; pkg=$d25/package/noh_probe; nb=$pkg/kaggle/exp025_nohp.ipynb; fx=$pkg/fixture_nohp ;;
   A0)   l=a0;   pkg=$d25/package/a0_final;  nb=$pkg/kaggle/exp025_a0.ipynb;   fx=$pkg/fixture_a0 ;;
+  A0N|A0M|A0V1|A0V2) l=$(echo $A | tr 'A-Z' 'a-z'); pkg=$d25/package/${l}_final; nb=$pkg/kaggle/exp025_${l}.ipynb; fx=$pkg/fixture_${l} ;;
   *) echo "unknown arm $A"; exit 2 ;;
   esac
   case "$cmd" in
@@ -24,7 +25,8 @@ for A in "$@"; do
       $venv experiments/exp024/scripts/make_proof_inputs.py --out $d25/proof_inputs/final_$l --base $d25/inputs/final_$l >/dev/null
       echo -n "$A job "; sbatch --parsable --job-name=exp025-proof-$l experiments/exp025/scripts/fastpath_proof_cpu.slurm $nb final$l $d25/inputs/final_$l $d25/proof_inputs/final_$l exp017
     else
-      $venv experiments/exp025/scripts/make_inputs.py --out $d25/inputs/final_$l --competition $visible --fixture-dir $fx >/dev/null
+      extra=""; case "$A" in A0N|A0V1|A0V2) extra="--extra exp020-universe-v1=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/kaggle/exp020-universe-v1" ;; A0M) extra="--extra exp020-universe-v1=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/kaggle/exp020-universe-v1 --extra exp020-mirror-v2=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/mirror_pkg/exp020-mirror-v2" ;; esac
+      $venv experiments/exp025/scripts/make_inputs.py --out $d25/inputs/final_$l --competition $visible --fixture-dir $fx --fixture-name exp025-fixture-$l $extra >/dev/null
       $venv experiments/exp025/scripts/make_proof_inputs.py --out $d25/proof_inputs/final_$l --base $d25/inputs/final_$l >/dev/null
       echo -n "$A job "; sbatch --parsable --job-name=exp025-proof-$l experiments/exp025/scripts/fastpath_proof_cpu.slurm $nb final$l $d25/inputs/final_$l $d25/proof_inputs/final_$l exp025
     fi ;;

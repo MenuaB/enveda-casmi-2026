@@ -1,0 +1,17 @@
+{
+ "what": "port parity on the 48-molecule A0 / A0N rehearsals (BENCH mini): replay of the packaged cells from the run's own stage dump vs the run's frozen-pipeline output (submission_baseline0465.csv), byte for byte",
+ "fix_off_on_A0_dump": {
+  "B0": true
+ },
+ "fix_on_on_A0N_dump_with_the_notebooks_own_NOH_lists": {
+  "A0N": true
+ },
+ "A0_vs_A0N_notebook_outputs": {
+  "HAS_H molecules identical": "28 of 28",
+  "no-[M+H]+ molecules identical": "0 of 20 (all changed, as in the BENCH replay)"
+ },
+ "notebooks": {
+  "A0": "package/a0_final (sha 7a31ec7c...)",
+  "A0N": "package/a0n_final (sha a8b48461...)"
+ }
+}
