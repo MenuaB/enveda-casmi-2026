@@ -31,6 +31,6 @@ if [ "${EXP025_RSS:-0}" = "1" ]; then
     --match "run_local_f.py.*--output .*/runs/$run_name" --out "$d25/runs/${run_name}_rss.csv" > "$d25/runs/${run_name}_rss.log" 2>&1 &
 fi
 /usr/bin/time -v /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python \
-  experiments/exp017/scripts/run_local_f.py \
+  experiments/exp025/scripts/run_local_f.py \
   --input-root "$input_root" --notebook "$notebook" --output "$d25/runs/$run_name" --force-full "$@"
 echo "end $(date -u +%FT%TZ)"

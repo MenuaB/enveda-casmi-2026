@@ -1,0 +1,294 @@
+{
+ "w_label_miss_total": 0,
+ "extra_sources_files": {
+  "chebi_lmsd": 98433,
+  "pubchemlite": 385760,
+  "absent_truths_found_per_catalogue": {
+   "chebi_lmsd": 0,
+   "pubchemlite": 0
+  }
+ },
+ "absent_found_in_extra_catalogue": 0,
+ "n_absent": 59,
+ "E_by_group": {
+  "HAS_H": {
+   "n": 102,
+   "in_any_engine_list": 63,
+   "in_e1": 40,
+   "in_e2": 40,
+   "in_pc": 23,
+   "in_prefusion": 40,
+   "truth_in_cand": 102,
+   "rank_fz_group_median": 3.0,
+   "rank_fz_top500": 0.9019607843137255,
+   "rank_fz_top25": 0.7254901960784313,
+   "rank_comb_group_median": 3.0,
+   "rank_comb_top500": 0.9019607843137255,
+   "rank_comb_top40": 0.7843137254901961,
+   "rank_pop_top500": 0.5196078431372549,
+   "group_size_median": 1616.0,
+   "all_hyp_set_median": 3005.0,
+   "rank_fz_all_top500": 0.8823529411764706,
+   "rank_comb_all_top500": 0.8823529411764706,
+   "rank_comb_all_top25": 0.696078431372549,
+   "rank_comb_all_median": 3.0,
+   "rank_pop_all_top500": 0.46078431372549017
+  },
+  "NEG_ONLY": {
+   "n": 55,
+   "in_any_engine_list": 11,
+   "in_e1": 11,
+   "in_e2": 11,
+   "in_pc": 0,
+   "in_prefusion": 11,
+   "truth_in_cand": 55,
+   "rank_fz_group_median": 101.0,
+   "rank_fz_top500": 0.6181818181818182,
+   "rank_fz_top25": 0.36363636363636365,
+   "rank_comb_group_median": 104.0,
+   "rank_comb_top500": 0.6363636363636364,
+   "rank_comb_top40": 0.4,
+   "rank_pop_top500": 0.4909090909090909,
+   "group_size_median": 3503.0,
+   "all_hyp_set_median": 4335.0,
+   "rank_fz_all_top500": 0.6,
+   "rank_comb_all_top500": 0.6181818181818182,
+   "rank_comb_all_top25": 0.2909090909090909,
+   "rank_comb_all_median": 117.0,
+   "rank_pop_all_top500": 0.4727272727272727
+  },
+  "NH4_WL": {
+   "n": 352,
+   "in_any_engine_list": 1,
+   "in_e1": 0,
+   "in_e2": 0,
+   "in_pc": 1,
+   "in_prefusion": 0,
+   "truth_in_cand": 352,
+   "rank_fz_group_median": 2645.5,
+   "rank_fz_top500": 0.17329545454545456,
+   "rank_fz_top25": 0.011363636363636364,
+   "rank_comb_group_median": 2504.5,
+   "rank_comb_top500": 0.17897727272727273,
+   "rank_comb_top40": 0.02556818181818182,
+   "rank_pop_top500": 0.13352272727272727,
+   "group_size_median": 10172.0,
+   "all_hyp_set_median": 10658.5,
+   "rank_fz_all_top500": 0.14772727272727273,
+   "rank_comb_all_top500": 0.15056818181818182,
+   "rank_comb_all_top25": 0.014204545454545454,
+   "rank_comb_all_median": 2809.5,
+   "rank_pop_all_top500": 0.08522727272727272
+  },
+  "OTHER": {
+   "n": 47,
+   "in_any_engine_list": 0,
+   "in_e1": 0,
+   "in_e2": 0,
+   "in_pc": 0,
+   "in_prefusion": 0,
+   "truth_in_cand": 47,
+   "rank_fz_group_median": 1814.0,
+   "rank_fz_top500": 0.2765957446808511,
+   "rank_fz_top25": 0.06382978723404255,
+   "rank_comb_group_median": 1718.0,
+   "rank_comb_top500": 0.2553191489361702,
+   "rank_comb_top40": 0.06382978723404255,
+   "rank_pop_top500": 0.2553191489361702,
+   "group_size_median": 6948.0,
+   "all_hyp_set_median": 9138.0,
+   "rank_fz_all_top500": 0.2127659574468085,
+   "rank_comb_all_top500": 0.2127659574468085,
+   "rank_comb_all_top25": 0.0,
+   "rank_comb_all_median": 1884.0,
+   "rank_pop_all_top500": 0.1276595744680851
+  }
+ },
+ "R_final_rank_bins": {
+  "HAS_H": {
+   "1": 202,
+   "2-5": 170,
+   "6-25": 49,
+   ">25": 11
+  },
+  "NEG_ONLY": {
+   "1": 22,
+   "2-5": 13,
+   ">25": 9,
+   "6-25": 6
+  },
+  "NH4_WL": {
+   ">25": 7,
+   "2-5": 5,
+   "6-25": 3,
+   "1": 2
+  }
+ },
+ "mrr_by_group_class": {
+  "HAS_H|E": 0.36111111111111105,
+  "HAS_H|F": 0.1893939393939394,
+  "HAS_H|R": 0.6360280890662835,
+  "HAS_H|S": 0.0,
+  "HAS_H|W": 0.5277777777777778,
+  "NEG_ONLY|E": 0.1878787878787879,
+  "NEG_ONLY|F": 0.0,
+  "NEG_ONLY|R": 0.562040404040404,
+  "NEG_ONLY|S": 0.0,
+  "NH4_WL|E": 0.0,
+  "NH4_WL|F": 0.0,
+  "NH4_WL|R": 0.2306850012732366,
+  "NH4_WL|S": 0.0,
+  "OTHER|E": 0.0,
+  "OTHER|F": 0.0,
+  "OTHER|S": 0.0
+ },
+ "mrr_by_group": {
+  "HAS_H": 0.565654733154733,
+  "NEG_ONLY": 0.3401358719942791,
+  "NH4_WL": 0.009427031302031302,
+  "OTHER": 0.0
+ },
+ "formula_recall_by_group": {
+  "HAS_H": {
+   "k_selected": 0.9873873873873874,
+   "top1": 0.9261261261261261,
+   "top3": 0.9891891891891892,
+   "top5": 0.990990990990991,
+   "in_hypotheses": 0.9945945945945946
+  },
+  "NEG_ONLY": {
+   "k_selected": 0.9646017699115044,
+   "top1": 0.9026548672566371,
+   "top3": 0.9823008849557522,
+   "top5": 0.9911504424778761,
+   "in_hypotheses": 1.0
+  },
+  "NH4_WL": {
+   "k_selected": 0.9783653846153846,
+   "top1": 0.9014423076923077,
+   "top3": 0.9879807692307693,
+   "top5": 0.9975961538461539,
+   "in_hypotheses": 1.0
+  },
+  "OTHER": {
+   "k_selected": 0.9607843137254902,
+   "top1": 0.803921568627451,
+   "top3": 0.9607843137254902,
+   "top5": 1.0,
+   "in_hypotheses": 1.0
+  }
+ },
+ "formula_recall_by_group_half": {
+  "HAS_H|C": {
+   "n": 266,
+   "k_selected": 0.981203007518797,
+   "top5": 0.9849624060150376
+  },
+  "HAS_H|T": {
+   "n": 289,
+   "k_selected": 0.9930795847750865,
+   "top5": 0.9965397923875432
+  },
+  "NEG_ONLY|C": {
+   "n": 59,
+   "k_selected": 0.9661016949152542,
+   "top5": 1.0
+  },
+  "NEG_ONLY|T": {
+   "n": 54,
+   "k_selected": 0.9629629629629629,
+   "top5": 0.9814814814814815
+  },
+  "NH4_WL|C": {
+   "n": 213,
+   "k_selected": 0.9859154929577465,
+   "top5": 1.0
+  },
+  "NH4_WL|T": {
+   "n": 203,
+   "k_selected": 0.9704433497536946,
+   "top5": 0.9950738916256158
+  },
+  "OTHER|C": {
+   "n": 28,
+   "k_selected": 0.9285714285714286,
+   "top5": 1.0
+  },
+  "OTHER|T": {
+   "n": 23,
+   "k_selected": 1.0,
+   "top5": 1.0
+  }
+ },
+ "class_by_group_half": {
+  "HAS_H|C": {
+   "R": 213,
+   "E": 41,
+   "S": 7,
+   "F": 3,
+   "W": 2
+  },
+  "HAS_H|T": {
+   "R": 219,
+   "E": 61,
+   "S": 7,
+   "F": 1,
+   "W": 1
+  },
+  "NEG_ONLY|C": {
+   "R": 28,
+   "E": 27,
+   "F": 2,
+   "S": 2
+  },
+  "NEG_ONLY|T": {
+   "E": 28,
+   "R": 22,
+   "F": 2,
+   "S": 2
+  },
+  "NH4_WL|C": {
+   "E": 183,
+   "S": 19,
+   "R": 8,
+   "F": 3
+  },
+  "NH4_WL|T": {
+   "E": 169,
+   "S": 20,
+   "R": 9,
+   "F": 5
+  },
+  "OTHER|C": {
+   "E": 25,
+   "F": 2,
+   "S": 1
+  },
+  "OTHER|T": {
+   "E": 22,
+   "S": 1
+  }
+ },
+ "stratum_by_group": {
+  "HAS_H": {
+   "PUBCHEM": 386,
+   "POOL": 88,
+   "LIB": 67,
+   "ABSENT": 14
+  },
+  "NEG_ONLY": {
+   "PUBCHEM": 69,
+   "POOL": 24,
+   "LIB": 16,
+   "ABSENT": 4
+  },
+  "NH4_WL": {
+   "PUBCHEM": 377,
+   "ABSENT": 39
+  },
+  "OTHER": {
+   "PUBCHEM": 49,
+   "ABSENT": 2
+  }
+ }
+}
