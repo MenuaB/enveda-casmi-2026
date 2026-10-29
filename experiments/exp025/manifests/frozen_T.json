@@ -1,0 +1,44 @@
+{
+ "frozen_utc": "2026-10-29",
+ "rule": "manifests/c_plan.json selection_rule_half_T",
+ "pre_registered": "c_plan.json committed before any NOH replay result (commit after b0faa71)",
+ "half_T_grid_replayed": "B0 BENCH dump, noh_replay.py, fix-off parity byte-identical to EXP024's B0 replay (parity.json true)",
+ "selected": {
+  "FP": {
+   "label": "FP_K25_W1.0",
+   "combined_T": 0.0093,
+   "ci_mol": [
+    0.0029,
+    0.0171
+   ],
+   "ci_cluster_lo": 0.0031,
+   "changed_T": 18
+  },
+  "MIR": {
+   "label": "MIR_K25_W2.0",
+   "combined_T": 0.0079,
+   "ci_mol": [
+    0.0021,
+    0.0154
+   ],
+   "ci_cluster_lo": 0.0022,
+   "changed_T": 11
+  },
+  "FPR": {
+   "label": "FPR_K25_W0.5",
+   "combined_T": 0.0066,
+   "ci_mol": [
+    0.0009,
+    0.014
+   ],
+   "ci_cluster_lo": 0.0011,
+   "changed_T": 18
+  }
+ },
+ "notes": [
+  "FP and FPR evaluated on all no-[M+H]+ molecules of half T (n = 280); MIR on the Mirror-clean ones that have EXP020 scores (T 148); the combined cell uses all half-T NH4_WL + NEG_ONLY molecules (n = 257) for every label (Mirror-seen molecules have no MIR list and are unchanged), the ordering of settings within a family is unaffected",
+  "FPR settings with W3 >= 1.0 all show a stratum-level harm (POOL) and are excluded by the rule; the best harm-free FPR setting is W3 = 0.5",
+  "every setting changes at most 24 of 569 half-T lists; HAS_H rows byte-unchanged in all 24 labels"
+ ],
+ "half_C": "one ledgered read per selected candidate: candidates FP_K25_W1.0, MIR_K25_W2.0, FPR_K25_W0.5; no other setting is read"
+}

@@ -290,12 +290,20 @@ def patch_frozen(frozen: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------- driver cells ---
+FLATTENED = {"casmi-spectrum-model-v1": "casmi_spectrum_model_v1/"}   # Kaggle extracts a dataset made of one folder into the dataset root, so that snapshot's files sit one level up
+
+
+def snapshot_path(slug: str, path: str) -> str:
+    prefix = FLATTENED.get(slug)
+    return path[len(prefix):] if prefix and path.startswith(prefix) else path
+
+
 def asset_rows() -> list[tuple]:
     manifest = json.loads(MANIFEST.read_text())
     rows = []
     for slug in SNAPSHOT_SLUGS:
         for r in manifest[DS_DIR[slug]]:
-            rows.append((slug, r["path"], int(r["bytes"]), r["sha256"]))
+            rows.append((slug, snapshot_path(slug, r["path"]), int(r["bytes"]), r["sha256"]))
     for mount in WHEEL_MOUNTS:
         for r in manifest[mount]:
             rows.append((mount, r["path"], int(r["bytes"]), r["sha256"]))

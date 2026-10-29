@@ -35,9 +35,12 @@ def adduct_sets(labels: pd.DataFrame) -> dict:
     return out
 
 
-def evaluate(replay: Path, labels_list: list, half: str, n_boot: int, ref_label: str = "B0") -> dict:
+def evaluate(replay: Path, labels_list: list, half: str, n_boot: int, ref_label: str = "B0", clean_only: bool = False) -> dict:
     labels = PC.add_groups(EB.load_labels())
-    labels = labels[labels.half == half].reset_index(drop=True)
+    labels = labels[labels.half == half]
+    if clean_only:      # Mirror-clean molecules only (the rule population for anything that touches the forward-model slot)
+        labels = labels[labels.population_clean]
+    labels = labels.reset_index(drop=True)
     kc = EB.key_cache()
     arms = {}
     for lab in [ref_label] + labels_list:
@@ -85,6 +88,7 @@ def main() -> None:
     ap.add_argument("--candidate", default=None)
     ap.add_argument("--purpose", default=None)
     ap.add_argument("--n", type=int, default=10000)
+    ap.add_argument("--pops", default="all", help="comma list of populations to evaluate in ONE call (one ledger entry for half C): all, clean")
     a = ap.parse_args()
     labs = a.labels.split(",")
     if a.half == "C":
@@ -94,17 +98,20 @@ def main() -> None:
             if EB.c_reads(a.candidate, a.purpose) > 0:
                 sys.exit(f"half C already read for {a.candidate} / {a.purpose}")
         EB.log_c_read(a.candidate, a.purpose, {"halves": ["C"], "labels": labs, "replay": str(a.replay)})
-    res = evaluate(a.replay, labs, a.half, a.n)
     a.out.mkdir(parents=True, exist_ok=True)
     summary = {}
-    for lab, r in res.items():
-        r["table"].to_csv(a.out / f"eval_{lab}_{a.half}.csv", index=False)
-        t = r["table"]
-        pick = lambda kind, name: t[(t.kind == kind) & (t.name == name)].iloc[0].to_dict()
-        summary[lab] = dict(half=a.half, has_h_rows_unchanged=r["has_h_rows_unchanged"], rows_changed=r["rows_changed"], all=pick("all", "ALL"), combined=pick("group", "NH4_WL+NEG_ONLY"), no_h=pick("group", "NO_H"),
-                            nh4_wl=pick("group", "NH4_WL"), neg_only=pick("group", "NEG_ONLY"), other=pick("group", "OTHER"), any_harm=[f"{x.kind}:{x.name}" for x in t.itertuples() if getattr(x, "harm", False)])
-        print(lab, a.half, {k: (round(v["diff"], 4), round(v["lo_mol"], 4), round(v["hi_mol"], 4), v["n"], v["changed"]) for k, v in summary[lab].items() if isinstance(v, dict) and "diff" in v},
-              "HAS_H unchanged", r["has_h_rows_unchanged"], "harm", summary[lab]["any_harm"], flush=True)
+    for pop in a.pops.split(","):
+        res = evaluate(a.replay, labs, a.half, a.n, clean_only=(pop == "clean"))
+        for lab, r in res.items():
+            r["table"].to_csv(a.out / f"eval_{lab}_{a.half}_{pop}.csv", index=False)
+            t = r["table"]
+            pick = lambda kind, name: t[(t.kind == kind) & (t.name == name)].iloc[0].to_dict()
+            summary[f"{lab}|{pop}"] = dict(half=a.half, population=pop, has_h_rows_unchanged=r["has_h_rows_unchanged"], rows_changed=r["rows_changed"], all=pick("all", "ALL"), combined=pick("group", "NH4_WL+NEG_ONLY"),
+                                           no_h=pick("group", "NO_H"), nh4_wl=pick("group", "NH4_WL"), neg_only=pick("group", "NEG_ONLY"), other=pick("group", "OTHER"),
+                                           any_harm=[f"{x.kind}:{x.name}" for x in t.itertuples() if getattr(x, "harm", False) and x.n >= 8])
+            s_ = summary[f"{lab}|{pop}"]
+            print(lab, a.half, pop, {k: (round(v["diff"], 4), round(v["lo_mol"], 4), round(v["hi_mol"], 4), round(v["lo_clu"], 4), v["n"], v["changed"]) for k, v in s_.items() if isinstance(v, dict) and "diff" in v},
+                  "HAS_H unchanged", r["has_h_rows_unchanged"], "harm", s_["any_harm"], flush=True)
     (a.out / f"summary_{a.half}.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
 
 

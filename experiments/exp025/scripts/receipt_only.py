@@ -1,5 +1,5 @@
 """EXP025: fetch only exp017_receipt.json of a committed kernel (the full output download holds a large ice_site folder) and check it against the arm's fixture.
-Usage: receipt_only.py owner/slug ARM label    (ARM in B0 B1 B2 B1W05 B1W20)"""
+Usage: receipt_only.py owner/slug ARM label FIXTURE_CSV    (ARM in A0 NOHP ...; the receipt must be a fast commit whose submission is the fixture, with an ok forward smoke)"""
 import hashlib
 import json
 import subprocess
@@ -21,9 +21,9 @@ if not receipt_path.exists():
     time.sleep(3)
     proc.kill()
 receipt = json.loads(receipt_path.read_text())
-fixture = D24 / f"package/{arm.lower()}/final/fixture_{arm.lower()}/fixture_{arm}.csv"
+fixture = Path(sys.argv[4])
 want = hashlib.sha256(fixture.read_bytes()).hexdigest()
-mirror_arm = arm != "B0"
+mirror_arm = False
 smoke = receipt.get("forward_smoke") or {}
 ok = (receipt.get("path") == "fast_commit" and receipt.get("status") == "ok" and receipt["fast_path_decision"]["fast"]
       and receipt["submission_sha256"] == want and receipt.get("arm") == arm and smoke.get("status") == "ok"
