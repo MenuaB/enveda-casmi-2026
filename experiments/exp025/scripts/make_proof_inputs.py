@@ -18,7 +18,8 @@ BASE = Path("/dev/null")  # set from --base
 
 
 def build(name: str, target: Path, base: Path) -> dict:
-    source = base / "competition"
+    comp_rel = "competition" if (base / "competition").is_dir() else "competitions/enveda-CASMI26-molecule-id-mass-spectra"   # EXP024 / EXP025 input layouts
+    source = base / comp_rel
     test = pd.read_parquet(source / "test.parquet")
     sample = pd.read_csv(source / "sample_submission.csv")
     if name == "altered":
@@ -34,11 +35,11 @@ def build(name: str, target: Path, base: Path) -> dict:
     target.mkdir(parents=True, exist_ok=True)
     for entry in base.iterdir():
         link = target / entry.name
-        if entry.name == "competition" or link.exists() or link.is_symlink():
+        if entry.name == comp_rel.split("/")[0] or link.exists() or link.is_symlink():
             continue
         link.symlink_to(entry.resolve(), target_is_directory=True)
-    competition = target / "competition"
-    competition.mkdir(exist_ok=True)
+    competition = target / comp_rel
+    competition.mkdir(parents=True, exist_ok=True)
     options = {"compression": "zstd", "row_group_size": 97} if name == "reencoded" else {}
     test.to_parquet(competition / "test.parquet", index=False, **options)
     if name == "reencoded":

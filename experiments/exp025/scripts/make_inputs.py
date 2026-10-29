@@ -24,6 +24,17 @@ MOUNTS = {
 }
 
 
+def mirror_tree(src: Path, dst: Path) -> None:
+    """Real directories with file symlinks: pathlib's rglob (Python 3.12) does not descend into symlinked directories, and the source notebook's bundle finder uses it."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for entry in sorted(src.iterdir()):
+        target = dst / entry.name
+        if entry.is_dir():
+            mirror_tree(entry, target)
+        elif not (target.is_symlink() or target.exists()):
+            target.symlink_to(entry.resolve())
+
+
 def build(target: Path, competition: Path, fixture_dir: Path | None, fixture_name: str, extra: dict[str, Path]) -> dict:
     target.mkdir(parents=True, exist_ok=True)
     links = dict(MOUNTS)
@@ -33,12 +44,7 @@ def build(target: Path, competition: Path, fixture_dir: Path | None, fixture_nam
     for name, dest in links.items():
         if not dest.exists():
             raise FileNotFoundError(dest)
-        link = target / name
-        if link.is_symlink() or link.exists():
-            if link.resolve() == dest.resolve():
-                continue
-            link.unlink()
-        link.symlink_to(dest.resolve(), target_is_directory=True)
+        mirror_tree(dest, target / name)
     comp = target / "competitions" / SLUG
     comp.mkdir(parents=True, exist_ok=True)
     for name, dest in (("test.parquet", competition / "test.parquet"), ("sample_submission.csv", competition / "sample_submission.csv"), ("train.parquet", TRAIN)):

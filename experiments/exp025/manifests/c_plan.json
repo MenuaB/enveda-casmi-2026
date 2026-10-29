@@ -1,0 +1,22 @@
+{
+ "frozen_utc": "2026-10-29",
+ "written_before": "any NOH-variant replay result, any half-C read of a NOH candidate",
+ "mapping": "PLAN.md Part C: E dominant (78.3% of the 580 no-[M+H]+ molecules, NOH_TAXONOMY.md) -> NOH list as a third RRF engine for no-[M+H]+ molecules only; W = 0 (nothing to fix), F = 2.4% (<25%), S = 7.8% (reported)",
+ "frozen_not_retuned": {"source": "EXP020 manifests/frozen_T.json", "preselection": "two-step ECFP4+prior -> 4,000, full fingerprint+prior -> N_max 500, a0 = 1.0", "combination": "z(forward) + 0.5 z(prior) + 4 z(fingerprint), forward = mean over <= 4 spectra", "formula_hypotheses": "k <= 3 (form_sel)"},
+ "families": {
+  "FP": "fingerprint + prior list, no forward model, all no-[M+H]+ molecules",
+  "MIR": "+ Mirror on native adducts; Mirror-clean molecules only (the rule population for the forward-model slot, EXP019 PREREG); Mirror-seen molecules get no list",
+  "FPR": "variant: FP + the FPNet f.z of the spectra relabelled as [M+H]+ / [M-H]- (weight lam = 1 on the fingerprint term)"
+ },
+ "grid_tuned_on_half_T": {"K": [10, 25], "W3": [0.5, 1.0, 1.5, 2.0], "note": "W3 = weight of the third list in the metric-identity fusion, w3 / (3 + rank) as for engine 2 (alpha = 0.6); K = list length"},
+ "selection_rule_half_T": "per family, the (K, W3) with the largest half-T paired MRR gain over B0 on the NH4_WL + NEG_ONLY molecules of the family's population, among settings with HAS_H rows byte-unchanged and no stratum / adduct-group cell (n >= 8) whose molecule-level 95% CI upper bound is below 0; ties -> smaller W3, then smaller K; no setting with a positive gain -> no candidate for that family (reported, no half-C read)",
+ "half_C": "one ledgered read per selected candidate (manifests/c_ledger.jsonl)",
+ "acceptance_half_C": [
+  "HAS_H rows byte-unchanged (all rows)",
+  "no stratum or adduct group (cells with n >= 8) significantly worse: molecule-level 95% CI upper bound < 0 anywhere",
+  "NH4_WL + NEG_ONLY combined gain: scaffold-cluster 95% CI lower bound > 0 (molecule-level CI reported next to it)",
+  "a written mechanism"
+ ],
+ "population_note": "MIR is evaluated on Mirror-clean molecules (T 148 / C 166 no-[M+H]+); FP and FPR on all no-[M+H]+ molecules (T 280 / C 300). Mirror-seen molecules are reported separately for MIR (they cannot be scored by the Mirror without an optimistic bias).",
+ "public_rule": "PLAN.md Part D: adopt as base if public >= base - .003, half-C acceptance holds and the NOH probe <= .005"
+}

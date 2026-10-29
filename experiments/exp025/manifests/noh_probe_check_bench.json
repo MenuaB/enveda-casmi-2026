@@ -1,0 +1,17 @@
+{
+ "rows": 1135,
+ "has_h_masked": 555,
+ "keep_identical": true,
+ "mask_exact": true,
+ "B0_MRR_all": 0.3139166303593616,
+ "probe_MRR_all": 0.037318941459910625,
+ "B0_credit_on_noh": 0.03731894145991062,
+ "probe_equals_noh_credit": true,
+ "has_h_probe_credit": 0.0,
+ "by_group_credit_share_of_all": {
+  "HAS_H": 0.27659768889945097,
+  "NEG_ONLY": 0.033863747608241,
+  "NH4_WL": 0.0034551938516696225,
+  "OTHER": 0.0
+ }
+}

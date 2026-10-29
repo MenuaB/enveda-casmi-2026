@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-D17 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025")
+D17 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025")  # proof runs live under this experiment's data dir
 
 
 def digest(path: Path) -> str:
@@ -16,7 +16,7 @@ def digest(path: Path) -> str:
 
 
 def full_decision(log: str) -> dict:
-    line = next(row for row in log.splitlines() if row.startswith("EXP025 full path selected"))
+    line = next(row for row in log.splitlines() if row.startswith(("EXP024 full path selected", "EXP025 full path selected")))
     return {
         "fast": "'fast': True" in line,
         "rerun_env_present": "'rerun_env_present': True" in line,

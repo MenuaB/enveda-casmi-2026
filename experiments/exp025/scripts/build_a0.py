@@ -323,7 +323,7 @@ EXP025_ASSET_FILES, _exp025_t = [], time.time()
 for _name in _EXP025_MOUNTS:
     _expected = {{r[1]: r for r in _EXP025_ASSETS if r[0] == _name}}
     _root = EXP025_ASSET_ROOTS[_name]
-    _have = {{str(p.relative_to(_root)) for p in _root.rglob('*') if p.is_file()}}
+    _have = {{str(p.relative_to(_root)) for p in _root.rglob('*') if p.is_file() and p.name != 'dataset-metadata.json'}}
     _extra, _missing = sorted(_have - set(_expected)), sorted(set(_expected) - _have)
     if _extra or _missing:
         raise RuntimeError(f'EXP025 mounted file set differs for {{_name}}: extra={{_extra[:5]}} missing={{_missing[:5]}}')

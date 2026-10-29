@@ -19,6 +19,8 @@ cd "$repo"
 mkdir -p "$d25/runs"
 export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8
 export EXP025_DUMP=${EXP025_DUMP:-1}
+# local-only overlay with the notebook image's plotting / display packages (IPython, matplotlib, seaborn, jinja2; copied from a conda env, venv packages keep precedence for everything else)
+export PYTHONPATH="$d25/pylib${PYTHONPATH:+:$PYTHONPATH}"
 report_mem() {  # the job cgroup's peak memory (all processes of the tree) and its cap
   cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
   echo "cgroup $cg memory.peak=$(cat $cg/memory.peak 2>/dev/null) memory.max=$(cat $cg/memory.max 2>/dev/null) oom_events=$(grep -E '^(oom|oom_kill) ' $cg/memory.events 2>/dev/null | tr '\n' ' ')"
