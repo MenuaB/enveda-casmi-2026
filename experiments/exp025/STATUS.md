@@ -34,5 +34,8 @@ Kaggle quota at start: 6,224 / 21,600 s (refresh 2026-10-31 00:00 UTC). Disk bud
   The Kaggle commit of A0 v1 passed the integrity layer on the real mounts (about 17 GB verified in under 4 minutes) and failed only on a wheel-mount listing I have since removed (the bundle carries the wheels; no separate wheel datasets, as in the source).
 - Local rehearsals queued (GPU queue estimate 14:00 UTC): A0 mini 369169, A0N (A0 + NOH-FP) mini 369170. B0N builder ready as insurance.
 
+- **NOH probe scored .075** (2026-10-29 16:44 UTC, 57771265): B0 earns .075 of its .463 on molecules without an [M+H]+ spectrum (16%; BENCH .037 of .314, 12%). **Part D's bound (<= .005) is not met**: EXP021's ".004 for non-core adducts" excluded [M-H]- molecules, which this set contains (NEG_ONLY). By the pre-registered rule no NOH fix can be adopted as the base on its public score; the fix arms are still measured.
+- **A0 submitted** 2026-10-29 14:32 UTC = 57773927 (v2; commit receipt ok on Kaggle, rehearsal 48 molecules ok, fast-path proof 4/4). **A0N** (A0 + NOH-FP, K25, W3 1.0) committed (receipt ok, 595 assets / 25.7 GB) and submitted 16:54 UTC. Variants A0V1 (W3 .5) / A0V2 (W3 2.0) packaged with proofs 4/4, fixtures created; A0M (Mirror) mini rehearsal queued.
+
 ## Next
-A0 / A0N mini pass -> push A0 (+ A0N) -> submit; A0M (Mirror) after; variants after the first scores; docs and reports.
+Scores of A0 and A0N; A0M mini -> push -> submit; variants if slots remain; docs and reports.
