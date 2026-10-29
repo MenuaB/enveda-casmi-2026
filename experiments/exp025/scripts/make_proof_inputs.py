@@ -17,6 +17,17 @@ import pandas as pd
 BASE = Path("/dev/null")  # set from --base
 
 
+def mirror_tree(src: Path, dst: Path) -> None:
+    """Real directories with file symlinks (pathlib's rglob does not descend into symlinked directories; the A0 notebook's bundle finder uses it)."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for entry in sorted(src.iterdir()):
+        target = dst / entry.name
+        if entry.is_dir():
+            mirror_tree(entry, target)
+        elif not (target.is_symlink() or target.exists()):
+            target.symlink_to(entry.resolve())
+
+
 def build(name: str, target: Path, base: Path) -> dict:
     comp_rel = "competition" if (base / "competition").is_dir() else "competitions/enveda-CASMI26-molecule-id-mass-spectra"   # EXP024 / EXP025 input layouts
     source = base / comp_rel
@@ -37,7 +48,10 @@ def build(name: str, target: Path, base: Path) -> dict:
         link = target / entry.name
         if entry.name == comp_rel.split("/")[0] or link.exists() or link.is_symlink():
             continue
-        link.symlink_to(entry.resolve(), target_is_directory=True)
+        if comp_rel != "competition":      # EXP025 layout: real directory trees
+            mirror_tree(entry, link)
+        else:
+            link.symlink_to(entry.resolve(), target_is_directory=True)
     competition = target / comp_rel
     competition.mkdir(parents=True, exist_ok=True)
     options = {"compression": "zstd", "row_group_size": 97} if name == "reencoded" else {}

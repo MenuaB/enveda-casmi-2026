@@ -1,0 +1,33 @@
+{
+  "arm": "NOHP",
+  "b0_notebook_sha256": "d36e911efe774398d795e71d3959bef2c6c9e4bb9c208ed353ec2e32af94c64b",
+  "base": "B0 (exp024-b0 v1)",
+  "cells": 41,
+  "dataset_sources": [
+    "prvsiyan/casmi26-fp-models-v2",
+    "menoobedrosian/exp013-pinned-popularity-prior-v1",
+    "prvsiyan/casmi26-ranker-features",
+    "megayak/casmi26-simulated-ranker-rows",
+    "ahmedberatozer/casmi26-fpnet-full1",
+    "ahmedberatozer/casmi26-glacier",
+    "ahmedberatozer/casmi26-iceberg",
+    "ahmedberatozer/casmi26-pubchem-tier",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v3-models",
+    "ahmedberatozer/casmi26-v4b-models",
+    "menoobedrosian/exp024-chebi-lmsd-v1",
+    "menoobedrosian/exp024-pubchemlite-cc0-v1",
+    "prvsiyan/coconut-casmi26-candidates",
+    "metric/rdkit-2026-3-3-wheel",
+    "menoobedrosian/exp013-rdkit-2025-3-6-cp313",
+    "menoobedrosian/exp025-fixture-nohp"
+  ],
+  "fixture_dataset": "menoobedrosian/exp025-fixture-nohp",
+  "fixture_file_sha256": "990f141b9b761ad79addfa4f6723a86d72528867c0eb2f3b104756002b00d137",
+  "fixture_manifest_sha256": "cd310c4bfdaa3b70638929ebd3efb3c978313a503d717826a268ab04a152b887",
+  "kernel": "menoobedrosian/exp025-noh-probe",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/package/noh_probe/kaggle/exp025_nohp.ipynb",
+  "notebook_sha256": "9d10450f50ea80521dd93a45583c9c86e61801dfdc00ad6a3fdc7fb126977b2c",
+  "visible_masked": 366,
+  "visible_molecules": 400
+}

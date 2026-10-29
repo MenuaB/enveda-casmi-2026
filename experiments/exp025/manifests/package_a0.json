@@ -1,0 +1,30 @@
+{
+  "arm": "A0",
+  "cells": 26,
+  "dataset_sources": [
+    "menoobedrosian/casmi26-attributed-v4g-reproduction-assets",
+    "menoobedrosian/casmi26-pubchem-popularity-prior",
+    "menoobedrosian/casmi26-natural-product-panel-benchmark",
+    "menoobedrosian/casmi26-natural-product-knowledge-table",
+    "menoobedrosian/casmi26-fold-safe-fpnet",
+    "menoobedrosian/casmi-spectrum-model-v1",
+    "menoobedrosian/exp025-fixture-a0"
+  ],
+  "exec_fallback_cells": [],
+  "expected_asset_bytes": 19079386172,
+  "expected_assets": 587,
+  "fix": null,
+  "fixture_dataset": "menoobedrosian/exp025-fixture-a0",
+  "fixture_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/package/a0_final/fixture_a0",
+  "fixture_file_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+  "fixture_manifest_sha256": "09cc4c3bd2f29691d3c938accffd1f3d1b0627b2efcd4d176512d37ef2892b5a",
+  "frozen_sha256_packaged": "28133fd2f7a7595db39ba1590d05850c0d73dd3b0fb2ba4dd531117030a1441a",
+  "frozen_sha256_source": "d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88",
+  "kernel": "menoobedrosian/exp025-a0",
+  "kernel_metadata_sha256": "ef74f2b2fd6f739b062d88d5770c08ddc8fedca817ff73cd879a6da9a29769fd",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/package/a0_final/kaggle/exp025_a0.ipynb",
+  "notebook_sha256": "7a31ec7c85158495a30adf0b2cd62d49fc46384dfd83b3d272d3c295092de77a",
+  "source_note": "host sample_submission.csv as the placeholder fixture",
+  "source_sha256": "ef88fe151bf99fac82c8e3ad4b401d20aa0b6626880a7c3a8ed53a9022e0f938",
+  "wrapped_cells": 7
+}
