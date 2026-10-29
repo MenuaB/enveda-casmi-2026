@@ -123,7 +123,9 @@ def extra_sources(labels: pd.DataFrame):
 
 
 def formula_step(labels: pd.DataFrame) -> pd.DataFrame:
-    h = pd.read_parquet(D20 / "cand/hyp_scored.parquet", columns=["molecule_id", "formula", "is_truth", "fscore_cv", "n_cand"])
+    h = pd.read_parquet(D20 / "cand/hyp_scored.parquet", columns=["molecule_id", "formula", "is_truth", "fscore_cv", "fscore", "n_cand"])
+    # fscore_cv is the 5-fold cross-validated score on half T and NaN on half C; for C the T-fitted `fscore` is the out-of-sample score (EXP020 A2)
+    h["fscore_cv"] = h.fscore_cv.where(h.fscore_cv.notna(), h.fscore)
     fs = pd.read_parquet(D20 / "cand/form_sel.parquet")
     rows = []
     sel = fs.groupby("molecule_id")
@@ -190,8 +192,13 @@ def group_rank_step(labels: pd.DataFrame) -> pd.DataFrame:
         fz, pop = g.fz.to_numpy(float), g["pop"].to_numpy(float)
         j = int(np.flatnonzero((g.key == r.truth_key).to_numpy())[0])
         comb = z(fz) + 0.15 * np.nan_to_num(pop, nan=0.0)  # the PubChem channel's score shape: z(f.z) + 0.15 * log-count prior
+        # the NOH list preselects across every hypothesised formula (k <= 3), not inside the truth's formula group
+        fz_all, pop_all = d.fz.to_numpy(float), d["pop"].to_numpy(float)
+        comb_all = z(fz_all) + 0.15 * np.nan_to_num(pop_all, nan=0.0)
         rows.append(dict(molecule_id=r.molecule_id, truth_in_cand=True, n_cand_all=len(d), n_group=len(g), rank_fz=int((fz > fz[j]).sum()) + 1,
-                         rank_pop=int((pop > pop[j]).sum()) + 1, rank_comb=int((comb > comb[j]).sum()) + 1))
+                         rank_pop=int((pop > pop[j]).sum()) + 1, rank_comb=int((comb > comb[j]).sum()) + 1,
+                         rank_fz_all=int((fz_all > fz_all[i]).sum()) + 1, rank_comb_all=int((comb_all > comb_all[i]).sum()) + 1,
+                         rank_pop_all=int((pop_all > pop_all[i]).sum()) + 1))
     return pd.DataFrame(rows)
 
 
@@ -246,11 +253,16 @@ def main() -> None:
             truth_in_cand=int(sub.truth_in_cand.fillna(False).sum()),
             rank_fz_group_median=float(sub.rank_fz.median()), rank_fz_top500=float((sub.rank_fz <= 500).mean()), rank_fz_top25=float((sub.rank_fz <= 25).mean()),
             rank_comb_group_median=float(sub.rank_comb.median()), rank_comb_top500=float((sub.rank_comb <= 500).mean()), rank_comb_top40=float((sub.rank_comb <= 40).mean()),
-            rank_pop_top500=float((sub.rank_pop <= 500).mean()), group_size_median=float(sub.n_group.median()))
+            rank_pop_top500=float((sub.rank_pop <= 500).mean()), group_size_median=float(sub.n_group.median()),
+            all_hyp_set_median=float(sub.n_cand_all.median()), rank_fz_all_top500=float((sub.rank_fz_all <= 500).mean()), rank_comb_all_top500=float((sub.rank_comb_all <= 500).mean()),
+            rank_comb_all_top25=float((sub.rank_comb_all <= 25).mean()), rank_comb_all_median=float(sub.rank_comb_all.median()), rank_pop_all_top500=float((sub.rank_pop_all <= 500).mean()))
     detail["R_final_rank_bins"] = {gname: sub.final_bin.value_counts().to_dict() for gname, sub in df[df.cls == "R"].groupby("group")}
     detail["mrr_by_group_class"] = {f"{gname}|{c}": float(np.where(s.rank_final > 0, 1.0 / s.rank_final.clip(lower=1), 0.0).mean()) for (gname, c), s in df.groupby(["group", "cls"])}
     detail["mrr_by_group"] = {gname: float(np.where(s.rank_final > 0, 1.0 / s.rank_final.clip(lower=1), 0.0).mean()) for gname, s in df.groupby("group")}
-    detail["formula_k5_recall_by_group"] = {gname: dict(k_selected=float(s.truth_in_selected.mean()), top5=float(s.in_top5.mean()), in_hypotheses=float(s.truth_in_hypotheses.mean())) for gname, s in df.groupby("group")}
+    detail["formula_recall_by_group"] = {gname: dict(k_selected=float(s.truth_in_selected.mean()), top1=float((s.truth_formula_rank == 1).mean()), top3=float(s.truth_formula_rank.between(1, 3).mean()),
+                                                     top5=float(s.truth_formula_rank.between(1, 5).mean()), in_hypotheses=float(s.truth_in_hypotheses.mean())) for gname, s in df.groupby("group")}
+    detail["formula_recall_by_group_half"] = {f"{gname}|{h}": dict(n=int(len(s)), k_selected=float(s.truth_in_selected.mean()), top5=float(s.truth_formula_rank.between(1, 5).mean())) for (gname, h), s in df.groupby(["group", "half"])}
+    detail["class_by_group_half"] = {f"{gname}|{h}": s.cls.value_counts().to_dict() for (gname, h), s in df.groupby(["group", "half"])}
     detail["stratum_by_group"] = {gname: s.stratum.value_counts().to_dict() for gname, s in df.groupby("group")}
     (out / "taxonomy_detail.json").write_text(json.dumps(detail, indent=1, default=str) + "\n")
     print(tab.to_string()); print(shares.round(3).to_string()); print(json.dumps(detail, indent=1, default=str)[:6000])

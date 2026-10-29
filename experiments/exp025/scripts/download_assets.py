@@ -64,7 +64,7 @@ def main() -> int:
     total = sum(j[2] for j in jobs)
     print(f"{len(jobs)} files, {total/1e9:.2f} GB", flush=True)
     failed, done = [], 0
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(int(__import__("os").environ.get("DL_THREADS", "6"))) as pool:
         futures = {pool.submit(fetch, api, *job): job for job in jobs}
         for future in as_completed(futures):
             job = futures[future]
