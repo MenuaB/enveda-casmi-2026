@@ -5,7 +5,7 @@ The scientific code (the frozen 0.465 pipeline's engines, PubChem channel, ICEBE
 check and the merge) is the source's text. Deviations, all packaging:
 
   D1  integrity layer (driver): every mounted file of the pinned private snapshots is size- and sha256-verified against the manifest, the file sets must match, fail closed
-  D2  (the source's E004 preflight is kept as is: Python 3.12 / 3.13, RDKit 2026.03.3, a GPU, the Kaggle mount path)
+  D2  (the source's E004 preflight is kept: Python 3.12 / 3.13, RDKit 2026.03.3, a GPU, the Kaggle mount path; only the GPU assert is skippable under EXP025_ALLOW_CPU=1, a variable only the local CPU proofs set)
   D3  frozen cell 30: the commit smoke switch (12 molecules when the visible fixture is mounted) becomes uniform full-input execution (the source's hidden-rerun behaviour,
       IS_RERUN True) on a canonically ordered copy of the test file; the visible fixture takes the library-independent fast path in the driver instead (a pre-made output; the
       commit-time forward-model smoke still proves the interpreter, the RDKit 2025.03.6 site, ICEBERG and GLACIER on toy molecules)
@@ -31,6 +31,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 D25 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025")
 SRC_NB = D25 / "sources/busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way.ipynb"
 SRC_SHA = "ef88fe151bf99fac82c8e3ad4b401d20aa0b6626880a7c3a8ed53a9022e0f938"
@@ -43,6 +44,11 @@ EXPECTED_FIXTURE = {
     "content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35",
     "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c",
 }
+STAGE_SRC = REPO / "experiments/exp025/stage/noh_stage.py"
+FORMULA_MODEL = REPO / "experiments/exp020/manifests/formula_score_T.json"
+UNIVERSE_DIR = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/kaggle/exp020-universe-v1")
+MIRROR_DIR = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_020/mirror_pkg/exp020-mirror-v2")
+NOH_SETTINGS = dict(nmax=500, a0=1.0, a=0.5, b=4.0, agg="mean", two_step_x=4000, max_spectra=4, group=8)   # EXP020 frozen_T.json, not retuned
 FLAG = "EXP017_FAST_COMMIT"
 OWNER = "menoobedrosian"
 # public slug -> our private snapshot (same slug, so the source's slug-based lookups and its mounted-inventory cell work unchanged)
@@ -230,6 +236,21 @@ C54_NEW_SRC = ("V43_DATASET_SOURCES = ['menoobedrosian/casmi26-attributed-v4g-re
                "'menoobedrosian/casmi26-natural-product-panel-benchmark', 'menoobedrosian/casmi26-natural-product-knowledge-table', 'menoobedrosian/casmi26-fold-safe-fpnet']"
                "   # EXP025 D4: the private pinned snapshots of the same five datasets (same slugs)")
 
+C28_OLD = """    gpu = subprocess.check_output(
+        ['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'], text=True).strip()
+    assert gpu and gpu.strip(), gpu
+"""
+C28_NEW = """    if os.environ.get('EXP025_ALLOW_CPU') == '1':          # EXP025 D2 (local CPU fast-path proofs only; never set on Kaggle or on GPU rehearsals): record, do not assert
+        try:
+            gpu = subprocess.check_output(['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'], text=True).strip() or 'none'
+        except Exception:
+            gpu = 'none (CPU proof)'
+    else:
+        gpu = subprocess.check_output(
+            ['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'], text=True).strip()
+        assert gpu and gpu.strip(), gpu
+"""
+
 STAGE_RECEIPT_CELL = """# EXP025 D5: stage receipt written inside the frozen pipeline process (the source keeps these health strings in memory only).
 import json as _rj
 def _rmeta(path):
@@ -271,17 +292,90 @@ print('EXP025 stage receipt', _rj.dumps(EXP025_STAGE_RECEIPTS, default=str)[:300
 """
 
 
-def patch_frozen(frozen: dict) -> dict:
+def noh_stage_cell(w3: float, k: int, forward: bool, with_mirror: bool) -> str:
+    stage_src = STAGE_SRC.read_text()
+    model_text = FORMULA_MODEL.read_text()
+    return f'''# ---- EXP025 NOH stage (fail open): third-engine candidates for molecules WITHOUT an [M+H]+ spectrum (EXP020 mf_stage.py + a molecule filter; settings frozen on half T, not retuned) ----
+NOH_W3, NOH_K = {w3!r}, {k!r}
+NOH_THIRD, NOH_RECEIPT = {{}}, dict(enabled=False)
+NOH_STAGE_SRC = {stage_src!r}
+NOH_STAGE_SHA256 = {sha_bytes(stage_src.encode())!r}
+NOH_FORMULA_MODEL = {model_text!r}
+NOH_FORMULA_MODEL_SHA256 = {sha_bytes(model_text.encode())!r}
+try:
+    import gc, hashlib, subprocess, pickle as _nohpk
+    _noh_t0 = time.time()
+    _noh_u = sorted(set(p.resolve() for p in Path('/kaggle/input').glob('**/exp020-universe-v1') if p.is_dir()))
+    if len(_noh_u) != 1:
+        raise RuntimeError(f'EXP025 expected one mounted exp020-universe-v1, found {{_noh_u}}')
+    _noh_runner = ''
+    if {with_mirror!r}:
+        _noh_r = sorted(set(p.resolve() for p in Path('/kaggle/input').glob('**/exp020-mirror-v2') if p.is_dir()))
+        if len(_noh_r) != 1:
+            raise RuntimeError(f'EXP025 expected one mounted exp020-mirror-v2, found {{_noh_r}}')
+        _noh_runner = str(_noh_r[0])
+    if hashlib.sha256(NOH_STAGE_SRC.encode()).hexdigest() != NOH_STAGE_SHA256 or hashlib.sha256(NOH_FORMULA_MODEL.encode()).hexdigest() != NOH_FORMULA_MODEL_SHA256:
+        raise RuntimeError('EXP025 stage source hash mismatch')
+    _noh_adducts = te.groupby('molecule_id').adduct.agg(lambda s_: set(map(str, s_))).to_dict()
+    _noh_mids = sorted(str(m) for m, a_ in _noh_adducts.items() if '[M+H]+' not in a_)
+    os.makedirs('/kaggle/working/noh', exist_ok=True)
+    open('/kaggle/working/noh/noh_stage.py', 'w').write(NOH_STAGE_SRC)
+    open('/kaggle/working/noh/formula_model.json', 'w').write(NOH_FORMULA_MODEL)
+    _nohpk.dump(dict(BASE={{m: (list(BASE[m][0][:60]), list(BASE[m][1][:60]), BASE[m][2]) for m in BASE}}, PC=PC, ENG=ENG, FORM={{}}), open('/kaggle/working/noh/dump.pkl', 'wb'))
+    _noh_elapsed = time.monotonic() - NOTEBOOK_STARTED
+    _noh_budget = int(max(300, min(9000, 6.0 * 3600 - _noh_elapsed)))       # the stage must end by 6 h of the 9 h session; molecules not reached keep the base lists (receipt)
+    _noh_cfg = dict(mids=_noh_mids, test=os.path.join(COMP, 'test.parquet'), dump='/kaggle/working/noh/dump.pkl', universe=str(_noh_u[0]), fp_bits=os.path.join(POOL_DIR, 'fp_bits.npy'),
+                    v3code=V3CODE, v3models=V3MOD, probe_core='/kaggle/working/probe_core2.py', runner_pkg=_noh_runner, site='/kaggle/working/ice_site',
+                    wheels=os.path.join(os.path.dirname(find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), formula_model='/kaggle/working/noh/formula_model.json', out='/kaggle/working/noh',
+                    budget_s=_noh_budget, nmax={NOH_SETTINGS['nmax']}, a0={NOH_SETTINGS['a0']}, a={NOH_SETTINGS['a']}, b={NOH_SETTINGS['b']}, agg={NOH_SETTINGS['agg']!r}, two_step_x={NOH_SETTINGS['two_step_x']},
+                    max_spectra={NOH_SETTINGS['max_spectra']}, forward={forward!r}, device='cuda',
+                    workers=max(1, (len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else (os.cpu_count() or 4)) - 1), order='lib_max', max_molecules=0, group={NOH_SETTINGS['group']})
+    json.dump(_noh_cfg, open('/kaggle/working/noh/cfg.json', 'w'))
+    gc.collect()
+    try:
+        import torch as _nohtorch
+        _nohtorch.cuda.empty_cache()
+    except Exception:
+        pass
+    _noh_run = subprocess.run([sys.executable, '/kaggle/working/noh/noh_stage.py', '/kaggle/working/noh/cfg.json'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                              timeout=_noh_budget + 900, env={{**os.environ, 'PYTHONHASHSEED': '0'}})
+    print(_noh_run.stdout[-2500:])
+    NOH_RECEIPT = json.load(open('/kaggle/working/noh/mf_receipt.json'))
+    _noh_lists = json.load(open('/kaggle/working/noh/mf_lists.json')) if os.path.exists('/kaggle/working/noh/mf_lists.json') else {{}}
+    NOH_THIRD = {{str(m): list(v['all']['smiles'][:NOH_K]) for m, v in _noh_lists.items() if str(m) in set(_noh_mids) and v.get('all', {{}}).get('smiles')}}
+    NOH_RECEIPT.update(enabled=True, noh_molecules=len(_noh_mids), third_engine_molecules=len(NOH_THIRD), seconds=round(time.time() - _noh_t0, 1), w3=NOH_W3, k=NOH_K, budget_s=_noh_budget,
+                       stage_sha256=NOH_STAGE_SHA256)
+    print('EXP025 NOH stage done', {{k_: NOH_RECEIPT.get(k_) for k_ in ('noh_molecules', 'prepared', 'scored', 'failed_open', 'not_reached', 'third_engine_molecules', 'seconds', 'fatal')}}, flush=True)
+except BaseException as _noh_error:        # fail open: the base lists stay (BaseException so that even a SystemExit in a helper cannot end the run); the receipt says so
+    if isinstance(_noh_error, KeyboardInterrupt):
+        raise
+    print('EXP025 NOH stage failed open ->', repr(_noh_error)[:500], flush=True)
+    NOH_THIRD = {{}}
+    NOH_RECEIPT = dict(enabled=False, error=repr(_noh_error)[:500])
+EXP025_STAGE_RECEIPTS['noh'] = {{k_: v_ for k_, v_ in NOH_RECEIPT.items() if k_ not in ('errors', 'tb')}}
+EXP025_STAGE_RECEIPTS['noh']['errors_sample'] = dict(list((NOH_RECEIPT.get('errors') or {{}}).items())[:20])
+'''
+
+
+def patch_frozen(frozen: dict, fix: dict | None = None) -> dict:
     cells = frozen["cells"]
     assert len(cells) == 59
     def edit(i: int, fn):
         text = src(cells[i])
         cells[i]["source"] = fn(text)
+    edit(28, lambda t: replace_once(t, C28_OLD, C28_NEW, "frozen cell 28 preflight"))
     edit(30, lambda t: C30_NEW)
     edit(32, lambda t: replace_once(t, ENG_OLD, ENG_NEW, "frozen cell 32 engine 2"))
     edit(34, lambda t: replace_once(t, PC_OLD, PC_NEW, "frozen cell 34 pubchem channel"))
     edit(39, lambda t: replace_once(replace_once(t, C39_OLD_POP, C39_NEW_POP, "frozen cell 39 poolpop"), C39_OLD_TAIL, C39_NEW_TAIL, "frozen cell 39 tail"))
     edit(54, lambda t: replace_once(t, C54_OLD_SRC, C54_NEW_SRC, "frozen cell 54 dataset sources"))
+    if fix:
+        import noh_replay as NR
+        i49 = next(i for i, c in enumerate(cells) if c["cell_type"] == "code" and "Independent experimental overlay" in src(c))
+        i52 = next(i for i, c in enumerate(cells) if c["cell_type"] == "code" and "def _factorial_entry" in src(c))
+        cells[i49]["source"] = NR.patch_c49(src(cells[i49]))
+        cells[i52]["source"] = NR.patch_c52(src(cells[i52]))
+        cells.insert(i49, {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": noh_stage_cell(fix["w3"], fix["k"], fix["forward"], fix["forward"])})
     cells.append({"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": STAGE_RECEIPT_CELL})
     for c in cells:
         if c["cell_type"] == "code":
@@ -310,9 +404,23 @@ def asset_rows() -> list[tuple]:
     return rows
 
 
-def integrity_cell(rows: list[tuple]) -> str:
+def fix_asset_rows(fix: dict | None) -> list[tuple]:
+    """Mounted files of the NOH stage's own datasets (EXP020 universe; the Mirror runner for the MIR arm), from their MANIFEST.json (sizes + sha256)."""
+    rows: list[tuple] = []
+    if not fix:
+        return rows
+    for mount, root in (("exp020-universe-v1", UNIVERSE_DIR),) + ((("exp020-mirror-v2", MIRROR_DIR),) if fix["forward"] else ()):
+        man = json.loads((root / "MANIFEST.json").read_text())["files"]
+        for rel, v in sorted(man.items()):
+            if rel != "dataset-metadata.json":
+                rows.append((mount, rel, int(v["bytes"]), v["sha256"]))
+        rows.append((mount, "MANIFEST.json", (root / "MANIFEST.json").stat().st_size, digest(root / "MANIFEST.json")))
+    return rows
+
+
+def integrity_cell(rows: list[tuple], mounts: list[str]) -> str:
     return f'''# ---- EXP025 deployment integrity layer (D1): every mounted file of the pinned private snapshots is verified (size + sha256) and the file sets must match; fail closed. ----
-_EXP025_MOUNTS = {json.dumps(SNAPSHOT_SLUGS + WHEEL_MOUNTS)}
+_EXP025_MOUNTS = {json.dumps(mounts)}
 _EXP025_ASSETS = {rows!r}
 _EXP025_OWNER = {OWNER!r}
 
@@ -517,7 +625,7 @@ MATERIALISE_NEW = """    FROZEN = CODE / 'frozen_0465.ipynb'
 """
 
 
-def build(visible_csv: Path, out: Path, note: str, arm: str = "A0") -> dict:
+def build(visible_csv: Path, out: Path, note: str, arm: str = "A0", fix: dict | None = None) -> dict:
     if digest(SRC_NB) != SRC_SHA:
         raise RuntimeError("pinned source notebook hash changed")
     source = json.loads(SRC_NB.read_text())
@@ -529,7 +637,7 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "A0") -> dict:
     frozen_raw = base64.b64decode(m.group(1))
     if sha_bytes(frozen_raw) != FROZEN_SHA:
         raise RuntimeError("frozen pipeline hash differs from the audited one")
-    frozen = patch_frozen(json.loads(frozen_raw))
+    frozen = patch_frozen(json.loads(frozen_raw), fix)
     # frozen text for the commit smoke helpers (before patching these cells are unchanged)
     orig = json.loads(frozen_raw)
     wheel_text = re.search(r"def simulator_rdkit_wheel\(pkg\):\n.*?        f'and this platform is required for ICEBERG/GLACIER; candidates: \{bundled \+ external\}'\)\n", src(orig["cells"][26]), re.S)
@@ -558,7 +666,8 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "A0") -> dict:
         "description": f"Private EXP025 {arm} visible-fixture output for the quota-saving fast commit. Not a prediction for hidden data."}, indent=2) + "\n")
     fx_sha = digest(fixture_dir / "FIXTURE_MANIFEST.json")
 
-    rows = asset_rows()
+    rows = asset_rows() + fix_asset_rows(fix)
+    mounts = SNAPSHOT_SLUGS + WHEEL_MOUNTS + (["exp020-universe-v1"] + (["exp020-mirror-v2"] if fix['forward'] else []) if fix else [])
     out_cells: list[dict] = [md_cell(
         f"# EXP025 {arm}: busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way, reproduced with packaging-only deviations\n\n"
         f"Source notebook sha256 `{SRC_SHA}` (public .477 per its own text; its credits are in the cells below, unchanged). Deviations (all packaging; the scientific code is the source's): "
@@ -569,7 +678,7 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "A0") -> dict:
         text = {8: c8_new, 9: c9_new}.get(i, src(cells[i]))
         out_cells.append(md_cell(text) if cells[i]["cell_type"] == "markdown" else code_cell(text))
         if i == 2:
-            out_cells.append(code_cell(integrity_cell(rows)))
+            out_cells.append(code_cell(integrity_cell(rows, mounts)))
     out_cells.append(code_cell(guard_cell(fx_sha, arm, preseed.group(0), wheel_text.group(0))))
     for i in range(11, 22):
         text = src(cells[i])
@@ -587,7 +696,7 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "A0") -> dict:
     nb_path.write_text(json.dumps(nb, indent=1) + "\n")
     meta = json.loads((REPO / "experiments/exp024/manifests/kernel_metadata_template.json").read_text())
     meta.update({"id": f"{OWNER}/exp025-{slug}", "title": f"EXP025 {arm}", "code_file": nb_path.name,
-                 "dataset_sources": DATASET_SOURCES + [f"{OWNER}/exp025-fixture-{slug}"]})
+                 "dataset_sources": DATASET_SOURCES + ([f"{OWNER}/exp020-universe-v1"] + ([f"{OWNER}/exp020-mirror-v2"] if fix["forward"] else []) if fix else []) + [f"{OWNER}/exp025-fixture-{slug}"]})
     (folder / "kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     wrapped = sum(1 for c in out_cells if c["cell_type"] == "code" and src(c).startswith("if not "))
     exec_fallback = [i for i, c in enumerate(out_cells) if "exp025_cell" in src(c)]
@@ -595,7 +704,7 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "A0") -> dict:
               "source_sha256": SRC_SHA, "frozen_sha256_source": FROZEN_SHA, "frozen_sha256_packaged": new_sha, "fixture_dataset": f"{OWNER}/exp025-fixture-{slug}",
               "fixture_manifest_sha256": fx_sha, "fixture_file_sha256": fx_manifest["files"][fixture_file]["sha256"], "fixture_dir": str(fixture_dir), "source_note": note,
               "dataset_sources": meta["dataset_sources"], "expected_assets": len(rows), "expected_asset_bytes": sum(r[2] for r in rows), "cells": len(out_cells),
-              "wrapped_cells": wrapped, "exec_fallback_cells": exec_fallback}
+              "wrapped_cells": wrapped, "exec_fallback_cells": exec_fallback, "fix": fix}
     (out / "package_record.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     return record
 
@@ -607,8 +716,14 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--note", default="")
     ap.add_argument("--arm", default="A0")
+    ap.add_argument("--fix", default=None, choices=("FP", "MIR"), help="add the NOH third-engine stage (FP: fingerprint + prior, CPU; MIR: + Mirror on native adducts)")
+    ap.add_argument("--w3", type=float, default=None)
+    ap.add_argument("--k", type=int, default=25)
     a = ap.parse_args()
-    rec = build(a.visible_csv, a.out, a.note or ("placeholder fixture (bootstrap)" if a.mode == "bootstrap" else "visible output of the bootstrap notebook"), a.arm)
+    fix = None
+    if a.fix:
+        fix = dict(kind=a.fix, w3=a.w3 if a.w3 is not None else (1.0 if a.fix == "FP" else 2.0), k=a.k, forward=(a.fix == "MIR"))
+    rec = build(a.visible_csv, a.out, a.note or ("placeholder fixture (bootstrap)" if a.mode == "bootstrap" else "host sample_submission.csv as the placeholder fixture"), a.arm, fix)
     print(json.dumps({k: v for k, v in rec.items() if k != "dataset_sources"}, indent=2))
 
 

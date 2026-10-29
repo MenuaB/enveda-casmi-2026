@@ -1,0 +1,3 @@
+{"candidate": "NOH-FP_K25_W1.0", "halves": ["C"], "labels": ["FP_K25_W1.0"], "purpose": "exp025 half-C acceptance read", "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_grid", "utc": "2026-10-29T13:05:15Z"}
+{"candidate": "NOH-MIR_K25_W2.0", "halves": ["C"], "labels": ["MIR_K25_W2.0"], "purpose": "exp025 half-C acceptance read", "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_grid", "utc": "2026-10-29T13:05:24Z"}
+{"candidate": "NOH-FPR_K25_W0.5", "halves": ["C"], "labels": ["FPR_K25_W0.5"], "purpose": "exp025 half-C acceptance read", "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_fpr", "utc": "2026-10-29T13:05:28Z"}

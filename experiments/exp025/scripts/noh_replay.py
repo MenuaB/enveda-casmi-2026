@@ -44,13 +44,13 @@ FUSION_FN_NEW = ("def metric_fusion(first, second, identity, alpha=0.6, offset=3
                  "    scores, representatives = {}, {}\n    collapsed = 0\n    for candidates, weight in ((first, 1.0), (second, alpha), (third, w3)):\n"
                  "        if not candidates or not weight:\n            continue\n        seen = set()\n")
 C49_OLD_COND = "    if _mid in PREFUSION_LISTS and _engine and _engine.get('smiles'):\n"
-C49_NEW_COND = ("    _third = NOH_THIRD.get(_mid, [])          # EXP025: NOH third engine (empty -> exactly the source)\n"
+C49_NEW_COND = ("    _third = NOH_THIRD.get(_mid, []) if NOH_W3 else []          # EXP025: NOH third engine (empty or weight 0 -> exactly the source)\n"
                 "    if _mid in PREFUSION_LISTS and ((_engine and _engine.get('smiles')) or _third):\n"
                 "        if not (_engine and _engine.get('smiles')):\n            _engine = dict(smiles=[], keys=[])\n")
 C49_OLD_CALL = "        _candidates, _scores, _collapsed = metric_fusion(_first, _engine['smiles'], metric_identity,\n                                                       alpha=ALPHA, offset=KRR)\n"
 C49_NEW_CALL = "        _candidates, _scores, _collapsed = metric_fusion(_first, _engine['smiles'], metric_identity,\n                                                       alpha=ALPHA, offset=KRR, third=_third, w3=NOH_W3)\n"
 C52_OLD_COND = '        engine = scope["ENG"].get(mid)\n        if mid not in scope["PREFUSION_LISTS"] or not engine or not engine.get("smiles"):\n            return original, audit\n'
-C52_NEW_COND = ('        engine = scope["ENG"].get(mid)\n        third = scope.get("NOH_THIRD", {}).get(mid, [])          # EXP025: NOH third engine (empty -> exactly the source)\n'
+C52_NEW_COND = ('        engine = scope["ENG"].get(mid)\n        third = scope.get("NOH_THIRD", {}).get(mid, []) if scope.get("NOH_W3", 0.0) else []          # EXP025: NOH third engine (empty or weight 0 -> exactly the source)\n'
                 '        if third and not (engine and engine.get("smiles")):\n            engine = dict(smiles=[], keys=[])\n'
                 '        if mid not in scope["PREFUSION_LISTS"] or not engine or (not engine.get("smiles") and not third):\n            return original, audit\n')
 C52_OLD_CALL = ('            alpha=scope["ALPHA"],\n            offset=scope["KRR"],\n            limit=window,\n        )\n')
