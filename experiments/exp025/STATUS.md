@@ -42,3 +42,6 @@ Scores of A0 and A0N; A0M mini -> push -> submit; variants if slots remain; docs
 
 - **A0 scored .477** (2026-10-29 ~19:00 UTC, 57773927): equals the source's stated public score. **Rule A met (>= .470): A0 is the new base**; B0 (.463) is the fallback. A0M pushed 19:04 UTC (v1, commit running).
 - **A0M** (A0 + NOH-MIR: fingerprint + prior + Mirror forward list, K25, W3 2.0): v1 committed on Kaggle 19:19 UTC (receipt ok: 636 assets / 25.8 GB, forward smoke ok, 886 s quota, 8,312 / 21,600 s used), submitted 19:19 UTC = 57780744. In flight now: A0N, A0M (two GPU sessions); variants A0V1 / A0V2 wait for a free slot (4 of 5 submissions used on 2026-10-29).
+- **A0N scored .468** (2026-10-29 ~21:57 UTC, 57777407): -.009 vs A0 (.477). **Rule D fails** (public >= base - .003 not met; the probe bound also fails): NOH-FP is not adopted. BENCH half C said +.019 on NH4_WL + NEG_ONLY; the hidden score moves the other way (about one molecule of ~130 at rank 1; the neural layer re-scores the final 25 after the fix and BENCH cannot evaluate that).
+- **A0V1** (W3 .5, labelled variant) pushed 21:58 UTC (v1).
+- **A0V1** committed (receipt ok, 595 assets, 611 s quota; 8,887 / 21,600 s used), submitted 22:09 UTC = 57783797 (5 of 5 submissions for 2026-10-29). In flight: A0M, A0V1. A0V2 (W3 2.0) after the UTC day rolls over and a slot frees.
