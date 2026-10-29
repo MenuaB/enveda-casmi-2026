@@ -1,0 +1,74 @@
+{
+ "audit_file": "manifests/source_audit.json",
+ "audit_raw_sha256": "d3417a3611b4427b40f32e29c1db733d78b5df7a12115816d68842af6b723a15",
+ "candidates": {
+  "alexchilton/casmi26-lb-0-477-0-472-weights-fragment-check": {
+   "criterion_1_leak": "PASS (static), code cells identical to busyaprime's",
+   "criterion_2_assets": "same 7 datasets",
+   "criterion_3_version": "latest; a verbatim run of busyaprime's notebook (states 0.477 on his account)",
+   "criterion_4_fit": "identical to busyaprime's",
+   "notebook_sha256": "ce7ce39397a07e014f830db3d84c6a81b8414ca9b03a1372afddff5a2ece9b28",
+   "stated_public_score": "0.477 (verbatim copy)"
+  },
+  "busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way": {
+   "criterion_1_leak": "PASS (static): 0 hard-coded molecule/spectrum ids (0 visible), 0 InChIKey literals, 0 SMILES-like literals, no ID->structure table in the notebook, the decoded frozen 0.465 pipeline (sha256 d1e757c2...) or the six pinned helper modules; the only id use is a run-size switch (md5 of the visible spectrum_id set decides commit-smoke vs scoring run), as in EXP024's source",
+   "criterion_2_assets": "7 datasets: sanpier/casmi-spectrum-model-v1 (Apache-2.0, a neural checkpoint of unaudited training provenance, hash-pinned inside the notebook), dmitriigluzdov v4g reproduction assets (CC-BY-NC-SA-4.0, 4.14 GB; repackages the datasets B0 already uses), fold-safe FPNet ('other'), NP knowledge table ('other'), NP panel benchmark ('other'), PubChem popularity prior ('other', re-created 2026-10-27, 80 GB listing; the pipeline reads a subset, pinned by sha256 in a private snapshot), sanpier/catalogue-experiment-saner ('unknown', attached but not read by the code). New non-commercial / unlicensed assets flagged for the final eligibility review.",
+   "criterion_3_version": "latest = the described scored version (see pull_note); sha256 pinned",
+   "criterion_4_fit": "BEST: frozen 0.465 pipeline (same E006 / ICEBERG / GLACIER / engine-2 lineage as B0) + neural RRF + fragment check + merge; commit-smoke or fast commit, hours-long scoring rerun on a T4 with internet off (the author's 13 submissions completed); assets fit our private-snapshot packaging",
+   "notebook_sha256": "ef88fe151bf99fac82c8e3ad4b401d20aa0b6626880a7c3a8ed53a9022e0f938",
+   "stated_public_score": "0.477 (submission 57722897, from the notebook text; alexchilton reports 0.477 on his own account for the verbatim copy)"
+  },
+  "heliosli/happy-to-make-the-dataset-public-if-it-helps": {
+   "criterion_1_leak": "PASS (static; one AST parse failure in a magic cell)",
+   "criterion_2_assets": "FAIL: two private datasets (names blank in the metadata) attached besides the 7 public ones; not pinnable. alexchilton reports 0.468 when running it verbatim on his account (page shows 0.478)",
+   "notebook_sha256": "bccaa946a03856d3fbac5071402c795cb8814eadb51c62b2bb82b4f99264d8d3",
+   "stated_public_score": "0.478 (page)"
+  },
+  "kunaldesale2408/enveda-casmi-2026-mid | youyouwou/casmi26-v120rel150 | rajrajak99/casmi26-apex-v1400-sota-dedup-0477 | rajrajak99/casmi26-apex-v1440-grand-sovereign-516": {
+   "criterion_1_leak": "PASS (static), 0 ids",
+   "criterion_2_assets": "same 7 datasets (kunal adds the RDKit wheel dataset)",
+   "criterion_3_version": "not evaluated: displayed scores cannot be read through the API (the kernels list gives no score field; the browser extension was not reachable)",
+   "criterion_4_fit": "threshold retunes of busyaprime's code: neural weight 0.80 / tail rescue 1-3 slots (kunal, rajrajak99), duplicate-InChIKey14 dedup + refill (kunal, youyouwou, rajrajak99). EXP025 does not retune public thresholds, so they are listed as knob variants of the same recipe, not selected",
+   "notebook_sha256": {
+    "kunaldesale2408": "3c8fb0c2326be2b9bf29da5f1da94255b041055b095085150931138da314dc80",
+    "rajrajak99_v1400": "edeed9669bbc5b25c14e2e149568ea8a9283adfa08c0a375c50c739c6a0c7714",
+    "rajrajak99_v1440": "1534a19f12066c30b6673c077079c941cab209e086953d35fa2ce04528b20366",
+    "youyouwou": "0e878ad2a24c5f51cb3a966973401dfd290cc99527b4a5b0496be804ce176d10"
+   },
+   "stated_public_score": "unknown (names claim .477-.516; unverified)"
+  }
+ },
+ "inventory_file": "manifests/dataset_inventory.json",
+ "protocol": "EXP024 protocol: (1) leak audit, (2) every asset pinnable + licences, (3) exact scored version pullable and hashable, (4) packaging fit (9 h limit, our packaging), then score",
+ "pull_note": "`kaggle kernels pull owner/slug` returns the latest version only (versioned pulls return 403, EXP024). busyaprime's page text states the scored submission (57722897, read 2026-10-29 06:05 UTC) and its kernel's last run is 2026-10-29 06:05:32, so the pulled file is the one described; alexchilton's code cells are byte-identical to it (only the field-record markdown/figure data cell 5 differs).",
+ "recorded_before_any_exp025_score": true,
+ "recorded_utc": "2026-10-29",
+ "selected": {
+  "datasets": [
+   "sanpier/casmi-spectrum-model-v1",
+   "dmitriigluzdov/casmi26-fold-safe-fpnet",
+   "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+   "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+   "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+   "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+   "sanpier/catalogue-experiment-saner"
+  ],
+  "frozen_pipeline_sha256": "d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88",
+  "limits": [
+   "the Kaggle API gives no public score, so every score in this record is as stated in the notebooks' own text",
+   "static audit only: dataset contents were not scanned for test-derived rows; the neural checkpoint's training provenance is unaudited (its README says exact training provenance is not guaranteed; its data_audit.json is read in the dataset audit)",
+   "No score of ours exists at the time of this record."
+  ],
+  "neural_bundle_pins": {
+   "config.json": "563fb2a2a81ca48ea094f9ab78c157a48a6e9a5503e85e6ce8f0fb3615c1cc03",
+   "features.py": "a97ad9b3ab3711517864d56e497e1672cb29bb05683c72b52db9f9b0a17b1455",
+   "final_model.pt": "44436b2daec64373e66f9120dd2389c24fc83dd9430ebeeac18e3cb49dcb9642",
+   "model.py": "2547418857386d1c2513fd1ab6c70961e6a96e73d9d495bbfe3052197e69dc39"
+  },
+  "notebook_sha256": "ef88fe151bf99fac82c8e3ad4b401d20aa0b6626880a7c3a8ed53a9022e0f938",
+  "rationale": "Criteria 1-3 decide. busyaprime's notebook is the origin of the .477 recipe (alexchilton runs it verbatim), passes the static leak scan, its assets are public and pinnable by snapshot, and its scored version is the pullable latest. The knob forks are threshold retunes (not selected); heliosli's .478 page needs private datasets (fails criterion 2). Rule A: A0 becomes the base if public >= .470.",
+  "source": "busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way",
+  "stated_public_score": "0.477",
+  "variant": "CUSTOM w_top 0.25, w_mid 0.75, rescue 0; PHYSICAL (fragment check) on the V2 order, merge keeps only its rank-1 moves; PROVENANCE off; frozen 0.465 baseline"
+ }
+}
