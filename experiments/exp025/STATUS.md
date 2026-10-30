@@ -45,3 +45,6 @@ Scores of A0 and A0N; A0M mini -> push -> submit; variants if slots remain; docs
 - **A0N scored .468** (2026-10-29 ~21:57 UTC, 57777407): -.009 vs A0 (.477). **Rule D fails** (public >= base - .003 not met; the probe bound also fails): NOH-FP is not adopted. BENCH half C said +.019 on NH4_WL + NEG_ONLY; the hidden score moves the other way (about one molecule of ~130 at rank 1; the neural layer re-scores the final 25 after the fix and BENCH cannot evaluate that).
 - **A0V1** (W3 .5, labelled variant) pushed 21:58 UTC (v1).
 - **A0V1** committed (receipt ok, 595 assets, 611 s quota; 8,887 / 21,600 s used), submitted 22:09 UTC = 57783797 (5 of 5 submissions for 2026-10-29). In flight: A0M, A0V1. A0V2 (W3 2.0) after the UTC day rolls over and a slot frees.
+- **A0M scored .464** (2026-10-30 ~00:30 UTC, 57780744): -.013 vs A0. **Rule D fails** (public >= base - .003 not met; probe bound fails): NOH-MIR is not adopted.
+- **A0V2** (W3 2.0, labelled variant, packaged and proved before any score) pushed 00:35 UTC (v1); the weight dose-response (.5 / 1 / 2) then reads out the mechanism.
+- **A0V2** committed (receipt ok, 337 s quota; 9,204 / 21,600 s used), submitted 2026-10-30 00:41 UTC = 57787313. No further submissions are planned: A0 (.477) is the base; A0V1 and A0V2 are pending variants.
