@@ -1,6 +1,6 @@
 # EXP025 — sync to the .477 frontier; fix retrieval for molecules without [M+H]+
 
-**Verdict.** <<VERDICT>>
+**Verdict.** **A0 is the new base; no NOH fix is adopted.** A0 (busyaprime's .477 notebook, packaging-only deviations) scores **.477**, exactly its source's stated score (+.014 over B0 .463): rule A met, A0 is the base and B0 stays the fallback. Part B (committed before any fix) found that for molecules without an [M+H]+ spectrum the truth is lost to **E** (truth in a source and in the formula hypotheses, outside the candidate set the forward models score; 78%), not to neutral-mass arithmetic (W 0), absent truths (S 7.8%) or formulas (F 2.4%). The pre-registered fix (E -> a formula-restricted fingerprint + prior list as a third RRF engine) passes the BENCH half-C acceptance (NH4_WL + NEG_ONLY **+.0192 [+.0084, +.0321]**, HAS_H rows byte-unchanged, no cell harmed) but **loses on the hidden public split: A0N .468 (-.009), A0M .464 (-.013), and the weight variants fall monotonically (W3 0 / .5 / 1 / 2: .477 / .471 / .468 / .461)**. The NOH probe also fails Part D's bound: B0 earns **.075** (16% of its score; BENCH 12%) on these molecules, not <= .005, because the set includes the negative-mode [M-H]- molecules. BENCH acceptance does not transfer for a third-engine fix here (the neural layer that re-scores the final 25 cannot be evaluated on BENCH). Robust = A0; no alternative scores above it.
 
 ## Part A — the .477 frontier (arm A0)
 
@@ -17,7 +17,7 @@ D5 a stage receipt written inside the frozen process and the driver's final rece
 Kaggle flattens a dataset made of a single folder on upload (only the checkpoint snapshot): its manifest rows are mapped accordingly.
 **Rehearsals.** 48-molecule BENCH slice on an H100: full path 2,260 s, receipt ok (ICE / GLACIER healthy, N1 13 of 13, neural 48 of 48, outside candidates ok, fragment check applied: 18 rows changed, merge applied); fast-path proof 4/4 scenarios on CPU; Kaggle commit (Python 3.13.15, 587 assets / 19.1 GB verified in the notebook, forward smoke ok, 306 s of quota).
 Port parity (`manifests/parity_a0_a0n_mini.json`): the replay of the packaged overlay cells from the run's own stage dump reproduces the frozen pipeline's output byte for byte with the fix off on A0 and with the NOH lists on A0N (48 / 48 molecules each).
-**Kaggle.** `menoobedrosian/exp025-a0` v2 submitted 2026-10-29 14:32 UTC = 57773927: public <<A0>>.
+**Kaggle.** `menoobedrosian/exp025-a0` v2 submitted 2026-10-29 14:32 UTC = 57773927: **public .477** (the source's stated score, reproduced exactly; B0 .463).
 
 ## Part B — where the truth is lost for molecules without [M+H]+ (committed before any fix: `reports/NOH_TAXONOMY.md`, commit b0faa71)
 
@@ -48,14 +48,31 @@ FP K25 W3 1.0, MIR K25 W3 2.0, FPR K25 W3 .5. Half C, one ledgered read each (`m
 | **MIR** (Mirror-clean 151 / all 272) | **+.0204 [+.0033, +.0396]**, cluster +.0068 / +.0113 [+.0021, +.0218] | +.0206 [+.0055, +.0400] | +.0189 [-.0492, +.0871] | 0 changed | none | **pass** |
 | FPR (variant) | +.0053 [-.0045, +.0155] | +.0037 | +.0109 | 0 changed | none | fails |
 
-Over all 566 half-C molecules FP gains +.0093 [+.0039, +.0154] (17 lists changed in rank of 566). **Mechanism.** The NOH list is a second, fingerprint-based opinion inside the same formula hypotheses. Where the truth is already in B0's list (engine evidence) the NOH list agrees with it and lifts it (20 of 580 molecules: median rank 4.5 → 1.5, ΔRR +7.0);
+Over all 566 half-C molecules FP gains +.0093 [+.0039, +.0154] (17 of 566 molecules change their MRR). **Mechanism.** The NOH list is a second, fingerprint-based opinion inside the same formula hypotheses. Where the truth is already in B0's list (engine evidence) the NOH list agrees with it and lifts it (20 of 580 molecules: median rank 4.5 → 1.5, ΔRR +7.0);
 for 12 molecules it brings the truth into the list (final ranks 6-24, ΔRR +.85), 3 move down (-.28). The gain sits where FPNet works (negative-mode [M-H]-, and a tail of water-loss molecules); NH4_WL's ceiling is +.002 and +.0091 was measured. **Port.** The packaged stage (`stage/noh_stage.py` on B0's dump) reproduces 553 of 580 offline lists exactly and gives identical replay numbers on T and C (a second, disclosed half-C read).
 **Acceptance (PLAN rules 1-4 on half C): FP and MIR pass; FPR fails rule 3.** The neural layer of A0 re-scores the final 25 afterwards and cannot be evaluated on BENCH (its checkpoint was trained on every identity of train.parquet).
 
 ## Part D — probe, fix arms, decisions
 
-<<PART_D>>
+**NOH probe (`exp025-noh-probe` v1, 57771265).** B0's own lists only on the molecules without an [M+H]+ spectrum (placeholder elsewhere): **.075** public (BENCH .037 of .314, 12%). EXP021's "non-core adducts earn .004" excluded [M-H]- molecules, which carry most of this credit. **Part D's bound (<= .005) is not met**, so by the pre-registered rule no NOH fix can become the base on its public score; the fix arms were still measured.
+
+| Arm (all on A0; only molecules without an [M+H]+ spectrum can change; HAS_H rows unchanged by construction) | Submission | Public | vs A0 | Half-C acceptance | Rule D |
+|---|---|---:|---:|---|---|
+| **A0** | 57773927 | **.477** | | | base (rule A) |
+| A0N: NOH-FP, K 25, W3 1.0 | 57777407 | .468 | **-.009** | pass | public < A0 - .003: not adopted |
+| A0M: NOH-MIR (+ Mirror forward list), K 25, W3 2.0 | 57780744 | .464 | **-.013** | pass | not adopted |
+| A0V1 (variant of A0N, W3 .5) | 57783797 | .471 | -.006 | n/a (variant) | variants never decide |
+| A0V2 (variant of A0N, W3 2.0) | 57787313 | .461 | -.016 | n/a (variant) | |
+
+**Reading.** (1) No arm is within .003 of A0 and none shows the +.008 gain that would count as a measured gain; the decision script (`scripts/decide.py` -> `manifests/decision.json`) gives new base = A0. (2) The three FP points are monotone in the third engine's weight (W3 0, .5, 1, 2 -> .477, .471, .468, .461): about -.008 per unit weight. One rank-1 molecule of the ~130 public ones is .0077, so each arm is a one-to-two-molecule loss, but the monotone path across four points is not what a coin-flip gives; the added list displaces right answers on the hidden split. (3) BENCH half C says the opposite (+.0192 on NH4_WL + NEG_ONLY, +.0093 on all 566 half-C molecules). Two differences are not evaluable on BENCH and are the candidates for the disagreement (not tested; no score-based retry was made): the neural layer (trained on every identity of train.parquet, BENCH truths included) re-scores the final 25 after the fix, and the fragment check / merge act on the same lists.
+The same pattern was seen in EXP020 on R: FP1 passed its half-C acceptance and then scored .417 against R's .439 on the hidden split (MF1 .415, GF1 .416); it now holds on two bases (R and A0). (4) The Mirror list (A0M) is no better than the fingerprint list at the same weight (.464 vs .461 at W3 2.0).
+**Port.** All five arms are the A0 notebook plus text-anchored, AST-checked deviations; the replay of the packaged overlay cells from each rehearsal's own stage dump reproduces the notebook output byte for byte (48 / 48 molecules, fix off and fix on); fast-path proofs 4/4 for every arm; Kaggle commits ok with receipts (`manifests/kaggle_receipt_*.json`).
+**Candidates (`docs/FINAL_CANDIDATES.md`).** Robust = **A0** (`exp025-a0` v2, .477). Aggressive: no candidate scored above A0; the best public alternative is A0V1 (.471, -.006), a labelled variant of a rejected fix, and is not recommended for a final slot. B0 (.463) stays the fallback.
 
 ## Resources and limits
 
-<<RESOURCES>>
+* **Local compute** (partitions `research` for H100, `research_cpu` for CPU only; no `research8`, no RTX A6000): 12 GPU jobs (three successful 48-molecule rehearsals A0 / A0N / A0M of 37.7 / 38.1 / 39.0 min each, the rest failed starts of under a minute while the local runner was being repaired) = **1.95 H100-h** of the 30 h budget, never more than one H100 at a time; 28 CPU jobs (taxonomy, FPNet remap, replay grid, stage runs, fast-path proofs, asset hashing).
+* **Disk:** 27 GB of the 60 GB budget (assets 18 GB, rehearsal runs 6.9 GB, proofs 1.8 GB).
+* **Kaggle:** 7 kernel versions (probe v1; A0 v1 failed its commit on a wheel-mount file-set check, fixed once -> v2; A0N, A0M, A0V1, A0V2 v1), **6 competition submissions** (5 on 2026-10-29 UTC, 1 on 2026-10-30; none refused), at most two Kaggle GPU sessions at once, quota read before every push: 6,224 -> 9,204 of 21,600 s used (refresh 2026-10-31 00:00 UTC). Hidden reruns take 4.5-6 h from submission to score.
+* **Repairs (one per failure mode, none score-based):** v4g bundle listing (200 of 237 files -> second page fetched, snapshot re-versioned); wheel mounts removed (the bundle carries the wheels); local runner paths / IPython / `find_bundle` symlinks (local-only, never active on Kaggle).
+* **Not done:** B0N (B0 + NOH, insurance arm for the case A0 were not adopted) was built but not pushed; the neural-layer interaction of the NOH fix is not measured offline.

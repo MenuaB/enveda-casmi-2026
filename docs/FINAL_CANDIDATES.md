@@ -1,3 +1,28 @@
+# Final candidates after EXP025
+
+Written 2026-10-30 on branch `exp/025-sync-and-noh-retrieval-20261029` (worktree `wt-exp025`). **The new base is A0 (`menoobedrosian/exp025-a0` v2, submission 57773927, public .477): busyaprime's `lb-0-477-two-0-472-fixes-merged-the-right-way` notebook reproduced with packaging-only deviations (exactly its stated score). It is the "robust" candidate; B0 (`exp024-b0` v1, .463) is the fallback and R (`exp019-r` v1, .439) the older fallback.**
+No candidate scored above A0: the NOH third-engine fix (E in the loss taxonomy: truth outside the candidate set the forward models score, for molecules without an [M+H]+ spectrum) passes the BENCH half-C acceptance but lowers the hidden public score (A0N .468, A0M .464; weight variants .471 / .461), and the NOH probe shows these molecules carry .075 (16%) of the base's score, so Part D's bound (<= .005) fails.
+Report: [`experiments/exp025/reports/SHORT_REPORT.md`](../experiments/exp025/reports/SHORT_REPORT.md); taxonomy (committed before any fix): [`NOH_TAXONOMY.md`](../experiments/exp025/reports/NOH_TAXONOMY.md); diff vs B0: [`A0_DIFF_VS_B0.md`](../experiments/exp025/reports/A0_DIFF_VS_B0.md); decision: [`manifests/decision.json`](../experiments/exp025/manifests/decision.json). The older sections below are kept unchanged.
+
+| Item | Kernel / submission | Public | Role |
+|---|---|---:|---|
+| **A0** busyaprime .477 notebook (frozen 0.465 pipeline + richer PubChem channel + neural RRF at .25 / .75 + untrained fragment check + leader-only merge), packaging-only deviations | `exp025-a0` v2 / 57773927 | **.477** | **new base (robust pick)**; rule A (>= .470) met |
+| B0 (ahmedberatozer v22 reproduction) | `exp024-b0` v1 / 57669743 | .463 | fallback (-.014 vs A0) |
+| A0N: A0 + NOH-FP third engine (K 25, W3 1.0), molecules without [M+H]+ only | `exp025-a0n` v1 / 57777407 | .468 | not adopted: -.009 (public >= A0 - .003 fails); half-C acceptance passes |
+| A0M: A0 + NOH-MIR (+ Mirror forward list, K 25, W3 2.0) | `exp025-a0m` v1 / 57780744 | .464 | not adopted: -.013 |
+| A0V1 / A0V2 (A0N with W3 .5 / 2.0), labelled variants | `exp025-a0v1` / `exp025-a0v2` v1 / 57783797 / 57787313 | .471 / .461 | variants, never a base; the loss grows with the weight (W3 0 / .5 / 1 / 2: .477 / .471 / .468 / .461) |
+| NOH probe (B0's own lists only on molecules without [M+H]+, placeholder elsewhere) | `exp025-noh-probe` v1 / 57771265 | .075 | instrument: the credit B0 earns on these molecules (16% of .463; BENCH 12%) |
+| (B0 family, EXP024) B1W20 Mirror weight 2.0 on B0 | `exp024-b1w20` v1 / 57682979 | .471 | older alternative on the .463 base; not combined with A0 |
+
+**Aggressive option.** None above A0 exists in the record. The best public alternative on A0 is A0V1 (.471, -.006), a labelled variant of a rejected fix: not recommended for a final slot.
+
+**What it changes for candidate selection.** (1) The public chain's next step (+.014 over B0) is reproducible on our packaging (hidden rerun about 4.5 h; 587 pinned assets / 19.1 GB for A0, 595 / 25.7 GB with the NOH stage's datasets): every later experiment fuses into A0, not B0 or R.
+(2) Molecules without an [M+H]+ spectrum hold .075 of the base's public score and, on BENCH, the loss on them is E (78%): the truth is in a source and in the formula hypotheses but outside the candidate set the forward models score; W (adduct arithmetic) 0, S 7.8%, F 2.4%. FPNet is not adduct-blind and relabelling does not help.
+(3) The cheap fix (a formula-restricted fingerprint + prior list as a third RRF engine, tuned on BENCH half T, accepted on half C: +.0192 [+.0084, +.0321] on NH4_WL + NEG_ONLY, HAS_H rows byte-unchanged) **loses on the hidden split on a second base** (EXP020's FP1 .417 vs .439 on R; here -.009 at weight 1, -.016 at weight 2). BENCH cannot evaluate the neural layer that re-scores the final 25 afterwards, so a third engine should be judged by a hidden probe, not by BENCH.
+(4) Eligibility review: A0 adds non-commercial or unlicensed assets to B0's: the v4g bundle (CC-BY-NC-SA-4.0; repackages prvsiyan / ahmedberatozer / dmitriigluzdov datasets), the popularity prior, fold-safe FPNet, NP knowledge table and NP panel benchmark ("other"), and sanpier's neural checkpoint (Apache-2.0; trained from scratch on train.parquet per the author, provenance not reproduced here). See [`A0_DIFF_VS_B0.md`](../experiments/exp025/reports/A0_DIFF_VS_B0.md).
+
+---
+
 # Final candidates after EXP024
 
 Written 2026-10-27 on branch `exp/024-frontier-refresh-20261026` (worktree `wt-exp024`). **The new base is B0 (`menoobedrosian/exp024-b0` v1, submission 57669743, public .463): a faithful reproduction of `ahmedberatozer/casmi26-v22-n1-challenger` with packaging-only deviations.** It is the "robust" candidate; **R (`exp019-r` v1, public .439) is the fallback.**

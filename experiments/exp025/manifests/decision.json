@@ -1,0 +1,58 @@
+{
+ "B0": 0.463,
+ "A0": 0.477,
+ "rule_A": {
+  "threshold": 0.47,
+  "A0_public": 0.477,
+  "met": true,
+  "base": "A0"
+ },
+ "noh_probe": {
+  "public": 0.075,
+  "bound_le_0_005": false,
+  "note": "B0's credit on molecules without an [M+H]+ spectrum"
+ },
+ "fixes": {
+  "A0N": {
+   "public": 0.468,
+   "delta_vs_base": -0.009,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": true,
+   "probe_le_005": false,
+   "adopted_as_base": false,
+   "measured_gain_ge_008": false,
+   "variant": false
+  },
+  "A0M": {
+   "public": 0.464,
+   "delta_vs_base": -0.013,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": true,
+   "probe_le_005": false,
+   "adopted_as_base": false,
+   "measured_gain_ge_008": false,
+   "variant": false
+  },
+  "A0V1": {
+   "public": 0.471,
+   "delta_vs_base": -0.006,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": null,
+   "probe_le_005": false,
+   "adopted_as_base": null,
+   "measured_gain_ge_008": false,
+   "variant": true
+  },
+  "A0V2": {
+   "public": 0.461,
+   "delta_vs_base": -0.016,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": null,
+   "probe_le_005": false,
+   "adopted_as_base": null,
+   "measured_gain_ge_008": false,
+   "variant": true
+  }
+ },
+ "new_base": "A0"
+}

@@ -37,14 +37,9 @@ Kaggle quota at start: 6,224 / 21,600 s (refresh 2026-10-31 00:00 UTC). Disk bud
 - **NOH probe scored .075** (2026-10-29 16:44 UTC, 57771265): B0 earns .075 of its .463 on molecules without an [M+H]+ spectrum (16%; BENCH .037 of .314, 12%). **Part D's bound (<= .005) is not met**: EXP021's ".004 for non-core adducts" excluded [M-H]- molecules, which this set contains (NEG_ONLY). By the pre-registered rule no NOH fix can be adopted as the base on its public score; the fix arms are still measured.
 - **A0 submitted** 2026-10-29 14:32 UTC = 57773927 (v2; commit receipt ok on Kaggle, rehearsal 48 molecules ok, fast-path proof 4/4). **A0N** (A0 + NOH-FP, K25, W3 1.0) committed (receipt ok, 595 assets / 25.7 GB) and submitted 16:54 UTC. Variants A0V1 (W3 .5) / A0V2 (W3 2.0) packaged with proofs 4/4, fixtures created; A0M (Mirror) mini rehearsal queued.
 
-## Next
-Scores of A0 and A0N; A0M mini -> push -> submit; variants if slots remain; docs and reports.
+- **A0V1 scored .471** (W3 .5, 57783797), **A0V2 scored .461** (W3 2.0, 57787313; 2026-10-30 05:17 UTC). Dose-response of the FP arm on A0: W3 0 / .5 / 1 / 2 -> .477 / .471 / .468 / .461 (about -.008 per unit weight); A0M (Mirror list, W3 2.0) .464.
+- **Decision** (`scripts/decide.py` -> `manifests/decision.json`, `make_result.py` -> `manifests/result.json`): rule A met (A0 .477 >= .470): **new base A0**, B0 fallback. Rule D: A0N / A0M public < A0 - .003 and probe .075 > .005: **no fix adopted**; no measured gain (>= +.008). Robust = A0; no aggressive candidate scores above A0 (best alternative A0V1 .471, a variant).
+- Deliverables written: `reports/SHORT_REPORT.md`, `manifests/result.json`, `docs/FINAL_CANDIDATES.md` (top section), `docs/STATUS.md` (top entry), `docs/COMMUNITY_INSIGHTS.md` (CI-042), `EXPERIMENTS.md`. No jobs or pending submissions remain. Resources: 1.95 H100-h, 27 GB, 7 kernel versions, 6 submissions, quota 9,204 of 21,600 s.
 
-- **A0 scored .477** (2026-10-29 ~19:00 UTC, 57773927): equals the source's stated public score. **Rule A met (>= .470): A0 is the new base**; B0 (.463) is the fallback. A0M pushed 19:04 UTC (v1, commit running).
-- **A0M** (A0 + NOH-MIR: fingerprint + prior + Mirror forward list, K25, W3 2.0): v1 committed on Kaggle 19:19 UTC (receipt ok: 636 assets / 25.8 GB, forward smoke ok, 886 s quota, 8,312 / 21,600 s used), submitted 19:19 UTC = 57780744. In flight now: A0N, A0M (two GPU sessions); variants A0V1 / A0V2 wait for a free slot (4 of 5 submissions used on 2026-10-29).
-- **A0N scored .468** (2026-10-29 ~21:57 UTC, 57777407): -.009 vs A0 (.477). **Rule D fails** (public >= base - .003 not met; the probe bound also fails): NOH-FP is not adopted. BENCH half C said +.019 on NH4_WL + NEG_ONLY; the hidden score moves the other way (about one molecule of ~130 at rank 1; the neural layer re-scores the final 25 after the fix and BENCH cannot evaluate that).
-- **A0V1** (W3 .5, labelled variant) pushed 21:58 UTC (v1).
-- **A0V1** committed (receipt ok, 595 assets, 611 s quota; 8,887 / 21,600 s used), submitted 22:09 UTC = 57783797 (5 of 5 submissions for 2026-10-29). In flight: A0M, A0V1. A0V2 (W3 2.0) after the UTC day rolls over and a slot frees.
-- **A0M scored .464** (2026-10-30 ~00:30 UTC, 57780744): -.013 vs A0. **Rule D fails** (public >= base - .003 not met; probe bound fails): NOH-MIR is not adopted.
-- **A0V2** (W3 2.0, labelled variant, packaged and proved before any score) pushed 00:35 UTC (v1); the weight dose-response (.5 / 1 / 2) then reads out the mechanism.
-- **A0V2** committed (receipt ok, 337 s quota; 9,204 / 21,600 s used), submitted 2026-10-30 00:41 UTC = 57787313. No further submissions are planned: A0 (.477) is the base; A0V1 and A0V2 are pending variants.
+## Next
+Fuse new ideas into A0 (not B0 or R); a third engine only behind a hidden probe that includes the neural layer; B0N (insurance arm) was built but not pushed.

@@ -1,0 +1,221 @@
+{
+ "experiment": "EXP025",
+ "title": "Sync to the .477 frontier + fix retrieval for molecules without [M+H]+",
+ "branch": "exp/025-sync-and-noh-retrieval-20261029",
+ "commit_at_write": "fbb44a33eca16faba899e10bea1bd5636f9f0470",
+ "base": {
+  "previous": {
+   "system": "B0 (exp024-b0 v1)",
+   "public": 0.463
+  },
+  "new": "A0",
+  "fallback": "B0"
+ },
+ "source": {
+  "selected": "busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way",
+  "notebook_sha256": "ef88fe151bf99fac82c8e3ad4b401d20aa0b6626880a7c3a8ed53a9022e0f938",
+  "selection_recorded_before_any_score": true
+ },
+ "submissions": {
+  "A0V2": {
+   "submission": 57787313,
+   "status": "COMPLETE",
+   "public": 0.461,
+   "date_utc": "2026-10-30T00:41:25.530Z"
+  },
+  "A0V1": {
+   "submission": 57783797,
+   "status": "COMPLETE",
+   "public": 0.471,
+   "date_utc": "2026-10-29T22:09:12.277Z"
+  },
+  "A0M": {
+   "submission": 57780744,
+   "status": "COMPLETE",
+   "public": 0.464,
+   "date_utc": "2026-10-29T19:19:48.967Z"
+  },
+  "A0N": {
+   "submission": 57777407,
+   "status": "COMPLETE",
+   "public": 0.468,
+   "date_utc": "2026-10-29T16:54:08.333Z"
+  },
+  "A0": {
+   "submission": 57773927,
+   "status": "COMPLETE",
+   "public": 0.477,
+   "date_utc": "2026-10-29T14:32:48.583Z"
+  },
+  "NOHP": {
+   "submission": 57771265,
+   "status": "COMPLETE",
+   "public": 0.075,
+   "date_utc": "2026-10-29T12:47:11.560Z"
+  }
+ },
+ "public": {
+  "A0": 0.477,
+  "NOHP": 0.075,
+  "A0N": 0.468,
+  "A0M": 0.464,
+  "A0V1": 0.471,
+  "A0V2": 0.461,
+  "B0": 0.463
+ },
+ "rule_A": {
+  "threshold": 0.47,
+  "A0_public": 0.477,
+  "met": true,
+  "base": "A0"
+ },
+ "noh_probe": {
+  "public": 0.075,
+  "bound_le_0_005": false,
+  "note": "B0's credit on molecules without an [M+H]+ spectrum"
+ },
+ "fixes": {
+  "A0N": {
+   "public": 0.468,
+   "delta_vs_base": -0.009,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": true,
+   "probe_le_005": false,
+   "adopted_as_base": false,
+   "measured_gain_ge_008": false,
+   "variant": false
+  },
+  "A0M": {
+   "public": 0.464,
+   "delta_vs_base": -0.013,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": true,
+   "probe_le_005": false,
+   "adopted_as_base": false,
+   "measured_gain_ge_008": false,
+   "variant": false
+  },
+  "A0V1": {
+   "public": 0.471,
+   "delta_vs_base": -0.006,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": null,
+   "probe_le_005": false,
+   "adopted_as_base": null,
+   "measured_gain_ge_008": false,
+   "variant": true
+  },
+  "A0V2": {
+   "public": 0.461,
+   "delta_vs_base": -0.016,
+   "public_ge_base_minus_003": false,
+   "half_C_acceptance": null,
+   "probe_le_005": false,
+   "adopted_as_base": null,
+   "measured_gain_ge_008": false,
+   "variant": true
+  }
+ },
+ "decision": {
+  "new_base": "A0"
+ },
+ "noh_taxonomy": {
+  "report": "experiments/exp025/reports/NOH_TAXONOMY.md",
+  "commit": "b0faa71",
+  "n_no_H": 580,
+  "W": 0,
+  "S": 45,
+  "F": 14,
+  "E": 454,
+  "R": 67
+ },
+ "half_c_ledger": [
+  {
+   "candidate": "NOH-FP_K25_W1.0",
+   "halves": [
+    "C"
+   ],
+   "labels": [
+    "FP_K25_W1.0"
+   ],
+   "purpose": "exp025 half-C acceptance read",
+   "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_grid",
+   "utc": "2026-10-29T13:05:15Z"
+  },
+  {
+   "candidate": "NOH-MIR_K25_W2.0",
+   "halves": [
+    "C"
+   ],
+   "labels": [
+    "MIR_K25_W2.0"
+   ],
+   "purpose": "exp025 half-C acceptance read",
+   "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_grid",
+   "utc": "2026-10-29T13:05:24Z"
+  },
+  {
+   "candidate": "NOH-FPR_K25_W0.5",
+   "halves": [
+    "C"
+   ],
+   "labels": [
+    "FPR_K25_W0.5"
+   ],
+   "purpose": "exp025 half-C acceptance read",
+   "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_fpr",
+   "utc": "2026-10-29T13:05:28Z"
+  },
+  {
+   "candidate": "NOH-FPSTAGE_K25_W1.0",
+   "halves": [
+    "C"
+   ],
+   "labels": [
+    "FPSTAGE_K25_W1.0"
+   ],
+   "purpose": "exp025 half-C read of the packaged stage implementation of FP_K25_W1.0 (27 of 580 lists differ from the offline lists)",
+   "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/noh/replay_stage",
+   "utc": "2026-10-29T13:29:54Z"
+  }
+ ],
+ "fix_dose_response_FP_on_A0": {
+  "W3_0": 0.477,
+  "W3_0.5": 0.471,
+  "W3_1.0": 0.468,
+  "W3_2.0": 0.461,
+  "note": "public score falls monotonically with the third-engine weight (about -.008 per unit weight); BENCH half C said +.0192 on NH4_WL + NEG_ONLY"
+ },
+ "verdict": "A0 (busyaprime .477 notebook, packaging-only deviations) scores .477 = its source: rule A met, new base, B0 fallback. The NOH third-engine fix passes BENCH half C but loses publicly (A0N .468, A0M .464, variants .471 / .461); the NOH probe is .075 (bound <= .005 fails): no fix adopted; robust = A0, no aggressive candidate above it.",
+ "hidden_run_time_h": {
+  "A0": 4.5,
+  "note": "submission to COMPLETE by polling, includes queueing; A0N / A0M / A0V1 about 5-6.4"
+ },
+ "rehearsals": {
+  "minis_48_molecules": {
+   "A0": "37.7 min H100",
+   "A0N": "38.1 min",
+   "A0M": "39.0 min"
+  },
+  "port_parity": "manifests/parity_a0_a0n_mini.json (48 / 48 molecules, fix off and fix on)",
+  "fastpath_proofs": "4/4 scenarios for NOHP, A0, A0N, A0M, A0V1, A0V2"
+ },
+ "resources": {
+  "h100_hours_wall": 1.95,
+  "gpu_jobs": 12,
+  "cpu_jobs": 28,
+  "partitions": [
+   "research",
+   "research_cpu"
+  ],
+  "disk_gb": 27,
+  "kaggle_kernel_versions": 7,
+  "competition_submissions": 6,
+  "submissions_per_utc_day": {
+   "2026-10-29": 5,
+   "2026-10-30": 1
+  },
+  "gpu_quota_s": "6224 -> 9204 of 21600 (refresh 2026-10-31)",
+  "refused_pushes": 0
+ }
+}
