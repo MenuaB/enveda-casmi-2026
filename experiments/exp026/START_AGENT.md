@@ -4,6 +4,11 @@
 keep working locally. If something truly needs the user (a final-pick question, a forum post, a licence
 decision), write it in `experiments/exp026/STATUS.md` and continue with everything else.
 
+**Decisions at handoff (2026-10-30; `PLAN.md` "Decisions recorded at handoff"):** the clean base is out of scope
+(the user has a trigger-based recommendation to confirm; not your call); the forum question on cross-molecule use
+of hidden spectra is **not posted** and you never post; SIB arms are measurements only until the user says
+otherwise in `STATUS.md`. A SHADOW pre-test (Part A0) runs before anything else and can demote NC-RET (rule A0.4).
+
 Read in order:
 
 1. root `AGENTS.md` (working rules) and `docs/HANDOFF_THROUGH_EXP025.md` (the whole record; §8 pitfalls)
@@ -36,6 +41,11 @@ You are on branch `exp/026-unique-approach-plan` in `/mnt/weka/mbedrosian/code/e
 
 ## Order
 
+0. **Part A0 (half a day, ≤ 1 H100-hour).** The SHADOW pre-test of the MIR scorer at catalogue set sizes
+   (`PLAN.md` A0.1–A0.3): 300 water-loss-only SHADOW molecules unseen by the Mirror, label-free formula hypotheses,
+   truth + 99 same-formula PubChem decoys, MIR score as A3. Write `reports/SHADOW_PRETEST.md`,
+   `manifests/pretest.json`, and apply **A0.4** in `manifests/decision.json` before building Part A. If it demotes
+   NC-RET, do Parts C and D first and S1 = P-NET-A0, P-COLL, P-NC-A0.
 1. **Part A (days 1–3).** Build the NC stage from `noh_stage.py`: the no-core filter (A1), the CAT / CAT+ tiers
    (A2), the MIR and FPM scorers (A3), the row writer and probe cells (A4, A5). Unit tests: filter on the ten
    adducts; tier membership on 20 known structures; row construction (dedup, 25 distinct, HAS_H / NEG_ONLY
@@ -76,6 +86,7 @@ You are on branch `exp/026-unique-approach-plan` in `/mnt/weka/mbedrosian/code/e
 
 ## What done looks like
 
+- `reports/SHADOW_PRETEST.md` with the A0.4 reading and the branch taken.
 - Six probe scores and the arms the rules call for, each with a receipt, a file-size check and a commit SHA.
 - `manifests/decision.json` applying B1–B6, C-kill / C-go, D1–D3 verbatim.
 - `reports/SHORT_REPORT.md` with the probe table, the implied molecule counts (with the EXP021 caveat that probes

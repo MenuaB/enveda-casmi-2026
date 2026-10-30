@@ -26,6 +26,44 @@ EXP026 score exists.
   structures; BENCH has no analog families). Local work is engineering, timing, memory and sanity checks; the
   hidden probes are the measurement. This is stated so that nobody tunes on BENCH.
 
+## Decisions recorded at handoff (2026-10-30)
+
+- **Clean base:** out of scope for EXP026 (see "Out of scope"). The planning session's recommendation to the user,
+  **not yet confirmed by the user**: do not build a compliant base now; build it as the second final pick only if a
+  unique stage lifts the public score to ≥ .49 by 2026-11-28, or the host states that every leaderboard entry will
+  be checked for reproducibility. Every EXP026 stage must stay buildable from compliant parts so that this remains
+  possible (`EXP026_IDEAS.md` §4).
+- **Forum question (thread 752297, cross-molecule use of hidden spectra):** not posted at handoff. The executor
+  never posts. SIB arms are measurements; a SIB arm becomes a final pick only on the user's word in `STATUS.md` or
+  a host answer (C6).
+- **Pre-test added (Part A0 below):** one H100-hour on SHADOW before Part A, with a pre-registered demotion rule.
+
+## Part A0 — SHADOW pre-test of the MIR scorer at catalogue set sizes (≤ 1 H100-hour; before Part A)
+
+Why: the gain estimate in `EXP026_IDEAS.md` §2.1 rests on a Mirror in-formula MRR of .34 measured on 17 BENCH
+molecules. SHADOW v1 (`CASMI_Experiment_018/shadow_v1/`: `test.parquet`, `labels.parquet`, `strata.parquet`) has
+720 water-loss-only molecules (`adduct_group == "waterloss_only"`), 712 of them with `mirror_seen == False`, 97%
+with the truth in PubChem. It is drug-like Enamine chemistry whose truths are mostly outside the catalogue (9% in
+COCONUT), so it measures the **ranker at catalogue set sizes**, not catalogue coverage; it is a prior for the
+hidden probes, not a verdict, and it is never used to tune anything.
+
+- A0.1 **Sample** 300 of the 712 (seed 26; the list is written to `manifests/pretest_molecules.json`). Per molecule:
+  EXP020 formula hypotheses from the spectra (label-free, exactly as A2); candidate set = the truth plus same-formula
+  PubChem structures from `exp020-universe-v1` (`CASMI_Experiment_020/universe_idx`; `b2_candidates.py` pattern),
+  subsampled to 100 with seed 26, or all of them if fewer exist. Record the truth-in-hypotheses rate separately
+  (that is formula recall, not the ranker).
+- A0.2 **Score** with the MIR scorer exactly as A3: Mirror v2 runner
+  (`CASMI_Experiment_020/mirror_pkg/exp020-mirror-v2`, native adducts, the `noh_stage.py` call pattern, groups of
+  8, 2 workers), final = z(Mirror) + 0.5 · z(prior); also record the Mirror-only and prior-only orders. Slurm:
+  `research`, `--gres=gpu:h100:1`, ≤ 1 hour wall time.
+- A0.3 **Report**, on the molecules whose truth is in the scored set: MRR and top-1 / top-5 / top-25 rates at set
+  size 100, the same at a 40-subsample and at the full same-formula set, each with a bootstrap 95% CI (1,000
+  resamples). Write `reports/SHADOW_PRETEST.md` and `manifests/pretest.json`.
+- A0.4 **Rule (fixed now).** If MIR in-set MRR at set size 100 is **< .10**, NC-RET is **demoted**: Parts C and D
+  are built first, S1 becomes P-NET-A0, P-COLL and P-NC-A0, and the NC stage (Part A) is built afterwards only if
+  ≥ 10 days remain before 2026-12-07; the B-rules then apply unchanged. If MRR ≥ .10, proceed as written. Nothing
+  else changes on this reading. Record the reading and the branch taken in `manifests/decision.json`.
+
 ## Part A — the NC stage (engineering; no science decisions)
 
 A1. **Molecule set NC** = hidden molecules with no spectrum whose adduct is `[M+H]+` or `[M-H]-` (string match on
@@ -135,22 +173,26 @@ next arm (labelled DISTINCT); it never ships alone.
 Expected total: 9–12 submissions, 8–11 kernel versions on the fast path (~300–800 s each; 9,204 of 21,600 s used
 on Oct 30, refresh Oct 31 00:00 UTC).
 
+If A0.4 demotes NC-RET, S1 = P-NET-A0, P-COLL, P-NC-A0, and the NC probes move to S3 or later (or are dropped if
+the stage is never built); the per-day cap and the reserve are unchanged.
+
 ## Budget
 
 | Resource | Amount |
 |---|---|
-| Local H100 (`research`, `--gres=gpu:h100:N`, N ≤ 2 here) | ≤ 25 GPU-hours: A6 rehearsals (48-slice ~40 min each × ~4 arms; 467-slice ~3 h; visible fixture ~1.5 h); Mirror scoring for SIB rehearsal |
+| Local H100 (`research`, `--gres=gpu:h100:N`, N ≤ 2 here) | ≤ 26 GPU-hours: A0 pre-test ≤ 1 h; A6 rehearsals (48-slice ~40 min each × ~4 arms; 467-slice ~3 h; visible fixture ~1.5 h); Mirror scoring for SIB rehearsal |
 | CPU (`research_cpu`) | networking, candidate construction, replay, fast-path proofs |
 | Disk | ≤ 60 GB under `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_026/` (A0 assets are mounted from EXP025's snapshots, not copied) |
 | Kaggle | assets already on Kaggle: EXP025's A0 snapshots (19.1 GB), `exp020-universe-v1` (4.0 GB), `exp020-mirror-v2`; one new private dataset for the stage code and the transformation table |
-| Duration | 8–10 days: A (3) → S1 → C in parallel with S2 → S3 → S4 → report |
+| Duration | 9–11 days: A0 (½) → A (3) → S1 → C in parallel with S2 → S3 → S4 → report |
 | Hidden run | A0 ~4.5 h + NC stage ≤ 45 min + SIB ≤ 45 min < 8 h run cap (9 h limit) |
 
 ## Out of scope (recorded so nobody drifts)
 
 Any change to A0's own stages; PubChem-only candidates; third-engine fusion; retuning public thresholds; retraining
 the Mirror (Idea 4 is EXP027 if B6 fires); class-3 generation beyond SIB's one-step edits; anything keyed to the
-visible test IDs or structures; posting to the forum.
+visible test IDs or structures; posting to the forum. Building a compliant base (B-clean) is a separate experiment,
+not part of EXP026. Selecting final picks, creating or merging a team: the user's, never the agent's.
 
 ## Reporting
 
