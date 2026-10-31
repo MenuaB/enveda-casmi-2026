@@ -1,0 +1,15 @@
+{
+ "A0_4": {
+  "reading": "MRR@25, final MIR order, 100-member sets (DECISIONS.md items 1 and 8)",
+  "mrr25": 0.08828791874776819,
+  "ci95": [
+   0.06235357088809592,
+   0.11634985681051276
+  ],
+  "n_molecules": 264,
+  "threshold": 0.1,
+  "demoted": true,
+  "branch": "NC-RET demoted: build Parts C and D first; S1 = P-NET-A0, P-COLL, P-NC-A0; the NC stage (Part A) only if >= 10 days remain before 2026-12-07",
+  "decided_utc": "2026-10-31T23:02:13Z"
+ }
+}

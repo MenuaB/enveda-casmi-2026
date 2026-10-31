@@ -83,3 +83,13 @@ Every entry is written before the score it concerns is read. Format: date, decis
     the numeric check are logged in the receipt and left to A0 (PLAN.md A1).
 21. **Mirror inputs for the stage** are at most 4 spectra per molecule by adduct priority (EXP025 frozen); the NC stage runs with `forward=True` always; A0's dump (BASE / PC / ENG) is written by the notebook with
     `EXP025_DUMP=1` set in the driver before the pipeline cell (the dump code is A0's own, observer-only; the frozen pipeline blob is unchanged).
+
+## 2026-11-01 — A0.4 verdict (SHADOW pre-test, jobs 371475 + 371476; `reports/SHADOW_PRETEST.md`)
+
+22. **A0.4 fired: MIR MRR@25 at set size 100 = .088 (95% CI .062–.116, n = 264 molecules) < .10 → NC-RET demoted.** Applied mechanically by `a0_pretest_report.py` under items 1 and 8.
+    Context that does not change the branch: 128 of the 264 in-set molecules have no Mirror-scorable spectrum (only `[M-2H2O+H]+`, `[M-H2O-H]-` or `[M+CH2O2-H]-`) and get the prior order, which is at random level on
+    SHADOW's PubChem decoys (prior-only MRR@25 .038 = random); on the 136 Mirror-covered molecules the Mirror alone reaches .148 and the final order .137 (random .038). The hidden catalogue sets differ from
+    SHADOW (median 40 same-formula catalogue structures), so this is a prior for the probes, not a verdict.
+23. **Branch taken (PLAN.md A0.4):** Parts C and D first (done: C gate fails, D1 fails — items 16, 17 and `reports/D1_DISTINCT.md`); S1 = P-NET-A0, P-COLL, P-NC-A0 becomes **P-NC-A0 alone** (P-NET-A0 has no τ_c, P-COLL is a filler);
+    the NC stage (Part A) is built afterwards because 36 days remain before 2026-12-07 (≥ 10 required). The B-rules then apply unchanged; P-NC-MIR / P-NC-FPM follow after the A6 rehearsals. P-NC-A0 needs no stage, so it
+    is built and submitted first.
