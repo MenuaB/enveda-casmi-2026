@@ -1,0 +1,85 @@
+{
+ "n_molecules": 1135,
+ "collision_groups": 15,
+ "collision_molecules": 32,
+ "groups_resolved": 5,
+ "groups_unresolved": 10,
+ "rows_changed": 5,
+ "mrr25_base": 0.3139166303593617,
+ "mrr25_rule": 0.3130355730906392,
+ "delta": -0.000881057268722467,
+ "n_molecules_better": 0,
+ "n_molecules_worse": 2,
+ "gap": 0.1,
+ "groups": {
+  "stratum=ABSENT": {
+   "n": 59,
+   "delta": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "rows_changed": 0
+  },
+  "stratum=LIB": {
+   "n": 83,
+   "delta": -0.012048192771084338,
+   "ci": [
+    -0.030120481927710843,
+    0.0
+   ],
+   "rows_changed": 2
+  },
+  "stratum=POOL": {
+   "n": 112,
+   "delta": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "rows_changed": 0
+  },
+  "stratum=PUBCHEM": {
+   "n": 881,
+   "delta": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "rows_changed": 0
+  },
+  "adduct_group=core": {
+   "n": 635,
+   "delta": -0.0015748031496062992,
+   "ci": [
+    -0.003937007874015748,
+    0.0
+   ],
+   "rows_changed": 2
+  },
+  "adduct_group=v7_other": {
+   "n": 343,
+   "delta": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "rows_changed": 0
+  },
+  "adduct_group=waterloss_only": {
+   "n": 157,
+   "delta": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "rows_changed": 0
+  }
+ },
+ "overall_ci": [
+  -0.0022026431718061676,
+  0.0
+ ],
+ "significantly_worse": [],
+ "D1_pass": false
+}

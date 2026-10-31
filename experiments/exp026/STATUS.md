@@ -14,3 +14,4 @@
   Stage: Part A0 (SHADOW pre-test). Phase 1 done (job 371475, candidate sets: 264 scored sets of 300; commit 310f59d). Phase 2 (Mirror, 1 H100) = job 371476, pending on `research`.
   Next command: when 371476 ends, `sbatch --job-name=exp026-a0rep experiments/exp026/scripts/cpu_job.slurm experiments/exp026/scripts/a0_pretest_report.py` (or run it directly: it is light), then read `manifests/decision.json` (rule A0.4).
   Blockers: none. Questions for the user: none yet (clean-base trigger and forum question still open; SIB arms stay measurements).
+- 2026-11-01: Part D1 (DISTINCT on BENCH, B0 lists, lib_max evidence, job 371487): 15 collision groups, 5 resolved, 5 rows changed, dMRR@25 -.0009 (CI -.0022 to 0) -> **D1 does not pass**; DISTINCT is not included in any arm (D3 not triggered). P-COLL (D2) still runs in S1/S1-demoted as a bound. Report: `reports/D1_DISTINCT.md`.
