@@ -1,0 +1,221 @@
+{
+ "n": 40,
+ "stage_entries": 40,
+ "truth_in_cat": 40,
+ "truth_in_cat_rate": 1.0,
+ "mrr25": 0.6852785857932917,
+ "min_cat": 0.9,
+ "min_mrr": 0.25,
+ "passes": true,
+ "receipt": {
+  "molecules": 40,
+  "prepared": 40,
+  "scored": 40,
+  "failed_open": 0,
+  "not_reached": 0,
+  "total_s": 81.3,
+  "fatal": null
+ },
+ "per_molecule": {
+  "m_1967de": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_2a2d82": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_2d0ffd": {
+   "truth_in_cat": true,
+   "rr": 0.3333333333333333,
+   "stage_entry": true
+  },
+  "m_2e27b8": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_2e31a4": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_34891a": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_3a38fd": {
+   "truth_in_cat": true,
+   "rr": 0.25,
+   "stage_entry": true
+  },
+  "m_3c4cdb": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_3e09bd": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_455c18": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_4b2b90": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_4e6bfb": {
+   "truth_in_cat": true,
+   "rr": 0.3333333333333333,
+   "stage_entry": true
+  },
+  "m_4f777f": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_5a0faf": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_6700a2": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_6ac00c": {
+   "truth_in_cat": true,
+   "rr": 0.047619047619047616,
+   "stage_entry": true
+  },
+  "m_70fdfe": {
+   "truth_in_cat": true,
+   "rr": 0.1111111111111111,
+   "stage_entry": true
+  },
+  "m_74c457": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_7a2ffb": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_7ffc39": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_84a83a": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_86c506": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_8c875c": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_8d1446": {
+   "truth_in_cat": true,
+   "rr": 0.0,
+   "stage_entry": true
+  },
+  "m_8dd3ea": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_97425c": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_ab5def": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_af3388": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_c85c5b": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_cc3485": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_d1d450": {
+   "truth_in_cat": true,
+   "rr": 0.25,
+   "stage_entry": true
+  },
+  "m_d35adf": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_dc024f": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_dd5546": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_df0d52": {
+   "truth_in_cat": true,
+   "rr": 1.0,
+   "stage_entry": true
+  },
+  "m_e8f7f5": {
+   "truth_in_cat": true,
+   "rr": 0.2,
+   "stage_entry": true
+  },
+  "m_efc9d8": {
+   "truth_in_cat": true,
+   "rr": 0.5,
+   "stage_entry": true
+  },
+  "m_f72e8d": {
+   "truth_in_cat": true,
+   "rr": 0.058823529411764705,
+   "stage_entry": true
+  },
+  "m_f985c3": {
+   "truth_in_cat": true,
+   "rr": 0.25,
+   "stage_entry": true
+  },
+  "m_fc8d43": {
+   "truth_in_cat": true,
+   "rr": 0.07692307692307693,
+   "stage_entry": true
+  }
+ }
+}
