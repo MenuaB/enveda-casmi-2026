@@ -71,3 +71,15 @@ Every entry is written before the score it concerns is read. Format: date, decis
     The user may relax the gate; that is the user's decision (STATUS.md).
 17. **P-COLL is demoted to a filler.** D1 failed (ΔMRR@25 −.0009), so D3 ("D1 passes and P-COLL ≤ .01") cannot fire whatever P-COLL reads; a probe would change no decision.
     It runs only if a submission slot and Kaggle quota remain after the NC arms.
+
+## 2026-11-01 — Part A engineering decisions (written before any NC probe score exists)
+
+18. **Row fill.** An NC row is: the first 20 distinct NC-order structures, then A0's own top 5 (distinct by official key), then A0's ranks 6+ in A0's order until the row has 25 distinct structures.
+    PLAN.md A4 says "NC order slots 1–20, then A0's own top 5"; it is silent when the NC list has fewer than 20 members (small catalogue sets). Filling from A0's own list can only keep credit A0 already
+    earned on that row; it never adds a non-catalogue candidate.
+19. **Preselection above N_max.** Rows beyond N_max = 300 are cut by prior only for the compliant MIR scorer (no FPNet logits), and by z(fingerprint) + 1.0 · z(prior) for the FPM scorer (EXP020 b3_preselect).
+    PLAN.md A2 says "fingerprint + prior"; the v3 FPNet logits are not eligible (EXP026_IDEAS §4), so the compliant arm must not depend on them. The prior-only cut applies only to sets larger than 300.
+20. **NC molecule set.** A molecule is NC when none of its spectra has adduct `[M+H]+` or `[M-H]-` and the neutral masses implied by all its spectra agree with their median within 10 ppm; molecules that fail
+    the numeric check are logged in the receipt and left to A0 (PLAN.md A1).
+21. **Mirror inputs for the stage** are at most 4 spectra per molecule by adduct priority (EXP025 frozen); the NC stage runs with `forward=True` always; A0's dump (BASE / PC / ENG) is written by the notebook with
+    `EXP025_DUMP=1` set in the driver before the pipeline cell (the dump code is A0's own, observer-only; the frozen pipeline blob is unchanged).
