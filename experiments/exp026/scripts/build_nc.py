@@ -80,6 +80,11 @@ _nc_nm = {str(m): [float(x) for x in g.nm] for m, g in _nc_te.groupby('molecule_
 NC_MIDS, _nc_bad = _nc_ns['nc_molecules'](_nc_ad, _nc_nm)
 EXP026_NC.update(nc_molecules=len(NC_MIDS), failed_numeric=_nc_bad)
 print('EXP026 NC molecules', len(NC_MIDS), 'failed numeric check', len(_nc_bad), flush=True)
+_nc_frame = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)
+if NC_ARM != 'FULL':
+    # placeholder first (PLAN A5): if the stage below is killed (memory, time), the output file is the P-NC-A0 probe (A0's rows on the NC molecules, 'C' elsewhere), never A0's full lists
+    _nc_pre, _ = _nc_ns['apply_arm'](_nc_frame, {}, NC_MIDS, _nc_chem.score_key, 'PROBE_A0', NC_PLACEHOLDER)
+    _nc_pre.to_csv(ROOT / 'submission.csv', index=False)
 if NC_ARM != 'PROBE_A0' and NC_MIDS:
     try:
         _nc_t0 = time.time()
@@ -123,7 +128,6 @@ if NC_ARM != 'PROBE_A0' and NC_MIDS:
         print('EXP026 NC stage failed open ->', repr(_nc_error)[:500], flush=True)
         NC_LISTS = {}
         EXP026_NC.update(enabled=False, error=repr(_nc_error)[:500])
-_nc_frame = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)
 _nc_new, _nc_rep = _nc_ns['apply_arm'](_nc_frame, NC_LISTS, NC_MIDS, _nc_chem.score_key, NC_ARM, NC_PLACEHOLDER)
 if NC_ARM == 'FULL':
     _nc_other = ~_nc_frame.molecule_id.astype(str).isin(set(NC_MIDS))
