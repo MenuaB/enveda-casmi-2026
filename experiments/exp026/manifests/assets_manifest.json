@@ -1,0 +1,99 @@
+{
+ "experiment": "EXP026",
+ "a0_snapshots": {
+  "dmitriigluzdov__casmi26-attributed-v4g-reproduction-assets": {
+   "files": 225,
+   "bytes": 6007799303,
+   "sha256_of_listing": "7ccc930fac4296c61a41ec6af74c713999a2bc51b6e3f3d93e78018c7830a539",
+   "licence": "CC-BY-NC-SA-4.0 (repackages prvsiyan / ahmedberatozer / dmitriigluzdov data; training code of the v3 / v4b weights unpublished)",
+   "status": "NOT eligible per the host's Oct 27 statement unless the training code is supplied; A0 depends on it; measurement-only for EXP026 stages",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  },
+  "dmitriigluzdov__casmi26-fold-safe-fpnet": {
+   "files": 57,
+   "bytes": 1071751236,
+   "sha256_of_listing": "58eb5741f29da97de545a6b27ba661b25ed4665e62ebbd668690425adee4e8c3",
+   "licence": "other (non-commercial data allowed per the host, Oct 17); fold-safe FPNet needs its training code",
+   "status": "check the source notebook; A0 dependency",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  },
+  "dmitriigluzdov__casmi26-natural-product-knowledge-table": {
+   "files": 106,
+   "bytes": 136005626,
+   "sha256_of_listing": "43b89ef30e2f178dd63818a01c9dc00a231a5e0cd61c4164d5990ac5255255c8",
+   "licence": "other (open non-commercial data allowed, Oct 17)",
+   "status": "A0 dependency",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  },
+  "dmitriigluzdov__casmi26-natural-product-panel-benchmark": {
+   "files": 61,
+   "bytes": 233058969,
+   "sha256_of_listing": "d0f56d6773998c887468fdee03f44e8878ecc2a993fca9b7011fde227d221346",
+   "licence": "other (open non-commercial data allowed, Oct 17)",
+   "status": "A0 dependency",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  },
+  "dmitriigluzdov__casmi26-pubchem-popularity-prior": {
+   "files": 117,
+   "bytes": 11574853188,
+   "sha256_of_listing": "3bc7cc8117541d82d3b7454193852e7887f086282d446aa05d259529bdf20d17",
+   "licence": "other (PubChem-derived counts; open non-commercial data allowed, Oct 17)",
+   "status": "A0 dependency",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  },
+  "sanpier__casmi-spectrum-model-v1": {
+   "files": 21,
+   "bytes": 55917850,
+   "sha256_of_listing": "e371591e92fca6effff9a1998e29097b1de301ab4d7f5d2d11e7ae18f3d6fb47",
+   "licence": "Apache-2.0 (trained on train.parquet per the author; training script needed in a winner's package)",
+   "status": "A0 dependency",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  },
+  "sanpier__catalogue-experiment-saner": {
+   "files": 47,
+   "bytes": 25575791,
+   "sha256_of_listing": "0e10fa8dc768d1088bd6ff248a6d1f514b85ca4a4e43f98a6d34b918b529cf08",
+   "licence": "see source",
+   "status": "A0 dependency",
+   "per_file_manifest": "experiments/exp025/manifests/assets_manifest.json"
+  }
+ },
+ "exp026_additions": {
+  "exp020-universe-v1": {
+   "files": 7,
+   "bytes": 6640413551,
+   "sha256_of_listing": "6c7f263ee41c28967411a01e00cc232659ca6a0b9d55880efafa9294c19b59d8",
+   "licence": "ours; built from PubChem (public domain), COCONUT 2026 / LOTUS / NPAtlas (CC0 / CC BY), the pipeline pool and the train library",
+   "status": "compliant",
+   "manifest_sha256": "22609aa0c2711ed78ffb121171a58ed4c233795cd77ca0f3c42ca7823b78a895"
+  },
+  "exp020-mirror-v2": {
+   "files": 40,
+   "bytes": 61107437,
+   "sha256_of_listing": "d70b2200868d920923ca6d26e6758548ca7dfbc952a282152fe3690d8700e360",
+   "licence": "ours: MSG GLACIER weights (MIT, MassSpecGym-trained) fine-tuned on train.parquet with our own code (EXP016 / EXP020)",
+   "status": "compliant if the training code ships with the package",
+   "manifest_sha256": "0f6dc57f2760c43b782ef6f8414b7c20421e40a9010a9ba3e7e86767dfa8c16b"
+  },
+  "exp026-nc-assets": {
+   "files": 1,
+   "bytes": 94466120,
+   "sha256_of_listing": "4e0f2c6fd4f60780a9a9cacf4907768387ae47ae4e8b805067a2ddf72cb66b7b",
+   "licence": "flags derived from ChEBI / LIPID MAPS (CC BY 4.0) and PubChemLite (CC0)",
+   "status": "compliant",
+   "manifest_sha256": "c3a5878b9131c155c9651937d1e434229d25dfdc2448f48eab604dbe8083c46b"
+  },
+  "formula_score_T.json": {
+   "sha256": "4fbbacacd1c2a274dc22fc52057e14bcf4298d1eadd32dbe826fc82c890fbb02",
+   "licence": "ours (EXP020)",
+   "status": "compliant"
+  },
+  "stage code": {
+   "nc_stage.py": "a8998b6a069af60190a2ae1bdd7254c64987a236b3d787a54011974ec16336b9",
+   "nc_rows.py": "a36ff3a7a8552cf3c54be6e2c74e9d017f11211a81a8bcc9a70e1abc4182f83e",
+   "netlib.py": "387cf4548049724cea339abdc2c0c5f0f881cd6613fd0d4a4d71d964d9358449",
+   "transformations.json": "16adede4f23a27eea737f7efb608ee343fa0e38e766b0c9493a901cd2c221602"
+  }
+ },
+ "fpnet_logits_note": "the v3 FPNet logits (fpnet-full1, inside the v4g bundle) are used only by the FPM scorer and by the NC stage's formula votes via A0's own lists; FPM is measurement-only (EXP026_IDEAS section 4)"
+}
