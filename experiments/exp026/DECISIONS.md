@@ -1,0 +1,39 @@
+# EXP026 decisions and deviations
+
+Every entry is written before the score it concerns is read. Format: date, decision, reason.
+
+## 2026-11-01 — readings of PLAN.md Part A0 fixed before any pre-test score exists
+
+1. **"In-set MRR" in rule A0.4 means MRR@25** (the competition metric: 1/rank if the truth is in the top 25, else 0) over the
+   molecules whose truth is in the scored set at set size 100. This is the stricter reading (uncapped MRR is always ≥ MRR@25).
+   Uncapped MRR is reported next to it and never used for the rule. Random-order MRR@25 at set size 100 is 3.816/100 = .038;
+   at set size 40 it is .095.
+2. **"Truth in the scored set"** = the truth's official key is found among the eligible (`FLAG_ELIG`) universe rows of the ±10 ppm
+   window of the median neutral mass with a formula inside the molecule's hypotheses. The truth is never added from the label
+   SMILES when the universe has no such row (those molecules count as "truth not retrievable" and are reported separately).
+3. **Decoys:** same-formula (union of the k ≤ 3 hypotheses), eligible universe rows, shuffled with a per-molecule seed
+   `default_rng([26, index in the sorted sample])`, truth key excluded, first 99 distinct official keys kept (all if fewer).
+   The set is the truth plus those decoys. The 40-subsample is the truth plus the first 39 decoys of the same shuffle; z-scores are
+   recomputed inside each subset.
+4. **"Full same-formula set"**: scoring every same-formula structure does not fit the 1 H100-hour budget (median set 875). The
+   full-set row is therefore reported only for molecules whose whole eligible same-formula set has ≤ 100 members (the scored set
+   is then the full set); the number of such molecules and the per-molecule set size are in `manifests/pretest.json`.
+5. **Formula hypotheses** use the frozen EXP020 formula model (`experiments/exp020/manifests/formula_score_T.json`) through
+   `stage/noh_stage.py::formula_scores`. The engine-list votes (`v_PC`, `v_ENG`, `v_BASE`) come from the SHADOW stage dump of the
+   R lineage (`CASMI_Experiment_018/runs/shadow_f3/exp017_stage_dump.pkl`), label-free; A0's own dump on SHADOW does not exist.
+6. **Scorer** = A3 MIR: Mirror v2 runner on the native adducts, up to 4 spectra per molecule (adduct priority then spectrum order),
+   mean over covered spectra, final = z(Mirror) + 0.5·z(prior), prior = `pop` (log1p SID + log1p PMID) + 1.0 for COCONUT / LOTUS /
+   NPAtlas membership. Mirror-only and prior-only orders are also written. A molecule with no Mirror-scorable spectrum gets the
+   prior order and is counted separately in the report.
+7. **Nothing is tuned on SHADOW.** One implementation repair per failure mode.
+
+## 2026-11-01 — added before the Mirror job ran (no pre-test score exists yet; phase 1 only counted candidate sets)
+
+8. **The A0.4 reading is taken on the molecules whose scored set has exactly 100 members** (truth + 99 decoys), because the rule says
+   "at set size 100". Molecules whose whole eligible same-formula set is smaller are easier and are reported separately
+   ("all in-set", and the full-set row of decision 4); they never enter the rule. The rule is applied mechanically by
+   `scripts/a0_pretest_report.py` (MRR@25 of the final MIR order, size-100 molecules, < .10 → demoted) and written to
+   `manifests/decision.json`.
+9. Phase 1 (`a0_pretest_sets.py`, job 371475, 8 s) produced: 264 scored sets, 29 molecules with the truth formula outside the
+   hypotheses, 7 with the truth not retrievable in the universe window, 378 Mirror items, 37,800 candidate scorings. These counts
+   involve no ranker score.
