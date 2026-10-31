@@ -37,3 +37,13 @@ Every entry is written before the score it concerns is read. Format: date, decis
 9. Phase 1 (`a0_pretest_sets.py`, job 371475, 8 s) produced: 264 scored sets, 29 molecules with the truth formula outside the
    hypotheses, 7 with the truth not retrievable in the universe window, 378 Mirror items, 37,800 candidate scorings. These counts
    involve no ranker score.
+
+## 2026-11-01 — Part D (DISTINCT) rule details fixed before any D1 number exists
+
+10. **Collision rule on BENCH (D1).** A collision group = molecules whose rank-1 official key coincides. The owner is the member with the strictly highest
+    `lib_max` (BASE[2] of the stage dump) provided its gap to the second-highest member is ≥ .10; otherwise the group is unresolved and left unchanged ("ties keep the
+    base's order"). Every non-owner member swaps ranks 1 and 2 (the shared structure drops to rank 2, its rank-2 candidate becomes rank 1); one pass, no second-order
+    collisions. The neural margin and fragment agreement do not exist in B0's BENCH dumps (A0's neural layer has no BENCH run), so D1 measures the library-evidence
+    version only; this is stated in the report.
+11. **"No stratum or adduct group significantly worse"** = for every BENCH stratum and every adduct group with ≥ 20 molecules, the 95% paired bootstrap interval
+    (1,000 resamples over molecules, seed 26) of ΔMRR@25 is not entirely below 0. D1 passes if overall ΔMRR@25 ≥ 0 and no group is significantly worse.
