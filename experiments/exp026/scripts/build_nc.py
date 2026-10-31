@@ -172,9 +172,8 @@ def main() -> None:
     # (1) integrity layer
     i_int = next(i for i, c in enumerate(cells) if "deployment integrity layer (D1)" in src(c))
     assert src(cells[i_int]) == B.integrity_cell(B.asset_rows(), B.SNAPSHOT_SLUGS + B.WHEEL_MOUNTS), "regenerated integrity cell differs from A0's"
-    am = json.loads((ASSETS_PKG / "MANIFEST.json").read_text())
-    extra = B.fix_asset_rows({"forward": True}) + [("exp026-nc-assets", rel, int(v["bytes"]), v["sha256"]) for rel, v in sorted(am["files"].items())]
-    extra.append(("exp026-nc-assets", "MANIFEST.json", (ASSETS_PKG / "MANIFEST.json").stat().st_size, digest(ASSETS_PKG / "MANIFEST.json")))
+    extra = B.fix_asset_rows({"forward": True}) + [("exp026-nc-assets", str(p.relative_to(ASSETS_PKG)), p.stat().st_size, digest(p))
+                                                  for p in sorted(ASSETS_PKG.rglob("*")) if p.is_file() and p.name != "dataset-metadata.json"]      # every mounted file (the integrity layer requires the exact file set)
     mounts = B.SNAPSHOT_SLUGS + B.WHEEL_MOUNTS + ["exp020-universe-v1", "exp020-mirror-v2", "exp026-nc-assets"]
     new_int = B.integrity_cell(B.asset_rows() + extra, mounts)
     ast.parse(new_int)
