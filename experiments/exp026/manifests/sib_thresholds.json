@@ -1,0 +1,82 @@
+{
+ "grid": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9
+ ],
+ "table_entries": 24,
+ "per_tau": {
+  "0.5": {
+   "bench_edges": 3838,
+   "bench_edge_precision": 0.09015112037519542,
+   "bench_connected_molecules": 887,
+   "bench_molecules": 1135,
+   "bench_edges_cos": 3128,
+   "bench_edges_table": 710,
+   "visible_edges": 435,
+   "visible_connected": 245,
+   "visible_molecules": 400,
+   "visible_connected_share": 0.6125
+  },
+  "0.6": {
+   "bench_edges": 1913,
+   "bench_edge_precision": 0.14793518034500783,
+   "bench_connected_molecules": 768,
+   "bench_molecules": 1135,
+   "bench_edges_cos": 1372,
+   "bench_edges_table": 541,
+   "visible_edges": 199,
+   "visible_connected": 174,
+   "visible_molecules": 400,
+   "visible_connected_share": 0.435
+  },
+  "0.7": {
+   "bench_edges": 993,
+   "bench_edge_precision": 0.2215508559919436,
+   "bench_connected_molecules": 622,
+   "bench_molecules": 1135,
+   "bench_edges_cos": 595,
+   "bench_edges_table": 398,
+   "visible_edges": 109,
+   "visible_connected": 120,
+   "visible_molecules": 400,
+   "visible_connected_share": 0.3
+  },
+  "0.8": {
+   "bench_edges": 596,
+   "bench_edge_precision": 0.3070469798657718,
+   "bench_connected_molecules": 479,
+   "bench_molecules": 1135,
+   "bench_edges_cos": 303,
+   "bench_edges_table": 293,
+   "visible_edges": 72,
+   "visible_connected": 80,
+   "visible_molecules": 400,
+   "visible_connected_share": 0.2
+  },
+  "0.9": {
+   "bench_edges": 356,
+   "bench_edge_precision": 0.39325842696629215,
+   "bench_connected_molecules": 339,
+   "bench_molecules": 1135,
+   "bench_edges_cos": 116,
+   "bench_edges_table": 240,
+   "visible_edges": 38,
+   "visible_connected": 50,
+   "visible_molecules": 400,
+   "visible_connected_share": 0.125
+  }
+ },
+ "tau_c": null,
+ "sib_usable_network": false,
+ "anchors": {
+  "rule": "lib_max >= 0.9",
+  "n": 72,
+  "n_correct_rank1": 31,
+  "precision": 0.4305555555555556,
+  "bench_molecules": 1135
+ },
+ "secs": 6.6
+}

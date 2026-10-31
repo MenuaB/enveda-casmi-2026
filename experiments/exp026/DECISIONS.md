@@ -61,3 +61,13 @@ Every entry is written before the score it concerns is read. Format: date, decis
     instrument; recorded in `manifests/sib_thresholds.json`.
 15. **Anchors** = molecules whose A0 rank-1 has `lib_max` ≥ .9. A0's neural margin and fragment-check agreement have no BENCH run, so no threshold for them can be calibrated to
     precision ≥ .9; they are not used. Anchor precision of the `lib_max` rule is read once on B0's BENCH lists and recorded (no threshold change after).
+
+## 2026-11-01 — Part C gate read (job 371489; netlib verified against a naive reference first, tests/test_netlib.py)
+
+16. **Result of the pre-registered Part C gates (read once):** no τ_c in {.5, .6, .7, .8, .9} passes. BENCH edge precision is .090 / .148 / .222 / .307 / .393 and the visible
+    connected share is .613 / .435 / .300 / .200 / .125 (τ_c = .5 … .9); the best value (.9) fails both limits (precision < .6, share > .10). The `lib_max` ≥ .9 anchor rule has BENCH
+    precision .431 (31 of 72), far below the plan's .9. By DECISIONS items 14 and 15 and PLAN.md C1/C2: **SIB is stopped before S3 — no usable network and no anchor rule that
+    meets the precision target.** Nothing is retuned. P-NET-A0 and P-SIB have no defined τ_c and are not run; the SIB-dependent arms (A0+NC+SIB, A0+SIB) are dropped.
+    The user may relax the gate; that is the user's decision (STATUS.md).
+17. **P-COLL is demoted to a filler.** D1 failed (ΔMRR@25 −.0009), so D3 ("D1 passes and P-COLL ≤ .01") cannot fire whatever P-COLL reads; a probe would change no decision.
+    It runs only if a submission slot and Kaggle quota remain after the NC arms.
