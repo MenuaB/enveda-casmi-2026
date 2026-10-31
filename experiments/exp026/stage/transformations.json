@@ -1,0 +1,9 @@
+{"version": "1.0", "note": "formula deltas (element: count); both signs are used by netlib.table_masses(). genlib EDITS v1.0 + v1.1 deltas plus the extras of DECISIONS.md item 13.",
+ "genlib_v10": {"hydroxylation": {"O": 1}, "O-methylation": {"C": 1, "H": 2}, "N-methylation": {"C": 1, "H": 2}, "C-methylation": {"C": 1, "H": 2}, "hexosylation": {"C": 6, "H": 10, "O": 5},
+   "pentosylation": {"C": 5, "H": 8, "O": 4}, "deoxyhexosylation": {"C": 6, "H": 10, "O": 4}, "acetylation": {"C": 2, "H": 2, "O": 1}, "malonylation": {"C": 3, "H": 2, "O": 3},
+   "coumaroylation": {"C": 9, "H": 6, "O": 2}, "galloylation": {"C": 7, "H": 4, "O": 4}, "O-prenylation": {"C": 5, "H": 8}, "C-prenylation": {"C": 5, "H": 8}, "sulfation": {"S": 1, "O": 3},
+   "dehydration": {"O": -1, "H": -2}, "dehydrogenation": {"H": -2}, "hydrogenation": {"H": 2}, "lactonisation": {"O": -1, "H": -2}},
+ "genlib_v11": {"O-demethylation": {"C": -1, "H": -2}, "deglycosylation": {"C": -6, "H": -10, "O": -5}, "epoxidation": {"O": 1}, "glucuronidation": {"C": 6, "H": 8, "O": 6},
+   "caffeoylation": {"C": 9, "H": 6, "O": 3}, "feruloylation": {"C": 10, "H": 8, "O": 3}},
+ "extras": {"ethyl": {"C": 2, "H": 4}, "propyl": {"C": 3, "H": 6}, "propionyl": {"C": 3, "H": 4, "O": 1}, "butyryl": {"C": 4, "H": 6, "O": 1}, "sulfonyl": {"S": 1, "O": 2},
+   "chloro": {"Cl": 1, "H": -1}, "bromo": {"Br": 1, "H": -1}, "fluoro": {"F": 1, "H": -1}, "water": {"H": 2, "O": 1}}}

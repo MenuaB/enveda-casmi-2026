@@ -47,3 +47,17 @@ Every entry is written before the score it concerns is read. Format: date, decis
     version only; this is stated in the report.
 11. **"No stratum or adduct group significantly worse"** = for every BENCH stratum and every adduct group with ≥ 20 molecules, the 95% paired bootstrap interval
     (1,000 resamples over molecules, seed 26) of ΔMRR@25 is not entirely below 0. D1 passes if overall ΔMRR@25 ≥ 0 and no group is significantly worse.
+
+## 2026-11-01 — Part C (SIB) network and calibration details fixed before any SIB number exists
+
+12. **Modified cosine** (`stage/netlib.py`): peaks ≥ 1% of the base peak, precursor window ±1.5 Da removed, at most the 100 most intense peaks, √intensity, L2-normalised; greedy
+    one-to-one matching by descending product; tolerance max(0.01 Da, 10 ppm · m/z); a peak matches directly or after the precursor-m/z shift between the two spectra.
+    n_match = matched pairs. Within polarity, any adduct pair (as PLAN.md C1). A molecule–molecule edge comes from the best spectrum pair: (cos ≥ τ_c and n_match ≥ 5) **or**
+    (|Δ neutral mass| equals a transformation-table entry within 5 ppm and cos ≥ τ_c / 2).
+13. **Transformation table** (`stage/transformations.json`): the formula deltas of EXP023 `genlib` EDITS v1.0 + v1.1 (both signs) plus CH2, C2H4, C3H6 (alkyl), C2H2O, C3H4O,
+    C4H6O (acyl), SO2 (sulfonyl), Cl−H, Br−H, F−H (halogen), O, H2, H2O. Fixed now; no entries added after a score.
+14. **τ_c** = the smallest value of the grid {.5, .6, .7, .8, .9} for which (a) BENCH edge precision ≥ .6 (share of molecule edges whose two truths have Morgan r2 / 2048 Tanimoto ≥ .5)
+    and (b) at most 10% of the visible fixture's molecules have ≥ 1 edge. If no grid value passes both, SIB is stopped before S3 (no usable network) and that is the result. One read of each
+    instrument; recorded in `manifests/sib_thresholds.json`.
+15. **Anchors** = molecules whose A0 rank-1 has `lib_max` ≥ .9. A0's neural margin and fragment-check agreement have no BENCH run, so no threshold for them can be calibrated to
+    precision ≥ .9; they are not used. Anchor precision of the `lib_max` rule is read once on B0's BENCH lists and recorded (no threshold change after).
