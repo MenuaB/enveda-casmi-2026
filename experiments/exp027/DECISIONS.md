@@ -31,3 +31,13 @@ Every entry is written before the score it concerns is read. Format: date, decis
    proof 4/4; file size against A0's visible output; commit SHA in the receipt.
 8. **Rules P1–P3** are applied by `scripts/decide.py` (written before any score) to `H_in = .477 − P-TOP1` and `H_out = P-CAT-FWD`; thresholds are PLAN §1:
    P1 stop if H_in < .015 and H_out < .008; P2 Arm R eligible if H_in ≥ .015; P3 Arm X eligible if H_out ≥ .008. Scores are public-split values read to ±.0005.
+
+## 2026-11-02 — rehearsal readings (no score involved)
+
+9. **Cell replays on a copy of EXP026's finished 48-slice A0 run (`CASMI_Experiment_027/runs/replay48*`), commit 8c38585 notebooks.**
+   P-TOP1 (CPU job 372481): 48 / 48 rows = A0's rank 1 + 24 fillers (25 guesses), ids and order unchanged, `submission.csv` restored to A0's bytes, output 9,116 B vs A0's 68,880 B.
+   The receipt's `a0_keys_in_output` is 0 for TOP1 by construction (only the CATFWD branch counts it); the evidence for TOP1 is the direct row check (0 violations of "rank 1 + fillers").
+   P-CAT-FWD (CPU job 372494, the unmodified cell; the Mirror runner falls back to CPU): 46 of 48 molecules Mirror-scorable (2 have none), 46 scored, 0 failed open, 0 not reached, stage 917 s on CPU
+   (20 s per molecule; the H100 timing comes from the full local run), no numeric-inconsistent molecule. Rows: 29 with 25 new catalogue structures, 7 with 1-24 (padded with fillers), 10 with none
+   (their same-formula CAT sets hold 1-10 structures, all already in A0's list), 2 without a stage entry; `a0_keys_in_output` 0 by official key and 0 by exact SMILES; output 32,602 B.
+   Reading for the report: on this slice 12 of 48 rows (25%) can earn nothing beyond A0 by construction (tiny catalogue sets or no Mirror spectrum).
