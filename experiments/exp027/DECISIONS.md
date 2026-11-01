@@ -41,3 +41,15 @@ Every entry is written before the score it concerns is read. Format: date, decis
    (20 s per molecule; the H100 timing comes from the full local run), no numeric-inconsistent molecule. Rows: 29 with 25 new catalogue structures, 7 with 1-24 (padded with fillers), 10 with none
    (their same-formula CAT sets hold 1-10 structures, all already in A0's list), 2 without a stage entry; `a0_keys_in_output` 0 by official key and 0 by exact SMILES; output 32,602 B.
    Reading for the report: on this slice 12 of 48 rows (25%) can earn nothing beyond A0 by construction (tiny catalogue sets or no Mirror spectrum).
+
+10. **Full local runs on the 48-slice input roots, H100 (jobs 372498 P-TOP1, 372499 P-CAT-FWD; notebooks byte-identical to the pushed ones, sha256 9788be7a… / 46b1b163…).**
+    Both: status complete, return code 0, receipt merged (`exp027_probe` in `exp017_receipt.json`), `sha256_after_probe` equals the file's. A0's own output in these runs is byte-identical to the EXP026
+    48-slice run (sha256 e69a1b00…): A0 is deterministic here. P-TOP1: 48 / 48 rows rank 1 + 24 fillers, 44.0 min wall, output 9,116 B. P-CAT-FWD: 3,054 s wall; stage 179.5 s for 46 molecules
+    (3.9 s per molecule, 2.6 spectra per molecule, 0 failed open, 0 not reached, not stopped by the budget); rows 29 with 25 new, 7 with 1-24, 10 with none, 2 without a stage entry; `a0_keys_in_output` 0;
+    output 32,621 B. Extrapolation for the budget (not a measurement on a T4): ~398 Mirror-scorable hidden molecules x 3.9 s = ~1,550 s on an H100, ~2,600 s at the T4 factor of 1.7 recorded in the
+    cluster notes, against the 4,500 s budget; the stage works weakest-library-first, so a budget stop would leave the library-confident molecules as placeholders.
+    **GPU versus CPU:** the CPU replay (decision 9) and the H100 run have the same row counts, but the Mirror order differs in the low ranks (fp32 on both; `amp` default `none`): 30 of 36 rows with real
+    structures differ, 27 of them in the set at the rank-25 cut, rank 1 equal in 30 of 36, mean Jaccard of the real sets .86. The device-dependent part is ranks near 25 (one hit there earns <= 1/20 of a
+    public molecule), so it cannot move H_out across the .008 threshold; the Kaggle (CUDA) rerun is the reading that counts. No memory cap was applied locally (cgroup peak 25.5 GB incl. page cache for
+    P-CAT-FWD, 37 GB for P-TOP1 which adds nothing to A0); a hidden OOM would leave the all-`C` file (.000), never A0's file.
+    **Gates for S1 passed:** unit tests, cell replays, one full local run per probe, fast-path proof 4/4 for both (manifests `fastpath_proof_{pt1,pcf}.json`), fixtures are valid non-A0 files.
