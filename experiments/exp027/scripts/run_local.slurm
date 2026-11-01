@@ -19,7 +19,8 @@ shift 3
 cd "$repo"
 mkdir -p "$d27/runs"
 export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8
-export EXP025_DUMP=${EXP025_DUMP:-1}
+# EXP025_DUMP=none leaves the variable unset (P-TOP1 on Kaggle has no dump; the P-CAT-FWD notebook sets it itself in its own cell)
+if [ "${EXP025_DUMP:-1}" = "none" ]; then unset EXP025_DUMP; else export EXP025_DUMP=${EXP025_DUMP:-1}; fi
 # local-only overlay with the notebook image's plotting / display packages (IPython, matplotlib, seaborn, jinja2; copied from a conda env, venv packages keep precedence for everything else)
 export PYTHONPATH="$d25/pylib${PYTHONPATH:+:$PYTHONPATH}"
 report_mem() {  # the job cgroup's peak memory (all processes of the tree) and its cap
