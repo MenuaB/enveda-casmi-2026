@@ -111,3 +111,9 @@ Every entry is written before the score it concerns is read. Format: date, decis
     no-core molecules. Such an equality is recorded as "no credit change or fall-back, not distinguishable"; there is no score-based retry.
 27. **Timing / memory rehearsal slice.** PLAN.md names "one BENCH NH4_WL + OTHER slice (467 molecules)", which is not reproducible from the repository; the rehearsal uses all BENCH molecules of adduct group
     `waterloss_only` + `v7_other` (500 molecules; larger than 467, so stricter) with the job's memory capped at 29 GB.
+28. **Slice rehearsal 371541 failed in A0's own health check; NC stage replayed on its run dir (2026-11-01, written before the replay result; no score involved).** A0 pipeline on the 500-molecule slice: all A0 stages completed
+    (82.5 min to the execution receipt, 4,915 s total at the stage dump; max RSS 9.43 GB, cgroup memory.peak 16.02 GB including page cache, oom_kill 0 under the 29 GB cap), then A0's cell 59 raised
+    `EXP025 health: a forward-model stage returned no non-null scores`: the slice has no molecule GLACIER can score ("v29 GLACIER [M+H]+ only: molecules 0 of 500"; ICE scored 41). This is a property of the slice (adduct groups
+    waterloss_only + v7_other), not of A0 or the NC cell; the NC cell is after cell 59 and never ran. No repair of A0's stages (they stay untouched). The measurement that was wanted (NC stage time and memory at 500 molecules)
+    is taken by `replay_nc_cell.py` on this finished run dir (the stage dump was written before the raise), NCM notebook, `--mem=29G`, job limit 3 h. Reading: NC stage seconds, peak memory, molecules scored/failed open, byte
+    identity of non-NC rows. A0's own timing is the 82.5 min above; an end-to-end 500-molecule run with a GLACIER-eligible mix is not repeated (the hidden run of A0 itself is established by its public score).
