@@ -1,0 +1,163 @@
+{
+ "experiment": "EXP026",
+ "title": "Candidate lists for the molecules that earn nothing: NC-RET, SIB, DISTINCT, probe-gated on A0",
+ "branch": "exp/026-unique-approach-plan",
+ "commit_at_write": "18efc5a5a842553226659195deb959f10df36999",
+ "written_utc": "2026-11-01",
+ "base": {
+  "previous": {
+   "system": "A0 (exp025-a0 v2)",
+   "public": 0.477
+  },
+  "new": "A0 (unchanged)",
+  "fallback": "B0 (exp024-b0 v1, public .463)"
+ },
+ "verdict": "No arm beats A0. B1 (kill) fires: P-NC-MIR = P-NC-FPM = P-NC-A0 = .007. SIB failed its Part C gate; DISTINCT failed D1. A0 stays the base.",
+ "submissions": {
+  "P-NC-A0 v1": {
+   "submission": 57853274,
+   "kernel": "exp026-p-nc-a0 v1",
+   "code_commit": "f8e0478",
+   "public": 0.477,
+   "reading": "NameError in the NC cell, failed open to A0's unmasked file; not a probe reading"
+  },
+  "P-NC-A0 v2": {
+   "submission": 57856386,
+   "kernel": "exp026-p-nc-a0 v2",
+   "code_commit": "db5b7f9",
+   "public": 0.007
+  },
+  "P-NC-MIR": {
+   "submission": 57856491,
+   "kernel": "exp026-p-nc-mir v1",
+   "code_commit": "db5b7f9",
+   "public": 0.007
+  },
+  "P-NC-FPM": {
+   "submission": 57856767,
+   "kernel": "exp026-p-nc-fpm v1",
+   "code_commit": "db5b7f9",
+   "public": 0.007
+  }
+ },
+ "not_run": {
+  "P_COLL": "D1 failed (filler only)",
+  "P_NET_A0": "Part C gate failed",
+  "P_SIB": "Part C gate failed",
+  "A0_NC_best": "B1 fired",
+  "NC_CAT_PLUS": "B5 only"
+ },
+ "rules": {
+  "A0_4": {
+   "mrr25_size100": 0.088,
+   "ci95": [
+    0.062,
+    0.116
+   ],
+   "n": 264,
+   "threshold": 0.1,
+   "demoted": true
+  },
+  "D1": {
+   "delta_mrr25": -0.0009,
+   "ci95": [
+    -0.0022,
+    0.0
+   ],
+   "passes": false
+  },
+  "C_gate": {
+   "best_tau": 0.9,
+   "bench_edge_precision": 0.393,
+   "required_precision": 0.6,
+   "visible_connected_share": 0.125,
+   "max_share": 0.1,
+   "anchor_precision_lib_max_ge_0_9": 0.431,
+   "passes": false
+  },
+  "B": {
+   "inputs": {
+    "P_NC_A0": 0.007,
+    "P_NC_MIR": 0.007,
+    "P_NC_FPM": 0.007,
+    "A0": 0.477
+   },
+   "best": "MIR",
+   "rules": {
+    "B1_kill": true,
+    "B2_go": false,
+    "B5_between": false,
+    "B6_compliance": false
+   },
+   "action": "NC-RET is dead: no NC arm; record; Parts C and D continue (both already negative)"
+  }
+ },
+ "nc_credit": {
+  "a0_rows_on_nc_molecules_public": 0.007,
+  "share_of_a0": 0.015,
+  "public_molecule_at_rank1": 0.0077,
+  "note": "credit, not a molecule count (EXP021 caveat)"
+ },
+ "reading_limit": "Hidden reruns expose no file size or receipt; 'NC rows earn the same as A0' and 'the NC stage fell back to A0 rows' give the same three scores. Local label-free overlap (manifests/nc_overlap_slice500.json): NC rank-1 == A0 rank-1 for 7.8% of molecules; A0 rank-1 at slots 21-25 of the NC row for 61.6%. No score-based retry (DECISIONS 26, 29).",
+ "rehearsals": {
+  "job_a0_part": "371541 (FAILED at A0 cell-59 health check; slice has no GLACIER-scorable molecule, DECISIONS 28)",
+  "a0_pipeline": {
+   "molecules": 500,
+   "minutes_to_execution_receipt": 82.5,
+   "stage_dump_elapsed_s": 4915.09,
+   "max_rss_gb": 9.43,
+   "cgroup_peak_gb_incl_page_cache": 16.02,
+   "oom_kill": 0,
+   "mem_cap_gb": 29,
+   "device": "1 H100, 8 CPU"
+  },
+  "nc_replay": {
+   "job": "371559 (COMPLETED, 26.4 min wall)",
+   "notebook": "ncm_final exp026_a0_nc.ipynb (MIR, tier CAT, FULL)",
+   "molecules": 500,
+   "nc_molecules": 500,
+   "scored": 500,
+   "failed_open": 0,
+   "not_reached": 0,
+   "stage_total_s": 1522.4,
+   "s_per_molecule": 3.04,
+   "budget_s": 2700,
+   "stopped_by_budget": false,
+   "job_max_rss_gb": 10.79,
+   "mem_cap_gb": 29,
+   "mirror_forward_covered_molecules": 418,
+   "non_nc_rows_byte_identical": true,
+   "non_nc_rows_in_slice": 0,
+   "rows_sha256": "a36ff3a7a8552cf3c54be6e2c74e9d017f11211a81a8bcc9a70e1abc4182f83e"
+  },
+  "reading": "On an H100 the NC stage needs 3.0 s per no-core molecule and 10.8 GiB (11.3 GB) peak RSS; the hidden set has ~400 molecules in all (PLAN.md), so even every molecule being NC is ~1,220 s at this rate, inside the 2,700 s stage budget. NOT measured on a T4 (Kaggle): the T4 factor is an assumption; the stage budget and the fail-open rule bound the risk. Non-NC rows were not exercised here (all 500 slice molecules are NC)."
+ },
+ "resources": {
+  "h100_hours_approx": 3.6,
+  "kernel_versions_pushed": 4,
+  "competition_submissions": 4,
+  "kaggle_gpu_used_s": 1840,
+  "kaggle_gpu_allowed_s": 21600,
+  "refresh_utc": "2026-11-07T00:00:00Z",
+  "disk_gb": 8.1
+ },
+ "recommendation_exp027": [
+  "MIRROR-W2 on A0 (Idea 5; weight-0 parity; aggressive pick only)",
+  "CONSENSUS (Idea 6; BENCH reorder gate)",
+  "XENC (Idea 7; only if CONSENSUS shows BENCH headroom; compliant stand-in)"
+ ],
+ "for_the_user": [
+  "optional one-submission diagnostic (NC rows only, no A0 rows kept) to close the fall-back ambiguity",
+  "clean-base trigger",
+  "forum question 752297",
+  "SIB gate specification",
+  "final picks"
+ ],
+ "reports": {
+  "short_report": "experiments/exp026/reports/SHORT_REPORT.md",
+  "shadow_pretest": "experiments/exp026/reports/SHADOW_PRETEST.md",
+  "d1": "experiments/exp026/reports/D1_DISTINCT.md",
+  "sib": "experiments/exp026/reports/SIB_CALIBRATION.md",
+  "decisions": "experiments/exp026/DECISIONS.md"
+ }
+}
