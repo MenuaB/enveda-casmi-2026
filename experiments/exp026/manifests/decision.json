@@ -11,5 +11,21 @@
   "demoted": true,
   "branch": "NC-RET demoted: build Parts C and D first; S1 = P-NET-A0, P-COLL, P-NC-A0; the NC stage (Part A) only if >= 10 days remain before 2026-12-07",
   "decided_utc": "2026-10-31T23:02:13Z"
+ },
+ "B": {
+  "inputs": {
+   "P_NC_A0": 0.007,
+   "P_NC_MIR": 0.007,
+   "P_NC_FPM": 0.007,
+   "A0": 0.477
+  },
+  "best": "MIR",
+  "rules": {
+   "B1_kill": true,
+   "B2_go": false,
+   "B5_between": false,
+   "B6_compliance": false
+  },
+  "action": "NC-RET is dead: no NC arm; record; Parts C and D continue (both already negative)"
  }
 }
