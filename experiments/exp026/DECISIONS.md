@@ -93,3 +93,11 @@ Every entry is written before the score it concerns is read. Format: date, decis
 23. **Branch taken (PLAN.md A0.4):** Parts C and D first (done: C gate fails, D1 fails — items 16, 17 and `reports/D1_DISTINCT.md`); S1 = P-NET-A0, P-COLL, P-NC-A0 becomes **P-NC-A0 alone** (P-NET-A0 has no τ_c, P-COLL is a filler);
     the NC stage (Part A) is built afterwards because 36 days remain before 2026-12-07 (≥ 10 required). The B-rules then apply unchanged; P-NC-MIR / P-NC-FPM follow after the A6 rehearsals. P-NC-A0 needs no stage, so it
     is built and submitted first.
+
+## 2026-11-01 — implementation failure found by the 48-slice rehearsal (one repair for this failure mode)
+
+24. **Failure:** the NC cell called `find(...)`, a function that is local to the A0 guard cell, not a driver global; the rehearsal (job 371505, A0 pipeline completed in 36.6 min) died with `NameError` at the cell.
+    The fast-path commit run and the fast-path proof cannot reach that cell, so the **P-NC-A0 v1 kernel (submission 57853274, notebook sha 644cb444…) contains the same fault and its hidden rerun is expected to fail
+    at the NC cell** (the cell raises before touching `submission.csv`). It is not read as a result. **Repair (the one for this mode):** the cell defines its own `_nc_find` with the frozen pipeline's lookup; all four calls
+    use it; nothing else changed. Verified by replaying the cell verbatim on the finished rehearsal run (jobs 371519: NCM, FULL arm, 16 NC molecules all scored in 57 s, 32 other rows byte-identical; 371520: the three probe
+    notebooks). Process change: no kernel is pushed for a scored run before its cell has been replayed on a finished run directory, and one full local run of a probe notebook (receipt and merge cells included) has passed.

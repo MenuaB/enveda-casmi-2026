@@ -3,7 +3,7 @@
   "arm": "NCP0",
   "base": "A0 (exp025-a0 v2, public .477)",
   "cells": 29,
-  "code_commit": "f8e0478",
+  "code_commit": "90d624e",
   "dataset_sources": [
     "menoobedrosian/casmi26-attributed-v4g-reproduction-assets",
     "menoobedrosian/casmi26-pubchem-popularity-prior",
@@ -30,7 +30,7 @@
   "kernel": "menoobedrosian/exp026-p-nc-a0",
   "nc_arm": "PROBE_A0",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_026/package/ncp0_final/kaggle/exp026_p_nc_a0.ipynb",
-  "notebook_sha256": "644cb44428df1467e196012d62e88301661cd01e117460d239326d8b2cce2d10",
+  "notebook_sha256": "71b014086a0ee098b70a984be7c424011a709581b0ee13208017bc98eb8dcbae",
   "scorer": "MIR",
   "tier": "CAT",
   "visible_nc_molecules": 9

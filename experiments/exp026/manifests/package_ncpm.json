@@ -1,0 +1,37 @@
+{
+  "a0_notebook_sha256": "7a31ec7c85158495a30adf0b2cd62d49fc46384dfd83b3d272d3c295092de77a",
+  "arm": "NCPM",
+  "base": "A0 (exp025-a0 v2, public .477)",
+  "cells": 29,
+  "code_commit": "90d624e",
+  "dataset_sources": [
+    "menoobedrosian/casmi26-attributed-v4g-reproduction-assets",
+    "menoobedrosian/casmi26-pubchem-popularity-prior",
+    "menoobedrosian/casmi26-natural-product-panel-benchmark",
+    "menoobedrosian/casmi26-natural-product-knowledge-table",
+    "menoobedrosian/casmi26-fold-safe-fpnet",
+    "menoobedrosian/casmi-spectrum-model-v1",
+    "menoobedrosian/exp020-universe-v1",
+    "menoobedrosian/exp020-mirror-v2",
+    "menoobedrosian/exp026-nc-assets",
+    "menoobedrosian/exp026-fixture-ncpm"
+  ],
+  "embedded_sha256": {
+    "formula_model": "4fbbacacd1c2a274dc22fc52057e14bcf4298d1eadd32dbe826fc82c890fbb02",
+    "rows": "a36ff3a7a8552cf3c54be6e2c74e9d017f11211a81a8bcc9a70e1abc4182f83e",
+    "stage": "a8998b6a069af60190a2ae1bdd7254c64987a236b3d787a54011974ec16336b9"
+  },
+  "expected_asset_bytes": 25875466131,
+  "expected_assets": 639,
+  "fixture_dataset": "menoobedrosian/exp026-fixture-ncpm",
+  "fixture_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_026/package/ncpm_final/fixture_ncpm",
+  "fixture_file_sha256": "fe1a11ed5843cdd00de2bab7354dec3d901fb6b2df7bfd59f297e93f334d1475",
+  "fixture_manifest_sha256": "a56fd77bb998b4cece5d1c39260ccd24dcca19c2aad094cf05bb75d5e34b064d",
+  "kernel": "menoobedrosian/exp026-p-nc-mir",
+  "nc_arm": "PROBE_NC",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_026/package/ncpm_final/kaggle/exp026_p_nc_mir.ipynb",
+  "notebook_sha256": "8600a7a45124a1286aaca775b0faaf0c71ab853383092bc0ac7d1ce821e02499",
+  "scorer": "MIR",
+  "tier": "CAT",
+  "visible_nc_molecules": 9
+}
