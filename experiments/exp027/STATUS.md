@@ -12,12 +12,13 @@
     A P-TOP1 of .000 or a P-CAT-FWD of .000 would mean a failed cell (placeholder-first), not a result; the hidden file size and receipt cannot be read (EXP026 DECISIONS 26).
 - Q0 findings so far (CPU, no score; the formal `manifests/proxy_leakage.json` is still to be written in Part Q):
   - Confirmed: frozen cells c35 / c36 build the spectral library and the spectrum cache from the mounted `competition/train.parquet` (c36: `build_spec_cache(os.path.join(COMP, 'train.parquet'), 'work')`).
-  - **Row-index hazard for the NPX mount (new, must be resolved before Q1):** two mounted tables are indexed by the row of the original `train.parquet` (2,539,608 rows each):
-    `casmi26-natural-product-knowledge-table/sugar_and_acyl_units/training_observed_losses.parquet` (`spectrum_row`; per-spectrum loss features computed from the training spectra) and
-    `casmi26-natural-product-panel-benchmark/casmi26-identity-disjoint-validation-folds/spectra_folds.parquet` (`row`, inchikey14, fold ids; identities only, no peaks). A filtered `train.parquet`
-    (1,184 rows removed) shifts every later row index, so any A0 code reading these by row would silently misalign; and `training_observed_losses` still carries features of the removed Enveda
-    spectra (a leak path for NPX if A0 uses it). Next step: find which A0 stage reads them (grep the frozen cells / pinned sources), then either keep row alignment (blank the removed rows' peaks instead of
-    deleting them) or drop NPX and let CAT2 decide (PLAN §9 row 2). No NPX mount is built before this is settled.
+  - **Row-index hazard for the NPX mount (found, then narrowed; resolve fully in Q1/Q6):** two mounted tables are indexed by the row of the original `train.parquet` (2,539,608 rows each):
+    `casmi26-natural-product-knowledge-table/sugar_and_acyl_units/training_observed_losses.parquet` (`spectrum_row`; per-spectrum loss features computed from training spectra) and
+    `casmi26-natural-product-panel-benchmark/casmi26-identity-disjoint-validation-folds/spectra_folds.parquet` (`row`, inchikey14, fold ids; no peaks). Deleting the 1,184 NPX rows from `train.parquet` would
+    shift every later row index. **Searched 2026-11-02:** neither file name nor the directory `sugar_and_acyl_units` occurs in any text source of a finished A0 run (`runs/full48_pcf`: driver script, `v43_v4code`,
+    `p2s_code`, `eng`, logs) except the integrity layer's file/hash listing, so A0 does not appear to read them. Not excluded: other row-aligned arrays inside the v4g bundle (for example `casmi26-v2-pool/train_fp_sel.npy`)
+    and pinned sources that are not stored as text. Settle it empirically before NPX is used: build the filtered mount, run A0 on a small slice with the unfiltered and the filtered mount, and check that the
+    non-NPX molecules' outputs are unchanged (the Q6 leakage test). If they change, keep row alignment instead (blank the removed rows) or drop NPX and let CAT2 decide (PLAN §9 row 2).
   - Spectra-bearing or spectra-derived mounts to list in the manifest: `casmi-spectrum-model-v1` (sanpier's checkpoint, trained on every train identity; its `spectrum_split_manifest.parquet` lists 2,430,327 train spectra by original ids) and
     the two tables above. The v4g bundle holds fingerprints, pools and fragment tables (largest files `pool_fp.npy`, `fe_D.pt`, `coco_fp.npy`); the PubChem prior holds `pc_*.npy`; neither holds peak lists (listing only; contents not opened).
 - Open for the user: (1) Kaggle account verification (6 h / week GPU quota vs the standard 30 h); (2) the clean-base trigger from EXP026 (unchanged);
