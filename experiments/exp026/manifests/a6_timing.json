@@ -29,5 +29,5 @@
   "non_nc_rows_in_slice": 0,
   "rows_sha256": "a36ff3a7a8552cf3c54be6e2c74e9d017f11211a81a8bcc9a70e1abc4182f83e"
  },
- "reading": "On an H100 the NC stage needs 3.0 s per no-core molecule and 11.3 GB; the hidden set has ~400 molecules in all (PLAN.md), so even every molecule being NC is ~1,220 s at this rate, inside the 2,700 s stage budget. NOT measured on a T4 (Kaggle): the T4 factor is an assumption; the stage budget and the fail-open rule bound the risk. Non-NC rows were not exercised here (all 500 slice molecules are NC)."
+ "reading": "On an H100 the NC stage needs 3.0 s per no-core molecule and 10.8 GiB (11.3 GB) peak RSS; the hidden set has ~400 molecules in all (PLAN.md), so even every molecule being NC is ~1,220 s at this rate, inside the 2,700 s stage budget. NOT measured on a T4 (Kaggle): the T4 factor is an assumption; the stage budget and the fail-open rule bound the risk. Non-NC rows were not exercised here (all 500 slice molecules are NC)."
 }
