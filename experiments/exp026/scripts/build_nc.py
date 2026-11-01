@@ -67,9 +67,15 @@ if any(_nch.sha256(_t.encode()).hexdigest() != NC_HASHES[_k] for _k, _t in (('st
     raise RuntimeError('EXP026 source hash mismatch')
 _nc_ns = {}
 exec(NC_ROWS_SRC, _nc_ns)
-NC_V3CODE = os.path.dirname(os.path.dirname(find('casmi26-v3-models/**/casmi/engine.py')))
-NC_V3MOD = os.path.dirname(find('casmi26-v3-models/**/ranker_0.pkl'))
-NC_POOL_DIR = os.path.dirname(find('pool_meta.parquet'))
+import glob as _ncglob
+def _nc_find(pattern):          # the driver's own `find` is local to the guard cell; same lookup as the frozen pipeline's
+    hits = sorted(_ncglob.glob(f'{INPUT}/**/{pattern}', recursive=True), key=len)
+    if not hits:
+        raise FileNotFoundError(pattern)
+    return hits[0]
+NC_V3CODE = os.path.dirname(os.path.dirname(_nc_find('casmi26-v3-models/**/casmi/engine.py')))
+NC_V3MOD = os.path.dirname(_nc_find('casmi26-v3-models/**/ranker_0.pkl'))
+NC_POOL_DIR = os.path.dirname(_nc_find('pool_meta.parquet'))
 if NC_V3CODE not in sys.path:
     sys.path.insert(0, NC_V3CODE)
 from casmi import chem as _nc_chem
@@ -102,7 +108,7 @@ if NC_ARM != 'PROBE_A0' and NC_MIDS:
         _nc_budget = int(max(300, min(2700, 8.3 * 3600 - (time.time() - NB_T0) - 600)))
         _nc_cfg = dict(mids=NC_MIDS, test=str(COMP / 'test.parquet'), dump=str(_nc_dump), universe=str(_nc_u[0]), tier=str(_nc_a[0] / 'tier.npy'), tier_mode=NC_TIER, scorer=NC_SCORER,
                        fp_bits=os.path.join(NC_POOL_DIR, 'fp_bits.npy'), v3code=NC_V3CODE, v3models=NC_V3MOD, probe_core=str(ROOT / 'probe_core2.py'), runner_pkg=str(_nc_r[0]), site=str(ROOT / 'ice_site'),
-                       wheels=os.path.join(os.path.dirname(find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), formula_model=str(ROOT / 'nc' / 'formula_model.json'), out=str(ROOT / 'nc'),
+                       wheels=os.path.join(os.path.dirname(_nc_find('casmi26-iceberg/**/ice_runner.py')), 'wheels'), formula_model=str(ROOT / 'nc' / 'formula_model.json'), out=str(ROOT / 'nc'),
                        budget_s=_nc_budget, nmax=300, a0=1.0, prior_w=0.5, cat_bonus=1.0, fp_w=4.0, agg='mean', max_spectra=4, group=8, device='cuda',
                        workers=max(1, (len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else (os.cpu_count() or 4)) - 1), order='lib_max', max_molecules=0)
         json.dump(_nc_cfg, open(ROOT / 'nc' / 'cfg.json', 'w'))
