@@ -1,0 +1,14 @@
+{
+ "molecules": 500,
+ "changed_rows": 500,
+ "a0_rank1_equals_nc_rank1": 0.078,
+ "mean_top5_overlap": 0.143,
+ "mean_top25_overlap": 0.444,
+ "a0_rank1_in_nc_row": {
+  "rank1": 0.078,
+  "rank2_5": 0.13,
+  "rank6_20": 0.176,
+  "rank21_25": 0.616,
+  "absent": 0.0
+ }
+}
