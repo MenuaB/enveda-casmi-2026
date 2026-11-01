@@ -101,3 +101,13 @@ Every entry is written before the score it concerns is read. Format: date, decis
     at the NC cell** (the cell raises before touching `submission.csv`). It is not read as a result. **Repair (the one for this mode):** the cell defines its own `_nc_find` with the frozen pipeline's lookup; all four calls
     use it; nothing else changed. Verified by replaying the cell verbatim on the finished rehearsal run (jobs 371519: NCM, FULL arm, 16 NC molecules all scored in 57 s, 32 other rows byte-identical; 371520: the three probe
     notebooks). Process change: no kernel is pushed for a scored run before its cell has been replayed on a finished run directory, and one full local run of a probe notebook (receipt and merge cells included) has passed.
+
+## 2026-11-01 — Part B application and the hidden-output check (written before any NC probe score exists)
+
+25. `scripts/decide.py` applies PLAN.md B1–B6 verbatim (B1 / B2 / B5 are exclusive in that order; B6 is independent) and writes `manifests/decision.json["B"]`. It is the only place the rules are applied.
+26. **Hidden-output check.** The competition API exposes no file size and no receipt for a hidden rerun (the submission listing has date, description, status, scores only). The checks that exist are: the commit-run receipt,
+    the fast-path proofs, the full local 48-slice rehearsal with the merged receipt, and the placeholder-first write (a killed stage leaves exactly the P-NC-A0 file). Consequence for reading: a probe score equal to
+    P-NC-A0's within rounding cannot separate "stage fell back" from "the NC rows earned the same"; P-NC-MIR / P-NC-FPM put A0's top 5 at slots 21–25, so a working stage differs from P-NC-A0 unless A0 earned nothing on the
+    no-core molecules. Such an equality is recorded as "no credit change or fall-back, not distinguishable"; there is no score-based retry.
+27. **Timing / memory rehearsal slice.** PLAN.md names "one BENCH NH4_WL + OTHER slice (467 molecules)", which is not reproducible from the repository; the rehearsal uses all BENCH molecules of adduct group
+    `waterloss_only` + `v7_other` (500 molecules; larger than 467, so stricter) with the job's memory capped at 29 GB.
