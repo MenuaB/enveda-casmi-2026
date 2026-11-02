@@ -27,7 +27,7 @@ def pick_spectra(spectra, max_spec=FT.MAX_SPEC):
 
 
 class Scorer:
-    def __init__(self, ckpt: str | Path, device="cuda", dreams_ckpt=None):
+    def __init__(self, ckpt: str | Path, device="cuda", dreams_ckpt=None, head_mode="bf16"):
         ck = torch.load(ckpt, map_location="cpu", weights_only=False)
         a = ck["args"]
         backbone = None
@@ -38,6 +38,7 @@ class Scorer:
         self.model = Matcher(spec_layers=a.get("spec_layers", 4), backbone=backbone).to(device).eval()
         self.dreams = backbone is not None
         self.model.load_state_dict(ck["model"])
+        self.model.head_mode = head_mode
         self.device, self.step = torch.device(device), ck.get("step")
 
     @torch.no_grad()

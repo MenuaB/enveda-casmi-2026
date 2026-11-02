@@ -185,6 +185,7 @@ class Matcher(nn.Module):
         self.blocks = nn.ModuleList(Block(d, heads, cross=True) for _ in range(blocks))
         self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 1))
         self.d = d
+        self.head_mode = "bf16"                                     # "bf16" | "fp32_last" | "fp32_all"; a plain attribute, never saved: training is unchanged
 
     def n_pair_params(self):
         return sum(p.numel() for m in (self.cand, self.blocks, self.head) for p in m.parameters())
@@ -200,8 +201,20 @@ class Matcher(nn.Module):
         for blk in self.blocks:
             x = blk(x, xmask, mem, mmask, group=C)
         gi = batch["cand"]["amask"].shape[1]                        # graph token position = A
-        s = self.head(x[:, gi]).view(B, C)
-        return s.masked_fill(~batch["valid"], float("-inf"))
+        h = x[:, gi]
+        if self.head_mode == "bf16":                                # as trained (the output is rounded to bf16 under autocast; DECISIONS 30: it ties, the scores sit near -175 with a spread of 3-7)
+            s = self.head(h)
+        else:
+            with torch.autocast(h.device.type, enabled=False):
+                if self.head_mode == "fp32_all":
+                    s = self.head(h.float())
+                elif self.head_mode == "fp32_last":
+                    with torch.autocast(h.device.type, enabled=h.is_cuda, dtype=torch.bfloat16):
+                        h1 = self.head[:3](h)
+                    s = self.head[3](h1.float())
+                else:
+                    raise ValueError(self.head_mode)
+        return s.view(B, C).masked_fill(~batch["valid"], float("-inf"))
 
     def forward(self, batch):
         mem, mmask = self.encode_spec(batch)
