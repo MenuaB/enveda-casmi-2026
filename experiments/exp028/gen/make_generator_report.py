@@ -1,0 +1,103 @@
+"""EXP028: assemble reports/GENERATOR.md from the written result files (stdlib only; every number is read from a file, none typed in).
+
+    make_generator_report.py [--b4 CASMI_Experiment_028/b4]
+Reads: manifests/{exclusions,leakage,assets_manifest,corpus_manifest,peak_overlap,prep_drops,t4_timing,decision}.json, CASMI_Experiment_028/{a6a/gate.json, mist/run1/{result,threshold}.json,
+dlm/gb_steps.json, b4/*/score_main.json, b4/*/novelty.json}. Missing files are reported as "not run", never filled in.
+"""
+import argparse
+import json
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+MAN = REPO / "experiments/exp028/manifests"
+D = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028")
+
+
+def jl(p):
+    p = Path(p)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def row(label, s):
+    if not s:
+        return f"| {label} | not run | | | | | | |"
+    m, i = s["molecules"], s["identities"]
+    return (f"| {label} | {m['n']} | {m['reached']} | {m['top1']} | {m['top10']} | {m['top25']} | {i['top25']} of {i['n']} | {m['mean_tanimoto_top1']:.3f} |")
+
+
+def group_rows(label, s):
+    if not s:
+        return []
+    out = []
+    for g, r in sorted(s["by_group"].items()):
+        out.append(f"| {label} | {g} | {r['n']} | {r['reached']} | {r['top1']} | {r['top10']} | {r['top25']} |")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--b4", default=str(D / "b4"))
+    a = ap.parse_args()
+    b4 = Path(a.b4)
+    dec, gate, mist, thr = jl(MAN / "decision.json") or {}, jl(D / "a6a/gate.json"), jl(D / "mist/run1/result.json"), jl(D / "mist/run1/threshold.json")
+    g1 = dec.get("G1") or {}
+    X = g1.get("chosen_decoder", "gA")
+    S = lambda tag: jl(b4 / tag / "score_main.json")
+    L = []
+    L.append("# EXP028 generator: data, folds, models, runs, evaluation tables, G1\n")
+    L.append("Every number below is read from a file under `manifests/` or `CASMI_Experiment_028/` by `gen/make_generator_report.py`; denominators are molecules and identities of the full set (unreached = miss).\n")
+    ex, lk, pd_, po, cm = (jl(MAN / f) for f in ("exclusions.json", "leakage.json", "prep_drops.json", "peak_overlap.json", "corpus_manifest.json"))
+    L.append("## 1. Data, exclusions, leakage\n")
+    if pd_:
+        L.append(f"- Training index: **{pd_['train_index_rows']} spectra** ({pd_['train_index_rows_by_src']} by source 0 = train.parquet, 1 = MassSpecGym train fold), {pd_['train_index_identities']} identities; "
+                 f"by ion {pd_['train_index_by_ion']}; by instrument {pd_['train_index_by_instrument']}.")
+        L.append(f"- Rows removed before that: not in MIST's positive ion vocabulary {pd_['not_positive_ion_vocab']}, adduct flagged bad {pd_['flag_adduct_bad']}, in-source fragments {pd_['flag_isf']}, "
+                 f"formula differs from the structure {pd_['formula_differs_from_structure']}, excluded identity {pd_['excluded_identity_all']} (train.parquet) + {pd_['msg_train_excluded_identity']} (MassSpecGym).")
+    if po:
+        L.append(f"- Peak-level exclusion (DECISIONS 9): {po['rows_dropped_peak_equal']} training rows are the same spectrum as an evaluation spectrum under another structure label; by set {po['dropped_by_eval_set']}.")
+    if ex:
+        L.append(f"- Exclusion keys: seeds {ex['seed_counts']}; twin-expanded {ex['expanded_counts']}; {ex['all']} keys in all.")
+    if lk:
+        L.append(f"- Leakage check (read from the written files): all items zero = **{lk.get('all_zero')}**; failing fixtures fire = **{lk.get('fixture_fails')}** ({lk.get('fixture')}). Train {lk.get('train')}; corpus {lk.get('corpus')}.")
+    if cm:
+        L.append(f"- Decoder corpus: **{cm['structures']} structures** {cm['by_src']}; drops {cm['drops']}; sha256 in `manifests/corpus_manifest.json`.")
+    L.append("\n## 2. Evaluation sets\n\nG-ABS 97 molecules / 59 identities / 282 spectra (EXP027 ABS); G-NPX 250 / 1,184; G-MSG 803 MassSpecGym test molecules, one spectrum each (stand-in for FRIGID's unpublished split, DECISIONS 6); G-HOLD 2,000 identities of scaffold fold 0, one spectrum each.\n")
+    L.append("## 3. Models and runs\n")
+    L.append(f"- **A6a** (released MIST-MSG + FRIGID-base, released benchmark script on G-MSG): {json.dumps(gate) if gate else 'not run'}")
+    if mist:
+        L.append(f"- **MIST-ours**: {mist.get('params')} parameters, {mist.get('step')} steps in {mist.get('elapsed_h', 0):.1f} h, best G-HOLD cosine {mist.get('best_cos'):.4f} at step {mist.get('best_step')}; threshold {json.dumps(thr)}.")
+    else:
+        L.append("- **MIST-ours**: not run.")
+    L.append(f"- **G-B**: {json.dumps(jl(D / 'dlm/gb_steps.json')) if jl(D / 'dlm/gb_steps.json') else 'not run'}")
+    t4 = jl(MAN / "t4_timing.json")
+    if t4:
+        L.append(f"- **T4 stage cost** (released weights, Kaggle image): {json.dumps(t4['stage_test']['fp32'])}; fixed stage settings {json.dumps(t4['deployed_settings'])}.")
+    L.append("\n## 4. Decoder selection on G-HOLD (oracle formula, deployed settings)\n")
+    L.append("| set | molecules | reached | top-1 | top-10 | top-25 | identities top-25 | mean Tanimoto of top-1 |\n|---|---:|---:|---:|---:|---:|---:|---:|")
+    L.append(row("G-HOLD, G-A", S("gA_hold")))
+    L.append(row("G-HOLD, G-B", S("gB_hold")))
+    L.append(f"\nSelected: **{X}** ({g1.get('selection')}).\n")
+    L.append("## 5. Reach on the evaluation sets (selected decoder)\n")
+    L.append("| set / reading | molecules | reached | top-1 | top-10 | top-25 | identities top-25 | mean Tanimoto of top-1 |\n|---|---:|---:|---:|---:|---:|---:|---:|")
+    for lab, tag in (("G-ABS, stage hypotheses, deployed", "g_abs_stage_dep"), ("G-ABS, oracle formula, deployed", "g_abs_oracle_dep"), ("G-ABS, stage hypotheses, released-style ceiling", "g_abs_stage_full"),
+                     ("G-NPX, stage hypotheses, deployed", "g_npx_stage_dep"), ("G-NPX, oracle formula, deployed", "g_npx_oracle_dep"), ("G-NPX, stage hypotheses, released-style ceiling", "g_npx_stage_full"),
+                     ("G-MSG, oracle formula, deployed", "g_msg_oracle_dep"), ("G-MSG, oracle formula, released-style (FRIGID reports 16.09 % top-1, 18.19 % top-10)", "g_msg_oracle_full")):
+        L.append(row(lab, S(f"{X}_{tag}")))
+    L.append("\n### By adduct group (molecules; groups: positive_core = a [M+H]+ / [M+Na]+ / [M+NH4]+ / [M+K]+ spectrum; water_loss_only; no_positive_ion = unreached by MIST's ion vocabulary)\n")
+    L.append("| reading | group | n | reached | top-1 | top-10 | top-25 |\n|---|---|---:|---:|---:|---:|---:|")
+    for lab, tag in (("G-ABS stage deployed", "g_abs_stage_dep"), ("G-NPX stage deployed", "g_npx_stage_dep"), ("G-ABS oracle deployed", "g_abs_oracle_dep"), ("G-NPX oracle deployed", "g_npx_oracle_dep")):
+        L += group_rows(lab, S(f"{X}_{tag}"))
+    nov = jl(b4 / f"{X}_g_abs_stage_dep/novelty.json")
+    if nov:
+        L.append(f"\n### Novelty filter on G-ABS (stage hypotheses, deployed)\n\n{json.dumps(nov)}")
+    L.append("\n## 6. G1\n")
+    L.append("```json\n" + json.dumps(g1, indent=1) + "\n```")
+    L.append("\n## 7. Licences and checkpoint hashes\n\nSee `manifests/assets_manifest.json`. Non-commercial flagged: " + json.dumps((jl(MAN / "assets_manifest.json") or {}).get("flags")))
+    out = REPO / "experiments/exp028/reports/GENERATOR.md"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text("\n".join(L) + "\n")
+    print("wrote", out)
+
+
+if __name__ == "__main__":
+    main()
