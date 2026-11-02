@@ -59,8 +59,9 @@ def formula_of(smiles: str):
 
 
 class Generator:
-    def __init__(self, mist_ckpt, dlm_ckpt, token_model, threshold, device="cuda", enc_kw=None, sigma_lambda=3.0):
+    def __init__(self, mist_ckpt, dlm_ckpt, token_model, threshold, device="cuda", enc_kw=None, sigma_lambda=3.0, precision="fp32"):
         self.device = torch.device(device)
+        self.precision = precision          # 'fp16': decoder forward under torch.autocast(float16) (T4 has no usable bf16); encoder always fp32
         self.enc_kw = enc_kw or RELEASED_ENC_KW
         enc = SpectraEncoderGrowing(**self.enc_kw)
         ck = torch.load(mist_ckpt, map_location="cpu", weights_only=False)
@@ -100,7 +101,10 @@ class Generator:
         torch.manual_seed(seed)
         fp_bin = (np.asarray(fp_prob) >= self.threshold).astype(np.float32)
         target = normalize_formula(formula)
-        matched, sims, tot_gen, tot_valid, tot_match, _, last_valid, gen_time = generate_with_formula_filter(
+        import contextlib
+        ctx = torch.autocast(device_type=self.device.type, dtype=torch.float16) if (self.precision == "fp16" and self.device.type == "cuda") else contextlib.nullcontext()
+        with ctx:
+          matched, sims, tot_gen, tot_valid, tot_match, _, last_valid, gen_time = generate_with_formula_filter(
             sampler=self.sampler, fingerprint_array=fp_bin, target_formula=target, target_smiles="", n_required=n_required, max_attempts=max_attempts,
             batch_size=batch_size, softmax_temp=softmax_temp, randomness=randomness, fp_bits=4096, fp_radius=2, token_model=self.token_model,
             token_features=self.token_features, is_ngboost=self.is_ngboost, sigma_lambda=self.sigma_lambda)

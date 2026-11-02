@@ -108,3 +108,18 @@ entries 1–8.
 15. **A6b design.** The visible fixture has no A0 dump, so its 24 molecules get mass-enumerated CHNOPS(Cl) formulas (two nearest, H/C 0.4–2.4, RDBE >= 0) purely for timing;
     8 proxy molecules (4 G-ABS, 4 G-NPX) with their real stage hypotheses give the second timing. Released MIST-MSG + G-A decoder + the MassSpecGym-train NGBoost model are
     the assets (MIST-ours does not exist yet); the decoder cost is the same. The C2 budget rule is written after the number is read.
+
+## 2026-11-02 — A6b reading (Kaggle T4, released MIST-MSG + FRIGID-base; no EXP028 generator score exists)
+
+16. **T4 stage test v1 (decoder in fp32), kernel `menoobedrosian/exp028-t4-test` v1, 2,294 s of GPU quota.** Python 3.13.15, torch 2.11.0+cu128, numpy 2.1.3, vendored
+    transformers 4.56.2 / lightning 2.5.1 / safe-mol / RDKit 2026.03.3: **the inference path runs in the Kaggle image** (load 170 s, peak GPU memory 2.0 GB). 16 visible-fixture molecules
+    (mass-enumerated formulas, two per molecule, 2.44 supported spectra per molecule on average) in the 38-minute cap: **27.1 s per (spectrum, hypothesis) run** (median 25.7;
+    released settings n_required 10, max_attempts 100, batch 16: 77 samples drawn per run on average, 73 valid, 9.2 formula-matched, 8.5 kept), **132.5 s per molecule**
+    (median 132, p90 209); the decoder is 99.7 % of the time (featurise 0.6 s, MIST 0.9 s, official keys 3.1 s in all). The proxy group (P) was not reached inside the cap (`errors.budget`).
+    At about 400 hidden molecules the full settings need 14.7 h against the 3.0 h stage budget (PLAN C2), so the cost rule applies.
+    **Rule applied (PLAN C2 / risk table, with decision 4's correction): max_attempts 100 -> 50, then hypotheses 2 -> 1, then spectra 4 -> 2.** Estimate at the measured per-run cost
+    (13.5 s at 50 attempts): 1 hypothesis x ~1.8 spectra x 13.5 s = 24 s per molecule = 2.7 h for 400 molecules (within 3.0 h, weakest-A0-first order, budget cut kept).
+    Before fixing these as the settings the one numerics lever that changes cost without changing the algorithm is tested: decoder forward under fp16 autocast (the T4 has no usable bf16),
+    kernel v2 pushed (12 visible + 6 proxy molecules, 24-minute cap, same assets). fp16 is adopted only if its run time falls enough to keep more of the released settings AND its
+    per-run valid / formula-matched rates on the same molecules stay within 10 % relative of fp32 (checked on the T4 numbers, a decoder-numerics check not a score); otherwise the settings
+    above stand. Whatever is chosen is written here before G-ABS / G-NPX are read, and the B4 evaluations run with the same settings and precision as the stage.

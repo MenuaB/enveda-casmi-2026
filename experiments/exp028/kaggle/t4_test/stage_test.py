@@ -3,7 +3,7 @@
 # molecules with the stage's real hypotheses. Output: /kaggle/working/t4_timing.json
 import ctypes, glob, hashlib, json, os, sys, tarfile, time, traceback
 t00 = time.time()
-IN = os.environ.get('EXP028_INPUT', '/kaggle/input'); OUT = os.environ.get('EXP028_OUT', '/kaggle/working'); DEV = os.environ.get('EXP028_DEVICE', 'cuda'); MAXMOL = int(os.environ.get('EXP028_MAXMOL', '0')); NREQ = int(os.environ.get('EXP028_NREQ', '10')); MAXATT = int(os.environ.get('EXP028_MAXATT', '100')); os.makedirs(OUT, exist_ok=True)
+IN = os.environ.get('EXP028_INPUT', '/kaggle/input'); OUT = os.environ.get('EXP028_OUT', '/kaggle/working'); DEV = os.environ.get('EXP028_DEVICE', 'cuda'); MAXMOL = int(os.environ.get('EXP028_MAXMOL', '0')); PRECISION = os.environ.get('EXP028_PRECISION', 'fp16'); BUDGET = int(os.environ.get('EXP028_BUDGET', str(24 * 60))); NV = int(os.environ.get('EXP028_NV', '12')); NP = int(os.environ.get('EXP028_NP', '6')); NREQ = int(os.environ.get('EXP028_NREQ', '10')); MAXATT = int(os.environ.get('EXP028_MAXATT', '100')); os.makedirs(OUT, exist_ok=True)
 def find_dir(name):
     hits = sorted(set(p for p in glob.glob(f'{IN}/**/{name}', recursive=True) if os.path.isdir(p)), key=len)
     return hits[0] if hits else None
@@ -17,7 +17,7 @@ for name in ('code.tar.bin', 'vendor_site.tar.bin', 'hf_hub.tar.bin', 'extra_lib
 print('extracted', round(time.time() - t00, 1), 's', os.listdir(T), flush=True)
 sys.path[:0] = [f'{T}/vendor_site', f'{T}/code/frigid_src', f'{T}/code/exp028/prep', f'{T}/code/exp028/gen', f'{T}/code']
 os.environ.update(HF_HOME=f'{T}/hf_hub', HF_HUB_CACHE=f'{T}/hf_hub', HF_HUB_OFFLINE='1', TOKENIZERS_PARALLELISM='false')
-summary = {'python': sys.version, 'errors': {}}
+summary = {'python': sys.version, 'errors': {}, 'precision': PRECISION}
 for lib in ('libXau.so.6', 'libXdmcp.so.6', 'libxcb.so.1', 'libX11.so.6', 'libXext.so.6', 'libXrender.so.1'):
     try:
         ctypes.CDLL(lib, mode=ctypes.RTLD_GLOBAL)
@@ -62,7 +62,7 @@ def enum_formulas(nm, ppm=10.0, k=2):
                             out.append((abs(m - nm), hill(c, h, n, o, s, p, cl)))
     out.sort()
     return [f for _, f in out[:k]]
-gen = G.Generator(f'{A}/weights/mist_msg.pt', f'{A}/weights/dlm_inference.ckpt', f'{A}/weights/ngb_msgtrain.joblib', 0.187, device=DEV, enc_kw=G.RELEASED_ENC_KW)
+gen = G.Generator(f'{A}/weights/mist_msg.pt', f'{A}/weights/dlm_inference.ckpt', f'{A}/weights/ngb_msgtrain.joblib', 0.187, device=DEV, enc_kw=G.RELEASED_ENC_KW, precision=PRECISION)
 summary['load_s'] = round(time.time() - t00, 1)
 print('generator ready', summary['load_s'], flush=True)
 def one(mid, rows, formulas, per):
@@ -88,13 +88,12 @@ def one(mid, rows, formulas, per):
     rec['n_cands'] = len(rank); rec['secs'] = round(time.time() - ts, 2)
     return rec
 results = {'V': [], 'P': []}
-BUDGET = 38 * 60
 _tp = [p for p in glob.glob(f'{IN}/**/test.parquet', recursive=True) if 'exp028-gen-assets' not in p]
 te = pd.read_parquet(_tp[0]) if _tp else None
 for group in ('V', 'P'):
     per = dict(featurise_s=0.0, mist_s=0.0, dlm_s=0.0, key_s=0.0)
     if group == 'V' and te is not None:
-        mids = sorted(set(te.molecule_id))[:(MAXMOL or 24)]
+        mids = sorted(set(te.molecule_id))[:(MAXMOL or NV)]
         jobs = []
         for mid in mids:
             rows = te[te.molecule_id == mid]
@@ -105,7 +104,7 @@ for group in ('V', 'P'):
     else:
         pt = pd.read_parquet(f'{A}/testdata/proxy_test.parquet'); hy = json.load(open(f'{A}/testdata/proxy_hyp.json'))
         jobs = [(m, pt[pt.molecule_id == m], [h['formula'] for h in hy[m]['hyps'][:2]]) for m in list(dict.fromkeys(pt.molecule_id)) if hy.get(m, {}).get('hyps')]
-        if MAXMOL: jobs = jobs[:MAXMOL]
+        jobs = jobs[:(MAXMOL or NP)]
     for mid, rows, forms in jobs:
         if time.time() - t00 > BUDGET: summary['errors']['budget'] = f'stopped in group {group}'; break
         if not forms: continue
