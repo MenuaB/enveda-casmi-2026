@@ -44,8 +44,9 @@
   least harmful weight (.5; −.211 at 1, −.271 at 2), NPX −.260; matcher over the CAT set .647 on CAT2 against the Mirror's .824 (−.177 [−.246, −.114]), NPX .175 against .842. Same direction in both instrument halves and the
   core adduct group. By the plan rule EXP027 ends at Part M: no Arm R, no Arm X, no detector, no P-GATE; the matcher and the proxy are kept as assets. A validity check of the inference path against the training path on
   validation instances was declared before it ran (DECISIONS 26; job 374161, pending); if it passes the readings are final.
-- **2026-11-03 Part F: MIRROR-W2 pushed** (DECISIONS 27; `menoobedrosian/exp027-a0-mw2` v1, fixture dataset `menoobedrosian/exp027-fixture-mw2` created; Kaggle GPU quota 6,674 of 21,600 s before the push). Submitted only after
-  the receipt and the output size are checked. Submissions used: 2 of 8 (the third is MIRROR-W2 once the commit run is verified).
+- **2026-11-03 Part F: MIRROR-W2 pushed** (DECISIONS 27; `menoobedrosian/exp027-a0-mw2` v1, fixture dataset `menoobedrosian/exp027-fixture-mw2` created; Kaggle GPU quota 6,674 of 21,600 s before the push). Commit run COMPLETE (610 s, quota 7,251 of 21,600 s after it):
+  receipt `ok`, fast path (all three checks true), forward / Mirror smokes ok on cuda, `submission.csv` 43,619 B = A0's visible output, sha256 `34c45718…`. **Submitted 2026-11-02 21:28 UTC, submission 57921943**
+  (notebook built at 8c1de8c on `exp/027-partf`; the message string says 137337b, the repo HEAD at submission). Score pending (hidden run about 5 h). Submissions used: 3 of 8.
 - Open for the user: (1) Kaggle account verification (6 h / week GPU quota vs the standard 30 h); (2) the clean-base trigger from EXP026 (unchanged);
   (3) final picks when the arms are read.
 - Next: parity check, MIRROR-W2 submission and read, then the reports (`reports/MATCHER.md`, `reports/SHORT_REPORT.md`, `docs/FINAL_CANDIDATES.md`, `manifests/result.json`) by Nov 29.
