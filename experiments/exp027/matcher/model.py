@@ -155,18 +155,23 @@ class Matcher(nn.Module):
     def n_pair_params(self):
         return sum(p.numel() for m in (self.cand, self.blocks, self.head) for p in m.parameters())
 
-    def forward(self, batch):
-        """batch tensors on device: peaks (B,S,P,4), meta (B,S,8), smask (B,S), cand dict (N=B*C), valid (B,C). -> scores (B, C), invalid = -inf."""
+    def encode_spec(self, batch):
+        return self.spec(batch["peaks"], batch["meta"], batch["smask"])
+
+    def score_with_mem(self, batch, mem, mmask):
+        """batch: peaks/meta/smask (B,S,...) + cand dict (N=B*C) + valid (B,C); mem, mmask from encode_spec. -> scores (B, C), invalid = -inf."""
         B, C = batch["valid"].shape
-        mem, mmask = self.spec(batch["peaks"], batch["meta"], batch["smask"])
         ppm = ppm_features(batch["cand"]["mass"].view(B, C), batch["meta"][..., 6] * 1000.0, batch["smask"])
         x, xmask = self.cand(batch["cand"], ppm)
-        T = x.shape[1]
         for blk in self.blocks:
             x = blk(x, xmask, mem, mmask, group=C)
         gi = batch["cand"]["amask"].shape[1]                        # graph token position = A
         s = self.head(x[:, gi]).view(B, C)
         return s.masked_fill(~batch["valid"], float("-inf"))
+
+    def forward(self, batch):
+        mem, mmask = self.encode_spec(batch)
+        return self.score_with_mem(batch, mem, mmask)
 
 
 def listwise_loss(scores, target=None):
