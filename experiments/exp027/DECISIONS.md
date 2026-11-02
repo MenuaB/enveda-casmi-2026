@@ -129,3 +129,5 @@ Every entry is written before the score it concerns is read. Format: date, decis
 19. **Part F hand-off merged** (`exp/027-partf` into this branch; the agent's own files only: `partF/`, `scripts/build_mw2.py`, `stage/mw2_logic.py`, `tests/test_mw2.py`). Its report is saved as `partF/REPORT_F.md`. Nothing from it
     was uploaded or submitted. The weight-2 notebook is the B1W20 behaviour on A0, whose score effect is unmeasured; EXP024 measured the same arm on B0 at .471 against .463 (BENCH POOL loss growing with the weight).
     Whether and when it takes one of the remaining six submission slots is decided with the Part Q proxy evidence, not before.
+    Guard smoke (job 372839, 40 steps, NaN injected at step 20): one step skipped and its batch dumped (`bad_batch_20_r0.pt`), training continued, validation ran on finite scores, `skipped_nonfinite_steps` = 1 in the manifest.
+    M-A was relaunched as job 372840 (same arguments as before: lr 3e-4, warmup 1500, batch 16) and M-B as 372841 (`--spec-init dreams --backbone-lr 0.1`), both with the guard.
