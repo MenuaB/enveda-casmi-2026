@@ -4,6 +4,7 @@
 
 The same fold-0 validation instances (clean and hypothesis-decoy) are scored by (a) the training forward path (collate -> to_device -> model, bf16, as `train.evaluate`) and (b) `Scorer.score` on spectrum
 dictionaries rebuilt from the packed rows, which is the shape `eval_proxy.spectra_of` produces. Reports per set: MRR of each path, the share of instances whose truth rank is identical, the largest score difference.
+Third version (DECISIONS 32): the gated `Scorer` reading feeds the spectra in the instance's own order (`reorder=False`); the default `Scorer` order (core adducts first) is reported per number of spectra and not gated.
 Second version (DECISIONS 30): both paths run with the chosen `--head-mode`, ties are split (`score_resolution.rr_rules`), and the chosen mode's MRR is checked against the bf16 reading of the same instances:
 it must lie in [ties-against-truth - .005, ties-for-truth + .005] and be at least the tie-split value - .02. The comparison with the logged (tie-inflated) validation value is dropped.
 """
@@ -43,7 +44,7 @@ def main() -> None:
         insts = DT.validation_set(store, a.n, hyp=hyp, seed=int(ck["seed"]))
         orig = store.packed.peaks
         # record the packed rows each instance was built from (Store.spectra calls packed.peaks(row) once per spectrum, in order)
-        ra, rb, rbf, md = [], [], [], 0.0
+        ra, rb, rbf, rd, nsp, md = [], [], [], [], [], 0.0
         for ins in insts:
             log = []
             def rec(r, _o=orig, _l=log):
@@ -67,19 +68,28 @@ def main() -> None:
                 sa_bf = sc.model(b)[0].float().cpu().numpy()[: len(ins["cands"])]
                 sc.model.head_mode = a.head_mode
             # (b) Scorer path
-            sb = sc.score(spectra, ins["cands"])
+            sb = sc.score(spectra, ins["cands"], reorder=False)
+            sd = sc.score(spectra, ins["cands"])               # production order: core adducts first
             ok = np.isfinite(sa) & np.isfinite(sb)
             md = max(md, float(np.abs(sa[ok] - sb[ok]).max()) if ok.any() else 0.0)
             ra.append(rules(sa))
             rb.append(rules(sb))
             rbf.append(rules(sa_bf))
-        ra, rb, rbf = np.array(ra), np.array(rb), np.array(rbf)
+            rd.append(rules(sd))
+            nsp.append(len(spectra))
+        ra, rb, rbf, rd, nsp = np.array(ra), np.array(rb), np.array(rbf), np.array(rd), np.array(nsp)
         # a rank is "identical" when both paths give the truth the same expected reciprocal rank
         res[name] = {"instances": len(insts), "mrr_training_path": float(ra[:, 2].mean()), "mrr_scorer_path": float(rb[:, 2].mean()), "truth_rank_identical": float(np.isclose(ra[:, 2], rb[:, 2], atol=1e-9).mean()),
                      "max_abs_score_difference": md, "top1_training_path": float((ra[:, 0] == 1).mean()), "top1_scorer_path": float((rb[:, 0] == 1).mean()),
                      "bf16_head_reading": {"ties_for_truth": float(rbf[:, 0].mean()), "ties_split": float(rbf[:, 2].mean()), "ties_against_truth": float(rbf[:, 1].mean())},
                      "share_instances_truth_tied_chosen_mode": float((ra[:, 3] > 0).mean())}
         r = res[name]
+        r["order_sensitivity_default_scorer_vs_training_path"] = {
+            g: {"n": int(m.sum()), "mrr_training_path": float(ra[m, 2].mean()), "mrr_default_scorer": float(rd[m, 2].mean()), "truth_rank_identical": float(np.isclose(ra[m, 2], rd[m, 2], atol=1e-9).mean()),
+                "truth_rank_identical_matched_order": float(np.isclose(ra[m, 2], rb[m, 2], atol=1e-9).mean())}
+            for g, m in (("1", nsp == 1), ("2", nsp == 2), ("3", nsp == 3), ("4+", nsp >= 4)) if m.any()}
+        r["mrr_default_scorer_all"] = float(rd[:, 2].mean())
+        r["truth_rank_identical_default_scorer_all"] = float(np.isclose(ra[:, 2], rd[:, 2], atol=1e-9).mean())
         r["consistent_with_bf16_reading"] = bool(r["bf16_head_reading"]["ties_against_truth"] - 0.005 <= r["mrr_training_path"] <= r["bf16_head_reading"]["ties_for_truth"] + 0.005
                                                  and r["mrr_training_path"] >= r["bf16_head_reading"]["ties_split"] - 0.02)
     res["pass"] = all(res[k]["truth_rank_identical"] >= 0.97 and abs(res[k]["mrr_training_path"] - res[k]["mrr_scorer_path"]) <= 0.01 and res[k]["consistent_with_bf16_reading"] for k in ("clean", "hyp"))
