@@ -182,3 +182,24 @@ entries 1–8.
     loop after the failure). `srun --jobid --overlap` into a running allocation fails on these nodes (communication connection failure), so the failed allocation cannot be reused: J2 was cancelled
     and resubmitted with `sbatch` directly because `submit_gpu.sh` counts EXP027's four pending jobs (above the shared cap of four H100s, decision 22) and would refuse. EXP028's holding is unchanged
     (one running J1 plus the replacement J2 = two H100s).
+
+## 2026-11-03 — A6a read (the numeric gate failed) and the one repair
+
+24. **A6a FAILED the numeric gate; J1 stopped by its own rule ("nothing proceeds").** Released MIST-MSG + FRIGID-base, released `benchmark_spec2mol.py` unmodified, on G-MSG (decision 6: 777 of 803 spectra
+    survive the benchmark's own atom filter): **top-1 9.52 %** (74 / 777, binomial SE 1.05) and top-10 10.55 % against FRIGID's 16.09 % / 18.19 %: 6.6 points below, outside the 3-point band
+    (`CASMI_Experiment_028/a6a/gate.json`). Formula-match success 94.7 %, MIST fingerprint Tanimoto 0.495. What was checked (CPU, before any repair): (i) the checkpoint loads completely: the 120 keys the
+    loader drops (`fingerprint_conditioner.cross_attention_layers.*`) are bit-identical aliases of the formula conditioner's layers (shared cross-attention is the released mode); (ii) the
+    featurisation equals the reference: the preprocessed MassSpecGym release that DiffMS and FRIGID use (Zenodo 15008938, MIT, md5 44d3121313406e7f55a4c37ae714f4d3, per-spectrum `.ms` files and
+    `subformulae/default_subformulae/*.json`) gives the same formula set as my native-path files for 791 of 803 spectra, the other 12 differ in one peak (a rounding tie), so the inputs are not the cause;
+    (iii) by group: `[M+H]+` 74 / 729, **`[M+Na]+` 0 / 48**; hit rate falls with peak count (17 % at 10-20 peaks, 5 % above 40) and 59 % of my chosen spectra are collision energy >= 50 eV, because
+    decision 6 took the molecule's first spectrum in file order. Two protocol differences between my stand-in and the plan / the reference are identified: **(a) unit of sampling:** PLAN A4 defines
+    G-MSG as 803 *spectra* of the test fold; decision 6 sampled one spectrum per *molecule*, an unforced deviation, and FRIGID's config evaluates every spectrum of the test split;
+    **(b) token-length model:** the released NGBoost length models are absent and the README builds them from the benchmark's own test formulas (Option A: the test molecules; Option B / "PubChem auxiliary":
+    PubChem structures with the test set's formulas, exact test identities excluded); my A6a model was trained on MassSpecGym *train* structures only, a generic prior.
+    **The one repair (fixed before the re-run; the gate is unchanged: |top-1 - 16.09 %| <= 3 points):** G-MSG-S = **803 spectra drawn uniformly (seed 28) from the 17,556 test-fold spectra**, run on the reference
+    preprocessed inputs (their `.ms` and subformula JSON), with the token-length model built by FRIGID's **Option B** from the EXP015 universe (PubChem rows whose formula equals a MassSpecGym test formula, at
+    most 200 per formula by hash, every test identity and key twin excluded; same NGBoost settings as decision 5; `gen/token_ngb_pubchem.py`). This model is used **only in this sanity run**: it encodes the
+    formulas of the benchmark's test set, which is what the published number rests on, and no EXP028 evaluation set (G-HOLD, G-ABS, G-NPX) uses it (they use the corpus model, decision 5). Run on `research_cpu`
+    in 24 shards (no GPU is free under the sharing rule). **If this fails the gate, the track stops before MIST-ours is read for anything: EXP028 ends at Part A with this finding** (PLAN risk table).
+    Disclosure of a deviation made earlier: J2 (the G-B continuation) started before the gate was read because decision 20 ran it independently of J1; it keeps running only because it shares nothing with
+    the quantities A6a checks (corpus and FRIGID's own training code), and **its result is discarded if the repaired A6a fails**.
