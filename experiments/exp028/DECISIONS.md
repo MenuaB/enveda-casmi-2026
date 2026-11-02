@@ -78,3 +78,33 @@ entries 1–8.
    0 peak-list matches for CAT2 / ABS in train.parquet because it compares the m/z and intensity lists exactly; the two copies of the spectrum above differ by at most
    5e-5 in m/z and 5e-8 in relative intensity (float32 rounding between the releases), so an exact comparison misses them while a rounded signature finds them. A0's
    spectral library, built from the mounted train.parquet, holds these 68 G-ABS spectra under the other structure (library similarity ~1.0 against a different molecule).
+
+## 2026-11-02 — Design readings fixed before any generator number exists
+
+10. **Decoder corpus (A5) composition.** The NP databases hold ~470 k structures after the universe flags, far below the plan's 2–4 M target. Corpus =
+    COCONUT 2026 / LOTUS / NPAtlas (`np`) + PubChemLite (`pubchemlite`) + every structure of the harness table (`train`) + a seeded 1.5 % hash sample of the other
+    single-fragment PubChem rows inside 160–636 Da (`rand`, a regulariser so that 30 k steps do not over-fit 0.5 M structures); 20 % hash sample outside the window.
+    "Pipeline pool" is **not** used: it lives in the v4g bundle, which PLAN §2 A2 and the rules bar from EXP028 (its structures are covered by the NP flags and the
+    harness table anyway). Result (`manifests/corpus_manifest.json`): **2,157,318 structures** (np 367,807; pubchemlite 316,455; rand 1,286,934; train 186,122),
+    1,870,288 of them in 200–530 Da; dropped: 62,888 by official key in the exclusion set, 4 by plain InChIKey14, 4,867 bad element, 136,475 outside window. Leakage
+    read from the written corpus: C1 / C1b / C2 = 0, fixture fires (`manifests/leakage.json`).
+11. **MIST-ours training rule (before any run).** Loss = per-bit BCE + 0.4 x MIST's growing (folded) BCE; AdamW lr 4e-4, weight decay 1e-6, 1,000 warm-up steps, cosine to 5 %;
+    batch 256; MIST's augmentation (peak removal p .5 with exp-intensity weights, intensity rescale p .1, augment prob .5); fp32 with TF32 matmuls; 24 epochs at most;
+    **early stopping and checkpoint choice = G-HOLD fingerprint cosine** (evaluated every 2,000 steps, patience 8 evaluations); the DLM top-25 rate of PLAN B1 is read
+    afterwards on the selected checkpoint (B4), not inside training. **Binarisation threshold**: the grid {.10, .15, .187, .20, .25, .30, .40} is scored on G-HOLD
+    (mean Tanimoto between the binarised prediction and the true fingerprint, oracle formula) and the best value is fixed before G-ABS / G-NPX / G-MSG are read.
+    No MAGMA auxiliary loss (no MAGMA outputs). Instrument index map and ion vocabulary as decisions 2 / 3.
+12. **Released decoder facts (read from `DLM.ckpt`).** 520,000 steps, hidden 896 (not 768), 12 layers, `use_shared_cross_attention` absent from the saved config (the model
+    default is True), `data.exclude_inchikeys_file` null and `remove_stereo` false in the saved training config: the decoder was **not** trained with the exclusion file
+    that the README describes, so FRIGID-base may have seen MassSpecGym test structures; this bears on how the A6a number reads (it can only be optimistic) and on
+    nothing else. G-A uses the released EMA weights unchanged (`dlm_inference.ckpt` = the same tensors without optimizer / loop-progress state; hash 59cbb5c21efbc671).
+13. **G-B continuation (B3) fixed.** Driver `gen/train_dlm.py`: config read from the checkpoint; data = corpus lines (`use_safe_hf` false, stereo removed, no exclusion file
+    because the corpus is verified clean from files); start from the **EMA backbone** weights; AdamW lr 1e-4, 1,000 warm-up steps, cosine to 1e-6 over 30,000 steps,
+    global batch 2,048 (micro-batch 256 x devices x accumulation), bf16, EMA 0.9999, gradient clip 1.0. `last.ckpt` keeps optimizer state (2.7 GB, rewritten, not
+    accumulated; PLAN's "<= 2 GB each" is for the artefacts kept after the run, which are the EMA-only weights).
+14. **Stage hypotheses for G-ABS and G-NPX (B4).** EXP020's Part A scorer (`mf_stage.formula_scores`, frozen `formula_score_T.json`) with the votes of A0's own lists from
+    the stage dump of EXP027's local A0 runs on these sets (`q4_cat2abs`, `q4_npx`); the first two hypotheses by score are the stage's (97 of 97 and 250 of 250 molecules have
+    at least one). The FPNet-logit half of `prepare` is not used. G-HOLD and G-MSG are read under the oracle formula only (no A0 dump exists for them), as FRIGID's benchmark does.
+15. **A6b design.** The visible fixture has no A0 dump, so its 24 molecules get mass-enumerated CHNOPS(Cl) formulas (two nearest, H/C 0.4–2.4, RDBE >= 0) purely for timing;
+    8 proxy molecules (4 G-ABS, 4 G-NPX) with their real stage hypotheses give the second timing. Released MIST-MSG + G-A decoder + the MassSpecGym-train NGBoost model are
+    the assets (MIST-ours does not exist yet); the decoder cost is the same. The C2 budget rule is written after the number is read.
