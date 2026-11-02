@@ -79,7 +79,8 @@ def main() -> None:
     print(f"outer pinned-sources cell (A0 {ia}, new {ib}) identical apart from the blob and its sha constant: {mask(text(a0['cells'][ia])) == mask(text(nb['cells'][ib]))}")
     report("frozen", [text(c) for c in frozen_cells(a0)], [text(c) for c in frozen_cells(nb)], full)
     if args.full:
-        args.full.write_text("\n".join(full) + "\n")
+        clip = lambda l: l if len(l) <= 400 else l[:200] + f" [... {len(l) - 400} chars clipped ...] " + l[-200:]      # the asset table and the base64 blob are single huge lines
+        args.full.write_text("\n".join(clip(l) for l in "\n".join(full).splitlines()) + "\n")
         print("wrote", args.full, hashlib.sha256(args.full.read_bytes()).hexdigest()[:16])
 
 

@@ -1,0 +1,167 @@
+{
+  "e006": {
+    "changed_rows": 20,
+    "changed_top1": 11,
+    "fallback_finite_rows": 0,
+    "fallback_rows": 0,
+    "ice_fallback": true,
+    "n1_challenger": {
+      "complement": false,
+      "joint_finite_both_rows": 0,
+      "joint_finite_ice_rows": 0,
+      "joint_rerank_rows": 0,
+      "proxy_covered_molecules": 13
+    },
+    "window": 40
+  },
+  "e2r2": {
+    "control_sha256": "d7a0c463d07c25a055b2ed598b13f83edbf3dde23f79d45dbb676d5b0e90fa01",
+    "inserted": 33,
+    "rows": 48,
+    "status": "ok",
+    "submission_sha256": "60ecfa292ba853aed0eb983da15e3e75df9198538cf9a2ddaae32811a321a2fa"
+  },
+  "forward_models": {
+    "gl_health": "GL OK",
+    "gl_meta": {
+      "device": "cuda",
+      "n_mols_covered": 28,
+      "n_mols_scored": 28,
+      "n_scored": 2104,
+      "rdkit": "2025.03.6",
+      "seconds": 44.07,
+      "status": "ok"
+    },
+    "gl_nonnull_molecules": 41,
+    "ice_health": "ICE OK",
+    "ice_meta": {
+      "device": "cuda",
+      "n_mols_covered": 29,
+      "n_mols_scored": 29,
+      "n_scored": 2202,
+      "rdkit": "2025.03.6",
+      "seconds": 272.54,
+      "status": "ok"
+    },
+    "ice_nonnull_molecules": 29
+  },
+  "input": {
+    "molecules": 48,
+    "order_canonicalized": true,
+    "spectra": 138
+  },
+  "main_engine_and_ranker": {
+    "attempted": 48,
+    "completed": 48,
+    "errors": 0,
+    "expected": 48,
+    "unsupported": 0
+  },
+  "mirror": {
+    "attempted_molecules": 18,
+    "blind": 20,
+    "by_adduct": {
+      "[M+K]+": 2,
+      "[M+NH4]+": 23,
+      "[M+Na]+": 4,
+      "[M-H2O+H]+": 12,
+      "[M-H]-": 8
+    },
+    "eligible": 18,
+    "groups": 3,
+    "groups_meta": [
+      {
+        "device": "cuda",
+        "errors": [],
+        "max_mem_gb": 0.34,
+        "n_cands": 625,
+        "n_mols": 8,
+        "n_mols_covered": 8,
+        "n_mols_scored": 8,
+        "n_scored": 625,
+        "rdkit": "2025.03.6",
+        "seconds": 23.13,
+        "status": "ok"
+      },
+      {
+        "device": "cuda",
+        "errors": [],
+        "max_mem_gb": 0.32,
+        "n_cands": 805,
+        "n_mols": 8,
+        "n_mols_covered": 8,
+        "n_mols_scored": 8,
+        "n_scored": 805,
+        "rdkit": "2025.03.6",
+        "seconds": 24.61,
+        "status": "ok"
+      },
+      {
+        "device": "cuda",
+        "errors": [],
+        "max_mem_gb": 0.3,
+        "n_cands": 200,
+        "n_mols": 2,
+        "n_mols_covered": 2,
+        "n_mols_scored": 2,
+        "n_scored": 200,
+        "rdkit": "2025.03.6",
+        "seconds": 14.89,
+        "status": "ok"
+      }
+    ],
+    "health": "MIRROR OK: 18 of 18 eligible molecules scored (1630 candidates), statuses ['ok']",
+    "max_mem_gb": 0.34,
+    "n_errors": 0,
+    "scored_candidates": 1630,
+    "scored_molecules": 18,
+    "seconds": 67.7,
+    "spectra": 49,
+    "statuses": [
+      "ok"
+    ],
+    "with_real_h": 28
+  },
+  "n1": {
+    "eligible_molecules": 13,
+    "gl_scored_molecules": 13,
+    "health": "N1 OK: 13 of 13 N1 molecules GL-scored (1288 candidates), driver ok, clashes dropped 0",
+    "stats": {
+      "NH4p": 23,
+      "WLp": 12,
+      "blind": 20,
+      "blind_nh4_wl": 13,
+      "molecules": 48,
+      "n1": 13,
+      "proxies": 35,
+      "proxy_empty": 0,
+      "with_H": 28
+    }
+  },
+  "pubchem_channel": {
+    "completed": 48,
+    "elapsed_s": 201.81,
+    "expected": 48,
+    "missing": 0,
+    "returncode": 0
+  },
+  "public_popularity": {
+    "pool_rows": 710701,
+    "reranked_molecules": 48,
+    "weight": 0.15
+  },
+  "second_engine": {
+    "chebi_lmsd_new": [
+      "98,433"
+    ],
+    "completed": 48,
+    "elapsed_s": 585.628,
+    "empty": 0,
+    "expected": 48,
+    "pubchemlite_new": [
+      "356,820"
+    ],
+    "returncode": 0
+  },
+  "v7c_frag_gap_molecules": 6
+}

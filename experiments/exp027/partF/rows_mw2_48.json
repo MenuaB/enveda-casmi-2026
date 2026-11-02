@@ -1,0 +1,168 @@
+{
+  "a0": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_026/runs/ncm48",
+  "molecules": 48,
+  "overlay": {
+    "branches": {
+      "frag_gap": 2,
+      "glacier": 28,
+      "mirror_b1": 18
+    },
+    "branches_a0": {
+      "frag_gap": 6,
+      "glacier": 41,
+      "ice_fallback": 1
+    },
+    "mirror_rows": 18,
+    "mirror_rows_changed": 18,
+    "mirror_rows_changed_top1": 10,
+    "mirror_rows_in_has_real_H": 0,
+    "rows": 48,
+    "rows_changed_any": 20,
+    "rows_changed_any_a0": 7
+  },
+  "receipt": {
+    "arm": "MW2",
+    "driver_stages": [
+      [
+        "Sources and RDKit wheel",
+        0.4,
+        "ok"
+      ],
+      [
+        "Public 0.465 pipeline",
+        1972.7,
+        "ok"
+      ],
+      [
+        "Neural scorer \u00b7 final lists",
+        75.6,
+        "ok"
+      ],
+      [
+        "Outside candidates \u00b7 collect",
+        65.7,
+        "ok"
+      ],
+      [
+        "Neural scorer \u00b7 outside candidates",
+        57.4,
+        "ok"
+      ],
+      [
+        "Consensus and checks",
+        0.0,
+        "ok"
+      ]
+    ],
+    "elapsed_s": 2210.164,
+    "experiment": "EXP027",
+    "failed_open": 0,
+    "mirror_attempted": 18,
+    "mirror_blind": 20,
+    "mirror_by_adduct": {
+      "[M+K]+": 2,
+      "[M+NH4]+": 23,
+      "[M+Na]+": 4,
+      "[M-H2O+H]+": 12,
+      "[M-H]-": 8
+    },
+    "mirror_candidates": 1630,
+    "mirror_eligible": 18,
+    "mirror_errors": 0,
+    "mirror_health": "MIRROR OK: 18 of 18 eligible molecules scored (1630 candidates), statuses ['ok']",
+    "mirror_lam": 2.0,
+    "mirror_scored": 18,
+    "mirror_seconds": 67.7,
+    "mirror_statuses": [
+      "ok"
+    ],
+    "mirror_with_real_H": 28,
+    "not_reached_by_budget": 0,
+    "output_sha256": "6b891a6c26af04994015e63b80db3b93ac19a732978ff97a94417059b0754fa8",
+    "overlay_block": {
+      "mirror_lam": 2.0,
+      "mirror_rows": 18,
+      "mirror_rows_changed": 18,
+      "mirror_rows_changed_top1": 10
+    },
+    "path": "full",
+    "status": "ok"
+  },
+  "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/runs/mw2_48",
+  "submission.csv": {
+    "all": {
+      "changed": 18,
+      "identical": 30,
+      "lengths_changed": 0,
+      "membership_changed": 17,
+      "order_only_changed": 1,
+      "rank1_changed": 10,
+      "replaced_candidates_mean": 3.667,
+      "rows": 48
+    },
+    "byte_identical": false,
+    "bytes_a0": 68880,
+    "bytes_run": 68980,
+    "has_real_H": {
+      "changed": 0,
+      "identical": 28,
+      "lengths_changed": 0,
+      "membership_changed": 0,
+      "order_only_changed": 0,
+      "rank1_changed": 0,
+      "replaced_candidates_mean": 0.0,
+      "rows": 28
+    },
+    "no_real_H": {
+      "changed": 18,
+      "identical": 2,
+      "lengths_changed": 0,
+      "membership_changed": 17,
+      "order_only_changed": 1,
+      "rank1_changed": 10,
+      "replaced_candidates_mean": 3.667,
+      "rows": 20
+    },
+    "sha256_a0": "e69a1b00fe3ec765ae12c337ee483e4d88e2c58f60ecd06e162f5503296209d4",
+    "sha256_run": "6b891a6c26af04994015e63b80db3b93ac19a732978ff97a94417059b0754fa8"
+  },
+  "submission_baseline0465.csv": {
+    "all": {
+      "changed": 18,
+      "identical": 30,
+      "lengths_changed": 0,
+      "membership_changed": 17,
+      "order_only_changed": 1,
+      "rank1_changed": 10,
+      "replaced_candidates_mean": 3.667,
+      "rows": 48
+    },
+    "byte_identical": false,
+    "bytes_a0": 68880,
+    "bytes_run": 68980,
+    "has_real_H": {
+      "changed": 0,
+      "identical": 28,
+      "lengths_changed": 0,
+      "membership_changed": 0,
+      "order_only_changed": 0,
+      "rank1_changed": 0,
+      "replaced_candidates_mean": 0.0,
+      "rows": 28
+    },
+    "no_real_H": {
+      "changed": 18,
+      "identical": 2,
+      "lengths_changed": 0,
+      "membership_changed": 17,
+      "order_only_changed": 1,
+      "rank1_changed": 10,
+      "replaced_candidates_mean": 3.667,
+      "rows": 20
+    },
+    "sha256_a0": "8a802a5e31db84adf1fd50e420ac045153a7cd2b76d8b1c5819648b36587da09",
+    "sha256_run": "60ecfa292ba853aed0eb983da15e3e75df9198538cf9a2ddaae32811a321a2fa"
+  },
+  "with_real_H": 28,
+  "without_real_H": 20
+}
