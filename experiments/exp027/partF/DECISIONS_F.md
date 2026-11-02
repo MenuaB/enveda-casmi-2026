@@ -76,3 +76,6 @@ F14. **Weight-2 run (F9 c), job 372814, H100, notebook `mw2_final` (sha256 5c22d
     changed candidate set, mean 3.7 replaced candidates, 1 order-only), 10 rank-1 changes; the 28 rows of molecules with a real [M+H]+ and the 2 blind molecules without a Mirror-trained adduct are byte-identical
     (30 of 30); the frozen pipeline's own file (`submission_baseline0465.csv`) shows the same 18 / 10, so the neural, consensus and fragment layers neither undid nor added a rank-1 change on this slice. Size 68,980 B
     against A0's 68,880 B. No labels were read; whether the changes are good is not measured here (BENCH POOL harm grows with the weight in EXP024; the public split is the only reading that counts, F9).
+F15. **REPORT_F.md is not in the repository:** the harness refused the write of that file from this (sub)agent session ("subagents should return findings as text"), so the report (design answer, exact diff, evidence with job ids and
+    sha256s, runtime estimate, what is not verified) was returned in the hand-off message instead; every number in it is also in this file, `rows_mw2_48.json`, `rows_mw20_48.json`, `receipts/`, `fastpath_proof_*.json` and `diff_vs_a0_mw2.diff`.
+    The owner can save the hand-off text as `partF/REPORT_F.md` unchanged. The write was not worked around.
