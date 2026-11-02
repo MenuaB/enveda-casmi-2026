@@ -116,3 +116,16 @@ Every entry is written before the score it concerns is read. Format: date, decis
 17. **G-X reading clarified (before any matcher score; amends decision 16).** The Mirror has no scores for A0's own rows (the stage orders the CAT set only), so G-X's primary comparison is
     matcher order over the preselected CAT set against the Mirror order of the same set, on the CAT2 queries whose truth is in that set (the denominator the gate names). The matcher over CAT set ∪ A0's 25
     and the all-queries version are reported alongside, not read for the gate. G-R and the thresholds are unchanged.
+
+## 2026-11-02 — M-A failure and Part F hand-off (no matcher or MIRROR-W2 score exists)
+
+18. **M-A (`ma_s27`, job 372812) diverged and is discarded.** The loss was smooth (3.42 at step 3000, train MRR .24) and became NaN inside the 3000–3100 window (about 47 of that window's 100 steps, so from step ~3050 on);
+    every later step was NaN, the `last.pt` and the step-4000 `best.pt` hold NaN weights, and the logged validation MRR of 1.0 is an artefact of the rank computation (a NaN truth score outranks nothing, so it ranked first).
+    The run was cancelled at step ~26,400 (1.2 h of one H100 spent on a dead model) and moved to `matcher/runs/ma_s27_nan_diverged`; no matcher number was read from it. Fixes, committed before any relaunch (4a4ac25):
+    `listwise_loss` ranks NaN columns above the truth and a NaN truth last (tested), validation raises on any non-finite score, a non-finite loss or gradient skips the optimiser step (zero-loss backward keeps DDP in step),
+    dumps the batch (first 5) and aborts after 50 skips, parameters are checked for finiteness every 100 steps before any checkpoint, the log carries the maximum gradient norm and the skip count, and a `--inject-nan-at` smoke
+    flag exercises the guard. Hyper-parameters are unchanged (lr 3e-4, warmup 1000): the cause is not yet known, the dumped batch decides whether it was a data event or optimisation instability. If a relaunch skips
+    steps repeatedly or diverges again, the peak lr is halved and the run is repeated; that would be recorded here as a new entry, with the evidence.
+19. **Part F hand-off merged** (`exp/027-partf` into this branch; the agent's own files only: `partF/`, `scripts/build_mw2.py`, `stage/mw2_logic.py`, `tests/test_mw2.py`). Its report is saved as `partF/REPORT_F.md`. Nothing from it
+    was uploaded or submitted. The weight-2 notebook is the B1W20 behaviour on A0, whose score effect is unmeasured; EXP024 measured the same arm on B0 at .471 against .463 (BENCH POOL loss growing with the weight).
+    Whether and when it takes one of the remaining six submission slots is decided with the Part Q proxy evidence, not before.
