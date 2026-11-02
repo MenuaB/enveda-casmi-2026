@@ -37,6 +37,22 @@ for name, fn in (("cwd", os.getcwd), ("device_count", torch.cuda.device_count), 
     OmegaConf.register_new_resolver(name, fn, replace=True)      # the released config interpolates these (scripts/train.py registers them)
 
 
+class SpeedLog(L.Callback):
+    """seconds per optimiser step (median of the intervals after the first three), written to <out>/speed.json at the end of fit"""
+    def __init__(self, path):
+        self.path, self.t, self.last = path, [], None
+
+    def on_train_batch_end(self, trainer, pl_module, outputs, batch, batch_idx):
+        if self.last != trainer.global_step:
+            self.last = trainer.global_step
+            self.t.append(time.time())
+
+    def on_train_end(self, trainer, pl_module):
+        if trainer.is_global_zero and len(self.t) > 4:
+            d = [b - a for a, b in zip(self.t[:-1], self.t[1:])][3:]
+            Path(self.path).write_text(json.dumps({"sec_per_step_median": sorted(d)[len(d) // 2], "sec_per_step_mean": sum(d) / len(d), "steps_timed": len(d)}))
+
+
 class SafeLines(torch.utils.data.Dataset):
     def __init__(self, path, limit=0):
         with open(path) as f:
@@ -102,7 +118,7 @@ def main():
     cb = ModelCheckpoint(dirpath=str(out / "checkpoints"), filename="{step}", every_n_train_steps=a.save_every, save_top_k=1, monitor="step", mode="max", save_last=True,
                          auto_insert_metric_name=False, enable_version_counter=False)
     trainer = L.Trainer(accelerator="cpu" if a.device == "cpu" else "cuda", devices=1 if a.device == "cpu" else a.devices, precision="32" if a.device == "cpu" else "bf16", max_steps=steps,
-                        accumulate_grad_batches=accum, gradient_clip_val=1.0, log_every_n_steps=50, default_root_dir=str(out), callbacks=[cb], enable_progress_bar=False,
+                        accumulate_grad_batches=accum, gradient_clip_val=1.0, log_every_n_steps=50, default_root_dir=str(out), callbacks=[cb, SpeedLog(out / 'speed.json')], enable_progress_bar=False,
                         strategy=DDPStrategy(find_unused_parameters=False) if (a.devices > 1 and a.device != "cpu") else "auto")
     last = out / "checkpoints/last.ckpt"
     t0 = time.time()
