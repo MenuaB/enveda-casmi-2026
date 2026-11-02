@@ -14,6 +14,7 @@ import math
 import torch
 import torch.nn.functional as F
 from torch import nn
+from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from features import FP_BITS, MAX_PEAKS, ELEMENTS
 
@@ -41,7 +42,13 @@ class Block(nn.Module):
     def _sdpa(self, q, k, v, mask):
         B, Lq, _ = q.shape
         q, k, v = (t.view(t.shape[0], t.shape[1], self.h, self.d // self.h).transpose(1, 2) for t in (q, k, v))
-        o = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        if q.is_cuda:
+            # DECISIONS 18: PyTorch's default CUDA choice here is the cuDNN attention kernel, whose bf16 backward returns NaN gradients on some masked batches (replayed from the dumped batches: 159 of
+            # 159 parameters non-finite with the default and with CUDNN, 0 with EFFICIENT_ATTENTION or MATH). The memory-efficient kernel is pinned for every CUDA call, training and scoring alike.
+            with sdpa_kernel(SDPBackend.EFFICIENT_ATTENTION):
+                o = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        else:
+            o = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
         return o.transpose(1, 2).reshape(B, Lq, self.d)
 
     def forward(self, x, xmask, mem=None, mmask=None, group=1):
