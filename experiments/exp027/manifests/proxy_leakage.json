@@ -1,0 +1,245 @@
+{
+ "date": "2026-11-02",
+ "T1_competition_dirs": {
+  "npx": {
+   "names": [
+    "sample_submission.csv",
+    "test.parquet",
+    "train.parquet"
+   ],
+   "ok": true
+  },
+  "cat2abs": {
+   "names": [
+    "sample_submission.csv",
+    "test.parquet",
+    "train.parquet"
+   ],
+   "ok": true
+  },
+  "deliberate_pollution_detected": true
+ },
+ "T2_peak_overlap": {
+  "npx_queries": 1184,
+  "cat2abs_queries": 1436,
+  "npx_vs_filtered_train": {
+   "signature_candidates": 0,
+   "exact_matches": 0
+  },
+  "npx_vs_unfiltered_train_deliberate_overlap": {
+   "signature_candidates": 1184,
+   "exact_matches": 1184
+  },
+  "cat2abs_vs_real_train": {
+   "signature_candidates": 0,
+   "exact_matches": 0
+  }
+ },
+ "T3_filtered_train": {
+  "rows": 2538424,
+  "expected": 2538424,
+  "prefix_signatures_equal": true,
+  "npx_library_rows_left": 0,
+  "sha256_file": "00ad498473d2e95f965a4b7bcba7e7e313d38e911df5b48707300d3711e4036a"
+ },
+ "T4_identity": {
+  "CAT2": {
+   "identities": 112,
+   "in_train_official": 0,
+   "in_train_shipped": 0,
+   "in_pool_train": 0,
+   "in_any_train_convention": 0
+  },
+  "ABS": {
+   "identities": 59,
+   "in_train_official": 0,
+   "in_train_shipped": 0,
+   "in_pool_train": 0,
+   "in_any_train_convention": 0
+  },
+  "NPX": {
+   "identities": 250,
+   "in_train_official": 250,
+   "in_train_shipped": 248,
+   "in_pool_train": 250,
+   "in_any_train_convention": 250
+  },
+  "train_key_counts": {
+   "official": 274195,
+   "shipped": 275810,
+   "pool_train": 278555
+  }
+ },
+ "T5_exclusion_keys": {
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/proxy/exclusion_keys.json",
+  "counts": {
+   "CAT2": 112,
+   "ABS": 59,
+   "NPX": 250
+  },
+  "sha256": "f522e9ed6ab178bf4e347caa2f8ae6427961a58db3251e052299cd3a9137c582",
+  "note": "proxy answer identities; data tree only"
+ },
+ "Q0_mount_listing": {
+  "casmi-spectrum-model-v1": {
+   "files_by_ext": {
+    "json": 7,
+    "py": 6,
+    "pt": 3,
+    "parquet": 2,
+    "npz": 1,
+    "txt": 1,
+    "csv": 1
+   },
+   "bytes": 55917850,
+   "files_over_200MB": []
+  },
+  "casmi26-attributed-v4g-reproduction-assets": {
+   "files_by_ext": {
+    "py": 116,
+    "npy": 37,
+    "pt": 16,
+    "md": 9,
+    "pkl": 9,
+    "json": 8,
+    "whl": 7,
+    "npz": 7,
+    "txt": 5,
+    "ice": 5,
+    "parquet": 3,
+    "-": 2,
+    "csv": 1
+   },
+   "bytes": 6007799303,
+   "files_over_200MB": [
+    [
+     "casmi26-v2-pool/pool_fp.npy",
+     908986707
+    ],
+    [
+     "casmi26-v4b-models/fe_D.pt",
+     486278727
+    ],
+    [
+     "coconut-casmi26-candidates/coco_fp.npy",
+     378349391
+    ],
+    [
+     "casmi26-v2-pool/pool_frag_mass.npy",
+     357116708
+    ],
+    [
+     "casmi26-v2-pool/train_fp_sel.npy",
+     352761118
+    ],
+    [
+     "casmi26-pubchemlite-cc0-candidate-fingerprints/pubchemlite_fp.npy",
+     334454048
+    ]
+   ]
+  },
+  "casmi26-fold-safe-fpnet": {
+   "files_by_ext": {
+    "json": 28,
+    "csv": 7,
+    "py": 7,
+    "pt": 5,
+    "parquet": 4,
+    "md": 2,
+    "npz": 1,
+    "npy": 1,
+    "txt": 1,
+    "log": 1
+   },
+   "bytes": 1071751236,
+   "files_over_200MB": []
+  },
+  "casmi26-natural-product-knowledge-table": {
+   "files_by_ext": {
+    "csv": 43,
+    "json": 36,
+    "parquet": 12,
+    "md": 7,
+    "png": 6,
+    "py": 2
+   },
+   "bytes": 136005626,
+   "files_over_200MB": []
+  },
+  "casmi26-natural-product-panel-benchmark": {
+   "files_by_ext": {
+    "parquet": 19,
+    "json": 19,
+    "py": 12,
+    "md": 6,
+    "csv": 4,
+    "npz": 1
+   },
+   "bytes": 233058969,
+   "files_over_200MB": []
+  },
+  "casmi26-pubchem-popularity-prior": {
+   "files_by_ext": {
+    "npy": 55,
+    "json": 30,
+    "py": 13,
+    "csv": 10,
+    "md": 6,
+    "parquet": 2,
+    "txt": 1
+   },
+   "bytes": 11574853188,
+   "files_over_200MB": [
+    [
+     "casmi26-pubchem-tier/pc_smiles.npy",
+     5520120190
+    ],
+    [
+     "pc_ik14.npy",
+     1482256974
+    ],
+    [
+     "casmi26-pubchem-tier/pc_off.npy",
+     847004048
+    ],
+    [
+     "casmi26-pubchem-tier/pc_mass.npy",
+     847004040
+    ],
+    [
+     "pc_cid.npy",
+     423502084
+    ],
+    [
+     "pc_lpmid.npy",
+     211751106
+    ],
+    [
+     "pc_src_mask.npy",
+     211751106
+    ],
+    [
+     "pc_lmesh.npy",
+     211751106
+    ]
+   ]
+  },
+  "exp025-fixture-a0": {
+   "files_by_ext": {
+    "json": 2,
+    "csv": 1
+   },
+   "bytes": 44159,
+   "files_over_200MB": []
+  }
+ },
+ "Q0_a0_builds_library_from_mounted_train": "frozen cells c35 / c36 of the A0 audit decode (build_spec_cache(os.path.join(COMP, 'train.parquet'), 'work')); see STATUS.md 2026-11-02",
+ "Q0_components_expected_leaky_for_train_identities": [
+  "casmi-spectrum-model-v1 (sanpier checkpoint trained on every train identity)",
+  "fpnet-full1",
+  "fold-safe FPNet",
+  "natural-product knowledge / panel tables built from train identities",
+  "(expected from the plan; not re-derived in code by this script)"
+ ],
+ "all_ok": true
+}

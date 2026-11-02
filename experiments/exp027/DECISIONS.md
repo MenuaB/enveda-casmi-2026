@@ -80,3 +80,15 @@ Every entry is written before the score it concerns is read. Format: date, decis
     sum m/z, sum intensity) over rows 0..2,538,423, 0 matches). The filtered mount is therefore `train.parquet[:2,538,424]`: **no later row shifts**, so the row-index hazard of the Q0 note cannot
     arise for any row-aligned table (the two mounted tables and the v4g arrays keep rows 0..2,538,423 in place; only trailing rows are absent). A0 could still assert a length; the unfiltered-versus-filtered
     slice run in Q6 settles that empirically (outputs of the non-NPX molecules must be byte-identical).
+
+14. **Proxy fixtures and leakage tests (2026-11-02, CPU; commit of this entry follows 57d873f).** Built by `scripts/build_proxy.py` under `CASMI_Experiment_027/proxy/`:
+    NPX 250 molecules / 1,184 timsTOF spectra (4.74 per molecule; `[M+H]+` 48%, `[M-H]-` 23%, `[M+CH2O2-H]-` 9%; 234 core-adduct, 16 v7_other molecules);
+    CAT2∪ABS 321 queries / 1,436 spectra (112 + 59 independent identities; **Orbitrap 1,154 spectra, timsTOF 282**; 4.47 spectra per molecule; 246 core, 63 water-loss-only, 12 v7_other).
+    The instrument mismatch is a Q5 reading item: the hidden set is timsTOF only, so CAT2's SHADOW half (timsTOF) is the hidden-like one and PROXY_PROFILE reports the halves separately (decision 12).
+    `manifests/proxy_leakage.json` (`all_ok` true): competition dirs hold exactly {test, sample_submission, train}, a deliberately polluted copy fails the checker; NPX peak lists in the filtered train 0,
+    in the unfiltered train 1,184 / 1,184 (deliberate-overlap test fires); CAT2 and ABS peak lists in train 0; filtered train = rows 0..2,538,423 of the real file (per-row signatures equal), no
+    `enveda-np-examples` row left; CAT2 / ABS truth keys in no train key convention (official / shipped / pool_train: 0 / 0 / 0), NPX keys in all (250 official, 248 shipped, 250 pool_train).
+    The Q0 mount listing and the "expected leaky components" list are in the manifest; the leaky list is the plan's expectation, not re-derived in code.
+    Q4 jobs (`research`, `--gres=gpu:h100:1`, `--mem=29G`, the plan's cap): 372763 NPX (filtered train mount), 372764 CAT2∪ABS, A0 notebook `exp025_a0.ipynb` sha256 7a31ec7c…, `--force-full`, `EXP025_DUMP=1`.
+    The NPX run is also the empirical test of whether A0 tolerates the shorter train (it asserts nothing, or it fails closed in the log); the byte-identical-slice test is not run because the tail-only removal
+    makes row misalignment impossible by construction and the run's own completion with 250 / 250 molecules scored is the evidence.
