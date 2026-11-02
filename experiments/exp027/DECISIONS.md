@@ -137,3 +137,14 @@ Every entry is written before the score it concerns is read. Format: date, decis
     module `blocks.2.qkv`); with the default backend and with `CUDNN_ATTENTION` non-finite, with `EFFICIENT_ATTENTION` or `MATH` finite (job 372873, torch 2.11 cu128). Fix (de10db4): `Block._sdpa` pins
     `EFFICIENT_ATTENTION` for every CUDA call (training and scoring). With the fix all ten dumps (five M-A, five M-B, job 372877 / 372878) give finite bf16 gradients. The failed runs are kept as
     `matcher/runs/{ma,mb}_s27_cudnn_nan` (logs, dumps, checkpoints; no matcher number was read from them); M-A and M-B were relaunched from scratch with unchanged arguments (lr 3e-4, warmup 1500, batch 16, seed 27).
+
+## 2026-11-02 — Q5 reading (A0 on the proxy sets; written before any matcher number on them exists)
+
+21. **Proxy profile and acceptance (Q4 jobs 372763 NPX and 372764 CAT2+ABS, both `ok`; `reports/PROXY_PROFILE.md`, `manifests/proxy_profile.json`).** Whole-run parity of the key-based MRR with the official scorer: NPX .9428 / .9428,
+    CAT2+ABS .5413 / .5413, 0 missing rows. A0 on CAT2: MRR@25 **.776** [.717, .829] (identity-cluster bootstrap, 112 identities), SHADOW half .784, BENCH half .767; rank-1 share of credit **.858**, weak-band (lib_max < .7)
+    share **.978**, in-list headroom **.110**, truth in A0's 25 for 224 of 224. **All three fixed acceptance checks pass; the proxy is accepted as hidden-like** (PLAN Q5). NPX: .943 [.918, .965], rank-1 share .972, weak band .093,
+    truth in A0's 25 for 249 of 250 (class-1-like and easy: it can only show harm). ABS: .000 on 97 queries (nothing can score them, as designed). Reading notes, none changes a gate:
+    - CAT2 is all core adducts (224 of 224), so G-R's per-adduct-group harm check has a single group; the no-core adducts are covered only by G-X and the public probes.
+    - CAT2's MRR (.776) is far above the public .477 because it is the pool-covered, library-weak, core-adduct class only; the headroom a reorder can use is the 14% of queries not at rank 1 (at most +.224).
+      Arm R is conditional on the truth being in A0's 25 (true for every CAT2 query by construction, so Arm R's measured gain is an upper bound for the hidden rows where it is not); Arm X is the part that can add rows.
+    - SHADOW (timsTOF, hidden-like instrument) and BENCH (Orbitrap) halves agree within the interval, so the instrument mismatch does not move the profile.

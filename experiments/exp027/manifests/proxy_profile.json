@@ -1,0 +1,261 @@
+{
+ "runs": {
+  "cat2abs": {
+   "missing_rows": 0,
+   "sets": {
+    "CAT2": {
+     "queries": 224,
+     "identities": 112,
+     "mrr": 0.7756374825571254,
+     "mrr_ci95": [
+      0.7169394704997384,
+      0.8286233790391156
+     ],
+     "rank1_queries": 149,
+     "rank1_share_of_credit": 0.8575895136418724,
+     "headroom_in_list": 0.110458911128554,
+     "truth_in_a0_25": 1.0,
+     "credit_by_band": {
+      "hi": {
+       "queries": 2,
+       "credit_share": 0.0047963619331200915,
+       "mrr": 0.41666666666666663
+      },
+      "mid": {
+       "queries": 4,
+       "credit_share": 0.01726690295923233,
+       "mrr": 0.75
+      },
+      "weak": {
+       "queries": 218,
+       "credit_share": 0.9779367351076477,
+       "mrr": 0.7794012053186365
+      },
+      "nan": {
+       "queries": 0,
+       "credit_share": 0.0,
+       "mrr": null
+      }
+     },
+     "weak_band_share_of_credit": 0.9779367351076477,
+     "by_adduct_group": {
+      "core": {
+       "queries": 224,
+       "mrr": 0.7756374825571254,
+       "credit_share": 1.0
+      }
+     }
+    },
+    "CAT2_SHADOW": {
+     "queries": 112,
+     "identities": 112,
+     "mrr": 0.7838116496598639,
+     "mrr_ci95": [
+      0.7262220982142856,
+      0.8401998299319728
+     ],
+     "rank1_queries": 75,
+     "rank1_share_of_credit": 0.8543415467650289,
+     "headroom_in_list": 0.11416879251700685,
+     "truth_in_a0_25": 1.0,
+     "credit_by_band": {
+      "hi": {
+       "queries": 1,
+       "credit_share": 0.005695610311766859,
+       "mrr": 0.5
+      },
+      "mid": {
+       "queries": 2,
+       "credit_share": 0.017086830935300577,
+       "mrr": 0.75
+      },
+      "weak": {
+       "queries": 109,
+       "credit_share": 0.9772175587529326,
+       "mrr": 0.7870358235037135
+      },
+      "nan": {
+       "queries": 0,
+       "credit_share": 0.0,
+       "mrr": null
+      }
+     },
+     "weak_band_share_of_credit": 0.9772175587529326,
+     "by_adduct_group": {
+      "core": {
+       "queries": 112,
+       "mrr": 0.7838116496598639,
+       "credit_share": 1.0
+      }
+     }
+    },
+    "CAT2_BENCH": {
+     "queries": 112,
+     "identities": 112,
+     "mrr": 0.7674633154543867,
+     "mrr_ci95": [
+      0.7023992469583987,
+      0.8252067253183324
+     ],
+     "rank1_queries": 74,
+     "rank1_share_of_credit": 0.8609066679924644,
+     "headroom_in_list": 0.10674902974010103,
+     "truth_in_a0_25": 1.0,
+     "credit_by_band": {
+      "hi": {
+       "queries": 1,
+       "credit_share": 0.0038779579639300196,
+       "mrr": 0.3333333333333333
+      },
+      "mid": {
+       "queries": 2,
+       "credit_share": 0.01745081083768509,
+       "mrr": 0.75
+      },
+      "weak": {
+       "queries": 109,
+       "credit_share": 0.9786712311983851,
+       "mrr": 0.7717665871335597
+      },
+      "nan": {
+       "queries": 0,
+       "credit_share": 0.0,
+       "mrr": null
+      }
+     },
+     "weak_band_share_of_credit": 0.9786712311983851,
+     "by_adduct_group": {
+      "core": {
+       "queries": 112,
+       "mrr": 0.7674633154543867,
+       "credit_share": 1.0
+      }
+     }
+    },
+    "ABS": {
+     "queries": 97,
+     "identities": 59,
+     "mrr": 0.0,
+     "mrr_ci95": [
+      0.0,
+      0.0
+     ],
+     "rank1_queries": 0,
+     "rank1_share_of_credit": null,
+     "headroom_in_list": 0.0,
+     "truth_in_a0_25": 0.0,
+     "credit_by_band": {
+      "hi": {
+       "queries": 1,
+       "credit_share": null,
+       "mrr": 0.0
+      },
+      "mid": {
+       "queries": 6,
+       "credit_share": null,
+       "mrr": 0.0
+      },
+      "weak": {
+       "queries": 90,
+       "credit_share": null,
+       "mrr": 0.0
+      },
+      "nan": {
+       "queries": 0,
+       "credit_share": null,
+       "mrr": null
+      }
+     },
+     "weak_band_share_of_credit": null,
+     "by_adduct_group": {
+      "core": {
+       "queries": 22,
+       "mrr": 0.0,
+       "credit_share": null
+      },
+      "v7_other": {
+       "queries": 12,
+       "mrr": 0.0,
+       "credit_share": null
+      },
+      "waterloss_only": {
+       "queries": 63,
+       "mrr": 0.0,
+       "credit_share": null
+      }
+     }
+    }
+   },
+   "official_mrr_whole_run": 0.5412548164884613,
+   "key_based_mrr_whole_run": 0.5412548164884613
+  },
+  "npx": {
+   "missing_rows": 0,
+   "sets": {
+    "NPX": {
+     "queries": 250,
+     "identities": 250,
+     "mrr": 0.9427857142857142,
+     "mrr_ci95": [
+      0.9182815476190476,
+      0.9647404761904761
+     ],
+     "rank1_queries": 229,
+     "rank1_share_of_credit": 0.9715887567239944,
+     "headroom_in_list": 0.02678571428571419,
+     "truth_in_a0_25": 0.996,
+     "credit_by_band": {
+      "hi": {
+       "queries": 64,
+       "credit_share": 0.2552718640301033,
+       "mrr": 0.9401041666666666
+      },
+      "mid": {
+       "queries": 162,
+       "credit_share": 0.6521453645478194,
+       "mrr": 0.9488168724279836
+      },
+      "weak": {
+       "queries": 24,
+       "credit_share": 0.09258277142207742,
+       "mrr": 0.9092261904761904
+      },
+      "nan": {
+       "queries": 0,
+       "credit_share": 0.0,
+       "mrr": null
+      }
+     },
+     "weak_band_share_of_credit": 0.09258277142207742,
+     "by_adduct_group": {
+      "core": {
+       "queries": 234,
+       "mrr": 0.9388736263736263,
+       "credit_share": 0.9321160693991969
+      },
+      "v7_other": {
+       "queries": 16,
+       "mrr": 1.0,
+       "credit_share": 0.0678839306008031
+      }
+     }
+    }
+   },
+   "official_mrr_whole_run": 0.9427857142857142,
+   "key_based_mrr_whole_run": 0.9427857142857142
+  }
+ },
+ "acceptance_CAT2": {
+  "values": {
+   "rank1_share": 0.8575895136418724,
+   "weak_band_share": 0.9779367351076477,
+   "headroom": 0.110458911128554
+  },
+  "checks": {
+   "rank1_share_in_[.75,.97]": true,
+   "weak_band_share_>=.50": true,
+   "headroom_>=.02": true
+  },
+  "accepted": true
+ }
+}
