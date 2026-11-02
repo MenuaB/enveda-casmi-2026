@@ -168,3 +168,11 @@ entries 1–8.
 21. **MIST-ours batch size (amends decision 11 before any run).** The pairwise formula features of 61-peak spectra dominate memory ([B, 61, 61, 640] floats in two MLP layers and each attention
     layer); at batch 256 that is an estimated 40-50 GB, close to an H100's 80 GB with no way to test it before a queue wait of unknown length. The run uses **MIST's own batch size 128
     and lr 3e-4** (all else as decision 11); `chain_j1.sh` retries **once** at batch 64 / lr 2e-4 only if the log shows an out-of-memory error (one repair for one failure mode).
+
+## 2026-11-02 (night) — J2 started
+
+22. **G-B throughput and steps (J2, node gpu03, 1 H100; read before any generator number exists).** The 14-step probe (global batch 2,048 = micro-batch 256 x 8 accumulation, bf16, 24 loader
+    workers) measured **5.92 s per optimiser step**; decision 20's rule gives min(30,000, floor(36 h / 5.92 s / 500) x 500) = **21,500 steps** (35.4 H100-h; the plan's 30,000 steps would be
+    49 H100-h against its 40 H100-h ceiling). The cosine schedule runs to 1e-6 over the 21,500 steps. G-B therefore sees 44 M structures (about 20 passes over the 2.16 M-structure corpus).
+    Noted, not acted on: EXP027's jobs (two runs ended; four H100 jobs pending under `exp027-`) now exceed the shared cap of four H100s together with EXP028's two queued jobs; EXP028's
+    jobs were submitted under the rule (`submit_gpu.sh` counted EXP027 = 2) and are not cancelled.
