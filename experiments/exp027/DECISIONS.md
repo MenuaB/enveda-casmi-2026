@@ -308,3 +308,28 @@ Every entry is written before the score it concerns is read. Format: date, decis
     - Gated reading (spectra in the instance's own order, `fp32_last`, 300 + 300 instances): truth rank identical on **100%** (clean) and **99.7%** (hypothesis); MRR training path / `Scorer` .3884 / .3884 and .4307 / .4313 (|Δ| ≤ .001); largest score difference on any candidate .033 / .049; consistent with the bf16 reading (inside the tie interval and above the tie-split value − .02). All three conditions of decision 32 (i) hold. **The inference path (features, `Scorer`, head mode) is the training path; the defect of decision 28 was the validity check's own ordering of spectra, on top of the bf16 output ties of decision 30.**
     - Reported, not gated (decision 32 (ii)): the default `Scorer` order (core adducts first) against the training order, truth-rank identity by number of spectra: 1 spectrum 100% / 99%, 2 spectra 98% / 100%, 3 spectra 93% / 96%, 4 or more 85% / 80% (clean / hypothesis); with the training order every group is 100% (hypothesis, 1 spectrum, 99%). MRR with the default order .3840 / .4325 against .3884 / .4307: the order moves individual ranks (the spectrum-index embedding makes the score depend on the order of an instance's spectra) but not the mean, which is a property of the model, worth reporting; it adds noise to the proxy readings of queries with several spectra, not bias that I can measure here.
     - **Gate re-read (the second and last): `mb_c27/best.pt`, `head_mode = fp32_last`, `Scorer` production spectrum order, `eval_proxy.py --head-mode fp32_last`; jobs on the same Q4 runs and CAT sets as decision 26; thresholds, weights {.5, 1, 2}, bootstrap (1,000 resamples, seed 27) and the rules of decision 25 unchanged.** Both readings (decision 26, bf16 / ties by input order, void as measured; and this one) stay in the file; **this re-read is final**. If G-R and G-X both fail here, EXP027 ends at Part M exactly as decision 26 stated; if either passes, Part I proceeds for that arm only after the other checks of the plan (P-GATE for Arm X; replication check of `mb_c28` / `mb_c27_notwins` at their final steps; a stage and detector that do not exist yet), and the margin has to survive the order sensitivity above.
+
+34. **FINAL gate readings: G-R and G-X both FAIL; EXP027 ends at Part M (jobs 374348 CAT2 + ABS, 374349 NPX; `manifests/gate_final_mb_c27_fp32_last_{cat2abs,npx}.json`; `mb_c27/best.pt` step 108,000, `head_mode = fp32_last`, production spectrum order; thresholds of decision 25).** This is the reading declared final in decision 33; the first reading (decision 26) is kept above, void as measured.
+
+    G-R (reorder A0's 25 by F(w) = RRF 1/(60+rank_A0) + w/(60+rank_matcher); w chosen once on CAT2 = **.5**, again the least harmful):
+
+    | set | A0 MRR@25 | matcher-only MRR@25 | F(.5) delta [interval] | F(1) | F(2) | decision 26 (void), F(.5) |
+    |---|---|---|---|---|---|---|
+    | CAT2 (224 q) | .7756 | .3385 | **−.1621** [−.2129, −.1124] | −.2288 | −.3082 | −.1430 |
+    | CAT2 SHADOW (timsTOF) | .7838 | .3548 | −.1588 [−.2121, −.1036] | −.2182 | −.3104 | −.1342 |
+    | CAT2 BENCH (Orbitrap) | .7675 | .3221 | −.1655 [−.2200, −.1128] | −.2394 | −.3059 | −.1517 |
+    | ABS (97 q) | 0 | 0 | 0 (A0 has no truth in its 25) | | | 0 |
+    | NPX (250 q) | .9428 | .1531 | **−.2866** [−.3290, −.2450] | −.4652 | −.6363 | −.2599 |
+
+    Core adduct group (the only CAT2 group with 20 or more queries): −.1621 [−.2129, −.1124], significantly worse. **G-R fails on every line**: required CAT2 delta ≥ +.020 with the interval above 0 (got −.162, interval entirely below 0), no group significantly worse (the core group is), NPX ≥ −.010 (got −.287). The loss grows with w in both instrument halves.
+
+    G-X (matcher order over the preselected CAT set, queries whose truth is in the CAT set):
+
+    | set | queries | matcher over CAT set | Mirror over CAT set | matcher − Mirror [interval] | decision 26 (void) |
+    |---|---|---|---|---|---|
+    | CAT2 | 224 | **.6354** | .8242 | **−.1887** [−.2585, −.1226] | −.1769 |
+    | NPX | 243 | **.1686** | .8417 | −.6731 [−.7164, −.6235] | −.6671 |
+
+    (All queries with a CAT set: CAT2 .4908 against .6366, NPX .1672 against .8348; matcher over CAT set + A0's 25: CAT2 .2584, NPX .0810.) Needed: ≥ .25 and ≥ Mirror + .05. CAT2 clears the level and misses the margin by .24; NPX misses both.
+
+    **Consequence, per the plan rule fixed before any score ("Both fail → EXP027 ends at Part M").** There is no Arm R, no Arm X, no detector, no P-GATE and no S2 / S3 arm submission. Submissions used: **3 of 8** (S1 × 2, MIRROR-W2). The matcher (`mb_c27`) and the proxy (NPX / CAT2 / ABS, truth-in-CAT-set rates, parity with the official scorer) are kept as assets. The resumed repeat and ablation (jobs 374008, 374009) finish on their own; each is scored once on the proxy sets with `fp32_last` as a replication check (decision 25), which cannot change this outcome. What the number says about the matcher: honest fold-0 validation MRR .410 over 64 hard candidates (decision 31) against A0's .776 over 25 on CAT2, so a cross-encoder of this size, trained 6.2 H100-hours on `train.parquet` (about 2.4 M spectra, 272 k identities) from DreaMS initialisation, does not add to A0's order and does not beat the Mirror as a retriever of the CAT set. This is a statement about this model and this budget, not about the class of method.

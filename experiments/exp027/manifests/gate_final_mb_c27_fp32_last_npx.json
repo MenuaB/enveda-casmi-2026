@@ -1,0 +1,62 @@
+{
+ "ckpt": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/matcher/runs/mb_c27/best.pt",
+ "ckpt_step": 108000,
+ "head_mode": "fp32_last",
+ "proxy": "npx",
+ "queries": 250,
+ "G_R": {
+  "NPX": {
+   "a0_mrr": 0.9427857142857142,
+   "matcher_only_mrr": 0.15305028091724013,
+   "fusion": {
+    "0.5": {
+     "delta": -0.2866047619047619,
+     "lo": -0.32900154761904765,
+     "hi": -0.2449636904761905,
+     "mrr": 0.6561809523809522
+    },
+    "1.0": {
+     "delta": -0.46519945054945055,
+     "lo": -0.5086469047619049,
+     "hi": -0.4212505158730159,
+     "mrr": 0.4775862637362637
+    },
+    "2.0": {
+     "delta": -0.6363309719692072,
+     "lo": -0.6764950609684434,
+     "hi": -0.5933542476722623,
+     "mrr": 0.30645474231650704
+    }
+   }
+  }
+ },
+ "w_star_chosen_on": "NPX",
+ "w_star": 0.5,
+ "G_X": {
+  "queries_with_catset": 245,
+  "truth_in_cat_set": 243,
+  "mirror_entries": 245,
+  "truth_in_cat": {
+   "queries": 243,
+   "matcher_cat_mrr": 0.1685856043821159,
+   "mirror_cat_mrr": 0.8417034097589654,
+   "matcher_union_mrr": 0.08076961727622552,
+   "matcher_minus_mirror": {
+    "delta": -0.6731178053768495,
+    "lo": -0.7164437838149031,
+    "hi": -0.6235022625641389
+   }
+  },
+  "all_with_catset": {
+   "queries": 245,
+   "matcher_cat_mrr": 0.16720939536675167,
+   "mirror_cat_mrr": 0.8348323615160349,
+   "matcher_union_mrr": 0.08099462720322231,
+   "matcher_minus_mirror": {
+    "delta": -0.6676229661492834,
+    "lo": -0.7118984040878358,
+    "hi": -0.6201513636542599
+   }
+  }
+ }
+}
