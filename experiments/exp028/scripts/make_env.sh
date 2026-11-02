@@ -18,7 +18,7 @@ for n in libX11.so.6 libxcb.so.1 libXau.so.6 libXdmcp.so.6 libXext.so.6 libXrend
 ln -sf libXrender.so.1.3.0 "$D/venv/extra_lib/libXrender.so.1"
 # FRIGID env/fix_safe_imports.sh, applied to the venv (transformers 4.56.2 removed _CONFIG_FOR_DOC that safe.trainer imports)
 INIT="$D/venv/lib/python3.10/site-packages/safe/__init__.py"
-if ! grep -q '^from .converter import SAFEConverter, decode, encode' "$INIT"; then
+if ! grep -q '^# from \. import trainer' "$INIT"; then
   sed -i 's/^/# /' "$INIT"
   echo "from .converter import SAFEConverter, decode, encode" >> "$INIT"
 fi

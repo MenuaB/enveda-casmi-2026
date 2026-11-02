@@ -1,5 +1,17 @@
 {
  "all_zero": true,
+ "corpus": {
+  "C1_official_key_in_exclusions": 0,
+  "C1b_plain_key_in_exclusions": 0,
+  "C2_structures_equal_eval_truth": {
+   "cat2": 0,
+   "g_abs": 0,
+   "g_hold": 0,
+   "g_msg": 0,
+   "g_npx": 0
+  },
+  "structures": 2157318
+ },
  "exclusion_counts": {
   "ABS": 59,
   "CAT2": 112,
@@ -12,6 +24,7 @@
  },
  "exclusions_sha256": "e105281d002023d010e8d5dc8a7452f507d1334b2d226b8c09bef155a76c1d9c",
  "fixture": {
+  "C2_fires": true,
   "T1_fires": true,
   "T2_fires": true,
   "T3_fires": true

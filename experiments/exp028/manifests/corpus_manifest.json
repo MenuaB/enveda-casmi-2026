@@ -1,0 +1,47 @@
+{
+ "by_src": {
+  "np": 367807,
+  "pubchemlite": 316455,
+  "rand": 1286934,
+  "train": 186122
+ },
+ "counts": {
+  "candidates_before_rules": 2361552,
+  "np": 463280,
+  "pubchemlite": 370299,
+  "rand_sampled": 1289394,
+  "train": 238579,
+  "universe_rows": 94465992
+ },
+ "drops": {
+  "bad_element": 4867,
+  "excluded_official_key": 62888,
+  "excluded_plain_key": 4,
+  "outside_window_dropped": 136475,
+  "too_long": 0,
+  "unconvertible": 0
+ },
+ "exclusion_check": {
+  "official_key_in_E_all": 0,
+  "plain_key_in_exclusion_plain_set": 0
+ },
+ "in_200_530": 1870288,
+ "mass_window_kept": [
+  160.0,
+  636.0
+ ],
+ "n_tokens": {
+  "max": 183,
+  "mean": 42.63380178536497,
+  "p95": 70.0
+ },
+ "p_outside_window": 0.2,
+ "p_rand": 0.015,
+ "seconds": 850,
+ "seed": 28,
+ "sha256": {
+  "corpus.parquet": "fef80b185010223babfedac3be64dcb72d3fa6ca2fee3a187ece20f55bb4a662",
+  "corpus.safe.txt": "1645f7237d1ee3222b4a57cd566fda7c9f0f466f0b01a50b5d0c6c6854cdd1a1"
+ },
+ "structures": 2157318
+}
