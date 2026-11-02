@@ -27,6 +27,8 @@
 - **2026-11-02 Part Q build done (CPU):** proxy fixtures built, `manifests/proxy_leakage.json` all_ok (DECISIONS 12-14). **Plan correction:** CAT2 = 112 independent identities (224 queries), ABS = 59 (97 queries),
   because SHADOW and BENCH select the same identities; bootstraps resample identities. NPX rows are the tail of train.parquet, so the filtered mount shifts no row. Q4 jobs 372763 (NPX) and 372764 (CAT2+ABS)
   queued on `research` H100 (pending, long queue). Part F (MIRROR-W2) is being built by a background agent on branch `exp/027-partf` (no push, no submission).
+- **2026-11-02 Part M started.** Pools (273,256 training structures), twins (65,887 pairs), CAT table built (CPU); matcher code (`matcher/`: features, model 18.8 M / 11.6 M per pair, data, train, score,
+  eval_proxy) passes unit tests and a GPU smoke. **M-A run `ma_s27` submitted** (job `exp027-mt-ma`, 1 H100, <= 22 h, resumable; `CASMI_Experiment_027/matcher/runs/ma_s27`). Q4 proxy runs still running.
 - Open for the user: (1) Kaggle account verification (6 h / week GPU quota vs the standard 30 h); (2) the clean-base trigger from EXP026 (unchanged);
   (3) final picks when the arms are read.
 - Next: Part Q (proxy manifest, CAT2/ABS/NPX fixtures, the two local A0 runs), Part F (MIRROR-W2) in parallel, then Part M.
