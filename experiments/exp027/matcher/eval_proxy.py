@@ -54,14 +54,15 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--head-mode", default="bf16", choices=["bf16", "fp32_last", "fp32_all"], help="DECISIONS 30/31: fp32_last resolves the bf16 output ties")
     a = ap.parse_args()
     P = PL.load_proxy(a.proxy)
     st = P["strata"]
     rows = PL.read_submission(a.run / "submission.csv")
     mids = list(P["truth_key"])[: a.limit or None]
     sp = spectra_of(P["test"])
-    sc = Scorer(a.ckpt, a.device)
-    res: dict = {"ckpt": str(a.ckpt), "ckpt_step": sc.step, "proxy": a.proxy, "queries": len(mids)}
+    sc = Scorer(a.ckpt, a.device, head_mode=a.head_mode)
+    res: dict = {"ckpt": str(a.ckpt), "ckpt_step": sc.step, "head_mode": a.head_mode, "proxy": a.proxy, "queries": len(mids)}
     # ---- G-R ---------------------------------------------------------------------------------------------------------------------------
     a0 = PL.rr_of(rows, P["truth_key"], mids)
     mscore = {m: sc.score(sp[m], rows[m][:25]) for m in mids}
