@@ -131,3 +131,9 @@ Every entry is written before the score it concerns is read. Format: date, decis
     Whether and when it takes one of the remaining six submission slots is decided with the Part Q proxy evidence, not before.
     Guard smoke (job 372839, 40 steps, NaN injected at step 20): one step skipped and its batch dumped (`bad_batch_20_r0.pt`), training continued, validation ran on finite scores, `skipped_nonfinite_steps` = 1 in the manifest.
     M-A was relaunched as job 372840 (same arguments as before: lr 3e-4, warmup 1500, batch 16) and M-B as 372841 (`--spec-init dreams --backbone-lr 0.1`), both with the guard.
+20. **Cause of the NaN: the cuDNN attention kernel (found 2026-11-02; supersedes the "cause unknown" line of decision 18).** The relaunched M-A (372840) and M-B (372841) each aborted at the 50-skip limit (about one
+    skipped step per 100, all with a finite loss and a NaN gradient; the first M-A divergence was the same fault with no guard). All ten dumped batches had a 61-atom maximum (64-token candidate sequences), which is a
+    common size, so the batches are not otherwise unusual. Replay of the dumps through the step-5000 M-A checkpoint: CPU fp32 and bf16 finite; CUDA fp32 finite; **CUDA bf16 non-finite in 159 of 159 parameters** (first non-finite
+    module `blocks.2.qkv`); with the default backend and with `CUDNN_ATTENTION` non-finite, with `EFFICIENT_ATTENTION` or `MATH` finite (job 372873, torch 2.11 cu128). Fix (de10db4): `Block._sdpa` pins
+    `EFFICIENT_ATTENTION` for every CUDA call (training and scoring). With the fix all ten dumps (five M-A, five M-B, job 372877 / 372878) give finite bf16 gradients. The failed runs are kept as
+    `matcher/runs/{ma,mb}_s27_cudnn_nan` (logs, dumps, checkpoints; no matcher number was read from them); M-A and M-B were relaunched from scratch with unchanged arguments (lr 3e-4, warmup 1500, batch 16, seed 27).
