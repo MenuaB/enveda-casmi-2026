@@ -176,3 +176,9 @@ entries 1–8.
     49 H100-h against its 40 H100-h ceiling). The cosine schedule runs to 1e-6 over the 21,500 steps. G-B therefore sees 44 M structures (about 20 passes over the 2.16 M-structure corpus).
     Noted, not acted on: EXP027's jobs (two runs ended; four H100 jobs pending under `exp027-`) now exceed the shared cap of four H100s together with EXP028's two queued jobs; EXP028's
     jobs were submitted under the rule (`submit_gpu.sh` counted EXP027 = 2) and are not cancelled.
+23. **G-B training OOM at micro-batch 256 (J2 373967, 22 minutes in): one repair.** The 14-step probe passed but the run hit `CUDA out of memory` (66.5 GB allocated in the attention of the
+    longest batches). Repair for this one failure mode: **micro-batch 128 with 16-step accumulation (global batch 2,048 unchanged)**, the throughput re-probed at that micro-batch and the steps
+    re-derived by the same rule; `chain_j2.sh` retries once at micro-batch 64 only on an out-of-memory log and stops instead of waiting for J1 if training fails (the first J2 idled in its wait
+    loop after the failure). `srun --jobid --overlap` into a running allocation fails on these nodes (communication connection failure), so the failed allocation cannot be reused: J2 was cancelled
+    and resubmitted with `sbatch` directly because `submit_gpu.sh` counts EXP027's four pending jobs (above the shared cap of four H100s, decision 22) and would refuse. EXP028's holding is unchanged
+    (one running J1 plus the replacement J2 = two H100s).

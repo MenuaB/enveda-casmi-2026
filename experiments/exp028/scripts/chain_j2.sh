@@ -23,7 +23,7 @@ BUDGET_S=$((36*3600))
 if [ ! -f $D/dlm/gb1/checkpoints/DONE ]; then
   if [ ! -f $D/dlm/gb_probe/speed.json ]; then
     rm -rf $D/dlm/gb_probe
-    $PY $repo/experiments/exp028/gen/train_dlm.py --out $D/dlm/gb_probe --steps 14 --devices 1 --workers 24 --save-every 100000 > $D/logs/gb_probe.log 2>&1
+    $PY $repo/experiments/exp028/gen/train_dlm.py --out $D/dlm/gb_probe --steps 14 --devices 1 --micro-batch 128 --workers 24 --save-every 100000 > $D/logs/gb_probe.log 2>&1
     log "G-B probe rc=$?"
   fi
   SPS=$($PY -c "import json;print(json.load(open('$D/dlm/gb_probe/speed.json'))['sec_per_step_median'])" 2>/dev/null || echo 0)
@@ -31,9 +31,16 @@ if [ ! -f $D/dlm/gb1/checkpoints/DONE ]; then
   log "G-B sec/step $SPS -> steps $STEPS (30,000 if it fits in 36 H100-h)"
   echo "{\"sec_per_step\": $SPS, \"steps\": $STEPS, \"budget_h\": 36}" > $D/dlm/gb_steps.json
   if [ "$STEPS" -ge 8000 ]; then
-    $PY $repo/experiments/exp028/gen/train_dlm.py --out $D/dlm/gb1 --steps $STEPS --devices 1 --workers 24 > $D/logs/gb1.log 2>&1
-    rc=$?; log "G-B training rc=$rc"
-    [ $rc -eq 0 ] && touch $D/dlm/gb1/checkpoints/DONE
+    MB=128
+    $PY $repo/experiments/exp028/gen/train_dlm.py --out $D/dlm/gb1 --steps $STEPS --devices 1 --micro-batch $MB --workers 24 > $D/logs/gb1.log 2>&1
+    rc=$?; log "G-B training rc=$rc (micro-batch $MB, global 2048)"
+    if [ $rc -ne 0 ] && grep -qi "out of memory" $D/logs/gb1.log; then
+      # one repair for one failure mode (DECISIONS 23): same global batch, half the micro-batch
+      mv $D/dlm/gb1 $D/dlm/gb1_oom_mb$MB; MB=64
+      $PY $repo/experiments/exp028/gen/train_dlm.py --out $D/dlm/gb1 --steps $STEPS --devices 1 --micro-batch $MB --workers 24 > $D/logs/gb1.log 2>&1
+      rc=$?; log "G-B training retry rc=$rc (micro-batch $MB)"
+    fi
+    if [ $rc -eq 0 ]; then touch $D/dlm/gb1/checkpoints/DONE; else log "G-B failed twice: stop"; exit 1; fi
   else
     log "G-B would get fewer than 8,000 steps in the budget: G-B skipped (G-A only)"
   fi
