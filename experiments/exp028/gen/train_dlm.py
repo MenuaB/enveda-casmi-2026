@@ -84,6 +84,12 @@ def main():
         cfg.optim.lr = a.lr
         cfg.model.lr_scheduler = OmegaConf.create({"_target_": "torch.optim.lr_scheduler.CosineAnnealingLR", "T_max": steps, "eta_min": 1e-6, "warmup_steps": 5 if a.smoke else a.warmup})
         cfg.trainer.max_steps = steps
+        # the saved config interpolates the device count (zero on a CPU node): replace the nodes by concrete numbers
+        cfg.trainer.devices = a.devices
+        cfg.trainer.num_nodes = 1
+        cfg.trainer.accumulate_grad_batches = accum
+        cfg.loader.global_batch_size = a.global_batch
+        cfg.loader.batch_size = a.micro_batch
     model = DLM(cfg)
     inc = model.load_state_dict(ck["state_dict"], strict=False)
     model.ema.load_state_dict(ck["ema"])
