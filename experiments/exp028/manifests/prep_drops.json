@@ -1,0 +1,55 @@
+{
+ "excluded_identity_all": 491800,
+ "flag_adduct_bad": 102697,
+ "flag_isf": 2808,
+ "formula_differs_from_structure": 17205,
+ "g_hold": {
+  "adduct": {
+   "[M+H]+": 1847,
+   "[M+K]+": 7,
+   "[M+NH4]+": 46,
+   "[M+Na]+": 94,
+   "[M-H2O+H]+": 3,
+   "[M]+": 3
+  },
+  "instrument": {
+   "IonTrap": 8,
+   "Orbitrap": 503,
+   "QTOF": 198,
+   "QqQ": 7,
+   "other": 24,
+   "timsTOF": 1260
+  },
+  "molecules": 2000
+ },
+ "hold_fold_candidate_rows": 265557,
+ "invalid_formula_or_element": 7889,
+ "key_not_in_structures": 0,
+ "msg_not_train_fold_or_adduct_or_key": 37014,
+ "msg_rows": 231104,
+ "msg_train_excluded_identity": 82783,
+ "not_positive_ion_vocab": 930585,
+ "train_index_by_instrument": {
+  "IonTrap": 4635,
+  "Orbitrap": 438643,
+  "QTOF": 139270,
+  "QqQ": 5316,
+  "other": 9402,
+  "timsTOF": 498517
+ },
+ "train_index_by_ion": {
+  "[M+H3N+H]+": 26730,
+  "[M+H]+": 964298,
+  "[M+K]+": 7413,
+  "[M+Na]+": 86837,
+  "[M-H2O+H]+": 11016,
+  "[M]+": 1637
+ },
+ "train_index_identities": 191977,
+ "train_index_rows": 1097931,
+ "train_index_rows_by_src": {
+  "0": 986624,
+  "1": 111307
+ },
+ "train_rows": 2539608
+}

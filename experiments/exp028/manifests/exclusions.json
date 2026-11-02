@@ -1,0 +1,38 @@
+{
+ "all": 64548,
+ "eval_only": 9992,
+ "expanded_counts": {
+  "ABS": 59,
+  "CAT2": 112,
+  "FRIGID_LIST": 9495,
+  "HOLD_FOLD": 56592,
+  "MSG_TEST": 3289,
+  "MSG_VAL": 3537,
+  "NPX": 267,
+  "NP_EXAMPLES": 267
+ },
+ "msg_official_key_failures": 0,
+ "msg_unique_smiles": 31602,
+ "prep_exclusions_json": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/prep/exclusions.json",
+ "prep_exclusions_sha256": "e105281d002023d010e8d5dc8a7452f507d1334b2d226b8c09bef155a76c1d9c",
+ "rdkit": "2026.03.3",
+ "seed_counts": {
+  "ABS": 59,
+  "CAT2": 112,
+  "FRIGID_LIST": 8830,
+  "HOLD_FOLD": 55620,
+  "MSG_TEST": 3229,
+  "MSG_VAL": 3495,
+  "NPX": 250,
+  "NP_EXAMPLES": 250
+ },
+ "sources": {
+  "exp027_exclusion_keys": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/proxy/exclusion_keys.json",
+  "exp027_exclusion_keys_sha256": "f522e9ed6ab178bf4e347caa2f8ae6427961a58db3251e052299cd3a9137c582",
+  "frigid_exclude_inchikeys_sha256": "561b720b61a98f3daf6ab61e1491fea1f2c6fd0e11152ecd5b47b8a4594bf49a",
+  "msg_tsv_sha256": "50cfdd1d22f79543c59555f9ce43c6893bd788a19a42b21fb4e2e3a54673c06a",
+  "packed_meta_sha256": "4732f10934051944ccc7a3442ccbb5b8b79adaf690608156927ee8c08a9a82a0",
+  "structures_sha256": "3539576b0958f151318b9d5b5ff89ea2b636e8a02c4cf6349f962c8dcdba61c5"
+ },
+ "twin_graph_keys": 278559
+}
