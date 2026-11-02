@@ -1,0 +1,241 @@
+--- A0 outer cell 0
++++ new outer cell 0
+@@ -1,2 +1,7 @@
++# EXP027 MW2: EXP025's A0 notebook (public .477) + the EXP016 Mirror in the E006 joint re-rank (EXP024 B1 arm, weight 2.0)
++
++Everything below is the packaged A0 notebook; deviations: the Mirror stage cell inserted into the embedded pipeline before the E006 overlay cell, three edits of the E006 overlay cell (the Mirror in t [... 99 chars clipped ...] ayer lists the extra mounted dataset (exp020-mirror-v2), one Mirror dataset verification cell and the Mirror commit-time smoke, the fast-path guard's arm constants and fixture, one receipt-merge cell.
++
++---
+ # EXP025 A0: busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way, reproduced with packaging-only deviations
+ 
+
+--- A0 outer cell 4
++++ new outer cell 4
+@@ -1,5 +1,5 @@
+ # ---- EXP025 deployment integrity layer (D1): every mounted file of the pinned private snapshots is verified (size + sha256) and the file sets must match; fail closed. ----
+-_EXP025_MOUNTS = ["casmi26-attributed-v4g-reproduction-assets", "casmi26-pubchem-popularity-prior", "casmi26-natural-product-panel-benchmark", "casmi26-natural-product-knowledge-table", "casmi26-fold-safe-fpnet", "casmi-spectrum-model-v1"]
+-_EXP025_ASSETS = [('casmi26-attributed-v4g-reproduction-assets', 'ATTRIBUTION.md', 5124, '6918a04bda1d78fee311ac2acf29b1a3736321e74b68c44d05bcb98f7062b728'), ('casmi26-attributed-v4g-reproduction-ass [... 91016 chars clipped ...] a29d889e0022f142dab1a441a9c6540637a53a4f36bec57fd6b1f1931af8848'), ('casmi-spectrum-model-v1', 'validation_predictions.csv', 38390, '64245d262418beb3750c99eebeafc56f5659860b200a4812bc7a95ff5e451344')]
++_EXP025_MOUNTS = ["casmi26-attributed-v4g-reproduction-assets", "casmi26-pubchem-popularity-prior", "casmi26-natural-product-panel-benchmark", "casmi26-natural-product-knowledge-table", "casmi26-fold-safe-fpnet", "casmi-spectrum-model-v1", "exp020-mirror-v2"]
++_EXP025_ASSETS = [('casmi26-attributed-v4g-reproduction-assets', 'ATTRIBUTION.md', 5124, '6918a04bda1d78fee311ac2acf29b1a3736321e74b68c44d05bcb98f7062b728'), ('casmi26-attributed-v4g-reproduction-ass [... 96336 chars clipped ...] layer.py', 29507, '048e1de03d0012abfa30c8e9a838504d16ef47bca306f559bd4c89c1641fa118'), ('exp020-mirror-v2', 'MANIFEST.json', 90474, '0f6dc57f2760c43b782ef6f8414b7c20421e40a9010a9ba3e7e86767dfa8c16b')]
+ _EXP025_OWNER = 'menoobedrosian'
+ 
+
+--- A0 outer cell 10
++++ new outer cell 10
+@@ -27,5 +27,5 @@
+  "final_model.pt": "44436b2daec64373e66f9120dd2389c24fc83dd9430ebeeac18e3cb49dcb9642"
+ }
+-FROZEN_SHA256 = '28133fd2f7a7595db39ba1590d05850c0d73dd3b0fb2ba4dd531117030a1441a'
+-FROZEN_B64 = 'ewogImNlbGxzIjogWwogIHsKICAgImNlbGxfdHlwZSI6ICJtYXJrZG93biIsCiAgICJpZCI6ICI5OTVjMmJlNCIsCiAgICJtZXRhZGF0YSI6IHsKICAgICJwYXBlcm1pbGwiOiB7CiAgICAgImR1cmF0aW9uIjogMC4wMTQ4NjgsCiAgICAgImVuZ [... 543748 chars clipped ...] GVybmV0RW5hYmxlZCI6IGZhbHNlLAogICAibGFuZ3VhZ2UiOiAicHl0aG9uIiwKICAgInNvdXJjZVR5cGUiOiAibm90ZWJvb2siLAogICAiaXNHcHVFbmFibGVkIjogZmFsc2UKICB9CiB9LAogIm5iZm9ybWF0IjogNCwKICJuYmZvcm1hdF9taW5vciI6IDUKfQo='
++FROZEN_SHA256 = 'ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8'
++FROZEN_B64 = 'ewogImNlbGxzIjogWwogIHsKICAgImNlbGxfdHlwZSI6ICJtYXJrZG93biIsCiAgICJpZCI6ICI5OTVjMmJlNCIsCiAgICJtZXRhZGF0YSI6IHsKICAgICJwYXBlcm1pbGwiOiB7CiAgICAgImR1cmF0aW9uIjogMC4wMTQ4NjgsCiAgICAgImVuZ [... 551540 chars clipped ...] XJuZXRFbmFibGVkIjogZmFsc2UsCiAgICJsYW5ndWFnZSI6ICJweXRob24iLAogICAic291cmNlVHlwZSI6ICJub3RlYm9vayIsCiAgICJpc0dwdUVuYWJsZWQiOiBmYWxzZQogIH0KIH0sCiAibmJmb3JtYXQiOiA0LAogIm5iZm9ybWF0X21pbm9yIjogNQp9Cg=='
+ print(f'{len(MODULES)} modules and the pinned pipeline source ready ({len(FROZEN_B64) * 3 // 4 / 1e6:.2f} MB)')
+
+=== new outer cell 13 ===
+# ---- EXP027 MW2: verify the private Mirror v2 dataset (fail closed); runs on BOTH paths. A0's integrity layer (D1, cell above) has size- and sha256-verified every file of the mount against the
+# dataset's own MANIFEST.json; this cell pins the manifest and the source checkpoint, checks that the Mirror runner's gl_fuse.py is A0's bundle copy, and hands the verified root to the pipeline. ----
+EXP027_MIRROR_MANIFEST_SHA256 = "0f6dc57f2760c43b782ef6f8414b7c20421e40a9010a9ba3e7e86767dfa8c16b"
+EXP027_MIRROR_CKPT_SHA256 = "7dbf47c4a1839a8e275b45b4a6fdc24840ecaeed038767b9ed5443344d0090b4"
+EXP027_MIRROR_LAM = 2.0
+MIRROR_ROOT = EXP025_ASSET_ROOTS['exp020-mirror-v2']
+_x27_manifest = MIRROR_ROOT / 'MANIFEST.json'
+if hashlib.sha256(_x27_manifest.read_bytes()).hexdigest() != EXP027_MIRROR_MANIFEST_SHA256:
+    raise RuntimeError('EXP027 Mirror manifest hash mismatch')
+_x27_man = json.loads(_x27_manifest.read_text())
+if _x27_man['checkpoint']['original_sha256'] != EXP027_MIRROR_CKPT_SHA256:
+    raise RuntimeError('EXP027 Mirror source checkpoint SHA is not the EXP016 best.ckpt')
+for _x27_rel in ('gl_runner.py', 'gl_fuse.py', 'ckpt/mirror.pt'):
+    if _x27_rel not in _x27_man['files'] or not (MIRROR_ROOT / _x27_rel).is_file():
+        raise RuntimeError(f'EXP027 Mirror asset missing: {_x27_rel}')
+_x27_a0_fuse = [r['sha256'] for r in EXP025_ASSET_FILES if r['path'].endswith('casmi26-glacier/gl_fuse.py')]
+if len(_x27_a0_fuse) != 1 or _x27_a0_fuse[0] != _x27_man['files']['gl_fuse.py']['sha256']:
+    raise RuntimeError('EXP027 the Mirror runner gl_fuse.py is not byte-identical to A0 bundle copy')
+os.environ['EXP027_MIRROR_ROOT'] = str(MIRROR_ROOT)
+print('EXP027 Mirror dataset verified:', len(_x27_man['files']), 'files, weight', EXP027_MIRROR_LAM)
+
+
+--- A0 outer cell 13
++++ new outer cell 14
+@@ -1,8 +1,8 @@
+ # EXP025 A0: visible-fixture quota-saving guard (library-independent; see experiments/exp014/fastpath.py) + commit-time forward-model environment smoke (D3).
+ import platform
+-EXP017_ARM = "A0"
++EXP017_ARM = "MW2"
+ EXP017_EXPECTED_FIXTURE = {"content_sha256": "9a7502056c82d06356a7f39a8b3b02aeee279a6984a32313ed4c327bc2108e35", "molecule_ids_sha256": "3fb6612fa6af13dfbaba24fe05f705b86627ec3451a17130ef53a44d5328a04c", "source_sample_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04", "source_test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0"}
+-EXP017_ASSET_MANIFEST_SHA256 = "09cc4c3bd2f29691d3c938accffd1f3d1b0627b2efcd4d176512d37ef2892b5a"
+-_exp017_cands = sorted(set(p.resolve() for p in INPUT.glob('**/exp025-fixture-a0') if p.is_dir()))
++EXP017_ASSET_MANIFEST_SHA256 = "89b13f41bd819bfad58a9da270c4ae7636bcbbd00623b392dac078b137edd42f"
++_exp017_cands = sorted(set(p.resolve() for p in INPUT.glob('**/exp027-fixture-mw2') if p.is_dir()))
+ if len(_exp017_cands) != 1:
+     raise RuntimeError(f'EXP025 expected one fixture asset mount, found {_exp017_cands}')
+@@ -32,5 +32,5 @@
+ _exp025_ids_sha = hashlib.sha256(json.dumps(EXP025_EXPECTED_IDS, separators=(',', ':')).encode()).hexdigest()
+ if EXP017_FAST_COMMIT:
+-    _fixture = EXP017_ASSET_ROOT / 'fixture_A0.csv'
++    _fixture = EXP017_ASSET_ROOT / 'fixture_MW2.csv'
+     if not _fixture.is_file():
+         raise RuntimeError(f'EXP025 fast-path fixture is absent: {_fixture}')
+@@ -78,4 +78,23 @@
+     json.dump(_receipt, open(ROOT / 'exp017_receipt.json', 'w'), indent=2, sort_keys=True)
+     print('EXP025 forward smoke ok', _receipt['forward_smoke'])
++
++    _s_neg = _te_fix[_te_fix.adduct == '[M-H]-'].molecule_id.drop_duplicates().tolist()[:2]
++    _s_items2 = _s_ice_fuse.build_ice_input(_te_fix, {m: list(_SMOKE_CANDS) for m in _s_pos + _s_neg}, covered_only=False)
++    _s_items2 = [dict(it, spectra=[s for s in it['spectra'] if s.get('adduct') in ('[M+H]+', '[M-H]-')]) for it in _s_items2]
++    _s_mir = _s_gl_fuse.run_gl(str(MIRROR_ROOT), _s_items2, workdir='/kaggle/working/smoke_mirror', device='cuda', budget_s=240, site='/kaggle/working/ice_site',
++                               wheels=os.path.join(_s_ice_pkg, 'wheels'), extra_args=['--adducts', 'trained', '--workers', '2'], log=None)
++    _s_mm = json.load(open('/kaggle/working/smoke_mirror/gl_out.json.meta.json'))
++    _s_mscores = [v for row in _s_mir.values() for v in row.values() if v is not None]
++    _s_pol = _s_mm.get('by_polarity', {})
++    if (str(_s_mm.get('status')).lower() != 'ok' or _s_mm.get('errors') or not _s_pos or not _s_neg or int(_s_mm.get('n_mols_scored', 0)) < len(_s_items2)
++            or (not str(_s_mm.get('device', '')).startswith('cuda') and os.environ.get('EXP024_ALLOW_CPU') != '1')
++            or int(_s_pol.get('positive', {}).get('n_cands_scored', 0)) == 0 or int(_s_pol.get('negative', {}).get('n_cands_scored', 0)) == 0
++            or not _s_mscores or not all(-1e-6 <= v <= 1.0 + 1e-6 for v in _s_mscores)):
++        raise RuntimeError(f'EXP024 Mirror smoke test failed: {_s_mm}')
++    _s_receipt = json.load(open(ROOT / 'exp017_receipt.json'))
++    _s_receipt['mirror_smoke'] = {'status': 'ok', 'molecules': len(_s_items2), 'scores': len(_s_mscores), 'by_polarity': _s_pol,
++                                  'seconds': _s_mm.get('seconds'), 'rdkit': _s_mm.get('rdkit'), 'device': _s_mm.get('device')}
++    json.dump(_s_receipt, open(ROOT / 'exp017_receipt.json', 'w'), indent=2, sort_keys=True)
++    print('EXP024 Mirror smoke ok', _s_receipt['mirror_smoke'])
+ else:
+     print('EXP025 full path selected', {'molecule_ids_sha256': _exp025_ids_sha, 'decision': EXP017_DECISION})
+
+=== new outer cell 27 ===
+if not EXP017_FAST_COMMIT:
+    # EXP027 MW2: merge the Mirror stage health and the overlay's Mirror counts into the machine-readable receipt (the receipt cell above validated the final output).
+    _m_r = json.loads((ROOT / 'exp017_receipt.json').read_text())
+    _m_stage = json.loads((ROOT / 'exp025_stage_receipt.json').read_text()).get('mirror') or {}
+    _m_ov = json.loads((ROOT / 'experiment_verification.json').read_text()).get('exp027_mw2')
+    _m_r['experiment'] = 'EXP027'
+    _m_r['exp027_mw2'] = dict(arm=EXP017_ARM, mirror_lam=EXP027_MIRROR_LAM, mirror_stage=_m_stage, overlay=_m_ov, mirror_manifest_sha256=EXP027_MIRROR_MANIFEST_SHA256,
+                              mirror_ckpt_sha256=EXP027_MIRROR_CKPT_SHA256, output_sha256=hashlib.sha256((ROOT / 'submission.csv').read_bytes()).hexdigest())
+    if not str(_m_stage.get('health', '')).startswith('MIRROR OK') or _m_ov is None:
+        _m_r['status'] = 'degraded: ' + str(_m_stage.get('health'))[:200]
+    json.dump(_m_r, open(ROOT / 'exp017_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
+    print('EXP027 receipt merged', json.dumps({k_: v_ for k_, v_ in _m_r['exp027_mw2'].items() if k_ != 'mirror_stage'}, default=str)[:1200], '| Mirror:', _m_stage.get('health'))
+
+
+=== new frozen cell 52 ===
+# ---- EXP027 Part F (MIRROR-W2 on A0): EXP024's Mirror stage cell, unchanged apart from the receipts dict name and the MIRROR_ROOT preamble ----
+# EXP027 Part F: the Mirror root is the mount the driver's verification cell checked (size + sha256 of every file, manifest pin, source-checkpoint pin); no other mount is searched.
+MIRROR_ROOT = Path(os.environ['EXP027_MIRROR_ROOT'])
+if not (MIRROR_ROOT / 'gl_runner.py').is_file() or not (MIRROR_ROOT / 'MANIFEST.json').is_file():
+    raise RuntimeError(f'EXP027 verified Mirror mount is not usable: {MIRROR_ROOT}')
+# EXP024 Part B: the Mirror on the NATIVE spectra of the molecules without a real [M+H]+ spectrum.
+EXP024_ARM = 'B1'
+MIRROR_LAM = 2.0      # the Mirror's weight in the joint re-rank (the N1 proxy GLACIER's weight is GL_LAM = 1.0)
+MIRROR_SCORES, MIRROR_MIDS, MIRROR_STATS, MIRROR_HEALTH = {}, set(), {}, 'MIRROR NOT RUN'
+MIRROR_TRAINED = ('[M+H]+', '[M+Na]+', '[M+K]+', '[M+NH4]+', '[M-H2O+H]+', '[M]+', '[M-H]-', '[M+Cl]-')
+MIRROR_BUDGET_S, MIRROR_GROUP, MIRROR_WORKERS = 3000.0, 8, 2   # EXP023's memory settings: runner groups of 8 molecules, 2 featurisation workers
+MIRROR_RUN_CAP_S = 27000.0   # the whole notebook must end inside 7.5 h (the hidden limit is 9 h): the stage never starts later than this allows
+_mr_t0 = time.time()
+MIRROR_BUDGET_S = min(MIRROR_BUDGET_S, MIRROR_RUN_CAP_S - (time.time() - T0) - 900.0)
+import gc as _mr_gc
+for _n in ('P', 'POOL_POP', 'mols', 'bank'):       # large pool structures no later cell needs (memory under the 29 GB cap)
+    globals().pop(_n, None)
+_mr_gc.collect()
+try:
+    torch.cuda.empty_cache()
+except Exception:
+    pass
+_mr_ice_pkg = os.path.dirname(find('casmi26-iceberg/**/ice_runner.py'))
+if _mr_ice_pkg not in sys.path:
+    sys.path.append(_mr_ice_pkg)
+_mr_gl_fuse = gl_fuse                # the Mirror package's gl_fuse.py is byte-identical to the champion's (checked at build time)
+_mr_all = ice_fuse.build_ice_input(te, cands, covered_only=False)
+_mr_items, _mr_blind, _mr_with_h = [], 0, 0
+for _it in _mr_all:
+    _sp = _it['spectra']
+    if any(s.get('adduct') == '[M+H]+' and s.get('mode') == 'positive' for s in _sp):
+        _mr_with_h += 1                    # a real [M+H]+ exists: the H1 run scores this molecule, the Mirror stage never touches it
+        continue
+    _mr_blind += 1
+    _sp2 = [s for s in _sp if s.get('adduct') in MIRROR_TRAINED]
+    if _sp2 and _it['cands']:
+        _mr_items.append(dict(_it, spectra=_sp2))
+_mr_n_spectra = sum(len(i['spectra']) for i in _mr_items)
+_mr_by_adduct = {}
+for _i in _mr_items:
+    for _s in _i['spectra']:
+        _mr_by_adduct[_s['adduct']] = _mr_by_adduct.get(_s['adduct'], 0) + 1
+print(f'[MIRROR] molecules in the ICE input {len(_mr_all)} | with real [M+H]+ {_mr_with_h} | blind {_mr_blind} | Mirror-eligible {len(_mr_items)} '
+      f'| spectra {_mr_n_spectra} {_mr_by_adduct}', flush=True)
+_mr_metas, _mr_done_mols = [], 0
+os.makedirs('/kaggle/working/mirror_work', exist_ok=True)
+for _g0 in range(0, len(_mr_items), MIRROR_GROUP):
+    _left = MIRROR_BUDGET_S - (time.time() - _mr_t0)   # (budget already capped by the run cap above)
+    if _left < 60:
+        print(f'[MIRROR] budget exhausted after {_g0} of {len(_mr_items)} molecules', flush=True)
+        break
+    _grp = _mr_items[_g0:_g0 + MIRROR_GROUP]
+    _out = _mr_gl_fuse.run_gl(str(MIRROR_ROOT), _grp, workdir='/kaggle/working/mirror_work', device='cuda', budget_s=_left, site='/kaggle/working/ice_site',
+                              wheels=os.path.join(_mr_ice_pkg, 'wheels'), extra_args=['--adducts', 'trained', '--workers', str(MIRROR_WORKERS)], log=None)
+    try:
+        _mm = json.load(open('/kaggle/working/mirror_work/gl_out.json.meta.json'))
+    except Exception as _e:
+        _mm = {'status': f'meta unreadable: {_e!r}'}
+    _mr_metas.append({k: _mm.get(k) for k in ('status', 'n_mols', 'n_mols_covered', 'n_mols_scored', 'n_cands', 'n_scored', 'seconds', 'device', 'rdkit',
+                                              'max_mem_gb', 'errors')})
+    for _mid, _row in (_out or {}).items():
+        if isinstance(_row, dict) and any(v is not None for v in _row.values()):
+            MIRROR_SCORES[str(_mid)] = {c: (float(v) if v is not None else None) for c, v in _row.items()}
+    _mr_done_mols += len(_grp)
+MIRROR_MIDS = set(MIRROR_SCORES)
+_mr_status = sorted({str(m.get('status')) for m in _mr_metas})
+MIRROR_STATS = dict(eligible=len(_mr_items), spectra=_mr_n_spectra, by_adduct=_mr_by_adduct, groups=len(_mr_metas), attempted_molecules=_mr_done_mols,
+                    scored_molecules=len(MIRROR_MIDS), scored_candidates=sum(sum(v is not None for v in d.values()) for d in MIRROR_SCORES.values()),
+                    statuses=_mr_status, blind=_mr_blind, with_real_h=_mr_with_h, seconds=round(time.time() - _mr_t0, 1),
+                    max_mem_gb=max([m.get('max_mem_gb') or 0 for m in _mr_metas] or [0]),
+                    n_errors=sum(len(m.get('errors') or []) for m in _mr_metas))
+_mr_skipped = MIRROR_BUDGET_S < 120
+if _mr_items and not MIRROR_MIDS and not _mr_skipped:
+    raise RuntimeError(f'EXP024 health: the Mirror stage scored no molecule: {MIRROR_STATS} {_mr_metas[:2]}')
+MIRROR_HEALTH = (f"MIRROR SKIPPED: run cap leaves {MIRROR_BUDGET_S:.0f} s" if _mr_skipped else
+                 f"MIRROR OK: {len(MIRROR_MIDS)} of {len(_mr_items)} eligible molecules scored ({MIRROR_STATS['scored_candidates']} candidates), statuses {_mr_status}")
+EXP025_STAGE_RECEIPTS['mirror'] = dict(MIRROR_STATS, health=MIRROR_HEALTH, groups_meta=_mr_metas[:3])
+print('[MIRROR]', MIRROR_HEALTH, '|', f'{time.time()-T0:.0f}s', flush=True)
+
+
+--- A0 frozen cell 52
++++ new frozen cell 53
+@@ -47,4 +47,6 @@
+             "n1_proxy": mid in scope.get("N1_GL_MIDS", set()),
+             "joint_ice_proxy_gl": False,
++            "mirror_rows": False,
++            "mirror_finite_count": 0,
+         }
+         if not processed:
+@@ -75,5 +77,21 @@
+         )
+         before = list(candidates)
+-        if ice and gl:
++        # ---- EXP027 Part F (MIRROR-W2): EXP024's B1 arm. A molecule the Mirror scored (no real [M+H]+, >= 1 Mirror-trained-adduct spectrum, >= 2 window candidates finitely covered) gets the Mirror in
++        # the GLACIER slot of the joint re-rank: z(ranker) + ICE_LAM z(ICEBERG) + MIRROR_LAM z(Mirror) in the same-formula groups (the N1 proxy GLACIER is not used for it). Weight 0, the control
++        # reconstruction (ice_fallback False) and every molecule the Mirror did not score never enter: they take A0's branches below unchanged.
++        _ml = float(scope.get("MIRROR_LAM", 0.0))
++        _mir = None
++        if ice_fallback and _ml > 0.0 and mid in scope.get("MIRROR_MIDS", set()):
++            _cand_mir = (scope.get("MIRROR_SCORES") or {}).get(mid) or {}
++            if _finite_coverage(_cand_mir, candidates, keys) >= 2:
++                _mir = _cand_mir
++        if _mir is not None:
++            order = scope["gl_fuse"].rerank_multi(
++                candidates, keys, scores, [scope["_form2"](s) for s in candidates], [ice, _mir], [scope["ICE_LAM"], _ml], top_n=len(candidates))
++            candidates = [candidates[i] for i in order]
++            audit["branch"] = "mirror_b1"
++            audit["mirror_rows"] = True
++            audit["mirror_finite_count"] = _finite_coverage(_mir, candidates, keys)
++        elif ice and gl:
+             # flexonafft v47: joint ICE + proxy GL only on N1 treatment rows.
+             # ice_fallback=False still rebuilds the exact E004 GL-only control.
+@@ -200,4 +218,10 @@
+                                               and a["gl_finite_count"] > 0 for a in audits),
+             },
++            "exp027_mw2": {
++                "mirror_lam": scope.get("MIRROR_LAM"),
++                "mirror_rows": sum(a["mirror_rows"] for a in audits),
++                "mirror_rows_changed": sum(a["mirror_rows"] and a["changed"] for a in audits),
++                "mirror_rows_changed_top1": sum(a["mirror_rows"] and a["changed_top1"] for a in audits),
++            },
+             "provenance": provenance,
+             "limitations": [
