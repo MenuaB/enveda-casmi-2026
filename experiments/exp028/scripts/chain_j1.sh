@@ -29,8 +29,13 @@ case "$verdict" in PASS*) ;; *) log "A6a did not pass: nothing proceeds (PLAN A6
 
 # ---- 2. MIST-ours
 if [ ! -f $D/mist/run1/result.json ]; then
-  $PY $repo/experiments/exp028/gen/train_mist.py --out $D/mist/run1 --epochs 24 --batch 256 --workers 14 --max-hours 20 --seed 28 > $D/logs/mist_run1.log 2>&1
-  log "MIST-ours rc=$?"
+  $PY $repo/experiments/exp028/gen/train_mist.py --out $D/mist/run1 --epochs 24 --batch 128 --lr 3e-4 --workers 14 --max-hours 20 --seed 28 > $D/logs/mist_run1.log 2>&1
+  rc=$?; log "MIST-ours rc=$rc (batch 128, lr 3e-4)"
+  if [ ! -f $D/mist/run1/result.json ] && grep -qi "out of memory" $D/logs/mist_run1.log; then
+    # one documented repair for one failure mode (DECISIONS 21): the pairwise features of 61-peak spectra are the memory peak
+    mv $D/mist/run1 $D/mist/run1_oom_b128; $PY $repo/experiments/exp028/gen/train_mist.py --out $D/mist/run1 --epochs 24 --batch 64 --lr 2e-4 --workers 14 --max-hours 20 --seed 28 > $D/logs/mist_run1.log 2>&1
+    log "MIST-ours retry rc=$? (batch 64, lr 2e-4)"
+  fi
 fi
 [ -f $D/mist/run1/result.json ] || { log "MIST-ours produced no result"; exit 1; }
 $PY $repo/experiments/exp028/gen/pick_threshold.py $D/mist/run1 | tee -a $D/logs/j1_progress.log

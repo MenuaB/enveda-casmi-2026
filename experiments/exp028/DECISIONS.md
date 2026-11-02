@@ -165,3 +165,6 @@ entries 1–8.
     Token-length model for both decoders: the corpus NGBoost (`ngb_corpus`, decision 5); sampling fp32, TF32 off (the T4 has neither); evaluation seeds = sha256(molecule, spectrum, hypothesis).
     If J2 cannot find J1's artifacts after 4 h it stops with exit code 2 and the trained G-B stays on disk; the remaining steps are the same script from "wait" on (`chain_j3` = J2 with the
     G-B stage skipped by its DONE marker).
+21. **MIST-ours batch size (amends decision 11 before any run).** The pairwise formula features of 61-peak spectra dominate memory ([B, 61, 61, 640] floats in two MLP layers and each attention
+    layer); at batch 256 that is an estimated 40-50 GB, close to an H100's 80 GB with no way to test it before a queue wait of unknown length. The run uses **MIST's own batch size 128
+    and lr 3e-4** (all else as decision 11); `chain_j1.sh` retries **once** at batch 64 / lr 2e-4 only if the log shows an out-of-memory error (one repair for one failure mode).
