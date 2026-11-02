@@ -148,3 +148,20 @@ entries 1–8.
     my merge stored the **rounded** m/z of a 4-decimal key where MIST keeps the first peak's own m/z, which flips ties between isobaric formulas at the 20 ppm threshold (the
     difference is at most 5e-5 in m/z). After the repair: 802 of 803 spectra identical in formulas, intensities equal to 3e-8; the one remaining spectrum is a float text round-trip
     of the `.ms` file. The first shards (`subform_old_rounded/`, never used for training) are kept only as evidence. G-HOLD features are rebuilt from the repaired function.
+
+## 2026-11-02 — GPU orchestration (every H100 is allocated on `research`; 213 jobs queued; one queue wait per chain)
+
+20. **Two chained allocations replace single-purpose jobs; every gate in them is numeric and written here before it runs.** All 56 H100s of `research` are allocated and the queue held 213 jobs
+    when the first A6a job (373822) had waited 3.5 h, so each queue wait is spent on as much of the fixed order of work as one allocation can hold. EXP027 + EXP028 <= 4 and EXP028 <= 2 hold
+    (`scripts/submit_gpu.sh` counts before every sbatch).
+    **J1** (`scripts/chain_j1.sh`, 1 H100, <= 30 h): (1) A6a, the released `benchmark_spec2mol.py` on G-MSG unmodified; gate `gen/a6a_gate.py`: |top-1 - 16.09 %| <= 3 points, else
+    **nothing proceeds** (the order "sanity before any training" is kept inside the job); (2) MIST-ours `train_mist.py` (decision 11, <= 20 h); (3) threshold on G-HOLD (`pick_threshold.py`);
+    (4) G-A on G-HOLD at the deployed settings (oracle formula, 1 spectrum per identity, max_attempts 50, 1 hypothesis, <= 2 spectra).
+    **J2** (`scripts/chain_j2.sh`, 1 H100, <= 72 h): (1) G-B continuation (decision 13) with steps = min(30,000, floor(36 h / measured sec-per-step / 500) x 500) from a 14-step throughput probe;
+    **if that gives fewer than 8,000 steps, G-B is skipped and G-A is the decoder**; (2) wait <= 4 h for J1's threshold and G-A G-HOLD score; (3) G-B on G-HOLD; (4) **selection by code**
+    (`gen/decide_g1.py`: higher G-HOLD top-25 identity count, ties -> G-A); (5) the one read of G-ABS / G-NPX / G-MSG with the chosen decoder: stage and oracle hypotheses at the deployed
+    settings, stage hypotheses at the released-style settings as the ceiling, G-MSG at released-style settings for the FRIGID comparison; (6) **G1 by code**: G-ABS top-25 identities >= 3 of 59 and
+    G-NPX >= 25 of 250, deployed settings, stage hypotheses -> `manifests/decision.json["G1"]`.
+    Token-length model for both decoders: the corpus NGBoost (`ngb_corpus`, decision 5); sampling fp32, TF32 off (the T4 has neither); evaluation seeds = sha256(molecule, spectrum, hypothesis).
+    If J2 cannot find J1's artifacts after 4 h it stops with exit code 2 and the trained G-B stays on disk; the remaining steps are the same script from "wait" on (`chain_j3` = J2 with the
+    G-B stage skipped by its DONE marker).
