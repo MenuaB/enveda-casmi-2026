@@ -1,0 +1,16 @@
+{
+ "g_abs": {
+  "molecules": 97,
+  "truth_formula_top1": 81,
+  "top2": 95,
+  "top3": 95,
+  "no_hypotheses": 0
+ },
+ "g_npx": {
+  "molecules": 250,
+  "truth_formula_top1": 241,
+  "top2": 249,
+  "top3": 249,
+  "no_hypotheses": 0
+ }
+}
