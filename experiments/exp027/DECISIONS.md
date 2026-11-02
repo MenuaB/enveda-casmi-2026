@@ -272,3 +272,21 @@ Every entry is written before the score it concerns is read. Format: date, decis
     - **Repeat of the validity check (rule replaces decision 29(c), whose fp32 premise failed):** `scorer_parity.py` with the chosen head mode in both paths, 300 + 300 instances: truth rank identical on ≥ 97%, |MRR training path − MRR `Scorer`| ≤ .01 (now meaningful: ties are gone), and the MRR of the chosen mode inside the consistency interval above. If it passes, G-R and G-X are read once more on `mb_c27/best.pt` with the chosen head mode and the thresholds of decision 25, and **both readings stay in this file**. The comparison with the logged strict-rule validation value is dropped (it is the defect).
     - **Selection re-check** (read-only, the same measurement, no proxy): the tie-split MRR of `ma_c27`, `mb_c27` (all checkpoints that exist: `best.pt`), and the current `best.pt` of the two resumed runs on the same 1,500 + 1,500 instances. If the M-B above M-A ordering or the choice of `mb_c27` as the gate checkpoint changes under the honest rule, the selection of decision 25 is reopened before any further proxy reading. The resumed runs' final readings stay a replication check.
     - What this does to the report: every validation number from the logs is labelled strict-tie (optimistic); honest ones are quoted with the split rule. A matcher whose honest validation MRR is about .4 over 64 hard candidates is a weaker ranker than the logs suggested, whatever the proxy says.
+
+31. **Head mode chosen; honest validation numbers (jobs 374292 `mb_c27`, 374293 `ma_c27`; `manifests/score_resolution_n1500_{mb_c27,ma_c27}.json`; 1,500 + 1,500 validation instances each). Written before the second validity check is run.**
+
+    | `mb_c27/best.pt` (step 108,000) | clean | hypothesis | mean |
+    |---|---|---|---|
+    | logged rule (ties for the truth), bf16 | .5225 | .5745 | .5485 |
+    | bf16, ties split | .3755 | .4206 | .3981 |
+    | bf16, ties against the truth | .2914 | .3291 | .3103 |
+    | fp32 network | .2716 | .3240 | .2978 |
+    | `fp32_last` (final Linear in fp32) | **.3870** | **.4330** | **.4100** |
+    | `fp32_all` (scoring head in fp32) | .3867 | .4326 | .4097 |
+
+    Share of instances where the truth tied with a negative: bf16 .819 / .793, fp32 head modes .011 / .011. Scores of the bf16 and `fp32_last` readings differ by a median of .68 and at most .71 (output rounding only); the fp32 network differs by a median of 4.2 (max 28.5).
+
+    - **Head mode by the rule of decision 30: `fp32_last`** (`fp32_all` is within .0003 on the mean; ties within .005 go to `fp32_last`). The consistency requirement holds: .3870 lies in [.2914 − .005, .5225 + .005] and is above the tie-split value .3755 − .02; hypothesis .4330 in [.3291, .5745] and above .4206 − .02. The fix is a refinement of the bf16 order (it breaks the ties; it does not reorder anything else).
+    - **Honest validation MRR of the gate checkpoint: .387 clean, .433 hypothesis (mean .410), not .548.** The logged .548 is the ties-for-truth reading of the same model.
+    - M-A (`ma_c27/best.pt`, step 64,000) has far fewer ties (scores centred near 16, std 3.0): logged-rule .289 / .346 (its logged .317 is the mean), honest `fp32_last` .2635 / .3192 (mean .2913). **M-B above M-A holds under the honest rule (.410 against .291).** The resumed repeat and ablation (`mb_c28`, `mb_c27_notwins`, current `best.pt`) are measured by jobs 374294 and 374295; the selection of decision 25 is reopened only if one of them beats `mb_c27` under this rule by the margin of decision 22 (.02).
+    - From here every inference call of the matcher uses `head_mode = "fp32_last"` (`Scorer(..., head_mode="fp32_last")`, now the value the evaluation and Kaggle stage pass explicitly; the class default stays `bf16` so a training run is unchanged). The validation numbers in the logs of every run stay labelled strict-tie (optimistic) in all reports.
