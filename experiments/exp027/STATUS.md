@@ -21,6 +21,9 @@
     non-NPX molecules' outputs are unchanged (the Q6 leakage test). If they change, keep row alignment instead (blank the removed rows) or drop NPX and let CAT2 decide (PLAN §9 row 2).
   - Spectra-bearing or spectra-derived mounts to list in the manifest: `casmi-spectrum-model-v1` (sanpier's checkpoint, trained on every train identity; its `spectrum_split_manifest.parquet` lists 2,430,327 train spectra by original ids) and
     the two tables above. The v4g bundle holds fingerprints, pools and fragment tables (largest files `pool_fp.npy`, `fe_D.pt`, `coco_fp.npy`); the PubChem prior holds `pc_*.npy`; neither holds peak lists (listing only; contents not opened).
+- **2026-11-02: S1 READ.** P-TOP1 **.440**, P-CAT-FWD **.013** (public split). H_in = .477 − .440 = **.037**, H_out = **.013**.
+  **P1 does not fire; P2 (Arm R) and P3 (Arm X) both eligible**; `manifests/decision.json["P"]`, DECISIONS 11. Part M continues with both arms; the two GPU-heavy proxy runs (Q4) are released.
+  Submissions used: 2 of 8 (6 left: S2 / S3 / MIRROR-W2 + spares).
 - Open for the user: (1) Kaggle account verification (6 h / week GPU quota vs the standard 30 h); (2) the clean-base trigger from EXP026 (unchanged);
   (3) final picks when the arms are read.
-- Next command: read the two scores (`kaggle_ops.py submissions`), then `scripts/decide.py`.
+- Next: Part Q (proxy manifest, CAT2/ABS/NPX fixtures, the two local A0 runs), Part F (MIRROR-W2) in parallel, then Part M.

@@ -1,0 +1,17 @@
+{
+ "P": {
+  "inputs": {
+   "A0": 0.477,
+   "P_TOP1": 0.44,
+   "P_CAT_FWD": 0.013
+  },
+  "H_in": 0.037,
+  "H_out": 0.013,
+  "rules": {
+   "P1_stop": false,
+   "P2_arm_R_eligible": true,
+   "P3_arm_X_eligible": true
+  },
+  "action": "Part M continues: Arm R, Arm X"
+ }
+}
