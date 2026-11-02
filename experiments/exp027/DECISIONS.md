@@ -113,3 +113,6 @@ Every entry is written before the score it concerns is read. Format: date, decis
     (score 1/(60 + rank_A0) + w/(60 + rank_matcher), w in {.5, 1, 2}), w chosen once on CAT2 by the larger mean, ties to the smaller w, and recorded; ΔMRR is F(w) minus A0 with the identity-cluster
     bootstrap (decision 12). G-X: the matcher's order over (the stage's preselected CAT set, <= 300, k <= 3 hypotheses) ∪ A0's 25 against the Mirror order of the same set (EXP026 scorer) on the CAT2
     queries that have a Mirror-trained adduct spectrum; "truth in the CAT set" is the denominator the gate names, and both MRR@25 values are also reported over all CAT2 queries.
+17. **G-X reading clarified (before any matcher score; amends decision 16).** The Mirror has no scores for A0's own rows (the stage orders the CAT set only), so G-X's primary comparison is
+    matcher order over the preselected CAT set against the Mirror order of the same set, on the CAT2 queries whose truth is in that set (the denominator the gate names). The matcher over CAT set ∪ A0's 25
+    and the all-queries version are reported alongside, not read for the gate. G-R and the thresholds are unchanged.
