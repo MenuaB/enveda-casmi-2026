@@ -19,5 +19,10 @@
     Kaggle GPU quota 2,646 of 21,600 s used before the push (refresh 2026-11-07 00:00 UTC).
   - GPU: A6a (released MIST-MSG + FRIGID-base on G-MSG, job 373822, 1 H100) is queued behind other users; EXP027 holds three H100s, so EXP028's cap is one until two of theirs end.
     MIST-ours training (`gen/train_mist.py`, CPU smoke passed) starts after A6a (PLAN A6: sanity before any training).
+- **2026-11-03 (early): A6a FAILED the numeric gate** (released MIST-MSG + FRIGID-base on G-MSG: top-1 9.52 % vs FRIGID's 16.09 %, outside +-3 points; DECISIONS 24). J1 stopped by its own rule. Diagnosis done before any
+  repair: weights load completely, the featurisation equals the reference release (Zenodo 15008938), `[M+Na]+` 0 / 48, the stand-in sampled one spectrum per molecule (plan says spectra) and used a generic token-length model. **One repair
+  (fixed in DECISIONS 24 before the re-run): 803 spectra drawn uniformly from the 17,556 test spectra, reference inputs, FRIGID's PubChem-auxiliary token-length model (built from the EXP015 universe); 24 CPU shards
+  (`exp028-a6a2-NN`, no GPU free under the sharing rule).** Same gate; if it fails the track stops before MIST-ours is read and EXP028 ends at Part A with this finding.
+  J2 (G-B continuation, repaired to micro-batch 128 after an OOM, 22,000 steps at 5.84 s/step, node gpu05) keeps running and is discarded if the repaired A6a fails (decision 24).
 - Open for the user (none blocks the executor): Kaggle account verification (6 h / week GPU quota); final picks when the arms are read (recommendation in `docs/FINAL_CANDIDATES.md`); the ABS-spectra finding above.
 - Next commands: read the T4 timing (`kaggle kernels output menoobedrosian/exp028-t4-test`), write `manifests/t4_timing.json` and the C2 budget settings; when A6a runs, read its top-1 against 16.09 %.
