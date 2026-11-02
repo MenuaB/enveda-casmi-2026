@@ -44,7 +44,8 @@
        "mrr": 0.7756374825571254,
        "credit_share": 1.0
       }
-     }
+     },
+     "truth_in_cat_set": 1.0
     },
     "CAT2_SHADOW": {
      "queries": 112,
@@ -87,7 +88,8 @@
        "mrr": 0.7838116496598639,
        "credit_share": 1.0
       }
-     }
+     },
+     "truth_in_cat_set": 1.0
     },
     "CAT2_BENCH": {
      "queries": 112,
@@ -130,7 +132,8 @@
        "mrr": 0.7674633154543867,
        "credit_share": 1.0
       }
-     }
+     },
+     "truth_in_cat_set": 1.0
     },
     "ABS": {
      "queries": 97,
@@ -183,7 +186,8 @@
        "mrr": 0.0,
        "credit_share": null
       }
-     }
+     },
+     "truth_in_cat_set": 0.0
     }
    },
    "official_mrr_whole_run": 0.5412548164884613,
@@ -238,7 +242,8 @@
        "mrr": 1.0,
        "credit_share": 0.0678839306008031
       }
-     }
+     },
+     "truth_in_cat_set": 0.972
     }
    },
    "official_mrr_whole_run": 0.9427857142857142,

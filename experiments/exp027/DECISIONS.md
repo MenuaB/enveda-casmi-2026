@@ -156,3 +156,8 @@ Every entry is written before the score it concerns is read. Format: date, decis
     The two follow-up runs use M-B's arguments unchanged (lr 3e-4, warmup 1500, batch 16, backbone lr factor .1, workers 7) and differ in one thing each: **M-B2** `--seed 28` (seed repeat); **M-B-NT** `--seed 27 --no-twins`
     (twin-negatives-off ablation). That makes four matcher runs in all, as planned (M-A, M-B, repeat, ablation). Both go on one H100 each; together with M-A and M-B that is four of mine on the `research` partition
     (cap 4). Which checkpoint goes to G-R / G-X is decided on fold-0 validation score only, before the proxy sets are scored: the best-validation checkpoint of M-B unless M-B2 / M-B-NT beats it by .02 on validation.
+
+23. **CAT-set reading (jobs 372911 CAT2+ABS and 372912 NPX, both completed; profile re-run adds the truth-in-CAT-set column; before any matcher score).** The truth is in the stage's preselected CAT set for **224 of 224 CAT2 queries (1.000)**,
+    **0 of 97 ABS (0.000, as designed)** and 243 of 250 NPX (.972). So G-X's condition (truth in the CAT set; decision 17) selects every CAT2 query and the ≥ .25 retrieval floor is not the discriminating part: the CAT2 sets are small
+    (median 5 structures, 36% of them ≤ 3, 90th percentile 104, max 300; 10% are a single structure), so the discriminating part is the matcher-over-Mirror margin (≥ +.05), most of which will come from the 64% of molecules with more
+    than 3 structures. NPX sets are large (median 46, 90th percentile 170). Nothing about the gates changes; the small-set share is carried into the report as a reason the G-X margin, not its level, is the test.
