@@ -202,3 +202,30 @@ Every entry is written before the score it concerns is read. Format: date, decis
     **Selection (decision 22 applied, validation only, before any proxy number): the gates are read on `mb_c27/best.pt`.** It beats every other clean run by more than .02 on validation (next best .386). G-R and G-X are read **once** on it, with the fixed thresholds (G-R: CAT2 delta MRR@25 of F(w) over A0 at least +.020 with the interval above 0, no adduct group of 20 or more queries significantly worse, NPX delta at least −.010, w chosen once on CAT2 from {.5, 1, 2}; G-X: matcher order over the CAT set at least .25 and at least the Mirror order + .05 on the CAT2 queries whose truth is in the CAT set).
 
     **Completing the repeat and the ablation (a deviation from the patience rule, recorded here):** `mb_c28` and `mb_c27_notwins` are resumed from their `last.pt` with `--patience 1000` and every other argument unchanged, to the full 120,000 steps (about 4 h each on one H100; the resumed stream uses seed + 1000 x resumes, recorded in `last.pt`). Purpose: a seed replication of the gate result and an ablation at equal length. They change neither the selection nor the gate outcome. They are scored on the proxy sets only after they finish, once each, and reported as a replication check; a clearly lower replication is reported as such and is a reason for caution before Part I spends submissions. `ma_c27` is not resumed (its role, the random-init comparison, is answered by its validation: .317 against .548, and its plateau-then-jump pattern is the same in both M-A runs).
+
+26. **Gate readings on `mb_c27/best.pt` (step 108,000, sha256 3bcbdd1e…0e972), read once: jobs 374011 (CAT2 + ABS) and 374012 (NPX), both COMPLETED; files `runs/gate_mb_c27/{cat2abs,npx}.json`, copied to `manifests/gate_mb_c27_{cat2abs,npx}.json`.** Written before any further run; thresholds are those of decision 25.
+
+    G-R (reorder A0's 25 by F(w) = RRF 1/(60+rank_A0) + w/(60+rank_matcher); w chosen once on CAT2 = **.5**, the least harmful):
+
+    | set | A0 MRR@25 | matcher-only MRR@25 | F(.5) delta [interval] | F(1) delta | F(2) delta |
+    |---|---|---|---|---|---|
+    | CAT2 (224 q) | .776 | .395 | **−.143** [−.189, −.099] | −.211 | −.271 |
+    | CAT2 SHADOW (timsTOF) | .784 | .399 | −.134 [−.187, −.082] | −.198 | −.265 |
+    | CAT2 BENCH (Orbitrap) | .767 | .390 | −.152 [−.203, −.103] | −.223 | −.277 |
+    | ABS (97 q) | 0 | 0 | 0 (A0 has no truth in its 25, nothing to reorder) | | |
+    | NPX (250 q) | .943 | .249 | **−.260** [−.300, −.220] | −.382 | −.500 |
+
+    Core adduct group (the only CAT2 group with 20 or more queries): −.143, significantly worse. **G-R fails on every line**: CAT2 delta is −.143 against the required +.020, the interval is entirely below 0, the one adduct group is significantly worse, NPX is −.260 against the floor −.010. The loss grows with w on all sets and in both instrument halves, so no weight rescues it.
+
+    G-X (matcher order over the preselected CAT set; Mirror order over the same set; queries whose truth is in the CAT set):
+
+    | set | queries | matcher over CAT set | Mirror over CAT set | matcher − Mirror [interval] | needs |
+    |---|---|---|---|---|---|
+    | CAT2 | 224 | **.647** | .824 | **−.177** [−.246, −.114] | level ≥ .25 (met), margin ≥ +.05 (**not met**) |
+    | NPX | 243 | **.175** | .842 | −.667 [−.710, −.618] | level ≥ .25 (**not met**), margin ≥ +.05 (not met) |
+
+    (All queries with a CAT set: CAT2 .500 against .637, NPX .173 against .835. Matcher over CAT set + A0's 25: CAT2 .399, NPX .107.) **G-X fails**: on CAT2 the matcher clears the level but is .177 below the Mirror it was meant to beat, with an interval wholly below 0; on NPX it fails both tests.
+
+    **Reading, subject only to the validity check below:** both gates fail by large margins, in the same direction on every subset (instrument halves, adduct group, NPX) and for every weight; this is not a near miss and no threshold, weight, subset or checkpoint can change it. By the rule fixed in the plan (both fail → EXP027 ends at Part M) there is no Arm R, no Arm X, no detector and no P-GATE submission; submissions used stay 2 of 8. The resumed repeat and ablation are not read to rescue the result (decision 25: they cannot change the gate outcome).
+
+    **Validity check, declared before it runs (it is not a gate reading and touches no proxy set).** Nothing so far verified that the inference path (`Scorer` plus `eval_proxy.spectra_of`) feeds the model what the training path feeds it, and a silent train/inference mismatch would make a reading this bad a pipeline defect and not a result. Check `matcher/scorer_parity.py`: 300 fold-0 validation instances of each kind (clean, hypothesis decoys; seed 27, the clean pools and tables of `mb_c27`), the same instances scored by (a) the training forward path (`collate` → `to_device` → `model`, bf16) and (b) `Scorer.score` on spectrum dictionaries rebuilt from the packed rows (the proxy path's convention, with the same instrument / adduct / collision-energy fields). Pass if all hold: truth rank identical on at least 97% of instances in each set; |MRR(a) − MRR(b)| ≤ .01; MRR(b) within .06 of the logged `mb_c27` validation value at step 108,000 (clean .522, hypothesis .574, n = 1,500; the standard error at n = 300 is about .02). **If it passes, the gate readings above stand and are final.** If it fails, the gate readings are void (a pipeline defect, reported as such), the defect is fixed and the gates are read once more on the same checkpoint, with the same thresholds, and both readings are kept in this file.
