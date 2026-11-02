@@ -129,3 +129,14 @@ entries 1–8.
     path); fp16 is not adopted (it would only add a numerics difference). Before the cost rule of decision 16 is fixed, one profiling kernel (`exp028-t4-profile`, a few minutes of
     quota) splits a run into decoder steps, conditioners, SAFE decode and RDKit post-processing, to see whether a cost the algorithm does not need can go (for example a per-step
     recomputation of the conditioners or the per-sample post-processing) without changing what is sampled. If nothing qualifies, decision 16's settings stand.
+18. **Profiling reading and the fixed stage settings (before any generator number exists).** Cause of decision 17's "no speed-up": `DLM.forward` wraps its whole body in
+    `torch.amp.autocast('cuda', dtype=torch.float32)`, which overrides any outer autocast, so kernel v3 ran fp32 both times. The CPU rehearsal of the profile (16 samples, 58 steps) shows
+    SAFE decoding (7 ms) and RDKit post-processing (12 ms) are negligible: the run is 58 decoder forward steps per batch of 16. Overriding the inner dtype to float16 (kernel
+    `exp028-t4-profile` v1, 155 s of quota) makes `step_confidence` fail on invalid logits (`torch.distributions.Categorical` validation: non-finite fp16 logits). **fp16 is dropped**;
+    the T4 has no usable bf16 or TF32; the decoder is compute-bound at ~91 ms per step. `gen_lib.Generator(precision='fp16')` stays in the file, off, unused, so that no
+    result depends on it. `manifests/t4_timing.json` holds the readings.
+    **Fixed stage settings (PLAN C2 rule applied to the measured 27.1 s per run):** `max_attempts 50`, `n_required 10` (unchanged: 50 attempts yield about 6 matches), **1 formula hypothesis
+    (the scorer's first), at most 2 spectra per molecule** (adduct priority then file order), batch 16, temperature 1.0, randomness 10; estimated 13.5 s per run x ~1.8 spectra = 24 s per
+    molecule = 2.7 h for 400 molecules, weakest-A0-first order with the 3.0 h budget cut (PLAN C2). **G1 is read at these deployed settings** (the question G1 asks is whether the stage
+    that can run on the T4 reaches the gate); the released-style settings (2 hypotheses, 4 spectra, 100 attempts) are run too and reported as a labelled ceiling that does not decide.
+    The H100 evaluations use fp32 like the stage (TF32 off for the decoder so the numerics match the T4).

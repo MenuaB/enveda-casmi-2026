@@ -39,12 +39,14 @@ am = x != S.pad_index
 fpt = S._prepare_fingerprint_batch(fpb, 16); fm = torch.ones(16, device=fpt.device)
 res['seq_len'] = int(x.shape[1]); res['num_steps'] = int(max(S.mdlm.get_num_steps_confidence(x), 2))
 for prec in ('fp32', 'fp16'):
-    ctx = (lambda: torch.autocast(device_type='cuda', dtype=torch.float16)) if prec == 'fp16' else (lambda: torch.autocast(device_type='cuda', enabled=False))
+    G.enable_fp16(prec == 'fp16')
     out = {}
-    with torch.no_grad(), ctx():
+    with torch.no_grad():
         out['forward_step_s'] = timeit(lambda: M(x, am, formula=[form] * 16, fingerprint=fpt, fingerprint_mask=fm))
         out['generate_batch_s'] = timeit(lambda: S.unified_conditioned_generation(formula=form, fingerprint=fpb, num_samples=16, softmax_temp=1.0, randomness=10.0, target_lengths=target_lengths, min_add_len=2), n=2)
+    out['n_decoded_batch'] = len(S.unified_conditioned_generation(formula=form, fingerprint=fpb, num_samples=16, softmax_temp=1.0, randomness=10.0, target_lengths=target_lengths, min_add_len=2))
     res[prec] = out
+G.enable_fp16(False)
 # decode + post-processing cost of 16 samples
 with torch.no_grad():
     xs = S.unified_conditioned_generation(formula=form, fingerprint=fpb, num_samples=16, softmax_temp=1.0, randomness=10.0, target_lengths=target_lengths, min_add_len=2)

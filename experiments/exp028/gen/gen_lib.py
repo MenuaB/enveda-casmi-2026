@@ -31,6 +31,26 @@ from mist.models import SpectraEncoderGrowing  # noqa: E402
 from dlm.sampler import Sampler  # noqa: E402
 from dlm.utils.benchmark_utils import generate_with_formula_filter, load_token_model, normalize_formula  # noqa: E402
 
+# DLM.forward wraps its body in `torch.amp.autocast('cuda', dtype=torch.float32)` (released numerics), which silently overrides any outer autocast: the fp16 option works by
+# turning that inner float32 autocast into float16 while `_FP16['on']` is set. Off by default; recorded in DECISIONS 18.
+_FP16 = {"on": False}
+_orig_autocast = torch.amp.autocast
+
+
+class _AutocastOverride(_orig_autocast):
+    def __init__(self, device_type, dtype=None, enabled=True, cache_enabled=None):
+        if _FP16["on"] and device_type == "cuda" and dtype == torch.float32:
+            dtype = torch.float16
+        super().__init__(device_type, dtype=dtype, enabled=enabled, cache_enabled=cache_enabled)
+
+
+torch.amp.autocast = _AutocastOverride
+
+
+def enable_fp16(flag: bool):
+    _FP16["on"] = bool(flag)
+
+
 RELEASED_ENC_KW = dict(form_embedder="pos-cos", output_size=4096, hidden_size=640, spectra_dropout=0.1, peak_attn_layers=2, num_heads=8, set_pooling="cls", refine_layers=4,
                        pairwise_featurization=True, embed_instrument=False, inten_transform="float", magma_modulo=2048, inten_prob=0.1, remove_prob=0.5, cls_type="ms1",
                        spec_features="peakformula", mol_features="fingerprint", top_layers=1)
@@ -101,13 +121,12 @@ class Generator:
         torch.manual_seed(seed)
         fp_bin = (np.asarray(fp_prob) >= self.threshold).astype(np.float32)
         target = normalize_formula(formula)
-        import contextlib
-        ctx = torch.autocast(device_type=self.device.type, dtype=torch.float16) if (self.precision == "fp16" and self.device.type == "cuda") else contextlib.nullcontext()
-        with ctx:
-          matched, sims, tot_gen, tot_valid, tot_match, _, last_valid, gen_time = generate_with_formula_filter(
+        enable_fp16(self.precision == "fp16" and self.device.type == "cuda")
+        matched, sims, tot_gen, tot_valid, tot_match, _, last_valid, gen_time = generate_with_formula_filter(
             sampler=self.sampler, fingerprint_array=fp_bin, target_formula=target, target_smiles="", n_required=n_required, max_attempts=max_attempts,
             batch_size=batch_size, softmax_temp=softmax_temp, randomness=randomness, fp_bits=4096, fp_radius=2, token_model=self.token_model,
             token_features=self.token_features, is_ngboost=self.is_ngboost, sigma_lambda=self.sigma_lambda)
+        enable_fp16(False)
         # the released function pads with formula-mismatched samples when fewer than n_required matches exist: keep matches only
         keep = [s for s in matched if formula_of(s) == target]
         return keep, {"generated": tot_gen, "valid": tot_valid, "formula_matched": tot_match, "n_kept": len(keep), "gen_time": gen_time, "on_bits": int(fp_bin.sum())}
