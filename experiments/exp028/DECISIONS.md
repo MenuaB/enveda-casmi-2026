@@ -123,3 +123,9 @@ entries 1–8.
     kernel v2 pushed (12 visible + 6 proxy molecules, 24-minute cap, same assets). fp16 is adopted only if its run time falls enough to keep more of the released settings AND its
     per-run valid / formula-matched rates on the same molecules stay within 10 % relative of fp32 (checked on the T4 numbers, a decoder-numerics check not a score); otherwise the settings
     above stand. Whatever is chosen is written here before G-ABS / G-NPX are read, and the B4 evaluations run with the same settings and precision as the stage.
+17. **T4 stage test v3 (decoder forward under fp16 autocast; v2 mounted a stale dataset version and failed in 50 s, ledger entry).** Same assets, same cap logic (24 minutes): 10 visible
+    molecules, 52 runs, **26.5 s per run (fp32: 27.1 s; paired on the first 12 molecules 26.5 vs 25.8 s), 137.9 s per molecule**; valid / formula-matched / kept samples per run
+    68.8 / 10.0 / 8.9 (fp32 paired: 69.9 / 9.8 / 8.9, within 3 %). **fp16 gives no speed-up**, so the run is not decoder-FLOP-bound on the T4 (or autocast does not reach the hot
+    path); fp16 is not adopted (it would only add a numerics difference). Before the cost rule of decision 16 is fixed, one profiling kernel (`exp028-t4-profile`, a few minutes of
+    quota) splits a run into decoder steps, conditioners, SAFE decode and RDKit post-processing, to see whether a cost the algorithm does not need can go (for example a per-step
+    recomputation of the conditioners or the per-sample post-processing) without changing what is sampled. If nothing qualifies, decision 16's settings stand.

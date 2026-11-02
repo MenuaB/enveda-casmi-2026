@@ -1,0 +1,13 @@
+{
+  "id": "menoobedrosian/exp028-t4-profile",
+  "title": "exp028-t4-profile",
+  "code_file": "profile_gen.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "false",
+  "dataset_sources": ["menoobedrosian/exp028-gen-assets"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
