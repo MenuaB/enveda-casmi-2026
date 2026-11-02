@@ -140,3 +140,11 @@ entries 1–8.
     molecule = 2.7 h for 400 molecules, weakest-A0-first order with the 3.0 h budget cut (PLAN C2). **G1 is read at these deployed settings** (the question G1 asks is whether the stage
     that can run on the T4 reaches the gate); the released-style settings (2 hypotheses, 4 spectra, 100 attempts) are run too and reported as a labelled ceiling that does not decide.
     The H100 evaluations use fp32 like the stage (TF32 off for the decoder so the numerics match the T4).
+
+## 2026-11-02 — featuriser equivalence (found before any training)
+
+19. **`prep/subform.py` differed from MIST's `process_spec_file` and was repaired; the 32 subformula shards were recomputed.** Comparing my assignment with the native MIST path
+    (`parse_spectra` -> `process_spec_file` -> `get_output_dict`, the files of the A6a run) on the 803 G-MSG spectra found 104 spectra (13 %) with a different formula on one peak:
+    my merge stored the **rounded** m/z of a 4-decimal key where MIST keeps the first peak's own m/z, which flips ties between isobaric formulas at the 20 ppm threshold (the
+    difference is at most 5e-5 in m/z). After the repair: 802 of 803 spectra identical in formulas, intensities equal to 3e-8; the one remaining spectrum is a float text round-trip
+    of the `.ms` file. The first shards (`subform_old_rounded/`, never used for training) are kept only as evidence. G-HOLD features are rebuilt from the repaired function.

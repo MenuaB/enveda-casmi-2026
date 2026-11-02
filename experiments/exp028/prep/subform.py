@@ -35,11 +35,13 @@ def process_peaks(mz, inten, parentmass: float, max_peaks: int = MAX_PEAKS, inte
     inten = np.asarray(inten, dtype=np.float64)
     if mz.size == 0:
         return None
-    merged: dict = {}
+    merged: dict = {}       # MIST keeps the FIRST peak's own m/z for a 4-decimal key and the maximum intensity (rounding the stored m/z flips ties between isobaric formulas)
     for m, i in zip(mz, inten):
         k = np.round(m, 4)
-        if k not in merged or i > merged[k][1]:
-            merged[k] = (k, i)
+        if k not in merged:
+            merged[k] = [m, i]
+        elif i > merged[k][1]:
+            merged[k][1] = i
     spec = np.array(list(merged.values()), dtype=np.float64)
     spec = spec[spec[:, 0] <= (parentmass + 1)]
     if spec.shape[0] == 0 or spec[:, 1].max() <= 0:
