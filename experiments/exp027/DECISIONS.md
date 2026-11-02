@@ -65,3 +65,18 @@ Every entry is written before the score it concerns is read. Format: date, decis
       and produced credited structures within the budget.
     - Not read from these two numbers: how H_in splits between ranks 2–5 and 6–25 (that is what the cross-encoder's G-R gate measures), and how much of H_out the cross-encoder can reach
       beyond the Mirror order (G-X). Both probes use the public split only; the hidden-split credit may differ.
+
+## 2026-11-02 — Part Q fixture findings (no proxy score exists yet)
+
+12. **CAT2 and ABS hold fewer independent identities than the plan counted.** PLAN §2 Q2/Q3 counted 112 + 112 = 224 CAT2 molecules and 38 + 59 = 97 ABS molecules. Checked by official truth key
+    (`labels.parquet` of SHADOW and BENCH): the 112 SHADOW `pool_coconut` identities are exactly the 112 BENCH `POOL` identities (timsTOF spectra in SHADOW, MassBank Orbitrap spectra in BENCH),
+    and SHADOW `absent` (38) is a subset of BENCH `ABSENT` (59). So CAT2 = **112 independent identities in 224 queries**, ABS = **59 identities in 97 queries**; no identity sits in both sets.
+    Handling, fixed before any proxy number is read: both queries stay in the fixture (different molecule ids, spectra and instruments; no spectra are merged across origins), the fixture carries a
+    `cluster` column (= truth key), and **every bootstrap, paired interval and "n" in Part Q, M and I resamples identities, not queries** (1,000 resamples, seed 27, as the plan). This is the
+    stricter reading of G-R's "95% paired bootstrap interval"; the gate thresholds (+.020, interval above 0; .25 and Mirror + .05) are unchanged, so the power is lower than the plan assumed.
+    `PROXY_PROFILE.md` reports the SHADOW-only (timsTOF, hidden-like instrument) and BENCH-only (Orbitrap) halves of CAT2 separately as well. The builder (`scripts/build_proxy.py`) failed closed on the
+    first run (truth key shared by 150 molecules) and was changed to record the overlap instead of refusing it; the first-run failure message is in the job log.
+13. **NPX rows are the contiguous tail of `train.parquet`** (rows 2,538,424..2,539,607 of 2,539,608), and no other train row has a byte-identical peak list to any NPX spectrum (signature (n_peaks,
+    sum m/z, sum intensity) over rows 0..2,538,423, 0 matches). The filtered mount is therefore `train.parquet[:2,538,424]`: **no later row shifts**, so the row-index hazard of the Q0 note cannot
+    arise for any row-aligned table (the two mounted tables and the v4g arrays keep rows 0..2,538,423 in place; only trailing rows are absent). A0 could still assert a length; the unfiltered-versus-filtered
+    slice run in Q6 settles that empirically (outputs of the non-NPX molecules must be byte-identical).
