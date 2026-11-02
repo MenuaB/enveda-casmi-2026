@@ -166,6 +166,11 @@ def collate(instances, rng=None, n_inbatch=N_INBATCH):
     return {"peaks": peaks, "meta": meta, "smask": smask, "cand": cand, "valid": valid, "keys": [i["key"] for i in instances]}
 
 
+def identity(x):
+    """DataLoader(batch_size=None) would convert numpy arrays to tensors by default; the batch stays numpy until to_device."""
+    return x
+
+
 def to_device(batch, device):
     def t(x, dt=None):
         y = torch.from_numpy(x)

@@ -150,8 +150,9 @@ def main() -> None:
     rng = np.random.default_rng(SEED)
     group_rows = {}
     need = set()
-    for f in wanted:
-        lo, hi = np.searchsorted(rfid, [f, f + 1])
+    ws = np.array(sorted(wanted), dtype=rfid.dtype)          # same dtype as rfid: a mixed-dtype searchsorted copies the 48 M-row array on every call
+    los, his = np.searchsorted(rfid, ws, side="left"), np.searchsorted(rfid, ws, side="right")
+    for f, lo, hi in zip(ws.tolist(), los.tolist(), his.tolist()):
         r = rows[lo:hi]
         c = r[cat[r]]
         nc = r[~cat[r]]

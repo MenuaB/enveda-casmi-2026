@@ -109,7 +109,7 @@ def main() -> None:
     dmodel = DDP(model, device_ids=[local]) if world > 1 else model
 
     stream = DT.TrainStream(store, a.batch, a.seed + 1000 * resumes, rank, world)
-    loader = torch.utils.data.DataLoader(stream, batch_size=None, num_workers=a.workers, prefetch_factor=4, persistent_workers=True)
+    loader = torch.utils.data.DataLoader(stream, batch_size=None, collate_fn=DT.identity, num_workers=a.workers, prefetch_factor=4, persistent_workers=True)
     it = iter(loader)
 
     def lr_at(s):
