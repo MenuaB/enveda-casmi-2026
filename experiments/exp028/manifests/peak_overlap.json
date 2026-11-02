@@ -1,0 +1,30 @@
+{
+ "dropped_by_eval_set": {
+  "cat2abs": 68,
+  "g_abs": 68,
+  "g_hold": 5,
+  "g_msg": 7
+ },
+ "dropped_by_instrument": {
+  "Orbitrap": 7,
+  "QTOF": 1,
+  "timsTOF": 72
+ },
+ "dropped_by_train_src": {
+  "0": 77,
+  "1": 3
+ },
+ "dropped_train_identities": 33,
+ "eval_molecules_affected_by_set": {
+  "cat2abs": 40,
+  "g_abs": 40,
+  "g_hold": 4,
+  "g_msg": 1
+ },
+ "evaluation_spectra_signatures": 5095,
+ "n_peaks_median": 30.0,
+ "rows_dropped_peak_equal": 80,
+ "train_index_final_rows": 1097851,
+ "train_index_final_sha256": "ad8119d92f10c6f764be09bf456d45e1603481a27152a71be614da380d050b46",
+ "train_index_rows_before": 1097931
+}

@@ -1,0 +1,36 @@
+{
+ "all_zero": true,
+ "exclusion_counts": {
+  "ABS": 59,
+  "CAT2": 112,
+  "FRIGID_LIST": 9495,
+  "HOLD_FOLD": 56592,
+  "MSG_TEST": 3289,
+  "MSG_VAL": 3537,
+  "NPX": 267,
+  "NP_EXAMPLES": 267
+ },
+ "exclusions_sha256": "e105281d002023d010e8d5dc8a7452f507d1334b2d226b8c09bef155a76c1d9c",
+ "fixture": {
+  "T1_fires": true,
+  "T2_fires": true,
+  "T3_fires": true
+ },
+ "fixture_fails": true,
+ "train": {
+  "H1_gold_hold_keys_in_index": 0,
+  "M1_gmsg_keys_in_index": 0,
+  "T1_rows_key_in_exclusions": 0,
+  "T1b_rows_shipped_key_in_exclusions": 0,
+  "T2_identities_equal_eval_truth": {
+   "cat2": 0,
+   "g_abs": 0,
+   "g_hold": 0,
+   "g_msg": 0,
+   "g_npx": 0
+  },
+  "T3_spectra_equal_eval_spectrum": 0,
+  "T4_msg_test_or_val_rows_in_index": 0
+ },
+ "train_index_rows": 1097851
+}

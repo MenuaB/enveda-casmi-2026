@@ -81,7 +81,7 @@ def main():
     res: dict = {"exclusions_sha256": sha256(PREP / "exclusions.json"), "exclusion_counts": {n: len(v) for n, v in ex["expanded"].items()}}
 
     if args.stage in ("train", "all"):
-        ti = pd.read_parquet(PREP / "train_index.parquet")
+        ti = pd.read_parquet(PREP / "train_index_final.parquet")   # after the peak-level exclusion (finalize_train_index.py)
         meta = pd.read_parquet(PACKED_META, columns=["spec_id", "shipped_key14"])
         meta = meta[meta.spec_id.str.startswith("train:")]
         meta["row"] = meta.spec_id.str.slice(6).astype(np.int64)
@@ -96,17 +96,22 @@ def main():
         mz = np.load(A15 / "packed_v1/mz.npy", mmap_mode="r")
         it = np.load(A15 / "packed_v1/inten.npy", mmap_mode="r")
         off = np.load(A15 / "packed_v1/off.npy")
-        hits = 0
-        for p in tr.pidx.to_numpy():
-            a, b = off[p], off[p + 1]
-            if sig(mz[a:b], it[a:b]) in sigs:
-                hits += 1
+        msg = pd.read_csv(MSG_TSV, sep="\t", usecols=["mzs", "intensities", "fold"])
+
+        def peak_hits(df):
+            n = 0
+            for src, row, p in zip(df.src.to_numpy(), df.row.to_numpy(), df.pidx.to_numpy()):
+                if src == 0:
+                    a, b = off[p], off[p + 1]
+                    sg = sig(mz[a:b], it[a:b])
+                else:
+                    sg = sig([float(x) for x in msg.mzs.iat[row].split(",")], [float(x) for x in msg.intensities.iat[row].split(",")])
+                n += sg in sigs
+            return n
+
+        hits = peak_hits(ti)
         mt = ti[ti.src == 1]
         if len(mt):
-            msg = pd.read_csv(MSG_TSV, sep="\t", usecols=["mzs", "intensities", "fold"])
-            for r in mt.row.to_numpy():
-                if sig([float(x) for x in msg.mzs.iat[r].split(",")], [float(x) for x in msg.intensities.iat[r].split(",")]) in sigs:
-                    hits += 1
             res["train"]["T4_msg_test_or_val_rows_in_index"] = int(msg.fold.iloc[mt.row.to_numpy()].isin(["test", "val"]).sum())
         res["train"]["T3_spectra_equal_eval_spectrum"] = hits
         res["train"]["H1_gold_hold_keys_in_index"] = len(truths["g_hold"] & set(ti.key))
@@ -116,6 +121,10 @@ def main():
         bad = pd.concat([ti, ti.iloc[[0]].assign(key=fk)], ignore_index=True)
         fx = t_checks(bad, E_all, truths, None)
         res["fixture"] = {"T1_fires": fx["T1_rows_key_in_exclusions"] > 0, "T2_fires": fx["T2_identities_equal_eval_truth"]["g_npx"] > 0}
+        ov = pd.read_parquet(PREP / "peak_overlap.parquet")
+        first = pd.read_parquet(PREP / "train_index.parquet").iloc[[int(ov.shard_pos.iloc[0])]] if len(ov) else None
+        if first is not None:
+            res["fixture"]["T3_fires"] = peak_hits(first) > 0
 
     if args.stage in ("corpus", "all") and (D28 / "corpus/corpus.parquet").exists():
         c = pd.read_parquet(D28 / "corpus/corpus.parquet", columns=["key", "plain_key"])

@@ -80,6 +80,8 @@ def main():
     st = pd.read_parquet(STRUCTS, columns=["key", "smiles", "formula", "mass", "fold_scaffold", "n_frag"]).drop_duplicates("key")
     smis = set(lab.truth_smiles) | set(msg[msg.fold.isin(["test", "val"])].smiles) | set(st[st.fold_scaffold == 0].smiles)
     for s in smis:
+        if not isinstance(s, str):
+            continue
         m = Chem.MolFromSmiles(s)
         if m is not None:
             plain_ex.add(Chem.MolToInchiKey(m)[:14])

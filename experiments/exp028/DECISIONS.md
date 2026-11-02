@@ -62,3 +62,19 @@ entries 1–8.
    QTOF 4,429 + 1,058, other classes the rest), so the encoder does see water-loss precursors, just not on the hidden
    instrument. The reach by adduct group is reported; no gate or threshold changes. Train rows' shipped and harmonised
    adducts agree.
+
+## 2026-11-02 — Part A findings and repairs (no EXP028 score exists)
+
+9. **Peak-level exclusion added to the training index (repair of one failure mode found by the file-based check).** The first run of
+   `prep/check_leakage.py` read T1 / T2 / T4 / H1 / M1 = 0 and the fixture fired, but **T3 (training spectra whose cleaned, scale-free peak signature equals an
+   evaluation spectrum's) read 80**: training rows that are the same spectrum as an evaluation query but carry a **different structure label**, so identity
+   exclusion cannot see them. Traced one case: G-ABS spectrum `s_4de4b495` (`[M+NH4]+`, precursor 320.23396, CE 20,40,60, truth C18H26N2O2) is the same 549 peaks
+   as four train.parquet rows of library `enveda-180` labelled `[M+H]+` C18H29N3O2 (truth formula + NH3: the same precursor mass read under another adduct
+   hypothesis). Repair (`prep/finalize_train_index.py`): every training row whose signature equals an evaluation spectrum (G-ABS, G-NPX, G-MSG, G-HOLD and the whole
+   EXP027 CAT2 / ABS fixture) is removed; `train_index_final.parquet` is the index used by training; `shard_pos` maps its rows to the subformula shards.
+   Result (`manifests/peak_overlap.json`): **80 of 1,097,931 rows dropped** (68 for G-ABS, i.e. 40 of the 97 G-ABS query molecules have at least one spectrum
+   duplicated in train.parquet under another structure; 5 G-HOLD; 7 G-MSG), 33 training identities involved, 72 of the 80 timsTOF. The check is re-read on the
+   final index and must read 0 for every item, with a T3 fixture added. Note for the record, not for EXP028 to act on: EXP027's `proxy_leakage.json` T2 reports
+   0 peak-list matches for CAT2 / ABS in train.parquet because it compares the m/z and intensity lists exactly; the two copies of the spectrum above differ by at most
+   5e-5 in m/z and 5e-8 in relative intensity (float32 rounding between the releases), so an exact comparison misses them while a rounded signature finds them. A0's
+   spectral library, built from the mounted train.parquet, holds these 68 G-ABS spectra under the other structure (library similarity ~1.0 against a different molecule).
