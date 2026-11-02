@@ -5,7 +5,7 @@ universe index (row i here is row i of universe.parquet):
   hard : the H_MAX nearest (Morgan-count Tanimoto, truth and its key twins removed) among the catalogue-tier same-formula structures (EXP026 tier CAT = COCONUT | LOTUS / NPAtlas |
          pipeline pool | train library | ChEBI / LIPID MAPS; eligible flag only) and a random eligible sample of 3 x R_MAX same-formula structures (fills formulas with a small catalogue set)
   rand : up to R_MAX of that random sample that are not in `hard`
-Spectral twins are added by prep_twins.py. The global `has_spectra` column is never used. Exclusions (never a truth, never a negative): the 250 NPX identities and every structure of
+Spectral twins are added by prep_twins.py. The global `has_spectra` column is never used. Exclusions (never a truth; NEGATIVES WERE NOT FILTERED, see DECISIONS 24 and make_clean_inputs.py, which removes them): the 250 NPX identities and every structure of
 their harness twin component, and the CAT2 / ABS identities (the latter are absent from train anyway).
 
     prep_pools.py --out DIR [--limit N] [--workers 8]       -> DIR/pools.parquet, DIR/cand_smiles.parquet, DIR/pools_manifest.json

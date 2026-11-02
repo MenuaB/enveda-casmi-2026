@@ -161,3 +161,23 @@ Every entry is written before the score it concerns is read. Format: date, decis
     **0 of 97 ABS (0.000, as designed)** and 243 of 250 NPX (.972). So G-X's condition (truth in the CAT set; decision 17) selects every CAT2 query and the ≥ .25 retrieval floor is not the discriminating part: the CAT2 sets are small
     (median 5 structures, 36% of them ≤ 3, 90th percentile 104, max 300; 10% are a single structure), so the discriminating part is the matcher-over-Mirror margin (≥ +.05), most of which will come from the 64% of molecules with more
     than 3 structures. NPX sets are large (median 46, 90th percentile 170). Nothing about the gates changes; the small-set share is carried into the report as a reason the G-X margin, not its level, is the test.
+
+## 2026-11-02 — Exclusion defect found by the manifest's leakage check (before any matcher score on the proxy sets)
+
+24. **The pool and decoy inputs of M-A / M-B contain proxy identities as NEGATIVES; the four runs are re-run on cleaned inputs.** `matcher/build_manifest.py` recomputes the leakage check from the files (not from the prep scripts' claims) and failed:
+    - `pools.parquet` (prep_pools applies the exclusion set to the truths only; the docstring's "never a negative" was not true for the pool lists): 214 excluded identities (196 NPX, 18 CAT2, 0 ABS) are in the hard-negative lists of
+      1,183 of 273,256 pools (1,297 slots, none in the random lists). `matcher/leak_probe.py`, job 372982.
+    - `cat/cat_table.parquet` (the decoy table of the hypothesis-formula decoys, `Store.decoys`): 360 excluded identities (248 NPX, 112 CAT2, 0 ABS) among its 755,878 structures, drawable as decoys for any spectrum whose
+      alternative-adduct mass matches. `matcher/leak_probe_decoys.py`, job 372984.
+    - Nothing else: pool truths, twin lists, twin truths and the identities with a trained spectrum (271,233) contain 0 excluded identities; spectra of excluded identities were never trained on.
+    The contamination is negatives-only (a proxy structure appears with label 0 against another structure's spectrum; it never appears as anyone's truth and its own spectrum is never seen), so it can only bias against the
+    proxy truths, not towards them. It is still a breach of the exclusion rule the gates rest on, and its size is not something to argue about when four clean runs cost ≈ 20 H100-hours of a 110-hour budget with weeks of slack.
+    Action: (a) M-B2 and M-B-NT (372973, 372974; 15 minutes of training) are cancelled, directories kept as `*_cancelled_dirty_pools`; (b) `matcher/make_clean_inputs.py` writes `pools_clean` (excluded rows dropped from every hard / rand
+    list, order kept, `cand_smiles.parquet` linked unchanged) and `cat_clean` (excluded structures dropped from the decoy table, mass order kept) with a manifest that recomputes the counts on the new files (must be 0);
+    (c) the four runs are re-run with `--pools pools_clean --cat cat_clean` and otherwise the same arguments (seeds 27 / 27 / 28 / 27 + `--no-twins`) as `ma_c27`, `mb_c27`, `mb_c28`, `mb_c27_notwins`;
+    (d) the finished / running dirty runs (`ma_s27`, `mb_s27`) are kept as evidence and are **not eligible for G-R / G-X**; they are used only to say how much the clean inputs moved fold-0 validation;
+    (e) `build_manifest.py` checks the pools and the decoy table each run actually used (from its train_manifest args), so a run on dirty inputs fails the manifest. The `prep_pools.py` docstring gets a pointer to this decision.
+    Selection of the checkpoint for the gates is unchanged (decision 22), now among the clean runs: M-B-clean's best-validation checkpoint unless M-B2-clean / M-B-NT-clean beats it by .02 on validation; M-A-clean is the comparison.
+    Done: `make_clean_inputs.py` (job 372985, 22 s): `pools_clean` (1,297 hard slots removed in 1,183 pools, 0 random slots) and `cat_clean` (360 of 755,878 decoy structures removed), counts on the written files 0 and the decoy table still
+    mass-sorted; sha256 in `pools_clean/pools_clean_manifest.json`. Relaunched at 2026-11-02: `mb_c27` (372986), `mb_c28` (372987, seed 28), `mb_c27_notwins` (372988); `ma_c27` follows when the dirty `mb_s27` (372881, at step 97500 of 120000)
+    ends, to keep four of mine on the partition. Same arguments as before apart from `--pools` / `--cat`.
