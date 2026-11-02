@@ -148,3 +148,11 @@ Every entry is written before the score it concerns is read. Format: date, decis
     - CAT2's MRR (.776) is far above the public .477 because it is the pool-covered, library-weak, core-adduct class only; the headroom a reorder can use is the 14% of queries not at rank 1 (at most +.224).
       Arm R is conditional on the truth being in A0's 25 (true for every CAT2 query by construction, so Arm R's measured gain is an upper bound for the hidden rows where it is not); Arm X is the part that can add rows.
     - SHADOW (timsTOF, hidden-like instrument) and BENCH (Orbitrap) halves agree within the interval, so the instrument mismatch does not move the profile.
+
+## 2026-11-02 — Part M follow-up runs (written before they start; fold-0 validation only, no proxy number has been read)
+
+22. **"The better" of M-A / M-B is M-B, chosen on fold-0 validation alone.** At ~4 h, M-B (372881) validation score is .51–.54 over steps 68000–88000 (best .5368, step 76000); M-A (372880) peaked at .4164 (step 60000) and then
+    fell to .30–.33, with 5 of its 6 patience evaluations used. Validation is noisy (±.05 between evaluations at 1500 instances), so the choice rests on the gap (.12 in the best score), not on any single evaluation.
+    The two follow-up runs use M-B's arguments unchanged (lr 3e-4, warmup 1500, batch 16, backbone lr factor .1, workers 7) and differ in one thing each: **M-B2** `--seed 28` (seed repeat); **M-B-NT** `--seed 27 --no-twins`
+    (twin-negatives-off ablation). That makes four matcher runs in all, as planned (M-A, M-B, repeat, ablation). Both go on one H100 each; together with M-A and M-B that is four of mine on the `research` partition
+    (cap 4). Which checkpoint goes to G-R / G-X is decided on fold-0 validation score only, before the proxy sets are scored: the best-validation checkpoint of M-B unless M-B2 / M-B-NT beats it by .02 on validation.

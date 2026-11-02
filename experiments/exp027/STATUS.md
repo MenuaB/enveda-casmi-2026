@@ -33,6 +33,11 @@
   `matcher/runs/ma_s27_nan_diverged`, no number read (DECISIONS 18). Fixed before relaunch (4a4ac25): fail-closed MRR, non-finite step guard with batch dump, finiteness checks before checkpoints; guard smoke 372839
   queued, then M-A is relaunched with the same hyper-parameters. Part F: MIRROR-W2 notebooks (weight 2 and weight 0) built by the agent on branch `exp/027-partf`, merged here; weight-0 output byte-identical to
   EXP026 `ncm48`, weight 2 changes 18 of 48 rows (all Mirror-eligible), tests 30 pass (re-verified by the lead); `partF/REPORT_F.md`. Nothing uploaded or submitted. Q4 NPX run finished (372763), CAT2+ABS (372764) running.
+- **2026-11-02 (later) Cause of the NaNs found; Q5 passed; M-A and M-B retrained.** The relaunched runs aborted on the 50-skip limit: finite loss, NaN gradients from PyTorch's default cuDNN SDPA
+  backward in bf16 on masked candidate-side batches (finite on CPU, fp32, EFFICIENT_ATTENTION, MATH). Fix de10db4 pins EFFICIENT_ATTENTION on CUDA; all 10 dumped batches replay clean (DECISIONS 20).
+  Q5: CAT2 profile accepted as hidden-like, rank-1 share of credit .858, weak-band share .978, headroom .110, parity with the official scorer exact (DECISIONS 21). M-A (372880) and M-B (372881) restarted
+  from scratch, 0 skipped steps at ~4 h; fold-0 validation is noisy (±.05 between evaluations): M-A best .416 at step 60000 then .30-.33, M-B .51-.54 at steps 68000-88000. Nothing submitted. CAT-set jobs
+  (372911 CAT2+ABS, 372912 NPX) finished; the profile re-run with them adds the truth-in-CAT-set rates.
 - Open for the user: (1) Kaggle account verification (6 h / week GPU quota vs the standard 30 h); (2) the clean-base trigger from EXP026 (unchanged);
   (3) final picks when the arms are read.
 - Next: Part Q (proxy manifest, CAT2/ABS/NPX fixtures, the two local A0 runs), Part F (MIRROR-W2) in parallel, then Part M.
