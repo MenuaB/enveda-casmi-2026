@@ -92,3 +92,24 @@ Every entry is written before the score it concerns is read. Format: date, decis
     Q4 jobs (`research`, `--gres=gpu:h100:1`, `--mem=29G`, the plan's cap): 372763 NPX (filtered train mount), 372764 CAT2∪ABS, A0 notebook `exp025_a0.ipynb` sha256 7a31ec7c…, `--force-full`, `EXP025_DUMP=1`.
     The NPX run is also the empirical test of whether A0 tolerates the shorter train (it asserts nothing, or it fails closed in the log); the byte-identical-slice test is not run because the tail-only removal
     makes row misalignment impossible by construction and the run's own completion with 250 / 250 molecules scored is the evidence.
+
+## 2026-11-02 — Part M readings and deviations (written before any matcher number exists)
+
+15. **Matcher v1 construction** (`experiments/exp027/matcher/`; committed before training). Deviations from PLAN §3 M1–M3, each a reduction or a stand-in, none changes a gate:
+    - **Spectra source = train.parquet only.** MassSpecGym is not used in v1 (extra identities are few and it adds a second identity / leakage surface); recorded as a deviation from M1. A v2 with MassSpecGym is
+      allowed only if M-A / M-B both train cleanly and time remains; it would be a new run, not a change to these.
+    - **Hard negatives** = the nearest (Morgan-count Tanimoto) among the catalogue-tier same-formula structures (EXP026 tier CAT, eligible flag only) *and* a random eligible same-formula sample of 192
+      (the union fills formulas with a small catalogue set; in the pilot 49% of truths had < 31 CAT neighbours). Training draws 31 of the nearest 48; validation takes the 31 nearest (fixed).
+    - **Spectral twins** = pairs of different identities (official key, harness key twins excluded), same neutral formula and adduct, cosine >= .99 on sqrt-intensity spectra binned at 0.02 Da
+      (`prep_twins.py`; 65,887 pairs, 30,053 structures with >= 1 twin in the full run); up to 8 per instance. `--no-twins` is the ablation.
+    - **Hypothesis-formula instances (30%)**: the EXP020 formula model is not re-run over the 2.5 M training spectra. Stand-in: 24 negatives are decoys of other formulas, drawn from CAT structures within 10 ppm
+      of the neutral mass implied by one of the instance's spectra under an alternative same-polarity adduct (the hypothesis space of a wrong adduct call). The retrieval evaluation (G-X) uses the real
+      EXP026 stage sets (k <= 3 hypotheses), not this stand-in.
+    - **Per-pair parameter budget**: candidate encoder + 4 cross blocks + head = 11.6 M; whole model 18.8 M (spectrum encoder 4 layers, d 384, amortised over candidates). In-batch negatives: 4 truths of other
+      instances per instance. Spectrum tokens: top 64 peaks per spectrum, <= 8 spectra (520 tokens). M-B (DreaMS init) is implemented separately if M-A trains.
+    - **Early stopping** on fold-0 validation only (identity-disjoint: fold-0 structures' spectra never trained on; they remain valid negatives as structures): the mean of validation MRR on the clean 64-list set and the
+      hypothesis-formula set, 1,500 instances each (fixed seed). The proxy is not read by any training script (the exclusion keys are removed from truths, pools, twins and spectra lists).
+16. **Evaluation set definitions fixed before any matcher score.** G-R: A0's own submission rows per CAT2 query (25 SMILES); F(w) = reciprocal-rank fusion of A0's order and the matcher's order over those 25
+    (score 1/(60 + rank_A0) + w/(60 + rank_matcher), w in {.5, 1, 2}), w chosen once on CAT2 by the larger mean, ties to the smaller w, and recorded; ΔMRR is F(w) minus A0 with the identity-cluster
+    bootstrap (decision 12). G-X: the matcher's order over (the stage's preselected CAT set, <= 300, k <= 3 hypotheses) ∪ A0's 25 against the Mirror order of the same set (EXP026 scorer) on the CAT2
+    queries that have a Mirror-trained adduct spectrum; "truth in the CAT set" is the denominator the gate names, and both MRR@25 values are also reported over all CAT2 queries.
