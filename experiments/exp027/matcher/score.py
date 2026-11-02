@@ -27,10 +27,16 @@ def pick_spectra(spectra, max_spec=FT.MAX_SPEC):
 
 
 class Scorer:
-    def __init__(self, ckpt: str | Path, device="cuda"):
+    def __init__(self, ckpt: str | Path, device="cuda", dreams_ckpt=None):
         ck = torch.load(ckpt, map_location="cpu", weights_only=False)
         a = ck["args"]
-        self.model = Matcher(spec_layers=a.get("spec_layers", 4)).to(device).eval()
+        backbone = None
+        if a.get("spec_init") == "dreams":
+            sys.path.insert(0, str(DT.REPO))
+            from experiments.exp016.arm_b.judge import load_ssl_backbone
+            backbone = load_ssl_backbone(dreams_ckpt or "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/dreams/ssl_model.ckpt")
+        self.model = Matcher(spec_layers=a.get("spec_layers", 4), backbone=backbone).to(device).eval()
+        self.dreams = backbone is not None
         self.model.load_state_dict(ck["model"])
         self.device, self.step = torch.device(device), ck.get("step")
 
@@ -40,15 +46,15 @@ class Scorer:
         for s in pick_spectra(spectra):
             r = FT.spectrum_arrays(s["mz"], s["it"], s["prec"], s["adduct"], 1 if s["positive"] else -1, s.get("instrument", "other"), s.get("ce_ev"))
             if r is not None:
-                sp.append((r[0], r[1]))
+                sp.append((r[0], r[1], FT.dreams_tensor(s["mz"], s["it"], s["prec"]) if self.dreams else None))
         out = np.full(len(smiles), -np.inf, np.float32)
         if not sp:
             return out
         peaks = np.zeros((1, len(sp), FT.MAX_PEAKS, 4), np.float32)
         meta = np.zeros((1, len(sp), 8), np.float32)
-        for i, (pk, mt) in enumerate(sp):
+        for i, (pk, mt, _d) in enumerate(sp):
             peaks[0, i], meta[0, i] = pk, mt
-        base = {"peaks": peaks, "meta": meta, "smask": np.ones((1, len(sp)), bool)}
+        base = {"peaks": peaks, "meta": meta, "smask": np.ones((1, len(sp)), bool), "dspec": np.stack([x[2] for x in sp])[None] if self.dreams else None}
         first = True
         for lo in range(0, len(smiles), chunk):
             items = [DT.cand_arrays(x) for x in smiles[lo:lo + chunk]]

@@ -45,8 +45,8 @@ def stable_rng(*parts) -> np.random.Generator:
 class Store:
     """Everything the sampler needs, loaded once per process (workers fork it)."""
 
-    def __init__(self, pools_dir: Path, twins_dir: Path | None, cat_dir: Path | None, seed: int = 27):
-        self.seed = seed
+    def __init__(self, pools_dir: Path, twins_dir: Path | None, cat_dir: Path | None, seed: int = 27, dreams: bool = False):
+        self.seed, self.dreams = seed, dreams
         self.pools = pd.read_parquet(pools_dir / "pools.parquet").set_index("key")
         cs = pd.read_parquet(pools_dir / "cand_smiles.parquet")
         self.row_smiles = dict(zip(cs.row.tolist(), cs.smiles.tolist()))
@@ -87,7 +87,8 @@ class Store:
             mz, it = self.packed.peaks(r)
             sp = FT.spectrum_arrays(mz, it, self.m_pmz[r], self.m_adduct[r], int(self.m_pol[r]), self.m_inst[r], self.m_ce[r])
             if sp is not None:
-                out.append((sp[0], sp[1], self.m_adduct[r], int(self.m_pol[r]), float(self.m_pmz[r])))
+                out.append((sp[0], sp[1], self.m_adduct[r], int(self.m_pol[r]), float(self.m_pmz[r]),
+                            FT.dreams_tensor(mz, it, self.m_pmz[r]) if self.dreams else None))
         return out
 
     def decoys(self, specs, truth_formula, rng, n):
@@ -95,7 +96,7 @@ class Store:
             return []
         mass, formula, smiles = self.cat
         found = []
-        for _, _, adduct, pol, pmz in specs[:3]:
+        for _, _, adduct, pol, pmz, _d in specs[:3]:
             for alt in SAME_POL[1 if pol > 0 else -1]:
                 if alt == adduct:
                     continue
@@ -147,9 +148,12 @@ def collate(instances, rng=None, n_inbatch=N_INBATCH):
     peaks = np.zeros((B, S, FT.MAX_PEAKS, 4), np.float32)
     meta = np.zeros((B, S, 8), np.float32)
     smask = np.zeros((B, S), bool)
+    dspec = np.zeros((B, S, 61, 2), np.float32) if instances[0]["specs"][0][5] is not None else None
     for b, ins in enumerate(instances):
-        for s, (pk, mt, *_ ) in enumerate(ins["specs"][:S]):
+        for s, (pk, mt, *rest) in enumerate(ins["specs"][:S]):
             peaks[b, s], meta[b, s], smask[b, s] = pk, mt, True
+            if dspec is not None:
+                dspec[b, s] = rest[3]
     items, valid = [], np.zeros((B, C), bool)
     for b, ins in enumerate(instances):
         row = [cand_arrays(s) for s in ins["cands"][:N_CAND]]
@@ -163,7 +167,7 @@ def collate(instances, rng=None, n_inbatch=N_INBATCH):
         if not valid[b, 0]:
             raise ValueError(f"truth {instances[b]['key']} does not featurise")
     cand = FT.collate_candidates(items)
-    return {"peaks": peaks, "meta": meta, "smask": smask, "cand": cand, "valid": valid, "keys": [i["key"] for i in instances]}
+    return {"peaks": peaks, "meta": meta, "smask": smask, "cand": cand, "valid": valid, "keys": [i["key"] for i in instances], "dspec": dspec}
 
 
 def identity(x):
@@ -176,7 +180,7 @@ def to_device(batch, device):
         y = torch.from_numpy(x)
         return (y.to(dt) if dt is not None else y).to(device, non_blocking=True)
     c = batch["cand"]
-    return {"peaks": t(batch["peaks"]), "meta": t(batch["meta"]), "smask": t(batch["smask"]), "valid": t(batch["valid"]),
+    return {"peaks": t(batch["peaks"]), "meta": t(batch["meta"]), "smask": t(batch["smask"]), "valid": t(batch["valid"]), "dspec": t(batch["dspec"]) if batch.get("dspec") is not None else None,
             "cand": {"atom": t(c["atom"]), "amask": t(c["amask"]), "src": t(c["src"]), "dst": t(c["dst"]), "bond": t(c["bond"]), "formula": t(c["formula"]),
                      "mass": t(c["mass"], torch.float64), "fp": t(c["fp"])}}
 

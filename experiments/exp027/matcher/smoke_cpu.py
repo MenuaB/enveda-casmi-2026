@@ -16,7 +16,9 @@ pools = Path(sys.argv[1]) if len(sys.argv) > 1 else D / "pools_pilot"
 twins = Path(sys.argv[2]) if len(sys.argv) > 2 else D / "twins_pilot"
 cat = Path(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "none" else None
 t0 = time.time()
-store = DT.Store(pools, twins, cat)
+import os
+DREAMS = os.environ.get("SMOKE_DREAMS") == "1"
+store = DT.Store(pools, twins, cat, dreams=DREAMS)
 print("store", f"{time.time() - t0:.0f}s", "truths with spectra", len(store.keys(False)), "val", len(store.keys(True)), flush=True)
 rng = np.random.default_rng(0)
 keys = store.keys(False)
@@ -31,7 +33,11 @@ for k in keys[:40]:
 print("8 instances", f"{time.time() - t1:.2f}s", "cands", [len(i["cands"]) for i in ins], "specs", [len(i["specs"]) for i in ins], flush=True)
 b = DT.collate(ins)
 print("collate", f"{time.time() - t1:.2f}s", {k: (v.shape if hasattr(v, "shape") else None) for k, v in b.items() if k not in ("cand", "keys")}, "atoms", b["cand"]["atom"].shape, flush=True)
-model = Matcher(d=384, heads=6, spec_layers=4, blocks=4, gnn_layers=6)
+backbone = None
+if DREAMS:
+    from experiments.exp016.arm_b.judge import load_ssl_backbone
+    backbone = load_ssl_backbone('/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/dreams/ssl_model.ckpt')
+model = Matcher(d=384, heads=6, spec_layers=4, blocks=4, gnn_layers=6, backbone=backbone)
 print("params total %.1fM per-pair %.1fM" % (sum(p.numel() for p in model.parameters()) / 1e6, model.n_pair_params() / 1e6))
 tb = DT.to_device(b, torch.device("cpu"))
 t2 = time.time()

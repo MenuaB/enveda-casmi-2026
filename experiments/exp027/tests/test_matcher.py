@@ -75,3 +75,10 @@ def test_model_forward_backward_tiny():
     assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
     batch["valid"][0, 3] = False
     assert torch.isinf(model(batch)[0, 3])
+
+
+def test_dreams_tensor_format():
+    t = FT.dreams_tensor([100.0, 150.0, 1200.0], [1.0, 0.5, 0.9], 301.0)
+    assert t.shape == (61, 2) and t[0, 0] == 301.0 and abs(t[0, 1] - 1.1) < 1e-6
+    assert t[1, 0] == 100.0 and t[2, 0] == 150.0 and t[3, 0] == 0.0        # the 1200 peak is dropped, as in the Judge's tensor
+    assert abs(t[1, 1] - 1.0) < 1e-6 and abs(t[2, 1] - 0.5) < 1e-6

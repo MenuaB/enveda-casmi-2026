@@ -71,8 +71,8 @@ class SpecEncoder(nn.Module):
         self.layers = nn.ModuleList(Block(d, heads) for _ in range(layers))
         self.ln = nn.LayerNorm(d)
 
-    def forward(self, peaks, meta, smask):
-        """peaks (B, S, P, 4), meta (B, S, 8), smask (B, S) -> tokens (B, S*(P+1), d), mask (B, S*(P+1))."""
+    def forward(self, peaks, meta, smask, dspec=None):
+        """peaks (B, S, P, 4), meta (B, S, 8), smask (B, S) -> tokens (B, S*(P+1), d), mask (B, S*(P+1)). dspec is only used by DreamsSpecEncoder."""
         B, S, P, _ = peaks.shape
         pt = self.peak(torch.cat([self.fm(peaks[..., 0]), self.fm(peaks[..., 1]), peaks[..., 2:3], peaks[..., 3:4]], -1))
         m = meta.clone()
@@ -84,6 +84,32 @@ class SpecEncoder(nn.Module):
         for l in self.layers:
             tok = l(tok, valid)
         return self.ln(tok), valid
+
+
+class DreamsSpecEncoder(nn.Module):
+    """M-B: per spectrum the DreaMS SSL encoder (95.5 M parameters, EXP016 checkpoint, MIT code) gives 61 tokens of 1024 (precursor token first), projected to d; the same meta token as SpecEncoder
+    is prepended, spectrum-index embedding added. No further self-attention layers: the cross-attention blocks read these tokens."""
+    def __init__(self, backbone, d=384, n_freq=16):
+        super().__init__()
+        self.d, self.backbone = d, backbone
+        self.proj, self.ln = nn.Linear(1024, d), nn.LayerNorm(d)
+        self.adduct, self.inst, self.meta, self.sidx = nn.Embedding(24, d), nn.Embedding(8, d), nn.Linear(6, d), nn.Embedding(8, d)
+
+    def forward(self, peaks, meta, smask, dspec):
+        B, S, T, _ = dspec.shape
+        flat = dspec.reshape(B * S, T, 2)
+        valid_s = smask.reshape(-1)
+        tok = torch.zeros(B * S, T, 1024, device=dspec.device, dtype=torch.float32)
+        if valid_s.any():
+            tok[valid_s] = self.backbone(flat[valid_s]).float()
+        pt = self.proj(tok).reshape(B, S, T, self.d)
+        m = meta
+        mt = (self.adduct(m[..., 0].long().clamp(0, 23)) + self.inst(m[..., 2].long().clamp(0, 7))
+              + self.meta(torch.stack([m[..., 1], m[..., 3], m[..., 4], m[..., 5], m[..., 6], m[..., 7]], -1)))
+        x = torch.cat([mt.unsqueeze(2), pt], 2) + self.sidx(torch.arange(S, device=dspec.device)).view(1, S, 1, -1)
+        peak_valid = torch.cat([torch.ones(B, S, 1, dtype=torch.bool, device=dspec.device), dspec[..., 1:, 1] > 0], 2)
+        valid = torch.cat([smask.unsqueeze(2), peak_valid & smask.unsqueeze(2)], 2)
+        return self.ln(x.reshape(B, S * (T + 1), self.d)), valid.reshape(B, S * (T + 1))
 
 
 class CandEncoder(nn.Module):
@@ -144,9 +170,10 @@ def ppm_features(cand_mass, neutral, smask):
 
 
 class Matcher(nn.Module):
-    def __init__(self, d=384, heads=6, spec_layers=4, blocks=4, gnn_layers=6):
+    def __init__(self, d=384, heads=6, spec_layers=4, blocks=4, gnn_layers=6, backbone=None):
         super().__init__()
-        self.spec = SpecEncoder(d, spec_layers, heads)
+        self.spec = SpecEncoder(d, spec_layers, heads) if backbone is None else DreamsSpecEncoder(backbone, d)
+        self.use_dspec = backbone is not None
         self.cand = CandEncoder(d, 256, gnn_layers)
         self.blocks = nn.ModuleList(Block(d, heads, cross=True) for _ in range(blocks))
         self.head = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 1))
@@ -156,7 +183,7 @@ class Matcher(nn.Module):
         return sum(p.numel() for m in (self.cand, self.blocks, self.head) for p in m.parameters())
 
     def encode_spec(self, batch):
-        return self.spec(batch["peaks"], batch["meta"], batch["smask"])
+        return self.spec(batch["peaks"], batch["meta"], batch["smask"], batch.get("dspec"))
 
     def score_with_mem(self, batch, mem, mmask):
         """batch: peaks/meta/smask (B,S,...) + cand dict (N=B*C) + valid (B,C); mem, mmask from encode_spec. -> scores (B, C), invalid = -inf."""

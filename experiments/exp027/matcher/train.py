@@ -25,6 +25,9 @@ import data as DT  # noqa: E402
 from model import Matcher, listwise_loss  # noqa: E402
 
 
+DREAMS_CKPT = "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_016/models/dreams/ssl_model.ckpt"
+
+
 def sha256(p: Path) -> str:
     h = hashlib.sha256()
     with p.open("rb") as f:
@@ -72,6 +75,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--spec-layers", type=int, default=4)
     ap.add_argument("--spec-init", default="none", choices=["none", "dreams"])
+    ap.add_argument("--backbone-lr", type=float, default=0.1, help="learning-rate factor of the DreaMS backbone (M-B)")
     a = ap.parse_args()
 
     rank, world = int(os.environ.get("RANK", 0)), int(os.environ.get("WORLD_SIZE", 1))
@@ -84,19 +88,25 @@ def main() -> None:
     torch.manual_seed(a.seed + rank)
     t_start = time.time()
 
-    store = DT.Store(a.pools, None if a.no_twins else a.twins, a.cat, a.seed)
+    store = DT.Store(a.pools, None if a.no_twins else a.twins, a.cat, a.seed, dreams=(a.spec_init == "dreams"))
     val = {}
     if rank == 0:
         val = {"val_clean": DT.validation_set(store, a.val_n, hyp=False, seed=a.seed), "val_hyp": DT.validation_set(store, a.val_n, hyp=True, seed=a.seed)}
         print("validation instances", {k: len(v) for k, v in val.items()}, flush=True)
 
-    model = Matcher(spec_layers=a.spec_layers).to(device)
+    backbone = None
     if a.spec_init == "dreams":
-        raise SystemExit("M-B (DreaMS init) is wired in by dreams_init.py; not available in this entry point yet")
+        sys.path.insert(0, str(DT.REPO))
+        from experiments.exp016.arm_b.judge import load_ssl_backbone
+        backbone = load_ssl_backbone(DREAMS_CKPT)
+    model = Matcher(spec_layers=a.spec_layers, backbone=backbone).to(device)
     n_total, n_pair = sum(p.numel() for p in model.parameters()), model.n_pair_params()
     if rank == 0:
         print(f"params total {n_total / 1e6:.1f}M, per-pair {n_pair / 1e6:.1f}M", flush=True)
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, betas=(0.9, 0.98), weight_decay=0.01)
+    bb = [p for n, p in model.named_parameters() if n.startswith("spec.backbone.")]
+    rest = [p for n, p in model.named_parameters() if not n.startswith("spec.backbone.")]
+    groups = [{"params": rest, "lr_scale": 1.0}] + ([{"params": bb, "lr_scale": a.backbone_lr} ] if bb else [])
+    opt = torch.optim.AdamW(groups, lr=a.lr, betas=(0.9, 0.98), weight_decay=0.01)
     step, best, bad, resumes = 0, -1.0, 0, 0
     last = a.out / "last.pt"
     if last.exists():
@@ -126,7 +136,7 @@ def main() -> None:
     while step < a.total_steps and not stop:
         b = DT.to_device(next(it), device)
         for g in opt.param_groups:
-            g["lr"] = lr_at(step)
+            g["lr"] = lr_at(step) * g.get("lr_scale", 1.0)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             s = dmodel(b)
         loss, mrr, top1 = listwise_loss(s)

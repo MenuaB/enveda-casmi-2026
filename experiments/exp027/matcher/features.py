@@ -129,3 +129,27 @@ def collate_candidates(items, device=None):
             bf.append(it["bond"])
     return {"atom": atom, "amask": amask, "src": np.concatenate(src) if src else np.zeros(0, np.int64), "dst": np.concatenate(dst) if dst else np.zeros(0, np.int64),
             "bond": np.concatenate(bf).astype(np.int64) if bf else np.zeros((0, 3), np.int64), "formula": formula, "mass": mass, "fp": fp, "valid": valid}
+
+
+def dreams_tensor(mz, inten, precursor_mz, n_peaks=60):
+    """(n_peaks + 1, 2) float32 in DreaMS's input format: row 0 = (precursor m/z, 1.1), then the n_peaks most intense peaks sorted by m/z with intensity / max. Same logic as
+    experiments/exp016/arm_b/judge.py::spectrum_tensor (peaks above m/z 1000 are dropped, as there)."""
+    mz = np.asarray(mz, dtype=np.float32)
+    inten = np.asarray(inten, dtype=np.float32)
+    keep = np.isfinite(mz) & np.isfinite(inten) & (mz > 0) & (mz <= 1000) & (inten > 0)
+    mz, inten = mz[keep], inten[keep]
+    if len(mz) > n_peaks:
+        take = np.argpartition(inten, -n_peaks)[-n_peaks:]
+        mz, inten = mz[take], inten[take]
+    order = np.argsort(mz)
+    mz, inten = mz[order], inten[order]
+    if len(inten):
+        inten = inten / max(float(inten.max()), 1e-12)
+    precursor_mz = float(precursor_mz)
+    if not np.isfinite(precursor_mz) or precursor_mz <= 0:
+        precursor_mz = float(mz.max()) if len(mz) else 1.0
+    out = np.zeros((n_peaks + 1, 2), dtype=np.float32)
+    out[0] = (min(precursor_mz, 1000.0), 1.1)
+    out[1:1 + len(mz), 0] = mz
+    out[1:1 + len(mz), 1] = inten
+    return out
