@@ -38,6 +38,14 @@
   Q5: CAT2 profile accepted as hidden-like, rank-1 share of credit .858, weak-band share .978, headroom .110, parity with the official scorer exact (DECISIONS 21). M-A (372880) and M-B (372881) restarted
   from scratch, 0 skipped steps at ~4 h; fold-0 validation is noisy (±.05 between evaluations): M-A best .416 at step 60000 then .30-.33, M-B .51-.54 at steps 68000-88000. Nothing submitted. CAT-set jobs
   (372911 CAT2+ABS, 372912 NPX) finished; the profile re-run with them adds the truth-in-CAT-set rates.
+- **2026-11-03 Gates read (DECISIONS 22-27).** The first pools and decoy table held proxy identities as negatives (DECISIONS 24); the pools were cleaned and all four runs retrained (0 skipped steps).
+  `mb_c27` (M-B, DreaMS-initialised, 120k steps, 6.2 h) is the selected checkpoint, validation .548 (clean .522 / hypothesis .574); M-A .317; the seed repeat and the no-twins ablation stopped early on the patience rule and were
+  resumed to 120k (jobs 374008, 374009) as a replication check only. **G-R and G-X were read once on `mb_c27/best.pt` (jobs 374011, 374012) and both fail by large margins**: CAT2 fusion delta −.143 [−.189, −.099] at the
+  least harmful weight (.5; −.211 at 1, −.271 at 2), NPX −.260; matcher over the CAT set .647 on CAT2 against the Mirror's .824 (−.177 [−.246, −.114]), NPX .175 against .842. Same direction in both instrument halves and the
+  core adduct group. By the plan rule EXP027 ends at Part M: no Arm R, no Arm X, no detector, no P-GATE; the matcher and the proxy are kept as assets. A validity check of the inference path against the training path on
+  validation instances was declared before it ran (DECISIONS 26; job 374161, pending); if it passes the readings are final.
+- **2026-11-03 Part F: MIRROR-W2 pushed** (DECISIONS 27; `menoobedrosian/exp027-a0-mw2` v1, fixture dataset `menoobedrosian/exp027-fixture-mw2` created; Kaggle GPU quota 6,674 of 21,600 s before the push). Submitted only after
+  the receipt and the output size are checked. Submissions used: 2 of 8 (the third is MIRROR-W2 once the commit run is verified).
 - Open for the user: (1) Kaggle account verification (6 h / week GPU quota vs the standard 30 h); (2) the clean-base trigger from EXP026 (unchanged);
   (3) final picks when the arms are read.
-- Next: Part Q (proxy manifest, CAT2/ABS/NPX fixtures, the two local A0 runs), Part F (MIRROR-W2) in parallel, then Part M.
+- Next: parity check, MIRROR-W2 submission and read, then the reports (`reports/MATCHER.md`, `reports/SHORT_REPORT.md`, `docs/FINAL_CANDIDATES.md`, `manifests/result.json`) by Nov 29.
