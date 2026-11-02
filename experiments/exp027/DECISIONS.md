@@ -58,8 +58,8 @@ Every entry is written before the score it concerns is read. Format: date, decis
 
 11. **P-TOP1 = .440 (submission 57885720), P-CAT-FWD = .013 (submission 57885722)**, both at code 95d2e79, both COMPLETE.
     - H_in = .477 − .440 = **.037** (A0's credit at ranks 2–25, 7.8% of its public score; rank 1 holds 92.2%, consistent with R's 91%). ≥ .015 → **P2: Arm R eligible**.
-    - H_out = **.013** (Mirror-ordered same-formula CAT structures beyond A0's 25, no A0 row kept). ≥ .008 → **P3: Arm X eligible**. About 1.7 public molecules at rank 1 (.0077 each);
-      it is a floor for the credit a perfect re-ranker could add only in the sense that it already came from a weak ordering, not a ceiling.
+    - H_out = **.013** (Mirror-ordered same-formula CAT structures beyond A0's 25, no A0 row kept). ≥ .008 → **P3: Arm X eligible**. About 1.7 public molecules at rank 1 (.0077 each).
+      This is what the unchanged Mirror ordering reached, so it is not a ceiling for a better ordering of the same set.
     - **P1 does not fire** (needs both below threshold): Part M continues, with both arms. `manifests/decision.json["P"]` written.
     - Fail-closed check: both probes started from an all-`C` file, so .440 and .013 are results, not a fall-back (a failed cell reads .000). P-CAT-FWD > 0 also shows the stage ran on Kaggle
       and produced credited structures within the budget.
