@@ -181,3 +181,24 @@ Every entry is written before the score it concerns is read. Format: date, decis
     Done: `make_clean_inputs.py` (job 372985, 22 s): `pools_clean` (1,297 hard slots removed in 1,183 pools, 0 random slots) and `cat_clean` (360 of 755,878 decoy structures removed), counts on the written files 0 and the decoy table still
     mass-sorted; sha256 in `pools_clean/pools_clean_manifest.json`. Relaunched at 2026-11-02: `mb_c27` (372986), `mb_c28` (372987, seed 28), `mb_c27_notwins` (372988); `ma_c27` follows when the dirty `mb_s27` (372881, at step 97500 of 120000)
     ends, to keep four of mine on the partition. Same arguments as before apart from `--pools` / `--cat`.
+
+## 2026-11-02 evening — the four clean runs read (training only; written before any matcher score on the proxy sets)
+
+25. **Clean-run outcomes (all four `train_manifest.json`, 0 skipped non-finite steps in every run; fold-0 validation score = mean of clean and hypothesis-decoy MRR on 1,500 instances).**
+
+    | run | steps | stopped by | best validation | hours |
+    |---|---|---|---|---|
+    | `mb_c27` (M-B, seed 27) | 120,000 | steps | **.5485** (.548 at 96k / 104k / 108k, .545 at 120k) | 6.2 |
+    | `mb_c28` (M-B, seed 28) | 40,000 | patience | .346 | 2.7 |
+    | `mb_c27_notwins` (M-B, no twin negatives) | 48,000 | patience | .386 | 2.6 |
+    | `ma_c27` (M-A, random init) | 88,000 | patience | .317 | 4.4 |
+
+    Readings, none of them a gate:
+    - The clean inputs did not move validation: `mb_c27` .548 against the dirty-input `mb_s27` .542 (same seed, same arguments). `ma_c27` .317 against the dirty `ma_s27` .416 is within the staircase noise of M-A (it stood at .30–.34 for most of both runs and jumped to .37–.42 once, at 52–60k, in the dirty run).
+    - Validation is a staircase: runs sit on a plateau for 20–30k steps and then step up by .05–.1. Patience 6 evaluations (24k steps) therefore ended `mb_c28` and `mb_c27_notwins` on the plateau, while `mb_c27` at the same step counts was already .44–.49. The repeat and the ablation are **not trained to the same length** as `mb_c27`, so neither the seed repeat nor the twins ablation can be read from these three numbers.
+    - Two further reasons they are not comparable: the validation subset depends on the seed (`validation_set(..., seed=a.seed)`), and the no-twins run's validation set also has no twins as negatives (`Store(twins=None)`), so it is an easier set that it still scored lower on. At matched steps `mb_c28` is lower than `mb_c27` by about .1 (.33 against .44–.49 at 24k–40k): at least one seed in the pair is not training like the other, and seed variance is large. This is a risk to carry into the report, not a finding.
+    - M-B (DreaMS-initialised) is clearly better than M-A on validation (.548 against .317).
+
+    **Selection (decision 22 applied, validation only, before any proxy number): the gates are read on `mb_c27/best.pt`.** It beats every other clean run by more than .02 on validation (next best .386). G-R and G-X are read **once** on it, with the fixed thresholds (G-R: CAT2 delta MRR@25 of F(w) over A0 at least +.020 with the interval above 0, no adduct group of 20 or more queries significantly worse, NPX delta at least −.010, w chosen once on CAT2 from {.5, 1, 2}; G-X: matcher order over the CAT set at least .25 and at least the Mirror order + .05 on the CAT2 queries whose truth is in the CAT set).
+
+    **Completing the repeat and the ablation (a deviation from the patience rule, recorded here):** `mb_c28` and `mb_c27_notwins` are resumed from their `last.pt` with `--patience 1000` and every other argument unchanged, to the full 120,000 steps (about 4 h each on one H100; the resumed stream uses seed + 1000 x resumes, recorded in `last.pt`). Purpose: a seed replication of the gate result and an ablation at equal length. They change neither the selection nor the gate outcome. They are scored on the proxy sets only after they finish, once each, and reported as a replication check; a clearly lower replication is reported as such and is a reason for caution before Part I spends submissions. `ma_c27` is not resumed (its role, the random-init comparison, is answered by its validation: .317 against .548, and its plateau-then-jump pattern is the same in both M-A runs).
