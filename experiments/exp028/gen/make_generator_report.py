@@ -49,7 +49,8 @@ def main():
     ex, lk, pd_, po, cm = (jl(MAN / f) for f in ("exclusions.json", "leakage.json", "prep_drops.json", "peak_overlap.json", "corpus_manifest.json"))
     L.append("## 1. Data, exclusions, leakage\n")
     if pd_:
-        L.append(f"- Training index: **{pd_['train_index_rows']} spectra** ({pd_['train_index_rows_by_src']} by source 0 = train.parquet, 1 = MassSpecGym train fold), {pd_['train_index_identities']} identities; "
+        final_rows = (po or {}).get("train_index_final_rows", pd_["train_index_rows"])
+        L.append(f"- Training index: **{final_rows} spectra** after the peak-level exclusion ({pd_['train_index_rows']} before; {pd_['train_index_rows_by_src']} by source 0 = train.parquet, 1 = MassSpecGym train fold), {pd_['train_index_identities']} identities; "
                  f"by ion {pd_['train_index_by_ion']}; by instrument {pd_['train_index_by_instrument']}.")
         L.append(f"- Rows removed before that: not in MIST's positive ion vocabulary {pd_['not_positive_ion_vocab']}, adduct flagged bad {pd_['flag_adduct_bad']}, in-source fragments {pd_['flag_isf']}, "
                  f"formula differs from the structure {pd_['formula_differs_from_structure']}, excluded identity {pd_['excluded_identity_all']} (train.parquet) + {pd_['msg_train_excluded_identity']} (MassSpecGym).")

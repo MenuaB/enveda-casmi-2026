@@ -4,7 +4,7 @@ Every number below is read from a file under `manifests/` or `CASMI_Experiment_0
 
 ## 1. Data, exclusions, leakage
 
-- Training index: **1097931 spectra** ({'0': 986624, '1': 111307} by source 0 = train.parquet, 1 = MassSpecGym train fold), 191977 identities; by ion {'[M+H3N+H]+': 26730, '[M+H]+': 964298, '[M+K]+': 7413, '[M+Na]+': 86837, '[M-H2O+H]+': 11016, '[M]+': 1637}; by instrument {'IonTrap': 4635, 'Orbitrap': 438643, 'QTOF': 139270, 'QqQ': 5316, 'other': 9402, 'timsTOF': 498517}.
+- Training index: **1097851 spectra** after the peak-level exclusion (1097931 before; {'0': 986624, '1': 111307} by source 0 = train.parquet, 1 = MassSpecGym train fold), 191977 identities; by ion {'[M+H3N+H]+': 26730, '[M+H]+': 964298, '[M+K]+': 7413, '[M+Na]+': 86837, '[M-H2O+H]+': 11016, '[M]+': 1637}; by instrument {'IonTrap': 4635, 'Orbitrap': 438643, 'QTOF': 139270, 'QqQ': 5316, 'other': 9402, 'timsTOF': 498517}.
 - Rows removed before that: not in MIST's positive ion vocabulary 930585, adduct flagged bad 102697, in-source fragments 2808, formula differs from the structure 17205, excluded identity 491800 (train.parquet) + 82783 (MassSpecGym).
 - Peak-level exclusion (DECISIONS 9): 80 training rows are the same spectrum as an evaluation spectrum under another structure label; by set {'cat2abs': 68, 'g_abs': 68, 'g_hold': 5, 'g_msg': 7}.
 - Exclusion keys: seeds {'ABS': 59, 'CAT2': 112, 'FRIGID_LIST': 8830, 'HOLD_FOLD': 55620, 'MSG_TEST': 3229, 'MSG_VAL': 3495, 'NPX': 250, 'NP_EXAMPLES': 250}; twin-expanded {'ABS': 59, 'CAT2': 112, 'FRIGID_LIST': 9495, 'HOLD_FOLD': 56592, 'MSG_TEST': 3289, 'MSG_VAL': 3537, 'NPX': 267, 'NP_EXAMPLES': 267}; 64548 keys in all.
