@@ -207,5 +207,8 @@ def listwise_loss(scores, target=None):
     tgt = torch.zeros(B, dtype=torch.long, device=scores.device) if target is None else target
     s = scores.float()
     loss = F.cross_entropy(s, tgt)
-    rank = (s > s.gather(1, tgt.unsqueeze(1))).sum(1) + 1
+    st = s.gather(1, tgt.unsqueeze(1))
+    # fail closed: a NaN score (or a NaN truth score) never counts as a win; a NaN column outranks the truth
+    rank = ((s > st) | torch.isnan(s)).sum(1) + 1
+    rank = torch.where(torch.isfinite(st.squeeze(1)), rank, torch.full_like(rank, s.shape[1] + 1))
     return loss, (1.0 / rank.float()).mean(), (rank == 1).float().mean()

@@ -82,3 +82,13 @@ def test_dreams_tensor_format():
     assert t.shape == (61, 2) and t[0, 0] == 301.0 and abs(t[0, 1] - 1.1) < 1e-6
     assert t[1, 0] == 100.0 and t[2, 0] == 150.0 and t[3, 0] == 0.0        # the 1200 peak is dropped, as in the Judge's tensor
     assert abs(t[1, 1] - 1.0) < 1e-6 and abs(t[2, 1] - 0.5) < 1e-6
+
+
+def test_listwise_loss_fails_closed_on_nan():
+    s = torch.tensor([[0.5, 0.1, -0.2], [float("nan"), 0.1, 0.0], [1.0, float("nan"), -float("inf")]])
+    _, mrr, top1 = MD.listwise_loss(s)
+    # row 0: rank 1; row 1: NaN truth -> worse than every column; row 2: a NaN column outranks the truth -> rank 2
+    assert abs(float(mrr) - (1.0 + 1.0 / 4 + 1.0 / 2) / 3) < 1e-6
+    assert abs(float(top1) - 1.0 / 3) < 1e-6
+    allnan = torch.full((4, 5), float("nan"))
+    assert float(MD.listwise_loss(allnan)[2]) == 0.0

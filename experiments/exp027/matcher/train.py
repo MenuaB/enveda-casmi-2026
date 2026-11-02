@@ -47,6 +47,8 @@ def evaluate(model, store, device, sets, bs=16):
             b = DT.to_device(DT.collate(chunk, n_inbatch=0), device)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 s = model(b)
+            if not bool(torch.isfinite(s[b["valid"]]).all()):
+                raise RuntimeError("non-finite validation scores; the model is broken, nothing is saved")
             l, m, t = listwise_loss(s)
             k = len(chunk)
             mrr, top1, loss, n = mrr + float(m) * k, top1 + float(t) * k, loss + float(l) * k, n + k
@@ -75,6 +77,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--spec-layers", type=int, default=4)
     ap.add_argument("--spec-init", default="none", choices=["none", "dreams"])
+    ap.add_argument("--inject-nan-at", type=int, default=0, help="smoke only: make the scores NaN at this step to exercise the non-finite guard")
     ap.add_argument("--backbone-lr", type=float, default=0.1, help="learning-rate factor of the DreaMS backbone (M-B)")
     a = ap.parse_args()
 
@@ -107,7 +110,7 @@ def main() -> None:
     rest = [p for n, p in model.named_parameters() if not n.startswith("spec.backbone.")]
     groups = [{"params": rest, "lr_scale": 1.0}] + ([{"params": bb, "lr_scale": a.backbone_lr} ] if bb else [])
     opt = torch.optim.AdamW(groups, lr=a.lr, betas=(0.9, 0.98), weight_decay=0.01)
-    step, best, bad, resumes = 0, -1.0, 0, 0
+    step, best, bad, resumes, skipped = 0, -1.0, 0, 0, 0
     last = a.out / "last.pt"
     if last.exists():
         ck = torch.load(last, map_location=device, weights_only=False)
@@ -129,33 +132,52 @@ def main() -> None:
         return a.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * p)))
 
     log = (a.out / "log.jsonl").open("a") if rank == 0 else None
-    agg = {"loss": 0.0, "mrr": 0.0, "top1": 0.0, "n": 0}
+    agg = {"loss": 0.0, "mrr": 0.0, "top1": 0.0, "n": 0, "k": 0, "gmax": 0.0}
     t_log = time.time()
     model.train()
     stop = False
     while step < a.total_steps and not stop:
-        b = DT.to_device(next(it), device)
+        nb = next(it)
+        b = DT.to_device(nb, device)
         for g in opt.param_groups:
             g["lr"] = lr_at(step) * g.get("lr_scale", 1.0)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             s = dmodel(b)
+        if a.inject_nan_at and step == a.inject_nan_at:
+            s = s * float("nan")
         loss, mrr, top1 = listwise_loss(s)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(dmodel.parameters(), 1.0)
-        opt.step()
+        # non-finite guard (DECISIONS 18): a bad forward still runs a zero-loss backward so DDP stays in step, the optimiser step is skipped, the batch is dumped.
+        finite = bool(torch.isfinite(loss))
+        (loss if finite else sum(p.sum() for p in model.parameters()) * 0.0).backward()
+        gnorm = float(torch.nn.utils.clip_grad_norm_(dmodel.parameters(), 1.0))
+        if finite and math.isfinite(gnorm):
+            opt.step()
+            agg["loss"] += float(loss)
+            agg["mrr"] += float(mrr)
+            agg["top1"] += float(top1)
+            agg["gmax"] = max(agg["gmax"], gnorm)
+            agg["k"] += 1
+        else:
+            opt.zero_grad(set_to_none=True)
+            skipped += 1
+            if rank == 0 and skipped <= 5:
+                torch.save({"step": step, "loss_finite": finite, "gnorm": gnorm, "scores_nonfinite": int((~torch.isfinite(s[b["valid"]])).sum()), "batch": nb}, a.out / f"bad_batch_{step}_r{rank}.pt")
+            print(f"rank {rank} step {step}: non-finite {'loss' if not finite else 'gradient'} (gnorm {gnorm}), step skipped ({skipped} so far)", flush=True)
+            if skipped > 50:
+                raise RuntimeError("more than 50 non-finite steps; stopping (fail closed)")
         step += 1
-        agg["loss"] += float(loss)
-        agg["mrr"] += float(mrr)
-        agg["top1"] += float(top1)
         agg["n"] += 1
+        if step % 100 == 0 and not all(bool(torch.isfinite(p).all()) for p in model.parameters()):
+            raise RuntimeError(f"rank {rank} step {step}: non-finite parameters; stopping before they reach a checkpoint")
         if step % 100 == 0 and rank == 0:
-            rec = {"step": step, "lr": lr_at(step), "loss": agg["loss"] / agg["n"], "train_mrr": agg["mrr"] / agg["n"], "train_top1": agg["top1"] / agg["n"],
+            k = max(agg["k"], 1)
+            rec = {"step": step, "lr": lr_at(step), "loss": agg["loss"] / k, "train_mrr": agg["mrr"] / k, "train_top1": agg["top1"] / k, "grad_norm_max": agg["gmax"], "skipped_total": skipped,
                    "inst_per_s": agg["n"] * a.batch * world / (time.time() - t_log), "hours": (time.time() - t_start) / 3600}
             print(json.dumps(rec), flush=True)
             log.write(json.dumps(rec) + "\n")
             log.flush()
-            agg, t_log = {"loss": 0.0, "mrr": 0.0, "top1": 0.0, "n": 0}, time.time()
+            agg, t_log = {"loss": 0.0, "mrr": 0.0, "top1": 0.0, "n": 0, "k": 0, "gmax": 0.0}, time.time()
         flag = torch.zeros(1, device=device)
         if rank == 0 and (time.time() - t_start) / 3600 > a.max_hours:
             flag += 1
@@ -187,7 +209,7 @@ def main() -> None:
             stop = True
     if rank == 0:
         man = {"steps": step, "best_val_score": best, "args": {k: str(v) for k, v in vars(a).items()}, "params_total": n_total, "params_per_pair": n_pair,
-               "hours": (time.time() - t_start) / 3600, "git": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=str(Path(__file__).parent)).stdout.strip(),
+               "skipped_nonfinite_steps": skipped, "hours": (time.time() - t_start) / 3600, "git": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=str(Path(__file__).parent)).stdout.strip(),
                "pools_sha256": sha256(a.pools / "pools.parquet"), "best_sha256": sha256(a.out / "best.pt") if (a.out / "best.pt").exists() else None,
                "stopped_by": "patience" if bad >= a.patience else ("time" if (time.time() - t_start) / 3600 > a.max_hours else "steps")}
         (a.out / "train_manifest.json").write_text(json.dumps(man, indent=1))
