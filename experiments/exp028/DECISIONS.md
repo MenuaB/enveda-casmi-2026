@@ -269,3 +269,13 @@ entries 1–8.
     reference environment (Python 3.12, `CASMI_Experiment_001/.uv-analogue`, offline site `mirror/ice_site`) only; the same 40 candidate scores in the FRIGID venv differ by up to .17 and flip the best candidate in 1 of 5
     molecules, so the FRIGID venv is never used to choose w or to score for the stage (`rerank_mirror.py` now refuses to fall back to another interpreter). The Kaggle T4 numerics and speed of this path are not yet measured;
     they are measured in Part C before the stage uses it (EXP023 measured about 250 candidates per second on a T4).
+
+30. **E2 hyper-parameters and the encoder-selection details, fixed before the E2 run and before any generator score.** The E2 builder's code (`gen/train_fp_dreams.py`, `encoder_e2.py`, `fp_metrics.py`) was checked by me: CPU smoke
+    re-run (2 steps, no skipped step, parameters finite, G-HOLD identities and rows in the training index 0 / 0, 108.2 M parameters), no path to G-ABS / G-NPX / G-MSG in any of the three files. The encoder sees the peak list, the
+    precursor m/z, the adduct and the instrument only: no formula, no label. **Run (one, DECISIONS 27b):** batch 256, 24 epochs (about 4,202 steps each), peak learning rate .0003 for the new layers and .00005 for the DreaMS
+    backbone after 500 frozen steps, weight decay .01, warm-up 1,500 steps, head 2,048 hidden with dropout .1, bf16 with the output layer in fp32, EFFICIENT_ATTENTION pinned, evaluation and checkpoint every 2,000 steps,
+    early stop on G-HOLD cosine with patience 8, hard stop at 11 h, seed 28. A repeat only if the first run diverges (same hyper-parameters); one repair per failure mode (the CUDA / bf16 path is untested because no GPU was
+    allowed to the builder). Cost by FLOP estimate 1.7-3.4 H100-h (unmeasured; the budget of 27b is <= 12). **Selection (27b made exact):** `fp_metrics.py` scores E1, E2 and EE on all 2,000 G-HOLD spectra; a spectrum an
+    encoder cannot read counts as an all-zero prediction (Tanimoto 0), except that EE uses E2's probabilities when E1 cannot read a spectrum (E1 needs subformulae, E2 needs none; E1 reads 1,990 of 2,000); the winner has the highest
+    mean Tanimoto at its own best grid threshold; a difference under .005 keeps the simpler one (E1 < E2 < EE); the common-readable-subset numbers are reported next to it. **Caveat recorded:** the DreaMS SSL checkpoint was
+    pre-trained without labels on public spectra that may include MassSpecGym spectra, so E2's G-MSG number (reported, not gating) carries that caveat; G-ABS and G-NPX are Enveda-instrument data and are not expected in that corpus.
