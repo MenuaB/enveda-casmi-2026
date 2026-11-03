@@ -219,3 +219,39 @@ entries 1–8.
     **For the user (a decision, not taken here):** the gate is a reproduction test against a number whose evaluation set is unpublished; the evidence above says the pipeline works and reads about 14 % on `[M+H]+`.
     Lifting the gate and running J1b / J2 (scripts `chain_j1b.sh`, `chain_j2.sh`, both ready; the cost is about 40 H100-h and a day of queue) is the one thing that would produce the G1 reading; the plan's odds for G1
     (about 35 %) and the measured T4 cost (a stage at 50 attempts, one hypothesis, two spectra per molecule, 2.7 h for 400 molecules) are the inputs to that call.
+
+## 2026-11-03 — the user lifts the A6a gate and orders a full effort (no generator score exists)
+
+26. **The A6a gate is lifted by the user's order** (2026-11-03: "if im lifting the gate i want a full effort to make something real out of this ... de novo thing"). The failed readings stay on record as a
+    failed reproduction (9.52 %, then 11.17 % against the 16.09 % band of decision 24); nothing is re-read or re-interpreted as a pass. Every other rule in `PLAN.md` stands unchanged: G1 (G-ABS top-25 >= 3 of 59 and
+    G-NPX >= 25 of 250 under stage hypotheses), the H_gen rules, f_min, P-GATE <= .004, the adoption bar .485, the data rules (labels train and score only; G-ABS, G-NPX and G-MSG never train, early-stop or select;
+    no NIST, no SIRIUS / CSI:FingerID, no v4g bundle, FPNet logits, ranker features or sanpier model), and the budgets (<= 180 H100-h of which 10.95 are spent, <= 3 competition submissions, <= 5 fast-path versions).
+    EXP027 is closed (it ended at Part M), so the sharing term of the GPU guard is zero; the EXP028 cap of 2 concurrent H100s stays as the user wrote it. J2 (G-B) restarts from step 0: the 8.8 H100-h of the
+    cancelled run stay counted in the budget. **What "full effort" means here, and what it does not:** the generator is built as strongly as the pre-registered levers below allow, every lever chosen on G-HOLD only
+    by a rule written now; the one read of the hostile sets stays one read. No score-based retry is added, so if G1 fails with the best pre-registered configuration the track ends at Part B (PLAN B7).
+    Chains: `chain_j1b.sh` loses its A6a step; `chain_j2.sh` loses its G-ABS / G-NPX / G-MSG block (see 27a).
+
+27. **Full-effort design, fixed before any generator number exists.**
+    (a) **One deferred read.** G-ABS, G-NPX and G-MSG are read once, by `chain_j3.sh` (to be written), after every build item below has been selected on G-HOLD, or on **2026-11-14** with whatever has been selected by
+        then, whichever is first. J2 therefore stops after the G-HOLD decoder selection (its original block that read G-ABS / G-NPX with the encoder-1 / decoder-1 pair would have spent the read before the
+        variants exist). The read uses the selected configuration only; the released-style ceiling reads (attempts 100, 4 spectra, 2 hypotheses) and the oracle-formula reads stay as in PLAN B4.
+    (b) **E1 = MIST-ours** (J1b, decision 21 hyper-parameters, one run, <= 30 H100-h). **E2 = a DreaMS-initialised fingerprint encoder** (the EXP016 SSL checkpoint, host-allowed; same training index, same
+        G-HOLD validation, the same 4096-bit radius-2 target, early stop on G-HOLD cosine; <= 12 H100-h, one run, a repeat only if it diverges). **EE = mean of E1 and E2 probabilities.** Selection: for each of
+        E1 / E2 / EE the binarisation threshold is picked on G-HOLD by `pick_threshold.py`'s rule; the winner is the highest mean Tanimoto of the thresholded fingerprint to the truth over all G-HOLD spectra;
+        a difference under .005 keeps the simpler one (E1 < E2 < EE). No decoder is run for this choice.
+    (c) **Decoder** by PLAN B6 unchanged: G-A against G-B by the G-HOLD top-25 rate on a fixed 500-identity subset, with the selected encoder's fingerprints.
+    (d) **Spectrum fusion.** G-HOLD has one spectrum per identity, so fusion cannot be judged on it: a fold-0 set **G-HOLD-M** is built (up to 500 identities with >= 2 host-adduct spectra, seed 28, same exclusions).
+        Candidates: per-spectrum decoding pooled by frequency (PLAN B4) against decoding from the mean of the per-spectrum probabilities; chosen by the G-HOLD-M top-25 rate, tie keeps the pooled rule.
+    (e) **Spectrum re-ranking of the pooled candidates.** The top 50 pooled candidates are re-scored by the Mirror forward model (EXP016 weights, compliant per the EXP026 asset manifest) as
+        score = z(frequency) + w * z(Mirror), z over the molecule's own candidates, w in {0, .5, 1, 2}; w is chosen by the G-HOLD-M (else G-HOLD) MRR@25 under the oracle formula, w = 0 on a tie. Built only if the
+        Mirror inference path of EXP023 `genlib.py` loads here by 2026-11-10; otherwise dropped and said so.
+    (f) **Insertion is the crux and is designed before any hidden score.** EXP023 found that a label-free detector at quantile .85 flags about 20 of 400 molecules on which A0 still earns .015 (above the P-GATE bound
+        .004) and at .92 flags about 7 (A0 earns .000; a slot-1 insertion on 7 molecules is worth about .001). EXP027 ended without a detector, so EXP028 builds its own: EXP023's label-free features on A0's dump; its
+        operating point is fixed from A0's credit on the flagged set measured on **A0's own proxy dumps of EXP027 (CAT2, NPX: A0 right by construction of the proxy)** and **A0 re-run on G-HOLD identities with their
+        identities removed from its library (A0 wrong by construction)**, never on G-ABS. If these two populations separate (AUC >= .75 on the label-free features) the detector is used as in PLAN D1; otherwise Arm G
+        uses a **fixed two-level placement** (no tuning on any score): on a flagged molecule PLAN D2 as written (generator's top 5 with frequency >= f_min in slots 1-5, then A0's rows 1-20); on an unflagged
+        molecule whose generator top-1 has frequency >= f_min, that candidate takes slot 6 and A0's row 25 is dropped (A0's rows 1-5 untouched; the shift of rows 6-24 costs less than .001). This is written down so
+        that no placement is ever chosen after a hidden score.
+    (g) **Optional, in this order if time and budget remain after the G-HOLD selection (<= 20 H100-h in all):** FRIGID's ICEBERG-guided scaling (PLAN B5), evaluated on G-HOLD only; it enters only if it fits the T4 budget of PLAN C2.
+    (h) **Budget plan (H100-h, ceiling 180):** spent 10.95; E1 <= 30; G-B <= 36; E2 <= 12; G-HOLD / G-HOLD-M evaluations <= 25; the one read and ceilings <= 20; B5 <= 20; Part C / D local work <= 15; reserve ~11.
+    (i) **Calendar:** E1, G-B in the queue today; E2 code by 2026-11-07; Mirror re-rank and G-HOLD-M by 2026-11-10; one read by 2026-11-14; P-GEN built 11-14 to 11-21 as in PLAN C; Arm G 11-22 to 12-01.

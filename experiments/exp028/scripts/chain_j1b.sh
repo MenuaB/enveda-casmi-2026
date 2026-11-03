@@ -6,8 +6,7 @@
 #SBATCH --mem=110G
 #SBATCH --time=30:00:00
 #SBATCH --output=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/logs/slurm-%x-%j.out
-# EXP028 J1b (one H100): MIST-ours -> threshold on G-HOLD -> G-A on G-HOLD, only after the repaired A6a (a6a2/gate.json) passed.
-# Every gate is numeric and fixed in DECISIONS: A6a top-1 within 3 points of 16.09 % (else nothing proceeds, gate.json says why).
+# EXP028 J1b (one H100): MIST-ours -> threshold on G-HOLD -> G-A on G-HOLD. The A6a gate was lifted by the user (DECISIONS 26).
 set -uo pipefail
 repo=/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp028
 D=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028
@@ -18,10 +17,8 @@ PY=$D/venv/bin/python
 log() { echo "[j1 $(date -u +%FT%TZ)] $*" | tee -a $D/logs/j1_progress.log; }
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; log "j1b start node $(hostname) job $SLURM_JOB_ID code $(git rev-parse --short HEAD)"
 
-# ---- 1. the repaired A6a must have passed (DECISIONS 24): 24 CPU shards merged by gen/a6a2_gate.py
-verdict=$($PY $repo/experiments/exp028/gen/a6a2_gate.py | head -1 | cut -c1-400)
-log "A6a (repaired) gate: $verdict"
-case "$verdict" in PASS*) ;; *) log "repaired A6a did not pass: nothing proceeds (PLAN A6a)"; exit 0;; esac
+# ---- 1. A6a gate lifted by the user (DECISIONS 26): the failed reading stays on record, nothing here re-applies it
+log "A6a gate lifted by the user (DECISIONS 26); repaired A6a read 11.17 % stays recorded as a failed reproduction"
 
 # ---- 2. MIST-ours
 if [ ! -f $D/mist/run1/result.json ]; then

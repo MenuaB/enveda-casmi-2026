@@ -7,7 +7,7 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --output=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/logs/slurm-%x-%j.out
 # EXP028 J2 (one H100): G-B continuation (steps from a measured throughput, <= 36 H100-h) -> wait (<= 4 h) for J1's MIST-ours + G-A G-HOLD result -> G-B on G-HOLD ->
-# decoder selection on G-HOLD (code, decide_g1.py) -> the ONE read of G-ABS / G-NPX / G-MSG with the chosen decoder -> G1 (manifests/decision.json).
+# decoder selection on G-HOLD (code, decide_g1.py). The one read of G-ABS / G-NPX / G-MSG is NOT here (DECISIONS 27: chain_j3, after all variants are selected on G-HOLD).
 set -uo pipefail
 repo=/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp028
 D=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028
@@ -69,15 +69,5 @@ CH=$($PY -c "import json;print(json.load(open('$D/b4/selection.json'))['chosen_d
 log "selection: $(head -c 300 $D/b4/selection.json | tr '\n' ' ')"
 if [ "$CH" = "gB" ]; then DLM=$D/assets/dlm_gb1_inference.ckpt; else DLM=$D/assets/dlm_inference.ckpt; fi
 
-# ---- 4. the one read of G-ABS / G-NPX / G-MSG (decisive reads first)
-NS=4 $EV g_abs stage $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_abs_stage_dep $DEP;  log "g_abs stage deployed"
-NS=4 $EV g_npx stage $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_npx_stage_dep $DEP;  log "g_npx stage deployed"
-$PY $repo/experiments/exp028/gen/decide_g1.py --b4 $D/b4 --chosen $CH > $D/b4/g1_provisional.json; log "G1 provisional: $(tr '\n' ' ' < $D/b4/g1_provisional.json | head -c 500)"
-NS=4 $EV g_abs oracle $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_abs_oracle_dep $DEP; log "g_abs oracle deployed"
-NS=4 $EV g_npx oracle $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_npx_oracle_dep $DEP; log "g_npx oracle deployed"
-NS=4 $EV g_msg oracle $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_msg_oracle_dep $DEP; log "g_msg oracle deployed"
-NS=4 $EV g_abs stage $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_abs_stage_full $FULL; log "g_abs stage full (ceiling)"
-NS=4 $EV g_npx stage $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_npx_stage_full $FULL; log "g_npx stage full (ceiling)"
-NS=4 $EV g_msg oracle $MIST ours $DLM $TOKC $TH $D/b4/${CH}_g_msg_oracle_full --max-attempts 100 --max-spectra 1 --max-hyps 1; log "g_msg oracle released-style"
-$PY $repo/experiments/exp028/gen/decide_g1.py --b4 $D/b4 --chosen $CH | tee -a $D/logs/j2_progress.log
-log "J2 finished"
+# ---- 4. NO read of G-ABS / G-NPX / G-MSG here (DECISIONS 27): the one read is chain_j3.sh, after every pre-registered variant has been selected on G-HOLD (or on 2026-11-14, whichever first)
+log "J2 finished: G-HOLD selection only; the decoder chosen so far is $CH (DECISIONS 27: the one read happens in chain_j3)"
