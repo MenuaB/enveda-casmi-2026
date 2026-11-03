@@ -5,6 +5,10 @@
 Per molecule: positive MIST-ion spectra (<= 4, adduct priority then file order) x formula hypotheses (oracle: the truth formula; stage: the first two of
 hyp/hyp_<set>.json) -> one released-style run each (n_required 10, max_attempts 100, batch 16, temp 1.0, randomness 10) -> pooled by official key, ranked by
 frequency (DECISIONS 4). Output DIR/cands_<shard>.jsonl, one line per molecule, resumable; `score.py` reads it with the labels.
+
+`--fusion pool` (default) is the run above. `--fusion mean` (DECISIONS 27d) averages, per molecule and per formula hypothesis, the per-spectrum fingerprint PROBABILITIES over the selected spectra
+and decodes ONE run from the binarised mean (one run per hypothesis instead of one per spectrum x hypothesis; seed = that of the first selected spectrum, so a single spectrum reproduces `pool`),
+pooled over hypotheses as before. `mean` records carry `"fusion": "mean"` (and `n_fused`, `spectra` in the run); `pool` records are unchanged and carry no fusion key. One mode per output directory.
 """
 from __future__ import annotations
 
@@ -54,6 +58,7 @@ def main():
     ap.add_argument("--n-required", type=int, default=10)
     ap.add_argument("--max-attempts", type=int, default=100)
     ap.add_argument("--keep", type=int, default=100)
+    ap.add_argument("--fusion", choices=["pool", "mean"], default="pool")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     out = Path(a.out)
@@ -68,7 +73,10 @@ def main():
     path = out / f"cands_{a.shard}.jsonl"
     done = set()
     if path.exists():
-        done = {json.loads(l)["mid"] for l in path.read_text().splitlines() if l.strip()}
+        old = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+        done = {r["mid"] for r in old}
+        if any(r.get("fusion", "pool") != a.fusion for r in old):
+            raise SystemExit(f"{path} holds records of another fusion mode than --fusion {a.fusion}: one mode per output directory")
     gen = G.Generator(a.mist, a.dlm, a.token_model, a.threshold, device=a.device, enc_kw=G.OURS_ENC_KW if a.mist_kind == "ours" else G.RELEASED_ENC_KW)
     t0 = time.time()
     with open(path, "a") as f:
@@ -83,6 +91,8 @@ def main():
             rows = rows.sort_values(["_pri", "_ord"], kind="mergesort").head(a.max_spectra)
             formulas = [lab.loc[mid, "formula"]] if a.hyp == "oracle" else [h["formula"] for h in (hyps.get(mid, {}).get("hyps") or [])[:a.max_hyps]]
             rec = {"mid": mid, "n_spectra_supported": int(len(rows)), "formulas": formulas, "runs": [], "cands": [], "status": "ok"}
+            if a.fusion != "pool":
+                rec["fusion"] = a.fusion
             if not len(rows) or not formulas:
                 rec["status"] = "unreached: " + ("no MIST-supported spectrum" if not len(rows) else "no formula hypothesis")
             else:
@@ -96,6 +106,12 @@ def main():
                                 items.append(it)
                                 idx.append((si, r.spectrum_id))
                         fps = gen.predict_fp(items)
+                        if a.fusion == "mean" and len(fps):
+                            seed = int(hashlib.sha256(f"{mid}:{idx[0][0]}:{hr}".encode()).hexdigest()[:8], 16)
+                            smis, info = gen.run(fps.mean(axis=0), form, seed, n_required=a.n_required, max_attempts=a.max_attempts)
+                            runs.append((hr, smis))
+                            meta.append({"hyp": hr, "formula": form, "spectrum": "mean", "fusion": "mean", "n_fused": len(idx), "spectra": [str(sid) for _, sid in idx], **info})
+                            continue
                         for (si, sid), fp in zip(idx, fps):
                             seed = int(hashlib.sha256(f"{mid}:{si}:{hr}".encode()).hexdigest()[:8], 16)
                             smis, info = gen.run(fp, form, seed, n_required=a.n_required, max_attempts=a.max_attempts)
