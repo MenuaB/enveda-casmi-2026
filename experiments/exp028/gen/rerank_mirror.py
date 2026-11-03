@@ -287,7 +287,7 @@ def main(argv=None):
     ap.add_argument("--group", type=int, default=100, help="molecules per runner call (resume granularity)")
     ap.add_argument("--max-molecules", type=int, default=0)
     ap.add_argument("--device", default="cuda")
-    ap.add_argument("--python", default=REFERENCE_PYTHON if Path(REFERENCE_PYTHON).exists() else sys.executable,
+    ap.add_argument("--python", default=REFERENCE_PYTHON,
                     help="interpreter of the runner subprocess (torch >= 2.11 + numpy 2 + PyYAML; numba optional). Default: the EXP020 / EXP023 reference environment; any python with pandas can run this CLI")
     ap.add_argument("--pkg", default=str(MIRROR_PKG))
     ap.add_argument("--site", default=str(SITE), help="offline site dir (rdkit 2025.3.6 cpXY + lightning / einops / torchmetrics) or 'none' = the interpreter's own packages")
@@ -303,6 +303,8 @@ def main(argv=None):
     ap.add_argument("--combine", nargs="+", type=float, help="weights w: write re-ranked cands_<shard>.jsonl per w under --out/w<w>/ from --mirror-in")
     ap.add_argument("--mirror-in", help="directory with cands_mirror_<shard>.jsonl (with --combine)")
     a = ap.parse_args(argv)
+    if not Path(a.python).exists():
+        raise SystemExit(f"runner interpreter {a.python} not found: Mirror scores from another environment differ by up to .17 (DECISIONS 29); refusing to fall back")
     _guard(a.set, a.test, a.cands, a.mirror_in, a.out, allow=a.allow_hidden_sets)
 
     if a.combine:
