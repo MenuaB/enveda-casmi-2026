@@ -64,20 +64,34 @@ def main():
         L.append(f"- Decoder corpus: **{cm['structures']} structures** {cm['by_src']}; drops {cm['drops']}; sha256 in `manifests/corpus_manifest.json`.")
     L.append("\n## 2. Evaluation sets\n\nG-ABS 97 molecules / 59 identities / 282 spectra (EXP027 ABS); G-NPX 250 / 1,184; G-MSG 803 MassSpecGym test molecules, one spectrum each (stand-in for FRIGID's unpublished split, DECISIONS 6); G-HOLD 2,000 identities of scaffold fold 0, one spectrum each.\n")
     L.append("## 3. Models and runs\n")
-    L.append(f"- **A6a** (released MIST-MSG + FRIGID-base, released benchmark script on G-MSG): {json.dumps(gate) if gate else 'not run'}")
+    a6 = jl(MAN / "a6a.json")
+    if a6:
+        r1, r2, orc = a6["run1"], a6["run2_repair"], a6["oracle_fingerprint_diagnostic_not_a_gate"]
+        L.append("- **A6a** (released MIST-MSG + FRIGID-base, released `benchmark_spec2mol.py` unmodified; gate |top-1 - 16.09 %| <= 3 points):")
+        L.append(f"  - run 1 (stand-in G-MSG: one spectrum per molecule, my native inputs, MassSpecGym-train token model): {r1['spectra_evaluated']} spectra, top-1 **{r1['top1_pct']:.2f} %**, top-10 {r1['top10_pct']:.2f} % -> fail.")
+        L.append(f"  - run 2 (the one repair, DECISIONS 24: G-MSG-S, 803 spectra uniformly from the 17,556 test spectra, reference inputs, PubChem-auxiliary token model): {r2['spectra_evaluated']} spectra, top-1 **{r2['top1_pct']:.2f} %**, top-10 {r2['top10_pct']:.2f} %; "
+                 + "; ".join(f"{k} {v['top1_pct']:.2f} % of {v['n']}" for k, v in r2['by_adduct'].items()) + f"; MIST fingerprint Tanimoto {r2['mist_tanimoto_mean']:.3f} -> **fail** (band 13.09-19.09 %).")
+        L.append(f"  - diagnostic (not a gate): decoder alone with the true fingerprint and formula: {orc['top1']} of {orc['spectra']} at top-1 (`[M+H]+`).")
+        L.append(f"  - checks: {json.dumps(a6['checks'])}")
+    else:
+        L.append(f"- **A6a**: {json.dumps(gate) if gate else 'not run'}")
     if mist:
         L.append(f"- **MIST-ours**: {mist.get('params')} parameters, {mist.get('step')} steps in {mist.get('elapsed_h', 0):.1f} h, best G-HOLD cosine {mist.get('best_cos'):.4f} at step {mist.get('best_step')}; threshold {json.dumps(thr)}.")
     else:
         L.append("- **MIST-ours**: not run.")
-    L.append(f"- **G-B**: {json.dumps(jl(D / 'dlm/gb_steps.json')) if jl(D / 'dlm/gb_steps.json') else 'not run'}")
+    gbs = jl(D / "dlm/gb_steps.json")
+    L.append("- **G-B**: continuation started (micro-batch 256 hit an out-of-memory error after 22 minutes; repaired to micro-batch 128, 5.84 s per optimiser step, 22,000 steps planned from the 36 H100-h rule, DECISIONS 22-23); "
+             "**cancelled after about 5,400 steps when A6a failed (8.8 H100-h) and discarded**, no G-B weights exist." + (f" Probe record: {json.dumps(gbs)}" if gbs else ""))
     t4 = jl(MAN / "t4_timing.json")
     if t4:
         L.append(f"- **T4 stage cost** (released weights, Kaggle image): {json.dumps(t4['stage_test']['fp32'])}; fixed stage settings {json.dumps(t4['deployed_settings'])}.")
     L.append("\n## 4. Decoder selection on G-HOLD (oracle formula, deployed settings)\n")
+    if (dec.get("A6a") or {}).get("passed") is False:
+        L.append("**Not run: A6a failed after its one repair (DECISIONS 25), so MIST-ours was never read for anything and no generator reading below exists.** The tables are kept so that a continuation fills the same cells.\n")
     L.append("| set | molecules | reached | top-1 | top-10 | top-25 | identities top-25 | mean Tanimoto of top-1 |\n|---|---:|---:|---:|---:|---:|---:|---:|")
     L.append(row("G-HOLD, G-A", S("gA_hold")))
     L.append(row("G-HOLD, G-B", S("gB_hold")))
-    L.append(f"\nSelected: **{X}** ({g1.get('selection')}).\n")
+    L.append(f"\nSelected: **{X}** ({g1.get('selection')}).\n" if g1.get("selection") else "\nNo decoder selected (nothing was evaluated on G-HOLD).\n")
     L.append("## 5. Reach on the evaluation sets (selected decoder)\n")
     L.append("| set / reading | molecules | reached | top-1 | top-10 | top-25 | identities top-25 | mean Tanimoto of top-1 |\n|---|---:|---:|---:|---:|---:|---:|---:|")
     for lab, tag in (("G-ABS, stage hypotheses, deployed", "g_abs_stage_dep"), ("G-ABS, oracle formula, deployed", "g_abs_oracle_dep"), ("G-ABS, stage hypotheses, released-style ceiling", "g_abs_stage_full"),

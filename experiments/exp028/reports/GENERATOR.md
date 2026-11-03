@@ -17,19 +17,25 @@ G-ABS 97 molecules / 59 identities / 282 spectra (EXP027 ABS); G-NPX 250 / 1,184
 
 ## 3. Models and runs
 
-- **A6a** (released MIST-MSG + FRIGID-base, released benchmark script on G-MSG): not run
+- **A6a** (released MIST-MSG + FRIGID-base, released `benchmark_spec2mol.py` unmodified; gate |top-1 - 16.09 %| <= 3 points):
+  - run 1 (stand-in G-MSG: one spectrum per molecule, my native inputs, MassSpecGym-train token model): 777 spectra, top-1 **9.52 %**, top-10 10.55 % -> fail.
+  - run 2 (the one repair, DECISIONS 24: G-MSG-S, 803 spectra uniformly from the 17,556 test spectra, reference inputs, PubChem-auxiliary token model): 779 spectra, top-1 **11.17 %**, top-10 12.45 %; [M+H]+ 14.26 % of 589; [M+Na]+ 1.58 % of 190; MIST fingerprint Tanimoto 0.542 -> **fail** (band 13.09-19.09 %).
+  - diagnostic (not a gate): decoder alone with the true fingerprint and formula: 15 of 24 at top-1 (`[M+H]+`).
+  - checks: {"checkpoint_alias_keys_identical": "120 of 120 fingerprint_conditioner.cross_attention_layers tensors equal the formula conditioner copy", "featuriser_vs_native_mist": "max |p_native - p_mine| = 0.0 on 8 spectra; formulas equal on 802 of 803 spectra", "reference_subformulae_vs_mine": "791 of 803 identical formula sets, 12 differ in one peak"}
 - **MIST-ours**: not run.
-- **G-B**: not run
+- **G-B**: continuation started (micro-batch 256 hit an out-of-memory error after 22 minutes; repaired to micro-batch 128, 5.84 s per optimiser step, 22,000 steps planned from the 36 H100-h rule, DECISIONS 22-23); **cancelled after about 5,400 steps when A6a failed (8.8 H100-h) and discarded**, no G-B weights exist. Probe record: {"sec_per_step": 5.837440729141235, "steps": 22000, "budget_h": 36}
 - **T4 stage cost** (released weights, Kaggle image): {"molecules": 16, "runs": 78, "mean_run_s": 27.124102564102568, "median_run_s": 25.695, "mean_molecule_s": 132.52375, "mean_spectra_per_molecule": 2.4375, "load_s": 169.6, "peak_gpu_gb": 2.04, "per_stage_s": {"featurise_s": 0.6, "mist_s": 0.9, "dlm_s": 2115.7, "key_s": 3.1}, "settings": "n_required 10, max_attempts 100, batch 16, 2 hypotheses (mass-enumerated), <= 4 spectra", "mean_valid_per_run": 73.24358974358974, "mean_formula_matched_per_run": 9.217948717948717}; fixed stage settings {"max_attempts": 50, "n_required": 10, "hypotheses": 1, "max_spectra": 2, "est_s_per_run": 13.5, "est_stage_h_for_400_molecules": 2.7, "stage_budget_h": 3.0}.
 
 ## 4. Decoder selection on G-HOLD (oracle formula, deployed settings)
+
+**Not run: A6a failed after its one repair (DECISIONS 25), so MIST-ours was never read for anything and no generator reading below exists.** The tables are kept so that a continuation fills the same cells.
 
 | set | molecules | reached | top-1 | top-10 | top-25 | identities top-25 | mean Tanimoto of top-1 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | G-HOLD, G-A | not run | | | | | | |
 | G-HOLD, G-B | not run | | | | | | |
 
-Selected: **gA** (None).
+No decoder selected (nothing was evaluated on G-HOLD).
 
 ## 5. Reach on the evaluation sets (selected decoder)
 
@@ -52,7 +58,10 @@ Selected: **gA** (None).
 ## 6. G1
 
 ```json
-{}
+{
+ "passed": null,
+ "status": "not evaluated: A6a failed after its one repair; no MIST-ours, no G-B result, no G-ABS / G-NPX / G-HOLD generation was run"
+}
 ```
 
 ## 7. Licences and checkpoint hashes

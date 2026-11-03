@@ -214,7 +214,7 @@ entries 1–8.
     `[M+H]+` spectra of the same sample, so the decoder, the weights, the tokenizer, the sampler and the formula filter work in this environment; the shortfall sits in the MIST fingerprints (Tanimoto about 0.5; 0.37 for `[M+Na]+`)
     and/or in the unknown FRIGID test subset (their config comment says 803 samples; the preprocessed release has 17,556 test spectra, 20 % of them `[M+Na]+`, which the encoder cannot read).
     **Rule applied (PLAN A6a and risk table): the gate failed after the one documented repair, so EXP028 stops before MIST-ours is read for anything.** G1 is not evaluated, P-GEN is not built, nothing is pushed to the
-    competition, and no Kaggle quota is spent beyond the stage-test kernels already run. The G-B continuation (J2, 8.8 H100-h, about 800 of 22,000 steps) is cancelled and its checkpoints deleted (decision 24 said it
+    competition, and no Kaggle quota is spent beyond the stage-test kernels already run. The G-B continuation (J2, 8.8 H100-h, about 5,400 of 22,000 steps) is cancelled and its checkpoints deleted (decision 24 said it
     is discarded on this outcome). Disk: the discarded checkpoints, the stale shards, the rehearsal outputs and the Zenodo tarball were deleted (data tree 32 GB -> 16 GB).
     **For the user (a decision, not taken here):** the gate is a reproduction test against a number whose evaluation set is unpublished; the evidence above says the pipeline works and reads about 14 % on `[M+H]+`.
     Lifting the gate and running J1b / J2 (scripts `chain_j1b.sh`, `chain_j2.sh`, both ready; the cost is about 40 H100-h and a day of queue) is the one thing that would produce the G1 reading; the plan's odds for G1
