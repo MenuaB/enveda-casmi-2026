@@ -1,3 +1,9 @@
+# Final candidates after EXP028 (addendum, 2026-11-03)
+
+**EXP028 changes nothing in the picks.** It ended at Part A (the sanity gate for the released FRIGID pipeline failed after its one repair; no generator was evaluated, no P-GEN was built, no submission was made; [SHORT_REPORT](../experiments/exp028/reports/SHORT_REPORT.md)). **Robust pick: A0** (`menoobedrosian/exp025-a0` v2, submission 57773927, public .477), unchanged. **Aggressive pick: unchanged** (no EXP028 candidate). Compliance note as below: nothing EXP028 produced enters a final pick; its only third-party weights are FRIGID's CC-BY-NC-4.0 release, used for diagnostics only. Open for the user: whether to lift the A6a gate and run the prepared chains (`experiments/exp028/scripts/chain_j1b.sh`, `chain_j2.sh`), about 65 H100-h, plan odds ~10 % for a base change.
+
+---
+
 # Final candidates after EXP026
 
 Written 2026-11-01 on branch `exp/026-unique-approach-plan` (worktree `wt-exp026`). **No EXP026 arm is a candidate: A0 (`menoobedrosian/exp025-a0` v2, submission 57773927, public .477) stays the base; B0 (`exp024-b0` v1, .463) is the fallback.** EXP026 built and gated three levers for the molecules that earn little (no-core-adduct retrieval, sibling propagation over the hidden spectra, rank-1 collision handling); only the first reached a hidden probe (SIB and DISTINCT failed their BENCH gates), and by rules fixed before any score none produced an arm. Report: [`experiments/exp026/reports/SHORT_REPORT.md`](../experiments/exp026/reports/SHORT_REPORT.md); decision: [`manifests/decision.json`](../experiments/exp026/manifests/decision.json); result: [`manifests/result.json`](../experiments/exp026/manifests/result.json). The older sections below are kept unchanged.
