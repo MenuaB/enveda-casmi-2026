@@ -9,6 +9,7 @@ Fail open per molecule: a molecule that errors or is not reached before the budg
 `flush` molecules and at the end (gen_lists.json), with progress breadcrumbs, and a receipt (gen_receipt.json) with counts, seconds per phase, settings and asset hashes. Labels are never read.
 
 CONFIG keys (absolute paths): test, dump, a0_rows (json: molecule_id -> A0's 25 SMILES), universe, formula_model, v3code, keys_sorted, mist_ckpt, mist_kind, dlm_ckpt, token_model, threshold,
+optional encoder 'e1' (default) | 'e2' | 'ee' with e2_ckpt and e2_precision ('fp32' on the Kaggle T4; DECISIONS 31) and fusion 'pool' (default) | 'mean' (as gen/evaluate.py: one run from the mean of the per-spectrum probabilities),
 code_dirs (list of sys.path entries: vendored site, FRIGID src, exp028 prep / gen, repo), out, budget_s, settings {max_attempts, n_required, hyps, max_spectra, keep}, device, order, max_molecules, flush.
 """
 from __future__ import annotations
@@ -82,8 +83,13 @@ def main(cfg: dict) -> dict:
         M._G.update(cfg=dict(cfg), spectra=spectra, lists=lists, form_of=dump.get("FORM", {}), chem=chem, U=M.Universe(Path(cfg["universe"])), fm=json.loads(Path(cfg["formula_model"]).read_text()))
         chem._rdkit()
         universe_keys = GL.KeySet(np.load(cfg["keys_sorted"], mmap_mode="r"))
-        gen = G.Generator(cfg["mist_ckpt"], cfg["dlm_ckpt"], cfg["token_model"], cfg["threshold"], device=cfg.get("device", "cuda"),
-                          enc_kw=G.OURS_ENC_KW if cfg["mist_kind"] == "ours" else G.RELEASED_ENC_KW)
+        gen = G.Generator(cfg.get("mist_ckpt"), cfg["dlm_ckpt"], cfg["token_model"], cfg["threshold"], device=cfg.get("device", "cuda"),
+                          enc_kw=G.OURS_ENC_KW if cfg.get("mist_kind", "ours") == "ours" else G.RELEASED_ENC_KW,
+                          encoder=cfg.get("encoder", "e1"), e2_ckpt=cfg.get("e2_ckpt"), e2_precision=cfg.get("e2_precision", "bf16"))
+        fusion = cfg.get("fusion", "pool")
+        if fusion not in ("pool", "mean"):
+            raise ValueError(f"fusion must be pool or mean, got {fusion!r}")
+        receipt["encoder"], receipt["fusion"] = cfg.get("encoder", "e1"), fusion
         receipt["phases"]["setup_s"] = round(time.time() - t, 1)
         log("setup done", receipt["phases"]["setup_s"], "s;", len(mids), "molecules")
         keycache: dict = {}
@@ -127,7 +133,14 @@ def main(cfg: dict) -> dict:
                         if it is not None:
                             items.append(it)
                             sids.append(si)
-                    for si, fp in zip(sids, gen.predict_fp(items)):
+                    fps = gen.predict_fp(items)
+                    if fusion == "mean" and len(fps):
+                        seed = int(hashlib.sha256(f"{mid}:{sids[0]}:{hr}".encode()).hexdigest()[:8], 16)      # the seed of the first selected spectrum, as gen/evaluate.py
+                        smis, _info = gen.run(fps.mean(axis=0), form, seed, n_required=st["n_required"], max_attempts=st["max_attempts"])
+                        runs.append((hr, smis))
+                        receipt["runs"] += 1
+                        continue
+                    for si, fp in zip(sids, fps):
                         seed = int(hashlib.sha256(f"{mid}:{si}:{hr}".encode()).hexdigest()[:8], 16)
                         smis, _info = gen.run(fp, form, seed, n_required=st["n_required"], max_attempts=st["max_attempts"])
                         runs.append((hr, smis))
@@ -160,7 +173,7 @@ def main(cfg: dict) -> dict:
                 log(f"{i + 1}/{len(mids)} molecules, reached {receipt['reached']}, runs {receipt['runs']}, hyp {t_hyp:.0f}s gen {t_gen:.0f}s novelty {t_nov:.0f}s")
         receipt["phases"].update(hypotheses_s=round(t_hyp, 1), generation_s=round(t_gen, 1), novelty_s=round(t_nov, 1))
         receipt["not_reached"] = len(mids) - receipt["reached"] - receipt["no_hypothesis"] - receipt["no_spectrum"] - receipt["no_novel"] - receipt["failed_open"]
-        receipt["assets"] = {k: sha(cfg[k]) for k in ("mist_ckpt", "dlm_ckpt", "token_model", "formula_model") if Path(cfg[k]).is_file()}
+        receipt["assets"] = {k: sha(cfg[k]) for k in ("mist_ckpt", "e2_ckpt", "dlm_ckpt", "token_model", "formula_model") if cfg.get(k) and Path(cfg[k]).is_file()}
         receipt["versions"] = dict(python=sys.version.split()[0], torch=torch.__version__, numpy=np.__version__, gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)
     except BaseException as e:          # never raise out of the stage: the caller writes fillers for whatever has no entry
         receipt["fatal"] = repr(e)[:400]

@@ -82,7 +82,7 @@ class Generator:
     encoder_mode = "e1"           # class default so that subclasses that bypass __init__ (fp_metrics._E1) keep the E1-only behaviour
     e2 = None
 
-    def __init__(self, mist_ckpt, dlm_ckpt, token_model, threshold, device="cuda", enc_kw=None, sigma_lambda=3.0, precision="fp32", encoder="e1", e2_ckpt=None):
+    def __init__(self, mist_ckpt, dlm_ckpt, token_model, threshold, device="cuda", enc_kw=None, sigma_lambda=3.0, precision="fp32", encoder="e1", e2_ckpt=None, e2_precision="bf16"):
         """encoder: 'e1' = MIST-ours / released MIST (`mist_ckpt`), 'e2' = the DreaMS-initialised encoder (`e2_ckpt`; `mist_ckpt` is not read), 'ee' = mean of both probability vectors with
         E2 alone where E1 cannot read a spectrum and E1 alone where E2 cannot (the rule of fp_metrics.py, DECISIONS 30)."""
         if encoder not in ("e1", "e2", "ee"):
@@ -103,7 +103,7 @@ class Generator:
             self.encoder = enc.to(self.device).eval()
         if encoder != "e1":
             from encoder_e2 import E2          # lazy: the default E1 path imports nothing new
-            self.e2 = E2(e2_ckpt, device=device)
+            self.e2 = E2(e2_ckpt, device=device, precision=e2_precision)      # 'bf16' as trained (H100); the Kaggle T4 has no usable bf16: the stage passes 'fp32'
         self.sampler = Sampler(dlm_ckpt)
         self.token_model, self.token_features, self.is_ngboost = load_token_model(token_model)
         self.threshold = float(threshold)
