@@ -57,7 +57,11 @@ def main() -> None:
     reps = {}
     for r in ("mb_c28", "mb_c27_notwins"):
         c, n = load(REP / f"{r}_cat2abs.json"), load(REP / f"{r}_npx.json")
-        reps[r] = {"gates": gate_summary(c, n) if c and n else None, "honest_validation": honest(REP / f"score_resolution_n1500_{r}_final.json")}
+        part = None
+        if c and not n:   # CAT2 + ABS read, NPX still queued
+            cc = c["G_R"]["CAT2"]; gx = c["G_X"]["truth_in_cat"]
+            part = {"CAT2_fusion_delta_at_w_star": cc["fusion"][str(c["w_star"])], "CAT2_matcher_only": cc["matcher_only_mrr"], "CAT2_G_X": {"matcher": gx["matcher_cat_mrr"], "mirror": gx["mirror_cat_mrr"], "matcher_minus_mirror": gx["matcher_minus_mirror"]}, "ckpt_step": c["ckpt_step"], "note": "NPX and honest validation not yet read (jobs queued)"}
+        reps[r] = {"status": "complete" if (c and n) else ("partial" if c else "queued, not yet read"), "partial": part, "gates": gate_summary(c, n) if c and n else None, "honest_validation": honest(REP / f"score_resolution_n1500_{r}_final.json")}
     man = load(M / "matcher_manifest.json")
     res = {
         "experiment": "EXP027", "title": "The credited half: headroom probes, a hidden-like proxy, and a spectrum-candidate cross-encoder, gated on A0",

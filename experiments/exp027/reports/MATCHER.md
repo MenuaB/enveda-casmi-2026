@@ -20,8 +20,8 @@ Every number below is in `DECISIONS.md` (entry in brackets) and in a file under 
 |---|---|---|---|---|---|---|
 | `mb_c27` (seed 27) | M-B | 120,000 | steps | 6.2 | .5485 | **.3870 / .4330 / .4100** (best checkpoint, step 108,000) |
 | `ma_c27` | M-A | 88,000 | patience | 4.4 | .3169 | .2635 / .3192 / .2913 (step 64,000) |
-| `mb_c28` (seed 28) | M-B | resumed to 120,000 | see §5 | | .3456 at the stop | see §5 |
-| `mb_c27_notwins` (no twin negatives) | M-B | resumed to 120,000 | see §5 | | .3860 at the stop | see §5 |
+| `mb_c28` (seed 28) | M-B | 120,000 (40,000 + resumed) | steps | 2.7 + 4.4 | .3829 (step 116,000; .3456 at the first stop) | queued, §5 |
+| `mb_c27_notwins` (no twin negatives) | M-B | 120,000 (48,000 + resumed) | steps | 2.6 + 4.3 | .4092 (step 108,000; .3860 at the first stop) | queued, §5 (not comparable: its validation set has no twin negatives) |
 
 `mb_c27/best.pt` sha256 `3bcbdd1ec91251aef2fc244e57a9e52301a61fceb4303cfb53ba6d90abe0e972`; `ma_c27` `ca0baed2…c8a42`; training code commit `f87976727dca9d809a426e675a6b438dab541941` (recorded in each `train_manifest.json`). The first pair of runs (`ma_s27`, `mb_s27`) was trained on pools that held proxy identities as **negatives** (214 identities in 1,183 pools; 360 decoy rows, DECISIONS 24); they are evidence only and were never eligible for a gate. Cleaning removed 1,297 hard slots and 360 decoy rows and did not move validation (`mb_c27` .548 against the dirty `mb_s27` .542, logged rule).
 Checkpoint selection (DECISIONS 22 / 25 / 32): `mb_c27`, validation only, before any proxy number; it leads the other runs by more than the pre-set .02 under both the logged and the honest rule.
@@ -72,7 +72,15 @@ The matcher is mildly order-sensitive (a spectrum-index embedding is added to ea
 
 **Both gates fail on every line**, in both instrument halves, for every weight, in the same direction. The first reading (bf16 head, ties broken by input order; CAT2 −.1430, NPX −.2599, G-X CAT2 −.1769, NPX .1750 against .8417) is **void as measured** (DECISIONS 28): ties favoured the matcher through A0's input order. It points the same way and is not used.
 
-Replication: the seed repeat `mb_c28` and the no-twins ablation were resumed to the full length with the patience rule off (a deviation recorded in DECISIONS 25) and are scored once each on the proxy sets as a replication check, which cannot change the outcome. *(Filled in when the runs finish: see the end of this file.)*
+**Replication** (DECISIONS 25 / 35): the seed repeat `mb_c28` and the no-twins ablation were resumed to the full 120,000 steps with the patience rule off (a recorded deviation; 0 skipped steps; logged scores .3829 and .4092, tie-inflated like all logs) and are scored once each on the proxy sets as a replication check, which cannot change the outcome.
+
+| replicate | read so far (final `best.pt`, `fp32_last`) |
+|---|---|
+| `mb_c28` (seed 28), CAT2 | G-R fusion delta at w .5 **−.1582** [−.2112, −.1072] (w 1: −.2533, w 2: −.3597; matcher alone .2674), core group significantly worse; G-X matcher **.6211** against the Mirror's .8242 (−.2030 [−.2668, −.1363]) |
+| `mb_c28`, NPX; honest validation | not yet read (jobs 374382, 374383 queued) |
+| `mb_c27_notwins`, CAT2 / NPX / honest validation | not yet read (jobs 374384, 374385, 374386 queued) |
+
+The seed repeat reads the same way as the gate checkpoint (G-R −.158 against −.162, G-X .621 against .635), so the verdict does not look like a one-seed accident; the remaining readings are filled into `manifests/result.json` and this table when the queued jobs run (the cluster's estimate was 2026-11-04 13:28 UTC); they cannot change the outcome.
 
 ## 6. Reproducibility, licences
 
