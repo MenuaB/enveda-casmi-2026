@@ -2,7 +2,7 @@
 
 G = MIST fingerprint encoder -> FRIGID masked-diffusion decoder under a formula -> pooled, frequency-ranked candidates (DECISIONS 4).
 
-  Generator(mist_ckpt, dlm_ckpt, token_model, threshold, device, enc_kw)
+  Generator(mist_ckpt, dlm_ckpt, token_model, threshold, device, enc_kw, encoder='e1'|'e2'|'ee', e2_ckpt)   (encoder='e1' is the default and the only mode before DECISIONS 31)
       .spectrum_item(formula, mz, inten, precursor_mz, adduct, instrument)   -> MIST item or None (unsupported ion / no peak assigned)
       .predict_fp(items)                                                      -> probabilities [n, 4096]
       .run(fp_prob, formula, seed, n_required=10, max_attempts=100, batch_size=16) -> candidate SMILES of one (spectrum, formula) run, formula-matched only,
@@ -79,17 +79,31 @@ def formula_of(smiles: str):
 
 
 class Generator:
-    def __init__(self, mist_ckpt, dlm_ckpt, token_model, threshold, device="cuda", enc_kw=None, sigma_lambda=3.0, precision="fp32"):
+    encoder_mode = "e1"           # class default so that subclasses that bypass __init__ (fp_metrics._E1) keep the E1-only behaviour
+    e2 = None
+
+    def __init__(self, mist_ckpt, dlm_ckpt, token_model, threshold, device="cuda", enc_kw=None, sigma_lambda=3.0, precision="fp32", encoder="e1", e2_ckpt=None):
+        """encoder: 'e1' = MIST-ours / released MIST (`mist_ckpt`), 'e2' = the DreaMS-initialised encoder (`e2_ckpt`; `mist_ckpt` is not read), 'ee' = mean of both probability vectors with
+        E2 alone where E1 cannot read a spectrum and E1 alone where E2 cannot (the rule of fp_metrics.py, DECISIONS 30)."""
+        if encoder not in ("e1", "e2", "ee"):
+            raise ValueError(f"encoder must be e1, e2 or ee, got {encoder!r}")
+        if encoder != "e1" and not e2_ckpt:
+            raise ValueError(f"encoder {encoder} needs e2_ckpt")
+        self.encoder_mode = encoder
         self.device = torch.device(device)
         self.precision = precision          # 'fp16': decoder forward under torch.autocast(float16) (T4 has no usable bf16); encoder always fp32
         self.enc_kw = enc_kw or RELEASED_ENC_KW
-        enc = SpectraEncoderGrowing(**self.enc_kw)
-        ck = torch.load(mist_ckpt, map_location="cpu", weights_only=False)
-        sd = ck["state_dict"] if isinstance(ck, dict) and "state_dict" in ck else ck
-        sd = {k.replace("encoder.", "", 1) if k.startswith("encoder.") else k: v for k, v in sd.items()}
-        missing, unexpected = enc.load_state_dict(sd, strict=False)
-        assert not [k for k in missing if "instrument_embedder" not in k], missing
-        self.encoder = enc.to(self.device).eval()
+        if encoder != "e2":
+            enc = SpectraEncoderGrowing(**self.enc_kw)
+            ck = torch.load(mist_ckpt, map_location="cpu", weights_only=False)
+            sd = ck["state_dict"] if isinstance(ck, dict) and "state_dict" in ck else ck
+            sd = {k.replace("encoder.", "", 1) if k.startswith("encoder.") else k: v for k, v in sd.items()}
+            missing, unexpected = enc.load_state_dict(sd, strict=False)
+            assert not [k for k in missing if "instrument_embedder" not in k], missing
+            self.encoder = enc.to(self.device).eval()
+        if encoder != "e1":
+            from encoder_e2 import E2          # lazy: the default E1 path imports nothing new
+            self.e2 = E2(e2_ckpt, device=device)
         self.sampler = Sampler(dlm_ckpt)
         self.token_model, self.token_features, self.is_ngboost = load_token_model(token_model)
         self.threshold = float(threshold)
@@ -98,14 +112,36 @@ class Generator:
 
     # ------------------------------------------------------------------ spectra -> fingerprint
     def spectrum_item(self, formula, mz, inten, precursor_mz, adduct, instrument="unknown"):
+        """e1: the MIST item; e2: the E2 item (`formula` ignored); ee: the pair (E1 item or None, E2 item or None), None when neither can read the spectrum."""
+        if self.encoder_mode == "e1":
+            return self._e1_item(formula, mz, inten, precursor_mz, adduct, instrument)
+        i2 = self.e2.spectrum_item(formula, mz, inten, precursor_mz, adduct, instrument)
+        if self.encoder_mode == "e2":
+            return i2
+        i1 = self._e1_item(formula, mz, inten, precursor_mz, adduct, instrument)
+        return None if i1 is None and i2 is None else (i1, i2)
+
+    def _e1_item(self, formula, mz, inten, precursor_mz, adduct, instrument="unknown"):
         o = S.assign(formula, mz, inten, float(precursor_mz), adduct)
         if o is None:
             return None
         inst = MD.instrument_idx(instrument_class(instrument)) if self.embed_instrument else MD.instrument_idx("unknown")
         return MD.peak_item(o["form_vec"], o["inten"], mu.formula_to_dense(formula).astype(np.float32), mu.ion_to_idx[o["ion"]], inst)
 
-    @torch.no_grad()
     def predict_fp(self, items, batch=64):
+        if self.encoder_mode == "e1":
+            return self._e1_predict(items, batch)
+        if self.encoder_mode == "e2":
+            return self.e2.predict_fp(items, batch)
+        i1 = [i for i, (a, _) in enumerate(items) if a is not None]
+        i2 = [i for i, (_, b) in enumerate(items) if b is not None]
+        p1 = dict(zip(i1, self._e1_predict([items[i][0] for i in i1], batch)))
+        p2 = dict(zip(i2, self.e2.predict_fp([items[i][1] for i in i2], batch)))
+        out = [0.5 * (p1[i] + p2[i]) if i in p1 and i in p2 else (p2[i] if i in p2 else p1[i]) for i in range(len(items))]
+        return np.stack(out).astype(np.float32) if out else np.zeros((0, 4096), np.float32)
+
+    @torch.no_grad()
+    def _e1_predict(self, items, batch=64):
         out = []
         for i in range(0, len(items), batch):
             b = MD.collate(items[i:i + batch])

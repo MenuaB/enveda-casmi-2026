@@ -8,7 +8,7 @@ frequency (DECISIONS 4). Output DIR/cands_<shard>.jsonl, one line per molecule, 
 
 `--fusion pool` (default) is the run above. `--fusion mean` (DECISIONS 27d) averages, per molecule and per formula hypothesis, the per-spectrum fingerprint PROBABILITIES over the selected spectra
 and decodes ONE run from the binarised mean (one run per hypothesis instead of one per spectrum x hypothesis; seed = that of the first selected spectrum, so a single spectrum reproduces `pool`),
-pooled over hypotheses as before. `mean` records carry `"fusion": "mean"` (and `n_fused`, `spectra` in the run); `pool` records are unchanged and carry no fusion key. One mode per output directory.
+pooled over hypotheses as before. `--encoder e1|e2|ee` (DECISIONS 31, default e1) chooses the fingerprint encoder: E2 = `--e2 best.pt` (formula-free), EE = the mean of E1 and E2 with the fall-back of fp_metrics.py; non-e1 records carry `"encoder"`, e1 records are unchanged, one encoder per output directory. `mean` records carry `"fusion": "mean"` (and `n_fused`, `spectra` in the run); `pool` records are unchanged and carry no fusion key. One mode per output directory.
 """
 from __future__ import annotations
 
@@ -44,8 +44,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", required=True)
     ap.add_argument("--hyp", choices=["oracle", "stage"], required=True)
-    ap.add_argument("--mist", required=True)
-    ap.add_argument("--mist-kind", choices=["ours", "released"], required=True)
+    ap.add_argument("--mist", default=None, help="E1 checkpoint (not read with --encoder e2)")
+    ap.add_argument("--mist-kind", choices=["ours", "released"], default="ours")
+    ap.add_argument("--encoder", choices=["e1", "e2", "ee"], default="e1", help="fingerprint encoder (DECISIONS 27b / 31): E1 = MIST, E2 = DreaMS-initialised, EE = mean with fall-back")
+    ap.add_argument("--e2", default=None, help="E2 best.pt (needed for --encoder e2 / ee)")
     ap.add_argument("--dlm", required=True)
     ap.add_argument("--token-model", required=True)
     ap.add_argument("--threshold", type=float, required=True)
@@ -77,7 +79,11 @@ def main():
         done = {r["mid"] for r in old}
         if any(r.get("fusion", "pool") != a.fusion for r in old):
             raise SystemExit(f"{path} holds records of another fusion mode than --fusion {a.fusion}: one mode per output directory")
-    gen = G.Generator(a.mist, a.dlm, a.token_model, a.threshold, device=a.device, enc_kw=G.OURS_ENC_KW if a.mist_kind == "ours" else G.RELEASED_ENC_KW)
+        if any(r.get("encoder", "e1") != a.encoder for r in old):
+            raise SystemExit(f"{path} holds records of another encoder than --encoder {a.encoder}: one encoder per output directory")
+    if a.encoder != "e2" and not a.mist:
+        raise SystemExit(f"--encoder {a.encoder} needs --mist")
+    gen = G.Generator(a.mist, a.dlm, a.token_model, a.threshold, device=a.device, enc_kw=G.OURS_ENC_KW if a.mist_kind == "ours" else G.RELEASED_ENC_KW, encoder=a.encoder, e2_ckpt=a.e2)
     t0 = time.time()
     with open(path, "a") as f:
         for n, mid in enumerate(mids):
@@ -93,6 +99,8 @@ def main():
             rec = {"mid": mid, "n_spectra_supported": int(len(rows)), "formulas": formulas, "runs": [], "cands": [], "status": "ok"}
             if a.fusion != "pool":
                 rec["fusion"] = a.fusion
+            if a.encoder != "e1":
+                rec["encoder"] = a.encoder
             if not len(rows) or not formulas:
                 rec["status"] = "unreached: " + ("no MIST-supported spectrum" if not len(rows) else "no formula hypothesis")
             else:
