@@ -259,3 +259,13 @@ entries 1–8.
 28. **EXP028 GPU cap raised from 2 to 4 concurrent H100s, by the user's order** (2026-11-03, answer "Raise to 4"). EXP027 is closed, so the sharing term of the guard stays at zero and the guard now refuses only above 4 EXP028 H100s
     (`scripts/submit_gpu.sh`). The total budget is unchanged: <= 180 H100-h, 10.95 spent, plan in 27(h). Still `research` with an explicit `--gres=gpu:h100:N`, never `research8`, never an A6000, never another user's jobs;
     a job is submitted only after `squeue` is counted. Effect: E2 (27b) can train beside E1 and G-B instead of behind them; nothing about any gate or selection rule changes.
+
+29. **Mirror leakage reading; amended rule for 27(e) (written before any generator score; no candidate has been produced).** The re-rank builder checked, from files (`gen/mirror_leak_check.py`; receipts
+    `CASMI_Experiment_028/mirror/leak_check_g_hold.json`, `leak_check_g_hold_m.json`, `g_hold_mirror_flags.parquet`, `g_hold_m_mirror_flags.parquet`), whether the Mirror (EXP016 `best.ckpt`, a fold-0-held-out fine-tune
+    of MassSpecGym GLACIER) saw G-HOLD: (A) the EXP016 fine-tune subset (500,000 spectra, 141,997 identities) holds **0 of 2,000** G-HOLD identities, 0 of the 26 twins, 0 of the 2,000 spectra; the same 0 holds for G-HOLD-M
+    (A_any 0.0). (B) The base weights saw MassSpecGym's train fold: **235 of 2,000 G-HOLD identities (11.75 %)** and 66 of 500 G-HOLD-M identities (13.2 %) are in it (0 in the validation fold). I verified the
+    counts myself from the flag files (1,765 and 434 clean). **Amendment to 27(e):** the re-rank weight w in {0, .5, 1, 2} is chosen on the **Mirror-clean molecules only** (`mirror_clean` = not in the fine-tune subset and not in the
+    MassSpecGym train or val fold): 1,765 of G-HOLD, 434 of G-HOLD-M; the rule is otherwise unchanged (highest MRR@25 under the oracle formula, w = 0 on a tie). **Environment rule:** the Mirror scores come from the EXP020 / EXP023
+    reference environment (Python 3.12, `CASMI_Experiment_001/.uv-analogue`, offline site `mirror/ice_site`) only; the same 40 candidate scores in the FRIGID venv differ by up to .17 and flip the best candidate in 1 of 5
+    molecules, so the FRIGID venv is never used to choose w or to score for the stage (`rerank_mirror.py` now refuses to fall back to another interpreter). The Kaggle T4 numerics and speed of this path are not yet measured;
+    they are measured in Part C before the stage uses it (EXP023 measured about 250 candidates per second on a T4).
