@@ -1,0 +1,95 @@
+{
+ "experiment": "EXP028",
+ "title": "de novo generation on A0 (FRIGID-style generator): ended at Part A, the sanity gate failed after its one repair",
+ "branch": "exp/028-denovo-generation",
+ "commit_at_write": "5bff940",
+ "written_utc": "2026-11-03",
+ "base": "A0 (exp025-a0 v2, submission 57773927, public .477) unchanged; no candidate",
+ "verdict": "A6a gate (top-1 within 3 points of 16.09 %) failed twice (9.52 %, then 11.17 % after the one repair); MIST-ours never read; G1 not evaluated; no P-GEN; no submission",
+ "submissions": 0,
+ "not_run": [
+  "MIST-ours training",
+  "G-A / G-B generation on G-HOLD, G-ABS, G-NPX",
+  "G1",
+  "P-GEN",
+  "Arm G",
+  "P-GATE copy"
+ ],
+ "a6a": {
+  "gate_rule": "|top-1 - 16.09 %| <= 3 points (fixed before any run)",
+  "run1": {
+   "definition": "G-MSG: 803 test molecules, one spectrum each (first in file order), my native-path inputs, MassSpecGym-train token model",
+   "spectra_evaluated": 777,
+   "top1_pct": 9.523809523809524,
+   "top10_pct": 10.553410553410554,
+   "pass": false,
+   "binomial_se_points": 1.0530815261970154
+  },
+  "run2_repair": {
+   "definition": "G-MSG-S: 803 spectra uniformly from the 17,556 test spectra (seed 28), reference preprocessed inputs (Zenodo 15008938), PubChem-auxiliary token model for the test formulas",
+   "spectra_evaluated": 779,
+   "shards": 51,
+   "top1_pct": 11.16816431322208,
+   "top10_pct": 12.45186136071887,
+   "by_adduct": {
+    "[M+H]+": {
+     "n": 589,
+     "top1_pct": 14.261460101867574,
+     "top10_pct": 15.619694397283531
+    },
+    "[M+Na]+": {
+     "n": 190,
+     "top1_pct": 1.5789473684210527,
+     "top10_pct": 2.631578947368421
+    }
+   },
+   "pass": false,
+   "mist_tanimoto_mean": 0.542302161675133,
+   "formula_match_success_rate": 0.9460847240051348
+  },
+  "oracle_fingerprint_diagnostic_not_a_gate": {
+   "spectra": 24,
+   "top1": 15,
+   "top10": 15,
+   "setting": "released DLM, true fingerprint (binary Morgan 4096), true formula, n_required 10, max_attempts 100, [M+H]+ spectra of G-MSG-S (first 24), MSG-test-formula PubChem token model, CPU"
+  },
+  "checks": {
+   "checkpoint_alias_keys_identical": "120 of 120 fingerprint_conditioner.cross_attention_layers tensors equal the formula conditioner copy",
+   "featuriser_vs_native_mist": "max |p_native - p_mine| = 0.0 on 8 spectra; formulas equal on 802 of 803 spectra",
+   "reference_subformulae_vs_mine": "791 of 803 identical formula sets, 12 differ in one peak"
+  }
+ },
+ "t4": {
+  "mean_run_s": 27.1,
+  "mean_molecule_s_released_settings": 132.5,
+  "stage_settings_fixed": {
+   "max_attempts": 50,
+   "hypotheses": 1,
+   "max_spectra": 2
+  },
+  "est_stage_h_400_molecules": 2.7
+ },
+ "resources": {
+  "h100_hours": 10.95,
+  "cpu_core_hours": 1451,
+  "disk_gb_peak": 32,
+  "disk_gb_final": 16,
+  "kaggle_gpu_s_approx": 4000,
+  "kaggle_submissions": 0,
+  "kernel_versions": 5
+ },
+ "findings": [
+  "80 train.parquet rows are the same spectrum as evaluation spectra under another structure (68 G-ABS spectra, 40 of 97 molecules); EXP027 exact peak check missed them",
+  "decoder works: true fingerprint reproduces 15 of 24 [M+H]+ molecules",
+  "released FRIGID number depends on unpublished token-length models and test subset"
+ ],
+ "for_the_user": [
+  "lift or keep the A6a gate (chain_j1b.sh / chain_j2.sh ready, ~65 H100-h)",
+  "review the ABS-spectra-in-train finding with EXP027"
+ ],
+ "reports": [
+  "experiments/exp028/reports/SHORT_REPORT.md",
+  "experiments/exp028/reports/GENERATOR.md",
+  "experiments/exp028/DECISIONS.md"
+ ]
+}
