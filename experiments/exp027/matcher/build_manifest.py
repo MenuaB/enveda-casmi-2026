@@ -91,7 +91,7 @@ def main() -> None:
     head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     man = {
         "date": pd.Timestamp.utcnow().strftime("%Y-%m-%d"), "repo_head": head,
-        "code": {f: sha256(REPO / "experiments/exp027/matcher" / f) for f in ("train.py", "model.py", "data.py", "features.py", "prep_pools.py", "prep_twins.py", "prep_cat_table.py", "eval_proxy.py")},
+        "code": {f: sha256(REPO / "experiments/exp027/matcher" / f) for f in ("train.py", "model.py", "data.py", "features.py", "score.py", "prep_pools.py", "prep_twins.py", "prep_cat_table.py", "make_clean_inputs.py", "eval_proxy.py", "score_resolution.py", "scorer_parity.py", "batch_dependence.py")},
         "data": {"pools_clean_parquet_sha256": sha256(D27 / "pools_clean" / "pools.parquet"), "pools_clean_manifest": json.loads((D27 / "pools_clean" / "pools_clean_manifest.json").read_text()),
                  "cand_smiles_sha256": sha256(D27 / "pools" / "cand_smiles.parquet"), "twins_sha256": sha256(D27 / "twins" / "twins.parquet"), "decoy_table_clean_sha256": sha256(D27 / "cat_clean" / "cat_table.parquet"),
                  "pools_manifest": json.loads((D27 / "pools" / "pools_manifest.json").read_text()), "twins_manifest": json.loads((D27 / "twins" / "twins_manifest.json").read_text()),
@@ -99,6 +99,8 @@ def main() -> None:
         "licences": {"train.parquet": "competition data (Kaggle competition rules)", "EXP020 universe": "CC0 / CC BY (PubChem, COCONUT, LOTUS, NPAtlas, ChEBI, LIPID MAPS as recorded in the universe manifest)",
                      "DreaMS code": f"MIT ({DREAMS_LICENCE.read_text().splitlines()[0]}; Copyright 2024 Roman Bushuiev)", "DreaMS SSL weights (M-B only)": f"{DREAMS_CKPT} sha256 {sha256(DREAMS_CKPT)}; host-allowed, CI register",
                      "our code": "this repository", "NIST": "not used"},
+        "inference": {"head_mode_for_all_gate_and_replication_readings": "fp32_last", "why": "DECISIONS 30/31: bf16 output ties inflate the logged validation MRR; the final Linear is evaluated in fp32 (Matcher.head_mode, default bf16 = as trained)",
+                      "note_hours": "`hours` of a resumed run is the resumed segment only (mb_c28: first segment 2.67 h, mb_c27_notwins: 2.62 h)"},
         "runs": {n: run_entry(n, r) for n, r in RUNS.items()},
     }
     seen = {}
