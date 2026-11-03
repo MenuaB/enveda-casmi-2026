@@ -1,0 +1,89 @@
+{
+ "diffms_msg_preprocessed": {
+  "path": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/assets/diffms_msg/msg_preprocessed.tar.gz",
+  "source": "https://zenodo.org/records/15008938 (DiffMS, 2025-02-13)",
+  "licence": "MIT (Zenodo metadata)",
+  "md5": "44d3121313406e7f55a4c37ae714f4d3 (verified)",
+  "bytes": 780186984,
+  "used_for": "reference inputs of the repaired A6a only (per-spectrum .ms and subformula JSON of MassSpecGym 1.5); labels.tsv / split.tsv identical in folds to the MSG 1.5 table"
+ },
+ "token_models": {
+  "ngb_msgtrain": {
+   "sha256": "a2cfe04716f470fc890f07d8ca7dda2c8967d22997a49cc59fe26e5a1c1c1268",
+   "report": {
+    "source": "msgtrain",
+    "rows": 25046,
+    "nll_test": 2.6680863649106574,
+    "mae_test": 2.6895677026993767,
+    "mean_sigma": 2.9932842132978545,
+    "features": [
+     "Br",
+     "C",
+     "Cl",
+     "F",
+     "H",
+     "I",
+     "N",
+     "O",
+     "P",
+     "S"
+    ],
+    "hyper": {
+     "base": "DecisionTreeRegressor(max_depth=8,min_samples_leaf=20)",
+     "n_estimators": 600,
+     "learning_rate": 0.03,
+     "minibatch_frac": 0.5
+    }
+   }
+  },
+  "ngb_corpus": {
+   "sha256": "7883662bdf9754e13c3c09b18a7cda8de709ff8e27d7afbf53b57ada506e25aa",
+   "report": {
+    "source": "corpus",
+    "rows": 400000,
+    "nll_test": 2.420913026579695,
+    "mae_test": 2.253637155659432,
+    "mean_sigma": 2.755054089777946,
+    "features": [
+     "Br",
+     "C",
+     "Cl",
+     "F",
+     "H",
+     "I",
+     "N",
+     "O",
+     "P",
+     "S"
+    ],
+    "hyper": {
+     "base": "DecisionTreeRegressor(max_depth=8,min_samples_leaf=20)",
+     "n_estimators": 600,
+     "learning_rate": 0.03,
+     "minibatch_frac": 0.5
+    }
+   }
+  },
+  "ngb_msgpubchem": {
+   "sha256": "aec2b0e6571280b4fd56f88e5558b3b7d46617fec3b23d8f26d7887d1b3126a2",
+   "report": {
+    "rows": 393379,
+    "formulas": 2748,
+    "nll_test": 2.7750547786951247,
+    "mae_test": 3.184288575923338,
+    "mean_sigma": 3.970543884629858
+   }
+  }
+ },
+ "frigid_tarball_deleted_2026-11-03": "frigid_pretrained_checkpoints.tar.gz (2.8 GB) removed after extraction; md5 1059c193b5f3dd7034079076e943389b verified at download, sha256 of its members in assets_manifest.json",
+ "kaggle": {
+  "dataset": "menoobedrosian/exp028-gen-assets (private, 10 files, versions 1-3)",
+  "kernels": [
+   "exp028-env-probe v1 (CPU)",
+   "exp028-t4-test v1 fp32 / v3 fp16 outer autocast",
+   "exp028-t4-profile v1 (failed)"
+  ],
+  "ledger": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/ledger.jsonl",
+  "submissions": 0
+ }
+}

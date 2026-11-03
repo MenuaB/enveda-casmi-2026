@@ -1,0 +1,19 @@
+{
+ "A6a": {
+  "passed": false,
+  "run1_top1_pct": 9.523809523809524,
+  "run2_top1_pct": 11.16816431322208,
+  "band": [
+   13.09,
+   19.09
+  ],
+  "action": "one repair used (DECISIONS 24); gate failed again: EXP028 ends at Part A (PLAN risk table)"
+ },
+ "G1": {
+  "passed": null,
+  "status": "not evaluated: A6a failed after its one repair; no MIST-ours, no G-B result, no G-ABS / G-NPX / G-HOLD generation was run"
+ },
+ "P": {
+  "status": "not run: G1 not evaluated, no Kaggle submission"
+ }
+}

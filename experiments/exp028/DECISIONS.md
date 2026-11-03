@@ -203,3 +203,19 @@ entries 1–8.
     in 24 shards (no GPU is free under the sharing rule). **If this fails the gate, the track stops before MIST-ours is read for anything: EXP028 ends at Part A with this finding** (PLAN risk table).
     Disclosure of a deviation made earlier: J2 (the G-B continuation) started before the gate was read because decision 20 ran it independently of J1; it keeps running only because it shares nothing with
     the quantities A6a checks (corpus and FRIGID's own training code), and **its result is discarded if the repaired A6a fails**.
+
+## 2026-11-03 — A6a after its one repair: the gate fails, the track ends at Part A
+
+25. **Repaired A6a (decision 24), read once, rule applied unchanged.** G-MSG-S = 803 spectra drawn uniformly (seed 28) from the 17,556 test spectra, reference preprocessed inputs, FRIGID's PubChem-auxiliary token model
+    (393,379 auxiliary structures over 2,748 test formulas), the released benchmark script unmodified, 51 CPU shards: **779 spectra evaluated, top-1 11.17 %** (87; binomial SE 1.13), **top-10 12.45 %**
+    against 16.09 % / 18.19 % reported. By adduct: **`[M+H]+` 14.26 % (84 of 589; top-10 15.62 %)**, **`[M+Na]+` 1.58 % (3 of 190)**; MIST fingerprint Tanimoto 0.542, formula-match success 94.6 %.
+    The band is [13.09, 19.09]: **FAIL by 1.9 points** (the first run read 9.52 %, decision 24). `manifests/a6a.json`, `a6a2/gate.json`.
+    Diagnostic read afterwards, not a gate and not a repair: the released decoder alone with the TRUE fingerprint and the true formula reproduces **15 of 24** `[M+H]+` molecules at top-1 (and top-10) on the first 24
+    `[M+H]+` spectra of the same sample, so the decoder, the weights, the tokenizer, the sampler and the formula filter work in this environment; the shortfall sits in the MIST fingerprints (Tanimoto about 0.5; 0.37 for `[M+Na]+`)
+    and/or in the unknown FRIGID test subset (their config comment says 803 samples; the preprocessed release has 17,556 test spectra, 20 % of them `[M+Na]+`, which the encoder cannot read).
+    **Rule applied (PLAN A6a and risk table): the gate failed after the one documented repair, so EXP028 stops before MIST-ours is read for anything.** G1 is not evaluated, P-GEN is not built, nothing is pushed to the
+    competition, and no Kaggle quota is spent beyond the stage-test kernels already run. The G-B continuation (J2, 8.8 H100-h, about 800 of 22,000 steps) is cancelled and its checkpoints deleted (decision 24 said it
+    is discarded on this outcome). Disk: the discarded checkpoints, the stale shards, the rehearsal outputs and the Zenodo tarball were deleted (data tree 32 GB -> 16 GB).
+    **For the user (a decision, not taken here):** the gate is a reproduction test against a number whose evaluation set is unpublished; the evidence above says the pipeline works and reads about 14 % on `[M+H]+`.
+    Lifting the gate and running J1b / J2 (scripts `chain_j1b.sh`, `chain_j2.sh`, both ready; the cost is about 40 H100-h and a day of queue) is the one thing that would produce the G1 reading; the plan's odds for G1
+    (about 35 %) and the measured T4 cost (a stage at 50 attempts, one hypothesis, two spectra per molecule, 2.7 h for 400 molecules) are the inputs to that call.

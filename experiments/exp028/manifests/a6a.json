@@ -1,0 +1,44 @@
+{
+ "gate_rule": "|top-1 - 16.09 %| <= 3 points (fixed before any run)",
+ "run1": {
+  "definition": "G-MSG: 803 test molecules, one spectrum each (first in file order), my native-path inputs, MassSpecGym-train token model",
+  "spectra_evaluated": 777,
+  "top1_pct": 9.523809523809524,
+  "top10_pct": 10.553410553410554,
+  "pass": false,
+  "binomial_se_points": 1.0530815261970154
+ },
+ "run2_repair": {
+  "definition": "G-MSG-S: 803 spectra uniformly from the 17,556 test spectra (seed 28), reference preprocessed inputs (Zenodo 15008938), PubChem-auxiliary token model for the test formulas",
+  "spectra_evaluated": 779,
+  "shards": 51,
+  "top1_pct": 11.16816431322208,
+  "top10_pct": 12.45186136071887,
+  "by_adduct": {
+   "[M+H]+": {
+    "n": 589,
+    "top1_pct": 14.261460101867574,
+    "top10_pct": 15.619694397283531
+   },
+   "[M+Na]+": {
+    "n": 190,
+    "top1_pct": 1.5789473684210527,
+    "top10_pct": 2.631578947368421
+   }
+  },
+  "pass": false,
+  "mist_tanimoto_mean": 0.542302161675133,
+  "formula_match_success_rate": 0.9460847240051348
+ },
+ "oracle_fingerprint_diagnostic_not_a_gate": {
+  "spectra": 24,
+  "top1": 15,
+  "top10": 15,
+  "setting": "released DLM, true fingerprint (binary Morgan 4096), true formula, n_required 10, max_attempts 100, [M+H]+ spectra of G-MSG-S (first 24), MSG-test-formula PubChem token model, CPU"
+ },
+ "checks": {
+  "checkpoint_alias_keys_identical": "120 of 120 fingerprint_conditioner.cross_attention_layers tensors equal the formula conditioner copy",
+  "featuriser_vs_native_mist": "max |p_native - p_mine| = 0.0 on 8 spectra; formulas equal on 802 of 803 spectra",
+  "reference_subformulae_vs_mine": "791 of 803 identical formula sets, 12 differ in one peak"
+ }
+}
