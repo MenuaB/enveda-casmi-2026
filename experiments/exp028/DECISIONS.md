@@ -255,3 +255,7 @@ entries 1–8.
     (g) **Optional, in this order if time and budget remain after the G-HOLD selection (<= 20 H100-h in all):** FRIGID's ICEBERG-guided scaling (PLAN B5), evaluated on G-HOLD only; it enters only if it fits the T4 budget of PLAN C2.
     (h) **Budget plan (H100-h, ceiling 180):** spent 10.95; E1 <= 30; G-B <= 36; E2 <= 12; G-HOLD / G-HOLD-M evaluations <= 25; the one read and ceilings <= 20; B5 <= 20; Part C / D local work <= 15; reserve ~11.
     (i) **Calendar:** E1, G-B in the queue today; E2 code by 2026-11-07; Mirror re-rank and G-HOLD-M by 2026-11-10; one read by 2026-11-14; P-GEN built 11-14 to 11-21 as in PLAN C; Arm G 11-22 to 12-01.
+
+28. **EXP028 GPU cap raised from 2 to 4 concurrent H100s, by the user's order** (2026-11-03, answer "Raise to 4"). EXP027 is closed, so the sharing term of the guard stays at zero and the guard now refuses only above 4 EXP028 H100s
+    (`scripts/submit_gpu.sh`). The total budget is unchanged: <= 180 H100-h, 10.95 spent, plan in 27(h). Still `research` with an explicit `--gres=gpu:h100:N`, never `research8`, never an A6000, never another user's jobs;
+    a job is submitted only after `squeue` is counted. Effect: E2 (27b) can train beside E1 and G-B instead of behind them; nothing about any gate or selection rule changes.

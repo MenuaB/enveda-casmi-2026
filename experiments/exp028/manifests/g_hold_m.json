@@ -1,0 +1,88 @@
+{
+ "adduct_mix_all_spectra": {
+  "[M+H]+": 1719,
+  "[M+NH4]+": 25,
+  "[M+Na]+": 45,
+  "[M-H2O+H]+": 6,
+  "[M]+": 4
+ },
+ "exclusion_check_recomputed_from_files": {
+  "all_clean": true,
+  "identities": 500,
+  "identities_in_eval_only": 0,
+  "identities_in_exclusion_set": {
+   "ABS": 0,
+   "CAT2": 0,
+   "FRIGID_LIST": 0,
+   "HOLD_FOLD": 500,
+   "MSG_TEST": 0,
+   "MSG_VAL": 0,
+   "NPX": 0,
+   "NP_EXAMPLES": 0
+  },
+  "identities_in_train_index_final": 0,
+  "identities_not_in_fold0": 0,
+  "molecule_ids_unique_per_identity": true,
+  "molecules": 500,
+  "spectra": 1799,
+  "spectra_found_in_packed_meta": 1799,
+  "spectra_per_molecule": {
+   "2": 45,
+   "3": 111,
+   "4": 344
+  },
+  "spectra_shipped_key14_in_eval_only": 0,
+  "spectra_unmapped_to_mist_ion": 0
+ },
+ "fold": "harness fold_scaffold == 0, outside prep/exclusions.json eval_only (same population as g_hold)",
+ "funnel": {
+  "candidate_spectra_dropped_duplicate_signature_within_identity": 11290,
+  "candidate_spectra_dropped_peak_equal_to_a_training_row": 1981,
+  "candidate_spectra_remaining": 252286,
+  "eligible_identities_ge2_spectra": 43059,
+  "fold0_outside_eval_exclusions_identities": 46681,
+  "fold0_outside_eval_exclusions_rows": 265557,
+  "formula_equals_structure": 1478424,
+  "identities_touched_by_that": 586,
+  "identities_with_ge1_spectrum": 46625,
+  "key_in_structures": 1495629,
+  "not_adduct_bad": 1506326,
+  "not_isf": 1503518,
+  "positive_ion_vocab": 1609023,
+  "shipped_adduct_differs_from_harmonised": 0,
+  "shipped_adduct_not_a_mist_ion": 0,
+  "train_index_final_rows_equal_to_a_candidate_spectrum": 3835,
+  "train_index_final_rows_scanned": 1097851,
+  "train_rows": 2539608,
+  "valid_formula": 1495629
+ },
+ "identities": 500,
+ "max_spectra": 4,
+ "min_spectra": 2,
+ "mist_item_check_informational": {
+  "molecules_with_lt2_mist_items": 2,
+  "spectra_with_a_mist_item_under_oracle_formula": 1783,
+  "spectra_without": 16
+ },
+ "molecules": 500,
+ "note": "fold 0 = MIST-ours validation fold: allowed for G-HOLD-style selection, never for G-ABS / G-NPX / G-MSG; G-ABS / G-NPX / G-MSG not read by this script",
+ "overlap_with_g_hold": {
+  "identities": 20,
+  "spectra": 18
+ },
+ "rules": "peak-level: a candidate spectrum equal (check_leakage.sig) to any train_index_final row is dropped; duplicate signatures inside an identity count once (see module docstring)",
+ "seed": 28,
+ "set": "g_hold_m",
+ "sha256": {
+  "labels.parquet": "429ca4adee9786c45473708c72f1fc3ab8d2a2647eeb7706ecda64412bb2e496",
+  "strata.parquet": "43648bef840117910a911c6153065380e0721445911a9d5ab6a3940b82e50dec",
+  "test.parquet": "36963cb97868d18419359fbb660947a444aa66b505ad1f8e4b06bd720eed414b"
+ },
+ "spectra": 1799,
+ "spectra_per_molecule": {
+  "2": 45,
+  "3": 111,
+  "4": 344
+ },
+ "target_identities": 500
+}
