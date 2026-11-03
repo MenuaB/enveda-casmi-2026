@@ -86,7 +86,7 @@ def main() -> None:
         "replication": reps,
         "validity_checks": {"parity_v1": "manifests/parity_mb_c27.json (failed: rank identity 91% / 92%)", "parity_v2": "manifests/parity_v2_mb_c27_fp32_last.json (failed: 94.3% / 93.7%)", "parity_v3": "manifests/parity_v3_mb_c27_fp32_last.json (passes: 100% / 99.7%)",
                             "batch_dependence": "manifests/batch_dependence_mb_c27.json (none)"},
-        "resources": {"h100_hours": 48.5, "h100_hours_budget": 110, "gpu_jobs": 50, "disk_gb": 39, "disk_gb_budget": 60, "submissions_used": 3, "submissions_budget": 8, "kaggle_gpu_s_used": 7251, "kaggle_gpu_s_allowed": 21600, "kaggle_quota_refresh": "2026-11-07T00:00:00Z"},
+        "resources": {"h100_hours": 49.0, "h100_hours_budget": 110, "gpu_jobs": 48, "gpu_jobs_note": "sacct, jobs named exp027*, ElapsedRaw x GPUs; includes the five replication jobs (0.54 h); 2.4 h in cancelled or failed jobs. The 50-job count in the first closing report came from a different filter and was not re-derived; its 48.5 h agrees with 49.0 minus the replication jobs", "disk_gb": 39, "disk_gb_budget": 60, "submissions_used": 3, "submissions_budget": 8, "kaggle_gpu_s_used": 7251, "kaggle_gpu_s_allowed": 21600, "kaggle_quota_refresh": "2026-11-07T00:00:00Z"},
     }
     a.out.write_text(json.dumps(res, indent=1, default=float))
     print("wrote", a.out)

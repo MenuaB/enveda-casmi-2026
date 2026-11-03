@@ -2,7 +2,7 @@
  "experiment": "EXP027",
  "title": "The credited half: headroom probes, a hidden-like proxy, and a spectrum-candidate cross-encoder, gated on A0",
  "branch": "exp/027-credited-half-matcher",
- "commit_at_write": "e19c7dea15633271879fde1c527081f25312c06c",
+ "commit_at_write": "36e7ae4df519ff2c18f9c55cc9cdaa3d4ac64237",
  "written_utc": "2026-11-03",
  "base": {
   "previous": {
@@ -286,35 +286,186 @@
  },
  "replication": {
   "mb_c28": {
-   "status": "partial",
-   "partial": {
-    "CAT2_fusion_delta_at_w_star": {
-     "delta": -0.1581663747958391,
-     "lo": -0.2112080788754896,
-     "hi": -0.10718823122561967,
-     "mrr": 0.6174711077612863
-    },
-    "CAT2_matcher_only": 0.2673596538876321,
-    "CAT2_G_X": {
-     "matcher": 0.6211372607525097,
-     "mirror": 0.8241564734868305,
-     "matcher_minus_mirror": {
-      "delta": -0.20301921273432083,
-      "lo": -0.26676235114711677,
-      "hi": -0.13628006080111932
-     }
-    },
+   "status": "complete",
+   "partial": null,
+   "gates": {
+    "w_star": 0.5,
     "ckpt_step": 116000,
-    "note": "NPX and honest validation not yet read (jobs queued)"
+    "head_mode": "fp32_last",
+    "G_R": {
+     "CAT2": {
+      "a0": 0.7756374825571254,
+      "matcher_only": 0.2673596538876321,
+      "delta_at_w_star": {
+       "delta": -0.1581663747958391,
+       "lo": -0.2112080788754896,
+       "hi": -0.10718823122561967,
+       "mrr": 0.6174711077612863
+      },
+      "delta_all_w": {
+       "0.5": -0.1581663747958391,
+       "1.0": -0.253264196121339,
+       "2.0": -0.35974056325618825
+      }
+     },
+     "NPX": {
+      "a0": 0.9427857142857142,
+      "matcher_only": 0.1598203180626077,
+      "delta_at_w_star": {
+       "delta": -0.30320317460317464,
+       "lo": -0.3412951190476191,
+       "hi": -0.2623972619047619,
+       "mrr": 0.6395825396825398
+      },
+      "delta_all_w": {
+       "0.5": -0.30320317460317464,
+       "1.0": -0.4637994227994228,
+       "2.0": -0.6243832174361585
+      }
+     },
+     "core_group_at_w_star": {
+      "core": {
+       "queries": 224,
+       "delta": -0.1581663747958391,
+       "lo": -0.2112080788754896,
+       "hi": -0.10718823122561967,
+       "significantly_worse": true
+      }
+     },
+     "passes": false
+    },
+    "G_X": {
+     "CAT2": {
+      "queries": 224,
+      "matcher": 0.6211372607525097,
+      "mirror": 0.8241564734868305,
+      "matcher_minus_mirror": {
+       "delta": -0.20301921273432083,
+       "lo": -0.26676235114711677,
+       "hi": -0.13628006080111932
+      }
+     },
+     "NPX": {
+      "queries": 243,
+      "matcher": 0.17209176791936384,
+      "mirror": 0.8417034097589654,
+      "matcher_minus_mirror": {
+       "delta": -0.6696116418396015,
+       "lo": -0.7122758353516532,
+       "hi": -0.6208165180753771
+      }
+     },
+     "passes": false
+    }
    },
-   "gates": null,
-   "honest_validation": null
+   "honest_validation": {
+    "step": 116000,
+    "n": 1500,
+    "logged_rule_clean_hyp": [
+     0.3586816731543936,
+     0.4071530642833918
+    ],
+    "honest_fp32_last_clean_hyp": [
+     0.341312760526134,
+     0.39123418023500306
+    ],
+    "honest_mean": 0.36627347038056857,
+    "truth_tied_share_bf16_clean_hyp": [
+     0.2986666666666667,
+     0.23
+    ]
+   }
   },
   "mb_c27_notwins": {
-   "status": "queued, not yet read",
+   "status": "complete",
    "partial": null,
-   "gates": null,
-   "honest_validation": null
+   "gates": {
+    "w_star": 0.5,
+    "ckpt_step": 108000,
+    "head_mode": "fp32_last",
+    "G_R": {
+     "CAT2": {
+      "a0": 0.7756374825571254,
+      "matcher_only": 0.26747978575578213,
+      "delta_at_w_star": {
+       "delta": -0.18293977847549275,
+       "lo": -0.24199018770168323,
+       "hi": -0.12647498582766445,
+       "mrr": 0.5926977040816327
+      },
+      "delta_all_w": {
+       "0.5": -0.18293977847549275,
+       "1.0": -0.26004533660783663,
+       "2.0": -0.35952953916123553
+      }
+     },
+     "NPX": {
+      "a0": 0.9427857142857142,
+      "matcher_only": 0.14119376152152838,
+      "delta_at_w_star": {
+       "delta": -0.3305761904761905,
+       "lo": -0.37011142857142865,
+       "hi": -0.2931720238095239,
+       "mrr": 0.6122095238095238
+      },
+      "delta_all_w": {
+       "0.5": -0.3305761904761905,
+       "1.0": -0.5067281257957729,
+       "2.0": -0.6646482414730092
+      }
+     },
+     "core_group_at_w_star": {
+      "core": {
+       "queries": 224,
+       "delta": -0.18293977847549275,
+       "lo": -0.24199018770168323,
+       "hi": -0.12647498582766445,
+       "significantly_worse": true
+      }
+     },
+     "passes": false
+    },
+    "G_X": {
+     "CAT2": {
+      "queries": 224,
+      "matcher": 0.6141492429576727,
+      "mirror": 0.8241564734868305,
+      "matcher_minus_mirror": {
+       "delta": -0.21000723052915804,
+       "lo": -0.2793901767565272,
+       "hi": -0.14181508789595382
+      }
+     },
+     "NPX": {
+      "queries": 243,
+      "matcher": 0.15205965337598293,
+      "mirror": 0.8417034097589654,
+      "matcher_minus_mirror": {
+       "delta": -0.6896437563829825,
+       "lo": -0.7310377911103233,
+       "hi": -0.6445409281037003
+      }
+     },
+     "passes": false
+    }
+   },
+   "honest_validation": {
+    "step": 108000,
+    "n": 1500,
+    "logged_rule_clean_hyp": [
+     0.3816462369786003,
+     0.43675048539057115
+    ],
+    "honest_fp32_last_clean_hyp": [
+     0.344603629421795,
+     0.4011658209694504
+    ],
+    "honest_mean": 0.3728847251956227,
+    "truth_tied_share_bf16_clean_hyp": [
+     0.5886666666666667,
+     0.48533333333333334
+    ]
+   }
   }
  },
  "validity_checks": {
@@ -324,9 +475,10 @@
   "batch_dependence": "manifests/batch_dependence_mb_c27.json (none)"
  },
  "resources": {
-  "h100_hours": 48.5,
+  "h100_hours": 49.0,
   "h100_hours_budget": 110,
-  "gpu_jobs": 50,
+  "gpu_jobs": 48,
+  "gpu_jobs_note": "sacct, jobs named exp027*, ElapsedRaw x GPUs; includes the five replication jobs (0.54 h); 2.4 h in cancelled or failed jobs. The 50-job count in the first closing report came from a different filter and was not re-derived; its 48.5 h agrees with 49.0 minus the replication jobs",
   "disk_gb": 39,
   "disk_gb_budget": 60,
   "submissions_used": 3,

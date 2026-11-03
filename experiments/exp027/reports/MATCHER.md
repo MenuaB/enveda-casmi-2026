@@ -20,8 +20,8 @@ Every number below is in `DECISIONS.md` (entry in brackets) and in a file under 
 |---|---|---|---|---|---|---|
 | `mb_c27` (seed 27) | M-B | 120,000 | steps | 6.2 | .5485 | **.3870 / .4330 / .4100** (best checkpoint, step 108,000) |
 | `ma_c27` | M-A | 88,000 | patience | 4.4 | .3169 | .2635 / .3192 / .2913 (step 64,000) |
-| `mb_c28` (seed 28) | M-B | 120,000 (40,000 + resumed) | steps | 2.7 + 4.4 | .3829 (step 116,000; .3456 at the first stop) | queued, §5 |
-| `mb_c27_notwins` (no twin negatives) | M-B | 120,000 (48,000 + resumed) | steps | 2.6 + 4.3 | .4092 (step 108,000; .3860 at the first stop) | queued, §5 (not comparable: its validation set has no twin negatives) |
+| `mb_c28` (seed 28) | M-B | 120,000 (40,000 + resumed) | steps | 2.7 + 4.4 | .3829 (step 116,000; .3456 at the first stop) | .3413 / .3912 / .3663 (step 116,000) |
+| `mb_c27_notwins` (no twin negatives) | M-B | 120,000 (48,000 + resumed) | steps | 2.6 + 4.3 | .4092 (step 108,000; .3860 at the first stop) | .3446 / .4012 / .3729 (step 108,000; not comparable: its validation set has no twin negatives) |
 
 `mb_c27/best.pt` sha256 `3bcbdd1ec91251aef2fc244e57a9e52301a61fceb4303cfb53ba6d90abe0e972`; `ma_c27` `ca0baed2…c8a42`; training code commit `f87976727dca9d809a426e675a6b438dab541941` (recorded in each `train_manifest.json`). The first pair of runs (`ma_s27`, `mb_s27`) was trained on pools that held proxy identities as **negatives** (214 identities in 1,183 pools; 360 decoy rows, DECISIONS 24); they are evidence only and were never eligible for a gate. Cleaning removed 1,297 hard slots and 360 decoy rows and did not move validation (`mb_c27` .548 against the dirty `mb_s27` .542, logged rule).
 Checkpoint selection (DECISIONS 22 / 25 / 32): `mb_c27`, validation only, before any proxy number; it leads the other runs by more than the pre-set .02 under both the logged and the honest rule.
@@ -72,15 +72,15 @@ The matcher is mildly order-sensitive (a spectrum-index embedding is added to ea
 
 **Both gates fail on every line**, in both instrument halves, for every weight, in the same direction. The first reading (bf16 head, ties broken by input order; CAT2 −.1430, NPX −.2599, G-X CAT2 −.1769, NPX .1750 against .8417) is **void as measured** (DECISIONS 28): ties favoured the matcher through A0's input order. It points the same way and is not used.
 
-**Replication** (DECISIONS 25 / 35): the seed repeat `mb_c28` and the no-twins ablation were resumed to the full 120,000 steps with the patience rule off (a recorded deviation; 0 skipped steps; logged scores .3829 and .4092, tie-inflated like all logs) and are scored once each on the proxy sets as a replication check, which cannot change the outcome.
+**Replication** (DECISIONS 25 / 35 / 37): the seed repeat `mb_c28` and the no-twins ablation were resumed to the full 120,000 steps with the patience rule off (a recorded deviation; 0 skipped steps; logged scores .3829 and .4092, tie-inflated like all logs) and scored once each on the proxy sets as a replication check (final `best.pt`, `fp32_last`, production order; read 2026-11-03).
 
-| replicate | read so far (final `best.pt`, `fp32_last`) |
-|---|---|
-| `mb_c28` (seed 28), CAT2 | G-R fusion delta at w .5 **−.1582** [−.2112, −.1072] (w 1: −.2533, w 2: −.3597; matcher alone .2674), core group significantly worse; G-X matcher **.6211** against the Mirror's .8242 (−.2030 [−.2668, −.1363]) |
-| `mb_c28`, NPX; honest validation | not yet read (jobs 374382, 374383 queued) |
-| `mb_c27_notwins`, CAT2 / NPX / honest validation | not yet read (jobs 374384, 374385, 374386 queued) |
+| run (final step) | CAT2, matcher alone | G-R CAT2, Δ at w .5 [CI] (w 1 / w 2) | G-R NPX, Δ [CI] | G-X CAT2, matcher vs Mirror .8242 | G-X NPX, matcher vs Mirror .8417 | honest validation, clean / hyp / mean |
+|---|---|---|---|---|---|---|
+| `mb_c27` (108,000), the gate checkpoint | .3385 | −.1621 [−.2129, −.1124] (−.2288 / −.3082) | −.2866 [−.3290, −.2450] | .6354 (−.1887) | .1686 (−.6731) | .3870 / .4330 / .4100 |
+| `mb_c28` (116,000) | .2674 | −.1582 [−.2112, −.1072] (−.2533 / −.3597) | −.3032 [−.3413, −.2624] | .6211 (−.2030 [−.2668, −.1363]) | .1721 (−.6696 [−.7123, −.6208]) | .3413 / .3912 / .3663 |
+| `mb_c27_notwins` (108,000) | .2675 | −.1829 [−.2420, −.1265] (−.2600 / −.3595) | −.3306 [−.3701, −.2932] | .6141 (−.2100 [−.2794, −.1418]) | .1521 (−.6896 [−.7310, −.6445]) | .3446 / .4012 / .3729 (no twin negatives in its validation set: not comparable) |
 
-The seed repeat reads the same way as the gate checkpoint (G-R −.158 against −.162, G-X .621 against .635), so the verdict does not look like a one-seed accident; the remaining readings are filled into `manifests/result.json` and this table when the queued jobs run (the cluster's estimate was 2026-11-04 13:28 UTC); they cannot change the outcome.
+**Both replicates fail G-R and G-X on every line, in the same direction and about the same size as the gate checkpoint** (core adduct group significantly worse in both; every weight worse than A0). Neither would have passed a gate, so the verdict carries no seed-dependence risk. Under the reporting rule of decision 35 the replicates sit within seed variance of `mb_c27` on the proxy (G-R −.158 / −.183 against −.162; G-X .621 / .614 against .635), and their honest validation scores at the final checkpoints (.366 / .373) remain below `mb_c27`'s .410 by more than the .02 margin of decision 22, so the choice of `mb_c27` holds at the end of training too. The no-twins run is not read as a result about twin negatives: it is one training history and one seed. The bf16 head's tie share differs by run (clean / hyp: `mb_c28` .30 / .23, `mb_c27_notwins` .59 / .49, `mb_c27` .82 / .79), so the logged validation numbers are inflated by different amounts, as found in §3.
 
 ## 6. Reproducibility, licences
 
@@ -93,4 +93,4 @@ Licences: `train.parquet` is competition data (competition rules); the EXP020 ca
 - The proxy has 112 CAT2 identities (224 queries), 80% Orbitrap while the hidden set is timsTOF only (the SHADOW half agrees: −.159); CAT2 has one adduct group, so the per-adduct harm check had a single group; truth is in A0's 25 for every CAT2 query, so any Arm R gain would have been an upper bound; NPX is easy for A0 (.943) and can only show harm.
 - Hypothesis-formula decoys stand in for the EXP020 formula model; MassSpecGym was not used.
 - Spectrum-order sensitivity and bf16 numerics (§3, §4) are properties of this model; the readings are of the model as trained, with the output head resolved.
-- The result concerns this model and budget (6.2 H100-hours for the gate run; 48.5 H100-hours spent in all on Part P rehearsals, the proxy runs, Part M and the checks (`sacct`, 50 GPU jobs, 2.4 h of it in cancelled or failed jobs; the budget was 110; the queued replication jobs add a few tenths)), not the class of method.
+- The result concerns this model and budget (6.2 H100-hours for the gate run; 49.0 H100-hours spent in all on Part P rehearsals, the proxy runs, Part M, the checks and the five replication jobs (0.54 h) (`sacct`, 48 `exp027` GPU jobs, 2.4 h of it in cancelled or failed jobs; the budget was 110)), not the class of method.
