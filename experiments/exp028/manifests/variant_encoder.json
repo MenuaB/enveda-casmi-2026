@@ -1,0 +1,16 @@
+{
+ "winner": "EE",
+ "threshold": 0.3,
+ "rule": "highest mean Tanimoto at each encoder's own threshold; a difference under 0.005 keeps the simpler one (E1 < E2 < EE)",
+ "tanimoto": {
+  "E1": 0.43797022104263306,
+  "E2": 0.3904556930065155,
+  "EE": 0.4447953402996063
+ },
+ "thresholds_all": {
+  "E1": 0.3,
+  "E2": 0.3,
+  "EE": 0.3
+ },
+ "source": "fp_metrics.json"
+}
