@@ -79,7 +79,15 @@ if has_stage dec && [ ! -f $VAR/decoder.json ]; then
   if [ "$W" = E1 ]; then B4=$D/b4; else B4=$D/b4_$(echo $W | tr 'A-Z' 'a-z'); mkdir -p $B4; fi
   # G-HOLD, oracle formula, deployed settings, all 2,000 identities (DECISIONS 31 amends 27c: the queued chains evaluate the full set, no subset)
   [ -f $B4/gA_hold/score_main.json ] || NS=4 run $EV g_hold oracle $E1 ours $DLM_A $TOKC $TH $B4/gA_hold $DEP $ENCF
-  if [ -f $DLM_B ] && [ ! -f $B4/gB_hold/score_main.json ]; then NS=4 run $EV g_hold oracle $E1 ours $DLM_B $TOKC $TH $B4/gB_hold $DEP $ENCF; fi
+  # decide_g1.py reads "no G-B result" as G-A, so the choice must not be made while G-B is still on its way: J2 trains it (dlm/gb_steps.json holds the plan, >= 8,000 steps) and, for E1, scores it on G-HOLD itself
+  # (b4/selection.json marks J2 done). GB_WAIT=0 drops the wait (G-B failed, decided by hand, with a DECISIONS entry).
+  gb_wait=""
+  if [ "${GB_WAIT:-1}" = 1 ] && [ -f $D/dlm/gb_steps.json ] && [ "$(jget $D/dlm/gb_steps.json 'd["steps"]')" -ge 8000 ]; then
+    if [ ! -f $DLM_B ]; then gb_wait="G-B is not trained yet"
+    elif [ "$W" = E1 ] && [ ! -f $D/b4/selection.json ]; then gb_wait="J2 has not finished scoring G-B on G-HOLD"; fi
+  fi
+  if [ -z "$gb_wait" ] && [ -f $DLM_B ] && [ ! -f $B4/gB_hold/score_main.json ]; then NS=4 run $EV g_hold oracle $E1 ours $DLM_B $TOKC $TH $B4/gB_hold $DEP $ENCF; fi
+  [ -n "$gb_wait" ] && { log "decoder choice waits: $gb_wait (G-A on G-HOLD is done for encoder $W; run dec again after J2)"; exit 0; }
   [ "$DRY" = 1 ] && { log "dry run: stopping before decide_g1"; exit 0; }
   $PY $G/decide_g1.py --b4 $B4 > $VAR/decoder_raw.json || die "decide_g1 failed"
   $PY - "$VAR" "$B4" <<'EOF' || die "decoder selection could not be written"

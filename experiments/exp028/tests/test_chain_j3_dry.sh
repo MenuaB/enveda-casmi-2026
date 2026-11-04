@@ -27,6 +27,21 @@ for w in E1 E2 EE; do
   echo "$out" | grep "gA_hold" | grep -q "b4$([ $w = E1 ] || echo "_$(echo $w | tr 'A-Z' 'a-z')")/gA_hold"; check "dec ($w) output directory" $?
 done
 
+# the decoder choice waits for G-B (decide_g1.py reads a missing G-B as "G-A"): planned G-B (gb_steps.json) not trained -> no choice; E1 with G-B trained but J2 not done -> no choice
+echo '{"steps": 22000}' > $T/dlm_plan.json; mkdir -p $T/dlm; cp $T/dlm_plan.json $T/dlm/gb_steps.json
+rm -f $T/variants/*; fm E2; run enc > /dev/null; mv $T/assets/dlm_gb1_inference.ckpt $T/assets/gb.hold
+out=$(run dec); echo "$out" | grep -q "decoder choice waits: G-B is not trained yet"; check "dec waits while the planned G-B is untrained" $?
+echo "$out" | grep -q "gA_hold"; check "dec still runs G-A meanwhile (E2)" $?
+echo "$out" | grep -q "gB_hold"; r=$?; [ $r != 0 ]; check "dec does not run G-B before it exists" $?
+mv $T/assets/gb.hold $T/assets/dlm_gb1_inference.ckpt
+rm -f $T/variants/*; fm E1; run enc > /dev/null
+out=$(run dec); echo "$out" | grep -q "decoder choice waits: J2 has not finished scoring G-B on G-HOLD"; check "dec (E1) waits for J2's own G-B scoring" $?
+echo "$out" | grep -q "gB_hold"; r=$?; [ $r != 0 ]; check "dec (E1) does not start a second G-B scoring next to J2" $?
+mkdir -p $T/b4; echo '{}' > $T/b4/selection.json
+out=$(run dec); echo "$out" | grep -q "gB_hold"; check "dec (E1) scores G-B once J2 is done" $?
+out=$(GB_WAIT=0 run dec); echo "$out" | grep -q "decoder choice waits"; r=$?; [ $r != 0 ]; check "GB_WAIT=0 drops the wait" $?
+rm -rf $T/dlm $T/b4 $T/dlm_plan.json
+
 # fusion stage on a chosen decoder
 rm -f $T/variants/*; fm E2; run enc > /dev/null; echo '{"chosen_decoder": "gB", "b4": "x"}' > $T/variants/decoder.json
 out=$(run fus)
