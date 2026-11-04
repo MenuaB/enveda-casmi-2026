@@ -1,0 +1,52 @@
+{
+ "set": "g_hold",
+ "molecules": {
+  "n": 2000,
+  "top1": 52,
+  "top10": 69,
+  "top25": 69,
+  "reached": 1876,
+  "mean_tanimoto_top1": 0.32080642596406406
+ },
+ "by_group": {
+  "no_positive_ion": {
+   "n": 3,
+   "top1": 0,
+   "top10": 0,
+   "top25": 0,
+   "reached": 3,
+   "mean_tanimoto_top1": 0.14673719290087575
+  },
+  "positive_core": {
+   "n": 1994,
+   "top1": 52,
+   "top10": 69,
+   "top25": 69,
+   "reached": 1870,
+   "mean_tanimoto_top1": 0.32134811845574085
+  },
+  "water_loss_only": {
+   "n": 3,
+   "top1": 0,
+   "top10": 0,
+   "top25": 0,
+   "reached": 3,
+   "mean_tanimoto_top1": 0.13483071622606507
+  }
+ },
+ "identities": {
+  "n": 2000,
+  "top1": 52,
+  "top10": 69,
+  "top25": 69,
+  "reached": 1876,
+  "top25_rate_ci95": [
+   0.0265,
+   0.043
+  ]
+ },
+ "status_counts": {
+  "ok": 1990,
+  "unreached: no spectrum produced MIST pea": 10
+ }
+}
