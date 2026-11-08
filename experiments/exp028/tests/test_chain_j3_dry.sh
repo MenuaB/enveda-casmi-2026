@@ -48,6 +48,13 @@ out=$(run fus)
 echo "$out" | grep -q "run_eval.sh g_hold_m oracle .*dlm_gb1_inference.ckpt .*b4m/pool .*--encoder e2 .*--fusion pool"; check "fus: pool run on g_hold_m with G-B and E2" $?
 echo "$out" | grep -q "b4m/mean .*--fusion mean"; check "fus: mean run" $?
 
+# DEVICE=cpu (research_cpu job, DECISIONS 33): the decoder runs and the Mirror scoring get --device cpu; the default stays cuda
+out=$(DEVICE=cpu run fus); echo "$out" | grep -q "run_eval.sh g_hold_m oracle .*b4m/pool .*--fusion pool --device cpu"; check "DEVICE=cpu: fusion decoder runs with --device cpu" $?
+out=$(run fus); echo "$out" | grep -q -- "--device cpu"; r=$?; [ $r != 0 ]; check "default device: no --device cpu argument" $?
+echo '{"chosen_fusion": "mean"}' > $T/variants/fusion.json
+out=$(DEVICE=cpu run mir); echo "$out" | grep -q "rerank_mirror.py --cands .*b4m/mean .*--device cpu"; check "DEVICE=cpu: Mirror scoring with --device cpu" $?
+out=$(run mir); echo "$out" | grep -q "rerank_mirror.py --cands .*--device cuda"; check "default device: Mirror scoring with --device cuda" $?
+
 # read: refused without all choices; the lock is not written in a dry run; defaults refused before 2026-11-14
 rm -f $T/variants/READ_LOCK $T/variants/fusion.json $T/variants/mirror_w.json
 out=$(run read); echo "$out" | grep -q "read refused"; check "read refused with choices missing" $?

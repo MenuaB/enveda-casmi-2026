@@ -25,6 +25,10 @@ export PYTHONPATH="$repo:$repo/experiments/exp028:$repo/experiments/exp028/prep:
 PY=$D/venv/bin/python
 G=$repo/experiments/exp028/gen
 EV=$repo/experiments/exp028/scripts/run_eval.sh
+# DEVICE=cpu runs the decoder / Mirror on the CPUs of a research_cpu job (no H100 needed; same code, same seeds, CPU random stream): NSH shards x OMPT threads each (DECISIONS 33)
+DEVICE=${DEVICE:-cuda}; NSH=${NSH:-4}; OMPT=${OMPT:-2}
+DEVF=""; [ "$DEVICE" = cpu ] && DEVF="--device cpu"
+ev() { NS=$NSH OMPT=$OMPT run $EV "$@" $DEVF; }
 VAR=$D/variants
 mkdir -p "$VAR" "$D/logs"
 log() { echo "[j3 $(date -u +%FT%TZ)] $*" | tee -a "$D/logs/j3_progress.log"; }
@@ -32,7 +36,7 @@ die() { log "STOP: $*"; exit 1; }
 run() { if [ "$DRY" = 1 ]; then echo "DRY: $*" | tee -a "$D/logs/j3_dry.log"; else "$@"; fi; }       # a dry command is also kept in logs/j3_dry.log, since some calls redirect stdout to their own log
 jget() { "$PY" -c "import json,sys;d=json.load(open(sys.argv[1]));print(eval(sys.argv[2]))" "$1" "$2"; }       # jget FILE 'd["a"]["b"]'
 has_stage() { [[ "+$STAGES+" == *"+$1+"* ]]; }
-[ "$DRY" = 1 ] || { nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; }
+[ "$DRY" = 1 ] || [ "$DEVICE" = cpu ] || { nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; }
 log "start stages=$STAGES dry=$DRY node $(hostname) job ${SLURM_JOB_ID:-none} code $(git rev-parse --short HEAD)"
 
 E1=$D/mist/run1/best.pt; E2=$D/e2/run1/best.pt
@@ -78,7 +82,7 @@ if has_stage dec && [ ! -f $VAR/decoder.json ]; then
   enc_flags; W=$(jget $VAR/encoder.json 'd["winner"]')
   if [ "$W" = E1 ]; then B4=$D/b4; else B4=$D/b4_$(echo $W | tr 'A-Z' 'a-z'); mkdir -p $B4; fi
   # G-HOLD, oracle formula, deployed settings, all 2,000 identities (DECISIONS 31 amends 27c: the queued chains evaluate the full set, no subset)
-  [ -f $B4/gA_hold/score_main.json ] || NS=4 run $EV g_hold oracle $E1 ours $DLM_A $TOKC $TH $B4/gA_hold $DEP $ENCF
+  [ -f $B4/gA_hold/score_main.json ] || ev g_hold oracle $E1 ours $DLM_A $TOKC $TH $B4/gA_hold $DEP $ENCF
   # decide_g1.py reads "no G-B result" as G-A, so the choice must not be made while G-B is still on its way: J2 trains it (dlm/gb_steps.json holds the plan, >= 8,000 steps) and, for E1, scores it on G-HOLD itself
   # (b4/selection.json marks J2 done). GB_WAIT=0 drops the wait (G-B failed, decided by hand, with a DECISIONS entry).
   gb_wait=""
@@ -86,7 +90,7 @@ if has_stage dec && [ ! -f $VAR/decoder.json ]; then
     if [ ! -f $DLM_B ]; then gb_wait="G-B is not trained yet"
     elif [ "$W" = E1 ] && [ ! -f $D/b4/selection.json ]; then gb_wait="J2 has not finished scoring G-B on G-HOLD"; fi
   fi
-  if [ -z "$gb_wait" ] && [ -f $DLM_B ] && [ ! -f $B4/gB_hold/score_main.json ]; then NS=4 run $EV g_hold oracle $E1 ours $DLM_B $TOKC $TH $B4/gB_hold $DEP $ENCF; fi
+  if [ -z "$gb_wait" ] && [ -f $DLM_B ] && [ ! -f $B4/gB_hold/score_main.json ]; then ev g_hold oracle $E1 ours $DLM_B $TOKC $TH $B4/gB_hold $DEP $ENCF; fi
   [ -n "$gb_wait" ] && { log "decoder choice waits: $gb_wait (G-A on G-HOLD is done for encoder $W; run dec again after J2)"; exit 0; }
   [ "$DRY" = 1 ] && { log "dry run: stopping before decide_g1"; exit 0; }
   $PY $G/decide_g1.py --b4 $B4 > $VAR/decoder_raw.json || die "decide_g1 failed"
@@ -104,7 +108,7 @@ if has_stage fus && [ ! -f $VAR/fusion.json ]; then
   [ -f $VAR/decoder.json ] || die "fus needs decoder.json (run dec first)"
   enc_flags; DLM=$(dlm_path); B4M=$D/b4m
   for mode in pool mean; do
-    [ -f $B4M/$mode/score_main.json ] || NS=4 run $EV g_hold_m oracle $E1 ours $DLM $TOKC $TH $B4M/$mode $DEP $ENCF --fusion $mode
+    [ -f $B4M/$mode/score_main.json ] || ev g_hold_m oracle $E1 ours $DLM $TOKC $TH $B4M/$mode $DEP $ENCF --fusion $mode
   done
   [ "$DRY" = 1 ] && { log "dry run: stopping before decide_variants fusion"; exit 0; }
   $HARNESS -I $G/decide_variants.py fusion --pool $B4M/pool --mean $B4M/mean --out $VAR/fusion.json || die "fusion decision failed"
@@ -117,7 +121,7 @@ if has_stage mir && [ ! -f $VAR/mirror_w.json ]; then
   FUS=$(jget $VAR/fusion.json 'd["chosen_fusion"]'); C=$D/b4m/$FUS
   ok=1
   # the Mirror runs in the reference Python 3.12 environment only (DECISIONS 29); rerank_mirror.py fails closed without it
-  run $HARNESS -I $G/rerank_mirror.py --cands $C --set g_hold_m --out $C/mirror --max-spectra 2 --device cuda >> $D/logs/j3_mirror.log 2>&1 || ok=0
+  run $HARNESS -I $G/rerank_mirror.py --cands $C --set g_hold_m --out $C/mirror --max-spectra 2 --device $DEVICE >> $D/logs/j3_mirror.log 2>&1 || ok=0
   [ $ok = 1 ] && { run $HARNESS -I $G/rerank_mirror.py --combine 0 0.5 1 2 --mirror-in $C/mirror --out $C/rerank >> $D/logs/j3_mirror.log 2>&1 || ok=0; }
   if [ $ok = 1 ]; then
     for w in 0 0.5 1 2; do
@@ -159,20 +163,20 @@ if has_stage read; then
   log "THE ONE READ: encoder $(jget $VAR/encoder.json 'd["winner"]') threshold $TH decoder $CH fusion $FUS mirror w $WSEL (choices hash $H)"
   FU="--fusion $FUS"
   # decisive reads first (stage hypotheses, deployed), then the oracle-formula reads and the released-style ceilings as in PLAN B4 (DECISIONS 27a)
-  NS=4 run $EV g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_dep $DEP $ENCF $FU; log "g_abs stage deployed"
-  NS=4 run $EV g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_dep $DEP $ENCF $FU; log "g_npx stage deployed"
+  ev g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_dep $DEP $ENCF $FU; log "g_abs stage deployed"
+  ev g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_dep $DEP $ENCF $FU; log "g_npx stage deployed"
   run $PY $G/decide_g1.py --b4 $B4 --chosen $CH > $VAR/g1_provisional.json; log "G1 provisional: $(tr '\n' ' ' < $VAR/g1_provisional.json | head -c 500)"
-  NS=4 run $EV g_abs oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_oracle_dep $DEP $ENCF $FU; log "g_abs oracle deployed"
-  NS=4 run $EV g_npx oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_oracle_dep $DEP $ENCF $FU; log "g_npx oracle deployed"
-  NS=4 run $EV g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_dep $DEP $ENCF $FU; log "g_msg oracle deployed"
-  NS=4 run $EV g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_full $FULL $ENCF $FU; log "g_abs stage full (ceiling)"
-  NS=4 run $EV g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_full $FULL $ENCF $FU; log "g_npx stage full (ceiling)"
-  NS=4 run $EV g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_full --max-attempts 100 --max-spectra 1 --max-hyps 1 $ENCF $FU; log "g_msg oracle released-style"
+  ev g_abs oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_oracle_dep $DEP $ENCF $FU; log "g_abs oracle deployed"
+  ev g_npx oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_oracle_dep $DEP $ENCF $FU; log "g_npx oracle deployed"
+  ev g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_dep $DEP $ENCF $FU; log "g_msg oracle deployed"
+  ev g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_full $FULL $ENCF $FU; log "g_abs stage full (ceiling)"
+  ev g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_full $FULL $ENCF $FU; log "g_npx stage full (ceiling)"
+  ev g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_full --max-attempts 100 --max-spectra 1 --max-hyps 1 $ENCF $FU; log "g_msg oracle released-style"
   # the Mirror re-rank at the pre-selected weight, on the two decisive reads (reported next to, never instead of, the G1 reading of the frequency ranking)
   if [ "$WSEL" != "0.0" ] && [ "$WSEL" != "0" ]; then
     for s in g_abs g_npx; do
       C=$B4/${CH}_${s}_stage_dep
-      run $HARNESS -I $G/rerank_mirror.py --cands $C --set $s --out $C/mirror --max-spectra 2 --device cuda --allow-hidden-sets >> $D/logs/j3_mirror.log 2>&1 &&
+      run $HARNESS -I $G/rerank_mirror.py --cands $C --set $s --out $C/mirror --max-spectra 2 --device $DEVICE --allow-hidden-sets >> $D/logs/j3_mirror.log 2>&1 &&
       run $HARNESS -I $G/rerank_mirror.py --combine $WSEL --mirror-in $C/mirror --out $C/rerank >> $D/logs/j3_mirror.log 2>&1 &&
       { [ "$DRY" = 1 ] || PYTHONPATH="$repo" $HARNESS -I $G/score.py --set $s --cands $C/rerank/w$(printf '%g' $WSEL) --name main > /dev/null 2>&1; }
       log "$s mirror re-rank at w=$WSEL done"

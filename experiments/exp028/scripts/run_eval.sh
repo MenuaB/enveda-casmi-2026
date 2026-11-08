@@ -8,7 +8,7 @@ D=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028
 F=/mnt/weka/mbedrosian/data/enveda-casmi-2026/external_v2/code/FRIGID
 NS=${NS:-3}; GPUS=${GPUS:-0}
 IFS=',' read -ra GL <<< "$GPUS"
-export PYTHONPATH="$repo:$repo/experiments/exp028:$repo/experiments/exp028/prep:$repo/experiments/exp028/gen:$F/src" LD_LIBRARY_PATH="$D/venv/extra_lib:${LD_LIBRARY_PATH:-}" HF_HOME="$D/hf_home" HF_HUB_CACHE="$D/hf_home/hub" TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=2
+export PYTHONPATH="$repo:$repo/experiments/exp028:$repo/experiments/exp028/prep:$repo/experiments/exp028/gen:$F/src" LD_LIBRARY_PATH="$D/venv/extra_lib:${LD_LIBRARY_PATH:-}" HF_HOME="$D/hf_home" HF_HUB_CACHE="$D/hf_home/hub" TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=${OMPT:-2}
 mkdir -p "$OUT"
 pids=()
 for ((i=0;i<NS;i++)); do
