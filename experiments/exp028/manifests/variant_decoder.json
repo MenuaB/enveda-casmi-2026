@@ -1,0 +1,10 @@
+{
+ "chosen_decoder": "gB",
+ "selection": "G-HOLD top-25 identities: G-A 77, G-B 152 of 2000",
+ "hold_top25_identities": {
+  "gA": 77,
+  "gB": 152
+ },
+ "b4": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/b4_ee",
+ "source": "decide_g1.py"
+}
