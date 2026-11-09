@@ -162,18 +162,22 @@ if has_stage read; then
   [ "$DRY" = 1 ] || echo $H > $VAR/READ_LOCK
   log "THE ONE READ: encoder $(jget $VAR/encoder.json 'd["winner"]') threshold $TH decoder $CH fusion $FUS mirror w $WSEL (choices hash $H)"
   FU="--fusion $FUS"
+  # READ_STEPS (default: all, in this order) selects steps by name, '+'-separated, so the steps can run as parallel jobs on CPU nodes (DEVICE=cpu, DECISIONS 33); a step whose score_main.json exists is skipped.
+  # Steps: abs_stage npx_stage g1 abs_oracle npx_oracle msg_oracle abs_full npx_full msg_full mirror. The choices and the lock are the same for every part.
+  want() { [ -z "${READ_STEPS:-}" ] || [[ "+$READ_STEPS+" == *"+$1+"* ]]; }
+  rd() { local step=$1 dir=$2; shift 2; want $step || return 0; if [ -f $dir/score_main.json ]; then log "read $step: already scored"; return 0; fi; ev "$@"; log "read $step done"; }
   # decisive reads first (stage hypotheses, deployed), then the oracle-formula reads and the released-style ceilings as in PLAN B4 (DECISIONS 27a)
-  ev g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_dep $DEP $ENCF $FU; log "g_abs stage deployed"
-  ev g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_dep $DEP $ENCF $FU; log "g_npx stage deployed"
-  run $PY $G/decide_g1.py --b4 $B4 --chosen $CH > $VAR/g1_provisional.json; log "G1 provisional: $(tr '\n' ' ' < $VAR/g1_provisional.json | head -c 500)"
-  ev g_abs oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_oracle_dep $DEP $ENCF $FU; log "g_abs oracle deployed"
-  ev g_npx oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_oracle_dep $DEP $ENCF $FU; log "g_npx oracle deployed"
-  ev g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_dep $DEP $ENCF $FU; log "g_msg oracle deployed"
-  ev g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_full $FULL $ENCF $FU; log "g_abs stage full (ceiling)"
-  ev g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_full $FULL $ENCF $FU; log "g_npx stage full (ceiling)"
-  ev g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_full --max-attempts 100 --max-spectra 1 --max-hyps 1 $ENCF $FU; log "g_msg oracle released-style"
+  rd abs_stage $B4/${CH}_g_abs_stage_dep g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_dep $DEP $ENCF $FU
+  rd npx_stage $B4/${CH}_g_npx_stage_dep g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_dep $DEP $ENCF $FU
+  if want g1; then run $PY $G/decide_g1.py --b4 $B4 --chosen $CH > $VAR/g1_provisional.json; log "G1 provisional: $(tr '\n' ' ' < $VAR/g1_provisional.json | head -c 500)"; fi
+  rd abs_oracle $B4/${CH}_g_abs_oracle_dep g_abs oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_oracle_dep $DEP $ENCF $FU
+  rd npx_oracle $B4/${CH}_g_npx_oracle_dep g_npx oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_oracle_dep $DEP $ENCF $FU
+  rd msg_oracle $B4/${CH}_g_msg_oracle_dep g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_dep $DEP $ENCF $FU
+  rd abs_full $B4/${CH}_g_abs_stage_full g_abs stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_abs_stage_full $FULL $ENCF $FU
+  rd npx_full $B4/${CH}_g_npx_stage_full g_npx stage $E1 ours $DLM $TOKC $TH $B4/${CH}_g_npx_stage_full $FULL $ENCF $FU
+  rd msg_full $B4/${CH}_g_msg_oracle_full g_msg oracle $E1 ours $DLM $TOKC $TH $B4/${CH}_g_msg_oracle_full --max-attempts 100 --max-spectra 1 --max-hyps 1 $ENCF $FU
   # the Mirror re-rank at the pre-selected weight, on the two decisive reads (reported next to, never instead of, the G1 reading of the frequency ranking)
-  if [ "$WSEL" != "0.0" ] && [ "$WSEL" != "0" ]; then
+  if want mirror && [ "$WSEL" != "0.0" ] && [ "$WSEL" != "0" ]; then
     for s in g_abs g_npx; do
       C=$B4/${CH}_${s}_stage_dep
       run $HARNESS -I $G/rerank_mirror.py --cands $C --set $s --out $C/mirror --max-spectra 2 --device $DEVICE --allow-hidden-sets >> $D/logs/j3_mirror.log 2>&1 &&
@@ -182,7 +186,7 @@ if has_stage read; then
       log "$s mirror re-rank at w=$WSEL done"
     done
   fi
-  run $PY $G/decide_g1.py --b4 $B4 --chosen $CH | tee -a $D/logs/j3_progress.log
-  log "J3 read finished"
+  if want g1; then run $PY $G/decide_g1.py --b4 $B4 --chosen $CH | tee -a $D/logs/j3_progress.log; fi
+  log "J3 read part finished (steps: ${READ_STEPS:-all})"
 fi
 log "J3 finished stages=$STAGES"

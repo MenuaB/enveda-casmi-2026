@@ -1,0 +1,13 @@
+{
+ "rule": "highest MRR@25 on Mirror-clean molecules (oracle formula); a tie keeps the smaller weight, so w = 0 on a tie (DECISIONS 27e, 29)",
+ "molecules_scored": 500,
+ "molecules_clean": 434,
+ "mrr25": {
+  "0": 0.07076932923707117,
+  "0.5": 0.06433874625118866,
+  "1": 0.06433874625118866,
+  "2": 0.06261063565211031
+ },
+ "chosen_w": 0.0,
+ "flags": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/mirror/g_hold_m_mirror_flags.parquet"
+}

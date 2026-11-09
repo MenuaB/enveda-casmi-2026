@@ -1,0 +1,7 @@
+{
+ "rule": "higher G-HOLD-M identity top-25 count; a tie keeps pool (DECISIONS 27d)",
+ "identities": 500,
+ "pool_top25": 46,
+ "mean_top25": 38,
+ "chosen_fusion": "pool"
+}

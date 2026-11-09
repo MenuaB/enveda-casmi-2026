@@ -66,4 +66,11 @@ echo "$out" | grep -q "run_eval.sh g_abs stage .*gB_g_abs_stage_dep .*--encoder 
 echo "$out" | grep -q "run_eval.sh g_msg oracle .*gB_g_msg_oracle_full"; check "read: g_msg released-style" $?
 echo "$out" | grep -q "rerank_mirror.py .*--allow-hidden-sets"; check "read: Mirror re-rank at w=1 with the hidden-set flag" $?
 [ ! -f $T/variants/READ_LOCK ]; check "dry run did not write READ_LOCK" $?
+# READ_STEPS selects steps (parallel CPU parts, DECISIONS 33): only the named steps run, in the fixed order; the default runs all of them; scored steps are skipped
+out=$(READ_STEPS=abs_stage DEVICE=cpu run read); echo "$out" | grep -q "run_eval.sh g_abs stage .*gB_g_abs_stage_dep .*--device cpu"; check "READ_STEPS=abs_stage runs g_abs stage deployed on cpu" $?
+echo "$out" | grep -q "g_npx"; r=$?; [ $r != 0 ]; check "READ_STEPS=abs_stage does not run g_npx or later steps" $?
+out=$(READ_STEPS=npx_stage+g1 run read); echo "$out" | grep -q "run_eval.sh g_npx stage .*gB_g_npx_stage_dep"; check "READ_STEPS=npx_stage+g1 runs g_npx stage" $?
+echo "$out" | grep -q "decide_g1.py --b4 .* --chosen gB"; check "READ_STEPS with g1 runs decide_g1" $?
+echo "$out" | grep -q "run_eval.sh g_abs"; r=$?; [ $r != 0 ]; check "READ_STEPS=npx_stage+g1 does not run g_abs" $?
+
 exit $fail
