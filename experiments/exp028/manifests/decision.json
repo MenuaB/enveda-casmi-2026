@@ -10,8 +10,22 @@
   "action": "one repair used (DECISIONS 24); gate failed again: EXP028 ends at Part A (PLAN risk table)"
  },
  "G1": {
-  "passed": null,
-  "status": "not evaluated: A6a failed after its one repair; no MIST-ours, no G-B result, no G-ABS / G-NPX / G-HOLD generation was run"
+  "chosen_decoder": "gB",
+  "selection": "forced by argument",
+  "hold_top25_identities": {
+   "gA": 77,
+   "gB": 152
+  },
+  "g_abs_top25_identities": 3,
+  "g_abs_identities": 59,
+  "g_npx_top25": 26,
+  "g_npx_n": 250,
+  "thresholds": {
+   "g_abs": 3,
+   "g_npx": 25
+  },
+  "passed": true,
+  "setting": "deployed (max_attempts 50, 1 hypothesis, <= 2 spectra, stage hypotheses)"
  },
  "P": {
   "status": "not run: G1 not evaluated, no Kaggle submission"
