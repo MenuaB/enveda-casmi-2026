@@ -1,0 +1,63 @@
+{
+  "all_ok": true,
+  "arm": "GEN",
+  "fixture_output_sha256": "9f9853fee3329e1f30fcf95004e7a8d9be800cbefdce4d5eb2b24c4a3ce11015",
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/package/p_gen_v1/kaggle/exp028_p_gen.ipynb",
+  "notebook_sha256": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7",
+  "scenarios": {
+    "altered_full": {
+      "checks": {
+        "content": "False",
+        "molecule_ids": "False",
+        "source_bytes": "False"
+      },
+      "fast": false,
+      "heavy_path_started": true,
+      "ok": true,
+      "path": "full",
+      "rerun_env_present": false,
+      "status": "stopped_by_harness",
+      "stopped_by": "eng/eng_runner.py exists",
+      "wall_s": 42.059
+    },
+    "fixture_fast": {
+      "checks": {
+        "content": true,
+        "molecule_ids": true,
+        "source_bytes": true
+      },
+      "ok": true,
+      "path": "fast_commit",
+      "rerun_env_present": false,
+      "status": "complete",
+      "wall_s": 88.012
+    },
+    "reencoded_fast": {
+      "checks": {
+        "content": true,
+        "molecule_ids": true,
+        "source_bytes": false
+      },
+      "ok": true,
+      "path": "fast_commit",
+      "rerun_env_present": false,
+      "status": "complete",
+      "wall_s": 68.009
+    },
+    "rerun_env_full": {
+      "checks": {
+        "content": "True",
+        "molecule_ids": "True",
+        "source_bytes": "True"
+      },
+      "fast": false,
+      "heavy_path_started": true,
+      "ok": true,
+      "path": "full",
+      "rerun_env_present": true,
+      "status": "stopped_by_harness",
+      "stopped_by": "eng/eng_runner.py exists",
+      "wall_s": 40.057
+    }
+  }
+}

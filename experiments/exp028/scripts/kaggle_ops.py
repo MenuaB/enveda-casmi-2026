@@ -84,6 +84,7 @@ def main() -> None:
     submit.add_argument("version", type=int)
     submit.add_argument("--message", required=True)
     submit.add_argument("--label", required=True)
+    submit.add_argument("--receipt", type=Path, required=True, help="manifests/presubmit_submit.json written by presubmit_gen.py submit (all checks passed, same slug and version)")
     sub.add_parser("submissions")
     args = parser.parse_args()
     api = KaggleApi()
@@ -119,6 +120,10 @@ def main() -> None:
             time.sleep(30)
         log("wait_timeout", label=args.label, hours=args.timeout_hours)
     elif args.cmd == "submit":
+        rec = json.loads(args.receipt.read_text()) if args.receipt.is_file() else {}
+        if not (rec.get("stage") == "submit" and rec.get("all_ok") is True and rec.get("slug") == args.slug and rec.get("version") == args.version and time.time() - rec.get("created_epoch", 0) < 6 * 3600):
+            log("submit_refused_no_valid_receipt", label=args.label, slug=args.slug, version=args.version, receipt=str(args.receipt))
+            raise SystemExit("refused: no passing, recent presubmit receipt for this slug and version (run presubmit_gen.py submit)")
         response = plain(retry(lambda: api.competition_submit_code(
             "submission.csv", args.message, COMPETITION, args.slug, args.version, quiet=True)))
         log("submitted", label=args.label, slug=args.slug, version=args.version, message=args.message, response=response)

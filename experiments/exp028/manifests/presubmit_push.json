@@ -1,0 +1,116 @@
+{
+ "stage": "push",
+ "all_ok": false,
+ "created_utc": "2026-11-10T16:31:56+00:00",
+ "created_epoch": 1794328316.5040011,
+ "package": "p_gen_v1",
+ "notebook_sha256": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7",
+ "code_commit": "632868d",
+ "head": "ceb6910",
+ "slug": "menoobedrosian/exp028-p-gen",
+ "version": null,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": {
+    "file": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7",
+    "record": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7"
+   }
+  },
+  {
+   "check": "fixture file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "embedded stage = repo stage",
+   "ok": true,
+   "detail": {
+    "record": "a145b508649cd17e36d6e36c4bcfc2c4e2cb4094e0023814f405abd187b78de5",
+    "repo": "a145b508649cd17e36d6e36c4bcfc2c4e2cb4094e0023814f405abd187b78de5"
+   }
+  },
+  {
+   "check": "code since the build commit unchanged and committed",
+   "ok": true,
+   "detail": {
+    "ancestor": true,
+    "dirty": "",
+    "changed_since_build": ""
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU, competition source",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "every pinned row has a sha256 (no size-only)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "fixture mount pinned (FIXTURE_MANIFEST sha)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "pinned rows of the added mounts = real local files (size and sha256)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "Kaggle file names and sizes = pinned rows, all 10 datasets",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "fast-path proof (4 scenarios) passed for this notebook",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "full local run (48-slice, whole notebook) finished: valid rows, stage ran, nothing failed open",
+   "ok": false,
+   "detail": {
+    "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/runs/gen48_v1"
+   }
+  },
+  {
+   "check": "peak memory of the local run measured and under 29 GB",
+   "ok": false,
+   "detail": {
+    "peak": null,
+    "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/runs/gen48_v1_rss.csv"
+   }
+  },
+  {
+   "check": "T4 test (final assets, EE, fp32) ran without errors on both groups",
+   "ok": false,
+   "detail": {
+    "errors": null,
+    "V": null,
+    "P": null,
+    "total_s": null
+   }
+  },
+  {
+   "check": "submissions today (0) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "EXP028 submissions so far (0) < 3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no EXP028 kernel queued or running",
+   "ok": false,
+   "detail": {
+    "exp028-t4-ee": "KernelWorkerStatus.QUEUED"
+   }
+  }
+ ]
+}

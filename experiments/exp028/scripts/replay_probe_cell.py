@@ -12,6 +12,8 @@ import textwrap
 import time
 from pathlib import Path
 
+import rdkit  # noqa: F401  the probe's merge step needs it (run under CASMI_Experiment_028/kaggle_like_cn, not the harness python): fail now, not after the 37-minute stage
+
 import pandas as pd
 
 run, root = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
