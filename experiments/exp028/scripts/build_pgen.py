@@ -27,7 +27,7 @@ import probe_rows as R  # noqa: E402
 B = BP.B
 D = BP.D
 OWNER = BP.OWNER
-GEN_ASSETS = D / "CASMI_Experiment_028/kaggle_assets/exp028-gen-assets"
+GEN_ASSETS = D / "CASMI_Experiment_028/kaggle_assets/exp028-gen-assets-v3"      # built by prep/build_gen_assets.py (EE: E1 + E2, G-B)
 GEN23_ASSETS = D / "CASMI_Experiment_023/kaggle/exp023-gen-assets"
 STAGE_SRC = REPO / "experiments/exp028/stage/gen028_stage.py"
 SETTINGS = dict(max_attempts=50, n_required=10, hyps=1, max_spectra=2, keep=100)      # DECISIONS 18
@@ -72,6 +72,7 @@ try:
     _p_budget = int(max(300, min(@@BUDGET@@, 8.3 * 3600 - (time.time() - NB_T0) - 900)))
     _p_cfg = dict(test=str(COMP / 'test.parquet'), dump=str(_p_dump), a0_rows=str(ROOT / 'gen' / 'a0_rows.json'), universe=str(_p_u), formula_model=str(ROOT / 'gen' / 'formula_model.json'),
                   v3code=P_V3CODE, keys_sorted=str(_p_g23 / 'keys_sorted.npy'), mist_ckpt=str(_p_g28 / 'weights' / 'mist_ours.pt'), mist_kind='ours', dlm_ckpt=str(_p_g28 / 'weights' / @@DLM@@),
+                  encoder='ee', e2_ckpt=str(_p_g28 / 'weights' / 'e2_best.pt'), e2_precision='fp32', fusion='pool',
                   token_model=str(_p_g28 / 'weights' / 'ngb_corpus.joblib'), threshold=@@THRESHOLD@@, code_dirs=[str(_p_T / 'vendor_site'), str(_p_T / 'code' / 'frigid_src'), str(_p_T / 'code' / 'exp028' / 'prep'),
                   str(_p_T / 'code' / 'exp028' / 'gen'), str(_p_T / 'code' / 'exp023' / 'stage'), str(_p_T / 'code')], out=str(ROOT / 'gen'), budget_s=_p_budget, settings=P_SETTINGS, device='cuda',
                   order='lib_max', max_molecules=0, flush=8)
@@ -109,8 +110,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--sha", default="")
-    ap.add_argument("--threshold", type=float, required=True, help="MIST-ours binarisation threshold from mist/run1/threshold.json")
-    ap.add_argument("--dlm", default="dlm_inference.ckpt", help="decoder file under weights/ (G-A: dlm_inference.ckpt, G-B: dlm_gb1_inference.ckpt)")
+    ap.add_argument("--threshold", type=float, required=True, help="fingerprint binarisation threshold (.3 for the selected EE, variants/encoder.json)")
+    ap.add_argument("--dlm", default="dlm_gb1_inference.ckpt", help="decoder file under weights/ (G-A: dlm_inference.ckpt, G-B: dlm_gb1_inference.ckpt, the selected one)")
     ap.add_argument("--budget", type=int, default=10800)
     a = ap.parse_args()
     out = a.out
