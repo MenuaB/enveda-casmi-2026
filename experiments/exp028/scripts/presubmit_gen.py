@@ -67,6 +67,37 @@ def pinned_rows(nb_path: Path) -> list[tuple]:
     raise SystemExit("no _EXP025_ASSETS list in the notebook")
 
 
+def undefined_names(nb_path: Path) -> dict:
+    """names read by the EXP028 cells (the generation cell and the receipt merge) that no cell of the notebook ever binds: a NameError that only the full path reaches"""
+    import builtins
+    nb = json.loads(nb_path.read_text())
+    srcs = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
+    srcs = ["\n".join(l for l in x.splitlines() if not l.lstrip().startswith(("!", "%"))) for x in srcs]
+    bound = set(dir(builtins)) | {"display", "get_ipython"}
+    for x in srcs:
+        for n in ast.walk(ast.parse(x)):
+            if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+                bound.add(n.id)
+            elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                bound.add(n.name)
+            elif isinstance(n, ast.arg):
+                bound.add(n.arg)
+            elif isinstance(n, ast.ExceptHandler) and n.name:
+                bound.add(n.name)
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                bound.update((a.asname or a.name).split(".")[0] for a in n.names)
+            elif isinstance(n, (ast.Global, ast.Nonlocal)):
+                bound.update(n.names)
+    bad = {}
+    for i, x in enumerate(srcs):
+        if "EXP028" not in x:
+            continue
+        miss = sorted({n.id for n in ast.walk(ast.parse(x)) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in bound})
+        if miss:
+            bad[f"cell {i}"] = miss
+    return bad
+
+
 def remote_files(api, slug: str) -> dict:
     out, token = {}, None
     while True:
@@ -80,8 +111,8 @@ def remote_files(api, slug: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["push", "submit"])
-    ap.add_argument("--pkg", default="p_gen_v1")
-    ap.add_argument("--local-run", type=Path, default=D28 / "runs/gen48_v1")
+    ap.add_argument("--pkg", default="p_gen_v2")
+    ap.add_argument("--local-run", type=Path, default=D28 / "runs/gen48_v2")
     ap.add_argument("--t4-json", type=Path, default=D28 / "kaggle_out/t4_ee/t4_timing.json")
     ap.add_argument("--slug", default=f"{OWNER}/exp028-p-gen")
     ap.add_argument("--version", type=int)
@@ -108,6 +139,7 @@ def main() -> None:
     check("kernel metadata: private, no internet, GPU, competition source", km["is_private"] is True and km["enable_internet"] is False and km["enable_gpu"] is True
           and km["competition_sources"] == [COMPETITION] and km["id"] == rec["kernel"] and km["dataset_sources"] == rec["dataset_sources"])
 
+    check("no undefined name in the EXP028 cells (static, whole notebook)", not undefined_names(nb), undefined_names(nb))
     # --- the notebook's pinned asset rows are the real files, and Kaggle holds the same names and sizes ---
     rows = pinned_rows(nb)
     bad_fmt = [r[:2] for r in rows if not re.fullmatch(r"[0-9a-f]{64}", str(r[3]))]
@@ -164,9 +196,9 @@ def main() -> None:
         if rss.is_file():
             import pandas as pd
             r = pd.read_csv(rss)
-            col = [c for c in r.columns if "rss" in c.lower() and ("gb" in c.lower() or "bytes" in c.lower() or c.lower() == "rss")]
-            peak = float(r[col[0]].max()) if col else None
-        check("peak memory of the local run measured and under 29 GB", peak is not None and (peak < 29 if peak < 1000 else peak < 29e9), {"peak": peak, "file": str(rss)})
+            if len(r) and {"pss_anon_gb", "pss_file_gb"} <= set(r.columns):
+                peak = float((r.pss_anon_gb + r.pss_file_gb).max())
+        check("peak memory of the local run (anon + file PSS, whole process tree) measured and under 29 GB", peak is not None and peak < 29, {"peak_gb": peak, "file": str(rss)})
         t4 = {}
         if a.t4_json.is_file():
             t4 = json.loads(a.t4_json.read_text())

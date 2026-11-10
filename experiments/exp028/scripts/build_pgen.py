@@ -85,7 +85,7 @@ try:
         pass
     _p_env = {**os.environ, 'PYTHONHASHSEED': '0', 'HF_HOME': str(_p_T / 'hf_hub'), 'HF_HUB_CACHE': str(_p_T / 'hf_hub'), 'HF_HUB_OFFLINE': '1', 'TOKENIZERS_PARALLELISM': 'false',
               'LD_LIBRARY_PATH': str(_p_T / 'extra_lib') + ':' + os.environ.get('LD_LIBRARY_PATH', '')}
-    _p_run = _psp.run([sys.executable, str(ROOT / 'gen' / 'gen028_stage.py'), str(ROOT / 'gen' / 'cfg.json')], stdout=_psp.PIPE, stderr=_psp.STDOUT, text=True, timeout=_p_budget + 900, env=_p_env)
+    _p_run = _psp.run([os.environ.get('EXP028_STAGE_PY', sys.executable), str(ROOT / 'gen' / 'gen028_stage.py'), str(ROOT / 'gen' / 'cfg.json')], stdout=_psp.PIPE, stderr=_psp.STDOUT, text=True, timeout=_p_budget + 900, env=_p_env)
     print(_p_run.stdout[-3000:])
     _p_rec = json.load(open(ROOT / 'gen' / 'gen_receipt.json'))
     _p_lists = json.load(open(ROOT / 'gen' / 'gen_lists.json')) if (ROOT / 'gen' / 'gen_lists.json').exists() else {}
@@ -164,7 +164,7 @@ def main() -> None:
     ast.parse(probe_cell)
     i_r = next(i for i, c in enumerate(cells) if c["cell_type"] == "code" and "validate the final output, write the machine-readable receipt" in src(c))
     cells.insert(i_r, B.code_cell(probe_cell))
-    merge = BP.indent_guard(BP.MERGE_CELL.replace("EXP027", "EXP028"))
+    merge = BP.indent_guard(BP.MERGE_CELL.replace("EXP027_P", "\0P").replace("EXP027", "EXP028").replace("\0P", "EXP027_P"))      # rename the comment, the print and the experiment label, never the variable EXP027_P that the head defines
     ast.parse(merge)
     cells.insert(i_r + 2, B.code_cell(merge))
     cells[0]["source"] = (f"# {TITLE}: EXP025's A0 notebook (public .477) + a masked-output generation probe — {WHAT}\n\nEverything below is the packaged A0 notebook; deviations: the fast-path guard's arm constants, "

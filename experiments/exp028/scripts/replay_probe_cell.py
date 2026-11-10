@@ -38,6 +38,13 @@ for nb_arg in sys.argv[3:]:
     g = {"os": os, "sys": sys, "json": json, "time": time, "pd": pd, "Path": Path, "ROOT": run, "INPUT": root, "COMP": run / "canonical_comp", "NB_T0": time.time(), "EXP017_FAST_COMMIT": False}
     os.chdir(run)
     exec(compile(body, "probe_cell", "exec"), g)
+    # the merge cell that follows the probe cell in the notebook (a NameError in it ended the first full local run, after the stage): run it too, on the replay's receipt
+    merge = next(c for c in cells if c.startswith("if not EXP017_FAST_COMMIT:\n    # EXP028: merge the probe receipt"))
+    mbody = textwrap.dedent(merge.split("\n", 1)[1]).replace("/kaggle/input", str(root)).replace("/kaggle/working", str(run))
+    import hashlib
+    g["hashlib"] = hashlib
+    exec(compile(mbody, "merge_cell", "exec"), g)
+    assert json.loads((run / "exp017_receipt.json").read_text())["exp027_probe"]["probe"] == "GEN"
     shutil.copyfile(run / "submission.csv", run / f"submission_probe_replay_{nb_path.stem}.csv")
     (run / f"replay_receipt_{nb_path.stem}.json").write_text(json.dumps(g["EXP027_P"], indent=1, default=str))
     shutil.copyfile(a0_copy, run / "submission.csv")

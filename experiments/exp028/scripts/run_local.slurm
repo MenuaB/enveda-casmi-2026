@@ -31,7 +31,7 @@ trap report_mem EXIT
 nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv,noheader
 echo "node $(hostname) job $SLURM_JOB_ID start $(date -u +%FT%TZ)"
 if [ "${EXP025_RSS:-0}" = "1" ]; then
-  /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python experiments/exp025/scripts/rss_tree.py \
+  /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python experiments/exp024/scripts/rss_tree.py \
     --match "run_local_f.py.*--output .*/runs/$run_name" --out "$d28/runs/${run_name}_rss.csv" > "$d28/runs/${run_name}_rss.log" 2>&1 &
 fi
 /usr/bin/time -v /home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python \
