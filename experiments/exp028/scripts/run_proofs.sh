@@ -17,9 +17,9 @@ submit)
     --extra exp020-universe-v1=$D/CASMI_Experiment_020/kaggle/exp020-universe-v1 --extra exp023-gen-assets=$D/CASMI_Experiment_023/kaggle/exp023-gen-assets \
     --extra exp028-gen-assets=$d28/kaggle_assets/exp028-gen-assets-v3 >/dev/null
   $venv experiments/exp025/scripts/make_proof_inputs.py --out $d28/proof_inputs/final_gen --base $d28/inputs/final_gen >/dev/null
-  echo -n "GEN job "; sbatch --parsable --job-name=exp028-proof-gen experiments/exp028/scripts/fastpath_proof_cpu.slurm $nb finalgen $d28/inputs/final_gen $d28/proof_inputs/final_gen ;;
+  echo -n "GEN job "; sbatch --parsable --job-name=exp028-proof-gen experiments/exp028/scripts/fastpath_proof_cpu.slurm $nb gen_${pkgname} $d28/inputs/final_gen $d28/proof_inputs/final_gen ;;
 validate)
   mkdir -p experiments/exp028/manifests
-  $venv experiments/exp028/scripts/validate_fastpath_proof.py --tag finalgen --arm GEN --fixture-file $fx/fixture_GEN.csv --notebook $nb --out experiments/exp028/manifests/fastpath_proof_gen.json \
+  $venv experiments/exp028/scripts/validate_fastpath_proof.py --tag gen_${pkgname} --arm GEN --fixture-file $fx/fixture_GEN.csv --notebook $nb --out experiments/exp028/manifests/fastpath_proof_gen.json \
     | python3 -c "import json,sys; d=json.load(sys.stdin); print('GEN', 'all_ok', d['all_ok'], {k:(v['path'],v['ok']) for k,v in d['scenarios'].items()})" ;;
 esac

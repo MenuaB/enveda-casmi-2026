@@ -12,6 +12,9 @@ import textwrap
 import time
 from pathlib import Path
 
+for _p in os.environ.get("EXP028_REPLAY_SITE", "").split(":"):      # rehearsal only: the vendored cp313 wheels (rdkit) appended AFTER the venv's own packages, so they cannot shadow numpy / pandas
+    if _p:
+        sys.path.append(_p)
 import rdkit  # noqa: F401  the probe's merge step needs it (run under CASMI_Experiment_028/kaggle_like_cn, not the harness python): fail now, not after the 37-minute stage
 
 import pandas as pd
