@@ -1,0 +1,17 @@
+{
+  "id": "menoobedrosian/exp028-t4-ee",
+  "title": "exp028-t4-ee",
+  "code_file": "stage_test_ee.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "false",
+  "dataset_sources": [
+    "menoobedrosian/exp028-gen-assets"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": []
+}
