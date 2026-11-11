@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-10T16:31:56+00:00",
- "created_epoch": 1794328316.5040011,
- "package": "p_gen_v1",
- "notebook_sha256": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7",
- "code_commit": "632868d",
- "head": "ceb6910",
+ "all_ok": true,
+ "created_utc": "2026-11-11T15:50:01+00:00",
+ "created_epoch": 1794412201.57972,
+ "package": "p_gen_v2",
+ "notebook_sha256": "b6cb939f42ba3dc125c5af44410e7370fcdcd39154534811f45fcb607eecbb19",
+ "code_commit": "8087362",
+ "head": "cf0abe4",
  "slug": "menoobedrosian/exp028-p-gen",
  "version": null,
  "checks": [
@@ -14,8 +14,8 @@
    "check": "notebook file = package record",
    "ok": true,
    "detail": {
-    "file": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7",
-    "record": "85bdf29f426e46bd8cb86b839e6ea2fffeb73b92ab439d4f434d8fb037a4b3f7"
+    "file": "b6cb939f42ba3dc125c5af44410e7370fcdcd39154534811f45fcb607eecbb19",
+    "record": "b6cb939f42ba3dc125c5af44410e7370fcdcd39154534811f45fcb607eecbb19"
    }
   },
   {
@@ -46,6 +46,11 @@
    "detail": null
   },
   {
+   "check": "no undefined name in the EXP028 cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
    "check": "every pinned row has a sha256 (no size-only)",
    "ok": true,
    "detail": []
@@ -72,27 +77,53 @@
   },
   {
    "check": "full local run (48-slice, whole notebook) finished: valid rows, stage ran, nothing failed open",
-   "ok": false,
+   "ok": true,
    "detail": {
-    "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/runs/gen48_v1"
+    "run": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/runs/gen48_v2c",
+    "rows": 48,
+    "over25": 0,
+    "cols": [
+     "molecule_id",
+     "smiles"
+    ],
+    "fatal": null,
+    "reached": 43,
+    "failed_open": 0,
+    "molecules": 48
    }
   },
   {
-   "check": "peak memory of the local run measured and under 29 GB",
-   "ok": false,
+   "check": "peak memory of the local run (anon + file PSS, whole process tree) measured and under 29 GB",
+   "ok": true,
    "detail": {
-    "peak": null,
-    "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/runs/gen48_v1_rss.csv"
+    "peak_gb": 11.514,
+    "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_028/runs/gen48_v2c_rss.csv"
    }
   },
   {
    "check": "T4 test (final assets, EE, fp32) ran without errors on both groups",
-   "ok": false,
+   "ok": true,
    "detail": {
-    "errors": null,
-    "V": null,
-    "P": null,
-    "total_s": null
+    "errors": {},
+    "V": {
+     "molecules": 13,
+     "mean_s": 40.559999999999995,
+     "median_s": 34.94,
+     "p90_s": 69.05400000000002,
+     "mean_run_s": 21.917083333333334,
+     "runs": 24,
+     "mean_spectra": 1.8461538461538463
+    },
+    "P": {
+     "molecules": 8,
+     "mean_s": 46.051249999999996,
+     "median_s": 41.44,
+     "p90_s": 84.27199999999999,
+     "mean_run_s": 28.276153846153843,
+     "runs": 13,
+     "mean_spectra": 1.625
+    },
+    "total_s": 987.4
    }
   },
   {
@@ -107,10 +138,8 @@
   },
   {
    "check": "no EXP028 kernel queued or running",
-   "ok": false,
-   "detail": {
-    "exp028-t4-ee": "KernelWorkerStatus.QUEUED"
-   }
+   "ok": true,
+   "detail": {}
   }
  ]
 }
