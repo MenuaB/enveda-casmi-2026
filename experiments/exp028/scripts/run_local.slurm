@@ -23,6 +23,9 @@ export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_TH
 if [ "${EXP025_DUMP:-1}" = "none" ]; then unset EXP025_DUMP; else export EXP025_DUMP=${EXP025_DUMP:-1}; fi
 # local-only overlay with the notebook image's plotting / display packages (IPython, matplotlib, seaborn, jinja2; copied from a conda env, venv packages keep precedence for everything else)
 export PYTHONPATH="$d25/pylib${PYTHONPATH:+:$PYTHONPATH}"
+# the P-GEN stage runs under the 3.13 Kaggle-like interpreter, without the overlay above (stage_py.sh)
+export EXP028_STAGE_REAL_PY=${EXP028_STAGE_REAL_PY:-$d28/kaggle_like_cn/bin/python}
+export EXP028_STAGE_PY=${EXP028_STAGE_PY:-$repo/experiments/exp028/scripts/stage_py.sh}
 report_mem() {  # the job cgroup's peak memory (all processes of the tree) and its cap
   cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
   echo "cgroup $cg memory.peak=$(cat $cg/memory.peak 2>/dev/null) memory.max=$(cat $cg/memory.max 2>/dev/null) oom_events=$(grep -E '^(oom|oom_kill) ' $cg/memory.events 2>/dev/null | tr '\n' ' ')"
