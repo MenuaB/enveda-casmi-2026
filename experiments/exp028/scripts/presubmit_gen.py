@@ -112,7 +112,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["push", "submit"])
     ap.add_argument("--pkg", default="p_gen_v2")
-    ap.add_argument("--local-run", type=Path, default=D28 / "runs/gen48_v2")
+    ap.add_argument("--local-run", type=Path, default=D28 / "runs/gen48_v2b")
     ap.add_argument("--t4-json", type=Path, default=D28 / "kaggle_out/t4_ee/t4_timing.json")
     ap.add_argument("--slug", default=f"{OWNER}/exp028-p-gen")
     ap.add_argument("--version", type=int)
