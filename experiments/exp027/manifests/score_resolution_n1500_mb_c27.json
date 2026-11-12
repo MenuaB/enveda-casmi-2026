@@ -1,0 +1,181 @@
+{
+ "ckpt": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/matcher/runs/mb_c27/best.pt",
+ "step": 108000,
+ "n": 1500,
+ "clean_bf16": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.5224829245907032,
+  "mrr_ties_against_truth": 0.29137477527368444,
+  "mrr_ties_split": 0.3755326084461293,
+  "share_instances_truth_tied": 0.8186666666666667,
+  "mean_ties_with_truth": 4.882,
+  "score_mean_per_instance": {
+   "median": -175.375,
+   "p10": -183.0,
+   "p90": -129.91171874999995
+  },
+  "score_std_within_instance": {
+   "median": 3.6599040031433105,
+   "p10": 1.6800976872444153,
+   "p90": 4.94982123374939
+  },
+  "share_distinct_values_per_instance_median": 0.25
+ },
+ "clean_fp32": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.27235095876442705,
+  "mrr_ties_against_truth": 0.271084779845307,
+  "mrr_ties_split": 0.2715886043280058,
+  "share_instances_truth_tied": 0.011333333333333334,
+  "mean_ties_with_truth": 0.05333333333333334,
+  "score_mean_per_instance": {
+   "median": -176.5106964111328,
+   "p10": -183.91824798583986,
+   "p90": -129.6557083129882
+  },
+  "score_std_within_instance": {
+   "median": 3.489457607269287,
+   "p10": 1.5748979926109314,
+   "p90": 4.674215078353882
+  },
+  "share_distinct_values_per_instance_median": 1.0
+ },
+ "clean_bf16_vs_fp32_max_abs_diff": {
+  "median": 4.2050018310546875,
+  "max": 28.505783081054688
+ },
+ "clean_fp32_last": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.3883005714121203,
+  "mrr_ties_against_truth": 0.38650965776675134,
+  "mrr_ties_split": 0.3870184184872428,
+  "share_instances_truth_tied": 0.011333333333333334,
+  "mean_ties_with_truth": 0.06,
+  "score_mean_per_instance": {
+   "median": -175.20025634765625,
+   "p10": -182.8022888183594,
+   "p90": -129.68989257812495
+  },
+  "score_std_within_instance": {
+   "median": 3.651810646057129,
+   "p10": 1.6510136604309082,
+   "p90": 4.937650966644288
+  },
+  "share_distinct_values_per_instance_median": 1.0
+ },
+ "clean_bf16_vs_fp32_last_max_abs_diff": {
+  "median": 0.6790313720703125,
+  "max": 0.7112884521484375
+ },
+ "clean_fp32_all": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.3878551270534714,
+  "mrr_ties_against_truth": 0.38619556624646717,
+  "mrr_ties_split": 0.3866795792244735,
+  "share_instances_truth_tied": 0.012,
+  "mean_ties_with_truth": 0.06066666666666667,
+  "score_mean_per_instance": {
+   "median": -175.20159912109375,
+   "p10": -182.815185546875,
+   "p90": -129.69639282226558
+  },
+  "score_std_within_instance": {
+   "median": 3.655656337738037,
+   "p10": 1.6492476224899293,
+   "p90": 4.9370787143707275
+  },
+  "share_distinct_values_per_instance_median": 1.0
+ },
+ "clean_bf16_vs_fp32_all_max_abs_diff": {
+  "median": 0.6900711059570312,
+  "max": 0.842803955078125
+ },
+ "hyp_bf16": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.5744907496833801,
+  "mrr_ties_against_truth": 0.32906749679105096,
+  "mrr_ties_split": 0.4206008581014521,
+  "share_instances_truth_tied": 0.7926666666666666,
+  "mean_ties_with_truth": 3.683333333333333,
+  "score_mean_per_instance": {
+   "median": -179.59375,
+   "p10": -186.3125,
+   "p90": -134.49999999999994
+  },
+  "score_std_within_instance": {
+   "median": 7.097044467926025,
+   "p10": 5.508752298355103,
+   "p90": 9.539963722229004
+  },
+  "share_distinct_values_per_instance_median": 0.3125
+ },
+ "hyp_fp32": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.32534521162809404,
+  "mrr_ties_against_truth": 0.3234701534446406,
+  "mrr_ties_split": 0.32403091941624385,
+  "share_instances_truth_tied": 0.015333333333333332,
+  "mean_ties_with_truth": 0.08,
+  "score_mean_per_instance": {
+   "median": -180.45077514648438,
+   "p10": -187.06231384277345,
+   "p90": -134.97054748535155
+  },
+  "score_std_within_instance": {
+   "median": 6.532357692718506,
+   "p10": 5.100519800186158,
+   "p90": 8.987871170043945
+  },
+  "share_distinct_values_per_instance_median": 1.0
+ },
+ "hyp_bf16_vs_fp32_max_abs_diff": {
+  "median": 4.274467468261719,
+  "max": 28.517410278320312
+ },
+ "hyp_fp32_last": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.433759776069381,
+  "mrr_ties_against_truth": 0.4325558810351437,
+  "mrr_ties_split": 0.43302324713346707,
+  "share_instances_truth_tied": 0.011333333333333334,
+  "mean_ties_with_truth": 0.06733333333333333,
+  "score_mean_per_instance": {
+   "median": -179.38821411132812,
+   "p10": -186.0902893066406,
+   "p90": -134.32873840332024
+  },
+  "score_std_within_instance": {
+   "median": 7.081866264343262,
+   "p10": 5.490337133407593,
+   "p90": 9.559773349761963
+  },
+  "share_distinct_values_per_instance_median": 1.0
+ },
+ "hyp_bf16_vs_fp32_last_max_abs_diff": {
+  "median": 0.678070068359375,
+  "max": 0.6922760009765625
+ },
+ "hyp_fp32_all": {
+  "instances": 1500,
+  "mrr_ties_for_truth": 0.43323199831496767,
+  "mrr_ties_against_truth": 0.432193678032271,
+  "mrr_ties_split": 0.4326092019392636,
+  "share_instances_truth_tied": 0.012,
+  "mean_ties_with_truth": 0.06133333333333333,
+  "score_mean_per_instance": {
+   "median": -179.38865661621094,
+   "p10": -186.0953353881836,
+   "p90": -134.3379302978515
+  },
+  "score_std_within_instance": {
+   "median": 7.0859479904174805,
+   "p10": 5.487545299530029,
+   "p90": 9.551716613769532
+  },
+  "share_distinct_values_per_instance_median": 1.0
+ },
+ "hyp_bf16_vs_fp32_all_max_abs_diff": {
+  "median": 0.6917266845703125,
+  "max": 0.8170166015625
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "ckpt": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/matcher/runs/mb_c27/best.pt",
+ "step": 108000,
+ "n_requested": 300,
+ "head_mode": "fp32_last",
+ "clean": {
+  "instances": 300,
+  "mrr_training_path": 0.3883793073352113,
+  "mrr_scorer_path": 0.3883793073352113,
+  "truth_rank_identical": 1.0,
+  "max_abs_score_difference": 0.033172607421875,
+  "top1_training_path": 0.22333333333333333,
+  "top1_scorer_path": 0.22333333333333333,
+  "bf16_head_reading": {
+   "ties_for_truth": 0.5166322972639417,
+   "ties_split": 0.37997757651063596,
+   "ties_against_truth": 0.2933461021076635
+  },
+  "share_instances_truth_tied_chosen_mode": 0.01,
+  "order_sensitivity_default_scorer_vs_training_path": {
+   "1": {
+    "n": 94,
+    "mrr_training_path": 0.3294473451345679,
+    "mrr_default_scorer": 0.3294473451345679,
+    "truth_rank_identical": 1.0,
+    "truth_rank_identical_matched_order": 1.0
+   },
+   "2": {
+    "n": 65,
+    "mrr_training_path": 0.360482714541419,
+    "mrr_default_scorer": 0.3599698940285985,
+    "truth_rank_identical": 0.9846153846153847,
+    "truth_rank_identical_matched_order": 1.0
+   },
+   "3": {
+    "n": 60,
+    "mrr_training_path": 0.45133697820723084,
+    "mrr_default_scorer": 0.4451693834811684,
+    "truth_rank_identical": 0.9333333333333333,
+    "truth_rank_identical_matched_order": 1.0
+   },
+   "4+": {
+    "n": 81,
+    "mrr_training_path": 0.43252032864553,
+    "mrr_default_scorer": 0.4213021972113492,
+    "truth_rank_identical": 0.8518518518518519,
+    "truth_rank_identical_matched_order": 1.0
+   }
+  },
+  "mrr_default_scorer_all": 0.3840057817916589,
+  "truth_rank_identical_default_scorer_all": 0.9433333333333334,
+  "consistent_with_bf16_reading": true
+ },
+ "hyp": {
+  "instances": 300,
+  "mrr_training_path": 0.4307473330378136,
+  "mrr_scorer_path": 0.4313028885933691,
+  "truth_rank_identical": 0.9966666666666667,
+  "max_abs_score_difference": 0.048583984375,
+  "top1_training_path": 0.24,
+  "top1_scorer_path": 0.24,
+  "bf16_head_reading": {
+   "ties_for_truth": 0.5671061388204567,
+   "ties_split": 0.4234854295037264,
+   "ties_against_truth": 0.3329037596709352
+  },
+  "share_instances_truth_tied_chosen_mode": 0.01,
+  "order_sensitivity_default_scorer_vs_training_path": {
+   "1": {
+    "n": 99,
+    "mrr_training_path": 0.3528584442473586,
+    "mrr_default_scorer": 0.35454194593086036,
+    "truth_rank_identical": 0.98989898989899,
+    "truth_rank_identical_matched_order": 0.98989898989899
+   },
+   "2": {
+    "n": 73,
+    "mrr_training_path": 0.4846422088968423,
+    "mrr_default_scorer": 0.4846422088968423,
+    "truth_rank_identical": 1.0,
+    "truth_rank_identical_matched_order": 1.0
+   },
+   "3": {
+    "n": 46,
+    "mrr_training_path": 0.44914465744691884,
+    "mrr_default_scorer": 0.45095625164981734,
+    "truth_rank_identical": 0.9565217391304348,
+    "truth_rank_identical_matched_order": 1.0
+   },
+   "4+": {
+    "n": 82,
+    "mrr_training_path": 0.46648388340033914,
+    "mrr_default_scorer": 0.46979913183753885,
+    "truth_rank_identical": 0.8048780487804879,
+    "truth_rank_identical_matched_order": 1.0
+   }
+  },
+  "mrr_default_scorer_all": 0.4324868342773148,
+  "truth_rank_identical_default_scorer_all": 0.9366666666666666,
+  "consistent_with_bf16_reading": true
+ },
+ "pass": true
+}

@@ -1,0 +1,39 @@
+{
+ "ckpt": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/matcher/runs/mb_c27/best.pt",
+ "step": 108000,
+ "n_requested": 300,
+ "head_mode": "fp32_last",
+ "clean": {
+  "instances": 300,
+  "mrr_training_path": 0.3883793073352113,
+  "mrr_scorer_path": 0.3840057817916589,
+  "truth_rank_identical": 0.9433333333333334,
+  "max_abs_score_difference": 19.505706787109375,
+  "top1_training_path": 0.22333333333333333,
+  "top1_scorer_path": 0.21333333333333335,
+  "bf16_head_reading": {
+   "ties_for_truth": 0.5166322972639417,
+   "ties_split": 0.37997757651063596,
+   "ties_against_truth": 0.2933461021076635
+  },
+  "share_instances_truth_tied_chosen_mode": 0.01,
+  "consistent_with_bf16_reading": true
+ },
+ "hyp": {
+  "instances": 300,
+  "mrr_training_path": 0.4307473330378136,
+  "mrr_scorer_path": 0.4324868342773148,
+  "truth_rank_identical": 0.9366666666666666,
+  "max_abs_score_difference": 10.20574951171875,
+  "top1_training_path": 0.24,
+  "top1_scorer_path": 0.24666666666666667,
+  "bf16_head_reading": {
+   "ties_for_truth": 0.5671061388204567,
+   "ties_split": 0.4234854295037264,
+   "ties_against_truth": 0.3329037596709352
+  },
+  "share_instances_truth_tied_chosen_mode": 0.01,
+  "consistent_with_bf16_reading": true
+ },
+ "pass": false
+}

@@ -19,15 +19,17 @@ from model import Matcher  # noqa: E402
 CORE = ("[M+H]+", "[M-H]-")
 
 
-def pick_spectra(spectra, max_spec=FT.MAX_SPEC):
-    """Deterministic: core adducts first (input order), then the others, at most max_spec."""
+def pick_spectra(spectra, max_spec=FT.MAX_SPEC, reorder=True):
+    """Deterministic: core adducts first (input order), then the others, at most max_spec. reorder=False keeps the input order (the validity check of DECISIONS 32 feeds the training order)."""
+    if not reorder:
+        return list(spectra)[:max_spec]
     core = [s for s in spectra if s["adduct"] in CORE]
     rest = [s for s in spectra if s["adduct"] not in CORE]
     return (core + rest)[:max_spec]
 
 
 class Scorer:
-    def __init__(self, ckpt: str | Path, device="cuda", dreams_ckpt=None):
+    def __init__(self, ckpt: str | Path, device="cuda", dreams_ckpt=None, head_mode="bf16"):
         ck = torch.load(ckpt, map_location="cpu", weights_only=False)
         a = ck["args"]
         backbone = None
@@ -38,12 +40,13 @@ class Scorer:
         self.model = Matcher(spec_layers=a.get("spec_layers", 4), backbone=backbone).to(device).eval()
         self.dreams = backbone is not None
         self.model.load_state_dict(ck["model"])
+        self.model.head_mode = head_mode
         self.device, self.step = torch.device(device), ck.get("step")
 
     @torch.no_grad()
-    def score(self, spectra, smiles, chunk=256):
+    def score(self, spectra, smiles, chunk=256, reorder=True):
         sp = []
-        for s in pick_spectra(spectra):
+        for s in pick_spectra(spectra, reorder=reorder):
             r = FT.spectrum_arrays(s["mz"], s["it"], s["prec"], s["adduct"], 1 if s["positive"] else -1, s.get("instrument", "other"), s.get("ce_ev"))
             if r is not None:
                 sp.append((r[0], r[1], FT.dreams_tensor(s["mz"], s["it"], s["prec"]) if self.dreams else None))

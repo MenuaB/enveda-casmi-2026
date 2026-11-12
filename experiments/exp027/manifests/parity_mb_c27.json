@@ -1,0 +1,28 @@
+{
+ "ckpt": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027/matcher/runs/mb_c27/best.pt",
+ "step": 108000,
+ "n_requested": 300,
+ "clean": {
+  "instances": 300,
+  "mrr_training_path": 0.2933461021076635,
+  "mrr_scorer_path": 0.2948240391397672,
+  "truth_rank_identical": 0.91,
+  "max_abs_score_difference": 20.0,
+  "top1_training_path": 0.13333333333333333,
+  "top1_scorer_path": 0.14
+ },
+ "hyp": {
+  "instances": 300,
+  "mrr_training_path": 0.3329037596709352,
+  "mrr_scorer_path": 0.3332750194024891,
+  "truth_rank_identical": 0.9166666666666666,
+  "max_abs_score_difference": 11.0,
+  "top1_training_path": 0.14666666666666667,
+  "top1_scorer_path": 0.15333333333333332
+ },
+ "logged_validation_mrr_at_step": {
+  "clean": 0.5224829285939534,
+  "hyp": 0.5744907595316568
+ },
+ "pass": false
+}
