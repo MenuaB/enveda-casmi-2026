@@ -40,7 +40,8 @@ def main() -> None:
     nb_src = src_dir / meta["code_file"]
     nb_dst = kdir / meta["code_file"]
     nb_dst.write_bytes(nb_src.read_bytes())
-    km = {"id": f"{OWNER}/{a.slug}", "title": f"EXP029 {a.slug.split('-')[-1].upper()} verbatim", "code_file": meta["code_file"], "language": meta.get("language", "python"),
+    # the title must slugify to the id, else Kaggle creates the kernel under the title's slug (exp029-f0-t4 became exp029-f0-t4-rehearsal)
+    km = {"id": f"{OWNER}/{a.slug}", "title": " ".join(a.slug.split("-")).upper(), "code_file": meta["code_file"], "language": meta.get("language", "python"),
           "kernel_type": meta.get("kernel_type", "notebook"), "is_private": True, "enable_gpu": True, "enable_tpu": False, "enable_internet": False,
           "keywords": meta.get("keywords", []), "dataset_sources": [d for d in meta.get("dataset_sources", []) if d], "kernel_sources": meta.get("kernel_sources", []),
           "competition_sources": meta.get("competition_sources", []), "model_sources": meta.get("model_sources", []), "machine_shape": "NvidiaTeslaT4"}

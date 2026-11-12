@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -24,6 +25,7 @@ D29 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029")
 OUT = REPO / "experiments/exp029/manifests"
 OWNER = "menoobedrosian"
 COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
+HARNESS_PY = "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_015/venv/bin/python"
 VISIBLE_TEST = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/kaggle_served_competition/test.parquet")
 CHECKS: list[dict] = []
 
@@ -52,10 +54,14 @@ def main() -> None:
     check("copy byte-identical to the pulled source and to the record", sha(nb) == sha(src) == rec["copy_sha256"] == rec["source_notebook_sha256"])
     check("kernel metadata: our id, private, no internet, GPU T4, competition source", km["id"] == f"{OWNER}/{a.slug}" and km["is_private"] is True and km["enable_internet"] is False
           and km["enable_gpu"] is True and km.get("machine_shape") == "NvidiaTeslaT4" and km["competition_sources"] == [COMPETITION])
-    import audit_sources as AS
-    import pyarrow.parquet as pq
-    t = pq.read_table(VISIBLE_TEST, columns=["molecule_id", "spectrum_id"]).to_pandas()
-    au = AS.audit(src, set(t.molecule_id.astype(str)), set(t.spectrum_id.astype(str)))
+    # the Kaggle venv has no pyarrow: the static audit runs in the harness venv (RDKit / pyarrow), isolated, on the pulled file as data
+    code = ("import sys, json; sys.path.insert(0, sys.argv[1]); import audit_sources as AS, pyarrow.parquet as pq; "
+            "t = pq.read_table(sys.argv[2], columns=['molecule_id', 'spectrum_id']).to_pandas(); "
+            "from pathlib import Path; print(json.dumps(AS.audit(Path(sys.argv[3]), set(t.molecule_id.astype(str)), set(t.spectrum_id.astype(str))), default=str))")
+    res = subprocess.run([HARNESS_PY, "-I", "-c", code, str(REPO / "experiments/exp024/scripts"), str(VISIBLE_TEST), str(src)], capture_output=True, text=True)
+    if res.returncode:
+        raise SystemExit(f"static audit failed: {res.stderr[-2000:]}")
+    au = json.loads(res.stdout.strip().splitlines()[-1])
     leak = {k: (v["visible_mol_ids"], v["visible_spec_ids"], v["inchikey_literals"]) for k, v in au["leak_text"].items()}
     check("static leak audit of the source: 0 visible ids, 0 InChIKey literals, 0 SMILES literals, no big literal collections",
           all(x == (0, 0, 0) for x in leak.values()) and au["smiles_like_string_literals"] == 0 and not au["big_literal_collections"], {"leak": leak, "smiles": au["smiles_like_string_literals"]})
