@@ -102,7 +102,7 @@ Every rule of `PLAN.md` applied here, in order, before the score it concerns.
    - **Reading for B2:** extlib is what its subtitle says, GNPS + MassBank + MoNA, and 93% of it is one GNPS library. GNPS reference libraries are CC0 by default (`external_v2/gnps/SOURCE.json`), so the dataset's CC0 claim holds for that part; the MassBank and MoNA parts (about 1%) carry their own Creative Commons licences.
    - The flag in `assets_manifest.json` becomes "CC0 (GNPS, 98% of rows); about 1% MassBank / MoNA under their own licences; 1.2% unattributed". The 98.4% "unattributable" in DECISIONS 3 was an artefact of the no-propagated GNPS export and the strict bar; the record is kept as written and corrected here.
 
-8. **2026-11-12 22:40 UTC: T4 rehearsal read. The submit gate reads overlay promotions on the replay, not on the visible test. Fixed before any F0 score.**
+8. **2026-11-12 22:20 UTC: T4 rehearsal read. The submit gate reads overlay promotions on the replay, not on the visible test. Fixed before any F0 score.**
    - **T4 rehearsal** (`menoobedrosian/exp029-f0-t4-rehearsal` v1, F0 + the rerun variable):
      - COMPLETE; Kaggle wall time 9,967 s; the notebook's own elapsed 9,656 s = **2.68 h** on the visible 400 molecules / 1,213 spectra. Tesla T4 × 2, Python 3.12.13, RDKit 2026.03.3.
      - `exp017_receipt.json`: status **ok**, path **full** (rerun variable present, fast = false). The frozen pipeline ran with sha 28133fd2 and processed 400 molecules.

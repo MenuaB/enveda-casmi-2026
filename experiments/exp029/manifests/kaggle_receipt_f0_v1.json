@@ -60,5 +60,45 @@
   "submission_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04"
  },
  "commit_receipt_sha256": "4e406bb9a2abdfe09893154e90eea244fa9d055a946d3e1b939bf3b110740be2",
- "submission": null
+ "submission": {
+  "ref": 58286255,
+  "submitted_utc": "2026-11-12T22:22:14Z",
+  "message": "EXP029 F0 v1: alexchilton .487 chain on A0 packaging (D1-D9), notebook 24998e46, code a79b57b",
+  "code_commit_at_submit": "a79b57b",
+  "presubmit_receipt": "manifests/presubmit_submit_f0.json (all_ok, 21/21)",
+  "exp029_submission_number": 1,
+  "full_rehearsal": {
+   "kind": "kaggle_t4",
+   "kernel": "menoobedrosian/exp029-f0-t4-rehearsal",
+   "version": 1,
+   "elapsed_s": 9655.961,
+   "wall_s": 9967,
+   "molecules": 400,
+   "receipt_status": "ok",
+   "path": "full",
+   "overlay_audit": {
+    "molecules": 400,
+    "hits": 0,
+    "promoted": 0,
+    "elapsed_s": 31.0
+   },
+   "source_overlay_audit_same_input": {
+    "molecules": 400,
+    "hits": 0,
+    "promoted": 0,
+    "elapsed_s": 29.6
+   },
+   "replay48_cpu_c": {
+    "job": 385066,
+    "rc": 0,
+    "receipt": "ok",
+    "overlay_audit": {
+     "molecules": 48,
+     "hits": 10,
+     "promoted": 10,
+     "elapsed_s": 12.8
+    }
+   }
+  }
+ }
 }
