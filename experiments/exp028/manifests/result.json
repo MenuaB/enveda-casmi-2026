@@ -2,10 +2,10 @@
  "experiment": "EXP028",
  "title": "de novo generation on A0 (FRIGID-style generator): built, read once (G1 thin pass), P-GEN public .000, dead by C4",
  "branch": "exp/028-denovo-generation",
- "commit_at_write": "b0eedb4",
+ "commit_at_write": "see git log",
  "written_utc": "2026-11-12",
  "base": "A0 (exp025-a0 v2, submission 57773927, public .477) unchanged; no candidate",
- "verdict": "G1 passed by margins of 0 and 1 identity (G-ABS 3/59, G-NPX 26/250); P-GEN (EE + G-B, T4 stage, A0 rows removed) scored .000 public (submission 58243602): H_gen < .008, C4 fires, generator dead, Arm G not built, P-GATE not needed",
+ "verdict": "G1 passed on pre-filter counts (G-ABS 3/59, G-NPX 26/250) but the 3 G-ABS hits are universe members: 0 of 59 after P-GEN's novelty filter (DECISIONS 48); P-GEN scored .000 public (submission 58243602): H_gen < .008, C4 fires, generator dead, Arm G not built, P-GATE not needed",
  "submissions": {
   "used": 1,
   "allowed": 3,
@@ -74,10 +74,11 @@
   }
  },
  "caveats": [
-  "a hidden rerun has no receipt: .000 cannot separate 'ran, found nothing' from 'did not run'; evidence the stage ran is listed in DECISIONS 47, none of it proof",
-  "G1 passed by 0 and 1 identity; G-NPX hits are not novel",
+  "G1 passed by 0 and 1 identity on pre-filter counts; on the novel count it would have failed (0 of 59)",
+  "novelty_report.py existed from Part A and was not run on the final read until 2026-11-12 (audit, DECISIONS 48)",
   "coverage about 59 % of hidden molecules from 8 proxy molecules on the T4",
-  "rows are padded with fillers"
+  "rows are padded with fillers",
+  "a hidden rerun has no receipt; the .000 is explained by the 0 of 59 novel rate without a failed stage"
  ],
  "resources": {
   "h100_gpu_hours": 76.2,
@@ -87,8 +88,7 @@
  },
  "not_run": [
   "Arm G",
-  "P-GATE copy",
-  "stage-ran canary (optional, not recommended)"
+  "P-GATE copy"
  ],
  "a6a_history": {
   "gate_rule": "|top-1 - 16.09 %| <= 3 points (fixed before any run)",
@@ -133,5 +133,21 @@
    "featuriser_vs_native_mist": "max |p_native - p_mine| = 0.0 on 8 spectra; formulas equal on 802 of 803 spectra",
    "reference_subformulae_vs_mine": "791 of 803 identical formula sets, 12 differ in one peak"
   }
+ },
+ "novelty_filtered_g_abs_top25_identities": {
+  "deployed": {
+   "before": 3,
+   "after": 0
+  },
+  "released_style_ceiling": {
+   "before": 3,
+   "after": 0
+  },
+  "oracle_deployed": {
+   "before": 3,
+   "after": 0
+  },
+  "n": 59,
+  "source": "b4_ee/gB_g_abs_*/novelty.json"
  }
 }

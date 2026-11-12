@@ -25,7 +25,8 @@
    "g_npx": 25
   },
   "passed": true,
-  "setting": "deployed (max_attempts 50, 1 hypothesis, <= 2 spectra, stage hypotheses)"
+  "setting": "deployed (max_attempts 50, 1 hypothesis, <= 2 spectra, stage hypotheses)",
+  "novelty_filtered_note": "2026-11-12 audit: G-ABS top-25 identities after P-GEN's novelty filter = 0 of 59 (3 before); the 3 hits are universe members. 'passed' above is the pre-registered pre-filter reading and is left as recorded."
  },
  "P": {
   "status": "not run: G1 not evaluated, no Kaggle submission"

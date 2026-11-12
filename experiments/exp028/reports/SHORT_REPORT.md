@@ -1,6 +1,6 @@
 # EXP028 — de novo generation on A0 (FRIGID-style generator): built, read once, dead (P-GEN public .000)
 
-**Verdict.** The generator was built, selected by pre-registered rules, passed its one read (G1, thinly), and was then measured where it matters: the P-GEN probe (the generator's first 25 novel structures per molecule, A0's rows removed,
+**Verdict.** The generator was built, selected by pre-registered rules, passed its one read (G1, on pre-filter counts of 3 and 26 identities; **0 of 59 on G-ABS after the novelty filter**, DECISIONS 48), and was then measured where it matters: the P-GEN probe (the generator's first 25 novel structures per molecule, A0's rows removed,
 run on the Kaggle T4 inside the competition's hidden rerun) scored **.000 on the public split** (submission 58243602, 2026-11-12). The pre-registered rule C4 (< .008 dead, .008-.015 no arm, >= .015 build Arm G) fires:
 **the generator is dead, Arm G is not built, no base or candidate changes, A0 (public .477) stays the base.** 1 of the 3 allowed EXP028 submissions was used.
 
@@ -14,18 +14,19 @@ frequency; Mirror re-rank weight **0** (it did not help). Formula hypotheses fro
 | A6a sanity gate (released FRIGID on MassSpecGym), repaired once | 11.17 % top-1 vs 16.09 %: failed; the user lifted the gate | DECISIONS 24-27 |
 | Selection set G-HOLD (2,000 identities), EE + G-A / EE + G-B, top-25 | 77 (3.85 %) / **152 (7.6 %)** | DECISIONS 33 |
 | The one read at the deployed settings, top-25 identities | G-ABS **3 of 59**, G-NPX **26 of 250**, G-MSG (oracle formula) 8 of 803 | `manifests/generator_eval.json`, DECISIONS 35 |
-| G1 (fixed thresholds 3 and 25) | **passed by margins of 0 and 1 identity**; the G-NPX hits are not novel | DECISIONS 35 |
+| G1 (fixed thresholds 3 and 25), pre-filter counts | passed by margins of 0 and 1 identity; **after the novelty filter G-ABS is 0 of 59** (the 3 hits are universe members); G-NPX hits are not novel by design | DECISIONS 35, 48 |
 | Released-style ceiling (more attempts), top-25 | G-ABS 3 of 59, G-NPX 31 of 250, G-MSG 7 of 803 | `reports/GENERATOR.md` §5, DECISIONS 42 |
 | Kaggle T4 stage (final assets, EE, fp32) | 46 s per hidden-like molecule, no errors; peak GPU memory 2.4 GB; about 235 of ~400 hidden molecules (59 %) fit in the 3 h stage budget, weakest A0 first | `manifests/t4_timing_ee.json`, DECISIONS 37 |
 | Full local run of the P-GEN notebook (48-molecule slice, H100) | stage 43 of 48 reached, 5 without a usable spectrum, 0 failed open, 606 novel candidates, 0 A0 keys in the output; PSS peak 11.5 GB of 29 | DECISIONS 45 |
 | **P-GEN on the hidden rerun** | **public .000** (< .0005); wall time about 8 h | DECISIONS 46-47, ledger `score_read` |
 
-## Reading of .000, and its limit
+## Reading of .000 (corrected 2026-11-12, DECISIONS 48)
 
-Three decimals mean the generated lists earned less than .0005 MRR on the public split: no more than a couple of deep-rank hits among the molecules the stage reached. The size is what the earlier evidence predicts
-(EXP023's generators reached 1-2 hidden molecules, V2 .010; G1 passed by 0 and 1 identity). **Limit, stated:** the cell fails open and a hidden rerun has no receipt, so the score cannot by itself separate "ran and found nothing"
-from "did not run". The evidence that it ran is the T4 test, the third full local run (same notebook, stage under Python 3.13 + CUDA torch), the Kaggle commit run (all pins matched) and a wall time that fits a full 3 h stage;
-none of it is proof. A canary that would settle it (A0's rows on the reached molecules; score far above 0 only if the stage ran) was not built: it costs about 1.5 days and 8 h of rerun to check a reading that matters only at >= .015.
+The probe credits only structures that are not already catalogue entries (not in the EXP020 universe, not among A0's rows). On that criterion the generator had **0 of 59 identities on G-ABS** (95 % upper bound 5.1 %):
+the three hits that made G1 pass (3 of 59) are universe members and are removed by the filter (`b4_ee/gB_g_abs_*/novelty.json`: top-25 identities 3 before, 0 after, deployed, ceiling and oracle readings). G-NPX truths are universe members by design, so it cannot show novelty.
+**P-GEN's .000 is therefore what the evidence predicted, and it did not need a failed stage to explain it.** The failure was mine: `gen/novelty_report.py` existed from Part A, was never run on the final read, and the plan's assumption
+("G-ABS truths are absent by construction, so the filter keeps them") was false for those three and unchecked. Running it on 2026-11-10 would have ended the line before Part C. Hidden-rerun receipts still do not exist
+(the cell fails open), but nothing needs them now.
 
 ## Process findings
 
@@ -43,5 +44,5 @@ MassSpecGym preprocessing MIT, safe-gpt tokenizer Apache-2.0 (`manifests/assets_
 ## Recommendation, and what is the user's to decide
 
 - **Nothing changes in the picks: A0 stays the base** (`docs/FINAL_CANDIDATES.md`; I do not select). EXP028 produced no candidate.
-- The two unused EXP028 submissions need no use. The stage-ran canary above is optional and not recommended.
+- The two unused EXP028 submissions need no use; no canary is needed (DECISIONS 48).
 - Final picks, Kaggle account verification and the Dec 7 team merge remain the user's.
