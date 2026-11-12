@@ -1,0 +1,75 @@
+{
+ "recorded_utc": "2026-11-12",
+ "note": "F0's mounted inputs: A0's six private snapshots by reference (CASMI_Experiment_025, unchanged on Kaggle since 2026-10-28) + three new private snapshots. Flags per PLAN Rule B2.",
+ "a0_snapshots": {
+  "dmitriigluzdov__casmi26-attributed-v4g-reproduction-assets": {
+   "files": 225,
+   "bytes": 6007799303
+  },
+  "dmitriigluzdov__casmi26-fold-safe-fpnet": {
+   "files": 57,
+   "bytes": 1071751236
+  },
+  "dmitriigluzdov__casmi26-natural-product-knowledge-table": {
+   "files": 106,
+   "bytes": 136005626
+  },
+  "dmitriigluzdov__casmi26-natural-product-panel-benchmark": {
+   "files": 61,
+   "bytes": 233058969
+  },
+  "dmitriigluzdov__casmi26-pubchem-popularity-prior": {
+   "files": 117,
+   "bytes": 11574853188
+  },
+  "sanpier__casmi-spectrum-model-v1": {
+   "files": 21,
+   "bytes": 55917850
+  }
+ },
+ "a0_flags": {
+  "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets": "CC-BY-NC-SA-4.0 (non-commercial)",
+  "dmitriigluzdov/* (popularity prior, fold-safe FPNet, NP table, NP panel)": "licence 'other'",
+  "sanpier/casmi-spectrum-model-v1": "Apache-2.0; training provenance is the author's statement"
+ },
+ "new": {
+  "menoobedrosian/exp029-extlib": {
+   "source": "takumuhata/casmi26-extlib",
+   "dataset_licence": "CC0-1.0 (claimed)",
+   "flag": "CC0 claimed; upstream mixed: 3,278 of 200,724 rows trace to GNPS / MassBank / MoNA public libraries, 197,446 (98.4%) unattributable; no per-row source or licence column",
+   "b1_rows_excluded": 0,
+   "b1_reading": "no value names NIST as a data source; 136 rows match GNPS-NIST14-MATCHES (GNPS contributions annotated by NIST matching): kept by Rule B1's wording",
+   "files": 6,
+   "bytes": 264695042,
+   "overlay_rows": 200724
+  },
+  "menoobedrosian/exp029-massbank": {
+   "source": "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+   "dataset_licence": "CC-BY-NC-SA-4.0",
+   "flag": "non-commercial: dataset CC-BY-NC-SA-4.0; per record CC BY 49,317 / CC BY-NC-SA 32,754 / CC BY-SA 21,630 / dl-de/by-2-0 20,658 / CC BY-NC 8,434 / CC0 6,951 (41,188 NC); allowed under the host's statement that open non-commercial data is permitted (EXP026 compliance note), flagged like the v4g bundle",
+   "b1_rows_excluded": 0,
+   "is_casmi_subset": 648,
+   "files": 3,
+   "bytes": 47886892,
+   "overlay_rows": 124160
+  },
+  "menoobedrosian/exp029-scorer-v80": {
+   "source": "kernel output popwenman/casmi26-scorer-train-v80 (last run 2026-11-05 16:19 UTC)",
+   "licence": "sanpier's training kit Apache-2.0; output carries none of its own",
+   "flag": "trained by a public script on train.parquet only (sha 9423f90e = ours; external_paths empty): meets 'third-party weights need the training code' literally",
+   "final_model_sha256": "c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46",
+   "files": 34,
+   "bytes": 93525082,
+   "excluded_from_source": [
+    "kit_staged/__pycache__/features.cpython-313.pyc",
+    "kit_staged/__pycache__/model.cpython-313.pyc",
+    "kit_staged/__pycache__/prepare.cpython-313.pyc",
+    "kit_staged/__pycache__/train.cpython-313.pyc"
+   ]
+  }
+ },
+ "not_mounted": {
+  "sanpier/catalogue-experiment-saner": "licence unknown; attached in the source but read by no code path (A0 precedent)",
+  "metric/rdkit-2026-3-3-wheel": "licence unknown; the v4g bundle carries the same wheels (A0 precedent)"
+ }
+}

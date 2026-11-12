@@ -2,6 +2,7 @@
 
     snapshot_new.py build [--extlib-exclude ROWS.json]     folders under CASMI_Experiment_029/snapshots/<slug>/ (hard links; D8-filtered extlib files are rewritten)
     snapshot_new.py create SLUG [SLUG ...]                 create the PRIVATE Kaggle datasets (ledgered in CASMI_Experiment_029/ledger.jsonl)
+    snapshot_new.py version NOTES SLUG [SLUG ...]          new version of existing private datasets (ledgered)
     snapshot_new.py verify SLUG [SLUG ...]                 Kaggle's stored names and sizes = MANIFEST.json
 
 Slugs: exp029-extlib (takumuhata/casmi26-extlib), exp029-massbank (samartalwar/casmi-2026-spectral-library-massbankharmonized), exp029-scorer-v80 (the output of
@@ -56,10 +57,18 @@ def build(exclude: Path | None) -> None:
     for slug, (src, licence, title, desc) in SRC.items():
         dest = D29 / "snapshots" / slug
         dest.mkdir(parents=True, exist_ok=True)
+        excluded = []
+        if dest.exists():                                   # rebuild from scratch (hard links / rewritten files only)
+            import shutil
+            shutil.rmtree(dest)
+            dest.mkdir(parents=True)
         for p in sorted(src.rglob("*")):
             if not p.is_file():
                 continue
             rel = p.relative_to(src)
+            if "__pycache__" in rel.parts:                  # Kaggle drops __pycache__/*.pyc on upload (exp029-scorer-v80 v1); no code path reads them
+                excluded.append(rel.as_posix())
+                continue
             target = dest / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists() or target.is_symlink():
@@ -78,7 +87,8 @@ def build(exclude: Path | None) -> None:
         (dest / "dataset-metadata.json").write_text(json.dumps({"title": title, "id": f"{OWNER}/{slug}", "licenses": [{"name": licence}], "description": desc}, indent=2) + "\n")
         files = {q.relative_to(dest).as_posix(): {"bytes": q.stat().st_size, "sha256": sha(q)} for q in sorted(dest.rglob("*"))
                  if q.is_file() and q.name not in ("MANIFEST.json", "dataset-metadata.json")}
-        man = {"dataset": f"{OWNER}/{slug}", "source_dir": str(src), "licence": licence, "d8_rows_removed": len(rows_out) if slug == "exp029-extlib" else 0, "files": files}
+        man = {"dataset": f"{OWNER}/{slug}", "source_dir": str(src), "licence": licence, "d8_rows_removed": len(rows_out) if slug == "exp029-extlib" else 0, "files": files,
+               "excluded_from_source": excluded}
         (dest / "MANIFEST.json").write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
         print(slug, len(files), "files", sum(v["bytes"] for v in files.values()), "bytes", "d8 rows removed", man["d8_rows_removed"])
 
@@ -91,6 +101,16 @@ def create(slugs: list[str]) -> None:
         folder = D29 / "snapshots" / slug
         resp = api.dataset_create_new(str(folder), public=False, quiet=True, convert_to_csv=False, dir_mode="zip")
         log("dataset_create", slug=f"{OWNER}/{slug}", response=str(resp)[:400])
+
+
+def version(slugs: list[str], notes: str) -> None:
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    for slug in slugs:
+        folder = D29 / "snapshots" / slug
+        resp = api.dataset_create_version(str(folder), notes, quiet=True, convert_to_csv=False, delete_old_versions=False, dir_mode="zip")
+        log("dataset_version", slug=f"{OWNER}/{slug}", notes=notes, response=str(resp)[:400])
 
 
 def verify(slugs: list[str]) -> int:
@@ -123,5 +143,7 @@ if __name__ == "__main__":
         build(ex)
     elif cmd == "create":
         create(sys.argv[2:])
+    elif cmd == "version":
+        version(sys.argv[3:], sys.argv[2])
     elif cmd == "verify":
         sys.exit(verify(sys.argv[2:]))

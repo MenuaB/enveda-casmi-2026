@@ -43,6 +43,11 @@ def files(root: Path) -> dict:
     return {p.relative_to(root).as_posix(): {"bytes": p.stat().st_size, "sha256": sha(p)} for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def is_str(s: pd.Series) -> bool:
+    """string columns under pandas 2 (object) and 3 (StringDtype, name 'str'); object columns of arrays are not strings"""
+    return bool(pd.api.types.is_string_dtype(s))
+
+
 def value_counts(s: pd.Series) -> dict:
     vc = s.astype("string").fillna("<NA>").value_counts()
     return {"n_distinct": int(len(vc)), "values": {str(k): int(v) for k, v in (vc.items() if len(vc) <= 200 else vc.head(50).items())}, "truncated": bool(len(vc) > 200)}
@@ -51,7 +56,7 @@ def value_counts(s: pd.Series) -> dict:
 def nist_scan(df: pd.DataFrame) -> dict:
     out = {}
     for c in df.columns:
-        if df[c].dtype == object or str(df[c].dtype).startswith("string"):
+        if is_str(df[c]):
             s = df[c].astype("string")
             m = s.str.contains("nist", case=False, na=False)
             if m.any():
@@ -65,7 +70,8 @@ def table(path: Path, skip: tuple = ()) -> tuple[dict, pd.DataFrame]:
     cols = [f.name for f in pf.schema_arrow if f.name not in skip]
     df = pd.read_parquet(path, columns=cols)
     info = {"rows": int(pf.metadata.num_rows), "columns": {f.name: str(f.type) for f in pf.schema_arrow}}
-    info["provenance_columns"] = {c: value_counts(df[c]) for c in df.columns if PROV_RE.search(c) and (df[c].dtype == object or str(df[c].dtype).startswith("string"))}
+    info["provenance_columns"] = {c: value_counts(df[c]) for c in df.columns if PROV_RE.search(c) and is_str(df[c])}
+    info["string_columns_scanned"] = [c for c in df.columns if is_str(df[c])]
     info["nist_matches"] = nist_scan(df)
     return info, df
 
