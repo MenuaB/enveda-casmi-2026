@@ -1,0 +1,52 @@
+{
+ "rows": 200724,
+ "train_rows_sharing_key": 152382,
+ "extlib_keys_in_train": 6396,
+ "rows_in_train": 1091,
+ "share_in_train": 0.0054,
+ "ingest_lib_of_match": {
+  "riken": 415,
+  "gnps": 291,
+  "massbank": 264,
+  "mona": 67,
+  "msdial": 37,
+  "pluskal_ms2": 17
+ },
+ "instrument_of_rows_in_train": {
+  "LC-ESI-QTOF": 346,
+  "LC-ESI-Orbitrap": 134,
+  "FAB-EBEB": 119,
+  "ESI-qTof": 109,
+  "": 76,
+  "ESI-Ion Trap": 58,
+  "LC-ESI-Maxis II HD Q-TOF Bruker": 45,
+  "LC-ESI-qTof": 36,
+  "LC-ESI-QFT": 35,
+  "LC-ESI-ITFT": 25,
+  "ESI-Orbitrap": 22,
+  "ESI-QQQ": 20,
+  "ESI-Hybrid FT": 19,
+  "LC-ESI-QQ": 17,
+  "LC-ESI-Ion Trap": 11
+ },
+ "best_cosine_quantiles": {
+  "0.1": 0.0,
+  "0.25": 0.0,
+  "0.5": 0.0,
+  "0.75": 0.0,
+  "0.9": 0.0
+ },
+ "upstream_attribution_for_reference": {
+  "GNPS": 2098,
+  "MassBank": 598,
+  "MassBank (GNPS mirror)": 344,
+  "MoNA": 10,
+  "MoNA (GNPS mirror)": 228,
+  "unattributed": 197446
+ },
+ "params": {
+  "cosine_min": 0.95,
+  "matched_min": 3,
+  "precursor_tol_da": 0.02
+ }
+}
