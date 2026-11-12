@@ -1,0 +1,592 @@
+{
+ "popwenman/casmi26-scorer-train-v80": {
+  "config_used.json": {
+   "aux_weight": 0.5,
+   "batch_size": 96,
+   "dropout": 0.1,
+   "embedding": 192,
+   "epochs": 80,
+   "external_paths": [],
+   "fp_bits": 2048,
+   "fp_score_weight": 2.0,
+   "hard_negatives": 16,
+   "heads": 6,
+   "holdout_hours": 5.0,
+   "layers": 3,
+   "lr": 0.0002,
+   "max_peaks": 96,
+   "max_validation_molecules": 1000,
+   "min_peaks": 3,
+   "negative_pool": 128,
+   "output": "/kaggle/working/casmi_spectrum_model_ours_v80",
+   "patience": 4,
+   "refit_full": true,
+   "refit_hours": 6.0,
+   "require_gpu": true,
+   "seed": 20261023,
+   "steps_per_epoch": 500,
+   "temperature": 0.1,
+   "train_path": "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/train.parquet",
+   "val_candidates": 256,
+   "val_fraction": 0.1,
+   "weight_decay": 0.01,
+   "width": 192,
+   "work": "/kaggle/working/cache_v80"
+  },
+  "data_audit.json": {
+   "competition_identities": 273833,
+   "excluded_external_validation_spectra": 0,
+   "identity": "stereo-stripped tautomer-canonical InChIKey14; no salt stripping or uncharging",
+   "limitation": "Random molecular holdout, not scaffold-disjoint; no hidden test data read.",
+   "molecules": 273833,
+   "rejected": {
+    "duplicate_model_input": 10242,
+    "too_few_peaks": 99039
+   },
+   "sources": [
+    {
+     "accepted": 2430327,
+     "columns": [
+      "ingest_lib",
+      "normalized_smiles",
+      "inchikey",
+      "inchikey14",
+      "molecular_formula",
+      "ionization_mode",
+      "instrument_type",
+      "adduct",
+      "adduct_orig",
+      "precursor_mz",
+      "precursor_error_ppm",
+      "ms2_mzs",
+      "ms2_normalized_intensities",
+      "num_peaks",
+      "base_peak_intensity",
+      "collision_energy_ev",
+      "collision_energy_orig",
+      "collision_energy_orig_units"
+     ],
+     "input_rows": 2539608,
+     "path": "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/train.parquet",
+     "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98"
+    }
+   ],
+   "spectra": 2430327,
+   "unique_external_only_identities": 0,
+   "validation_identities": 27383
+  },
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/libs/popwenman__casmi26-scorer-train-v80",
+  "external_paths_empty": true,
+  "files": {
+   "casmi26-scorer-train-v80.log": {
+    "bytes": 913329,
+    "sha256": "d64c5611943ba5427fe0b2f06058b2ff0aba6649d441da9e200d83487eddb218"
+   },
+   "casmi_spectrum_model_ours_v80/best_validation_model.pt": {
+    "bytes": 11873492,
+    "sha256": "f7e2383fe5fc0cc85e7333d308bc7201144574f2eef6b59000570d171e0758a7"
+   },
+   "casmi_spectrum_model_ours_v80/config_used.json": {
+    "bytes": 796,
+    "sha256": "b7781dc1087d6ac441dfc6ee9f0f169a0b238e4776bef01bb581d3789941af2d"
+   },
+   "casmi_spectrum_model_ours_v80/data_audit.json": {
+    "bytes": 1256,
+    "sha256": "b6cbfbfd3d936066ad53b6846f09433827b4180718e99ccb2f352ae568624fed"
+   },
+   "casmi_spectrum_model_ours_v80/features.py": {
+    "bytes": 2356,
+    "sha256": "a97ad9b3ab3711517864d56e497e1672cb29bb05683c72b52db9f9b0a17b1455"
+   },
+   "casmi_spectrum_model_ours_v80/final_model.pt": {
+    "bytes": 11872818,
+    "sha256": "c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46"
+   },
+   "casmi_spectrum_model_ours_v80/last_validation_model.pt": {
+    "bytes": 11873492,
+    "sha256": "2ff863e7e8d1d17155e4bde38737b1d839299714dc18d5ccd233deb5ba9bca0b"
+   },
+   "casmi_spectrum_model_ours_v80/model.py": {
+    "bytes": 1577,
+    "sha256": "2547418857386d1c2513fd1ab6c70961e6a96e73d9d495bbfe3052197e69dc39"
+   },
+   "casmi_spectrum_model_ours_v80/refit_history.json": {
+    "bytes": 7137,
+    "sha256": "29cd50dda410f99e027c767a6aa1ca855c7399fab24b91a017d7f780956d984e"
+   },
+   "casmi_spectrum_model_ours_v80/training_history.json": {
+    "bytes": 11191,
+    "sha256": "4fea4dd45ca7d5e9bed3f4f8d7cc1992f2b0ee46b4216776f64359cd6b846eca"
+   },
+   "casmi_spectrum_model_ours_v80/training_result.json": {
+    "bytes": 389,
+    "sha256": "85470f47e1e18e1105efc99223d59a507bdb54f413f04e06dd93b236eaf12e87"
+   },
+   "casmi_spectrum_model_ours_v80/validation_candidates.npz": {
+    "bytes": 1012367,
+    "sha256": "7a29d889e0022f142dab1a441a9c6540637a53a4f36bec57fd6b1f1931af8848"
+   },
+   "casmi_spectrum_model_ours_v80/validation_predictions.csv": {
+    "bytes": 37012,
+    "sha256": "c4dfbe707840c7fdd34f2cf29a63ca4995307f94d6b638580316836561ad1ac7"
+   },
+   "kit_staged/README.txt": {
+    "bytes": 902,
+    "sha256": "77aeeb5d1a08d6269c8c8454053e665ff5eee5eb74fac4939838c0f2fdd7397f"
+   },
+   "kit_staged/__pycache__/features.cpython-313.pyc": {
+    "bytes": 5358,
+    "sha256": "bc1b90c93e3e582bf3182d5751745b0e23e99168beea400afc39dc1451d176f1"
+   },
+   "kit_staged/__pycache__/model.cpython-313.pyc": {
+    "bytes": 4474,
+    "sha256": "2361e27878044780926f8a5d4a0dc0806a462920908c0aa349fd60225901e8a6"
+   },
+   "kit_staged/__pycache__/prepare.cpython-313.pyc": {
+    "bytes": 10863,
+    "sha256": "f9bc37836fa8ffb46a039fb5f9357842a91e96f38bda96b1cef49088a1d173a5"
+   },
+   "kit_staged/__pycache__/train.cpython-313.pyc": {
+    "bytes": 21436,
+    "sha256": "ecf3e7672e516da64ff0ad50c171fa3ccd0cb1cb53deb758e4fb7f8b39adf7b1"
+   },
+   "kit_staged/best_validation_model.pt": {
+    "bytes": 11873492,
+    "sha256": "969d13443fcf168eae1e00e56a8e0ae87dcb16f337cb6dbac959e7cd218f089c"
+   },
+   "kit_staged/config.json": {
+    "bytes": 804,
+    "sha256": "563fb2a2a81ca48ea094f9ab78c157a48a6e9a5503e85e6ce8f0fb3615c1cc03"
+   },
+   "kit_staged/data_audit.json": {
+    "bytes": 1256,
+    "sha256": "b6cbfbfd3d936066ad53b6846f09433827b4180718e99ccb2f352ae568624fed"
+   },
+   "kit_staged/environment.json": {
+    "bytes": 212,
+    "sha256": "26f6d15fe5f7399e2e30313dc2d320a83d0dda1c5bf5561eae467f27e9b715f2"
+   },
+   "kit_staged/features.py": {
+    "bytes": 2356,
+    "sha256": "a97ad9b3ab3711517864d56e497e1672cb29bb05683c72b52db9f9b0a17b1455"
+   },
+   "kit_staged/final_model.pt": {
+    "bytes": 11872818,
+    "sha256": "44436b2daec64373e66f9120dd2389c24fc83dd9430ebeeac18e3cb49dcb9642"
+   },
+   "kit_staged/inference.py": {
+    "bytes": 2694,
+    "sha256": "c43086b2150ab912f812ec152676422d592fae2b2b835458aabcfe32591fa04a"
+   },
+   "kit_staged/last_validation_model.pt": {
+    "bytes": 11873492,
+    "sha256": "b61465a8b39764c06a417161ff272a622e750ba7577108a9aa243315c96c94b4"
+   },
+   "kit_staged/model.py": {
+    "bytes": 1577,
+    "sha256": "2547418857386d1c2513fd1ab6c70961e6a96e73d9d495bbfe3052197e69dc39"
+   },
+   "kit_staged/molecules.parquet": {
+    "bytes": 12176141,
+    "sha256": "f566b7344cae9299e187f1de4b7a783098e92bbf6b970f5cd5b2f5fe35e53276"
+   },
+   "kit_staged/prepare.py": {
+    "bytes": 5817,
+    "sha256": "18dfddd5eed90fd41c4b5ccd962fbaf67581f1c9e720d9f714b7330b970249e3"
+   },
+   "kit_staged/refit_history.json": {
+    "bytes": 2187,
+    "sha256": "7801237d850a9e28f030e6c9cb205c2567fb61fa41a166fdfac5a21fc4988ca8"
+   },
+   "kit_staged/runtime_test.py": {
+    "bytes": 1990,
+    "sha256": "a9f0c849913e25e7f1de73b26ea4505df70a754c36a9446e367280b2cad05667"
+   },
+   "kit_staged/sha256.json": {
+    "bytes": 1818,
+    "sha256": "99b2a7ef0e39cb4fb1bd3104f340b51255cb830640c8a9c00595920be7b05eb1"
+   },
+   "kit_staged/spectrum_split_manifest.parquet": {
+    "bytes": 7034971,
+    "sha256": "84c5e37e1a468fedd0c3e508516c93e81e39c38efc618101d081e77447bf7c70"
+   },
+   "kit_staged/train.py": {
+    "bytes": 11003,
+    "sha256": "6204c62462be4f686fa2e1d46d7d42b994c0087ee8e51fc84208e299d72081d2"
+   },
+   "kit_staged/training_history.json": {
+    "bytes": 3193,
+    "sha256": "04910f1028a01d505253d4f713c043e84dc37ed91127fcde7f5b51403c96b702"
+   },
+   "kit_staged/training_result.json": {
+    "bytes": 390,
+    "sha256": "b1ec8850960aa1d439f72a73f432b5daedfee5764509885db91b56e53496f92e"
+   },
+   "kit_staged/validation_candidates.npz": {
+    "bytes": 1012367,
+    "sha256": "7a29d889e0022f142dab1a441a9c6540637a53a4f36bec57fd6b1f1931af8848"
+   },
+   "kit_staged/validation_predictions.csv": {
+    "bytes": 38390,
+    "sha256": "64245d262418beb3750c99eebeafc56f5659860b200a4812bc7a95ff5e451344"
+   }
+  },
+  "final_model_sha256": "c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46",
+  "kit_staged_environment.json": {
+   "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]",
+   "versions": {
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "pyarrow": "24.0.0",
+    "rdkit": "2026.3.3",
+    "torch": "2.10.0+cu128"
+   }
+  },
+  "kit_staged_files": [
+   "README.txt",
+   "__pycache__",
+   "best_validation_model.pt",
+   "config.json",
+   "data_audit.json",
+   "environment.json",
+   "features.py",
+   "final_model.pt",
+   "inference.py",
+   "last_validation_model.pt",
+   "model.py",
+   "molecules.parquet",
+   "prepare.py",
+   "refit_history.json",
+   "runtime_test.py",
+   "sha256.json",
+   "spectrum_split_manifest.parquet",
+   "train.py",
+   "training_history.json",
+   "training_result.json",
+   "validation_candidates.npz",
+   "validation_predictions.csv"
+  ],
+  "kit_staged_final_model_equals_public_sanpier_pin": true,
+  "kit_staged_final_model_sha256": "44436b2daec64373e66f9120dd2389c24fc83dd9430ebeeac18e3cb49dcb9642",
+  "kit_staged_sha256.json": {
+   "README.txt": "77aeeb5d1a08d6269c8c8454053e665ff5eee5eb74fac4939838c0f2fdd7397f",
+   "best_validation_model.pt": "969d13443fcf168eae1e00e56a8e0ae87dcb16f337cb6dbac959e7cd218f089c",
+   "config.json": "563fb2a2a81ca48ea094f9ab78c157a48a6e9a5503e85e6ce8f0fb3615c1cc03",
+   "data_audit.json": "b6cbfbfd3d936066ad53b6846f09433827b4180718e99ccb2f352ae568624fed",
+   "environment.json": "26f6d15fe5f7399e2e30313dc2d320a83d0dda1c5bf5561eae467f27e9b715f2",
+   "features.py": "a97ad9b3ab3711517864d56e497e1672cb29bb05683c72b52db9f9b0a17b1455",
+   "final_model.pt": "44436b2daec64373e66f9120dd2389c24fc83dd9430ebeeac18e3cb49dcb9642",
+   "inference.py": "c43086b2150ab912f812ec152676422d592fae2b2b835458aabcfe32591fa04a",
+   "last_validation_model.pt": "b61465a8b39764c06a417161ff272a622e750ba7577108a9aa243315c96c94b4",
+   "model.py": "2547418857386d1c2513fd1ab6c70961e6a96e73d9d495bbfe3052197e69dc39",
+   "molecules.parquet": "f566b7344cae9299e187f1de4b7a783098e92bbf6b970f5cd5b2f5fe35e53276",
+   "prepare.py": "3cd819e73715e657e9b1d280ffc1a8de3210b106431f52d1756ce813b86d223b",
+   "refit_history.json": "7801237d850a9e28f030e6c9cb205c2567fb61fa41a166fdfac5a21fc4988ca8",
+   "runtime_test.py": "a9f0c849913e25e7f1de73b26ea4505df70a754c36a9446e367280b2cad05667",
+   "spectrum_split_manifest.parquet": "84c5e37e1a468fedd0c3e508516c93e81e39c38efc618101d081e77447bf7c70",
+   "train.py": "6204c62462be4f686fa2e1d46d7d42b994c0087ee8e51fc84208e299d72081d2",
+   "training_history.json": "04910f1028a01d505253d4f713c043e84dc37ed91127fcde7f5b51403c96b702",
+   "training_result.json": "b1ec8850960aa1d439f72a73f432b5daedfee5764509885db91b56e53496f92e",
+   "validation_candidates.npz": "7a29d889e0022f142dab1a441a9c6540637a53a4f36bec57fd6b1f1931af8848",
+   "validation_predictions.csv": "64245d262418beb3750c99eebeafc56f5659860b200a4812bc7a95ff5e451344"
+  },
+  "log_mentions": {
+   "external": 2,
+   "gnps": 0,
+   "massbank": 0,
+   "mona": 0,
+   "nist": 0,
+   "test.parquet": 0
+  },
+  "log_test_parquet_lines": [],
+  "only_source_is_train": [
+   "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/train.parquet"
+  ],
+  "our_train_sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+  "train_sha256_matches": true,
+  "training_result.json": {
+   "best_diagnostic_mrr25": 0.6602795453044211,
+   "best_epoch": 52,
+   "completed_epochs": 56,
+   "final_model_training": "full data, including former validation identities; DO NOT evaluate this model on that holdout",
+   "refit": {
+    "best_diagnostic_mrr25": null,
+    "best_epoch": 0,
+    "completed_epochs": 52,
+    "time_budget_exhausted": false
+   },
+   "time_budget_exhausted": false
+  }
+ },
+ "samartalwar/casmi-2026-spectral-library-massbankharmonized": {
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/libs/samartalwar__casmi-2026-spectral-library-massbankharmonized",
+  "distinct_inchikey": 20204,
+  "exact_mass_missing": 0,
+  "files": {
+   "spectra.parquet": {
+    "bytes": 43941912,
+    "sha256": "6ebb46b32ddd344d988c3bdb90e7160d4ce46e6d0b900a1217607aa2234c9477"
+   },
+   "spectra_preview.csv": {
+    "bytes": 901926,
+    "sha256": "81972fa8561fba31c3fe0292d882df1509ab9fad2b699892d30b4aca10288063"
+   },
+   "structures_with_fingerprints.parquet": {
+    "bytes": 3043054,
+    "sha256": "8b7a0014184e436e19b13cb526b8fafebd5c967c8f36fb2c0eed716e462c7279"
+   }
+  },
+  "is_casmi_subset": 648,
+  "license_distribution": {
+   "CC BY": 49317,
+   "CC BY-NC": 8434,
+   "CC BY-NC-SA": 32754,
+   "CC BY-SA": 21630,
+   "CC0": 6951,
+   "dl-de/by-2-0": 20658
+  },
+  "overlay_reference_rows": 124160,
+  "preview_columns": [
+   "spectrum_id",
+   "source",
+   "source_institution",
+   "name",
+   "smiles",
+   "inchikey",
+   "formula",
+   "exact_mass",
+   "precursor_mz",
+   "adduct",
+   "ion_mode",
+   "ms_type",
+   "instrument_type",
+   "collision_energy",
+   "resolution",
+   "retention_time_min",
+   "num_peaks",
+   "license",
+   "authors",
+   "publication",
+   "copyright",
+   "is_casmi_subset"
+  ],
+  "rows_lt3_peaks": 14988,
+  "rows_not_casmi_with_smiles": 139096,
+  "spectrum_id_prefixes": {
+   "MSBNK": 139744
+  },
+  "tables": {
+   "spectra.parquet": {
+    "columns": {
+     "adduct": "large_string",
+     "authors": "large_string",
+     "collision_energy": "large_string",
+     "copyright": "large_string",
+     "exact_mass": "double",
+     "formula": "large_string",
+     "inchikey": "large_string",
+     "instrument_type": "large_string",
+     "intensities": "list<element: double>",
+     "ion_mode": "large_string",
+     "is_casmi_subset": "bool",
+     "license": "large_string",
+     "ms_type": "large_string",
+     "mzs": "list<element: double>",
+     "name": "large_string",
+     "num_peaks": "int64",
+     "precursor_mz": "double",
+     "publication": "large_string",
+     "resolution": "large_string",
+     "retention_time_min": "double",
+     "smiles": "large_string",
+     "source": "large_string",
+     "source_institution": "large_string",
+     "spectrum_id": "large_string"
+    },
+    "nist_matches": {},
+    "provenance_columns": {},
+    "rows": 139744
+   },
+   "structures_with_fingerprints.parquet": {
+    "columns": {
+     "exact_mass": "double",
+     "formula": "large_string",
+     "inchikey": "large_string",
+     "maccs_fp_hex": "large_string",
+     "morgan_fp_1024_hex": "large_string",
+     "name": "large_string",
+     "smiles": "large_string"
+    },
+    "nist_matches": {},
+    "provenance_columns": {},
+    "rows": 20204
+   }
+  }
+ },
+ "takumuhata/casmi26-extlib": {
+  "arrays": {
+   "ext_in.npy": {
+    "dtype": "float32",
+    "shape": [
+     200724,
+     128
+    ]
+   },
+   "ext_mz.npy": {
+    "dtype": "float32",
+    "shape": [
+     200724,
+     128
+    ]
+   }
+  },
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/libs/takumuhata__casmi26-extlib",
+  "distinct_inchikey14": 151338,
+  "files": {
+   "coconut_index.parquet": {
+    "bytes": 41851716,
+    "sha256": "51a6ba86fefad57065571249fd6e171a822c32309ba40dad420d0959f391ab12"
+   },
+   "ext_fp_keys.parquet": {
+    "bytes": 2201107,
+    "sha256": "dfcf0d763957cc3d8d0f4910cae5c6f8dc48ddf4ec267b946d382601c6ee8563"
+   },
+   "ext_in.npy": {
+    "bytes": 102770816,
+    "sha256": "e47b359f27d0aacda22f7ef47f8f60f7912136027d70d2bc915890a8d51be841"
+   },
+   "ext_mass.parquet": {
+    "bytes": 7979821,
+    "sha256": "e82a878f3e9f4d19067199d1376231b1663a83d08c512ba8e03d6ae88b7af12e"
+   },
+   "ext_meta.parquet": {
+    "bytes": 7120766,
+    "sha256": "9b0c2d675612580a4aedbdd3c8891d046fdf864b0805aaef852acc6653f7d37f"
+   },
+   "ext_mz.npy": {
+    "bytes": 102770816,
+    "sha256": "a14f750d46bfca4176110d1a83cc3562944a3ca1e3f1344c94141f6d8d85fad5"
+   }
+  },
+  "mass_has_exact_mass_column": false,
+  "meta_index_is_range": true,
+  "overlay_reads": [
+   "ext_meta.parquet",
+   "ext_mz.npy",
+   "ext_in.npy",
+   "ext_mass.parquet (only if it has an 'exact_mass' column; it has none, so it is read and ignored)"
+  ],
+  "overlay_reference_rows": 200724,
+  "peaks_per_row": {
+   "max": 128,
+   "median": 34.0,
+   "min": 3,
+   "rows_at_cap_128": 16093,
+   "rows_ge3": 200724,
+   "rows_lt3": 0
+  },
+  "provenance_columns_present": [],
+  "tables": {
+   "coconut_index.parquet": {
+    "columns": {
+     "__index_level_0__": "int64",
+     "inchikey14": "large_string",
+     "molecular_formula": "large_string",
+     "mono_mass": "double",
+     "name": "large_string",
+     "smiles_coconut": "large_string"
+    },
+    "nist_matches": {
+     "name": {
+      "distinct": 47,
+      "rows": 47,
+      "values": {
+       "18-Desmethyl-vicenistatin": 1,
+       "2'-Hydroxygenistein": 1,
+       "2'-Hydroxygenistein-7-O-glucoside": 1,
+       "2'-hydroxy-3'-methoxygenistein": 1,
+       "3',5'-Diprenylgenistein": 1,
+       "3',8-dichlorogenistein": 1,
+       "3'-Formylgenistein": 1,
+       "4',7-DIACETOXY-5-HYDROXYGENISTEIN": 1,
+       "4'-N-demethylvicenistatin": 1,
+       "5-O-Methylgenistein": 1,
+       "5-O-Methylgenistein diacetate": 1,
+       "6,8-dichlorogenistein": 1,
+       "6,8-dimethylisogenistein": 1,
+       "6,8-diprenylgenistein": 1,
+       "6-(1,1-Dimethylallyl)genistein": 1,
+       "6-Hydroxygenistein": 1,
+       "6-methylgenistein": 1,
+       "7-O-methyl-8-chlorogenistein": 1,
+       "8-(1,1-dimethylallyl)genistein": 1,
+       "8-C-Glucopyranosylgenistein 6''-O-apioside": 1,
+       "8-Hydroxygenistein": 1,
+       "8-chlorogenistein": 1,
+       "Acnistin F": 1,
+       "Antagonistic factor": 1,
+       "Compactin(Genista)": 1,
+       "Genistein 4',7-O-diglucuronide": 1,
+       "Genistein 4',7-di-alpha-L-rhamnoside": 1,
+       "Genistein 4'-O-neohesperidoside": 1,
+       "Genistein 5-O-glucuronide": 1,
+       "Genistein 7-O-alpha-4'-anhydro-4',5'-didehydroglucuronide": 1,
+       "Genistein 7-glucuronide-4'-sulfate": 1,
+       "Genistein 7-sulfate": 1,
+       "Genistin 6''-O-acetate": 1,
+       "Isogenistein 7-O-glucoside": 1,
+       "Nistatina": 1,
+       "Nisterime acetate": 1,
+       "Norvinisterone": 1,
+       "Penisterine A": 1,
+       "Penisterine B": 1,
+       "Penisterine C": 1,
+       "Penisterine D": 1,
+       "Penisterine E": 1,
+       "Vicenistatin M": 1,
+       "acetylgenistin": 1,
+       "dihydrogenistin": 1,
+       "genistein": 1,
+       "genistin 7-gentiobioside": 1
+      }
+     }
+    },
+    "provenance_columns": {},
+    "rows": 479721
+   },
+   "ext_fp_keys.parquet": {
+    "columns": {
+     "inchikey14": "string"
+    },
+    "nist_matches": {},
+    "provenance_columns": {},
+    "rows": 144924
+   },
+   "ext_mass.parquet": {
+    "columns": {
+     "formula": "string",
+     "inchikey14": "string",
+     "mono_mass": "double",
+     "normalized_smiles": "string"
+    },
+    "nist_matches": {},
+    "provenance_columns": {},
+    "rows": 144924
+   },
+   "ext_meta.parquet": {
+    "columns": {
+     "adduct": "string",
+     "formula": "string",
+     "inchikey14": "string",
+     "instrument_type": "string",
+     "ionization_mode": "string",
+     "normalized_smiles": "string",
+     "precursor_mz": "double"
+    },
+    "nist_matches": {},
+    "provenance_columns": {},
+    "rows": 200724
+   }
+  }
+ }
+}
