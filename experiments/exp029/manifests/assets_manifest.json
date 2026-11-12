@@ -36,12 +36,13 @@
   "menoobedrosian/exp029-extlib": {
    "source": "takumuhata/casmi26-extlib",
    "dataset_licence": "CC0-1.0 (claimed)",
-   "flag": "CC0 claimed; upstream mixed: 3,278 of 200,724 rows trace to GNPS / MassBank / MoNA public libraries, 197,446 (98.4%) unattributable; no per-row source or licence column",
+   "flag": "CC0 claimed; upstream named (DECISIONS 7): GNPS 196,395 rows (187,519 = 93.4% from GNPS MULTIPLEX-SYNTHESIS-LIBRARY; GNPS reference libraries CC0 by default), MassBank 1,526 and MoNA 375 under their own CC licences, 2,428 (1.2%) unattributed (cosine >= .85 match against ALL_GNPS / MassBank / MoNA MSnLib); no per-row source or licence column",
    "b1_rows_excluded": 0,
-   "b1_reading": "no value names NIST as a data source; 136 rows match GNPS-NIST14-MATCHES (GNPS contributions annotated by NIST matching): kept by Rule B1's wording",
+   "b1_reading": "no value names NIST as a data source; 126 (cos .95) to 258 (cos .85) rows match GNPS-NIST14-MATCHES (GNPS contributions annotated by NIST matching): kept by Rule B1's wording",
    "files": 6,
    "bytes": 264695042,
-   "overlay_rows": 200724
+   "overlay_rows": 200724,
+   "flag_superseded": "DECISIONS 3: 3,278 attributed / 197,446 (98.4%) unattributable against the no-propagated GNPS export at cosine .95"
   },
   "menoobedrosian/exp029-massbank": {
    "source": "samartalwar/casmi-2026-spectral-library-massbankharmonized",
