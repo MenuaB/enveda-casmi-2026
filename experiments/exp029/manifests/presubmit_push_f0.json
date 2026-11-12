@@ -1,0 +1,105 @@
+{
+ "stage": "push",
+ "all_ok": true,
+ "created_utc": "2026-11-12T19:16:50+00:00",
+ "created_epoch": 1794511010.4033248,
+ "package": "f0",
+ "notebook_sha256": "24998e46a3d10fa5d6411a300dea435fc082f5195e94ff7a543346c5a3e652b9",
+ "code_commit": "ca1cbfc",
+ "head": "ca1cbfc",
+ "slug": "menoobedrosian/exp029-f0",
+ "version": null,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": {
+    "file": "24998e46a3d10fa5d6411a300dea435fc082f5195e94ff7a543346c5a3e652b9",
+    "record": "24998e46a3d10fa5d6411a300dea435fc082f5195e94ff7a543346c5a3e652b9"
+   }
+  },
+  {
+   "check": "fixture file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "fixture manifest = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "build code committed and unchanged since the build commit",
+   "ok": true,
+   "detail": {
+    "ancestor": true,
+    "dirty": "",
+    "changed_since_build": ""
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "every pinned row has a sha256",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "pinned asset count = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "pinned rows of the three new snapshots = real local files (size and sha256)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "Kaggle file names and sizes = pinned rows, all 10 mounted datasets",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "fast-path proof (4 scenarios) passed for this notebook (F0's for the T4 rehearsal)",
+   "ok": true,
+   "detail": {
+    "altered_full": true,
+    "fixture_fast": true,
+    "reencoded_fast": true,
+    "rerun_env_full": true
+   }
+  },
+  {
+   "check": "GPU quota: used + 1 h < weekly allowance",
+   "ok": true,
+   "detail": {
+    "used_s": 1712.39,
+    "allowed_s": 21600.0,
+    "refresh": "2026-11-14T00:00:00.000Z"
+   }
+  },
+  {
+   "check": "submissions today (0) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "EXP029 submissions so far (0) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "ok": true,
+   "detail": {}
+  }
+ ]
+}
