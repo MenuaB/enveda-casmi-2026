@@ -165,7 +165,7 @@ _receipt = {{
     'v8': _v8,
     'overlay': EXP029_OVERLAY_RECEIPT,
     'output': {{'rows': len(_final), 'min_identities': min(_lengths), 'max_identities': max(_lengths), 'sha256': _sha256(ROOT / 'submission.csv')}},
-    'runtime': {{'rdkit': rdkit.__version__ if 'rdkit' in globals() else None, 'python': platform.python_version(), 'gpu': GPU, 'elapsed_s': round(time.time() - NB_T0, 3)}},
+    'runtime': {{'rdkit': getattr(globals().get('rdkit'), '__version__', None) or _VChem.rdBase.rdkitVersion, 'python': platform.python_version(), 'gpu': GPU, 'elapsed_s': round(time.time() - NB_T0, 3)}},
     'assets': {{'files': len(EXP025_ASSET_FILES), 'bytes': sum(r['bytes'] for r in EXP025_ASSET_FILES),
                'manifest_sha256': hashlib.sha256(json.dumps(EXP025_ASSET_FILES, sort_keys=True, separators=(',', ':')).encode()).hexdigest()}},
 }}
