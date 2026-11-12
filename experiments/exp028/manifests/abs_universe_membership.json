@@ -1,0 +1,958 @@
+{
+ "written_utc": "2026-11-12T12:06:57Z",
+ "sources": {
+  "universe": "CASMI_Experiment_020/universe_idx/{key,flags,flags2,ncid,pmid}.npy",
+  "sorted_copy_used_by_novelty_report": "CASMI_Experiment_023/assets/keys_sorted.npy",
+  "strata": "CASMI_Experiment_027/proxy/cat2abs/strata.parquet",
+  "g_abs_labels": "CASMI_Experiment_028/evalsets/g_abs/labels.parquet"
+ },
+ "flag_bits": {
+  "NEUTRAL": 1,
+  "SPECTRA": 2,
+  "COCONUT": 4,
+  "PUBCHEM": 8,
+  "NP": 16
+ },
+ "abs": {
+  "identities": 59,
+  "molecules": 97,
+  "in_sorted_universe": 59,
+  "in_unsorted_universe": 59,
+  "with_spectra_flag_only_no_catalogue": 59,
+  "with_spectra_flag": 59,
+  "distinct_flag_tuples": [
+   [
+    3
+   ]
+  ],
+  "strata_flags_all_false": {
+   "in_pubchem": true,
+   "in_coconut_2026": true,
+   "in_pipeline_pool": true
+  },
+  "origin_counts": {
+   "BENCH": 59,
+   "SHADOW": 38
+  },
+  "adduct_group_counts": {
+   "waterloss_only": 63,
+   "core": 22,
+   "v7_other": 12
+  }
+ },
+ "cat2": {
+  "identities": 112,
+  "in_sorted_universe": 112
+ },
+ "fake_keys": {
+  "n": 20,
+  "in_sorted_universe": 0
+ },
+ "universe_counts": {
+  "universe_rows": 94465992,
+  "has_spectra": 277397,
+  "in_coconut": 466410,
+  "in_pubchem": 94426102,
+  "np_lotus_or_npatlas": 149883,
+  "spectra_only_no_catalogue": 15482
+ },
+ "per_abs_key": {
+  "APMSSCUOMBVQEQ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "ASVGYRLLGAPYSQ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "BDSKQEGIQQVOMG": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "BLXWEMXWWUQQFB": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "BLZUYOOYAHMKOW": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "BMBBHXKAMUMSTG": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "COPJPXFKZRTSHZ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "COSQULMBXFCNOC": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "CTSDEJZFUPMMLP": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "CZBHQLDLZZBGDV": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "DETYIOZXEBRNAZ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "DFILJIKFEPQJGK": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "DPTWJFAKQBIGPC": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "FGNWSEMMDHZGCC": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "FSTIZGGAFCZQLQ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "FVVUSFWXHYREHL": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "FZICBFDWOJZHJN": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "GQUSXEFIEGNDDM": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "GSGHMBWPSCMDHU": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "GUPBMLBCFSLVIE": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "HEPZVEWUKDZLRQ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "HJHFGSXEVVDOTO": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "HQKUQNRYAGUNJE": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "INOSFCMSFKUBLM": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "IPRMTZYMCRYFMD": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "JDGKSFIDOUTILM": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "JLMNOSTXGRRAIT": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "JPLHPEFLIZHZRI": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "JQDQZMNNDJKOMF": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "JQRKFZDNVQWQBG": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "KBTJWCZOFASLDA": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "KLTWBAKOXADSDV": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "KMJDGEPYJYTCDY": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "KPSSCLDCVZCGBA": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "KULNMCKRMSHJRJ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "LJXLZUAXFHCKFS": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "MBDNPZIIRPHNKI": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "NSQUJEMTVRCHGH": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "OFWRPBIBETUSHY": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "PFWITMMNCNVNTP": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "PJVCOMKSZRQXHB": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "PUEZOYCIIDCFIV": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "PZFMOFJUEUEAST": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "QGLLMXVHNLCZBC": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "ROSSUBTVYOAPNN": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "STDCDVIVFNXMCG": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "TUHOREVFHICOCY": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "TWVFUBVWZNOCHQ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "UKKKJMOZTUXCEL": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "VCSDOCBHLHWEEJ": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "VLIBGAJYPPABKX": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "VPDMFXVKMZTHGK": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "VQIPHIDDSCVATE": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "VXBJLPPRQWXCCN": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "WUVVXXYPRDNPPX": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "WVOLFHQWINMKML": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "XPLAUKZRNRCTAC": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "YHYISCFJNFJRMG": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  },
+  "YKNOEHCNKGOFBU": {
+   "n_rows": 1,
+   "flags": [
+    3
+   ],
+   "flags2": [
+    0
+   ],
+   "ncid": [
+    0
+   ],
+   "pmid": [
+    0
+   ]
+  }
+ },
+ "expected_probe_reading_at_g1_bar": {
+  "reach_at_bar": 0.05084745762711865,
+  "absent_public_molecules_assumed_max": 45,
+  "t4_coverage": 0.59,
+  "mean_rr_on_hits": 0.7,
+  "public_molecules": 130,
+  "expected_hits": 1.35,
+  "expected_h_gen": 0.007269230769230769,
+  "poisson_p_zero_hits": 0.2592402606458915,
+  "arm_g_bar": 0.015
+ },
+ "seconds": 38.8
+}

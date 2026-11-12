@@ -5,7 +5,7 @@
  "commit_at_write": "see git log",
  "written_utc": "2026-11-12",
  "base": "A0 (exp025-a0 v2, submission 57773927, public .477) unchanged; no candidate",
- "verdict": "G1 passed on pre-filter counts (G-ABS 3/59, G-NPX 26/250) but the 3 G-ABS hits are universe members: 0 of 59 after P-GEN's novelty filter (DECISIONS 48); P-GEN scored .000 public (submission 58243602): H_gen < .008, C4 fires, generator dead, Arm G not built, P-GATE not needed",
+ "verdict": "G1 passed at the bar (G-ABS 3/59, G-NPX 26/250); P-GEN scored .000 public (submission 58243602): H_gen < .008, C4 fires, generator dead, Arm G not built, P-GATE not needed. DECISIONS 48's 'universe member / 0 of 59 novel' reading is withdrawn as circular (DECISIONS 49): honest local reach 3/59; the hidden reading stands (hidden molecules are unpublished, so the filter cannot remove a hidden truth; the stage ran by wall time)",
  "submissions": {
   "used": 1,
   "allowed": 3,
@@ -74,11 +74,11 @@
   }
  },
  "caveats": [
-  "G1 passed by 0 and 1 identity on pre-filter counts; on the novel count it would have failed (0 of 59)",
-  "novelty_report.py existed from Part A and was not run on the final read until 2026-11-12 (audit, DECISIONS 48)",
+  "G1 passed by 0 and 1 identity; the 3 G-ABS hits are genuine novel reach (DECISIONS 49)",
+  "novelty_report.py tests index membership, which includes every ABS truth through its public spectrum (has_spectra): its 0 of 59 is circular (DECISIONS 49)",
   "coverage about 59 % of hidden molecules from 8 proxy molecules on the T4",
   "rows are padded with fillers",
-  "a hidden rerun has no receipt; the .000 is explained by the 0 of 59 novel rate without a failed stage"
+  "a hidden rerun has no receipt; the stage ran by wall time (about 8 h vs about 4.5 h for A0 alone), and .000 is within the expected range at the plan's own numbers (about 1.3 hits expected, P(0) about .26)"
  ],
  "resources": {
   "h100_gpu_hours": 76.2,
@@ -148,6 +148,21 @@
    "after": 0
   },
   "n": 59,
-  "source": "b4_ee/gB_g_abs_*/novelty.json"
+  "source": "b4_ee/gB_g_abs_*/novelty.json",
+  "note": "circular: all 59 ABS identities are universe members through the has_spectra source only, so the filter removes every truth by construction (DECISIONS 49, manifests/abs_universe_membership.json)"
+ },
+ "audit_correction": {
+  "decisions": 49,
+  "written_utc": "2026-11-12",
+  "abs_identities_in_universe": "59 of 59",
+  "abs_identities_in_any_catalogue": 0,
+  "universe_has_spectra_rows": 277397,
+  "universe_spectra_only_rows": 15482,
+  "honest_g_abs_novel_reach": "3 of 59",
+  "expected_h_gen_at_g1_bar": 0.007,
+  "p_zero_hits_at_g1_bar": 0.26,
+  "hidden_reading": "fair: hidden molecules are unpublished (no public spectrum), stage ran by wall time",
+  "de_novo_line": "closed on two probes (EXP023 .010, EXP028 .000)",
+  "receipt": "manifests/abs_universe_membership.json"
  }
 }

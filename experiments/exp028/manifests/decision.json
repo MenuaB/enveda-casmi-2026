@@ -26,7 +26,7 @@
   },
   "passed": true,
   "setting": "deployed (max_attempts 50, 1 hypothesis, <= 2 spectra, stage hypotheses)",
-  "novelty_filtered_note": "2026-11-12 audit: G-ABS top-25 identities after P-GEN's novelty filter = 0 of 59 (3 before); the 3 hits are universe members. 'passed' above is the pre-registered pre-filter reading and is left as recorded."
+  "novelty_filtered_note": "2026-11-12 audit (DECISIONS 48) read G-ABS as 0 of 59 after P-GEN's novelty filter; withdrawn the same day (DECISIONS 49): every ABS truth is a universe member through its public spectrum only, so the filter removes all 59 by construction. 'passed' above is the pre-registered reading and stands: 3 of 59 is the generator's real reach."
  },
  "P": {
   "status": "not run: G1 not evaluated, no Kaggle submission"

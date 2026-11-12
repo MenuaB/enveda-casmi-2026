@@ -4,6 +4,8 @@
 A generated row is novel (PLAN C1) when its official key is (a) not in the universe index (EXP020 universe, `CASMI_Experiment_023/assets/keys_sorted.npy`),
 (b) not among A0's 25 rows of the molecule, (c) not among engine 1 / engine 2 / PubChem-channel rows of A0's stage dump. G-ABS truths are absent from PubChem and COCONUT
 by construction, so the filter keeps them; the report gives the candidate losses per reason and the top-25 identity count before and after the filter.
+NOTE (DECISIONS 49, 2026-11-12): the sentence above is false for the INDEX: every G-ABS truth is a universe member through its public spectrum
+(has_spectra), so this filter removes all of them and its 0 of 59 is circular. A novelty filter must exclude by catalogue flag, not by index membership.
 """
 import argparse, json, pickle, sys
 from pathlib import Path
