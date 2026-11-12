@@ -66,3 +66,20 @@ Every rule of `PLAN.md` applied here, in order, before the score it concerns.
    - **Placeholder `submission.csv` (the START_AGENT rule) does not apply to F0's first stage.** The source's first stage is the frozen pipeline run by `runner.py`, a hash-pinned module, and it asserts that no `submission.csv` exists ("Fresh pipeline directory required"). The source's `run_public_pipeline` asserts the same. A placeholder written before it would need two changes to the source's own guards.
      F0 adds no stage of its own; every stage is the source's. The rule's purpose (a failed stage must not be scored as some other system) is met by D4 / D9: every pipeline stage fails closed, and on a raised error Kaggle reports a failed submission, not a score. A0 ran the same way.
    - **What the PLAN calls "the entry point on a CPU node" has two parts here.** (a) The four-scenario fast-path proof. (b) A CPU replay of every driver cell around the frozen pipeline on A0's own 48-molecule outputs (`scripts/replay_f0_post.py`). The replay covers D1 over all nine mounts, D7, the bundle finder and `_swap_to_ours` on our mounts, the D9 neural receipt, the fragment check, the v8 cells, the final layer, the overlay with its D9 receipt, and the final receipt.
+
+## 2026-11-12 — Part C: F0 built and the CPU preflight (no EXP029 score exists)
+
+5. **F0 built (`scripts/build_f0.py`, code 15dffcf; `package/f0`, notebook sha256 24998e46...; 37 cells, 12 under the fast-path switch, no exec fallback).** The frozen pipeline after A0's patches has sha 28133fd2, **byte-identical to A0's packaged frozen pipeline**. 633 pinned assets (19.49 GB): A0's 587 plus 46 files of the three new snapshots. Overlay D9 expectations: 200,724 / 324,884. The kernel requests the source's docker image ("original" pinning). The static gate found one bare name (`rdkit`, behind a `globals()` check in the receipt, as in A0's receipt). It was rewritten without the bare name and rebuilt (one repair).
+   **CPU preflight (b), replay of every driver cell around the frozen pipeline on A0's own 48-molecule outputs (`scripts/replay_f0_post.py`):**
+   - 384131, 82 s, rc 0. The fragment check failed open because the replay had not copied a frozen-pipeline file it reads (`e004_candidate_inputs.json`). That is a replay gap, not a notebook defect.
+   - 384134, after adding the file, 45 s: **receipt status ok**.
+     - D1: 633 assets verified in 57 s.
+     - The guard took the full path.
+     - D7: the source's bundle finder hit two matching public bundles and its fallback chose `casmi-spectrum-model-v1`.
+     - `_swap_to_ours` built the v80 bundle. The D9 neural receipt shows the public bundle `44436b2d...` and ours `c08d2101...`.
+     - Fragment check: 18 rows changed, the same as A0's rehearsal.
+     - v8 mass prior on: 43 molecules, 271 of 1,075 candidates penalised, 34 lists touched; mass rank-1 rule 1 move.
+     - Final layer applied: 48 rows re-ordered at ranks 2–25, 7 library-hit molecules.
+     - Overlay: **324,884 references loaded (200,724 + 124,160), 10 hits, 10 rank-1 promotions, 12.0 s**. The D9 overlay receipt passed.
+   - Not covered by the replay: the frozen pipeline itself (A0's, byte-identical) and the two real neural passes (a replay stub copies A0's public scores). The H100 run covers those.
+   - The replay ran F0's entry point on a CPU node end to end, apart from the frozen run. On that basis the H100 rehearsal was queued at 18:51 UTC (384135, time limit 1.5 h = 2 × the expected ~40 min: A0's measured 37.7 min on this slice, plus a second neural pass and a 12 s overlay). The fast-path proof (384132) runs in parallel and gates the push.
