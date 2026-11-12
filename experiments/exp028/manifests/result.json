@@ -1,21 +1,96 @@
 {
  "experiment": "EXP028",
- "title": "de novo generation on A0 (FRIGID-style generator): ended at Part A, the sanity gate failed after its one repair",
+ "title": "de novo generation on A0 (FRIGID-style generator): built, read once (G1 thin pass), P-GEN public .000, dead by C4",
  "branch": "exp/028-denovo-generation",
- "commit_at_write": "5bff940",
- "written_utc": "2026-11-03",
+ "commit_at_write": "b0eedb4",
+ "written_utc": "2026-11-12",
  "base": "A0 (exp025-a0 v2, submission 57773927, public .477) unchanged; no candidate",
- "verdict": "A6a gate (top-1 within 3 points of 16.09 %) failed twice (9.52 %, then 11.17 % after the one repair); MIST-ours never read; G1 not evaluated; no P-GEN; no submission",
- "submissions": 0,
- "not_run": [
-  "MIST-ours training",
-  "G-A / G-B generation on G-HOLD, G-ABS, G-NPX",
-  "G1",
-  "P-GEN",
-  "Arm G",
-  "P-GATE copy"
+ "verdict": "G1 passed by margins of 0 and 1 identity (G-ABS 3/59, G-NPX 26/250); P-GEN (EE + G-B, T4 stage, A0 rows removed) scored .000 public (submission 58243602): H_gen < .008, C4 fires, generator dead, Arm G not built, P-GATE not needed",
+ "submissions": {
+  "used": 1,
+  "allowed": 3,
+  "list": [
+   {
+    "ref": 58243602,
+    "kernel": "menoobedrosian/exp028-p-gen v1",
+    "role": "P-GEN probe",
+    "public": 0.0
+   }
+  ]
+ },
+ "choices": {
+  "encoder": "EE (mean of E1 and E2, threshold .3)",
+  "decoder": "G-B",
+  "fusion": "pool",
+  "mirror_w": 0,
+  "hash": "f0c4f88f814a6d77"
+ },
+ "reads": {
+  "g_hold_top25_identities": {
+   "G-A": 77,
+   "G-B": 152,
+   "n": 2000
+  },
+  "deployed": {
+   "G-ABS": {
+    "identities_top25": 3,
+    "n": 59
+   },
+   "G-NPX": {
+    "identities_top25": 26,
+    "n": 250
+   },
+   "G-MSG_oracle": {
+    "molecules_top25": 8,
+    "n": 803
+   }
+  },
+  "released_style_ceiling": {
+   "G-ABS": {
+    "identities_top25": 3,
+    "n": 59
+   },
+   "G-NPX": {
+    "identities_top25": 31,
+    "n": 250
+   },
+   "G-MSG": {
+    "molecules_top25": 7,
+    "n": 803
+   }
+  }
+ },
+ "stage": {
+  "t4_seconds_per_molecule": 46,
+  "hidden_coverage_estimate": "about 59 % (235 of ~400) at a 3 h budget, weakest A0 first",
+  "local_full_run": {
+   "molecules": 48,
+   "reached": 43,
+   "no_spectrum": 5,
+   "failed_open": 0,
+   "candidates_after_novelty": 606,
+   "a0_keys_in_output": 0,
+   "pss_peak_gb": 11.51
+  }
+ },
+ "caveats": [
+  "a hidden rerun has no receipt: .000 cannot separate 'ran, found nothing' from 'did not run'; evidence the stage ran is listed in DECISIONS 47, none of it proof",
+  "G1 passed by 0 and 1 identity; G-NPX hits are not novel",
+  "coverage about 59 % of hidden molecules from 8 proxy molecules on the T4",
+  "rows are padded with fillers"
  ],
- "a6a": {
+ "resources": {
+  "h100_gpu_hours": 76.2,
+  "h100_budget": 180,
+  "research_cpu_wall_hours": 161,
+  "kaggle_gpu_quota_s_used_this_week": 1712
+ },
+ "not_run": [
+  "Arm G",
+  "P-GATE copy",
+  "stage-ran canary (optional, not recommended)"
+ ],
+ "a6a_history": {
   "gate_rule": "|top-1 - 16.09 %| <= 3 points (fixed before any run)",
   "run1": {
    "definition": "G-MSG: 803 test molecules, one spectrum each (first in file order), my native-path inputs, MassSpecGym-train token model",
@@ -58,38 +133,5 @@
    "featuriser_vs_native_mist": "max |p_native - p_mine| = 0.0 on 8 spectra; formulas equal on 802 of 803 spectra",
    "reference_subformulae_vs_mine": "791 of 803 identical formula sets, 12 differ in one peak"
   }
- },
- "t4": {
-  "mean_run_s": 27.1,
-  "mean_molecule_s_released_settings": 132.5,
-  "stage_settings_fixed": {
-   "max_attempts": 50,
-   "hypotheses": 1,
-   "max_spectra": 2
-  },
-  "est_stage_h_400_molecules": 2.7
- },
- "resources": {
-  "h100_hours": 10.95,
-  "cpu_core_hours": 1451,
-  "disk_gb_peak": 32,
-  "disk_gb_final": 16,
-  "kaggle_gpu_s_approx": 4000,
-  "kaggle_submissions": 0,
-  "kernel_versions": 5
- },
- "findings": [
-  "80 train.parquet rows are the same spectrum as evaluation spectra under another structure (68 G-ABS spectra, 40 of 97 molecules); EXP027 exact peak check missed them",
-  "decoder works: true fingerprint reproduces 15 of 24 [M+H]+ molecules",
-  "released FRIGID number depends on unpublished token-length models and test subset"
- ],
- "for_the_user": [
-  "lift or keep the A6a gate (chain_j1b.sh / chain_j2.sh ready, ~65 H100-h)",
-  "review the ABS-spectra-in-train finding with EXP027"
- ],
- "reports": [
-  "experiments/exp028/reports/SHORT_REPORT.md",
-  "experiments/exp028/reports/GENERATOR.md",
-  "experiments/exp028/DECISIONS.md"
- ]
+ }
 }

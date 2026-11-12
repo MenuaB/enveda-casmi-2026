@@ -1,0 +1,102 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-11-11T16:03:11+00:00",
+ "created_epoch": 1794412991.5002668,
+ "package": "p_gen_v2",
+ "notebook_sha256": "b6cb939f42ba3dc125c5af44410e7370fcdcd39154534811f45fcb607eecbb19",
+ "code_commit": "8087362",
+ "head": "70ff363",
+ "slug": "menoobedrosian/exp028-p-gen",
+ "version": 1,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": {
+    "file": "b6cb939f42ba3dc125c5af44410e7370fcdcd39154534811f45fcb607eecbb19",
+    "record": "b6cb939f42ba3dc125c5af44410e7370fcdcd39154534811f45fcb607eecbb19"
+   }
+  },
+  {
+   "check": "fixture file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "embedded stage = repo stage",
+   "ok": true,
+   "detail": {
+    "record": "a145b508649cd17e36d6e36c4bcfc2c4e2cb4094e0023814f405abd187b78de5",
+    "repo": "a145b508649cd17e36d6e36c4bcfc2c4e2cb4094e0023814f405abd187b78de5"
+   }
+  },
+  {
+   "check": "code since the build commit unchanged and committed",
+   "ok": true,
+   "detail": {
+    "ancestor": true,
+    "dirty": "",
+    "changed_since_build": ""
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU, competition source",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the EXP028 cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "every pinned row has a sha256 (no size-only)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "fixture mount pinned (FIXTURE_MANIFEST sha)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "pinned rows of the added mounts = real local files (size and sha256)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "Kaggle file names and sizes = pinned rows, all 10 datasets",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "push receipt passed for this notebook (< 72 h old)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "slug and version given",
+   "ok": true,
+   "detail": {
+    "slug": "menoobedrosian/exp028-p-gen",
+    "version": 1
+   }
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "EXP028 submissions so far (0) < 3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "submissions today (0) < 5",
+   "ok": true,
+   "detail": null
+  }
+ ]
+}

@@ -1,45 +1,47 @@
-# EXP028 — de novo generation on A0: ended at Part A (the sanity gate failed after its one repair)
+# EXP028 — de novo generation on A0 (FRIGID-style generator): built, read once, dead (P-GEN public .000)
 
-**Verdict.** EXP028 stops before any generator number was produced: the released FRIGID pipeline (released MIST-MSG + FRIGID-base, the released `benchmark_spec2mol.py` unmodified) does **not** meet the fixed sanity gate
-(top-1 within 3 points of FRIGID's 16.09 % on MassSpecGym) in our environment, neither on my stand-in set (**9.52 %**, 777 spectra) nor after the plan's one repair (**11.17 %**, 779 spectra, band 13.09–19.09 %).
-So MIST-ours was never trained or read, **G1 is not evaluated, no P-GEN was built, nothing was submitted to the competition, and no base or candidate changes (A0 .477 stays the base).**
-What the run did establish: the decoder and the environment work (true fingerprint + formula: **15 of 24** `[M+H]+` molecules at top-1); the loss is in the MIST fingerprints and/or an unpublished FRIGID test subset
-(`[M+H]+` 14.26 % of 589, `[M+Na]+` 1.58 % of 190); and a generator stage on the Kaggle T4 costs **27.1 s per (spectrum, hypothesis) run**, which fixes any future stage at 50 attempts, one hypothesis, two spectra per molecule (about 2.7 h for 400 molecules).
+**Verdict.** The generator was built, selected by pre-registered rules, passed its one read (G1, thinly), and was then measured where it matters: the P-GEN probe (the generator's first 25 novel structures per molecule, A0's rows removed,
+run on the Kaggle T4 inside the competition's hidden rerun) scored **.000 on the public split** (submission 58243602, 2026-11-12). The pre-registered rule C4 (< .008 dead, .008-.015 no arm, >= .015 build Arm G) fires:
+**the generator is dead, Arm G is not built, no base or candidate changes, A0 (public .477) stays the base.** 1 of the 3 allowed EXP028 submissions was used.
 
-## What was measured
+## What was built (all by rule, fixed before the numbers existed; DECISIONS 27-36)
 
-| Item | Number | Receipt |
+Encoder **EE** = mean of E1 (MIST re-trained on our index) and E2 (DreaMS-initialised fingerprint model), threshold .3; decoder **G-B** (FRIGID's masked-diffusion SAFE decoder, continued 22,000 steps); fusion **pool**, ranked by sample
+frequency; Mirror re-rank weight **0** (it did not help). Formula hypotheses from EXP020's scorer. Choices hash f0c4f88f814a6d77 (`variants/READ_LOCK`). Deployed stage: 50 attempts, 1 hypothesis, <= 2 spectra per molecule.
+
+| Step | Number | Receipt |
 |---|---|---|
-| A6a run 1: G-MSG (803 test molecules, one spectrum each; 777 pass the benchmark's atom filter) | top-1 **9.52 %** (74), top-10 10.55 %; `[M+H]+` 74 / 729, `[M+Na]+` 0 / 48 | `manifests/a6a.json`, `a6a/gate.json`, DECISIONS 24 |
-| A6a run 2 (the one repair): G-MSG-S, 803 spectra uniformly from the 17,556 test spectra, reference preprocessed inputs, PubChem-auxiliary token model | top-1 **11.17 %** (87 of 779, SE 1.13), top-10 12.45 %; `[M+H]+` **14.26 %** (84 / 589), `[M+Na]+` 1.58 % (3 / 190); MIST fingerprint Tanimoto 0.542 | `a6a2/gate.json`, DECISIONS 25 |
-| Gate (fixed before any run) | band 13.09–19.09 %: **fail by 1.9 points**; FRIGID reports 16.09 % / 18.19 % | PLAN A6a |
-| Decoder only, true fingerprint and formula, 24 `[M+H]+` spectra | 15 top-1, 15 top-10 | `a6a.json` |
-| Checks | checkpoint complete (120 dropped keys are identical aliases); featuriser = native MIST (max prediction difference 0.0 on 8 spectra; formulas equal on 802 of 803); reference subformula files = mine on 791 of 803 | DECISIONS 24 |
-| Kaggle T4 stage test (released weights, image Python 3.13.15 / torch 2.11 / numpy 2.1.3, vendored cp313 wheels) | 27.1 s per run (78 runs, 16 molecules), 132.5 s per molecule at the released settings (14.7 h for ~400 molecules); fp16 impossible (the decoder forces fp32; fp16 logits non-finite) | `manifests/t4_timing.json`, DECISIONS 16–18 |
-| Formula hypotheses (EXP020 scorer on A0's proxy dumps), truth formula in the first / first two | G-ABS 81 / 95 of 97; G-NPX 241 / 249 of 250 | `manifests/hypothesis_recall.json` |
-| G-B (continued decoder) | 5.84 s per optimiser step at micro-batch 128 (OOM at 256); cancelled at about 5,400 of 22,000 steps when A6a failed, discarded | DECISIONS 22–25 |
+| A6a sanity gate (released FRIGID on MassSpecGym), repaired once | 11.17 % top-1 vs 16.09 %: failed; the user lifted the gate | DECISIONS 24-27 |
+| Selection set G-HOLD (2,000 identities), EE + G-A / EE + G-B, top-25 | 77 (3.85 %) / **152 (7.6 %)** | DECISIONS 33 |
+| The one read at the deployed settings, top-25 identities | G-ABS **3 of 59**, G-NPX **26 of 250**, G-MSG (oracle formula) 8 of 803 | `manifests/generator_eval.json`, DECISIONS 35 |
+| G1 (fixed thresholds 3 and 25) | **passed by margins of 0 and 1 identity**; the G-NPX hits are not novel | DECISIONS 35 |
+| Released-style ceiling (more attempts), top-25 | G-ABS 3 of 59, G-NPX 31 of 250, G-MSG 7 of 803 | `reports/GENERATOR.md` §5, DECISIONS 42 |
+| Kaggle T4 stage (final assets, EE, fp32) | 46 s per hidden-like molecule, no errors; peak GPU memory 2.4 GB; about 235 of ~400 hidden molecules (59 %) fit in the 3 h stage budget, weakest A0 first | `manifests/t4_timing_ee.json`, DECISIONS 37 |
+| Full local run of the P-GEN notebook (48-molecule slice, H100) | stage 43 of 48 reached, 5 without a usable spectrum, 0 failed open, 606 novel candidates, 0 A0 keys in the output; PSS peak 11.5 GB of 29 | DECISIONS 45 |
+| **P-GEN on the hidden rerun** | **public .000** (< .0005); wall time about 8 h | DECISIONS 46-47, ledger `score_read` |
 
-## Findings that matter beyond EXP028
+## Reading of .000, and its limit
 
-1. **Spectra in train.parquet under another structure.** The file-based leakage check found 80 training rows byte-identical (to float32 rounding) in peaks to evaluation spectra but labelled with a different structure; **68 of them are G-ABS spectra
-   (40 of the 97 G-ABS molecules)**: e.g. a `[M+NH4]+` spectrum of C18H26N2O2 is in train.parquet as the `[M+H]+` spectrum of C18H29N3O2 (the same precursor mass under another adduct reading). EXP027's exact-equality peak check missed them,
-   and A0's spectral library, built from train.parquet, holds those G-ABS spectra under the wrong structure. (DECISIONS 9; `manifests/peak_overlap.json`.)
-2. **The released FRIGID number depends on unpublished choices**: the NGBoost token-length models and the data split are not in the release, the decoder's saved training config shows no exclusion file, and its test comment (803 samples)
-   does not match the 17,556-spectrum test fold. Our best reproduction is 14.3 % on `[M+H]+` spectra and 11.2 % overall (20 % of the test spectra are `[M+Na]+`, 1.6 %).
-3. **Compute reality on this cluster:** all 56 H100s of `research` were allocated for a day (213 queued jobs); the repaired A6a ran on `research_cpu` in 51 shards because no GPU slot was free under the shared cap.
+Three decimals mean the generated lists earned less than .0005 MRR on the public split: no more than a couple of deep-rank hits among the molecules the stage reached. The size is what the earlier evidence predicts
+(EXP023's generators reached 1-2 hidden molecules, V2 .010; G1 passed by 0 and 1 identity). **Limit, stated:** the cell fails open and a hidden rerun has no receipt, so the score cannot by itself separate "ran and found nothing"
+from "did not run". The evidence that it ran is the T4 test, the third full local run (same notebook, stage under Python 3.13 + CUDA torch), the Kaggle commit run (all pins matched) and a wall time that fits a full 3 h stage;
+none of it is proof. A canary that would settle it (A0's rows on the reached molecules; score far above 0 only if the stage ran) was not built: it costs about 1.5 days and 8 h of rerun to check a reading that matters only at >= .015.
 
-## Resources and rules kept
+## Process findings
 
-H100: 10.95 h (A6a 1.7 h, G-B 0.5 h + 8.8 h) of 180; CPU about 1,450 core-hours (scheduler tally; 51 CPU shards dominate); disk 16 GB of 40 (32 GB peak) under `CASMI_Experiment_028/`.
-Kaggle: private dataset `exp028-gen-assets` (3 versions), kernels `exp028-env-probe` (CPU), `exp028-t4-test` (3 versions), `exp028-t4-profile` (1); about 4,000 s of the weekly GPU quota; **no competition submission**; ledger `CASMI_Experiment_028/ledger.jsonl`.
-No visible test ID or structure was used as a prediction or a truth (the visible spectra only timed the stage); no NIST data or weights, no SIRIUS (MIST's `assign_subforms`), no v4g bundle, FPNet logits, ranker features or sanpier model; labels read only for training index, scoring
-and the oracle diagnostic. Licences: FRIGID weights CC-BY-NC-4.0 (non-commercial, flagged), MassSpecGym preprocessing MIT, safe-gpt tokenizer Apache-2.0 (`manifests/assets_manifest.json`, `assets_addendum.json`).
-Rules honoured: gates and settings fixed in DECISIONS before each reading (25 entries); one repair for each failure mode (featuriser rounding, G-B memory, MIST batch, A6a); no score-based retry; J2 started before the gate was read (disclosed, decision 24).
+1. **Three local-only defects each cost one H100 queue wait (5-7 h)**: a `size-only` pinned hash and a merge-cell variable renamed by a global replace (DECISIONS 35, 38); the runner's `PYTHONPATH` overlay leaking into the 3.13 stage and a CPU-only torch in the stage interpreter (DECISIONS 40, 43). None touched the Kaggle path. Fixes kept in `scripts/`: `presubmit_gen.py` (push and submit gates, 17 checks incl. a static undefined-name check), `kaggle_ops.py submit --receipt`, `watch_job.sh`, `stage_py.sh`, the CUDA assert at job start. (User feedback 2026-11-10; DECISIONS 36.)
+2. **Spectra in train.parquet under another structure**: 80 training rows are byte-identical in peaks (to float32 rounding) to evaluation spectra with another label, 68 of them G-ABS (40 of the 97 molecules); A0's library, built from train.parquet, holds those spectra under the wrong structure (DECISIONS 9). Worth a look by the base owners regardless.
+3. **The released FRIGID number depends on unpublished choices** (token-length models, the test subset); our best reproduction is 14.3 % top-1 on `[M+H]+` spectra and 11.2 % overall.
+4. **Compute reality:** `research` GPU queue waits were 6-34 h per job; `research_cpu` occasionally stalled for hours. EXP028 used 76.2 H100-hours of its 180, about 161 wall-hours on `research_cpu`, Kaggle GPU quota 1,712 of 21,600 s in the last week.
+
+## Rules kept
+
+Gates and settings fixed in DECISIONS before each reading (47 entries); one read of G-ABS / G-NPX / G-MSG per configuration (choices hash locked); no score-based retry; H_gen thresholds applied as written; the A6a failure and its lifting by the user stay on record.
+No visible test ID or structure used as a prediction or truth; no NIST data, no SIRIUS (MIST's `assign_subforms`), no v4g bundle, FPNet logits, ranker features or sanpier model. Licences: FRIGID weights CC-BY-NC-4.0 (non-commercial, flagged),
+MassSpecGym preprocessing MIT, safe-gpt tokenizer Apache-2.0 (`manifests/assets_manifest.json`). No credentials were printed or committed. Ledger: `CASMI_Experiment_028/ledger.jsonl`.
 
 ## Recommendation, and what is the user's to decide
 
-- Nothing to change in the picks: **A0 stays the base** (`docs/FINAL_CANDIDATES.md`).
-- The gate is a reproduction test against a number whose evaluation set is unpublished; the evidence says the pipeline works. **If the user lifts the gate** (their call; the plan's odds were ~35 % for G1, ~10 % for a base change), the chains are ready:
-  `scripts/chain_j1b.sh` (MIST-ours, threshold, G-A on G-HOLD; about 25 H100-h) and `chain_j2.sh` (G-B, decoder selection by code, the one read of G-ABS / G-NPX / G-MSG, G1 by code; about 40 H100-h), then Part C
-  (`stage/gen028_stage.py` rehearsed on CPU, `scripts/build_pgen.py` written, not run). Expect a day of queue per chain while the cluster is full.
-- The ABS-spectra finding (1) is worth a look by EXP027 / the base owners regardless: it says some hidden-like spectra may sit in train.parquet under a different structure, which A0's library search will rank first.
+- **Nothing changes in the picks: A0 stays the base** (`docs/FINAL_CANDIDATES.md`; I do not select). EXP028 produced no candidate.
+- The two unused EXP028 submissions need no use. The stage-ran canary above is optional and not recommended.
+- Final picks, Kaggle account verification and the Dec 7 team merge remain the user's.
