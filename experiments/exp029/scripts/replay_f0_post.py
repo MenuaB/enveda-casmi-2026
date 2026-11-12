@@ -42,20 +42,9 @@ def code(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--notebook", type=Path, required=True)
-    ap.add_argument("--input-root", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
-    a = ap.parse_args()
-    out = a.out.resolve()
-    if out.exists():
-        raise SystemExit(f"refusing existing output {out}")
-    out.mkdir(parents=True)
-    for n in STATE:
-        shutil.copy2(A0RUN / n, out / n)
-    shutil.copytree(A0RUN / "variants", out / "variants")
-    nb = json.loads(a.notebook.read_text())
+def build_script(notebook: Path, input_root: Path, out: Path) -> tuple[str, list]:
+    """The replay script for this notebook (also called by presubmit_f0.py to prove a replay ran THIS notebook, DECISIONS 8)."""
+    nb = json.loads(notebook.read_text())
     blocks, used = [], []
     for i, c in enumerate(nb["cells"]):
         if c["cell_type"] != "code":
@@ -75,7 +64,23 @@ def main() -> None:
             continue
         blocks.append(f"\n# ===== NOTEBOOK CELL {i} =====\n{s}\n")
         used.append((i, "as is"))
-    script = "".join(blocks).replace("/kaggle/input", str(a.input_root.resolve())).replace("/kaggle/working", str(out))
+    return "".join(blocks).replace("/kaggle/input", str(input_root.resolve())).replace("/kaggle/working", str(out)), used
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--notebook", type=Path, required=True)
+    ap.add_argument("--input-root", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    out = a.out.resolve()
+    if out.exists():
+        raise SystemExit(f"refusing existing output {out}")
+    out.mkdir(parents=True)
+    for n in STATE:
+        shutil.copy2(A0RUN / n, out / n)
+    shutil.copytree(A0RUN / "variants", out / "variants")
+    script, used = build_script(a.notebook, a.input_root, out)
     (out / "replay_script.py").write_text(script)
     env = {**os.environ, "EXP012_INPUT_ROOT": str(a.input_root.resolve()), "EXP025_ALLOW_CPU": "1", "OMP_NUM_THREADS": "8", "MKL_NUM_THREADS": "8",
            "PYTHONPATH": str(D25 / "pylib"), "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1", "KAGGLE_IS_COMPETITION_RERUN": "1"}

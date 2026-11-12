@@ -101,3 +101,22 @@ Every rule of `PLAN.md` applied here, in order, before the score it concerns.
    - train.parquet holds 1,091 extlib spectra (0.5%; riken 415, gnps 291, massbank 264, mona 67, msdial 37, pluskal_ms2 17).
    - **Reading for B2:** extlib is what its subtitle says, GNPS + MassBank + MoNA, and 93% of it is one GNPS library. GNPS reference libraries are CC0 by default (`external_v2/gnps/SOURCE.json`), so the dataset's CC0 claim holds for that part; the MassBank and MoNA parts (about 1%) carry their own Creative Commons licences.
    - The flag in `assets_manifest.json` becomes "CC0 (GNPS, 98% of rows); about 1% MassBank / MoNA under their own licences; 1.2% unattributed". The 98.4% "unattributable" in DECISIONS 3 was an artefact of the no-propagated GNPS export and the strict bar; the record is kept as written and corrected here.
+
+8. **2026-11-12 22:40 UTC: T4 rehearsal read. The submit gate reads overlay promotions on the replay, not on the visible test. Fixed before any F0 score.**
+   - **T4 rehearsal** (`menoobedrosian/exp029-f0-t4-rehearsal` v1, F0 + the rerun variable):
+     - COMPLETE; Kaggle wall time 9,967 s; the notebook's own elapsed 9,656 s = **2.68 h** on the visible 400 molecules / 1,213 spectra. Tesla T4 × 2, Python 3.12.13, RDKit 2026.03.3.
+     - `exp017_receipt.json`: status **ok**, path **full** (rerun variable present, fast = false). The frozen pipeline ran with sha 28133fd2 and processed 400 molecules.
+     - Stage times: public pipeline 9,158 s (PubChem channel 2,881 s, second engine 2,637 s, ICE 1,432 s, GL 586 s); the two neural passes 88 + 87 s; outsiders 43 + 68 s.
+     - Neural mode **0.5·z(public) + 0.5·z(ours)**, ours sha c08d2101 (v80), public 44436b2d.
+     - v8 mass prior on: 238 lists touched, 1,713 of 10,000 candidates penalised. Mass rank-1 rule: 0 moves. Final layer applied (399 lists re-ordered). Fragment check: 131 rows.
+     - Overlay: 200,724 + 124,160 = **324,884 references** loaded from `exp029-extlib` / `exp029-massbank` in 31.0 s, with **0 hits and 0 promotions**.
+     - Output: 400 rows × 25 identities. GPU quota after the run: 11,601 of 21,600 s (refresh 2026-11-14 00:00 UTC).
+   - **Problem.** DECISIONS 6 kept "overlay promotions > 0" as a rehearsal check. The visible 400 molecules cannot meet it, in the source either. The source's own commit run on the same visible input (its kernel output, pulled 22:16 UTC into `sources/alexchilton__…/kernel_output/`) reads **400 molecules, 0 hits, 0 promotions, 29.6 s**. That run was a fast commit, with no pipeline evidence, so `LIB_TAU` protected no molecule. The visible test therefore has no library match at all at `TAU` .80 / `K_PEAKS` 4. The PLAN asked for promotions on "a 48-slice where the overlay fires". The T4 substitute ran on an input where the overlay cannot fire.
+   - **Applied answer** (a gate implementation repair; the notebook does not change). For the T4 kind, the check splits into three:
+     1. The T4 overlay loaded the pinned libraries at the expected counts, with no per-molecule error.
+     2. Its reading equals the source's own reading on the same input (400 / 0 / 0).
+     3. Promotions are > 0 on the 48-molecule CPU replay of **this** notebook. The replay was re-run as 385066 on notebook sha 24998e46: 63 s, rc 0, receipt ok, overlay 324,884 references, **10 hits, 10 promotions**, D1 633 assets. The gate regenerates the replay script from the notebook and requires it byte-identical.
+
+     The local-H100 kind keeps "promotions > 0" as written.
+   - **Hidden-run check.** No mounted dataset carries a `test.parquet` (0 of the 633 pinned assets; the fixture holds only `fixture_F0.csv` and its manifest). On the hidden rerun the overlay's glob therefore reads the competition's own test.
+   - **Second gate repair.** "Build code unchanged since the build commit" covered all of `scripts/`. Only `extlib_upstream.py`, an audit script, changed after ca1cbfc (DECISIONS 7). The check now covers the files that produce the notebook (`build_f0.py`, `build_a0.py`, `fastpath.py`); the notebook sha check is unchanged.
