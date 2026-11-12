@@ -23,7 +23,8 @@ A0RUN = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025/r
 PY = "/home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python"
 D25 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025")
 STATE = ["effective_query_spectra.parquet", "frozen_candidate_evidence.parquet", "neural_candidate_features.parquet", "outsider_evidence.parquet", "outsider_neural_features.parquet",
-         "submission_control_V2.csv", "submission_baseline0465.csv", "execution_receipt.json", "exp025_stage_receipt.json", "baseline_submission.csv", "submission_public0466.csv"]
+         "submission_control_V2.csv", "submission_baseline0465.csv", "execution_receipt.json", "exp025_stage_receipt.json", "baseline_submission.csv", "submission_public0466.csv",
+         "e004_candidate_inputs.json"]   # e004_candidate_inputs.json: read by the fragment check (missing in the first replay, 384131)
 STUB = """# ---- REPLAY STUB (not in the notebook): stands for the frozen pipeline, the two neural passes and the consensus; A0's own files of its 48-molecule H100 run ----
 import shutil as _rs
 PIPELINE_DONE = True
