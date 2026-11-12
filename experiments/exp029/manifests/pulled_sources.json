@@ -1,0 +1,2162 @@
+{
+ "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer": {
+  "cells": 31,
+  "chars": 796135,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "be04661fa4d7d0f0c12583c30b9c51d91af9189e51a38d946d476a70eb1e6bd3",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/alexchilton__casmi26-lb-0-487-peaks-to-structures-scorer",
+  "files": {
+   "casmi26-lb-0-487-peaks-to-structures-scorer.ipynb": {
+    "bytes": 811698,
+    "sha256": "380e2c820c2a47cfad268b75cdd0dfc564350b599b9b052a1915d292987113c5"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1282,
+    "sha256": "183e16524da5ff0783780169dde5847c2f1891c3bf8321d8bc54fac05a3fa1e8"
+   }
+  },
+  "markdown_cells": 15,
+  "metadata": {
+   "code_file": "casmi26-lb-0-487-peaks-to-structures-scorer.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 LB 0.487 | Peaks to Structures + Scorer"
+  },
+  "notebook": "casmi26-lb-0-487-peaks-to-structures-scorer.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.461",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480",
+   "0.481",
+   "0.487"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "58185447"
+  ],
+  "utc": "2026-11-12T18:14:05+00:00"
+ },
+ "avazaku/casmi26-evidence-lab": {
+  "cells": 98,
+  "chars": 483660,
+  "code_cell_sha256": [
+   "d8fa602854cfa4c7",
+   "2c780f553991b781",
+   "67f4073fd68e07a1",
+   "9df0439a9f647b80",
+   "afabcafac9b77a76",
+   "a6fca6fd81706309",
+   "9f76bac68c39fa9d",
+   "cc76eddcba92b638",
+   "e966cd8d9874ab4d",
+   "703c49e8004de4eb",
+   "717799082929dc28",
+   "16b01a97841e9642",
+   "28a01bb1807bee58",
+   "e617721a76c6e34d",
+   "163a17eea7542797",
+   "2cd0a911490553f9",
+   "a0eaf22dfe1dd2bd",
+   "7df9f090e8109b29",
+   "f2a18d6129f82037",
+   "6ce333a4f0bce0d4",
+   "16b45c3a60d8d8c3",
+   "11c1d369d03b68b9",
+   "fa26f4bef55cde5c",
+   "720f5d149034ad4e",
+   "217d4c8a5eff9572",
+   "8115df7a1d4c207a",
+   "9d2385b625ebadd6",
+   "ff2609f001fa2f1a",
+   "e2ae8f4a7465a397",
+   "672379a393a787e6",
+   "11e2cfbab6d64881",
+   "503379abfbaf16b0",
+   "f58a4e18df1c1017",
+   "a0b16a5841897966",
+   "b1275e467185d545",
+   "e8ff95f50b3af7b1",
+   "5bebff395c85a1b5",
+   "45464a65738d7971",
+   "f656f577347e0091",
+   "d893f8706dce4bd6",
+   "63271499b8865a71",
+   "be44a29f62dc2eb0",
+   "2f7676c48b62b56f",
+   "9882a4aaeab989cc",
+   "7e17b85763171f68",
+   "f4dc906cfb55c56c",
+   "ca4d1ed76151b861",
+   "90c3cc8c1aff22b0",
+   "2627aef0a84fc42d",
+   "9eec3bd7a7d89d03",
+   "de6aaef6ea9239dc",
+   "b2b1ebf734b34d39",
+   "1be5990d10ddd789",
+   "06acb60a2b032004",
+   "eab8c520cb2adade",
+   "08c1ef3228f42a4b",
+   "7e180a6fef28246f",
+   "6f29bd10f9b44dd5",
+   "17f103d0b3b25a48",
+   "175904724eedab2c",
+   "a6f1a486aee3ebdb",
+   "aaeee7801f077a70",
+   "e82fbd10c74cacbf",
+   "dfb7020a0b319c1f",
+   "f9644ceb5f5cbd0f",
+   "cb1a46769ae3e393",
+   "b31f8497b3e92c25",
+   "78b3f2b3585abb85",
+   "5a2319f26b3d5abb",
+   "7ee4c93e12e6b5d2",
+   "4841af534a4def42",
+   "11f6cdd23fd4688c",
+   "8f92121b744b0562",
+   "c5157f915b8a7d3a",
+   "7c2fe7e8f64d4b6d",
+   "bf1a5c4eb5837a55",
+   "1ebd2e1517ee2234",
+   "ad49c2840a20afa5",
+   "7a4a5b6c296fac21",
+   "4926c23c71c7f131",
+   "48af2814eb803557",
+   "80c9a802a953ec49",
+   "893df7a34b1e9473",
+   "92edf5f2dbc9a9ef",
+   "51459bbb2735da75",
+   "a92bc1764828d275",
+   "860a66ad0695c79b",
+   "1b26edff1f15eaee",
+   "0faa1e2413ac2447",
+   "d4f6121c216cacba"
+  ],
+  "code_cells": 90,
+  "code_sha256": "19828fac854070341d869e72ac9dd70129e30cbc2e29f84258df8535f37d865f",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/avazaku__casmi26-evidence-lab",
+  "files": {
+   "casmi26-evidence-lab.ipynb": {
+    "bytes": 509153,
+    "sha256": "16a7b8dec3174d3ac454659a8792e47c369542158b265a8a7a213d1d3ba3d641"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1213,
+    "sha256": "f78b7538e16c74d542a7fb27ab00f76f0d9dbb4404302f069540561c861cc819"
+   }
+  },
+  "markdown_cells": 8,
+  "metadata": {
+   "code_file": "casmi26-evidence-lab.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "",
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "avazaku/casmi26-evidence-lab",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 Evidence Lab"
+  },
+  "notebook": "casmi26-evidence-lab.ipynb",
+  "stated_scores": [
+   "0.451",
+   "0.455",
+   "0.456",
+   "0.465",
+   "0.466",
+   "0.472",
+   "0.487",
+   "0.512"
+  ],
+  "submission_ids": [
+   "59512374"
+  ],
+  "utc": "2026-11-12T18:14:16+00:00"
+ },
+ "evgendvorkin/spectra-to-structures-deep-eda-molecular-clues": {
+  "cells": 160,
+  "chars": 639035,
+  "code_cell_sha256": [
+   "e3593d592c4b6396",
+   "5da36c6948d58a92",
+   "00db6549c00c3091",
+   "088ee18d54b4cb3c",
+   "59edfd00a9f4e278",
+   "0e6c135b14efcc99",
+   "35cbd391d6109dda",
+   "6883ab692732fd17",
+   "59dbd9e6ffccbc98",
+   "c60b1c3410ff9383",
+   "08ba5c8142fd7baf",
+   "7282add8b32ea532",
+   "378bc3708815149b",
+   "c5b9ac62c0dbee21",
+   "8780483e761bb4a3",
+   "94e77ca520693c20",
+   "46d6d2672828e416",
+   "7d0699d1ddfd6d86",
+   "c19a493b90f8cd1d",
+   "b066939292c537fd",
+   "4c158a4765dafd1a",
+   "15b3e735e0f15d78",
+   "e1f71c4ab478ffc6",
+   "0d1c57133021323a",
+   "38e542553136ee21",
+   "551eb03d620a466c",
+   "e4f0348e13208909",
+   "dba00a1cc165509b",
+   "8b1e989dfe653dd9",
+   "adf85ac0623aedd0",
+   "0cc7479e4e0c6299",
+   "1ffc850f15753798",
+   "06c288589d7a708c",
+   "36d3accf5474c108",
+   "bd8438b20d62edad",
+   "49c2a905df47ff94",
+   "7acd00352b11ee36",
+   "a6ec01cb1f3b0c7e",
+   "40d0b52a40e79f5b",
+   "0c79f2a648f05871",
+   "a7ad21fdbd48e8b4",
+   "5102f9b2b041ba0e",
+   "47149746e2286b12",
+   "341fc1b4490b9bb2",
+   "1af494fc58921e3c",
+   "9efe2df84b8ec5e6",
+   "371d56d72f7ee524",
+   "f326eb2dc6adae56",
+   "5d4ec0d8f66d01a3",
+   "cde815f5b7d63b1d",
+   "f286cf260c6a4178",
+   "1c3eca568ef93a26",
+   "5109eb9bbf623fdb",
+   "c1fd690e6ba23bf8",
+   "4abaff59a8527b52",
+   "46d95f0ab06f1b05",
+   "1943fa8074f5371e",
+   "8def37070fc51426",
+   "f3e71e6b44d79abf",
+   "ff4b8dd0a8a4b3b2",
+   "7dc8be7614d96501",
+   "1ba92eb5c168ca20",
+   "901bc9d9ccc9a8ca",
+   "5c2d9897a8ae533a",
+   "c5ed8b3bde48692d",
+   "99d9a68fc7e17bfd",
+   "bb94670ab2f1ce83",
+   "19f2dc71c72d1b06",
+   "76607a1a6d505677",
+   "96d88b0cb6899e73",
+   "c01e2e4a439d49b1",
+   "9a1f9609611f932c",
+   "ffcc74d884c0710e",
+   "5aed914461b1ec54",
+   "3fe12c39ffdf091f",
+   "fc314fa828494c0d",
+   "32f215e999859316",
+   "6e12c4500663acda",
+   "f409f38d59a43c91",
+   "b3b4db4b478321f0",
+   "94b5906a49500f9c"
+  ],
+  "code_cells": 81,
+  "code_sha256": "9e5c25dcb14e62103d85409d5bd623be0a848d7e3f015773af8b57ab5983cce4",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/evgendvorkin__spectra-to-structures-deep-eda-molecular-clues",
+  "files": {
+   "kernel-metadata.json": {
+    "bytes": 1272,
+    "sha256": "1af32c9ac6ad11847f0edb5f72cc72685a8c1bcd68cfe0460e154143fe0ea708"
+   },
+   "spectra-to-structures-deep-eda-molecular-clues.ipynb": {
+    "bytes": 706323,
+    "sha256": "c5f1ce9a1233f09ffded3df4293832654e1b6675640ae27dca31088c90b16767"
+   }
+  },
+  "markdown_cells": 79,
+  "metadata": {
+   "code_file": "spectra-to-structures-deep-eda-molecular-clues.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "evgendvorkin/spectra-to-structures-deep-eda-molecular-clues",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "\ud83e\uddecSpectra to Structures Deep EDA & Molecular Clues"
+  },
+  "notebook": "spectra-to-structures-deep-eda-molecular-clues.ipynb",
+  "stated_scores": [
+   "0.465",
+   "0.466",
+   "0.472",
+   "0.487"
+  ],
+  "submission_ids": [],
+  "utc": "2026-11-12T18:14:20+00:00"
+ },
+ "guhongbin/casmi26-v589-alex0484-extlib": {
+  "cells": 31,
+  "chars": 795410,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "be04661fa4d7d0f0c12583c30b9c51d91af9189e51a38d946d476a70eb1e6bd3",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/guhongbin__casmi26-v589-alex0484-extlib",
+  "files": {
+   "casmi26-v589-alex0484-extlib.ipynb": {
+    "bytes": 810963,
+    "sha256": "5ca30854be8f92e84a1510996ba71504537b849d3e7e2e77fd7c50ae2c1bf69c"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1231,
+    "sha256": "222a5172074f0982bde6c53ed1948bb446ad35ccd750f75014e2fe55f148d534"
+   }
+  },
+  "markdown_cells": 15,
+  "metadata": {
+   "code_file": "casmi26-v589-alex0484-extlib.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "guhongbin/casmi26-v589-alex0484-extlib",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26 v589 alex0484 extlib"
+  },
+  "notebook": "casmi26-v589-alex0484-extlib.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.461",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480",
+   "0.481",
+   "0.484"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "58141942"
+  ],
+  "utc": "2026-11-12T18:14:06+00:00"
+ },
+ "guhongbin/casmi26-v591-massbank-only": {
+  "cells": 31,
+  "chars": 795410,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "be04661fa4d7d0f0c12583c30b9c51d91af9189e51a38d946d476a70eb1e6bd3",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/guhongbin__casmi26-v591-massbank-only",
+  "files": {
+   "casmi26-v591-massbank-only.ipynb": {
+    "bytes": 810963,
+    "sha256": "5ca30854be8f92e84a1510996ba71504537b849d3e7e2e77fd7c50ae2c1bf69c"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1192,
+    "sha256": "2e59c1010f6bfa9341924d0bb4ad0aefff44e8a71036515d309e9d2784511d97"
+   }
+  },
+  "markdown_cells": 15,
+  "metadata": {
+   "code_file": "casmi26-v591-massbank-only.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "guhongbin/casmi26-v591-massbank-only",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26 v591 massbank only"
+  },
+  "notebook": "casmi26-v591-massbank-only.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.461",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480",
+   "0.481",
+   "0.484"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "58141942"
+  ],
+  "utc": "2026-11-12T18:14:38+00:00"
+ },
+ "guoz112/casmi26-zz-v50-dual-neural-isomer-fork-of-0-500": {
+  "cells": 30,
+  "chars": 796092,
+  "code_cell_sha256": [
+   "c282019eec8d3da3",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "d98895e889ea5ec1",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "232ca66b5f5196aa",
+   "4bc748eb24bad013",
+   "fea487122010099b",
+   "c280ac60615ca326"
+  ],
+  "code_cells": 16,
+  "code_sha256": "7edbf10309ac13dd5cd3325731db630154ee391cb1b3968312321b767e4501b4",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/guoz112__casmi26-zz-v50-dual-neural-isomer-fork-of-0-500",
+  "files": {
+   "casmi26-zz-v50-dual-neural-isomer-fork-of-0-500.ipynb": {
+    "bytes": 810768,
+    "sha256": "ab8126d11c8332c92042adc1d8b4a9762e83bd016773f375458620668c5583e2"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1282,
+    "sha256": "a46e9a9d99e63c0946e0dbfa871b45de26aaf1d7023d1a4c665e5e150bc18982"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "casmi26-zz-v50-dual-neural-isomer-fork-of-0-500.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "guoz112/casmi26-zz-v50-dual-neural-isomer-fork-of-0-500",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 zz v50 dual neural isomer (fork of 0.500)"
+  },
+  "notebook": "casmi26-zz-v50-dual-neural-isomer-fork-of-0-500.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:33+00:00"
+ },
+ "heliosli/casmi26-0-486": {
+  "cells": 13,
+  "chars": 614447,
+  "code_cell_sha256": [
+   "1bd9ca4fa0443cf9",
+   "b752f95b66a7c39e",
+   "5a955edb251c69d3",
+   "1ac5bca4c39899d8",
+   "0323f9663d876f8d",
+   "f52365798dd7435d",
+   "1349016a89bbe50f",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "f4aad0d7e4d19ce7",
+   "c569b549dcfb04ac",
+   "dd4af66c905d7194"
+  ],
+  "code_cells": 12,
+  "code_sha256": "4416270d7544d0135b0774f76db438dee94617030262d32a81057c044d1ec5e2",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/heliosli__casmi26-0-486",
+  "files": {
+   "casmi26-0-486.ipynb": {
+    "bytes": 620849,
+    "sha256": "262a5ca2ea179633a57639a30aa96f234c9948fc653f50cb0df08b2245d54c87"
+   },
+   "kernel-metadata.json": {
+    "bytes": 998,
+    "sha256": "aa62a9088b900b8e340dd739cf1d9ecaa180731416d236b2df952df0a5e1d296"
+   }
+  },
+  "markdown_cells": 1,
+  "metadata": {
+   "code_file": "casmi26-0-486.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "sanpier/catalogue-experiment-saner"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "heliosli/casmi26-0-486",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26-0.486"
+  },
+  "notebook": "casmi26-0-486.ipynb",
+  "stated_scores": [
+   "0.465",
+   "0.466",
+   "0.468",
+   "0.472",
+   "0.477"
+  ],
+  "submission_ids": [],
+  "utc": "2026-11-12T18:14:09+00:00"
+ },
+ "heliosli/casmi26-0-488": {
+  "cells": 29,
+  "chars": 726686,
+  "code_cell_sha256": [
+   "1bd9ca4fa0443cf9",
+   "b752f95b66a7c39e",
+   "479f15419ad65a56",
+   "c4f88296f5f2444a",
+   "5a955edb251c69d3",
+   "1ac5bca4c39899d8",
+   "0323f9663d876f8d",
+   "a9a5e3ee9a31b4ad",
+   "f52365798dd7435d",
+   "1349016a89bbe50f",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "f4aad0d7e4d19ce7",
+   "e6d9752ee7f49676",
+   "c569b549dcfb04ac",
+   "dd4af66c905d7194",
+   "43219ea8ef788083",
+   "28de0d41290575e4",
+   "b3d87e4f026123ed",
+   "366aee9d065a71e9"
+  ],
+  "code_cells": 20,
+  "code_sha256": "8fd1976e93297f51e392598f9a9c568518f4a9c4542f61632939da936ad27918",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/heliosli__casmi26-0-488",
+  "files": {
+   "casmi26-0-488.ipynb": {
+    "bytes": 739560,
+    "sha256": "0848adfa1628233ddeafd4912583e45b87e2e1c45876d19d8df74d879fa8c25d"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1038,
+    "sha256": "d8f7ace61507cac81f871ab29f56bdcd78fec196737c6c139f68293c2cb46d64"
+   }
+  },
+  "markdown_cells": 9,
+  "metadata": {
+   "code_file": "casmi26-0-488.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "sanpier/catalogue-experiment-saner"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "heliosli/casmi26-0-488",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26-0.488"
+  },
+  "notebook": "casmi26-0-488.ipynb",
+  "stated_scores": [
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "57731403",
+   "57742127",
+   "57752007",
+   "57752070",
+   "57752139",
+   "57752191"
+  ],
+  "utc": "2026-11-12T18:14:08+00:00"
+ },
+ "liuzewen123/casmi26-0500-quad-v1": {
+  "cells": 39,
+  "chars": 694933,
+  "code_cell_sha256": [
+   "aa7691fbae7eaf3f",
+   "6291caeb105fb6e3",
+   "b752f95b66a7c39e",
+   "a39902b5293e4436",
+   "7fb988de613466fa",
+   "5a955edb251c69d3",
+   "4fa253a73ce7a21f",
+   "0323f9663d876f8d",
+   "907856e0891815be",
+   "1349016a89bbe50f",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "a207817c37941b38",
+   "e6d9752ee7f49676",
+   "81b371c4673a4674"
+  ],
+  "code_cells": 15,
+  "code_sha256": "c87336c6776dc6ae855cd3d03337a602d2d2a2f4985b6d2ce5cbea640da402ac",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/liuzewen123__casmi26-0500-quad-v1",
+  "files": {
+   "casmi26-0500-quad-v1.ipynb": {
+    "bytes": 706718,
+    "sha256": "6ce1ed4225c6358129daaeca594eccc4da20205ccee134c66b7c1e4826a3482b"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1331,
+    "sha256": "5a9570642d301bb89bb3dfac11403634fa9bbdcfcf850dbea814f13acdf1922d"
+   }
+  },
+  "markdown_cells": 24,
+  "metadata": {
+   "code_file": "casmi26-0500-quad-v1.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "xjoannax88/casmi-coconut-candidates",
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "prvsiyan/casmi26-self-trained-scorer-seeds",
+    "takumuhata/casmi26-extlib",
+    "bgunshui/casmi26-scorer-v5-model",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "liuzewen123/casmi26-0500-quad-v1",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26-0500-quad-v1"
+  },
+  "notebook": "casmi26-0500-quad-v1.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.471",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.479",
+   "0.513"
+  ],
+  "submission_ids": [],
+  "utc": "2026-11-12T18:14:29+00:00"
+ },
+ "lucifer19/ionwraith-v11-evidence-guided-molecule-id": {
+  "cells": 38,
+  "chars": 808850,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae",
+   "c329456185e0177b"
+  ],
+  "code_cells": 17,
+  "code_sha256": "ae2fa23d4ed6aac4d237e49b74d1b5b0bd5c477b390e954fa56427d9fcfefbb9",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/lucifer19__ionwraith-v11-evidence-guided-molecule-id",
+  "files": {
+   "ionwraith-v11-evidence-guided-molecule-id.ipynb": {
+    "bytes": 825842,
+    "sha256": "8e575a7589b99b8e74022887370f85ef573b8cc165d0be72c972419d848b9f79"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1279,
+    "sha256": "929b1b613629bfd8580ee8dff77c74466ca4dac0c3c84393227275ae1e99051b"
+   }
+  },
+  "markdown_cells": 21,
+  "metadata": {
+   "code_file": "ionwraith-v11-evidence-guided-molecule-id.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "lucifer19/ionwraith-v11-evidence-guided-molecule-id",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "\ud83d\udc08\u200d\u2b1b\ud83e\uddea IONWRAITH v11 | Evidence-Guided Molecule ID"
+  },
+  "notebook": "ionwraith-v11-evidence-guided-molecule-id.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.461",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480",
+   "0.481",
+   "0.487"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "58185447"
+  ],
+  "utc": "2026-11-12T18:14:11+00:00"
+ },
+ "ndaedzomukhuba/enveda-0500plus": {
+  "cells": 30,
+  "chars": 798797,
+  "code_cell_sha256": [
+   "96811f3c3440cb2b",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "c5d9c67a9d73c8fe",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "232ca66b5f5196aa",
+   "4bc748eb24bad013",
+   "b89f302a6f8ce32b",
+   "c280ac60615ca326"
+  ],
+  "code_cells": 16,
+  "code_sha256": "430bf9a78e2d6aa15085663364c8d5ac0b86b06483ad60a7093458b727efa2c1",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/ndaedzomukhuba__enveda-0500plus",
+  "files": {
+   "enveda-0500plus.ipynb": {
+    "bytes": 813537,
+    "sha256": "486f79ca874888657977dd3c8f45671eadd44ae66baed5a09ee56f61423739fd"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1247,
+    "sha256": "617d91d0cd2582a7a9158c3e3cb371bc7cb238c746dd02bc580e403e223ddd0a"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "enveda-0500plus.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "ndaedzomukhuba/enveda-0500plus",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "enveda-0500plus"
+  },
+  "notebook": "enveda-0500plus.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:32+00:00"
+ },
+ "ndaedzomukhuba/enveda-apex-0500": {
+  "cells": 26,
+  "chars": 692479,
+  "code_cell_sha256": [
+   "b06047ee62296108",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "340b81311e0d584a",
+   "54f20924105333d1",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "aa3a009ba9068780",
+   "852c149a3bd35355",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 14,
+  "code_sha256": "2efb8e222a74a334e0e0a23b73f31520d1f9837fd9ad52782bd88449e6022b12",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/ndaedzomukhuba__enveda-apex-0500",
+  "files": {
+   "enveda-apex-0500.ipynb": {
+    "bytes": 704941,
+    "sha256": "74d1eaa3a0f1ec859cf23b713b8d53b6195c28364cac672c7f67eb8009a4d1d2"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1256,
+    "sha256": "be44df94e3665f6090853f1d707f5c8de9e2692c732163e65f2267b9ca5fc543"
+   }
+  },
+  "markdown_cells": 12,
+  "metadata": {
+   "code_file": "enveda-apex-0500.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "bgunshui/casmi26-scorer-v2-model",
+    "takumuhata/casmi26-extlib",
+    "bgunshui/casmi26-scorer-v7-model",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "ndaedzomukhuba/enveda-apex-0500",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "enveda-apex-0500"
+  },
+  "notebook": "enveda-apex-0500.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "57898053",
+   "57906230",
+   "57914385",
+   "57921680",
+   "57936279",
+   "58067111",
+   "58072307"
+  ],
+  "utc": "2026-11-12T18:14:30+00:00"
+ },
+ "ozertuu/0-500-casmi26-dual-neural-physical-isomer": {
+  "cells": 30,
+  "chars": 794995,
+  "code_cell_sha256": [
+   "c282019eec8d3da3",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "d98895e889ea5ec1",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "232ca66b5f5196aa",
+   "4bc748eb24bad013",
+   "fea487122010099b",
+   "c280ac60615ca326"
+  ],
+  "code_cells": 16,
+  "code_sha256": "7edbf10309ac13dd5cd3325731db630154ee391cb1b3968312321b767e4501b4",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/ozertuu__0-500-casmi26-dual-neural-physical-isomer",
+  "files": {
+   "0-500-casmi26-dual-neural-physical-isomer.ipynb": {
+    "bytes": 809665,
+    "sha256": "148c71141a5914fdd528ec15bd2473fe3bffd446d6f01188979d6330f335b896"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1286,
+    "sha256": "6cfd6929dcce1a1783048cb3ffbcbddef9e75f98d96cf10295c51bc1ad272356"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "0-500-casmi26-dual-neural-physical-isomer.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "\ud83d\udc51 [0.500+] CASMI26 Dual-Neural & Physical Isomer"
+  },
+  "notebook": "0-500-casmi26-dual-neural-physical-isomer.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:22+00:00"
+ },
+ "ozertuu/casmi26-0-500-quad-neural-ensemble-extlib": {
+  "cells": 39,
+  "chars": 694933,
+  "code_cell_sha256": [
+   "aa7691fbae7eaf3f",
+   "6291caeb105fb6e3",
+   "b752f95b66a7c39e",
+   "a39902b5293e4436",
+   "7fb988de613466fa",
+   "5a955edb251c69d3",
+   "4fa253a73ce7a21f",
+   "0323f9663d876f8d",
+   "907856e0891815be",
+   "1349016a89bbe50f",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "a207817c37941b38",
+   "e6d9752ee7f49676",
+   "81b371c4673a4674"
+  ],
+  "code_cells": 15,
+  "code_sha256": "c87336c6776dc6ae855cd3d03337a602d2d2a2f4985b6d2ce5cbea640da402ac",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/ozertuu__casmi26-0-500-quad-neural-ensemble-extlib",
+  "files": {
+   "casmi26-0-500-quad-neural-ensemble-extlib.ipynb": {
+    "bytes": 706718,
+    "sha256": "6ce1ed4225c6358129daaeca594eccc4da20205ccee134c66b7c1e4826a3482b"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1394,
+    "sha256": "e0435e1ad15d4f593021a172995508d3a5f1a4b00df1dca5d5e2ef430dc100f5"
+   }
+  },
+  "markdown_cells": 24,
+  "metadata": {
+   "code_file": "casmi26-0-500-quad-neural-ensemble-extlib.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "xjoannax88/casmi-coconut-candidates",
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "prvsiyan/casmi26-self-trained-scorer-seeds",
+    "takumuhata/casmi26-extlib",
+    "bgunshui/casmi26-scorer-v5-model",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "ozertuu/casmi26-0-500-quad-neural-ensemble-extlib",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 0.500+: Quad-Neural Ensemble + ExtLib"
+  },
+  "notebook": "casmi26-0-500-quad-neural-ensemble-extlib.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.471",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.479",
+   "0.513"
+  ],
+  "submission_ids": [],
+  "utc": "2026-11-12T18:14:27+00:00"
+ },
+ "ozertuu/casmi26-0-500-sota-starter-notebook": {
+  "cells": 23,
+  "chars": 665456,
+  "code_cell_sha256": [
+   "d38a6741e3e97e8e",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "5ce4c86f127b25af",
+   "0323f9663d876f8d",
+   "f52365798dd7435d",
+   "1349016a89bbe50f",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "06093f589a8de6a5",
+   "852c149a3bd35355",
+   "e6d9752ee7f49676"
+  ],
+  "code_cells": 14,
+  "code_sha256": "2e4a4a0a738dbf80b89cf982de37b385738d80f49e68ec73645ff78151bd210c",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/ozertuu__casmi26-0-500-sota-starter-notebook",
+  "files": {
+   "casmi26-0-500-sota-starter-notebook.ipynb": {
+    "bytes": 676368,
+    "sha256": "e721cf9700572eef7101a3ee6b8835926ae76382a32a3c5da2b39f469c8c09f7"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1197,
+    "sha256": "4147a6352aa0159f33a4c4acf68abf33dd61df6880a6596bf6360ced0c87457b"
+   }
+  },
+  "markdown_cells": 9,
+  "metadata": {
+   "code_file": "casmi26-0-500-sota-starter-notebook.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "ozertuu/casmi26-0-500-sota-starter-notebook",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 +0.500 SOTA \u00b7 Starter Notebook"
+  },
+  "notebook": "casmi26-0-500-sota-starter-notebook.ipynb",
+  "stated_scores": [
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:26+00:00"
+ },
+ "ozertuu/casmi26-from-peaks-to-structures": {
+  "cells": 30,
+  "chars": 792227,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "be04661fa4d7d0f0c12583c30b9c51d91af9189e51a38d946d476a70eb1e6bd3",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/ozertuu__casmi26-from-peaks-to-structures",
+  "files": {
+   "casmi26-from-peaks-to-structures.ipynb": {
+    "bytes": 807237,
+    "sha256": "c497e606e7f91b877c3dc7702c5855333b229a926344e1983f7bd6fc60edf497"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1255,
+    "sha256": "6e20b5afe72edfcff6366f29a7dcf0a046a73413e7cb825813c17d87cff94309"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "casmi26-from-peaks-to-structures.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "ozertuu/casmi26-from-peaks-to-structures",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "\ud83c\udfc6 CASMI26: From Peaks to Structures"
+  },
+  "notebook": "casmi26-from-peaks-to-structures.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480",
+   "0.487"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:19+00:00"
+ },
+ "pablodiegoo/enveda-casmi26-starter-notebook": {
+  "cells": 26,
+  "chars": 677551,
+  "code_cell_sha256": [
+   "62fb7e04d52def67",
+   "34a75f0b535dd0c8",
+   "1d0e178c712d5725",
+   "614f9abe7e11e2e0",
+   "76d635cab68dad4c",
+   "5a955edb251c69d3",
+   "4fa253a73ce7a21f",
+   "5f1943f6245149af",
+   "ddb709d6c37b1e3f",
+   "168f2490e9dcdff9",
+   "bf3e40abb1b41a55",
+   "480c088897f344ab",
+   "cc8e9c9e8991d2ee",
+   "57b19257b0920a76",
+   "e6d9752ee7f49676",
+   "7bedc38d5d2ab5af",
+   "018d2a00e562fe2d"
+  ],
+  "code_cells": 17,
+  "code_sha256": "091da8635e68730211ba625d00bf713c73fdabf41b78dcab43220c4693e0f442",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/pablodiegoo__enveda-casmi26-starter-notebook",
+  "files": {
+   "enveda-casmi26-starter-notebook.ipynb": {
+    "bytes": 685306,
+    "sha256": "68b303461c6c280d20481380da1074e2a36e5cb888eb05b1161dca167b0c8cd2"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1418,
+    "sha256": "cc6f2683efcc7d986971f5b249452a707987755a70c11900ead1680a2f4fda3a"
+   }
+  },
+  "markdown_cells": 9,
+  "metadata": {
+   "code_file": "enveda-casmi26-starter-notebook.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "prvsiyan/casmi26-self-trained-scorer-seeds",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "pablodiegoo/enveda-casmi26-starter-notebook",
+   "is_private": false,
+   "kernel_sources": [
+    "alexchilton/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "Enveda CASMI26 Starter Notebook"
+  },
+  "notebook": "enveda-casmi26-starter-notebook.ipynb",
+  "stated_scores": [
+   "0.465",
+   "0.466",
+   "0.468",
+   "0.472",
+   "0.480",
+   "0.481"
+  ],
+  "submission_ids": [],
+  "utc": "2026-11-12T18:14:14+00:00"
+ },
+ "prvsiyan/analog-propagation-casmi-2026-baseline": {
+  "cells": 22,
+  "chars": 774246,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "107713e606e92a2c",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "27b2fa6585800f70",
+   "bf1a5c4eb5837a55",
+   "41981b497fa67c37",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "cfdd011a415a6b9504800fcd77d23a4009aa1dd3ccc34f741230c6ecc851ccf3",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/prvsiyan__analog-propagation-casmi-2026-baseline",
+  "files": {
+   "analog-propagation-casmi-2026-baseline.ipynb": {
+    "bytes": 788361,
+    "sha256": "f4b4840e089ec00f1d4106dd576ba6e5280d474d2163a79b7389aa9805295003"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1232,
+    "sha256": "7a51b3a36d76cae0c22cf08e4d29b2dfa9bcf1a1fd1240d9bfba8504e34e2bde"
+   }
+  },
+  "markdown_cells": 6,
+  "metadata": {
+   "code_file": "analog-propagation-casmi-2026-baseline.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "prvsiyan/analog-propagation-casmi-2026-baseline",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "Analog Propagation - CASMI 2026 baseline"
+  },
+  "notebook": "analog-propagation-casmi-2026-baseline.ipynb",
+  "stated_scores": [
+   "0.465",
+   "0.466",
+   "0.472",
+   "0.475",
+   "0.476",
+   "0.487"
+  ],
+  "submission_ids": [
+   "58185447"
+  ],
+  "utc": "2026-11-12T18:14:12+00:00"
+ },
+ "rogersjohnson/casmi26-zz3v2-1109": {
+  "cells": 30,
+  "chars": 795605,
+  "code_cell_sha256": [
+   "80f4e8e8f6cacd37",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "a1bc06d70e3eaf7a",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "2c8411fd05e9f441",
+   "4ee19d4a3304a879",
+   "e6b6f0576394d53a",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "924f9e423b247639c3d61fce85cb7ab5aa52b527f99abb8acfdaa28d1198f185",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/rogersjohnson__casmi26-zz3v2-1109",
+  "files": {
+   "casmi26-zz3v2-1109.ipynb": {
+    "bytes": 811172,
+    "sha256": "fbe8e37df81f55f30826a05b7655460d6a1c34f33fc7ad4e0f60278fb52463d3"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1221,
+    "sha256": "db53a59d99df330de1da59b5682a6d84214fe1d2cb2c7b28e8f7f61c1c5a6538"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "casmi26-zz3v2-1109.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "bgunshui/casmi26-scorer-v2-model",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "rogersjohnson/casmi26-zz3v2-1109",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26 zz3v2 1109"
+  },
+  "notebook": "casmi26-zz3v2-1109.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:36+00:00"
+ },
+ "romanrozen/0-482-casmi-from-peaks-to-structures": {
+  "cells": 29,
+  "chars": 783139,
+  "code_cell_sha256": [
+   "c39033f847bb9a60",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "49532cd5e6a990da",
+   "4ee19d4a3304a879",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 15,
+  "code_sha256": "3fea025f43d11963d751c0346205fccb806d314531f54385f1186a814fc0b7cc",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/romanrozen__0-482-casmi-from-peaks-to-structures",
+  "files": {
+   "0-482-casmi-from-peaks-to-structures.ipynb": {
+    "bytes": 798329,
+    "sha256": "5bdea66bc23d299d9349122c9403a238e952bc91d356dffbe95d562e00553726"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1163,
+    "sha256": "c1af5b68d88072ab5e012dfc2fe5f690828f6c37b1ec232aaf84bee94b21b262"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "0-482-casmi-from-peaks-to-structures.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "romanrozen/0-482-casmi-from-peaks-to-structures",
+   "is_private": false,
+   "kernel_sources": [
+    "deleted/142141665"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "[0.482] CASMI: From Peaks to Structures"
+  },
+  "notebook": "0-482-casmi-from-peaks-to-structures.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:35+00:00"
+ },
+ "wenbodai/casmi26-apex-0487-control": {
+  "cells": 31,
+  "chars": 796135,
+  "code_cell_sha256": [
+   "46243fcc394d3ad1",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "5d284844e47ea82f",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "1d12fe1bfc88272e",
+   "4ee19d4a3304a879",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "be04661fa4d7d0f0c12583c30b9c51d91af9189e51a38d946d476a70eb1e6bd3",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/wenbodai__casmi26-apex-0487-control",
+  "files": {
+   "casmi26-apex-0487-control.ipynb": {
+    "bytes": 811698,
+    "sha256": "380e2c820c2a47cfad268b75cdd0dfc564350b599b9b052a1915d292987113c5"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1221,
+    "sha256": "2232421fa9a99d6b27d34318976ead707134e8f632f41781a590ce04e664410c"
+   }
+  },
+  "markdown_cells": 15,
+  "metadata": {
+   "code_file": "casmi26-apex-0487-control.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "wenbodai/casmi26-apex-0487-control",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 apex 0487 control"
+  },
+  "notebook": "casmi26-apex-0487-control.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.461",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480",
+   "0.481",
+   "0.487"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "58185447"
+  ],
+  "utc": "2026-11-12T18:14:25+00:00"
+ },
+ "wenbodai/casmi26-apex-0500-probe": {
+  "cells": 30,
+  "chars": 793326,
+  "code_cell_sha256": [
+   "c507fc5b3b9616c7",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "53a7d41d97092a35",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "ae77c4d456d2d040",
+   "232ca66b5f5196aa",
+   "4bc748eb24bad013",
+   "2ee1ffffe891c781",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "24951b645b2a2ad2e367884c7779633f6ac8cf74bceb295b8808856fdf601d4f",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/wenbodai__casmi26-apex-0500-probe",
+  "files": {
+   "casmi26-apex-0500-probe.ipynb": {
+    "bytes": 808344,
+    "sha256": "7714a623f30a21a7e280458bff54508cd6c503dba96adca2266a122f7854fc6a"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1265,
+    "sha256": "520b394a6d8fb87929946040e235ca0eff7f841b62a2547cdbd7e853f18c51fa"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "casmi26-apex-0500-probe.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "wenbodai/casmi26-apex-0500-probe",
+   "is_private": false,
+   "kernel_sources": [
+    "popwenman/casmi26-scorer-train-v80"
+   ],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "CASMI26 apex 0500 probe"
+  },
+  "notebook": "casmi26-apex-0500-probe.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:23+00:00"
+ },
+ "zz3t3rn41/casmi26-peaks-to-structures-v2": {
+  "cells": 30,
+  "chars": 801012,
+  "code_cell_sha256": [
+   "65556916fce79cb6",
+   "5f407becd2652326",
+   "a39902b5293e4436",
+   "c4f88296f5f2444a",
+   "4f2e1794c8025bba",
+   "43ebebd1ac4f9d78",
+   "0323f9663d876f8d",
+   "7f420af528ee8d68",
+   "bf1a5c4eb5837a55",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "5e042dd0c9748627",
+   "63397ccb6583864c",
+   "168e16ebb21dde86",
+   "b5dfd9818f23056c",
+   "8b27439af6ea9cae"
+  ],
+  "code_cells": 16,
+  "code_sha256": "5b0db190e7a78c40d9df4d4ce374daadaf0290ab0fd64fb5ecad73a24476a51c",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/sources/zz3t3rn41__casmi26-peaks-to-structures-v2",
+  "files": {
+   "casmi26-peaks-to-structures-v2.ipynb": {
+    "bytes": 816677,
+    "sha256": "d5afb797383731d5a308a888cd2d2b5835e3a2b564235e4a9f33f2445599ef92"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1253,
+    "sha256": "b695f65c4a1aaafbfd293c41f74ca9dfb4effd44ea5bde78a80c514362d49ad5"
+   }
+  },
+  "markdown_cells": 14,
+  "metadata": {
+   "code_file": "casmi26-peaks-to-structures-v2.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "bgunshui/casmi26-scorer-v2-model",
+    "takumuhata/casmi26-extlib",
+    "sanpier/catalogue-experiment-saner",
+    "qwertykeypadapple/casmi26-lotus-candidates",
+    "metric/rdkit-2026-3-3-wheel"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "zz3t3rn41/casmi26-peaks-to-structures-v2",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26-peaks-to-structures-v2"
+  },
+  "notebook": "casmi26-peaks-to-structures-v2.ipynb",
+  "stated_scores": [
+   "0.456",
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477",
+   "0.478",
+   "0.480"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897"
+  ],
+  "utc": "2026-11-12T18:14:17+00:00"
+ }
+}

@@ -1,0 +1,1107 @@
+{
+ "start": {
+  "utc": "2026-11-12T18:13:23+00:00",
+  "competition": "enveda-CASMI26-molecule-id-mass-spectra",
+  "leaderboard": {
+   "file": "enveda-CASMI26-molecule-id-mass-spectra-publicleaderboard-2026-11-12T18:13:16.csv",
+   "zip_sha256": "eacbef91786fab8b2b69149c0dafbee8366670433e5e5a504099400e7aacd39c",
+   "local_zip": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/survey/lb_start/enveda-CASMI26-molecule-id-mass-spectra.zip",
+   "teams": 5190,
+   "score_at_rank": {
+    "1": 0.541,
+    "2": 0.539,
+    "3": 0.534,
+    "5": 0.51,
+    "10": 0.503,
+    "20": 0.497,
+    "50": 0.49,
+    "100": 0.487,
+    "200": 0.487,
+    "500": 0.487,
+    "1000": 0.481
+   },
+   "count_ge_500": 14,
+   "count_ge_490": 57,
+   "count_ge_487": 709,
+   "count_gt_477": 1421,
+   "count_ge_477": 1596,
+   "ours": [
+    {
+     "rank": 1400,
+     "team": "Menua Bedrosian",
+     "score": 0.478,
+     "submissions": 85,
+     "last": "2026-11-11 16:05:38"
+    }
+   ],
+   "top10": [
+    {
+     "rank": 1,
+     "team": "Shehab Alshehabi",
+     "score": 0.541,
+     "submissions": 248,
+     "last": "2026-11-12 11:30:09"
+    },
+    {
+     "rank": 2,
+     "team": "democat",
+     "score": 0.539,
+     "submissions": 118,
+     "last": "2026-11-12 12:27:19"
+    },
+    {
+     "rank": 3,
+     "team": "Oleksandr Parfionov",
+     "score": 0.534,
+     "submissions": 131,
+     "last": "2026-11-12 07:03:35"
+    },
+    {
+     "rank": 4,
+     "team": "Savko",
+     "score": 0.527,
+     "submissions": 250,
+     "last": "2026-11-12 07:01:22"
+    },
+    {
+     "rank": 5,
+     "team": "Pawe\u0142 Biernat",
+     "score": 0.51,
+     "submissions": 121,
+     "last": "2026-11-12 00:00:58"
+    },
+    {
+     "rank": 6,
+     "team": "JTA",
+     "score": 0.507,
+     "submissions": 158,
+     "last": "2026-11-12 00:35:32"
+    },
+    {
+     "rank": 7,
+     "team": "Shuta TAKANO",
+     "score": 0.507,
+     "submissions": 194,
+     "last": "2026-11-12 00:14:22"
+    },
+    {
+     "rank": 8,
+     "team": "pikachu",
+     "score": 0.504,
+     "submissions": 194,
+     "last": "2026-11-12 09:10:47"
+    },
+    {
+     "rank": 9,
+     "team": "Johnny Lee",
+     "score": 0.504,
+     "submissions": 76,
+     "last": "2026-11-12 16:30:55"
+    },
+    {
+     "rank": 10,
+     "team": "BMW",
+     "score": 0.503,
+     "submissions": 86,
+     "last": "2026-11-12 04:35:19"
+    }
+   ]
+  },
+  "kernels": {
+   "note": "kernels_list exposes no score; 'title_score' is the largest 0.4xx / 0.5xx number in the title or slug (a stated claim, not a measurement); the scoreDescending order is Kaggle's",
+   "listed": 588,
+   "score_order_top30": [
+    {
+     "ref": "heliosli/casmi26-0-488",
+     "title": "casmi26-0.488",
+     "author": "Heliosli",
+     "votes": 52,
+     "last_run": "2026-11-03 21:48:25.650000",
+     "version": 0,
+     "title_score": 0.488
+    },
+    {
+     "ref": "lucifer19/ionwraith-v11-evidence-guided-molecule-id",
+     "title": "\ud83d\udc08\u200d\u2b1b\ud83e\uddea IONWRAITH v11 | Evidence-Guided Molecule ID",
+     "author": "Adaptive Agent Systems",
+     "votes": 53,
+     "last_run": "2026-11-11 20:01:51.553000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "prvsiyan/analog-propagation-casmi-2026-baseline",
+     "title": "Analog Propagation - CASMI 2026 baseline",
+     "author": "prvsiyan",
+     "votes": 199,
+     "last_run": "2026-11-10 13:53:38.910000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "pablodiegoo/enveda-casmi26-starter-notebook",
+     "title": "Enveda CASMI26 Starter Notebook",
+     "author": "Pablo Diego Pereira",
+     "votes": 40,
+     "last_run": "2026-11-12 13:21:24.383000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "avazaku/casmi26-evidence-lab",
+     "title": "CASMI26 Evidence Lab",
+     "author": "Sargis Khachatryan",
+     "votes": 13,
+     "last_run": "2026-11-11 08:54:32.140000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer",
+     "title": "CASMI26 LB 0.487 | Peaks to Structures + Scorer",
+     "author": "alex chilton",
+     "votes": 222,
+     "last_run": "2026-11-10 10:01:53.933000",
+     "version": 0,
+     "title_score": 0.487
+    },
+    {
+     "ref": "zz3t3rn41/casmi26-peaks-to-structures-v2",
+     "title": "casmi26-peaks-to-structures-v2",
+     "author": "zz3t3rn41",
+     "votes": 123,
+     "last_run": "2026-11-11 11:47:48.267000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "ozertuu/casmi26-from-peaks-to-structures",
+     "title": "\ud83c\udfc6 CASMI26: From Peaks to Structures",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 63,
+     "last_run": "2026-11-12 17:58:28.183000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "evgendvorkin/spectra-to-structures-deep-eda-molecular-clues",
+     "title": "\ud83e\uddecSpectra to Structures Deep EDA & Molecular Clues",
+     "author": "\u0414\u0432\u043e\u0440\u043a\u0438\u043d \u0415\u0432\u0433\u0435\u043d\u0438\u0439 \u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440\u043e\u0432\u0438\u0447",
+     "votes": 12,
+     "last_run": "2026-11-12 17:56:13.797000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
+     "title": "\ud83d\udc51 [0.500+] CASMI26 Dual-Neural & Physical Isomer",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 10,
+     "last_run": "2026-11-12 17:58:47.863000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "guhongbin/casmi26-v589-alex0484-extlib",
+     "title": "casmi26 v589 alex0484 extlib",
+     "author": "Hongbin Gu",
+     "votes": 79,
+     "last_run": "2026-11-09 05:44:59.400000",
+     "version": 0,
+     "title_score": 0.484
+    },
+    {
+     "ref": "rogersjohnson/casmi26-zz3v2-1109",
+     "title": "casmi26 zz3v2 1109",
+     "author": "Rogers Johnson",
+     "votes": 36,
+     "last_run": "2026-11-09 11:08:35.240000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "guhongbin/casmi26-v591-massbank-only",
+     "title": "casmi26 v591 massbank only",
+     "author": "Hongbin Gu",
+     "votes": 16,
+     "last_run": "2026-11-10 00:51:58.893000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "guhongbin/casmi26-v593-kpeaks3",
+     "title": "casmi26 v593 kpeaks3",
+     "author": "Hongbin Gu",
+     "votes": 1,
+     "last_run": "2026-11-10 00:54:31.140000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "nursrijan/casmi26-e016-zenith-neural-physical-sota",
+     "title": "CASMI26 E016 Zenith Neural Physical SOTA",
+     "author": "Nur Srijan",
+     "votes": 0,
+     "last_run": "2026-11-10 12:37:52.117000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "wenbodai/casmi26-apex-0487-control",
+     "title": "CASMI26 apex 0487 control",
+     "author": "wenbodai",
+     "votes": 0,
+     "last_run": "2026-11-10 14:29:14.357000",
+     "version": 0,
+     "title_score": 0.487
+    },
+    {
+     "ref": "rogersjohnson/casmi26-e1-tau075",
+     "title": "casmi26 e1 tau075",
+     "author": "Rogers Johnson",
+     "votes": 0,
+     "last_run": "2026-11-10 14:36:49.107000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "rogersjohnson/casmi26-e2-k6",
+     "title": "casmi26 e2 k6",
+     "author": "Rogers Johnson",
+     "votes": 0,
+     "last_run": "2026-11-10 13:16:13.080000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "rogersjohnson/casmi26-e4-massfree28",
+     "title": "casmi26 e4 massfree28",
+     "author": "Rogers Johnson",
+     "votes": 0,
+     "last_run": "2026-11-10 13:52:38.350000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "rogersjohnson/casmi26-e3-libtau095",
+     "title": "casmi26 e3 libtau095",
+     "author": "Rogers Johnson",
+     "votes": 0,
+     "last_run": "2026-11-10 15:24:13.953000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "chyibo/enveda-casmi-0487-fork",
+     "title": "Enveda CASMI 0487 Fork",
+     "author": "chen yibo",
+     "votes": 1,
+     "last_run": "2026-11-10 16:37:33.790000",
+     "version": 0,
+     "title_score": 0.487
+    },
+    {
+     "ref": "gloriachen0816/casmi26-lb-0-487-peaks-to-structures-scorer",
+     "title": "CASMI26 LB 0.487 | Peaks to Structures + Scorer",
+     "author": "Siyuan Chen",
+     "votes": 7,
+     "last_run": "2026-11-10 17:54:10.480000",
+     "version": 0,
+     "title_score": 0.487
+    },
+    {
+     "ref": "wenbodai/casmi26-apex-0500-probe",
+     "title": "CASMI26 apex 0500 probe",
+     "author": "wenbodai",
+     "votes": 0,
+     "last_run": "2026-11-10 19:23:53.440000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "ndaedzomukhuba/enveda-0500plus",
+     "title": "enveda-0500plus",
+     "author": "NDAEDZO MUKHUBA",
+     "votes": 0,
+     "last_run": "2026-11-10 21:24:03.900000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "youyouwou/casmi26-v210v589",
+     "title": "casmi26-v210v589",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-11 01:10:16.420000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "adityaraj0612/casmi26-exp293-imperial-zenith-apex",
+     "title": "casmi26-exp293-imperial-zenith-apex",
+     "author": "ADITYA RAJ",
+     "votes": 0,
+     "last_run": "2026-11-11 03:10:58.237000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "xiangqizhang/casmi26-487-fork",
+     "title": "casmi26 487 fork",
+     "author": "xiangqi zhang",
+     "votes": 0,
+     "last_run": "2026-11-11 03:54:26.090000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v214v589dualmode",
+     "title": "casmi26-v214v589dualmode",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-11 07:12:23.953000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v221v589dual63",
+     "title": "casmi26-v221v589dual63",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-11 06:48:37.727000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v224v589msi",
+     "title": "casmi26-v224v589msi",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-11 07:09:43.537000",
+     "version": 0,
+     "title_score": null
+    }
+   ],
+   "vote_order_top30": [
+    {
+     "ref": "inversion/casmi-denovo-tutorial-notebook",
+     "title": "CASMI denovo tutorial notebook",
+     "author": "inversion",
+     "votes": 486,
+     "last_run": "2026-09-14 18:13:29.970000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "haideptry/enveda-casmi-2026-fast-spectral-cosine-baseline",
+     "title": "Enveda CASMI 2026 - Fast Spectral Cosine Baseline",
+     "author": "haideptry",
+     "votes": 289,
+     "last_run": "2026-09-17 02:16:42.693000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer",
+     "title": "CASMI26 LB 0.487 | Peaks to Structures + Scorer",
+     "author": "alex chilton",
+     "votes": 222,
+     "last_run": "2026-11-10 10:01:53.933000",
+     "version": 0,
+     "title_score": 0.487
+    },
+    {
+     "ref": "evgendvorkin/enveda-casmi-2026",
+     "title": "Enveda CASMI 2026",
+     "author": "\u0414\u0432\u043e\u0440\u043a\u0438\u043d \u0415\u0432\u0433\u0435\u043d\u0438\u0439 \u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440\u043e\u0432\u0438\u0447",
+     "votes": 214,
+     "last_run": "2026-10-23 14:02:57.717000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "dmitriigluzdov/casmi-26-the-data-behind-spectra-to-structures",
+     "title": "CASMI 26: The Data Behind Spectra to Structures",
+     "author": "Dmitrii Gluzdov",
+     "votes": 205,
+     "last_run": "2026-10-28 06:23:11.877000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "prvsiyan/analog-propagation-casmi-2026-baseline",
+     "title": "Analog Propagation - CASMI 2026 baseline",
+     "author": "prvsiyan",
+     "votes": 199,
+     "last_run": "2026-11-10 13:53:38.910000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "dmitriigluzdov/casmi-26-from-spectra-to-structures",
+     "title": "CASMI 26: From Spectra to Structures",
+     "author": "Dmitrii Gluzdov",
+     "votes": 178,
+     "last_run": "2026-10-21 14:37:15.207000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "flexonafft/casmi26-public-baseline-adaptation-experiments",
+     "title": "CASMI26: Public Baseline Adaptation & Experiments",
+     "author": "Igor Zharov",
+     "votes": 146,
+     "last_run": "2026-10-12 13:56:21.393000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "flexonafft/casmi26-closing-the-evidence-gap",
+     "title": "CASMI26: Closing the Evidence Gap",
+     "author": "Igor Zharov",
+     "votes": 143,
+     "last_run": "2026-11-01 16:24:33.410000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "canqiang/casmi26-e006-window-40-ice-fallback-true",
+     "title": "CASMI26 E006 Window 40 ICE Fallback True",
+     "author": "Xander",
+     "votes": 127,
+     "last_run": "2026-10-10 06:52:19.067000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "zz3t3rn41/casmi26-peaks-to-structures-v2",
+     "title": "casmi26-peaks-to-structures-v2",
+     "author": "zz3t3rn41",
+     "votes": 123,
+     "last_run": "2026-11-11 11:47:48.267000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "romantamrazov/casmi-2026-spectral-parallax",
+     "title": "CASMI 2026 | Spectral Parallax",
+     "author": "Roman Tamrazov",
+     "votes": 118,
+     "last_run": "2026-10-31 09:02:06.970000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "heliosli/happy-to-make-the-dataset-public-if-it-helps",
+     "title": "Happy to make the dataset public if it helps!\u2b50\u2b50\u2b50",
+     "author": "Heliosli",
+     "votes": 116,
+     "last_run": "2026-10-31 14:29:02.387000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "bobthebot369/enveda-casmi-2026-v18-sovereign-zenith",
+     "title": "Enveda CASMI 2026 V18 Sovereign Zenith",
+     "author": "BobtheBot369",
+     "votes": 107,
+     "last_run": "2026-10-05 22:49:47.723000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "romanrozen/0-482-casmi-from-peaks-to-structures",
+     "title": "[0.482] CASMI: From Peaks to Structures",
+     "author": "Roman Rozen",
+     "votes": 104,
+     "last_run": "2026-11-05 17:06:30.517000",
+     "version": 0,
+     "title_score": 0.482
+    },
+    {
+     "ref": "heliosli/casmi26-0-486",
+     "title": "casmi26-0.486",
+     "author": "Heliosli",
+     "votes": 103,
+     "last_run": "2026-11-09 02:31:45.367000",
+     "version": 0,
+     "title_score": 0.486
+    },
+    {
+     "ref": "kunaldesale2408/enveda-casmi-2026-mid",
+     "title": "Enveda CASMI 2026 - MID",
+     "author": "Kunal Desale",
+     "votes": 101,
+     "last_run": "2026-11-04 10:57:55.877000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "wangpenghua/casmi26-v29-fusion-pop-glmh",
+     "title": "casmi26 v29 fusion pop glmh",
+     "author": "wang penghua",
+     "votes": 93,
+     "last_run": "2026-10-02 16:25:08.273000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way",
+     "title": "LB 0.477 \u00b7 Two 0.472 Fixes, Merged the Right Way",
+     "author": "Akmal Xodarev (Busya PRIME)",
+     "votes": 92,
+     "last_run": "2026-10-29 06:05:32.040000",
+     "version": 0,
+     "title_score": 0.477
+    },
+    {
+     "ref": "rajrajak99/casmi26-apex-v180-sovereign-titan",
+     "title": "CASMI26 Apex v180 Sovereign Titan",
+     "author": "Raja Rajak",
+     "votes": 86,
+     "last_run": "2026-10-07 13:48:50.093000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "beraterolelk/0-336-sota-enveda-casmi26-analog-ranker",
+     "title": "\u26a1 [0.336+ SOTA] Enveda CASMI26 Analog Ranker",
+     "author": "Berat Erol \u00c7EL\u0130K",
+     "votes": 84,
+     "last_run": "2026-10-18 15:01:21.827000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "sanpier/pubchem-neural025-lb-0-466",
+     "title": "PubChem + Neural025 \u2014 LB 0.466 \ud83d\udd25 ",
+     "author": "Saner Turhaner",
+     "votes": 81,
+     "last_run": "2026-10-24 23:25:46.543000",
+     "version": 0,
+     "title_score": 0.466
+    },
+    {
+     "ref": "imranarif536/casmi26-v44-pairtail-locked-top1",
+     "title": "CASMI26 V44 PairTail Locked Top1",
+     "author": "Imran Arif",
+     "votes": 81,
+     "last_run": "2026-10-03 15:11:53.870000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "guhongbin/casmi26-v465-v15-pop015",
+     "title": "casmi26 v465 v15 pop015",
+     "author": "Hongbin Gu",
+     "votes": 80,
+     "last_run": "2026-10-18 17:41:15.890000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "guhongbin/casmi26-v589-alex0484-extlib",
+     "title": "casmi26 v589 alex0484 extlib",
+     "author": "Hongbin Gu",
+     "votes": 79,
+     "last_run": "2026-11-09 05:44:59.400000",
+     "version": 0,
+     "title_score": 0.484
+    },
+    {
+     "ref": "baidalinadilzhan/casmi26-midx-exact-dedup-fill-0-479",
+     "title": "casmi26 midx exact dedup fill [0.479]",
+     "author": "Baidalin Adilzhan [dsmlkz]",
+     "votes": 79,
+     "last_run": "2026-10-30 18:37:30.747000",
+     "version": 0,
+     "title_score": 0.479
+    },
+    {
+     "ref": "saddamaditya/forensics-lab-the-apex-dossier-lb-0-442-sota",
+     "title": "Forensics Lab: The Apex Dossier (LB 0.442+ SOTA)",
+     "author": "Maman Salto",
+     "votes": 73,
+     "last_run": "2026-10-16 02:30:38.753000",
+     "version": 0,
+     "title_score": 0.442
+    },
+    {
+     "ref": "ahmedberatozer/casmi26-v7c-e006-fraggap",
+     "title": "casmi26-v7c-e006-fraggap",
+     "author": "Ahmed Berat \u00d6zer",
+     "votes": 69,
+     "last_run": "2026-10-12 18:10:26.027000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "ozertuu/casmi26-from-peaks-to-structures",
+     "title": "\ud83c\udfc6 CASMI26: From Peaks to Structures",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 63,
+     "last_run": "2026-11-12 17:58:28.183000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "seyitkaangunes/casmi26-e006-pubchem-promo-rel-150-lb-0-446",
+     "title": "CASMI26 | E006 + PubChem Promo rel>150 | LB 0.446",
+     "author": "Seyit kaan Gunes",
+     "votes": 63,
+     "last_run": "2026-10-15 10:51:08.030000",
+     "version": 0,
+     "title_score": 0.446
+    }
+   ],
+   "recent_top20": [
+    {
+     "ref": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
+     "title": "\ud83d\udc51 [0.500+] CASMI26 Dual-Neural & Physical Isomer",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 10,
+     "last_run": "2026-11-12 17:58:47.863000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "ozertuu/casmi26-from-peaks-to-structures",
+     "title": "\ud83c\udfc6 CASMI26: From Peaks to Structures",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 63,
+     "last_run": "2026-11-12 17:58:28.183000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "evgendvorkin/spectra-to-structures-deep-eda-molecular-clues",
+     "title": "\ud83e\uddecSpectra to Structures Deep EDA & Molecular Clues",
+     "author": "\u0414\u0432\u043e\u0440\u043a\u0438\u043d \u0415\u0432\u0433\u0435\u043d\u0438\u0439 \u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440\u043e\u0432\u0438\u0447",
+     "votes": 12,
+     "last_run": "2026-11-12 17:56:13.797000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "adityaraj0612/casmi26-exp300-rr8-alpha-015",
+     "title": "casmi26 exp300 rr8 alpha 015",
+     "author": "ADITYA RAJ",
+     "votes": 0,
+     "last_run": "2026-11-12 17:48:56.193000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "xiangqizhang/casmi26-487",
+     "title": "casmi26 487",
+     "author": "xiangqi zhang",
+     "votes": 0,
+     "last_run": "2026-11-12 15:52:11.420000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "kingdamon/casmi26-wsp-dual-encoder-inference",
+     "title": "CASMI26 WSP Dual Encoder Inference",
+     "author": "King-damon",
+     "votes": 0,
+     "last_run": "2026-11-12 15:17:10.267000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "adityaraj0612/casmi26-exp299-specialist-apex",
+     "title": "casmi26 exp299 specialist apex",
+     "author": "ADITYA RAJ",
+     "votes": 0,
+     "last_run": "2026-11-12 15:15:01.620000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v228v589largebase",
+     "title": "casmi26-v228v589largebase",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-12 14:39:11.997000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v230v589b",
+     "title": "casmi26-v230v589b",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-12 14:39:00.527000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "takumuhata/casmi26-codex-sp487heon42",
+     "title": "casmi26-codex-sp487heon42",
+     "author": "Takumu Hata",
+     "votes": 0,
+     "last_run": "2026-11-12 13:48:42.557000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "takumuhata/casmi26-codex-sp487alex",
+     "title": "casmi26-codex-sp487alex",
+     "author": "Takumu Hata",
+     "votes": 0,
+     "last_run": "2026-11-12 13:47:18.707000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "pablodiegoo/enveda-casmi26-starter-notebook",
+     "title": "Enveda CASMI26 Starter Notebook",
+     "author": "Pablo Diego Pereira",
+     "votes": 40,
+     "last_run": "2026-11-12 13:21:24.383000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "k3rn3l/casmi26-v591-pop020",
+     "title": "casmi26 v591 pop020",
+     "author": "K3rn3l",
+     "votes": 0,
+     "last_run": "2026-11-12 13:14:09.997000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "bivelio/casmi26-glacier-provenance-public-research",
+     "title": "CASMI26 GLACIER Provenance Public Research",
+     "author": "Joan-Marc Fisa Gol",
+     "votes": 1,
+     "last_run": "2026-11-12 13:03:46.177000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "k3rn3l/casmi26-v590-massc2",
+     "title": "casmi26 v590 massc2",
+     "author": "K3rn3l",
+     "votes": 2,
+     "last_run": "2026-11-12 12:31:02.477000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "tamerlanomralinov/casmi26-own-b1r-full-20261112",
+     "title": "CASMI26 own B1r full 20261112",
+     "author": "Tamerlan Omralinov",
+     "votes": 0,
+     "last_run": "2026-11-12 12:23:17.320000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "wenbodai/casmi26-apex-fp-ranker",
+     "title": "CASMI26 apex fp ranker",
+     "author": "wenbodai",
+     "votes": 1,
+     "last_run": "2026-11-12 11:46:25.147000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "nguynhucng/casmi26-fork-c3formula-487",
+     "title": "casmi26 fork c3formula 487",
+     "author": "Nguy\u1ec5n H\u1eefu C\u00f4ng",
+     "votes": 0,
+     "last_run": "2026-11-12 11:28:56.253000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v212v589v8base",
+     "title": "casmi26-v212v589v8base",
+     "author": "youyouwou",
+     "votes": 0,
+     "last_run": "2026-11-12 11:11:54.447000",
+     "version": 0,
+     "title_score": null
+    },
+    {
+     "ref": "youyouwou/casmi26-v213v589ftbase",
+     "title": "casmi26-v213v589ftbase",
+     "author": "youyouwou",
+     "votes": 1,
+     "last_run": "2026-11-12 11:11:48.930000",
+     "version": 0,
+     "title_score": null
+    }
+   ],
+   "detail": [
+    {
+     "ref": "heliosli/casmi26-0-488",
+     "title": "casmi26-0.488",
+     "author": "Heliosli",
+     "votes": 52,
+     "last_run": "2026-11-03 21:48:25.650000",
+     "version": 0,
+     "title_score": 0.488,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "lucifer19/ionwraith-v11-evidence-guided-molecule-id",
+     "title": "\ud83d\udc08\u200d\u2b1b\ud83e\uddea IONWRAITH v11 | Evidence-Guided Molecule ID",
+     "author": "Adaptive Agent Systems",
+     "votes": 53,
+     "last_run": "2026-11-11 20:01:51.553000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "prvsiyan/analog-propagation-casmi-2026-baseline",
+     "title": "Analog Propagation - CASMI 2026 baseline",
+     "author": "prvsiyan",
+     "votes": 199,
+     "last_run": "2026-11-10 13:53:38.910000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "pablodiegoo/enveda-casmi26-starter-notebook",
+     "title": "Enveda CASMI26 Starter Notebook",
+     "author": "Pablo Diego Pereira",
+     "votes": 40,
+     "last_run": "2026-11-12 13:21:24.383000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "avazaku/casmi26-evidence-lab",
+     "title": "CASMI26 Evidence Lab",
+     "author": "Sargis Khachatryan",
+     "votes": 13,
+     "last_run": "2026-11-11 08:54:32.140000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer",
+     "title": "CASMI26 LB 0.487 | Peaks to Structures + Scorer",
+     "author": "alex chilton",
+     "votes": 222,
+     "last_run": "2026-11-10 10:01:53.933000",
+     "version": 0,
+     "title_score": 0.487,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "zz3t3rn41/casmi26-peaks-to-structures-v2",
+     "title": "casmi26-peaks-to-structures-v2",
+     "author": "zz3t3rn41",
+     "votes": 123,
+     "last_run": "2026-11-11 11:47:48.267000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "ozertuu/casmi26-from-peaks-to-structures",
+     "title": "\ud83c\udfc6 CASMI26: From Peaks to Structures",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 63,
+     "last_run": "2026-11-12 17:58:28.183000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "evgendvorkin/spectra-to-structures-deep-eda-molecular-clues",
+     "title": "\ud83e\uddecSpectra to Structures Deep EDA & Molecular Clues",
+     "author": "\u0414\u0432\u043e\u0440\u043a\u0438\u043d \u0415\u0432\u0433\u0435\u043d\u0438\u0439 \u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440\u043e\u0432\u0438\u0447",
+     "votes": 12,
+     "last_run": "2026-11-12 17:56:13.797000",
+     "version": 0,
+     "title_score": null,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    },
+    {
+     "ref": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
+     "title": "\ud83d\udc51 [0.500+] CASMI26 Dual-Neural & Physical Isomer",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 10,
+     "last_run": "2026-11-12 17:58:47.863000",
+     "version": 0,
+     "title_score": 0.5,
+     "datasets": [],
+     "kernels": [],
+     "models": [],
+     "competitions": [],
+     "gpu": false,
+     "internet": false,
+     "private": false,
+     "kernel_type": ""
+    }
+   ],
+   "title_claims_ge_500": [
+    {
+     "ref": "ozertuu/casmi26-0-500-sota-starter-notebook",
+     "title": "CASMI26 +0.500 SOTA \u00b7 Starter Notebook",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 1,
+     "last_run": "2026-11-04 19:19:49.287000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "ozertuu/casmi26-0-500-quad-neural-ensemble-extlib",
+     "title": "CASMI26 0.500+: Quad-Neural Ensemble + ExtLib",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 1,
+     "last_run": "2026-11-05 00:18:21.907000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "liuzewen123/casmi26-0500-quad-v1",
+     "title": "casmi26-0500-quad-v1",
+     "author": "liuzewen123",
+     "votes": 1,
+     "last_run": "2026-11-08 11:51:03.533000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "ndaedzomukhuba/enveda-apex-0500",
+     "title": "enveda-apex-0500",
+     "author": "NDAEDZO MUKHUBA",
+     "votes": 0,
+     "last_run": "2026-11-08 18:04:58.260000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "wenbodai/casmi26-apex-0500-probe",
+     "title": "CASMI26 apex 0500 probe",
+     "author": "wenbodai",
+     "votes": 0,
+     "last_run": "2026-11-10 19:23:53.440000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "ndaedzomukhuba/enveda-0500plus",
+     "title": "enveda-0500plus",
+     "author": "NDAEDZO MUKHUBA",
+     "votes": 0,
+     "last_run": "2026-11-10 21:24:03.900000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "guoz112/casmi26-zz-v50-dual-neural-isomer-fork-of-0-500",
+     "title": "CASMI26 zz v50 dual neural isomer (fork of 0.500)",
+     "author": "111",
+     "votes": 0,
+     "last_run": "2026-11-12 08:11:36.603000",
+     "version": 0,
+     "title_score": 0.5
+    },
+    {
+     "ref": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
+     "title": "\ud83d\udc51 [0.500+] CASMI26 Dual-Neural & Physical Isomer",
+     "author": "Ertu\u011frul \u00d6zer",
+     "votes": 10,
+     "last_run": "2026-11-12 17:58:47.863000",
+     "version": 0,
+     "title_score": 0.5
+    }
+   ],
+   "title_claims_ge_487_votes_ge_20": [
+    {
+     "ref": "heliosli/casmi26-0-488",
+     "title": "casmi26-0.488",
+     "author": "Heliosli",
+     "votes": 52,
+     "last_run": "2026-11-03 21:48:25.650000",
+     "version": 0,
+     "title_score": 0.488
+    },
+    {
+     "ref": "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer",
+     "title": "CASMI26 LB 0.487 | Peaks to Structures + Scorer",
+     "author": "alex chilton",
+     "votes": 222,
+     "last_run": "2026-11-10 10:01:53.933000",
+     "version": 0,
+     "title_score": 0.487
+    }
+   ]
+  }
+ }
+}
