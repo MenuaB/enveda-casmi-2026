@@ -180,7 +180,14 @@ print('EXP029 receipt', json.dumps(_receipt, indent=2, default=str)[:12000])
 '''
 
 
-def build(visible_csv: Path, out: Path, note: str, arm: str = "F0", docker: str = "original") -> dict:
+REHEARSAL_CELL = """# EXP029 T4 REHEARSAL ONLY (kernel exp029-f0-t4, never submitted; DECISIONS 6): the variable Kaggle sets on the hidden rerun, so the visible 400 molecules take the
+# full path exactly as the hidden rerun does (the guard and the source's IS_RERUN both read it). Every other cell is F0's, byte for byte.
+import os
+os.environ['KAGGLE_IS_COMPETITION_RERUN'] = '1'
+"""
+
+
+def build(visible_csv: Path, out: Path, note: str, arm: str = "F0", docker: str = "original", rehearsal: bool = False) -> dict:
     if A.digest(SRC_NB) != SRC_SHA:
         raise RuntimeError("pinned source notebook hash changed")
     source = json.loads(SRC_NB.read_text())
@@ -264,15 +271,17 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "F0", docker: str 
             out_cells.append(A.code_cell(A.wrap_cell(overlay_check_cell(expected))))
     out_cells.append(A.code_cell(A.wrap_cell(receipt_cell(arm))))
 
+    if rehearsal:
+        out_cells.insert(1, A.code_cell(REHEARSAL_CELL))
     nb = {k: v for k, v in source.items() if k != "cells"}
     nb["cells"] = out_cells
     folder = out / "kaggle"
     folder.mkdir(parents=True, exist_ok=True)
-    nb_path = folder / f"exp029_{slug}.ipynb"
+    nb_path = folder / (f"exp029_{slug}_t4.ipynb" if rehearsal else f"exp029_{slug}.ipynb")
     nb_path.write_text(json.dumps(nb, indent=1) + "\n")
     src_meta = json.loads(SRC_META.read_text())
     meta = json.loads((REPO / "experiments/exp024/manifests/kernel_metadata_template.json").read_text())
-    meta.update({"id": f"{OWNER}/exp029-{slug}", "title": f"EXP029 {arm}", "code_file": nb_path.name,
+    meta.update({"id": f"{OWNER}/exp029-{slug}" + ("-t4" if rehearsal else ""), "title": f"EXP029 {arm}" + (" T4 rehearsal" if rehearsal else ""), "code_file": nb_path.name,
                  "dataset_sources": [f"{OWNER}/{s}" for s in A.SNAPSHOT_SLUGS + NEW_SNAPSHOTS] + [f"{OWNER}/exp029-fixture-{slug}"]})
     if docker == "original":
         meta.update({"docker_image": src_meta["docker_image"], "docker_image_pinning_type": "original"})
@@ -285,7 +294,7 @@ def build(visible_csv: Path, out: Path, note: str, arm: str = "F0", docker: str 
               "fixture_manifest_sha256": fx_sha, "fixture_file_sha256": fx_manifest["files"][fixture_file]["sha256"], "fixture_dir": str(fixture_dir), "source_note": note,
               "dataset_sources": meta["dataset_sources"], "docker_image": meta.get("docker_image"), "expected_assets": len(rows), "expected_asset_bytes": sum(r[2] for r in rows),
               "overlay_expected": expected, "v80_sha256": V80_SHA, "cells": len(out_cells), "wrapped_cells": wrapped, "exec_fallback_cells": exec_fallback, "code_commit": commit,
-              "deviations": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"]}
+              "deviations": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"], "rehearsal_t4": rehearsal}
     (out / "package_record.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     return record
 
@@ -297,8 +306,9 @@ def main() -> None:
     ap.add_argument("--note", default="host sample_submission.csv as the placeholder fixture")
     ap.add_argument("--arm", default="F0")
     ap.add_argument("--docker", choices=("original", "default"), default="original")
+    ap.add_argument("--rehearsal-t4", action="store_true", help="F0 + one first cell setting the rerun variable (kernel exp029-f0-t4; DECISIONS 6)")
     a = ap.parse_args()
-    rec = build(a.visible_csv, a.out, a.note, a.arm, a.docker)
+    rec = build(a.visible_csv, a.out, a.note, a.arm, a.docker, a.rehearsal_t4)
     print(json.dumps({k: v for k, v in rec.items() if k != "dataset_sources"}, indent=2))
 
 

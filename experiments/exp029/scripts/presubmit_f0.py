@@ -105,6 +105,44 @@ def remote_files(api, slug: str) -> dict:
             return out
 
 
+def full_rehearsal(rec: dict, local_run: Path, t4_out: Path | None) -> None:
+    """DECISIONS 6: the full-path rehearsal of THIS notebook is either the local H100 run on the 48-slice (run_state.json + PSS sampler) or the Kaggle T4 rehearsal kernel
+    exp029-f0-t4 (F0 + one first cell setting the rerun variable) on the visible 400 molecules (its downloaded exp017_receipt.json). Checked at the submit gate."""
+    detail: dict = {}
+    r, kind = {}, None
+    st = json.loads((local_run / "run_state.json").read_text()) if (local_run / "run_state.json").is_file() else {}
+    if st.get("status") == "complete" and st.get("notebook_sha256") == rec["notebook_sha256"]:
+        r, kind = st.get("receipt") or {}, "local_h100"
+    elif t4_out and (t4_out / "exp017_receipt.json").is_file():
+        r, kind = json.loads((t4_out / "exp017_receipt.json").read_text()), "kaggle_t4"
+        t4rec = json.loads((D29 / "package/f0_t4/package_record.json").read_text())
+        nb_f0 = json.loads(Path(rec["notebook"]).read_text())["cells"]
+        nb_t4 = json.loads(Path(t4rec["notebook"]).read_text())["cells"]
+        same = len(nb_t4) == len(nb_f0) + 1 and nb_t4[0] == nb_f0[0] and nb_t4[2:] == nb_f0[1:] and "KAGGLE_IS_COMPETITION_RERUN" in "".join(nb_t4[1]["source"])
+        detail["t4_notebook_is_f0_plus_one_cell"] = same
+        if not same:
+            kind = None
+    ov = (r.get("overlay") or {})
+    nbr = r.get("neural_bundles") or {}
+    detail.update(kind=kind, receipt=r.get("status"), path=r.get("path"), overlay_audit=ov.get("audit"), overlay_counts={k: v for k, v in (ov.get("counts") or {}).items() if "file" not in k and "meta" not in k},
+                  neural_mode=nbr.get("mode"), ours_sha=nbr.get("ours_final_model_sha256"), elapsed_s=(r.get("runtime") or {}).get("elapsed_s"), molecules=(r.get("input") or {}).get("molecules"))
+    ok = (kind is not None and r.get("status") == "ok" and r.get("path") == "full" and (ov.get("audit") or {}).get("promoted", 0) > 0
+          and nbr.get("ours_final_model_sha256") == rec["v80_sha256"] and str(nbr.get("mode", "")).startswith("0.5*z"))
+    check("full-path rehearsal of THIS notebook: receipt ok, overlay promotions > 0, v80 z-average in use", ok, detail)
+    if kind == "local_h100":
+        rss = Path(str(local_run) + "_rss.csv")
+        peak = None
+        if rss.is_file():
+            import pandas as pd
+            tt = pd.read_csv(rss)
+            if len(tt) and {"pss_anon_gb", "pss_file_gb"} <= set(tt.columns):
+                peak = float((tt.pss_anon_gb + tt.pss_file_gb).max())
+        check("peak memory of the local run (anon + file PSS, process tree) under 29 GB", peak is not None and peak < 29, {"peak_gb": peak})
+    elif kind == "kaggle_t4":
+        el = detail.get("elapsed_s") or 1e9
+        check("T4 rehearsal completed on Kaggle's ~29 GB T4 and within the 8 h target on the visible 400 molecules", el < 8 * 3600, {"elapsed_s": el, "hours": round(el / 3600, 2)})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["push", "submit"])
@@ -114,6 +152,7 @@ def main() -> None:
     ap.add_argument("--slug", default=None)
     ap.add_argument("--version", type=int)
     ap.add_argument("--commit-out", type=Path, default=None, help="downloaded output of the kernel's commit run (exp017_receipt.json)")
+    ap.add_argument("--t4-out", type=Path, default=None, help="downloaded output of the T4 rehearsal kernel exp029-f0-t4 (DECISIONS 6)")
     a = ap.parse_args()
     from kaggle.api.kaggle_api_extended import KaggleApi
     api = KaggleApi()
@@ -168,27 +207,17 @@ def main() -> None:
     check(f"Kaggle file names and sizes = pinned rows, all {len(rec['dataset_sources'])} mounted datasets", not remote_bad, remote_bad)
 
     if a.stage == "push":
-        proof = json.loads((a.proof or OUT / f"fastpath_proof_{a.pkg}.json").read_text())
-        check("fast-path proof (4 scenarios) passed for this notebook", proof["all_ok"] and proof["notebook_sha256"] == rec["notebook_sha256"],
+        want_sha = rec["notebook_sha256"]
+        if rec.get("rehearsal_t4"):           # DECISIONS 6: the rehearsal kernel is F0 + one first cell; F0's proof applies to every other cell
+            f0 = json.loads((D29 / "package/f0/package_record.json").read_text())
+            c0 = json.loads(Path(f0["notebook"]).read_text())["cells"]
+            c1 = json.loads(nb.read_text())["cells"]
+            check("T4 rehearsal notebook = F0 + one first cell (the rerun variable)", len(c1) == len(c0) + 1 and c1[0] == c0[0] and c1[2:] == c0[1:]
+                  and "KAGGLE_IS_COMPETITION_RERUN" in "".join(c1[1]["source"]))
+            want_sha = f0["notebook_sha256"]
+        proof = json.loads((a.proof or OUT / "fastpath_proof_f0.json").read_text())
+        check("fast-path proof (4 scenarios) passed for this notebook (F0's for the T4 rehearsal)", proof["all_ok"] and proof["notebook_sha256"] == want_sha,
               {k: v.get("ok") for k, v in proof.get("scenarios", {}).items()})
-        rd = a.local_run
-        st = json.loads((rd / "run_state.json").read_text()) if (rd / "run_state.json").is_file() else {}
-        r = st.get("receipt") or {}
-        ov = (r.get("overlay") or {})
-        nbr = r.get("neural_bundles") or {}
-        detail = {"run": str(rd), "status": st.get("status"), "receipt": r.get("status"), "nb_sha": st.get("notebook_sha256"), "overlay_audit": ov.get("audit"), "overlay_counts": ov.get("counts"),
-                  "neural_mode": nbr.get("mode"), "ours_sha": nbr.get("ours_final_model_sha256"), "wall_s": st.get("wall_s")}
-        ok_run = (st.get("status") == "complete" and r.get("status") == "ok" and st.get("notebook_sha256") == rec["notebook_sha256"]
-                  and (ov.get("audit") or {}).get("promoted", 0) > 0 and nbr.get("ours_final_model_sha256") == rec["v80_sha256"] and nbr.get("mode", "").startswith("0.5*z"))
-        check("full local run of THIS notebook (48-slice): complete, receipt ok, overlay promotions > 0, v80 z-average in use", ok_run, detail)
-        rss = Path(str(rd) + "_rss.csv")
-        peak = None
-        if rss.is_file():
-            import pandas as pd
-            t = pd.read_csv(rss)
-            if len(t) and {"pss_anon_gb", "pss_file_gb"} <= set(t.columns):
-                peak = float((t.pss_anon_gb + t.pss_file_gb).max())
-        check("peak memory of the local run (anon + file PSS, process tree) under 29 GB", peak is not None and peak < 29, {"peak_gb": peak, "file": str(rss)})
         raw = json.loads(str(api.quota_view())) if hasattr(api, "quota_view") else {}
         gq = raw.get("gpuQuota", {})
         def secs(v):
@@ -216,6 +245,7 @@ def main() -> None:
         check("slug and version given", a.slug == rec["kernel"] and a.version is not None, {"slug": a.slug, "version": a.version})
         st = api.kernels_status(slug)
         check("kernel latest run COMPLETE", "COMPLETE" in str(st.status), str(st.status))
+        full_rehearsal(rec, a.local_run, a.t4_out)
         cr = json.loads((a.commit_out / "exp017_receipt.json").read_text()) if a.commit_out and (a.commit_out / "exp017_receipt.json").is_file() else {}
         check("commit-run receipt: fast path, status ok, forward smoke ok, all assets verified", cr.get("path") == "fast_commit" and cr.get("status") == "ok"
               and (cr.get("forward_smoke") or {}).get("status") == "ok" and (cr.get("assets") or {}).get("files") == rec["expected_assets"],
