@@ -160,8 +160,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=REPO / "experiments/exp029/manifests/extlib_upstream.json")
     ap.add_argument("--workers", type=int, default=int(os.environ.get("EXP029_WORKERS", 8)))
+    ap.add_argument("--cos", type=float, default=COS, help="attribution bar (default .95; a looser bar names the library of near matches)")
     ap.add_argument("--gnps", type=Path, default=GNPS, help="GNPS export (default: ALL_GNPS_NO_PROPOGATED.mgf; ALL_GNPS.mgf adds the propagated libraries)")
     a = ap.parse_args()
+    cos_bar = a.cos
     meta = pd.read_parquet(EXT / "ext_meta.parquet", columns=["precursor_mz", "ionization_mode", "adduct", "instrument_type"])
     mz_all = np.load(EXT / "ext_mz.npy", mmap_mode="r")
     in_all = np.load(EXT / "ext_in.npy", mmap_mode="r")
@@ -190,8 +192,8 @@ def main() -> None:
     best_cos = []
     for i in range(len(meta)):
         b = res.get(i, {})
-        hits = {s: v for s, v in b.items() if v[0] >= COS}
-        if "G" in b and b["G"][0] >= COS:
+        hits = {s: v for s, v in b.items() if v[0] >= cos_bar}
+        if "G" in b and b["G"][0] >= cos_bar:
             by_gnps_lib_any[b["G"][1]] += 1
         if not hits:
             family["unattributed"] += 1
@@ -208,13 +210,13 @@ def main() -> None:
             if "NIST" in str(v[1]).upper():
                 nist_rows[v[1]] += 1
     un = np.array(best_cos)
-    out = {"reference_sets": sizes, "gnps_mgf": str(a.gnps), "params": dict(top_peaks=TOP, peak_tol_da=TOL, precursor_tol_da=PTOL, cosine_min=COS, matched_min=KMIN),
+    out = {"reference_sets": sizes, "gnps_mgf": str(a.gnps), "params": dict(top_peaks=TOP, peak_tol_da=TOL, precursor_tol_da=PTOL, cosine_min=a.cos, matched_min=KMIN),
            "rows": len(meta), "upstream_family": dict(family.most_common()), "best_library": dict(by_lib.most_common(80)),
            "gnps_library_of_best_gnps_match": dict(by_gnps_lib_any.most_common(80)),
            "rows_matching_a_library_named_nist": dict(nist_rows), "gnps_libraries_in_reference_set": dict(gnps_libs.most_common()),
            "unattributed_best_cosine_quantiles": {q: float(np.quantile(un, q)) for q in (0.1, 0.5, 0.9)} if len(un) else {},
-           "unattributed_by_instrument": dict(Counter(meta.instrument_type.astype(str)[[i for i in range(len(meta)) if not {s: v for s, v in res.get(i, {}).items() if v[0] >= COS}]]).most_common(20)),
-           "unattributed_by_adduct": dict(Counter(meta.adduct.astype(str)[[i for i in range(len(meta)) if not {s: v for s, v in res.get(i, {}).items() if v[0] >= COS}]]).most_common(20))}
+           "unattributed_by_instrument": dict(Counter(meta.instrument_type.astype(str)[[i for i in range(len(meta)) if not {s: v for s, v in res.get(i, {}).items() if v[0] >= cos_bar}]]).most_common(20)),
+           "unattributed_by_adduct": dict(Counter(meta.adduct.astype(str)[[i for i in range(len(meta)) if not {s: v for s, v in res.get(i, {}).items() if v[0] >= cos_bar}]]).most_common(20))}
     a.out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     print(json.dumps({k: out[k] for k in ("reference_sets", "rows", "upstream_family", "rows_matching_a_library_named_nist")}, indent=1))
     print(json.dumps(out["best_library"], indent=0)[:3000])
