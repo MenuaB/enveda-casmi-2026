@@ -1,0 +1,81 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-11-13T03:33:18+00:00",
+ "created_epoch": 1794540798.0228353,
+ "slug": "menoobedrosian/exp029-c2",
+ "version": 1,
+ "source": "wenbodai/casmi26-apex-0500-probe",
+ "source_notebook_sha256": "7714a623f30a21a7e280458bff54508cd6c503dba96adca2266a122f7854fc6a",
+ "checks": [
+  {
+   "check": "copy byte-identical to the pulled source and to the record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "kernel metadata: our id, private, no internet, GPU T4, competition source",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "static leak audit of the source: 0 visible ids, 0 InChIKey literals, 0 SMILES literals, no big literal collections",
+   "ok": true,
+   "detail": {
+    "leak": {
+     "code": [
+      0,
+      0,
+      0
+     ],
+     "markdown": [
+      0,
+      0,
+      0
+     ],
+     "outputs": [
+      0,
+      0,
+      0
+     ]
+    },
+    "smiles": 0
+   }
+  },
+  {
+   "check": "every attached dataset / kernel source exists and is readable from our account",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "no blank (private) source dropped from the source's metadata",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "submissions today (1) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "EXP029 submissions so far (2) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "push receipt passed (< 72 h)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "version given",
+   "ok": true,
+   "detail": null
+  }
+ ]
+}

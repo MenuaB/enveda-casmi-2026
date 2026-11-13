@@ -99,6 +99,14 @@
      "elapsed_s": 12.8
     }
    }
-  }
+  },
+  "status": "COMPLETE",
+  "public_score": 0.487,
+  "complete_first_seen_utc": "2026-11-13T03:28:33Z",
+  "hidden_run_time_h": [
+   5.02,
+   5.1
+  ],
+  "score_receipt": "manifests/score_f0.json"
  }
 }
