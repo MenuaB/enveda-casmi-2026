@@ -15,3 +15,10 @@
   Next: F0's score (waiter on ref 58286255; hidden run about 4.5–5 h), then Rule F, then Part D.
 - 2026-11-13 03:30 UTC: **F0 = .487 public** (ref 58286255; = the source's .487, A0 +.010). Hidden run 5.02–5.10 h. **Rule F met ("reproduced"): F0 is the new base, A0 the fallback** (DECISIONS 9, `manifests/decision.json`). **Part D started:** the two claims are pushed verbatim (`exp029-c1` = ozertuu b0713ceb, the page's third version this experiment; `exp029-c2` = wenbodai 7714a623), and their fast commits are running. Next: submit each once its commit is COMPLETE (EXP029 submissions 2–3 of 5), then Rules D1 / D2.
 - 2026-11-13 03:33 UTC: both verbatim commits COMPLETE as the author's fast commit (C1 61 s, C2 92 s; 400-row placeholder, no traceback); submit gates all_ok; **submitted C1 ref 58293796, C2 ref 58293808** (EXP029 submissions 2–3 of 5, code b1edd57). Kaggle quota 11,754 / 21,600 s. Next: their scores (about 5 h), Rules D1 / D2, Part E.
+- 2026-11-13 08:10 UTC: **Part D done: neither ".500" claim reproduces.**
+  - C1 (ozertuu b0713ceb) **.465**; C2 (wenbodai 7714a623) **.487**. The D1 bar was .497; the hidden runs took 4.43–4.51 h and 4.51–4.59 h.
+  - Rule D2: F1 not built. **F0 (.487) stays the base**, A0 is the fallback and B0 the third.
+  - EXP029 used 3 of its 5 submissions (DECISIONS 11).
+  - **End survey** (DECISIONS 12): rank 1 .541, 15 teams ≥ .500, 761 ≥ .487. **Ours .487, rank 711 of 5,215.** No new or better-documented .500 claim.
+  - Host statements read through the API's forum endpoint (read-only): intermediates must be reproducible (11-04, 11-11), and one reproducible pick keeps a team in the prize review (11-04). This bears on F0's two generator-less libraries; the pick is the user's.
+  - Next: the Part E documents.

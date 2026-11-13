@@ -6,14 +6,18 @@
   "ref": 58286255,
   "submitted_utc": "2026-11-12T22:22:12Z",
   "complete_first_seen_utc": "2026-11-13T03:28:33Z",
-  "hidden_run_time_h": {"lower": 5.02, "upper": 5.10, "note": "submission to first poll seen COMPLETE (5-min polls), includes queueing; A0 4.5 h"},
+  "hidden_run_time_h": {
+   "lower": 5.02,
+   "upper": 5.1,
+   "note": "submission to first poll seen COMPLETE (5-min polls), includes queueing; A0 4.5 h"
+  },
   "notebook_sha256": "24998e46a3d10fa5d6411a300dea435fc082f5195e94ff7a543346c5a3e652b9",
   "code_commit": "a79b57b",
-  "delta_vs_A0": 0.010,
+  "delta_vs_A0": 0.01,
   "delta_vs_source": 0.0
  },
  "rule_F": {
-  "threshold_base": 0.480,
+  "threshold_base": 0.48,
   "reproduced_at": 0.484,
   "F0_public": 0.487,
   "met": true,
@@ -28,5 +32,53 @@
  "new_base": "F0",
  "fallback": "A0",
  "third": "B0",
- "mirror_w2": "retired as the aggressive candidate (a base >= .480 exists)"
+ "mirror_w2": "retired as the aggressive candidate (a base >= .480 exists)",
+ "claims": {
+  "C1": {
+   "source": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
+   "version_sha256_prefix": "b0713ceb",
+   "kernel": "menoobedrosian/exp029-c1 v1",
+   "page_states": 0.5,
+   "page_basis": "title / Target: 0.500+ (no submission number)",
+   "ours_public": 0.465,
+   "ref": 58293796,
+   "hidden_run_time_h": [
+    4.43,
+    4.51
+   ],
+   "D1_verified": false,
+   "vs_F0": -0.022,
+   "ci046": "page claim not reproduced (ours .465)"
+  },
+  "C2": {
+   "source": "wenbodai/casmi26-apex-0500-probe",
+   "version_sha256_prefix": "7714a623",
+   "kernel": "menoobedrosian/exp029-c2 v1",
+   "page_states": 0.5,
+   "page_basis": "title (no submission number)",
+   "ours_public": 0.487,
+   "ref": 58293808,
+   "hidden_run_time_h": [
+    4.51,
+    4.59
+   ],
+   "D1_verified": false,
+   "vs_F0": 0.0,
+   "ci046": "page claim not reproduced (ours .487)"
+  },
+  "code_commit": "b1edd57"
+ },
+ "rule_D": {
+  "D1_bar": 0.497,
+  "verified": [],
+  "D2_F1_built": false,
+  "reading": "neither claim reproduces; F1 not built; F0 stays the base",
+  "decisions": 11
+ },
+ "rule_F1": "not applicable (no F1)",
+ "aggressive": "none (no F1)",
+ "submissions_used": {
+  "exp029": 3,
+  "allowed": 5
+ }
 }

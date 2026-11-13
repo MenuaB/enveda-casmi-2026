@@ -149,3 +149,55 @@ Every rule of `PLAN.md` applied here, in order, before the score it concerns.
     - **Bars (base F0 .487).**
       - D1: verified if ours ≥ .497.
       - D2: F1 if a verified claim is ≥ .495. In practice D1 decides: a claim verified at ≥ .497 also clears .495.
+
+## 2026-11-13 — Rules D1 / D2 applied (the claims' scores read)
+
+11. **2026-11-13 08:09 UTC: neither ".500" claim reproduces. C1 = .465, C2 = .487 (bar .497). No claim is verified, F1 is not built, and F0 stays the base.**
+    - **Receipts before the scores.**
+      - Commit runs: the author's fast commit; COMPLETE (C1 61 s, C2 92 s); 400-row placeholder; no traceback.
+      - Submit gates all_ok (`presubmit_submit_exp029-c1.json`, `-c2.json`).
+      - Both submissions COMPLETE with no error description (`manifests/score_c1.json`, `score_c2.json`).
+
+      | Claim (version copied) | Page states | Ours, public | Rule D1 (≥ .497) | vs base F0 .487 | Hidden run |
+      |---|---:|---:|---|---:|---|
+      | C1 `ozertuu/0-500-casmi26-dual-neural-physical-isomer` (b0713ceb, "Cycle #9") | .500 (title, "Target: 0.500+") | **.465** (ref 58293796) | not verified | −.022 | 4.43–4.51 h |
+      | C2 `wenbodai/casmi26-apex-0500-probe` (7714a623) | .500 (title) | **.487** (ref 58293808) | not verified | .000 | 4.51–4.59 h |
+
+      Hidden run = from the submission to the first 5-minute poll that saw it COMPLETE, queueing included (F0 5.02–5.10 h, A0 4.5 h).
+    - **Rule D1:** each is recorded as "page claim not reproduced (ours X)" in CI-046, and nothing else happens.
+    - **Rule D2:** no verified claim exists, so F1 is not built. The two EXP029 submissions held for a repair and F1 are not used: 3 of 5 spent.
+    - **What the copies differ in (code-cell diff against the .487 source, read as data, not an ablation: `scripts/diff_claims.py`, output `CASMI_Experiment_029/verbatim/exp029-c{1,2}/code_diff_vs_source.txt`).**
+      - **C1:** 208 code lines added and 137 removed. It sets `V8 = 'BOTH'` (the source uses `'MASS'`), `RR8_ALPHA` .20 (source 1.0), a new `NP_PROMO_MARGIN` .040, and loads its private neural model alone in place of the source's public-plus-ours z-average.
+      - **C2:** 58 lines added and 37 removed. It sets `V8 = 'BOTH'`, `RR8_ALPHA` .25 and `NP_PROMO_MARGIN` .048, accepts any attached second model bundle, adds a "library leader promotion" block, and mounts `qwertykeypadapple/casmi26-lotus-candidates`.
+      - Which change cost C1 .022 is not separable (PLAN §8: no ablations). C2's changes leave the public reading at the source's .487.
+    - **C1's page has moved on again.** The end survey shows a run at 07:29 UTC (after our copy). The reading applies to b0713ceb only. The page still states .500 only as a target.
+
+## 2026-11-13 — Part E: end survey (no score depends on it)
+
+12. **End survey (`survey_frontier.py --tag end`, 08:10 UTC, leaderboard CSV zip sha256 5fc98153...; `manifests/frontier_survey.json` "end"; claim texts re-pulled to `manifests/pulled_sources_end.json`, start copies kept in `sources/_start_20261112/`; forum read through the API to `CASMI_Experiment_029/survey/forum_end.json`, read-only, `scripts/read_forum.py`).**
+    - **Leaderboard.** Unchanged at the top: rank 1 .541, rank 5 .510, rank 10 .503. Ranks 20 / 50 / 100 rose by .001 (.498 / .491 / .488).
+      - Counts: 5,215 teams; 15 ≥ .500; 64 ≥ .490; 761 ≥ .487; 1,446 > .477.
+      - **Ours: .487, rank 711** (the F0 / C2 tie block; rank 1,400 at .478 at the start).
+    - **Notebooks.** 591 listed. The same eight title-claim ≥ .500; none is new, and none has ≥ 20 votes except C1 (10 votes).
+      - Re-pulled texts give no submission number with a .500+ score. The highest numbers are .513 in ozertuu's quad-ensemble text (the leaderboard top at some date, not a score of the notebook) and .500 in mohitnehete2005's v4 title (a target). The cited ids remain the lineage's 57713785–57722897 (≤ .480).
+      - **DECISIONS 1's replacement clause does not fire.** PLAN §4 allows two claims; both are spent.
+      - Two high-vote notebooks re-ran today (zz3t3rn41 peaks-to-structures-v2, 123 votes; ozertuu from-peaks-to-structures, 67 votes, "Cycle #10", stating "Public Leaderboard: 0.487"). Neither states more than .487.
+    - **Host statements on eligibility.** PLAN §5 rule 4 asks for any new host statement found during the survey.
+      - Source: the API's forum endpoint (read-only). It does not expose authors, so a statement counts as the host's when it is an answer, addressed by name to David / Marie, that rules in the first person plural. The earlier record (`docs/FINAL_CANDIDATES.md`, read on 2026-10-30 through a mirror) is extended:
+
+      | Date (UTC) | Thread | Statement (short quote or paraphrase) |
+      |---|---|---|
+      | 10-30, addendum dated 11-04 | 753662 | "Intermediates also need to be reproducible. All solutions need to be fully provenanced to their data." |
+      | 11-04 | 753662 | Public weights may be loaded if the code and data that produced them are available. |
+      | 11-04 | 748065 | Asked whether a team with only one reproducible pick of its two is still considered for a prize on that pick: "I believe so, unless kaggles rules say otherwise". Retraining every weight with another participant's MIT inference code: "Yes". |
+      | 11-05 | 754610 | Official DreaMS checkpoints are fine. A final submission must be reproducible end to end: "Yes". They reserve the right to disqualify. |
+      | 11-10 / 11-11 | 756064 | COCONUT, ChEBI, LIPID MAPS and NPAtlas are allowed; non-commercial licences are permitted; test.parquet is a placeholder, and the hidden test is "roughly similar size". |
+      | 11-11 | 753662, 756893 | Intermediate data and models must be reproducible; a solution whose artifacts cannot be reproduced "is open to being disqualified". Use others' intermediate artifacts at your own risk. |
+      | 11-11 | 757307 | "MassSpecGym and MIST models are fine". |
+
+    - **What this does to the picks (recommendation only).**
+      - The clean-second-pick trigger is unchanged (PLAN §5 rule 4). The host has not said that every entry is checked, and no unique stage of ours is at ≥ .49.
+      - The 748065 answer supports the trigger's premise: one compliant pick keeps a team in the prize review.
+      - F0 adds two more intermediate datasets with no published generator: extlib (takumuhata, no description; 98.8% of rows attributed to GNPS / MassBank / MoNA at cosine .85 by our audit, but no build code) and the MassBank-harmonized table (samartalwar). Under the 11-11 statements these raise F0's prize-review risk above A0's. Both are already flagged in DECISIONS 3 and 7.
+      - The v80 scorer is a public kernel's own training run on train.parquet; its code is the kernel itself.
+      - None of this changes the leaderboard reading. Under the host's statements it bears only on prize eligibility; the pick is the user's.

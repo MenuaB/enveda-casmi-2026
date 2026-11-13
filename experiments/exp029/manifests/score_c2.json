@@ -1,0 +1,12 @@
+{
+ "ref": 58293808,
+ "label": "EXP029-C2",
+ "status": "COMPLETE",
+ "public_score": "0.487",
+ "private_score": null,
+ "submitted_utc": "2026-11-13T03:33:20.630Z",
+ "first_seen_done_utc": "2026-11-13T08:08:58+00:00",
+ "poll_min": 5,
+ "description": "EXP029 Part D verbatim copy of wenbodai/casmi26-apex-0500-probe (measurement, never a candidate); code b1edd57",
+ "error_description": null
+}

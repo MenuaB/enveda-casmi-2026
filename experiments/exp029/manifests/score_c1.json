@@ -1,0 +1,12 @@
+{
+ "ref": 58293796,
+ "label": "EXP029-C1",
+ "status": "COMPLETE",
+ "public_score": "0.465",
+ "private_score": null,
+ "submitted_utc": "2026-11-13T03:33:07.190Z",
+ "first_seen_done_utc": "2026-11-13T08:03:57+00:00",
+ "poll_min": 5,
+ "description": "EXP029 Part D verbatim copy of ozertuu/0-500-casmi26-dual-neural-physical-isomer (measurement, never a candidate); code b1edd57",
+ "error_description": null
+}
