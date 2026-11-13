@@ -1,0 +1,12 @@
+{
+ "ref": 58286255,
+ "label": "F0",
+ "status": "COMPLETE",
+ "public_score": "0.487",
+ "private_score": null,
+ "submitted_utc": "2026-11-12T22:22:12.277Z",
+ "first_seen_done_utc": "2026-11-13T03:28:33+00:00",
+ "poll_min": 5.0,
+ "description": "EXP029 F0 v1: alexchilton .487 chain on A0 packaging (D1-D9), notebook 24998e46, code a79b57b",
+ "error_description": null
+}

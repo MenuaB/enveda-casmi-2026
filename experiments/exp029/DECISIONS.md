@@ -120,3 +120,17 @@ Every rule of `PLAN.md` applied here, in order, before the score it concerns.
      The local-H100 kind keeps "promotions > 0" as written.
    - **Hidden-run check.** No mounted dataset carries a `test.parquet` (0 of the 633 pinned assets; the fixture holds only `fixture_F0.csv` and its manifest). On the hidden rerun the overlay's glob therefore reads the competition's own test.
    - **Second gate repair.** "Build code unchanged since the build commit" covered all of `scripts/`. Only `extlib_upstream.py`, an audit script, changed after ca1cbfc (DECISIONS 7). The check now covers the files that produce the notebook (`build_f0.py`, `build_a0.py`, `fastpath.py`); the notebook sha check is unchanged.
+
+## 2026-11-13 — Rule F applied (F0's score read)
+
+9. **2026-11-13 03:30 UTC: F0 = .487 public. Rule F met ("reproduced"), so F0 is the new base, with A0 (.477) as the fallback.**
+   - **Receipts before the score.**
+     - Commit-run receipt: fast path, status ok, 633 assets, smoke ok.
+     - Kernel status: COMPLETE. Submit gate 21/21.
+     - The hidden rerun shows no error description.
+   - **Hidden runtime.** Submitted 22:22:12 UTC (ref 58286255); first seen COMPLETE at 03:28:33 UTC with 5-minute polls. That gives **5.02–5.10 h** including queueing (A0 4.5 h; limit 8 h, target ≤ 8 h).
+   - **Score.** Public **.487**, equal to the source's page score (.487) and +.010 over A0. Rule F: ≥ .480 is adopted; ≥ .484 is "reproduced". No repair was used. `manifests/decision.json`.
+   - **What the score does and does not show.** The overlay cannot be tied to the gain. It matched nothing on the visible test (DECISIONS 8), and no ablation is allowed (PLAN §4).
+   - **Part D bars with base F0 (.487).**
+     - Rule D1: a claim is verified if ours ≥ claim − .003 (.497 for a .500 claim).
+     - Rule D2: F1 is built only if a verified claim is ≥ .495.
