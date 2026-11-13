@@ -1,8 +1,8 @@
 {
  "stage": "push",
  "all_ok": true,
- "created_utc": "2026-11-12T22:25:24+00:00",
- "created_epoch": 1794522324.8467329,
+ "created_utc": "2026-11-13T03:30:41+00:00",
+ "created_epoch": 1794540641.7050111,
  "slug": "menoobedrosian/exp029-c2",
  "version": null,
  "source": "wenbodai/casmi26-apex-0500-probe",
@@ -53,7 +53,7 @@
    "detail": 0
   },
   {
-   "check": "submissions today (1) < 5",
+   "check": "submissions today (0) < 5",
    "ok": true,
    "detail": null
   },
@@ -63,15 +63,17 @@
    "detail": null
   },
   {
-   "check": "Kaggle GPU sessions running or queued (0) < 2",
+   "check": "Kaggle GPU sessions running or queued (1) < 2",
    "ok": true,
-   "detail": {}
+   "detail": {
+    "menoobedrosian/exp029-c1": "KernelWorkerStatus.RUNNING"
+   }
   },
   {
    "check": "GPU quota: used + 1 h < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 11601.155,
+    "used_s": 11618.881263,
     "allowed_s": 21600.0
    }
   }

@@ -1,12 +1,12 @@
 {
  "stage": "push",
  "all_ok": true,
- "created_utc": "2026-11-12T22:25:05+00:00",
- "created_epoch": 1794522305.0938017,
+ "created_utc": "2026-11-13T03:30:18+00:00",
+ "created_epoch": 1794540618.1204789,
  "slug": "menoobedrosian/exp029-c1",
  "version": null,
  "source": "ozertuu/0-500-casmi26-dual-neural-physical-isomer",
- "source_notebook_sha256": "722a5b61c90544bdef45b254f983befa2c78879b730ceb0b518f5b5dae11e40c",
+ "source_notebook_sha256": "b0713cebd279886ac0f1cdc5c293102341959f6d1bfa8e5c6709b692f2d33f34",
  "checks": [
   {
    "check": "copy byte-identical to the pulled source and to the record",
@@ -53,7 +53,7 @@
    "detail": 0
   },
   {
-   "check": "submissions today (1) < 5",
+   "check": "submissions today (0) < 5",
    "ok": true,
    "detail": null
   },

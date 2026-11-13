@@ -134,3 +134,18 @@ Every rule of `PLAN.md` applied here, in order, before the score it concerns.
    - **Part D bars with base F0 (.487).**
      - Rule D1: a claim is verified if ours ≥ claim − .003 (.497 for a .500 claim).
      - Rule D2: F1 is built only if a verified claim is ≥ .495.
+
+## 2026-11-13 — Part D: verbatim copies of the two ".500" claims (measurements, never candidates)
+
+10. **2026-11-13 03:31 UTC: both claims pushed verbatim.**
+    - **The claims and the versions pushed.**
+      - **C1** `ozertuu/0-500-casmi26-dual-neural-physical-isomer`. The page changed twice during EXP029 (sha 148c7114 at Part A, 722a5b61 at 22:45 UTC, **b0713ceb** pushed now). The pushed version's header reads "Continuous Optimization Cycle #9 · 2026-11-13 02:01 UTC", "Target: 0.500+ MRR@25", "Verified Baseline: 0.487". It sets `V8 = 'BOTH'` (mass prior plus the learned RR8 reranker).
+      - **C2** `wenbodai/casmi26-apex-0500-probe`, **7714a623**, unchanged since Part A. It also mounts `qwertykeypadapple/casmi26-lotus-candidates`.
+      - Neither page gives a submission id with a .500 score. The claim value is .500 by rule (DECISIONS 1).
+    - **Method (PLAN §4).** Each notebook is copied byte for byte into `menoobedrosian/exp029-c1` and `menoobedrosian/exp029-c2`. Both keep the author's inputs as attached and the author's docker image ("original" pinning), and run on a private GPU T4 with internet off.
+      - The author's commit mode is a fast commit when the visible test signature matches, so each commit costs minutes of quota.
+      - Push gates passed (9/9 each): byte-identical, static leak audit 0 / 0 / 0, every source readable, sessions 0 → 1, quota 11,601 → 11,621 s of 21,600.
+      - Submissions follow through `presubmit_verbatim.py submit` once each commit is COMPLETE: EXP029 submissions 2 and 3 of 5.
+    - **Bars (base F0 .487).**
+      - D1: verified if ours ≥ .497.
+      - D2: F1 if a verified claim is ≥ .495. In practice D1 decides: a claim verified at ≥ .497 also clears .495.
