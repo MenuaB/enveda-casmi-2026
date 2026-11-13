@@ -1240,3 +1240,56 @@ Source: our own runs (`experiments/exp028/`: `manifests/a6a.json`, `peak_overlap
 - **Cost on a Kaggle T4.** 27.1 s per (spectrum, formula hypothesis) run at the released sampling settings (n_required 10, max_attempts 100, batch 16): 132 s per molecule, 14.7 h for ~400 molecules; the decoder is fp32-only (`DLM.forward` overrides any outer autocast; forcing fp16 gives non-finite logits) and is compute-bound at ~91 ms per step; an H100 is only about 2x faster (12 s per run). Any de novo stage inside A0's 9 h limit needs about 50 attempts, one hypothesis and two spectra per molecule.
 - **Spectra in train.parquet under another structure.** 80 training rows are the same spectrum (peak lists equal to float32 rounding) as spectra of our evaluation sets but carry a different structure label; 68 are spectra of EXP027's ABS molecules (40 of 97 molecules): for example a `[M+NH4]+` spectrum of C18H26N2O2 appears in train.parquet as the `[M+H]+` spectrum of C18H29N3O2 (the same precursor mass under another adduct reading). A library search built from train.parquet therefore ranks the other structure first at similarity ~1.0; exact-equality peak checks miss the rows, a rounded scale-free signature finds them. Implication: for hidden spectra of this kind a spectral-library match can be a confident wrong answer.
 - **Not established:** whether a spectrum-conditioned generator trained on our spectra reaches absent hidden-like molecules (G1 was never evaluated: the sanity gate failed first). EXP023's edit-based figure (about one to two public molecules) remains the only measured de novo number.
+
+## CI-046 — the .487 public chain reproduces exactly on our packaging; the ".500" page claims are targets and do not reproduce verbatim (EXP029, 2026-11-13)
+
+Source: our own Kaggle submissions and API readings, 2026-11-12 to 11-13 (`experiments/exp029/`: `manifests/{frontier_survey,pulled_sources,pulled_sources_end,source_audit,library_audit,extlib_upstream_allgnps_cos85,decision,result,score_f0,score_c1,score_c2}.json`, `DECISIONS.md` 1–12; ledger `CASMI_Experiment_029/ledger.jsonl`; forum readings `CASMI_Experiment_029/survey/forum_end.json`).
+Evidence strength:
+- high for the three public scores (exact readings, ±.0005);
+- high for the audit counts;
+- moderate for the host statements: they were read through the API, which does not expose authors, and are attributed by content.
+
+**Leaderboard (Kaggle API CSV).**
+
+| | 2026-11-12 18:13 UTC | 2026-11-13 08:10 UTC |
+|---|---|---|
+| Teams | 5,190 | 5,215 |
+| Rank 1 / 5 / 10 / 20 / 50 / 100 / 1,000 | .541 / .510 / .503 / .497 / .490 / .487 / .481 | .541 / .510 / .503 / .498 / .491 / .488 / .481 |
+| Teams ≥ .500 / ≥ .487 | 14 / 709 | 15 / 761 |
+
+- The API exposes no notebook score, and notebook pages render only through JavaScript, so every notebook score here is the notebook's own statement.
+
+**The .487 chain.** `alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer` (226 votes; its text cites submission 58185447 = .487) is guhongbin's v589 code. It runs busyaprime's .477 frozen pipeline byte for byte, then:
+- a timsTOF mass prior;
+- a final layer (documentation-prior weights at ranks 2–25);
+- ozertuu's external-library rank-1 overlay over `takumuhata/casmi26-extlib` (200,724 spectra) and samartalwar's MassBank-harmonized table (124,160 after its filters);
+- popwenman's v80 scorer, averaged with the public neural bundle by z-score.
+
+On our packaging (633 pinned assets, fail closed) it scores **.487** (submission 58286255), the same as the page. The hidden run took 5.02–5.10 h on a T4.
+- The overlay matches **0 of the 400 visible molecules**, in the source's own commit run too: its effect on the hidden set cannot be read from the visible test.
+- The +.010 over the .477 chain is not split between the four layers.
+
+**The ".500" claims.** Eight notebooks state ≥ .500 in the title; none has ≥ 20 votes, and none cites a submission with a .500+ score. The ids they cite are the lineage's 57713785–57722897, all ≤ .480. The two run verbatim (the author's commit mode, inputs as attached):
+- `ozertuu/0-500-casmi26-dual-neural-physical-isomer` (version b0713ceb, "Continuous Optimization Cycle #9", "Target: 0.500+"): **page claim not reproduced (ours .465)**.
+  - Against the .487 code it sets `V8 = 'BOTH'` (learned RR8 isomer reranker on, weight .20) and replaces the two-model neural z-average with its private model.
+- `wenbodai/casmi26-apex-0500-probe` (7714a623): **page claim not reproduced (ours .487)**.
+  - It sets `V8 = 'BOTH'` (RR8 weight .25), adds a library-leader promotion and a LOTUS candidate mount.
+
+Implication: treat "0.500" in this lineage's titles as a target. The best verified public notebook score is .487 (as of 2026-11-13).
+
+**Library provenance (for anyone using extlib).** Against GNPS's full export (ALL_GNPS, 2.0 M spectra, propagated and synthesis libraries included), at cosine ≥ .85:
+- 98.8% of extlib's rows match a public library: GNPS 196,395 (MULTIPLEX-SYNTHESIS-LIBRARY 187,519 = 93.4%), MassBank 1,526, MoNA 375.
+- 2,428 rows (1.2%) are unattributed.
+- 258 rows match GNPS-NIST14-MATCHES (GNPS contributions annotated by NIST matching). No row matches any other NIST-named library.
+- Against the no-propagated export at cosine .95, 98.4% looked "unattributable"; that was an artefact of the export.
+- The dataset ships no build code.
+
+MassBank-harmonized: CC-BY-NC-SA-4.0, 41,188 non-commercial records, 0 NIST rows.
+
+**Host statements on eligibility since 2026-10-30** (forum API, read-only). In thread 753662 the host added on 11-04: "Intermediates also need to be reproducible. All solutions need to be fully provenanced to their data." Later answers say:
+- public weights may be loaded if the code and data that produced them are available (11-04);
+- a team with only one reproducible pick of two is still considered on it ("I believe so", 748065, 11-04);
+- a final submission must be reproducible end to end (754610, 11-05);
+- COCONUT / ChEBI / LIPID MAPS / NPAtlas are allowed, non-commercial licences are permitted, and the hidden test is roughly the visible size (756064, 11-10 / 11-11);
+- solutions that load intermediates they cannot reproduce "are not reproducible" (756893, 11-11);
+- MassSpecGym and MIST models are fine (757307, 11-11).

@@ -22,3 +22,9 @@
   - **End survey** (DECISIONS 12): rank 1 .541, 15 teams ≥ .500, 761 ≥ .487. **Ours .487, rank 711 of 5,215.** No new or better-documented .500 claim.
   - Host statements read through the API's forum endpoint (read-only): intermediates must be reproducible (11-04, 11-11), and one reproducible pick keeps a team in the prize review (11-04). This bears on F0's two generator-less libraries; the pick is the user's.
   - Next: the Part E documents.
+- 2026-11-13 08:45 UTC: **Part E done; EXP029 complete.** Written:
+  - `reports/SHORT_REPORT.md`, `manifests/result.json`;
+  - the `docs/FINAL_CANDIDATES.md` addendum (robust F0 .487, fallback A0 .477, third B0 .463, MIRROR-W2 retired, aggressive none, clean-second-pick trigger unchanged);
+  - the `docs/STATUS.md` top entry, `docs/COMMUNITY_INSIGHTS.md` CI-046, and the `EXPERIMENTS.md` row.
+
+  Nothing is running: no Kaggle session, no Slurm job. Open for the user: final picks, the clean-second-pick trigger, Kaggle account verification, and the Dec 7 team merge.

@@ -1,3 +1,46 @@
+# Final candidates after EXP029 (addendum, 2026-11-13; replaces the 2026-11-12 addendum)
+
+**The base moves to .487.**
+- **F0** (`menoobedrosian/exp029-f0` v1, submission 58286255) reproduces alexchilton's .487 chain on A0's packaging and scores **public .487**: the same as the source, +.010 over A0.
+- Rule F ("reproduced", ≥ .484) makes F0 the base, with A0 as fallback and B0 third.
+- Both ".500" page claims were run verbatim (measurements, never candidates) and **neither reproduces**: ozertuu .465, wenbodai .487, against a bar of .497. F1 does not exist.
+- End survey (2026-11-13 08:10 UTC): ours .487 is **rank 711 of 5,215**. Rank 1 is .541, 15 teams are ≥ .500 and 761 are ≥ .487.
+- I do not select; the choice is the user's. Report: [SHORT_REPORT](../experiments/exp029/reports/SHORT_REPORT.md); decisions: [DECISIONS](../experiments/exp029/DECISIONS.md) 9–12; result: [result.json](../experiments/exp029/manifests/result.json).
+
+| Item | Kernel / submission | Public | Role |
+|---|---|---:|---|
+| **F0** (alexchilton's .487 notebook on A0's packaging: A0's frozen pipeline + extlib / MassBank-harmonized rank-1 overlay + popwenman's v80 scorer + timsTOF mass prior + final layer) | `exp029-f0` v1 / 58286255 | **.487** | **robust pick by score**; hidden run 5.02–5.10 h |
+| **A0** (busyaprime .477 notebook, packaging-only deviations) | `exp025-a0` v2 / 57773927 | .477 | **fallback**; F0's assets minus the two libraries and v80 |
+| B0 (ahmedberatozer v22 reproduction) | `exp024-b0` v1 / 57669743 | .463 | third; fewer non-commercial assets than A0 |
+| MIRROR-W2 (A0 + Mirror weight 2) | `exp027-a0-mw2` v1 / 57921943 | .478 | **retired**: a base ≥ .480 exists, and porting it to F0 is out of scope (PLAN §5 rule 4) |
+| C1 verbatim `ozertuu/0-500-casmi26-dual-neural-physical-isomer` (b0713ceb) | `exp029-c1` v1 / 58293796 | .465 | **measurement, never a candidate**: page claim not reproduced |
+| C2 verbatim `wenbodai/casmi26-apex-0500-probe` (7714a623) | `exp029-c2` v1 / 58293808 | .487 | **measurement, never a candidate**: page claim not reproduced |
+
+**Recommendation (the user decides; I do not select).**
+- *Robust pick:* **F0**, the highest public score in the record, reproduced exactly on our packaging with every asset pinned and hashed.
+- *Fallback:* **A0** (.477). It is the same frozen pipeline without the two library tables and the v80 scorer, so it carries fewer intermediate artifacts that have no build code.
+- *Aggressive pick:* **none**, because no F1 exists.
+- *Clean second pick:* the trigger is **unchanged** (a unique stage at public ≥ .49 by 2026-11-28, or the host saying every entry is checked); EXP029 produced no unique stage. One new host answer (thread 748065, 2026-11-04) supports the trigger's premise: asked whether a team whose two picks include only one reproducible submission is still considered on it, the host replied "I believe so, unless kaggles rules say otherwise".
+
+**Compliance note (for the user's decision).** F0 carries all of A0's prize-review risks (third-party weights and bundles without training code: v3 / v4b models, `fpnet-full1`, the v4g bundle under CC-BY-NC-SA-4.0, the popularity prior, fold-safe FPNet, sanpier's checkpoint). It adds three assets:
+- **`takumuhata/casmi26-extlib`.** Claimed CC0, with no description and no build code. Our audit attributes 98.8% of its 200,724 rows to GNPS (93.4% to MULTIPLEX-SYNTHESIS-LIBRARY), MassBank and MoNA at cosine .85. 258 rows match GNPS-NIST14-MATCHES and are kept by Rule B1's wording; B1 excludes 0 rows.
+- **`samartalwar/...massbankharmonized`.** CC-BY-NC-SA-4.0, with 41,188 non-commercial records. The host permits non-commercial licences.
+- **popwenman's v80 scorer.** A public kernel's own training run on train.parquet (sha c08d2101).
+
+New host statements, read 2026-11-13 through the Kaggle API's forum endpoint (read-only; the API does not expose authors, so these are identified by content):
+- Intermediate data and models must be reproducible, and a solution loading artifacts that cannot be reproduced "is open to being disqualified" (threads 753662 and 756893, 2026-11-04 / 11-11).
+- MassSpecGym and MIST are fine (757307).
+- COCONUT, ChEBI, LIPID MAPS and NPAtlas are allowed (756064).
+
+Under those statements the two library tables raise F0's prize-review risk above A0's; the leaderboard reading is unaffected. The visible test ids and structures were never used, the static leak audits read 0 / 0 / 0, and no NIST data or weights are used.
+
+**What it changes for candidate selection.**
+1. The public chain gives nothing beyond .487: its ".500" variants read .465 and .487.
+2. F0's +.010 over A0 cannot be split between its new parts. The overlay matched 0 of the 400 visible molecules (in the source's own run too), and ablations were out of scope.
+3. The reorder headroom EXP027 measured on A0 (.037) has not been measured on F0.
+
+---
+
 # Final candidates after EXP028 (addendum, 2026-11-12; replaces the 2026-11-03 addendum)
 
 **EXP028 changes nothing in the picks.** The FRIGID-style generator was built and read once (G1 passed by 0 and 1 identity), and its probe P-GEN (the generator's first 25 novel structures per molecule, A0's rows removed, hidden rerun on the T4) scored **public .000** (submission 58243602, `menoobedrosian/exp028-p-gen` v1): H_gen < .008, so the pre-registered rule C4 declares the generator dead; Arm G was not built and no P-GATE copy was needed. **A0 (`menoobedrosian/exp025-a0` v2, submission 57773927, public .477) stays the base; B0 (`exp024-b0` v1, .463) the fallback.** EXP028 produced no candidate. Audit (DECISIONS 48, corrected by 49): the "universe member / 0 of 59 novel" reading was circular (every ABS truth is in the index through its public spectrum only); the generator's real local reach is 3 of 59, and .000 is a fair hidden reading (hidden molecules are unpublished; the stage ran). **The de novo line is closed on two probes (EXP023 .010, EXP028 .000): at most about .01 of public credit against an adoption bar of .485.** I do not select; the choice is the user's. Report: [SHORT_REPORT](../experiments/exp028/reports/SHORT_REPORT.md).

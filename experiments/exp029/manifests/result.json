@@ -1,0 +1,82 @@
+{
+ "experiment": "EXP029",
+ "title": "frontier refresh: alexchilton's .487 chain reproduced on our packaging (F0 .487, new base); both '.500' page claims fail verbatim (C1 .465, C2 .487)",
+ "branch": "exp/029-frontier-refresh-20261112",
+ "commit_at_write": "see git log",
+ "written_utc": "2026-11-13",
+ "base": "F0 (menoobedrosian/exp029-f0 v1, submission 58286255, public .487); fallback A0 (.477), third B0 (.463); MIRROR-W2 retired; aggressive pick none",
+ "verdict": "Rule F met ('reproduced', >= .484): F0 .487 = source .487, A0 +.010. Rule D1: neither claim verified (bar .497); Rule D2: F1 not built. End survey: ours .487 rank 711 of 5,215; no better-documented .500 claim",
+ "submissions": {
+  "used": 3,
+  "allowed": 5,
+  "list": [
+   {"ref": 58286255, "kernel": "menoobedrosian/exp029-f0 v1", "role": "F0 (candidate, new base)", "public": 0.487, "code_commit": "a79b57b", "hidden_run_h": [5.02, 5.10]},
+   {"ref": 58293796, "kernel": "menoobedrosian/exp029-c1 v1", "role": "verbatim C1 ozertuu/0-500-casmi26-dual-neural-physical-isomer b0713ceb (measurement, never a candidate)", "public": 0.465, "code_commit": "b1edd57", "hidden_run_h": [4.43, 4.51]},
+   {"ref": 58293808, "kernel": "menoobedrosian/exp029-c2 v1", "role": "verbatim C2 wenbodai/casmi26-apex-0500-probe 7714a623 (measurement, never a candidate)", "public": 0.487, "code_commit": "b1edd57", "hidden_run_h": [4.51, 4.59]}
+  ]
+ },
+ "survey": {
+  "start": {"utc": "2026-11-12T18:13:23Z", "teams": 5190, "rank1": 0.541, "rank5": 0.510, "rank10": 0.503, "rank20": 0.497, "rank50": 0.490, "rank100": 0.487, "rank1000": 0.481, "ge_500": 14, "ge_490": 57, "ge_487": 709, "gt_477": 1421, "ours": {"score": 0.478, "rank": 1400}},
+  "end": {"utc": "2026-11-13T08:10:36Z", "teams": 5215, "rank1": 0.541, "rank5": 0.510, "rank10": 0.503, "rank20": 0.498, "rank50": 0.491, "rank100": 0.488, "rank1000": 0.481, "ge_500": 15, "ge_490": 64, "ge_487": 761, "gt_477": 1446, "ours": {"score": 0.487, "rank": 711}},
+  "title_claims_ge_500": 8,
+  "better_documented_500_claim": false,
+  "receipt": "manifests/frontier_survey.json, manifests/pulled_sources_end.json"
+ },
+ "audit": {
+  "rule_B1_rows_excluded": 0,
+  "extlib_rows": 200724,
+  "massbank_harmonized_rows": 139744,
+  "overlay_reference_rows": 324884,
+  "nist_named_upstream": "GNPS-NIST14-MATCHES only: 126 extlib rows at cosine .95, 258 at .85 (kept by B1's wording)",
+  "extlib_attribution_cos85": {"attributed": 198296, "gnps": 196395, "gnps_multiplex_synthesis": 187519, "massbank": 1526, "mona": 375, "unattributed": 2428, "n": 200724},
+  "licences": {
+   "extlib": "CC0 claimed; GNPS 98% (CC0 by default); about 1% MassBank / MoNA under their own licences; 1.2% unattributed; no build code published",
+   "massbank_harmonized": "CC-BY-NC-SA-4.0; 41,188 NC records (non-commercial flag)",
+   "v80_scorer": "public kernel output, trained on train.parquet only (sha c08d2101)"
+  },
+  "receipt": "manifests/library_audit.json, extlib_upstream_allgnps_cos85.json, assets_manifest.json; DECISIONS 3, 7"
+ },
+ "f0": {
+  "notebook_sha256": "24998e46a3d10fa5d6411a300dea435fc082f5195e94ff7a543346c5a3e652b9",
+  "assets": 633,
+  "asset_bytes": 19485500396,
+  "frozen_pipeline_sha256_prefix": "28133fd2 (= A0's)",
+  "fastpath_proof": "4/4",
+  "replay48_overlay": {"hits": 10, "promotions": 10, "n": 48, "job": 385066},
+  "t4_rehearsal_visible": {"seconds": 9656, "molecules": 400, "overlay_hits": 0, "source_overlay_hits": 0, "receipt": "ok"},
+  "public": 0.487,
+  "a0_public": 0.477,
+  "a0_hidden_run_h": 4.5
+ },
+ "claims": {
+  "C1": {"page_states": 0.500, "page_basis": "title, 'Target: 0.500+', no submission id", "ours": 0.465, "d1_verified": false, "ci046": "page claim not reproduced (ours .465)"},
+  "C2": {"page_states": 0.500, "page_basis": "title, no submission id", "ours": 0.487, "d1_verified": false, "ci046": "page claim not reproduced (ours .487)"},
+  "code_diff_receipts": "CASMI_Experiment_029/verbatim/exp029-c{1,2}/code_diff_vs_source.txt (scripts/diff_claims.py)"
+ },
+ "host_statements_read_2026_11_13": {
+  "source": "Kaggle API forum endpoint, read-only (authors not exposed); CASMI_Experiment_029/survey/forum_end.json",
+  "items": [
+   "753662 (10-30 + 11-04 addendum, 11-11): intermediates must be reproducible; others' intermediates at your own risk",
+   "748065 (11-04): a team with one reproducible pick of two is still considered on it ('I believe so')",
+   "754610 (11-05): final submissions must be reproducible end to end; DreaMS official checkpoints fine",
+   "756064 (11-10/11): COCONUT, ChEBI, LIPID MAPS, NPAtlas allowed; non-commercial licences permitted; hidden test roughly the visible size",
+   "756893 (11-11): artifacts that cannot be reproduced make a solution not reproducible",
+   "757307 (11-11): MassSpecGym and MIST models are fine"
+  ]
+ },
+ "caveats": [
+  "the +.010 over A0 cannot be split between the overlay, v80, the v8 mass prior and the final layer (no ablation by rule; the overlay matched 0 of 400 visible molecules)",
+  "hidden runtimes are bounds from 5-minute polls and include queueing",
+  "C1's page changed after our copy (run 2026-11-13 07:29 UTC); its reading applies to b0713ceb only",
+  "a hidden rerun has no receipt through the API"
+ ],
+ "resources": {
+  "h100_gpu_hours": 0,
+  "h100_budget": 12,
+  "note_h100": "384135 queued then cancelled unstarted; the rehearsal moved to a Kaggle T4 (DECISIONS 6)",
+  "disk_gb": 11,
+  "disk_budget_gb": 40,
+  "kaggle_gpu_quota_s": {"used": 11754, "allowed": 21600, "refresh": "2026-11-14T00:00:00Z"}
+ },
+ "not_run": ["F1 (no verified claim)", "repair submission (none needed)"]
+}
