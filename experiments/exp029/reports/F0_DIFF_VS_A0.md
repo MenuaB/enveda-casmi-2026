@@ -39,3 +39,18 @@ A0 is busyaprime's .477 notebook with packaging-only deviations (EXP025). F0 is 
 | `popwenman/casmi26-scorer-train-v80` output -> `exp029-scorer-v80` | the kit is sanpier's Apache-2.0; the output carries no licence of its own | trained by a public script on train.parquet only (sha matches ours; `external_paths` empty) |
 
 A0's other non-commercial or unlicensed assets are unchanged: the v4g bundle (CC-BY-NC-SA-4.0) and the dmitriigluzdov "other" datasets.
+
+extlib's upstream was named against GNPS's full export (DECISIONS 7, `manifests/extlib_upstream_allgnps_cos85.json`). At cosine .85, 98.8% of its rows are GNPS (93.4% MULTIPLEX-SYNTHESIS-LIBRARY), with MassBank 1,526 rows, MoNA 375, and 2,428 rows (1.2%) unattributed.
+
+## Measured (2026-11-13)
+
+| | A0 | F0 |
+|---|---|---|
+| Public score | .477 (EXP025) | **.487** (ref 58286255; = the source's .487) |
+| Hidden run, submission to COMPLETE (includes queueing) | 4.5 h | 5.02–5.10 h (5-minute polls) |
+| 48-molecule rehearsal | 37.7 min on an H100 | not run on an H100 (queue estimate Nov 16; DECISIONS 6). CPU replay of the driver cells: 63 s |
+| Full path on a Kaggle T4, visible 400 molecules | — | 9,656 s (2.68 h); public pipeline 9,158 s, the two neural passes 88 + 87 s, outsiders 43 + 68 s, overlay 31 s |
+| Overlay on the visible 400 | — | 324,884 refs, 0 hits, 0 promotions (the source's own run: 0 / 0) |
+| Overlay on the 48-molecule bench replay | — | 10 hits, 10 promotions |
+
+The +.010 cannot be split between the layers: the visible test gives the overlay nothing to act on, and ablations are out of scope (PLAN §4).
