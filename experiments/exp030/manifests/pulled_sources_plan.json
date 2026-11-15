@@ -1,0 +1,131 @@
+{
+ "pulled_utc": "2026-11-15T15:58Z (kaggle kernels pull; the API serves the latest version only)",
+ "notebooks": {
+  "alexchilton__casmi26-lb-0-488-peaks-to-structures-network": [
+   {
+    "file": "casmi26-lb-0-488-peaks-to-structures-network.ipynb",
+    "bytes": 816835,
+    "sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f",
+    "code_cells": 17,
+    "code_cell_sha256": [
+     "46243fcc394d3ad1cbd14818c15b8fd36ccc32e87f8affabc13fb3f3ea1fdbfa",
+     "5f407becd26523267665876fd8eca7f590921305f30e84c9ecc312b89765a857",
+     "a39902b5293e44366a19d37d142ad6f9bf01e7350a5d97ec5d850cc78a4f8ff0",
+     "c4f88296f5f2444a1553d0f1b02f2dc517a63ca586c83a1a07f07794dd5f2391",
+     "4f2e1794c8025bba19c85eeda8e79597014b936e2f7e301b7fb58c9522fb7c14",
+     "43ebebd1ac4f9d788d490ea21b92dfeda70f31402d48ac84a40dffb4f5262372",
+     "0323f9663d876f8d3b4fb355f4e4a30f26d6e890479422e3a49314e0006d6d09",
+     "5d284844e47ea82fedaa6a5caf86c05a280daf7e25d9752315f2fb863ed8386a",
+     "bf1a5c4eb5837a55be1a04544a63669caa6ae2bbe49753648e93d0e85ce1cbc1",
+     "bf3e40abb1b41a5532c06cce4b3f6c374e3b2cd2b95745136c200a7e8d2c0112",
+     "ad49c2840a20afa535528824190142a71d2d6329f467bd6eb48bd92a47f307f0",
+     "ae77c4d456d2d04008eeb5db97fc4a868c35e797b0327a4a77dbec2d4131f378",
+     "1d12fe1bfc88272e78e2cfe48fd790edf893cf4fa30d9b6d7c323236abcff9bc",
+     "4ee19d4a3304a8798c599cf3f4704cc5bd99e1af8e2c835c591e67529ecc304e",
+     "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+     "2ee1ffffe891c7813047ca262a0536747d3ec30445aa82f2c3bce3e2aabc1b33",
+     "8b27439af6ea9cae4b664e3aa9098befc011361eea92433b15e7a7a1bfbe96e6"
+    ]
+   },
+   {
+    "file": "kernel-metadata.json",
+    "bytes": 1285,
+    "sha256": "a20b4ae08656bdbd6073c908154944665ed60136a6232142c08c47d142318195"
+   }
+  ],
+  "aryanawasthiteykik__casmi26-e180-not-in-train": [
+   {
+    "file": "83_e180_probe_lib.py",
+    "bytes": 2784,
+    "sha256": "dd9d7e386a3eeb1ca800aa6e0b7db3e4dbfb2e30e313513d42b9eea9fe92875b"
+   },
+   {
+    "file": "dataset-metadata.json",
+    "bytes": 4216,
+    "sha256": "eba476990e88de302ed84a60e6eb3f3f18d47e7fe78b540d0e41df99c154b20c"
+   },
+   {
+    "file": "report.json",
+    "bytes": 496,
+    "sha256": "fe8b8d90fe49ffc200da6b4dde093fdb40b16da7215274c654d25a5d228f1f42"
+   }
+  ],
+  "heliosli__casmi26-0-489": [
+   {
+    "file": "casmi26-0-489.ipynb",
+    "bytes": 775049,
+    "sha256": "ee601c310e43ce141eaef6d706c7e40cf458f6090ccb2f58397dce790d024215",
+    "code_cells": 21,
+    "code_cell_sha256": [
+     "1bd9ca4fa0443cf945889fea99a072f651c2020bdb64c3487c05321728638434",
+     "b752f95b66a7c39ec047e4998dfaf21287138e8d6fc47fdd597b4516573b7067",
+     "479f15419ad65a56ab69398f18e443e775f902d46f751c02c6ffc5da2057b1a3",
+     "c4f88296f5f2444a1553d0f1b02f2dc517a63ca586c83a1a07f07794dd5f2391",
+     "5a955edb251c69d3fe49d86568bf3930bc60a64c9fa8c17aa0293553ff545aae",
+     "1ac5bca4c39899d88240d4a8e43ab622794e99f82e5efe6bbb52379e085a491a",
+     "0323f9663d876f8d3b4fb355f4e4a30f26d6e890479422e3a49314e0006d6d09",
+     "a544830195a70dfed80073bb360b564e79d3c38ea426ddbea9451d0c2f3f0d50",
+     "f52365798dd7435d44fd7f3e0c099ff36d5da6fa2cc6d2d91677a2a130139c58",
+     "1349016a89bbe50fb07dd303408a780609b8c95032361175d5a54099f22e3044",
+     "bf3e40abb1b41a5532c06cce4b3f6c374e3b2cd2b95745136c200a7e8d2c0112",
+     "ad49c2840a20afa535528824190142a71d2d6329f467bd6eb48bd92a47f307f0",
+     "f4aad0d7e4d19ce72e638e14ff84efe26eea2f05eb6111e85d3096440a4f8372",
+     "e6d9752ee7f4967653d7ccaac9ca1e6575c2d79d7be47fceaaf312e869cdfd97",
+     "c569b549dcfb04acac7963b461e50e706b03b361c9b1a64fcbc85ffa5fde9442",
+     "dd4af66c905d7194a9d399a00664b904dbf570eb1990f5f2a207fe843bf8e93d",
+     "93537f25db0fa641731aab2ad748ddc63ffa141cf637b04ec74823f2401d4380",
+     "43219ea8ef78808393f447a80c8fc8781024d70cc7addb33c8385e467958ff87",
+     "08bba6f68445970ed8289e33c1114c69fa09ae2c289ff0197342ac02c684be07",
+     "b3d87e4f026123ed4504be110baefb0ccfe28ccf20b56b2924f802ab0175c0c5",
+     "c94dfce9e0d50d263ee8f3a08e38042691c6ec582e52063645e2977fc4be1c7e"
+    ]
+   },
+   {
+    "file": "kernel-metadata.json",
+    "bytes": 1046,
+    "sha256": "fa5d69bca14982afd27f6fa146a688129397b4de358c7e21f6b5529992c44b39"
+   }
+  ],
+  "mathleteutd__casmi26-0-492-network-rerank-learned-reranker": [
+   {
+    "file": "casmi26-0-492-network-rerank-learned-reranker.ipynb",
+    "bytes": 802252,
+    "sha256": "a6f28f9a874a13566778983b32f695284d4ec4ad0c7b929ff7fb92bc78bd5242",
+    "code_cells": 19,
+    "code_cell_sha256": [
+     "46a7e0141e1957e08b1d2df5fb12301f445755e0dad9387915173c94da11eb72",
+     "4d88ee1b900ec2d1f867d9635ed4b1131f3803d4ea3ea80e25d424579fa0054a",
+     "9ab78bfa02c4ccbd8b6a9fcc0e570d233bbe6ec3d5ead1d45de249e5b0c179e4",
+     "a39902b5293e44366a19d37d142ad6f9bf01e7350a5d97ec5d850cc78a4f8ff0",
+     "c4f88296f5f2444a1553d0f1b02f2dc517a63ca586c83a1a07f07794dd5f2391",
+     "5a955edb251c69d3fe49d86568bf3930bc60a64c9fa8c17aa0293553ff545aae",
+     "318827555ed781dfb3258cf73be00234e4ff782143d8d0342ee69285bd512e6f",
+     "0323f9663d876f8d3b4fb355f4e4a30f26d6e890479422e3a49314e0006d6d09",
+     "5d284844e47ea82fedaa6a5caf86c05a280daf7e25d9752315f2fb863ed8386a",
+     "bf1a5c4eb5837a55be1a04544a63669caa6ae2bbe49753648e93d0e85ce1cbc1",
+     "bf3e40abb1b41a5532c06cce4b3f6c374e3b2cd2b95745136c200a7e8d2c0112",
+     "ad49c2840a20afa535528824190142a71d2d6329f467bd6eb48bd92a47f307f0",
+     "ae77c4d456d2d04008eeb5db97fc4a868c35e797b0327a4a77dbec2d4131f378",
+     "f1471ac0ce8c3594ee9c9b68fd1be675cc7e2113dad7c3cc9e32ed72427aa97a",
+     "4ee19d4a3304a8798c599cf3f4704cc5bd99e1af8e2c835c591e67529ecc304e",
+     "5b005eb4592a0404230da07c6df0348d7e5b5d55508f4231a70ef501a40893bc",
+     "2ee1ffffe891c7813047ca262a0536747d3ec30445aa82f2c3bce3e2aabc1b33",
+     "4c4afae610783fe5b700f419ed1fbabb71651642f41a5517329029a21baf36e4",
+     "8b27439af6ea9cae4b664e3aa9098befc011361eea92433b15e7a7a1bfbe96e6"
+    ]
+   },
+   {
+    "file": "kernel-metadata.json",
+    "bytes": 1277,
+    "sha256": "b8b74a0ebbde1c1238e0520c7c3fb3583241d8ce28b5c5d027617433df2e73e3"
+   }
+  ]
+ },
+ "diff_vs_487_source": {
+  "code_cells_487": 16,
+  "cells_of_488_not_in_487": [
+   14
+  ],
+  "cells_of_487_not_in_488": []
+ }
+}

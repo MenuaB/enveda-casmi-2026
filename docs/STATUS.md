@@ -1,5 +1,10 @@
 # Experiment 001 execution status
 
+2026-11-15: **EXP030 planned** (`experiments/exp030/PLAN.md`, branch `exp/030-network-refresh-own-reranker-20261115`, worktree `wt-exp030`; not started).
+- Survey 15:56 UTC: rank 1 .549, 26 teams ≥ .500, rank 100 .492, 992 teams ≥ .487; ours .487, rank 892 of 5,331. The public chain added a test-set network rerank cell (.488, one cell on F0's source) and a page claims .492 for its weight at .35.
+- Part B: N1 (F0 + that cell, weight .25), N1b (.35), V1 (the ".492" notebook verbatim, as an instrument check: its published logistic reranker collapses on our proxies, NPX .943 → .324, CAT2 .776 → .073).
+- Part C: R1, our own reranker of the chain's candidates, on the strata NPX / CAT2 / NIT with weights .16 / .31 / .13 and gates G1–G5; adopted only if all pass.
+
 2026-11-13: **EXP029 complete: the base moves to .487.**
 - **F0** is alexchilton's .487 chain (A0's frozen pipeline + extlib / MassBank-harmonized rank-1 overlay + popwenman's v80 scorer + timsTOF mass prior + final layer) on A0's packaging.
   - It scores **.487** (`exp029-f0` v1 / 58286255): the same as the source, A0 +.010; hidden run 5.02–5.10 h.
