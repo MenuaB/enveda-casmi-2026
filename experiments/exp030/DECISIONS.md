@@ -163,3 +163,17 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
      **every reference whose structure is a truth identity of the same set removed** (CAT2 + ABS truths for the CAT2 + ABS set, NIT truths for NIT); it then promotes the
      first reference with the largest remaining cosine, as the cell does, or nothing. **NPX keeps all references.** Base and R1 lists are both scored after this overlay.
      The notebook itself is unchanged; this concerns only the labelled measurement. The report gives the CAT2 base level both ways.
+
+9. **2026-11-16 11:30 UTC: the NIT kernel finished; its outputs exposed a replay mismatch; one implementation repair (on that receipt); the replays are redone (no gate read).**
+   - **NIT kernel** (`exp030-nit` v1, never submitted): COMPLETE, wall 10,013 s; receipt **ok**, full path, 400 molecules, notebook elapsed 9,957 s on two T4; v80 z-average,
+     outsiders ok, fragment check, mass prior, final layer applied; overlay 0 hits of 400 (Enveda-180 not-in-train spectra are not in its libraries). GPU quota 10,680 of 21,600 s.
+   - **Mismatch.** The CPU replay from the kernel's frozen files reproduced its neural scores (max |Δ| 3.3e-6) and its V2 control byte for byte, but **18 of 400 pre-overlay
+     lists differed**, all through the fragment check (kernel 19 rank-1 moves, replay 3). The same 18 differ when the replay is given the kernel's own neural files, so the
+     cause is not the GPU / CPU neural noise. **Cause:** the fragment check's `finite()` calls `float()` on each spectrum's collision energy, a one-element array; Kaggle's
+     NumPy converts it, NumPy 2.5.3 on our nodes raises `TypeError`, so locally every spectrum falls back to 30 eV and the per-energy spectrum selection keeps fewer spectra
+     (252 of 400 NIT molecules). The visible test hid it: there the fragment check moves no rank 1, and the final layer re-sorts ranks 2–25.
+   - **Repair (the one allowed for this failure mode, on the receipt of the kernel's outputs):** `replay_base.py` inserts, replay only, a shim that gives
+     `parallax_physical.finite` Kaggle's behaviour for one-element arrays; nothing else changes. **With it the NIT replay reproduces the kernel byte for byte**, both with
+     the kernel's neural files and with its own CPU neural passes (pre-overlay list and `submission.csv` identical, 400 / 400). The NPX and CAT2 + ABS replays and the T4
+     validity replay are rerun with the shim (`runs/replay_base_s_*`, `replay_valid_t4_s`); every Part C reading uses these. The unshimmed runs are kept, unused.
+   - The notebook is not affected: it runs in Kaggle's image.

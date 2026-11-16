@@ -42,7 +42,37 @@ def code(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
-def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, device: str, record_overlay: bool = False) -> tuple[str, list]:
+NUMPY_SHIM = """
+# ---- REPLAY ONLY (DECISIONS 9): Kaggle's NumPy converts a one-element array with float(); NumPy 2.5 (this node) raises TypeError. The fragment check's finite()
+# reads each spectrum's collision energy (a one-element array) that way, so without this shim every spectrum falls back to 30 eV here and the spectrum selection differs
+# from the hidden run. The shim gives finite() Kaggle's behaviour; nothing else changes. ----
+import numpy as _np30, parallax_physical as _pp30
+def _finite30(x, default=_np30.nan):
+    try:
+        if isinstance(x, _np30.ndarray) and x.size == 1:
+            x = x.reshape(-1)[0]
+        t = float(x)
+        return t if _np30.isfinite(t) else default
+    except (ValueError, TypeError):
+        return default
+_pp30.finite = _finite30
+"""
+
+NEURAL_FROM = """
+# ---- REPLAY DIAGNOSTIC ONLY (--neural-from): the two neural passes and the outside candidates are not recomputed; the files of {src} (a real T4 run) are used instead ----
+import shutil as _rs30
+def score_final_lists():
+    _rs30.copyfile('{src}/' + ('neural_public.parquet' if str(BUNDLE) == str(PUB_BUNDLE) else 'neural_ours.parquet'), ROOT / 'neural_candidate_features.parquet')
+    return True
+def score_outside_candidates(needed):
+    for _n in ('outsider_evidence.parquet', 'outsider_neural_features.parquet'):
+        _rs30.copyfile('{src}/' + _n, ROOT / _n)
+    return True
+"""
+
+
+def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, device: str, record_overlay: bool = False, neural_from: Path | None = None,
+                 numpy_shim: bool = True) -> tuple[str, list]:
     nb = json.loads(notebook.read_text())
     blocks, used = [], []
     n_pipe = n_dev = 0
@@ -61,6 +91,9 @@ def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, devi
             s = s.replace("'cuda'],", f"'{device}'],")
             n_dev += k
             used.append((i, f"scorer device -> {device}"))
+        elif numpy_shim and "from parallax_physical import apply" in s:
+            blocks.append(NUMPY_SHIM.replace("import numpy as _np30, parallax_physical as _pp30", "import sys as _sys30\n_sys30.path.insert(0, str(ROOT)); _sys30.path.insert(0, str(CODE))\nimport numpy as _np30, parallax_physical as _pp30"))
+            used.append((i, "Kaggle-NumPy shim for parallax_physical.finite inserted before this cell (replay only, DECISIONS 9)"))
         elif record_overlay and OV_ANCHOR in s:
             assert s.count(OV_ANCHOR) == 1 and s.startswith("if not EXP017_FAST_COMMIT:\n")
             s = OV_HEAD + s.replace(OV_ANCHOR, OV_RECORD) + OV_DUMP
@@ -68,6 +101,9 @@ def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, devi
         else:
             used.append((i, "as is"))
         blocks.append(f"\n# ===== NOTEBOOK CELL {i} =====\n{s}\n")
+        if neural_from is not None and "def score_final_lists" in s:
+            blocks.append(NEURAL_FROM.replace("{src}", str(neural_from)))
+            used.append((i, f"neural passes replaced by the files of {neural_from} (diagnostic)"))
     assert n_pipe == 1 and (device == "cuda" or n_dev == 2), (n_pipe, n_dev)
     return "".join(blocks).replace("/kaggle/input", str(input_root.resolve())).replace("/kaggle/working", str(out)), used
 
@@ -80,6 +116,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--no-numpy-shim", action="store_true", help="run without the Kaggle-NumPy shim (DECISIONS 9)")
+    ap.add_argument("--neural-from", type=Path, default=None, help="diagnostic: use a real run's neural / outsider files instead of recomputing them")
     ap.add_argument("--record-overlay", action="store_true", help="record each overlay match in exp030_overlay_hits.json (replay only; outputs unchanged)")
     a = ap.parse_args()
     out = a.out.resolve()
@@ -88,7 +126,7 @@ def main() -> None:
     out.mkdir(parents=True)
     for n in STATE:
         shutil.copy2(a.frozen_dir / n, out / n)
-    script, used = build_script(a.notebook, a.input_root, out, a.frozen_dir.resolve(), a.device, a.record_overlay)
+    script, used = build_script(a.notebook, a.input_root, out, a.frozen_dir.resolve(), a.device, a.record_overlay, a.neural_from, not a.no_numpy_shim)
     (out / "replay_script.py").write_text(script)
     th = str(a.threads)
     env = {**os.environ, "EXP012_INPUT_ROOT": str(a.input_root.resolve()), "EXP025_ALLOW_CPU": "1", "OMP_NUM_THREADS": th, "MKL_NUM_THREADS": th, "OPENBLAS_NUM_THREADS": th,

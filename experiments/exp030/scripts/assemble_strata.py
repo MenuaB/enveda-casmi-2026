@@ -62,11 +62,11 @@ def plain_key(s):
 D27 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027")
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
 SETS = {
-    "npx": dict(replay=D30 / "runs/replay_base_ov_npx", test=D27 / "proxy/npx/test.parquet", labels=D27 / "proxy/npx/labels.parquet", strata=D27 / "proxy/npx/strata.parquet",
+    "npx": dict(replay=D30 / "runs/replay_base_s_npx", test=D27 / "proxy/npx/test.parquet", labels=D27 / "proxy/npx/labels.parquet", strata=D27 / "proxy/npx/strata.parquet",
                 pop=D30 / "inputs/f0_npx/casmi26-pubchem-popularity-prior/pool_popularity.csv"),
-    "cat2abs": dict(replay=D30 / "runs/replay_base_ov_cat2abs", test=D27 / "proxy/cat2abs/test.parquet", labels=D27 / "proxy/cat2abs/labels.parquet",
+    "cat2abs": dict(replay=D30 / "runs/replay_base_s_cat2abs", test=D27 / "proxy/cat2abs/test.parquet", labels=D27 / "proxy/cat2abs/labels.parquet",
                     strata=D27 / "proxy/cat2abs/strata.parquet", pop=D30 / "inputs/f0_cat2abs/casmi26-pubchem-popularity-prior/pool_popularity.csv"),
-    "nit": dict(replay=D30 / "runs/replay_base_ov_nit", test=D30 / "nit/v1/test.parquet", labels=D30 / "nit/v1/labels.parquet", strata=D30 / "nit/v1/strata.parquet",
+    "nit": dict(replay=D30 / "runs/replay_base_s_nit", test=D30 / "nit/v1/test.parquet", labels=D30 / "nit/v1/labels.parquet", strata=D30 / "nit/v1/strata.parquet",
                 pop=D30 / "inputs/f0_nit/casmi26-pubchem-popularity-prior/pool_popularity.csv"),
 }
 
