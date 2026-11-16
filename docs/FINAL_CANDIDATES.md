@@ -1,3 +1,42 @@
+# Final candidates after EXP030 (addendum, 2026-11-16; replaces the 2026-11-13 addendum)
+
+**The base moves to .492.**
+- **N1b** (`menoobedrosian/exp030-n1b` v1, submission 58422208) is F0 plus the public test-set network cell (N-1c, alexchilton's .488 notebook) at `LAM` .35. It scores
+  **public .492**, the same as the mathleteutd page that claimed it. Rule N makes it the base; **F0 (.487) is the fallback** and A0 (.477) the third.
+- N1 (the same cell at `LAM` .25) scored .488. On the proxies the two weights read about the same (twin-free `C_net` +.0030 / +.0024). The .004 public gap is one rank-2-to-1
+  move, so N1 is a sibling of N1b, not an independent fallback.
+- **R1, our reranker, is not a candidate.** It failed its rank-1 safety gate (G3: 6 of 151 CAT2 rank-1 answers lost) and was not built.
+- V1, the ".492" page verbatim with its published logistic reranker, scored **.099**. It is a measurement, never a pick.
+- End survey (2026-11-16 12:51 UTC): ours .492 is **rank 384 of 5,386**. Rank 1 is .549; 28 teams are ≥ .500, 417 ≥ .490.
+- I do not select; the choice is the user's. Report: [SHORT_REPORT](../experiments/exp030/reports/SHORT_REPORT.md); decisions:
+  [DECISIONS](../experiments/exp030/DECISIONS.md) 10–12; result: [result.json](../experiments/exp030/manifests/result.json).
+
+| Item | Kernel / submission | Public | Role |
+|---|---|---:|---|
+| **N1b** (F0 + N-1c at `LAM` .35) | `exp030-n1b` v1 / 58422208 | **.492** | **robust pick by score**; hidden run ≤ 4.85 h |
+| **F0** (alexchilton's .487 chain on A0's packaging) | `exp029-f0` v1 / 58286255 | .487 | **second pick / fallback**: N1b without the network cell |
+| N1 (F0 + N-1c at `LAM` .25) | `exp030-n1` v1 / 58422179 | .488 | sibling of N1b (one constant apart); not a separate pick |
+| A0 (busyaprime .477 notebook) | `exp025-a0` v2 / 57773927 | .477 | third |
+| V1 verbatim `mathleteutd/casmi26-0-492-network-rerank-learned-reranker` (pinned a6f28f9a) | `exp030-v1` v1 / 58422548 | .099 | **measurement, never a candidate** |
+| C1 / C2 verbatim (EXP029) | 58293796 / 58293808 | .465 / .487 | **measurements, never candidates** |
+
+**Recommendation (the user decides; I do not select).**
+- *Robust pick:* **N1b**, the highest public score in the record, built on F0's packaging with every asset pinned plus one audited public cell.
+- *Second pick:* **F0**. It is N1b without the network cell, so the two picks differ in exactly the stage whose value is uncertain (proxies: about +.002 to +.003
+  expected on the hidden split; public: +.005).
+- **Kaggle's default selection would take N1b and N1** (the two best public scores, the same chain one constant apart), so **select N1b and F0 by hand.**
+- *Clean second pick:* the trigger is **unchanged** (a unique stage at public ≥ .49 by 2026-11-28, or the host saying every entry is checked). EXP030's own stage (R1)
+  was not built, so the trigger's first condition is not met.
+
+**Compliance note (for the user's decision).**
+- N1b adds no asset to F0: the network cell reads the test spectra and the list only. The host said on 2026-10-26 that automated, unsupervised processing across test
+  spectra at inference is allowed.
+- New host statement, 2026-11-16 00:52 UTC (forum API, identified by content): "public weights are fine to load only if the code and permitted data that produced them are
+  available, so the weights can be regenerated. A statement that they were trained on train.parquet isn't enough without the training code available." This reads on the
+  third-party weights without training code that A0, F0 and N1b all carry (listed below in the earlier addenda).
+
+---
+
 # Final candidates after EXP029 (addendum, 2026-11-13; replaces the 2026-11-12 addendum)
 
 **The base moves to .487.**

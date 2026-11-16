@@ -1,0 +1,102 @@
+{
+ "heliosli/casmi26-0-494-public-demo": {
+  "cells": 30,
+  "chars": 761133,
+  "code_cell_sha256": [
+   "1bd9ca4fa0443cf9",
+   "b752f95b66a7c39e",
+   "479f15419ad65a56",
+   "c4f88296f5f2444a",
+   "5a955edb251c69d3",
+   "1ac5bca4c39899d8",
+   "0323f9663d876f8d",
+   "a544830195a70dfe",
+   "f52365798dd7435d",
+   "1349016a89bbe50f",
+   "bf3e40abb1b41a55",
+   "ad49c2840a20afa5",
+   "f4aad0d7e4d19ce7",
+   "e6d9752ee7f49676",
+   "c569b549dcfb04ac",
+   "dd4af66c905d7194",
+   "93537f25db0fa641",
+   "efd5f1eb3543f397",
+   "08bba6f68445970e",
+   "b3d87e4f026123ed",
+   "c94dfce9e0d50d26"
+  ],
+  "code_cells": 21,
+  "code_sha256": "f03396004c6692c138a5e181ed9ff36d2fb8b3ef7a2e8057df1726cc04357d3c",
+  "dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116_end/heliosli__casmi26-0-494-public-demo",
+  "files": {
+   "casmi26-0-494-public-demo.ipynb": {
+    "bytes": 775152,
+    "sha256": "5f09d769677e2d50caf3806f4e64d45fcc82b6785ed228d40e53648a45e36b0d"
+   },
+   "kernel-metadata.json": {
+    "bytes": 1227,
+    "sha256": "5a29de3c06d70a1df741bd8b9f2e801d0795ee38d19842caf8f99cc8fe26190f"
+   }
+  },
+  "markdown_cells": 9,
+  "metadata": {
+   "code_file": "casmi26-0-494-public-demo.ipynb",
+   "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+   ],
+   "dataset_sources": [
+    "sanpier/casmi-spectrum-model-v1",
+    "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "heliosli/casmi26-rr-v3",
+    "heliosli/casmi26-denovo-v3",
+    "heliosli/casmi26-frigid-e1",
+    "heliosli/casmi26-joint-ranker",
+    "heliosli/casmi26-pxv2-deploy",
+    "heliosli/casmi26-rt-np",
+    "sanpier/catalogue-experiment-saner"
+   ],
+   "enable_gpu": true,
+   "enable_internet": false,
+   "id": "heliosli/casmi26-0-494-public-demo",
+   "is_private": false,
+   "kernel_sources": [],
+   "kernel_type": "notebook",
+   "language": "python",
+   "machine_shape": "NvidiaTeslaT4",
+   "model_sources": [],
+   "title": "casmi26-0.494-public demo"
+  },
+  "notebook": "casmi26-0-494-public-demo.ipynb",
+  "stated_scores": [
+   "0.460",
+   "0.465",
+   "0.466",
+   "0.467",
+   "0.468",
+   "0.472",
+   "0.475",
+   "0.477"
+  ],
+  "submission_ids": [
+   "57713785",
+   "57713786",
+   "57714284",
+   "57715244",
+   "57715407",
+   "57720847",
+   "57722897",
+   "57731403",
+   "57742127",
+   "57752007",
+   "57752070",
+   "57752139",
+   "57752191",
+   "58984375"
+  ],
+  "utc": "2026-11-16T12:51:51+00:00"
+ }
+}

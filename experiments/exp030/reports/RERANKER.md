@@ -1,6 +1,57 @@
 # R1 — our reranker of the chain's own candidates (EXP030 Part C)
 
-<!-- RESULTS -->
+**Verdict: R1 is not built.** The gates were read once, on the outer out-of-fold lists. G1, G2, G4 and G5 pass, but **G3 fails on CAT2**: of the 151 CAT2 queries
+the base answers at rank 1, 6 lose rank 1 (4.0 %, bar ≤ 2 %). By PLAN 3.3, any failing gate means no R1, and nothing is refitted after the reading
+(DECISIONS 11).
+
+## The reading (base = N1b after Rule N: N-1c at `LAM` .35, then the overlay; 48 features)
+
+| Stratum | Molecules (identities) | Base MRR | R1 out-of-fold | Δ [95 %] | Gained / lost | Base rank-1 lost |
+|---|---:|---:|---:|---:|---:|---:|
+| NPX | 250 (250) | .9385 | .9554 | +.0169 [+.0069, +.0283] | 13 / 3 | 0 of 225 |
+| CAT2 | 224 (112) | .8065 | .8765 | +.0700 [+.0353, +.1046] | 46 / 9 | **6 of 151 (4.0 %)** |
+| NIT | 400 (400) | .3933 | .5530 | +.1597 [+.1335, +.1858] | 141 / 5 | 2 of 118 (1.7 %) |
+| ABS | 97 (59) | 0 | 0 | 0 | 0 / 0 | — |
+
+| Gate | Reading | Result |
+|---|---|---|
+| G1 | C = .16 Δ_NPX + .31 Δ_CAT2 + .13 Δ_NIT = **+.0452** [+.0340, +.0569]; equal weights +.0822 | pass |
+| G2 | every stratum Δ > 0, lower bounds +.0069 / +.0353 / +.1335 | pass |
+| G3 | NPX 0 %, **CAT2 4.0 %**, NIT 1.7 % | **fail** |
+| G4 | 0 ties in 874 gated molecules (tie-split MRR = MRR) | pass |
+| G5 | 0 identities split across folds; the generated notebook cell reproduces the training table (max \|Δ\| 0.0) and every list on NPX (250) and CAT2-BENCH (171) | pass |
+
+- **Selection.** All five outer folds chose LightGBM LambdaRank (7 or 15 leaves), using the score alone, everywhere, over the 25 plus the outside candidates; inner
+  C .046–.050. The full-data choice (what would have shipped) is logistic C = 1 with the same use.
+- **The G3 failures.** 6 CAT2 queries on 5 identities (one identity in both halves) fall from rank 1 to rank 2.
+
+## What the gain rests on (descriptive; `manifests/r1_diagnostics.json`; no refit)
+
+- **The model's main inputs.** The fold model's split gain sits mostly on the chain's own ranks: position 43 %, pre-fusion rank 26 %, baseline rank 5 %, neural cosine
+  5 %, PubChem rank 4 %. The shipped logistic model weighs PubChem rank, outsider source rank, PubChem source, the natural-product flag, the mass penalty, the neural
+  cosine, popularity and the spectral-library flag.
+- **The chain's priors separate the proxies' truths for reasons that come from how the proxies were built:**
+
+  | Stratum | Truth has the spectral-library flag | Other rows | Truth natural-product flag | Other rows | Truth popularity (mean) | Other rows |
+  |---|---:|---:|---:|---:|---:|---:|
+  | NPX | 87.6 % | 6.1 % | 99.6 % | 38.5 % | 12.7 | 1.6 |
+  | CAT2 | 86.6 % | 1.6 % | 100 % | 28.8 % | 3.1 | 0.7 |
+  | NIT | 0 % | 2.3 % | 0 % | 15.8 % | 0 | 1.1 |
+
+  NPX and CAT2 truths are structures with deposited spectra: NPX by definition, CAT2 because its query spectra come from public libraries. NIT truths are absent
+  from the popularity table altogether. A hidden molecule of the OTHER or PUBCHEM class need not share either pattern. So even the strata that pass would not show
+  that the gain transfers. The gate that failed is the rank-1 safety bar, which exists for exactly this risk: on the hidden split, 91 % of the credit is at rank 1
+  (EXP021).
+- **Context: V1 scored .099** with the published logistic reranker (fitted on one not-in-train set, where truths sit outside the list). The hidden split
+  punished it even more than the strata predicted (−.39 against −.30).
+
+## What the measurement cost and found on the way
+
+- **The overlay's libraries contain the CAT2 query spectra.** 220 of 224 queries matched at cosine 1.0, and F0's CAT2 MRR is .94 with them against .80 without. Held-out
+  identities were removed from the overlay's references for every reading (DECISIONS 8). Any later use of CAT2 with this chain must do the same.
+- **The fragment check depends on the NumPy version.** It reads collision energies with `float()` on one-element arrays. Kaggle's NumPy converts them, NumPy 2.5 raises,
+  and then the spectrum selection changes; on NIT, 18 of 400 lists differed. A replay-only shim reproduces the Kaggle run byte for byte (DECISIONS 9). Any local
+  replay of this chain needs it.
 
 ## How it was built (fixed before the reading; DECISIONS 6–8)
 

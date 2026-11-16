@@ -1,5 +1,13 @@
 # Experiment 001 execution status
 
+2026-11-16: **EXP030 complete: the base moves to .492 (N1b); R1 not built.**
+- **N1b** = F0 + the public test-set network cell at `LAM` .35 (`exp030-n1b` v1 / 58422208): **public .492**. N1 (`LAM` .25) .488. Rule N: **N1b is the base, F0 (.487) the fallback, A0 third.**
+- **V1** (the ".492" page verbatim, with its published logistic reranker): **.099**; Rule V confirms our strata instrument (it predicted about .19).
+- **R1** (our reranker of the chain's candidates, nested CV on NPX / CAT2 / NIT): out of fold +.017 / +.070 / +.160, composite +.045, but **G3 fails on CAT2** (6 of 151 rank-1 answers lost, bar 2 %) → not built.
+- Found and fixed on the way: the extlib / MassBank overlay libraries hold the CAT2 query spectra (held-out identities removed for evaluation); the fragment check differs under NumPy 2.5 (replay-only shim reproduces the Kaggle run).
+- End survey 12:51 UTC: ours **.492, rank 384 of 5,386**; rank 1 .549; 28 teams ≥ .500. Submissions 3 of 6; Kaggle GPU 10,680 of 21,600 s (refresh 11-21).
+- **For the user:** select **N1b + F0** by hand (Kaggle's default would take N1b + N1); host statement 11-16: weights need training code (reads on the chain's third-party weights); team merge 12-07; account verification.
+
 2026-11-15: **EXP030 planned** (`experiments/exp030/PLAN.md`, branch `exp/030-network-refresh-own-reranker-20261115`, worktree `wt-exp030`; not started).
 - Survey 15:56 UTC: rank 1 .549, 26 teams ≥ .500, rank 100 .492, 992 teams ≥ .487; ours .487, rank 892 of 5,331. The public chain added a test-set network rerank cell (.488, one cell on F0's source) and a page claims .492 for its weight at .35.
 - Part B: N1 (F0 + that cell, weight .25), N1b (.35), V1 (the ".492" notebook verbatim, as an instrument check: its published logistic reranker collapses on our proxies, NPX .943 → .324, CAT2 .776 → .073).

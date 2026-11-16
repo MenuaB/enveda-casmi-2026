@@ -1,0 +1,420 @@
+{
+ "experiment": "EXP030",
+ "branch": "exp/030-network-refresh-own-reranker-20261115",
+ "dates": "2026-11-16",
+ "verdict": "N1b (F0 + the public N-1c network cell at LAM .35) scores .492 and is the new base (Rule N); F0 .487 the fallback. R1 fails G3 (CAT2: 6 of 151 base rank-1 answers lost, bar 2 %) and is not built. V1 (the '.492' page verbatim with its published logistic reranker) scores .099: Rule V confirms the instrument.",
+ "survey": {
+  "start": {
+   "utc": "2026-11-16T07:23:37+00:00",
+   "teams": 5376,
+   "score_at_rank": {
+    "1": 0.549,
+    "2": 0.54,
+    "3": 0.536,
+    "5": 0.521,
+    "10": 0.509,
+    "20": 0.503,
+    "50": 0.495,
+    "100": 0.492,
+    "200": 0.492,
+    "500": 0.488,
+    "1000": 0.487
+   },
+   "ge_500": 27,
+   "ge_490": 356,
+   "ge_487": 1051,
+   "ours": [
+    {
+     "rank": 957,
+     "team": "Menua Bedrosian",
+     "score": 0.487,
+     "submissions": 88,
+     "last": "2026-11-13 03:33:20"
+    }
+   ]
+  },
+  "end": {
+   "utc": "2026-11-16T12:51:40+00:00",
+   "teams": 5386,
+   "score_at_rank": {
+    "1": 0.549,
+    "2": 0.54,
+    "3": 0.536,
+    "5": 0.521,
+    "10": 0.509,
+    "20": 0.503,
+    "50": 0.496,
+    "100": 0.492,
+    "200": 0.492,
+    "500": 0.488,
+    "1000": 0.487
+   },
+   "ge_500": 28,
+   "ge_490": 417,
+   "ge_487": 1072,
+   "ours": [
+    {
+     "rank": 384,
+     "team": "Menua Bedrosian",
+     "score": 0.492,
+     "submissions": 91,
+     "last": "2026-11-16 08:03:41"
+    }
+   ]
+  }
+ },
+ "part_b": {
+  "N1": {
+   "kernel": "menoobedrosian/exp030-n1 v1",
+   "ref": 58422179,
+   "public": 0.488,
+   "expected": 0.488,
+   "hidden_run_h_max": 4.6,
+   "LAM": 0.25
+  },
+  "N1b": {
+   "kernel": "menoobedrosian/exp030-n1b v1",
+   "ref": 58422208,
+   "public": 0.492,
+   "expected": 0.492,
+   "hidden_run_h_max": 4.85,
+   "LAM": 0.35
+  },
+  "V1": {
+   "kernel": "menoobedrosian/exp030-v1 v1 (verbatim, pinned sha a6f28f9a)",
+   "ref": 58422548,
+   "public": 0.099,
+   "expected": 0.19,
+   "hidden_run_h_max": 4.76
+  },
+  "network_reading_twin_free": {
+   "0.15": {
+    "dNPX": -7.936507936507942e-05,
+    "dNPX_ci95": [
+     -0.0003573412698412699,
+     0.0001428571428571428
+    ],
+    "dCAT2_pooled": 0.0024553571428571432,
+    "dCAT2_ci95": [
+     0.0006214126275510203,
+     0.005017272534013604
+    ],
+    "C_net": 0.0007484623015873018,
+    "eligible_rule_N": true
+   },
+   "0.25": {
+    "dNPX": 0.0003064935064935065,
+    "dNPX_ci95": [
+     -0.00033766233766233767,
+     0.0012048809523809514
+    ],
+    "dCAT2_pooled": 0.009449404761904765,
+    "dCAT2_ci95": [
+     0.0010080516581632655,
+     0.01825587266156463
+    ],
+    "C_net": 0.002978354437229438,
+    "eligible_rule_N": true
+   },
+   "0.35": {
+    "dNPX": -0.003795238095238095,
+    "dNPX_ci95": [
+     -0.010033333333333333,
+     0.0007047619047619044
+    ],
+    "dCAT2_pooled": 0.009555697278911564,
+    "dCAT2_ci95": [
+     -0.004294217687074828,
+     0.020611049107142856
+    ],
+    "C_net": 0.00235502806122449,
+    "eligible_rule_N": true
+   },
+   "0.50": {
+    "dNPX": -0.009505555555555557,
+    "dNPX_ci95": [
+     -0.020111944444444446,
+     0.0003624999999999922
+    ],
+    "dCAT2_pooled": 0.012383078231292517,
+    "dCAT2_ci95": [
+     -0.0008670812074829921,
+     0.025484295280612246
+    ],
+    "C_net": 0.0023178653628117907,
+    "eligible_rule_N": false
+   }
+  },
+  "code_commit": "e0bca9a"
+ },
+ "rule_N": {
+  "builds": {
+   "N1": {
+    "lam": 0.25,
+    "public": 0.488,
+    "status": "COMPLETE",
+    "ref": 58422179,
+    "C_net": 0.002978354437229438,
+    "dNPX": 0.0003064935064935065,
+    "eligible": true
+   },
+   "N1b": {
+    "lam": 0.35,
+    "public": 0.492,
+    "status": "COMPLETE",
+    "ref": 58422208,
+    "C_net": 0.00235502806122449,
+    "dNPX": -0.003795238095238095,
+    "eligible": true
+   }
+  },
+  "eligible_and_reaching_.487": [
+   "N1",
+   "N1b"
+  ],
+  "base": "N1b",
+  "why": "N1b has the higher public score among eligible builds >= .487",
+  "fallback": "F0",
+  "n1_reproduced_ge_.485": true
+ },
+ "rule_V": {
+  "V1_public": 0.099,
+  "V1_status": "COMPLETE",
+  "V1_ref": 58422548,
+  "expected": 0.19,
+  "outcome": "V1 <= .40: the instrument's direction holds; Part C proceeds as written",
+  "r1_may_be_pushed": true
+ },
+ "part_c": {
+  "strata": {
+   "NPX": 250,
+   "CAT2": 224,
+   "ABS": 97,
+   "NIT": 400
+  },
+  "features": 48,
+  "outer_chosen": {
+   "0": {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "1": {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "2": {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "3": {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "4": {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   }
+  },
+  "full_data_choice": {
+   "model": [
+    "logit",
+    1.0
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "reading": {
+   "NPX": {
+    "n": 250,
+    "identities": 250,
+    "delta": 0.016860073260073258,
+    "ci95": [
+     0.006873882783882784,
+     0.028300457875457864
+    ],
+    "base_mrr": 0.9385047619047618,
+    "new_mrr": 0.9553648351648352,
+    "acted": 250,
+    "gained": 13,
+    "lost": 3,
+    "base_rank1": 225,
+    "rank1_lost": 0,
+    "rank1_lost_share": 0.0,
+    "ties": 0,
+    "tie_share": 0.0,
+    "new_mrr_tie_split": 0.9553648351648352
+   },
+   "CAT2": {
+    "n": 224,
+    "identities": 112,
+    "delta": 0.06997236394557824,
+    "ci95": [
+     0.03534199617346939,
+     0.10464205994897954
+    ],
+    "base_mrr": 0.8065157312925171,
+    "new_mrr": 0.8764880952380952,
+    "acted": 224,
+    "gained": 46,
+    "lost": 9,
+    "base_rank1": 151,
+    "rank1_lost": 6,
+    "rank1_lost_share": 0.039735099337748346,
+    "ties": 0,
+    "tie_share": 0.0,
+    "new_mrr_tie_split": 0.8764880952380952
+   },
+   "NIT": {
+    "n": 400,
+    "identities": 400,
+    "delta": 0.15971208550436494,
+    "ci95": [
+     0.13354863903457653,
+     0.1857966967162739
+    ],
+    "base_mrr": 0.39328520886792945,
+    "new_mrr": 0.5529972943722943,
+    "acted": 400,
+    "gained": 141,
+    "lost": 5,
+    "base_rank1": 118,
+    "rank1_lost": 2,
+    "rank1_lost_share": 0.01694915254237288,
+    "ties": 0,
+    "tie_share": 0.0,
+    "new_mrr_tie_split": 0.5529972943722943
+   },
+   "ABS": {
+    "n": 97,
+    "identities": 59,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "base_mrr": 0.0,
+    "new_mrr": 0.0,
+    "acted": 97,
+    "gained": 0,
+    "lost": 0,
+    "base_rank1": 0,
+    "rank1_lost": 0,
+    "rank1_lost_share": 0.0,
+    "ties": 0,
+    "tie_share": 0.0,
+    "new_mrr_tie_split": 0.0
+   },
+   "composite": {
+    "C": 0.04515161566030842,
+    "ci95": [
+     0.03399579910657445,
+     0.056893116992830055
+    ],
+    "lower_bound": 0.03399579910657445,
+    "strata_in": [
+     "NPX",
+     "CAT2",
+     "NIT"
+    ]
+   },
+   "composite_equal_weights": {
+    "C": 0.08218150757000547,
+    "ci95": [
+     0.06776386385313644,
+     0.09726706857271851
+    ]
+   }
+  },
+  "gates": {
+   "G1": {
+    "pass": true
+   },
+   "G2": {
+    "pass": true
+   },
+   "G3": {
+    "pass": false
+   },
+   "G4": {
+    "pass": true
+   },
+   "G5": {
+    "pass": true
+   }
+  },
+  "all_pass": false,
+  "failing_gate": [
+   "G3"
+  ],
+  "r1_built": false,
+  "deviations": [
+   "DECISIONS 8: held-out identities removed from the overlay's references for CAT2 + ABS and NIT (the libraries hold the CAT2 query spectra)",
+   "DECISIONS 9: replay-only Kaggle-NumPy shim for the fragment check (one repair, on the NIT kernel's receipt)"
+  ]
+ },
+ "submissions": {
+  "used": 3,
+  "authorized": 6,
+  "refs": [
+   58422179,
+   58422208,
+   58422548
+  ]
+ },
+ "resources": {
+  "kaggle_gpu_quota_used_s": 10679.8,
+  "kaggle_allowance_s": 21600,
+  "refresh": "2026-11-21T00:00Z",
+  "nit_kernel_wall_s": 10013,
+  "h100_hours": 0,
+  "disk_gb": 1.3
+ },
+ "picks_recommendation": {
+  "robust": "N1b (.492)",
+  "second": "F0 (.487)",
+  "third": "A0 (.477)",
+  "never": [
+   "V1",
+   "EXP029 C1",
+   "EXP029 C2"
+  ]
+ }
+}

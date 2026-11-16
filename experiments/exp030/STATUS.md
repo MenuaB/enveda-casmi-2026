@@ -1,10 +1,15 @@
 # EXP030 status
 
-- 2026-11-15: planned (`PLAN.md`, `START_AGENT.md`, `HANDOFF_PROMPT.md`); worktree `wt-exp030`, branch `exp/030-network-refresh-own-reranker-20261115` from `exp/029-frontier-refresh-20261112` at 4e59b2d. Not started: no fit, no GPU job, no Kaggle version, no submission.
-  - Planning survey (15:56 UTC): rank 1 .549, 26 teams ≥ .500, rank 100 .492, 992 teams ≥ .487; ours .487, rank 892 of 5,331 (`manifests/frontier_survey_plan.json`).
-  - Pinned public copies of 2026-11-15 in `CASMI_Experiment_030/sources/` (`manifests/pulled_sources_plan.json`): alexchilton .488 = the .487 notebook + one cell (N-1c); mathleteutd ".492" = that with `LAM` .35 + a published logistic reranker.
-  - Planning measurement, evaluation only (`manifests/plan_measurement_{npx,cat2abs}.json`): the published reranker reads NPX .943 → .324 and CAT2 .776 → .073 on A0's lists; N-1c reads NPX ±0 at `LAM` .25 and −.004 at .35; its CAT2 reading is inflated by twins and is re-measured twin-free in Part B.
-  - Kaggle GPU quota 0 / 21,600 s (refresh 2026-11-21 00:00 UTC); about 100 H100 jobs pending on the cluster.
-  - Open for the user (not blocking): select F0 and A0 as final picks on Kaggle (the default would take F0 and the verbatim copy C2); Kaggle account verification; the Dec 7 team merge.
-- 2026-11-16 08:05 UTC: **executing.** Part A done (DECISIONS 1–2: survey ours .487 rank 957 / 5,376, 356 teams ≥ .490; host allows processing across test spectra → Rule A1 keeps the network stage). Part B: N1 / N1b built, preflighted, twin-free reading committed (DECISIONS 3–4: C_net .25 +.0030, .35 +.0024, both eligible); **submitted N1 58422179, N1b 58422208, V1 58422548** (3 of 6; scores pending, about 5 h hidden runs). Part C data: replay valid on F0's T4 files; NIT built (400); NIT kernel `exp030-nit` running on Kaggle (never submitted); NPX / CAT2 + ABS base replays running on `research_cpu`.
-  - For the user (not blocking): a host answer of 2026-11-16 00:52 UTC (topic 756893) says public weights are fine only if their training code and permitted data are available ("a statement that they were trained on train.parquet isn't enough"). This reads on the chain's third-party weights without training code (F0's / A0's known prize-review risk in `docs/FINAL_CANDIDATES.md`); no EXP030 rule changes.
+- 2026-11-16 13:10 UTC: **COMPLETE.** Everything in PLAN §9 exists and is committed (see `reports/SHORT_REPORT.md`, `manifests/result.json`).
+  - **Base after Rule N: N1b, public .492** (`exp030-n1b` v1 / 58422208); fallback F0 (.487); third A0 (.477). N1 .488 (58422179).
+  - **Rule V:** V1 = .099 (58422548; expected about .19): the instrument's direction holds.
+  - **R1 not built:** gates read once; G1 +.045 [+.034, +.057] pass, G2 pass, **G3 fails on CAT2 (6 of 151 base rank-1 answers lost, bar 2 %)**, G4 pass (0 ties), G5 pass. Nothing refitted.
+  - Submissions 3 of 6 (no repair or reserve used). Kaggle GPU quota 10,680 of 21,600 s (refresh 2026-11-21 00:00 UTC). H100 0 h. Disk 1.3 GB under `CASMI_Experiment_030`.
+  - Deviations (DECISIONS 8, 9): held-out identities removed from the overlay's references for the evaluation (the libraries hold the CAT2 query spectra); replay-only Kaggle-NumPy shim for the fragment check (reproduces the NIT Kaggle run byte for byte).
+  - End survey 12:51 UTC: ours .492, rank 384 of 5,386; rank 1 .549; 28 teams ≥ .500; 417 ≥ .490.
+- **For the user (not blocking; I do not decide these):**
+  - Final picks: recommended **N1b + F0**, selected by hand. Kaggle's default would take N1b + N1 (the same chain one constant apart). The verbatim copies (V1, EXP029 C1 / C2) are never picks.
+  - Host statement 2026-11-16 00:52 UTC (topic 756893): public weights are fine only with the code and permitted data that produced them. It reads on the chain's third-party weights without training code (A0 / F0 / N1b alike; `docs/FINAL_CANDIDATES.md`).
+  - Clean-second-pick trigger unchanged (R1 was not built, so its first condition is not met). Team merge deadline 2026-12-07; Kaggle account verification.
+- 2026-11-16 08:05 UTC: executing. Part A done; Part B submitted; Part C data in progress.
+- 2026-11-15: planned (`PLAN.md`, `START_AGENT.md`, `HANDOFF_PROMPT.md`); worktree `wt-exp030`, branch `exp/030-network-refresh-own-reranker-20261115` from `exp/029-frontier-refresh-20261112` at 4e59b2d.

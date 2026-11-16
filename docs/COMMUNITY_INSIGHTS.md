@@ -1293,3 +1293,33 @@ MassBank-harmonized: CC-BY-NC-SA-4.0, 41,188 non-commercial records, 0 NIST rows
 - COCONUT / ChEBI / LIPID MAPS / NPAtlas are allowed, non-commercial licences are permitted, and the hidden test is roughly the visible size (756064, 11-10 / 11-11);
 - solutions that load intermediates they cannot reproduce "are not reproducible" (756893, 11-11);
 - MassSpecGym and MIST models are fine (757307, 11-11).
+
+## CI-047 — the network chain reproduces (.488 / .492); the published learned reranker scores .099; the chain's priors encode how proxy sets were built (EXP030, 2026-11-16)
+
+Source: our own Kaggle submissions and API readings, 2026-11-15 to 11-16 (`experiments/exp030/`: `manifests/{frontier_survey,pulled_sources,source_diff,source_audit,network_reading,decision,score_n1,score_n1b,score_v1,cv_report,gates,r1_diagnostics,result}.json`, `DECISIONS.md` 1–12; ledger `CASMI_Experiment_030/ledger.jsonl`; forum `CASMI_Experiment_030/survey/forum_{start,end}.json`).
+Evidence strength:
+- high for the three public scores (exact readings, ±.0005);
+- high for the proxy readings (paired identity bootstrap, receipts);
+- moderate for host statements (forum API, authors not exposed, identified by content).
+
+**Leaderboard.** 11-15 15:56 → 11-16 12:51 UTC: rank 1 .549 → .549; teams ≥ .500 26 → 28; ≥ .490 158 → 417; ≥ .487 992 → 1,072; rank 100 .492. Ours .487 (rank 892) → .492 (rank 384 of 5,386).
+
+**Pages (stated, then measured by us).**
+- `alexchilton/casmi26-lb-0-488-peaks-to-structures-network` = the .487 notebook + one cell N-1c (test-set molecular network rerank, `LAM` .25). Its page cites submission 58314720 = .488. **Ours: .488.**
+- `mathleteutd/casmi26-0-492-network-rerank-learned-reranker` (renamed 11-16 to `casmi26-0-492-test-set-network-rerank`, and its learned-reranker cell removed) = `LAM` .35 (".492") + a published logistic reranker (24 features, `outside` coefficient +2.80). **Ours with `LAM` .35 only: .492. The page verbatim (pinned 11-15, with the reranker): .099.**
+- `zz3t3rn41/casmi26-peaks-to-structures-v2` (127 votes) states it removed that reranker because its outsider bonus "displaced true candidates". `heliosli/casmi26-0-494` / `-public-demo`: the title claims .494, the text states .477; no submission for .494.
+
+**Proxy readings.**
+- N-1c, twin-free: `LAM` .25 NPX +.0003, CAT2 +.0094; `LAM` .35 NPX −.0038, CAT2 +.0096. A CAT2 reading with the BENCH and SHADOW twins linked inflates the .35 gain by half.
+- The published reranker on A0's lists: NPX .943 → .324, CAT2 .776 → .073. The hidden public split gives .492 → .099.
+- Our own reranker (nested CV, three strata): +.017 / +.070 / +.160 out of fold, but it fails a 2 % rank-1 safety bar on CAT2.
+- The chain's priors (`pool_popularity.csv`: spectral-library flag, natural-product flags, popularity) separate the truths of sets built from deposited spectra (87 % vs 2–6 %) and of Enveda-180's not-in-train screening compounds (popularity 0). A reranker that learns these flags learns how the evaluation set was built.
+
+**Two pitfalls for anyone measuring this chain locally.**
+- The extlib / MassBank-harmonized overlay libraries contain public-library query spectra: 220 of 224 CAT2 queries match themselves at cosine 1.0. Remove held-out identities before measuring.
+- The fragment check's `finite()` calls `float()` on one-element arrays. NumPy 2.5 raises where Kaggle's NumPy converts, which changes its spectrum selection: 18 of 400 lists on an Enveda-180 set.
+
+**Host statements (forum API).**
+- 10-26: "automated, unsupervised processing across test spectra at inference time is allowed".
+- 10-05: Enveda-180 Zenodo data "fine to use".
+- 11-16 00:52: public weights need the code and permitted data that produced them; a statement that they were trained on train.parquet is not enough.
