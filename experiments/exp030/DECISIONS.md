@@ -120,3 +120,30 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
      Inputs dataset `exp030-nit-inputs` (private): spectra and anonymous ids only. **CPU preflight of this notebook** (job 388970, 56 s): mirror ready, full path, the frozen
      pipeline's canonical test = exactly the 400 NIT ids (0 visible ids), E004 runtime path = the mirror, engine 2 started. Push gate 8 / 8. Its frozen outputs feed the same
      CPU replay as the proxies; its own post-pipeline outputs are a cross-check.
+
+## 2026-11-16 — Part C model: the feature list frozen, proofs, code tests (before any real fit; no gate read)
+
+7. **Feature list frozen (`manifests/feature_list.json`, sha256 c6180527...; `scripts/r1_features.py` r1f-v1); stage and training code fixed.**
+   - **46 features** from the plan's groups only: the evidence columns of the two feature files (neural score / cosine / fingerprint / spread / ok, ICEBERG, GLACIER,
+     GLACIER proxy flag, log ranks of baseline / main / pre-fusion / engine 2 / PubChem / outsider source, outsider source one-hot, candidate count); the position handed to the
+     stage (inside flag, log position, outsiders at 26); mass error against the chain's timsTOF centre (ppm, |ppm + 1.5|, the chain's penalty ramp); the chain's priors from
+     `pool_popularity.csv` (popularity, spectral-library flag, natural-product flag); the fragment check's per-molecule margins (`spectral_parallax_audit.csv`); molecule
+     level (library match and its < .7 / < .9 flags, precursor m/z, spectra count, adduct group); within-molecule z-scores and the neural rank. **Plus `nbr` and `z_nbr` (the
+     N-1c neighbour score of every row) only if Rule N makes N1 or N1b the base.** Excluded: SMILES / tokens, fingerprints, any structure key as a feature (keys only join the
+     chain's priors and de-duplicate), molecule ids, anything derived from a label. The chain has no separate train-structure flag at the stage's position; its
+     train / library signal enters as `library_max`, the `lib_lt_*` flags and `spec_lib`.
+   - **Computability proof** (`scripts/prove_features_t4.py`, job 388999, `manifests/feature_proof_t4.json`; no label): the table built from F0's real T4 rehearsal files
+     (stage list = the pre-overlay list after N-1c at .25; visible spectra as the notebook reads them): 400 molecules, 17,957 rows (10,000 list + 7,957 outside),
+     **0 missing columns, 0 all-NaN features**, 127 s. NaN by design: ICEBERG / GLACIER for outside candidates (51 %).
+   - **Data path** (`assemble_strata.py`, `r1_network.py`): L0 = the replay's pre-overlay list; L1 = N-1c(L0) per twin-free half when Rule N adopts it; the overlay applied
+     exactly from the replay's recorded matches (`replay_base.py --record-overlay`, one replay-only line; NPX outputs byte-identical with and without it, 86 / 86 hits
+     recorded); `overlay(L0)` must equal the replay's `submission.csv` (fail closed).
+   - **Stage** (`r1_stage.py`, `build_r1.py`): logistic scores or LightGBM trees evaluated in numpy (equal to LightGBM's own prediction: max |Δ| 0.0 on the smoke model);
+     order = z(−log position) + α z(score) or the score alone, stable (ties keep the incoming order); fail closed.
+   - **Code tests (no gate can be read from them):** a label-permuted run of `train_reranker.py --smoke-permute` on the NPX table (every molecule's target moved to a
+     random candidate; 47 s, folds split 0 identities) and G5 (b) on its model (`check_g5.py`: the generated stage cell executed on NPX reproduces the training table,
+     max |Δ| 0.0, and all 250 lists). Outputs under `CASMI_Experiment_030/smoke_train`, never read as a result.
+   - **One plan wording made concrete:** D6 wraps every driver cell under the fast-path switch, so in a fast commit the R1 cell does not run at all (the fast-path proof
+     expects the fixture and no R1 receipt); "skipped: no evidence files" is what the stage records in a full run without them.
+   - Base replays measured on CPU: NPX 624 s; CAT2 + ABS slower (13 min per neural pass on BENCH's long Orbitrap spectra), so its recorded replay was resubmitted with
+     16 CPUs and a 2.5 h limit (389019) next to the 1 h one (388980).

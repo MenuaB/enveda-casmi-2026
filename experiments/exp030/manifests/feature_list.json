@@ -1,0 +1,124 @@
+{
+ "version": "r1f-v1",
+ "features": [
+  "inside",
+  "log_pos",
+  "neural_score",
+  "neural_cos",
+  "neural_fp",
+  "neural_std",
+  "neural_ok",
+  "ice",
+  "gl",
+  "proxy_gl",
+  "log_baseline_rank",
+  "log_main_rank",
+  "log_prefusion_rank",
+  "log_engine2_rank",
+  "log_pubchem_rank",
+  "log_source_rank",
+  "src_fusion_overflow",
+  "src_engine2",
+  "src_main_tail",
+  "src_pubchem",
+  "ppm",
+  "dppm",
+  "mass_pen",
+  "pop",
+  "spec_lib",
+  "np_flag",
+  "library_max",
+  "lib_lt_70",
+  "lib_lt_90",
+  "precursor_mz",
+  "n_spectra_mol",
+  "grp_core",
+  "grp_waterloss",
+  "grp_other",
+  "frag_margin",
+  "frag_neural_margin",
+  "frag_swaps",
+  "n_cand",
+  "z_neural_score",
+  "z_neural_cos",
+  "z_neural_fp",
+  "z_neural_std",
+  "z_ice",
+  "z_gl",
+  "z_pop",
+  "log_nrank_neural"
+ ],
+ "nbr_features_if_rule_n_adopts": [
+  "nbr",
+  "z_nbr"
+ ],
+ "rule": "the model uses `features`; it adds `nbr_features_if_rule_n_adopts` (the N-1c neighbour score and its within-molecule z) only when Rule N made N1 or N1b the base (PLAN 3.2)",
+ "groups": {
+  "evidence (feature files)": [
+   "neural_score",
+   "neural_cos",
+   "neural_fp",
+   "neural_std",
+   "neural_ok",
+   "ice",
+   "gl",
+   "proxy_gl",
+   "log_baseline_rank",
+   "log_main_rank",
+   "log_prefusion_rank",
+   "log_engine2_rank",
+   "log_pubchem_rank",
+   "log_source_rank",
+   "src_*",
+   "n_cand"
+  ],
+  "position handed to the stage": [
+   "inside",
+   "log_pos"
+  ],
+  "mass vs the chain's timsTOF centre": [
+   "ppm",
+   "dppm",
+   "mass_pen"
+  ],
+  "chain priors (pool_popularity.csv)": [
+   "pop",
+   "spec_lib",
+   "np_flag"
+  ],
+  "fragment check (spectral_parallax_audit.csv)": [
+   "frag_margin",
+   "frag_neural_margin",
+   "frag_swaps"
+  ],
+  "molecule": [
+   "library_max",
+   "lib_lt_70",
+   "lib_lt_90",
+   "precursor_mz",
+   "n_spectra_mol",
+   "grp_core",
+   "grp_waterloss",
+   "grp_other"
+  ],
+  "within-molecule z / ranks": [
+   "z_neural_score",
+   "z_neural_cos",
+   "z_neural_fp",
+   "z_neural_std",
+   "z_ice",
+   "z_gl",
+   "z_pop",
+   "log_nrank_neural"
+  ]
+ },
+ "excluded": [
+  "SMILES or tokens",
+  "fingerprints",
+  "InChIKey or any structure key (used only to join the chain's priors and to de-duplicate)",
+  "molecule ids",
+  "anything derived from a label"
+ ],
+ "train_structure_flag_note": "the chain's own train / library signal enters as library_max (LIB_MAX), lib_lt_* and spec_lib (pool_popularity src_spectral_library); no other train flag exists at the stage's position",
+ "sha256": "c61805276068499c0316cd1201ab319cde5dd2f215cfcf1f91b36ee191c3539e"
+}

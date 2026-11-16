@@ -10,6 +10,9 @@ receipt, the fragment check, provenance (off), the v8 mass prior, the final laye
 passed as `--device` (the replay's only other text change: 'cuda' -> 'cpu' in the two scorer calls when run on a CPU node). N-1c is not in F0: it is applied afterwards, inside
 each twin-free half, by the audited copy (n1c_audited.py), exactly as the N1 notebook's cell would act on the same list.
 
+--record-overlay adds, replay only, one line inside the overlay that stores (match SMILES, cosine, peaks) per molecule it acts on, and a dump of that dict after the cell, so
+the overlay can be applied exactly to another list (it moves its match to rank 1, inserting it and truncating to 25 when absent). The outputs are unchanged (checked).
+
 Copied from the frozen run (inputs of the post-pipeline stages; nothing post-pipeline is copied): effective_query_spectra.parquet, frozen_candidate_evidence.parquet,
 e004_candidate_inputs.json, execution_receipt.json, exp025_stage_receipt.json, baseline_submission.csv, submission_baseline0465.csv.
 """
@@ -28,6 +31,10 @@ D25 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025")
 STATE = ["effective_query_spectra.parquet", "frozen_candidate_evidence.parquet", "e004_candidate_inputs.json", "execution_receipt.json", "exp025_stage_receipt.json",
          "baseline_submission.csv", "submission_baseline0465.csv"]
 PIPE_LINE = "PIPELINE_DONE = run_public_pipeline()"
+OV_ANCHOR = "                if match_smi is not None and best_cos >= TAU:\n                    hits_count += 1\n"
+OV_RECORD = OV_ANCHOR + "                    EXP030_OV_HITS[mid] = [match_smi, float(best_cos), int(best_k)]   # REPLAY ONLY: record the overlay's match (no behaviour change)\n"
+OV_HEAD = "EXP030_OV_HITS = {}   # REPLAY ONLY (replay_base.py --record-overlay)\n"
+OV_DUMP = "\nimport json as _j30\n_j30.dump(EXP030_OV_HITS, open(ROOT / 'exp030_overlay_hits.json', 'w'), indent=1)\nprint('REPLAY overlay hits recorded', len(EXP030_OV_HITS), flush=True)\n"
 STUB = "PIPELINE_DONE = True   # REPLAY (replay_base.py): the frozen pipeline's outputs were copied from {frozen}; every later line of this cell runs for real"
 
 
@@ -35,7 +42,7 @@ def code(c: dict) -> str:
     return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
 
 
-def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, device: str) -> tuple[str, list]:
+def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, device: str, record_overlay: bool = False) -> tuple[str, list]:
     nb = json.loads(notebook.read_text())
     blocks, used = [], []
     n_pipe = n_dev = 0
@@ -54,6 +61,10 @@ def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, devi
             s = s.replace("'cuda'],", f"'{device}'],")
             n_dev += k
             used.append((i, f"scorer device -> {device}"))
+        elif record_overlay and OV_ANCHOR in s:
+            assert s.count(OV_ANCHOR) == 1 and s.startswith("if not EXP017_FAST_COMMIT:\n")
+            s = OV_HEAD + s.replace(OV_ANCHOR, OV_RECORD) + OV_DUMP
+            used.append((i, "overlay match recorded (replay only)"))
         else:
             used.append((i, "as is"))
         blocks.append(f"\n# ===== NOTEBOOK CELL {i} =====\n{s}\n")
@@ -69,6 +80,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--record-overlay", action="store_true", help="record each overlay match in exp030_overlay_hits.json (replay only; outputs unchanged)")
     a = ap.parse_args()
     out = a.out.resolve()
     if out.exists():
@@ -76,7 +88,7 @@ def main() -> None:
     out.mkdir(parents=True)
     for n in STATE:
         shutil.copy2(a.frozen_dir / n, out / n)
-    script, used = build_script(a.notebook, a.input_root, out, a.frozen_dir.resolve(), a.device)
+    script, used = build_script(a.notebook, a.input_root, out, a.frozen_dir.resolve(), a.device, a.record_overlay)
     (out / "replay_script.py").write_text(script)
     th = str(a.threads)
     env = {**os.environ, "EXP012_INPUT_ROOT": str(a.input_root.resolve()), "EXP025_ALLOW_CPU": "1", "OMP_NUM_THREADS": th, "MKL_NUM_THREADS": th, "OPENBLAS_NUM_THREADS": th,
