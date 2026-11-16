@@ -1,6 +1,9 @@
-"""EXP029 Part D: a verbatim copy of a public notebook on our account (PLAN §4: Copy & Edit verbatim, inputs as attached, the author's commit mode, GPU T4, internet off).
+"""EXP030 Part B (V1; copied from EXP029 make_verbatim.py, plus --from-pinned): a verbatim copy of a public notebook on our account (PLAN §4: Copy & Edit verbatim, inputs as attached, the author's commit mode, GPU T4, internet off).
 
-    make_verbatim.py REF --slug exp029-c1 [--out DIR]
+    make_verbatim.py REF --slug exp030-v1 [--from-pinned DIR]
+
+--from-pinned DIR: copy the pinned 2026-11-15 copy (its .ipynb + kernel-metadata.json) into <slug>/source/ instead of pulling the latest version (PLAN 2.1: V1 is the
+pinned page, sha256 a6f28f9a...; the API now serves a later version without the learned reranker).
 
 Pulls the notebook's latest version (the only one the API serves) into CASMI_Experiment_030/verbatim/<slug>/source/ (untrusted data, hashed), copies the .ipynb byte for byte into
 <slug>/kaggle/ and writes kernel-metadata.json for menoobedrosian/<slug> with the source's own dataset / kernel / model / competition sources, its docker image ("original"
@@ -28,17 +31,26 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("ref")
     ap.add_argument("--slug", required=True)
+    ap.add_argument("--from-pinned", type=Path, default=None)
+    ap.add_argument("--expect-sha", default=None)
     a = ap.parse_args()
     root = D29 / "verbatim" / a.slug
     src_dir, kdir = root / "source", root / "kaggle"
     src_dir.mkdir(parents=True, exist_ok=True)
     kdir.mkdir(parents=True, exist_ok=True)
-    api = KaggleApi()
-    api.authenticate()
-    api.kernels_pull(a.ref, path=str(src_dir), metadata=True)
+    if a.from_pinned:
+        for f in a.from_pinned.iterdir():
+            if f.is_file():
+                (src_dir / f.name).write_bytes(f.read_bytes())
+    else:
+        api = KaggleApi()
+        api.authenticate()
+        api.kernels_pull(a.ref, path=str(src_dir), metadata=True)
     meta = json.loads((src_dir / "kernel-metadata.json").read_text())
     nb_src = src_dir / meta["code_file"]
     nb_dst = kdir / meta["code_file"]
+    if a.expect_sha and sha(nb_src) != a.expect_sha:
+        raise SystemExit(f"source sha {sha(nb_src)} != expected {a.expect_sha}")
     nb_dst.write_bytes(nb_src.read_bytes())
     # the title must slugify to the id, else Kaggle creates the kernel under the title's slug (exp029-f0-t4 became exp029-f0-t4-rehearsal)
     km = {"id": f"{OWNER}/{a.slug}", "title": " ".join(a.slug.split("-")).upper(), "code_file": meta["code_file"], "language": meta.get("language", "python"),
@@ -50,7 +62,7 @@ def main() -> None:
     (kdir / "kernel-metadata.json").write_text(json.dumps(km, indent=2) + "\n")
     blank = [d for d in meta.get("dataset_sources", []) if not d]
     rec = {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": a.ref, "kernel": km["id"], "source_notebook_sha256": sha(nb_src), "copy_sha256": sha(nb_dst),
-           "byte_identical": sha(nb_src) == sha(nb_dst), "source_metadata": meta, "kernel_metadata": km, "blank_private_sources_dropped": len(blank)}
+           "byte_identical": sha(nb_src) == sha(nb_dst), "source_metadata": meta, "kernel_metadata": km, "blank_private_sources_dropped": len(blank), "from_pinned": str(a.from_pinned) if a.from_pinned else None}
     (root / "verbatim_record.json").write_text(json.dumps(rec, indent=1, default=str) + "\n")
     print(json.dumps({k: rec[k] for k in ("source", "kernel", "source_notebook_sha256", "byte_identical", "blank_private_sources_dropped")}, indent=1))
 

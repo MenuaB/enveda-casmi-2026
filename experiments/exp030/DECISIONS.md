@@ -48,3 +48,44 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
      - Also new: topic 757307, 2026-11-16 00:53 UTC: "GNPS-NIST14-MATCHES in GNPS is fine to use as" (text ends there), on the rows EXP029 Rule B1 kept.
    - **Rule A1 applied:** no statement forbids joint use of test spectra, and (a) allows it → N1 / N1b are built and may be submitted; the N-1c neighbour score is an allowed Part C
      feature if Rule N adopts the stage. **Rule A2 applied:** no public stage other than N-1c is adopted.
+
+## 2026-11-16 — Part B: N1 / N1b / V1 built, CPU preflights, the twin-free network reading (no EXP030 score exists)
+
+3. **Builds and preflights (`scripts/build_n1.py`, `n1c_audited.py`, `make_verbatim.py`, `presubmit_n1.py`; package records `CASMI_Experiment_030/package/{n1,n1b}/package_record.json`).**
+   - **Template check:** EXP029's `build_f0.py`, run unchanged today, reproduces F0's packaged notebook byte for byte (sha256 24998e46...).
+   - **N1** = that build + the pinned N-1c cell (sha256 b6c76c01..., text verified against the pinned notebook 9bc6431e...) inserted, under the fast-path switch, right after the
+     v8 rank-1 rule and right before the extlib overlay (the source's position) + **D10** (three anchored receipt lines inside the cell and one receipt cell after it;
+     `exp030_n1c_receipt.json`; the final receipt carries a `network` field and reads "degraded" if the stage did not run; the cell's own rule stands: on an exception the list is
+     left as it was). Every other cell equals F0's packaged notebook except the header, the guard's arm / fixture names and the receipt's network field (cells 0, 17, 36; checked by
+     the push gate). Same 633 pinned assets, same ten mounts, same docker image. **N1b** = N1 with `LAM=0.35` on the `def` line and nothing else (the '.492' page's edit).
+   - **The audited copy** (`n1c_audited.py`): the cell's function verbatim (rebuilt cell hashes to b6c76c01...) plus a refactor (spectra / edges / rerank) that builds the network once.
+   - **Preflight (b), N-1c on F0's real 400-molecule T4 outputs** (job 388915, `manifests/preflight_n1c_t4.json`; input `submission_pre_apex_extlib.csv` = the T4 `submission.csv`,
+     0 overlay promotions; visible spectra only, no label): 400 molecules, 391 with a core-adduct spectrum, 114 with a neighbour, 109 edges. `LAM` .25: 114 lists changed,
+     **0 rank-1 changes, 51.2 s**; `LAM` .35: 114 changed, **3 rank-1 changes**, 34.9 s (bar 600 s). The refactor's lists equal the verbatim cell's at both weights.
+   - **Preflight (a), 48-molecule CPU replay of each notebook** (388926 / 388928; `runs/replay48_{n1,n1b}`): rc 0, receipt **ok**; network stage **ran** at the arm's `LAM`
+     (48 molecules, 32 with spectra, 0 neighbours, so no list changed on this slice); overlay 324,884 references, 10 hits, 10 promotions; v8 mass prior on.
+   - **Preflight (c), fast-path proof**: N1 4 / 4 (388927), N1b 4 / 4 (388929); `manifests/fastpath_proof_{n1,n1b}.json` (fixture and re-encoded input take the fast path and return the fixture; altered input and the rerun variable take the full path).
+   - **V1** = `mathleteutd/casmi26-0-492-network-rerank-learned-reranker` verbatim from the pinned copy (sha256 a6f28f9a..., `make_verbatim.py --from-pinned`): private, internet off,
+     T4, the author's ten datasets and the v80 kernel output as attached, the author's docker image and commit mode. A measurement, never a candidate or a pick.
+   - Private fixture datasets `exp030-fixture-n1`, `exp030-fixture-n1b` created (the host's visible `sample_submission.csv`, sha 34c45718..., as for F0).
+   - **Gate for N arms (fixed now):** `presubmit_n1.py` keeps every F0 push / submit check and replaces F0's full-path rehearsal check (PLAN 2.1: no GPU rehearsal for a CPU
+     post-processing cell) by: F0's T4 rehearsal receipt ok (covers every cell but the two new ones), preflight (b) ok at the arm's `LAM`, the 48-molecule replay of THIS notebook
+     ok with the network stage run, the structural diff against F0, and projected hidden runtime F0 5.10 h + cell seconds < 8 h.
+
+4. **The twin-free network reading (`scripts/measure_network.py`, job 388932, `manifests/network_reading.json`; A0's EXP027 proxy lists; written before any Part B score).**
+   The control run on the full CAT2 + ABS set (twins linked) reproduces the planning reading exactly at all four weights (e.g. CAT2 +.0102 at .25, +.0151 at .35), and NPX equals
+   the planning NPX reading, so the refactor and the inputs are the planning run's.
+
+   | `LAM` | Δ NPX (250) | Δ CAT2 pooled (112 identities; BENCH and SHADOW halves averaged) | `C_net` = .16 Δ_NPX + .31 Δ_CAT2 | Eligible (Rule N) |
+   |---|---:|---:|---:|---|
+   | .15 | −.0001 [−.0004, +.0001] | +.0025 [+.0006, +.0050] | +.0007 | yes |
+   | **.25** | **+.0003 [−.0003, +.0012]** | **+.0094 [+.0010, +.0183]** | **+.0030** | **yes** |
+   | **.35** | **−.0038 [−.0100, +.0007]** | **+.0096 [−.0043, +.0206]** | **+.0024** | **yes** |
+   | .50 | −.0095 [−.0201, +.0004] | +.0124 [−.0009, +.0255] | +.0023 | no (Δ_NPX < −.005) |
+
+   Per half (CAT2 Δ at .25 / .35): BENCH +.0150 / +.0184, SHADOW +.0039 / +.0007. Networks: NPX 234 with spectra, 128 with a neighbour, 216 edges, 21 % of edges join truths with
+   Tanimoto ≥ .5; CAT2-BENCH 126 / 68 / 76 edges, 95 %; CAT2-SHADOW 120 / 68 / 85, 74 %. Rank-1 changes: NPX 0 at .25 (2 lost at .35, 5 at .50); CAT2-BENCH 3 at .25 (2 gained,
+   1 lost), CAT2-SHADOW 0 at .25 and 1 lost at .35. ABS: no credit possible, 0 change in MRR.
+   **Reading.** Twin-free, the CAT2 gain at .25 is nearly what the twin-inflated planning number said (+.0094 vs +.0102); at .35 the inflation was larger (+.0096 vs +.0151), and
+   .35 costs NPX (−.0038). **Both built weights are eligible; `C_net` ranks .25 above .35 (+.0030 vs +.0024)**, which breaks a public tie (< .004) in N1's favour under Rule N.
+   Expected public readings stay as PLAN 2.4 derived them: N1 .488, N1b .492, V1 about .19. This is a reading for Rule N, not a tuning; no other `LAM` is built.

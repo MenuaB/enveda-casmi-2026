@@ -1,0 +1,36 @@
+{
+ "utc": "2026-11-16T07:32:32+00:00",
+ "input_submission": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/kaggle_out/f0_t4/submission_pre_apex_extlib.csv",
+ "input_sha256": "d898edbf526f75a3456c4bb15915751edf66740432fcccfd16f6c92952505f59",
+ "test": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_017/kaggle_served_competition/test.parquet",
+ "test_sha256": "2fa29c4aa06e93b48e0cd6619fd2de3f4e956f0019d242141678b7287f2b43e0",
+ "audited_copy": {
+  "pinned_cell_found": true,
+  "rebuilt_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+  "ok": true
+ },
+ "parity": {
+  "LAM0.25": {
+   "identical": true,
+   "changed_lists": 114,
+   "top1_changed": 0,
+   "cell_seconds": 51.2
+  },
+  "LAM0.35": {
+   "identical": true,
+   "changed_lists": 114,
+   "top1_changed": 3,
+   "cell_seconds": 34.9
+  },
+  "molecules": 400,
+  "with_spectra": 391,
+  "with_neighbors": 114,
+  "edges": 109,
+  "network_seconds": 41.2,
+  "ok": true
+ },
+ "worst_cell_seconds": 51.2,
+ "bar_seconds": 600,
+ "ok": true,
+ "wall_s": 129.4
+}
