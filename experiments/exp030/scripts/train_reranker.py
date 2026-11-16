@@ -134,14 +134,18 @@ def evaluate(data: Data, mols, scores: dict, use: dict, want_detail=False):
         ix = data.idx[m]
         lst, acted, comb = ST.molecule_list(sm[ix], ins[ix], lp[ix], scores[m], float(data.libmax.get(m, np.nan)), data.L1[m], use)
         new = data.rr(m, overlay(lst, data.hits.get(m)))
-        tie = False
+        tie, new_ts = False, new
         if acted and comb is not None:
             sel = np.ones(len(ix), bool) if use["scope"] == "25+out" else ins[ix].astype(bool)
             t = tg[ix][sel]
             if t.sum() == 1:
                 tv = comb[t == 1][0]
                 tie = bool((comb == tv).sum() > 1)
-        out[m] = (new - data.base_rr[m], new, data.base_rr[m], acted, tie)
+                if tie and not data.hits.get(m):      # tie-split RR: the truth equally likely at every position of its tie group (lists the overlay leaves alone)
+                    srt = np.sort(-comb)
+                    lo, hi = int(np.searchsorted(srt, -tv, "left")), int(np.searchsorted(srt, -tv, "right")) - 1
+                    new_ts = float(np.mean([1.0 / (k + 1) if k < 25 else 0.0 for k in range(lo, hi + 1)]))
+        out[m] = (new - data.base_rr[m], new, data.base_rr[m], acted, tie, new_ts)
     return out
 
 
@@ -217,7 +221,8 @@ def boot_gates(data: Data, ev: dict, rng, n=2000):
                   "base_mrr": float(np.mean([ev[m][2] for m in ms])), "new_mrr": float(np.mean([ev[m][1] for m in ms])),
                   "acted": int(sum(ev[m][3] for m in ms)), "gained": int(sum(ev[m][0] > 1e-12 for m in ms)), "lost": int(sum(ev[m][0] < -1e-12 for m in ms)),
                   "base_rank1": len(base1), "rank1_lost": len(lost1), "rank1_lost_share": (len(lost1) / len(base1)) if base1 else 0.0,
-                  "ties": int(sum(ev[m][4] for m in ms)), "tie_share": float(np.mean([ev[m][4] for m in ms]))}
+                  "ties": int(sum(ev[m][4] for m in ms)), "tie_share": float(np.mean([ev[m][4] for m in ms])),
+                  "new_mrr_tie_split": float(np.mean([ev[m][5] for m in ms]))}
     cd = sum(W[s] * per[s] for s in W if s in per)
     res["composite"] = {"C": float(sum(W[s] * res[s]["delta"] for s in W if s in res)), "ci95": [float(np.quantile(cd, .025)), float(np.quantile(cd, .975))],
                         "lower_bound": float(np.quantile(cd, .025)), "strata_in": [s for s in W if s in res]}
@@ -270,7 +275,7 @@ def main() -> None:
         inner_tables[k] = table
         if cfg is None:
             for m in va:
-                oof_ev[m] = (0.0, data.base_rr[m], data.base_rr[m], False, False)
+                oof_ev[m] = (0.0, data.base_rr[m], data.base_rr[m], False, False, data.base_rr[m])
             continue
         rows = np.concatenate([data.idx[m] for m in tr if data.stratum[m] in FIT_STRATA])
         mdl = fit(data, rows, *cfg["model"])
@@ -304,7 +309,7 @@ def main() -> None:
     for k in list(chosen):
         if chosen[k] is not None:
             chosen[k] = {"model": chosen[k]["model"], "use": chosen[k]["use"]}
-    oof = pd.DataFrame([{"molecule_hash": hashlib.sha256(m.encode()).hexdigest()[:16], "stratum": data.stratum[m], "delta": v[0], "new_rr": v[1], "base_rr": v[2], "acted": v[3], "tie": v[4]}
+    oof = pd.DataFrame([{"molecule_hash": hashlib.sha256(m.encode()).hexdigest()[:16], "stratum": data.stratum[m], "delta": v[0], "new_rr": v[1], "base_rr": v[2], "acted": v[3], "tie": v[4], "new_rr_tie_split": v[5]}
                         for m, v in oof_ev.items()])
     oof.to_parquet(a.out / "oof.parquet", index=False)
     cv = {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "seed": SEED, "weights": W, "models": MODELS, "n_configs": len(MODELS) * len(USES),
