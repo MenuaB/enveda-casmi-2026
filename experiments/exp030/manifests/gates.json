@@ -1,0 +1,246 @@
+{
+ "strata_in_gates": [
+  "NPX",
+  "CAT2",
+  "NIT"
+ ],
+ "weights": {
+  "NPX": 0.16,
+  "CAT2": 0.31,
+  "NIT": 0.13
+ },
+ "gates": {
+  "G1": {
+   "bar": "C >= .008 and lower bound > 0",
+   "C": 0.04515161566030842,
+   "ci95": [
+    0.03399579910657445,
+    0.056893116992830055
+   ],
+   "pass": true
+  },
+  "G2": {
+   "bar": "each stratum delta >= -.005 and lower bound >= -.020",
+   "strata": {
+    "NPX": {
+     "delta": 0.016860073260073258,
+     "ci95": [
+      0.006873882783882784,
+      0.028300457875457864
+     ]
+    },
+    "CAT2": {
+     "delta": 0.06997236394557824,
+     "ci95": [
+      0.03534199617346939,
+      0.10464205994897954
+     ]
+    },
+    "NIT": {
+     "delta": 0.15971208550436494,
+     "ci95": [
+      0.13354863903457653,
+      0.1857966967162739
+     ]
+    }
+   },
+   "pass": true
+  },
+  "G3": {
+   "bar": "each stratum: <= 2 % of the base's rank-1 answers lose rank 1",
+   "strata": {
+    "NPX": {
+     "base_rank1": 225,
+     "lost": 0,
+     "share": 0.0
+    },
+    "CAT2": {
+     "base_rank1": 151,
+     "lost": 6,
+     "share": 0.039735099337748346
+    },
+    "NIT": {
+     "base_rank1": 118,
+     "lost": 2,
+     "share": 0.01694915254237288
+    }
+   },
+   "pass": false
+  },
+  "G4": {
+   "bar": "truth tied in < 1 % of the gated strata's molecules",
+   "ties": 0,
+   "molecules": 874,
+   "share": 0.0,
+   "per_stratum": {
+    "NPX": 0.0,
+    "CAT2": 0.0,
+    "NIT": 0.0
+   },
+   "pass": true
+  },
+  "G5": {
+   "bar": "0 identities split across folds; notebook stage = training table (<= 1e-6) and lists on a stratum sample",
+   "split_identities": 0,
+   "stage_parity": {
+    "ok": true,
+    "samples": {
+     "npx": {
+      "set": "npx",
+      "molecules": 250,
+      "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+      "use": {
+       "alpha": null,
+       "gate": null,
+       "scope": "25+out"
+      },
+      "neighbour_score": true,
+      "stage_receipt": {
+       "status": "ran",
+       "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+       "use": "{\"alpha\": null, \"gate\": null, \"scope\": \"25+out\"}",
+       "kind": "lgbm",
+       "neighbour_score": true,
+       "molecules": 250,
+       "below_gate": 250,
+       "acted": 250,
+       "lists_changed": 250,
+       "rank1_changes": 17,
+       "outsiders_promoted_into_25": 2458,
+       "rows": 11119,
+       "seconds": 29.2
+      },
+      "stage_exception": null,
+      "rows": 11119,
+      "same_rows": true,
+      "nan_positions_equal": true,
+      "max_abs_diff": 0.0,
+      "table_ok": true,
+      "lists_compared": 250,
+      "lists_differing": 0,
+      "lists_ok": true,
+      "changed_by_stage": 250,
+      "ok": true
+     },
+     "cat2abs": {
+      "set": "cat2abs",
+      "molecules": 171,
+      "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+      "use": {
+       "alpha": null,
+       "gate": null,
+       "scope": "25+out"
+      },
+      "neighbour_score": true,
+      "stage_receipt": {
+       "status": "ran",
+       "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+       "use": "{\"alpha\": null, \"gate\": null, \"scope\": \"25+out\"}",
+       "kind": "lgbm",
+       "neighbour_score": true,
+       "molecules": 171,
+       "below_gate": 171,
+       "acted": 171,
+       "lists_changed": 171,
+       "rank1_changes": 64,
+       "outsiders_promoted_into_25": 1555,
+       "rows": 7001,
+       "seconds": 7.2
+      },
+      "stage_exception": null,
+      "rows": 7001,
+      "same_rows": true,
+      "nan_positions_equal": true,
+      "max_abs_diff": 0.0,
+      "table_ok": true,
+      "lists_compared": 171,
+      "lists_differing": 0,
+      "lists_ok": true,
+      "changed_by_stage": 171,
+      "ok": true
+     }
+    },
+    "model": "first outer fold (g5_model.json)"
+   },
+   "applicable": true,
+   "pass": true
+  }
+ },
+ "all_pass": false,
+ "equal_weight_composite": {
+  "C": 0.08218150757000547,
+  "ci95": [
+   0.06776386385313644,
+   0.09726706857271851
+  ]
+ },
+ "outer_chosen": {
+  "0": {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "1": {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "2": {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "3": {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "4": {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  }
+ },
+ "full_data_choice": {
+  "model": [
+   "logit",
+   1.0
+  ],
+  "use": {
+   "alpha": null,
+   "gate": null,
+   "scope": "25+out"
+  }
+ },
+ "shipped_sha256": "a69e489736f3fe7d1a5c0ef12c7a55b740587d869ae5415d26ad39b5b5b1b138"
+}

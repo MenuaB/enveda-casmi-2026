@@ -1,0 +1,12 @@
+{
+ "ref": 58422548,
+ "label": "V1",
+ "status": "COMPLETE",
+ "public_score": "0.099",
+ "private_score": null,
+ "submitted_utc": "2026-11-16T08:03:41.333Z",
+ "first_seen_done_utc": "2026-11-16T12:49:18+00:00",
+ "poll_min": 5.0,
+ "description": "EXP030 V1: verbatim mathleteutd .492 page (pinned 2026-11-15, sha a6f28f9a), instrument check",
+ "error_description": null
+}

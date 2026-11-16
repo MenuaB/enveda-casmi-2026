@@ -189,3 +189,32 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
       apart", so it is not a tie: **the base is N1b**. F0 becomes the fallback, A0 the third.
     - Consequence for Part C (PLAN 3.1–3.2): the lists handed to R1 are N-1c at `LAM` .35 inside each twin-free half (`strata_lam0.35`), and the model's features are the 46
       frozen ones **plus `nbr` and `z_nbr`** (48). Rule V waits for V1's score; it decides only whether R1 may be pushed, so the fit and the gate reading go ahead now.
+
+## 2026-11-16 — Part C gates read (once); Rule V applied
+
+11. **13:00 UTC: the five gates, read once on the outer out-of-fold lists (`scripts/train_reranker.py`, job 389464, 193 s; `manifests/cv_report.json`, `gates.json`,
+    `g5_parity.json`, `folds.parquet`). G3 fails on CAT2 → no R1. Nothing is refitted, reweighted or re-gated.**
+
+    | Stratum | Molecules (identities) | Base MRR (N1b lists, overlay as DECISIONS 8) | R1 out-of-fold | Δ [95 %] | Gained / lost | Base rank-1 lost |
+    |---|---:|---:|---:|---:|---:|---:|
+    | NPX | 250 (250) | .9385 | .9554 | **+.0169** [+.0069, +.0283] | 13 / 3 | 0 of 225 (0 %) |
+    | CAT2 | 224 (112) | .8065 | .8765 | **+.0700** [+.0353, +.1046] | 46 / 9 | **6 of 151 (4.0 %)** |
+    | NIT | 400 (400) | .3933 | .5530 | **+.1597** [+.1335, +.1858] | 141 / 5 | 2 of 118 (1.7 %) |
+    | ABS | 97 (59) | 0 | 0 | 0 | 0 / 0 | — |
+
+    | Gate | Reading | Bar | Result |
+    |---|---|---|---|
+    | G1 | C = **+.0452** [+.0340, +.0569] (equal weights +.0822) | ≥ +.008, lower bound > 0 | pass |
+    | G2 | NPX +.0169, CAT2 +.0700, NIT +.1597; lower bounds +.0069 / +.0353 / +.1335 | each ≥ −.005, lower ≥ −.020 | pass |
+    | G3 | NPX 0 %, **CAT2 4.0 % (6 / 151)**, NIT 1.7 % (2 / 118) | each ≤ 2 % | **fail (CAT2)** |
+    | G4 | 0 ties of 874 gated molecules; tie-split MRR = MRR | < 1 % | pass |
+    | G5 | 0 identities split across folds; the generated notebook stage reproduces the training table (max \|Δ\| 0.0) and every list on NPX (250) and CAT2-BENCH (171), neighbour score included | as stated | pass |
+
+    - Selection: every outer fold chose LightGBM LambdaRank (7 or 15 leaves), the score alone, everywhere, over the 25 + outside candidates (inner C .046–.050; 142–150
+      of 150 configurations feasible). The full-data choice (what would have shipped) is logistic C = 1, same use.
+    - **Applied (PLAN 3.3): any gate fails → no R1.** The report gives the table and the failing gate. No configuration is re-searched; no other gate bar is consulted.
+    - NIT's level on the base (.393) is above the public rehearsal's .267 that fixed its weight; the weights are not re-estimated (PLAN 3.3).
+
+12. **13:05 UTC: V1 = .099 (expected about .19). Rule V: ≤ .40, the instrument's direction holds** (`score_v1.json`, `decision.json`). V1 (ref 58422548) COMPLETE,
+    submitted 08:03:41, first seen complete 12:49:18 (≤ 4.76 h). The published logistic reranker takes the .492 chain to .099 on the hidden public split (−.393); the strata
+    weights predicted −.30. The hidden split punishes it more than the instrument said, in the instrument's direction. R1 may not be pushed anyway (G3).

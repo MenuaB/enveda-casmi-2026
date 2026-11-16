@@ -30,11 +30,11 @@
   "n1_reproduced_ge_.485": true
  },
  "rule_V": {
-  "V1_public": null,
-  "V1_status": null,
-  "V1_ref": null,
+  "V1_public": 0.099,
+  "V1_status": "COMPLETE",
+  "V1_ref": 58422548,
   "expected": 0.19,
-  "outcome": "V1 has no score",
+  "outcome": "V1 <= .40: the instrument's direction holds; Part C proceeds as written",
   "r1_may_be_pushed": true
  },
  "part_c_lam": 0.35

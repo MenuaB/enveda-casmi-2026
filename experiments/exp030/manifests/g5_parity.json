@@ -1,0 +1,80 @@
+{
+ "ok": true,
+ "samples": {
+  "npx": {
+   "set": "npx",
+   "molecules": 250,
+   "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "neighbour_score": true,
+   "stage_receipt": {
+    "status": "ran",
+    "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+    "use": "{\"alpha\": null, \"gate\": null, \"scope\": \"25+out\"}",
+    "kind": "lgbm",
+    "neighbour_score": true,
+    "molecules": 250,
+    "below_gate": 250,
+    "acted": 250,
+    "lists_changed": 250,
+    "rank1_changes": 17,
+    "outsiders_promoted_into_25": 2458,
+    "rows": 11119,
+    "seconds": 29.2
+   },
+   "stage_exception": null,
+   "rows": 11119,
+   "same_rows": true,
+   "nan_positions_equal": true,
+   "max_abs_diff": 0.0,
+   "table_ok": true,
+   "lists_compared": 250,
+   "lists_differing": 0,
+   "lists_ok": true,
+   "changed_by_stage": 250,
+   "ok": true
+  },
+  "cat2abs": {
+   "set": "cat2abs",
+   "molecules": 171,
+   "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "neighbour_score": true,
+   "stage_receipt": {
+    "status": "ran",
+    "model_sha256": "bc18ace799c8ae255ecbe2b555f6437ca2d60151b62bbdd6da1540900199005c",
+    "use": "{\"alpha\": null, \"gate\": null, \"scope\": \"25+out\"}",
+    "kind": "lgbm",
+    "neighbour_score": true,
+    "molecules": 171,
+    "below_gate": 171,
+    "acted": 171,
+    "lists_changed": 171,
+    "rank1_changes": 64,
+    "outsiders_promoted_into_25": 1555,
+    "rows": 7001,
+    "seconds": 7.2
+   },
+   "stage_exception": null,
+   "rows": 7001,
+   "same_rows": true,
+   "nan_positions_equal": true,
+   "max_abs_diff": 0.0,
+   "table_ok": true,
+   "lists_compared": 171,
+   "lists_differing": 0,
+   "lists_ok": true,
+   "changed_by_stage": 171,
+   "ok": true
+  }
+ },
+ "model": "first outer fold (g5_model.json)"
+}

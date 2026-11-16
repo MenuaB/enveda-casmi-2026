@@ -1,0 +1,1549 @@
+{
+ "utc": "2026-11-16T12:48:07+00:00",
+ "seed": 30,
+ "weights": {
+  "NPX": 0.16,
+  "CAT2": 0.31,
+  "NIT": 0.13
+ },
+ "models": [
+  [
+   "logit",
+   0.01
+  ],
+  [
+   "logit",
+   0.1
+  ],
+  [
+   "logit",
+   1.0
+  ],
+  [
+   "lgbm",
+   7
+  ],
+  [
+   "lgbm",
+   15
+  ]
+ ],
+ "n_configs": 150,
+ "molecules": {
+  "NPX": 250,
+  "CAT2": 224,
+  "ABS": 97,
+  "NIT": 400
+ },
+ "features": [
+  "inside",
+  "log_pos",
+  "neural_score",
+  "neural_cos",
+  "neural_fp",
+  "neural_std",
+  "neural_ok",
+  "ice",
+  "gl",
+  "proxy_gl",
+  "log_baseline_rank",
+  "log_main_rank",
+  "log_prefusion_rank",
+  "log_engine2_rank",
+  "log_pubchem_rank",
+  "log_source_rank",
+  "src_fusion_overflow",
+  "src_engine2",
+  "src_main_tail",
+  "src_pubchem",
+  "ppm",
+  "dppm",
+  "mass_pen",
+  "pop",
+  "spec_lib",
+  "np_flag",
+  "library_max",
+  "lib_lt_70",
+  "lib_lt_90",
+  "precursor_mz",
+  "n_spectra_mol",
+  "grp_core",
+  "grp_waterloss",
+  "grp_other",
+  "frag_margin",
+  "frag_neural_margin",
+  "frag_swaps",
+  "n_cand",
+  "z_neural_score",
+  "z_neural_cos",
+  "z_neural_fp",
+  "z_neural_std",
+  "z_ice",
+  "z_gl",
+  "z_pop",
+  "log_nrank_neural",
+  "nbr",
+  "z_nbr"
+ ],
+ "folds_split_identities": 0,
+ "outer_chosen": {
+  "0": {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "1": {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "2": {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "3": {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  },
+  "4": {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   }
+  }
+ },
+ "selection_log": [
+  {
+   "tag": "outer0",
+   "chosen": {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "C_inner": 0.045635619175384806,
+   "n_feasible": 150,
+   "n": 150
+  },
+  {
+   "tag": "outer1",
+   "chosen": {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "C_inner": 0.04635815408549784,
+   "n_feasible": 150,
+   "n": 150
+  },
+  {
+   "tag": "outer2",
+   "chosen": {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "C_inner": 0.04709906004194608,
+   "n_feasible": 149,
+   "n": 150
+  },
+  {
+   "tag": "outer3",
+   "chosen": {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "C_inner": 0.04735668061169182,
+   "n_feasible": 142,
+   "n": 150
+  },
+  {
+   "tag": "outer4",
+   "chosen": {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "C_inner": 0.04974109422500487,
+   "n_feasible": 150,
+   "n": 150
+  },
+  {
+   "tag": "full",
+   "chosen": {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    }
+   },
+   "C_inner": 0.04587165635572412,
+   "n_feasible": 150,
+   "n": 150
+  }
+ ],
+ "full_data_choice": {
+  "model": [
+   "logit",
+   1.0
+  ],
+  "use": {
+   "alpha": null,
+   "gate": null,
+   "scope": "25+out"
+  }
+ },
+ "reading": {
+  "NPX": {
+   "n": 250,
+   "identities": 250,
+   "delta": 0.016860073260073258,
+   "ci95": [
+    0.006873882783882784,
+    0.028300457875457864
+   ],
+   "base_mrr": 0.9385047619047618,
+   "new_mrr": 0.9553648351648352,
+   "acted": 250,
+   "gained": 13,
+   "lost": 3,
+   "base_rank1": 225,
+   "rank1_lost": 0,
+   "rank1_lost_share": 0.0,
+   "ties": 0,
+   "tie_share": 0.0,
+   "new_mrr_tie_split": 0.9553648351648352
+  },
+  "CAT2": {
+   "n": 224,
+   "identities": 112,
+   "delta": 0.06997236394557824,
+   "ci95": [
+    0.03534199617346939,
+    0.10464205994897954
+   ],
+   "base_mrr": 0.8065157312925171,
+   "new_mrr": 0.8764880952380952,
+   "acted": 224,
+   "gained": 46,
+   "lost": 9,
+   "base_rank1": 151,
+   "rank1_lost": 6,
+   "rank1_lost_share": 0.039735099337748346,
+   "ties": 0,
+   "tie_share": 0.0,
+   "new_mrr_tie_split": 0.8764880952380952
+  },
+  "NIT": {
+   "n": 400,
+   "identities": 400,
+   "delta": 0.15971208550436494,
+   "ci95": [
+    0.13354863903457653,
+    0.1857966967162739
+   ],
+   "base_mrr": 0.39328520886792945,
+   "new_mrr": 0.5529972943722943,
+   "acted": 400,
+   "gained": 141,
+   "lost": 5,
+   "base_rank1": 118,
+   "rank1_lost": 2,
+   "rank1_lost_share": 0.01694915254237288,
+   "ties": 0,
+   "tie_share": 0.0,
+   "new_mrr_tie_split": 0.5529972943722943
+  },
+  "ABS": {
+   "n": 97,
+   "identities": 59,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "base_mrr": 0.0,
+   "new_mrr": 0.0,
+   "acted": 97,
+   "gained": 0,
+   "lost": 0,
+   "base_rank1": 0,
+   "rank1_lost": 0,
+   "rank1_lost_share": 0.0,
+   "ties": 0,
+   "tie_share": 0.0,
+   "new_mrr_tie_split": 0.0
+  },
+  "composite": {
+   "C": 0.04515161566030842,
+   "ci95": [
+    0.03399579910657445,
+    0.056893116992830055
+   ],
+   "lower_bound": 0.03399579910657445,
+   "strata_in": [
+    "NPX",
+    "CAT2",
+    "NIT"
+   ]
+  },
+  "composite_equal_weights": {
+   "C": 0.08218150757000547,
+   "ci95": [
+    0.06776386385313644,
+    0.09726706857271851
+   ]
+  }
+ },
+ "shipped_sha256": "a69e489736f3fe7d1a5c0ef12c7a55b740587d869ae5415d26ad39b5b5b1b138",
+ "seconds": 192.9,
+ "inner_tables_top": {
+  "0": [
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.045635619175384806,
+    "deltas": {
+     "NPX": 0.005020833333333332,
+     "CAT2": 0.0749239417989418,
+     "NIT": 0.16619895295676548
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.044534742377380254,
+    "deltas": {
+     "NPX": 0.008841736694677872,
+     "CAT2": 0.0643915343915344,
+     "NIT": 0.17814376034504711
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04314188498031789,
+    "deltas": {
+     "NPX": 0.0038749999999999995,
+     "CAT2": 0.06642857142857143,
+     "NIT": 0.1686848295189288
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04192268909229387,
+    "deltas": {
+     "NPX": 0.005145833333333333,
+     "CAT2": 0.07500407000407,
+     "NIT": 0.13729303121306796
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.0417621816753848,
+    "deltas": {
+     "NPX": 0.002520833333333333,
+     "CAT2": 0.0749239417989418,
+     "NIT": 0.13948020295676547
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04140081409229387,
+    "deltas": {
+     "NPX": 0.002645833333333333,
+     "CAT2": 0.07500407000407,
+     "NIT": 0.13635553121306798
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.040288321405582445,
+    "deltas": {
+     "NPX": 0.008479166666666666,
+     "CAT2": 0.0643915343915344,
+     "NIT": 0.14592522367338545
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04013352484491272,
+    "deltas": {
+     "NPX": 0.007294117647058824,
+     "CAT2": 0.0643915343915344,
+     "NIT": 0.14619300276928954
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04007365581365122,
+    "deltas": {
+     "NPX": 0.004291666666666667,
+     "CAT2": 0.06642857142857143,
+     "NIT": 0.14457024618559547
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     0.1
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.03990235410609951,
+    "deltas": {
+     "NPX": 0.0012499999999999994,
+     "CAT2": 0.07041005291005291,
+     "NIT": 0.13750182849217776
+    },
+    "feasible": true
+   }
+  ],
+  "1": [
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04635815408549784,
+    "deltas": {
+     "NPX": 0.01650793650793651,
+     "CAT2": 0.07337301587301587,
+     "NIT": 0.1613173024891775
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.044163735682720064,
+    "deltas": {
+     "NPX": 0.017194444444444446,
+     "CAT2": 0.07337301587301587,
+     "NIT": 0.1435922280844156
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04380109290780706,
+    "deltas": {
+     "NPX": 0.01637914862914863,
+     "CAT2": 0.07337301587301587,
+     "NIT": 0.14180610928083354
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.043720776349365505,
+    "deltas": {
+     "NPX": 0.01663888888888889,
+     "CAT2": 0.07337301587301587,
+     "NIT": 0.14086860928083356
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04339107562185228,
+    "deltas": {
+     "NPX": -0.0022777777777777787,
+     "CAT2": 0.07272486772486773,
+     "NIT": 0.16316008516605945
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.042049035969817225,
+    "deltas": {
+     "NPX": 0.011333333333333332,
+     "CAT2": 0.0643915343915344,
+     "NIT": 0.15595636134698637
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.040918679788518944,
+    "deltas": {
+     "NPX": -0.0018611111111111111,
+     "CAT2": 0.07272486772486773,
+     "NIT": 0.14362883516605943
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04081133085273251,
+    "deltas": {
+     "NPX": -0.002422619047619048,
+     "CAT2": 0.07272486772486773,
+     "NIT": 0.14349416081263508
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04050728323368489,
+    "deltas": {
+     "NPX": -0.0022916666666666667,
+     "CAT2": 0.07272486772486773,
+     "NIT": 0.14099416081263508
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     0.1
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04034328544328084,
+    "deltas": {
+     "NPX": -0.0001607142857142857,
+     "CAT2": 0.07272486772486772,
+     "NIT": 0.137109928725278
+    },
+    "feasible": true
+   }
+  ],
+  "2": [
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04709906004194608,
+    "deltas": {
+     "NPX": 0.009865079365079365,
+     "CAT2": 0.08244708994708995,
+     "NIT": 0.15355422661488838
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04457448048190236,
+    "deltas": {
+     "NPX": -0.003295454545454546,
+     "CAT2": 0.08105820105820107,
+     "NIT": 0.15364392985486736
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04407279175918108,
+    "deltas": {
+     "NPX": 0.011728354978354978,
+     "CAT2": 0.07041005291005291,
+     "NIT": 0.15668568123482984
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.0430467454901784,
+    "deltas": {
+     "NPX": 0.010448412698412696,
+     "CAT2": 0.08244708994708995,
+     "NIT": 0.12166462749872678
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04213817214512068,
+    "deltas": {
+     "NPX": 0.008912698412698414,
+     "CAT2": 0.07966931216931218,
+     "NIT": 0.12318964328155504
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04202083464856903,
+    "deltas": {
+     "NPX": -0.0028787878787878782,
+     "CAT2": 0.08105820105820107,
+     "NIT": 0.13348767985486737
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04201103120446412,
+    "deltas": {
+     "NPX": 0.009357142857142857,
+     "CAT2": 0.07966931216931218,
+     "NIT": 0.12166462749872678
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04163283901470942,
+    "deltas": {
+     "NPX": -0.002777777777777778,
+     "CAT2": 0.08105820105820107,
+     "NIT": 0.1303787779316272
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04161188663375704,
+    "deltas": {
+     "NPX": -0.0029087301587301597,
+     "CAT2": 0.08105820105820107,
+     "NIT": 0.1303787779316272
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": 2.0,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.0416025177724931,
+    "deltas": {
+     "NPX": 0.01424404761904762,
+     "CAT2": 0.07707671957671958,
+     "NIT": 0.11868990065124936
+    },
+    "feasible": true
+   }
+  ],
+  "3": [
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04735668061169182,
+    "deltas": {
+     "NPX": 0.008365079365079365,
+     "CAT2": 0.08402889245585875,
+     "NIT": 0.15361008655356084
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04568496259129929,
+    "deltas": {
+     "NPX": 0.009327380952380953,
+     "CAT2": 0.08430979133226325,
+     "NIT": 0.13889651019935947
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04339859964147602,
+    "deltas": {
+     "NPX": 0.004829365079365079,
+     "CAT2": 0.07841091492776886,
+     "NIT": 0.14091167385514813
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04324350860521047,
+    "deltas": {
+     "NPX": 0.005291666666666667,
+     "CAT2": 0.07869181380417337,
+     "NIT": 0.1384798435326928
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04274939928156659,
+    "deltas": {
+     "NPX": 0.009134615384615385,
+     "CAT2": 0.07120117710005351,
+     "NIT": 0.14781150706931956
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.0415533627977174,
+    "deltas": {
+     "NPX": -0.006069444444444444,
+     "CAT2": 0.070733012306046,
+     "NIT": 0.15844030841503268
+    },
+    "feasible": false
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04130279137558369,
+    "deltas": {
+     "NPX": 0.008214285714285714,
+     "CAT2": 0.07120117710005351,
+     "NIT": 0.13781646738677988
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.041270369560266654,
+    "deltas": {
+     "NPX": 0.008972222222222222,
+     "CAT2": 0.07120117710005351,
+     "NIT": 0.13663422387457314
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04097389138566348,
+    "deltas": {
+     "NPX": 0.007880952380952383,
+     "CAT2": 0.07120117710005351,
+     "NIT": 0.13569672387457316
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.040145773512003116,
+    "deltas": {
+     "NPX": -0.00598015873015873,
+     "CAT2": 0.070733012306046,
+     "NIT": 0.14750280841503266
+    },
+    "feasible": false
+   }
+  ],
+  "4": [
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04974109422500487,
+    "deltas": {
+     "NPX": 0.015035714285714286,
+     "CAT2": 0.08286516853932584,
+     "NIT": 0.166516751477689
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04721367141392861,
+    "deltas": {
+     "NPX": 0.018916666666666665,
+     "CAT2": 0.07256554307116106,
+     "NIT": 0.16685912611693862
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04575853289744354,
+    "deltas": {
+     "NPX": 0.014952380952380953,
+     "CAT2": 0.08286516853932584,
+     "NIT": 0.13598422844516594
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04569782312110876,
+    "deltas": {
+     "NPX": 0.011916666666666666,
+     "CAT2": 0.08286516853932584,
+     "NIT": 0.1392534939019314
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.04508427694506258,
+    "deltas": {
+     "NPX": 0.0115,
+     "CAT2": 0.08286516853932584,
+     "NIT": 0.13504672844516596
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     15
+    ],
+    "use": {
+     "alpha": 2.0,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.044599687812869875,
+    "deltas": {
+     "NPX": 0.016976190476190478,
+     "CAT2": 0.07724719101123595,
+     "NIT": 0.13797590863997114
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "logit",
+     1.0
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25+out"
+    },
+    "C": 0.04454978436045852,
+    "deltas": {
+     "NPX": 0.008333333333333333,
+     "CAT2": 0.06975655430711611,
+     "NIT": 0.16609168609168606
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": null,
+     "scope": "25"
+    },
+    "C": 0.04379891712697805,
+    "deltas": {
+     "NPX": 0.019119047619047622,
+     "CAT2": 0.07350187265917604,
+     "NIT": 0.13810991525835276
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25+out"
+    },
+    "C": 0.04371383781003251,
+    "deltas": {
+     "NPX": 0.017797619047619048,
+     "CAT2": 0.07256554307116106,
+     "NIT": 0.14131461854118105
+    },
+    "feasible": true
+   },
+   {
+    "model": [
+     "lgbm",
+     7
+    ],
+    "use": {
+     "alpha": null,
+     "gate": 0.9,
+     "scope": "25"
+    },
+    "C": 0.043457994507930434,
+    "deltas": {
+     "NPX": 0.01775,
+     "CAT2": 0.07350187265917604,
+     "NIT": 0.13717241525835275
+    },
+    "feasible": true
+   }
+  ]
+ },
+ "full_table_top": [
+  {
+   "model": [
+    "logit",
+    1.0
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "C": 0.04587165635572412,
+   "deltas": {
+    "NPX": -0.0015649350649350655,
+    "CAT2": 0.07927295918367348,
+    "NIT": 0.16574945091673038
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "C": 0.04528566719778023,
+   "deltas": {
+    "NPX": 0.013443374925727869,
+    "CAT2": 0.07012117346938776,
+    "NIT": 0.16459356487810436
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    1.0
+   ],
+   "use": {
+    "alpha": null,
+    "gate": 0.9,
+    "scope": "25+out"
+   },
+   "C": 0.043204811117628875,
+   "deltas": {
+    "NPX": -0.0011363636363636367,
+    "CAT2": 0.07927295918367348,
+    "NIT": 0.14470778425006364
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "C": 0.04308899207637601,
+   "deltas": {
+    "NPX": 0.014525541125541124,
+    "CAT2": 0.062234268707483,
+    "NIT": 0.1651714015151515
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    1.0
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25"
+   },
+   "C": 0.04292281797188573,
+   "deltas": {
+    "NPX": -0.0017936507936507939,
+    "CAT2": 0.07927295918367348,
+    "NIT": 0.1433475750148544
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    1.0
+   ],
+   "use": {
+    "alpha": null,
+    "gate": 0.9,
+    "scope": "25"
+   },
+   "C": 0.04270091320998096,
+   "deltas": {
+    "NPX": -0.0015555555555555561,
+    "CAT2": 0.07927295918367348,
+    "NIT": 0.14134757501485443
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25"
+   },
+   "C": 0.041954726521669275,
+   "deltas": {
+    "NPX": 0.014177777777777779,
+    "CAT2": 0.07012117346938776,
+    "NIT": 0.13806706385934325
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    0.1
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "C": 0.041648733285738544,
+   "deltas": {
+    "NPX": 0.0005380952380952379,
+    "CAT2": 0.07518069727891157,
+    "NIT": 0.14043555300908245
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": 0.9,
+    "scope": "25+out"
+   },
+   "C": 0.041156808972672,
+   "deltas": {
+    "NPX": 0.01374640522875817,
+    "CAT2": 0.06788903061224491,
+    "NIT": 0.13778295881749827
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": null,
+    "gate": 0.9,
+    "scope": "25"
+   },
+   "C": 0.040896095569288325,
+   "deltas": {
+    "NPX": 0.013511111111111111,
+    "CAT2": 0.06788903061224491,
+    "NIT": 0.13606706385934328
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    15
+   ],
+   "use": {
+    "alpha": 2.0,
+    "gate": null,
+    "scope": "25+out"
+   },
+   "C": 0.04034750587507731,
+   "deltas": {
+    "NPX": 0.012100000000000001,
+    "CAT2": 0.06528486394557824,
+    "NIT": 0.13979383116883118
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    0.1
+   ],
+   "use": {
+    "alpha": null,
+    "gate": 0.9,
+    "scope": "25+out"
+   },
+   "C": 0.040290608285738536,
+   "deltas": {
+    "NPX": 0.001038095238095238,
+    "CAT2": 0.07518069727891157,
+    "NIT": 0.12937305300908242
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    0.1
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25"
+   },
+   "C": 0.04001918106712382,
+   "deltas": {
+    "NPX": 0.0005777777777777778,
+    "CAT2": 0.07518069727891157,
+    "NIT": 0.1278516958939753
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "logit",
+    0.1
+   ],
+   "use": {
+    "alpha": null,
+    "gate": 0.9,
+    "scope": "25"
+   },
+   "C": 0.03997501440045715,
+   "deltas": {
+    "NPX": 0.000911111111111111,
+    "CAT2": 0.07518069727891157,
+    "NIT": 0.1271016958939753
+   },
+   "feasible": true
+  },
+  {
+   "model": [
+    "lgbm",
+    7
+   ],
+   "use": {
+    "alpha": null,
+    "gate": null,
+    "scope": "25"
+   },
+   "C": 0.039412216059908814,
+   "deltas": {
+    "NPX": 0.014325541125541125,
+    "CAT2": 0.06228387188208617,
+    "NIT": 0.13701637843365785
+   },
+   "feasible": true
+  }
+ ]
+}
