@@ -1,0 +1,103 @@
+{
+  "arm": "N1B",
+  "cells": 39,
+  "code_commit": "e0bca9a",
+  "dataset_sources": [
+    "menoobedrosian/casmi26-attributed-v4g-reproduction-assets",
+    "menoobedrosian/casmi26-pubchem-popularity-prior",
+    "menoobedrosian/casmi26-natural-product-panel-benchmark",
+    "menoobedrosian/casmi26-natural-product-knowledge-table",
+    "menoobedrosian/casmi26-fold-safe-fpnet",
+    "menoobedrosian/casmi-spectrum-model-v1",
+    "menoobedrosian/exp029-extlib",
+    "menoobedrosian/exp029-massbank",
+    "menoobedrosian/exp029-scorer-v80",
+    "menoobedrosian/exp030-fixture-n1b"
+  ],
+  "deviations": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10"
+  ],
+  "diff_vs_f0": {
+    "inserted": [
+      28,
+      29
+    ],
+    "other_cells_differing": [
+      {
+        "cell": 0,
+        "chars_f0": 1095,
+        "chars_n1": 729,
+        "equal_after_name_map": false,
+        "first_line_n1": "# EXP030 N1B: F0 (EXP029, the .487 chain on our packaging) + the N-1c network cell of alexchilton/casmi26-lb-0-488-peaks",
+        "kind": "markdown"
+      },
+      {
+        "cell": 17,
+        "chars_f0": 14227,
+        "chars_n1": 14231,
+        "equal_after_name_map": false,
+        "first_line_n1": "# EXP030 N1B (A0's guard, EXP025 D3): visible-fixture quota-saving guard (library-independent; see experiments/exp014/fa",
+        "kind": "code"
+      },
+      {
+        "cell": 36,
+        "chars_f0": 4984,
+        "chars_n1": 5297,
+        "equal_after_name_map": false,
+        "first_line_n1": "if not EXP017_FAST_COMMIT:",
+        "kind": "code"
+      }
+    ],
+    "same_count_after_removal": true
+  },
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461",
+  "exec_fallback_cells": [],
+  "expected_asset_bytes": 19485500396,
+  "expected_assets": 633,
+  "experiment": "EXP030",
+  "f0_cells": 37,
+  "f0_notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_029/package/f0/kaggle/exp029_f0.ipynb",
+  "f0_notebook_sha256": "24998e46a3d10fa5d6411a300dea435fc082f5195e94ff7a543346c5a3e652b9",
+  "fixture_dataset": "menoobedrosian/exp030-fixture-n1b",
+  "fixture_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/package/n1b/fixture_n1b",
+  "fixture_file_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
+  "fixture_manifest_sha256": "b4c7d26a561e6cda15e2d0ea3afbfa0d2a41ab42ef29e80ebf0b2264c06c2866",
+  "frozen_sha256_packaged": "28133fd2f7a7595db39ba1590d05850c0d73dd3b0fb2ba4dd531117030a1441a",
+  "frozen_sha256_source": "d1e757c2b71b46e6e8a5777f14302a4737d0fdbcd56d8365093c039b93c5fd88",
+  "kernel": "menoobedrosian/exp030-n1b",
+  "kernel_metadata_sha256": "2a95cb39a46b30121cc10748c561bc8cc19065f7b86610a0049a0116e689f8a4",
+  "n1c": {
+    "LAM": 0.35,
+    "TAU": 0.6,
+    "after_cell_with": "_RR8_MODEL_Z = (v8 rank-1 rule)",
+    "before_cell_with": "EXP029_OVERLAY_COUNTS (extlib overlay)",
+    "cell_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+    "inserted_at": [
+      28,
+      29
+    ],
+    "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
+    "source_notebook_sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f"
+  },
+  "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/package/n1b/kaggle/exp030_n1b.ipynb",
+  "notebook_sha256": "b825ba4058fb5e3cc2ceff5843a79184ca694cb051748ffd1c8607efbe1c2dd7",
+  "overlay_expected": {
+    "source_a": 200724,
+    "total": 324884
+  },
+  "rehearsal_t4": false,
+  "source": "alexchilton/casmi26-lb-0-487-peaks-to-structures-scorer",
+  "source_note": "host sample_submission.csv as the placeholder fixture",
+  "source_sha256": "380e2c820c2a47cfad268b75cdd0dfc564350b599b9b052a1915d292987113c5",
+  "v80_sha256": "c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46",
+  "wrapped_cells": 14
+}
