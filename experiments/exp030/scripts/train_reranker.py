@@ -237,10 +237,13 @@ def main() -> None:
     ap.add_argument("--features", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--manifests", type=Path, required=True)
+    ap.add_argument("--with-nbr", action="store_true", help="Rule N adopted N-1c: add the list's nbr features (feature_list.json nbr_features_if_rule_n_adopts)")
     ap.add_argument("--smoke-permute", action="store_true", help="code test only: every molecule's target moved to a random row (no signal); writes nothing to manifests")
     a = ap.parse_args()
     t0 = time.time()
     fl = json.loads(a.features.read_text())
+    if a.with_nbr:
+        fl["features"] = list(fl["features"]) + list(fl["nbr_features_if_rule_n_adopts"])
     data = Data(a.data, fl["features"])
     if a.smoke_permute:                       # a code path test that cannot read the gates: the truth becomes a random candidate of each molecule
         r = np.random.default_rng(12345)

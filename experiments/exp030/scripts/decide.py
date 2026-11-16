@@ -18,6 +18,8 @@ F0 = 0.487
 
 
 def score(label):
+    if not (M / f"score_{label}.json").is_file():          # not scored yet (V1 arrives after N1 / N1b); the rule is applied again when it lands
+        return None, {}
     d = json.loads((M / f"score_{label}.json").read_text())
     ok = "COMPLETE" in str(d.get("status", "")).upper() and d.get("public_score") not in (None, "")
     return (float(d["public_score"]) if ok else None), d

@@ -1,0 +1,12 @@
+{
+ "ref": 58422208,
+ "label": "N1B",
+ "status": "COMPLETE",
+ "public_score": "0.492",
+ "private_score": null,
+ "submitted_utc": "2026-11-16T07:53:39.187Z",
+ "first_seen_done_utc": "2026-11-16T12:44:18+00:00",
+ "poll_min": 5.0,
+ "description": "EXP030 N1b: F0 + N-1c network cell (LAM .35), code e0bca9a",
+ "error_description": null
+}

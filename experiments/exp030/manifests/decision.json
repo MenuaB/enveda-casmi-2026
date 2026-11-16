@@ -1,0 +1,41 @@
+{
+ "rule_N": {
+  "builds": {
+   "N1": {
+    "lam": 0.25,
+    "public": 0.488,
+    "status": "COMPLETE",
+    "ref": 58422179,
+    "C_net": 0.002978354437229438,
+    "dNPX": 0.0003064935064935065,
+    "eligible": true
+   },
+   "N1b": {
+    "lam": 0.35,
+    "public": 0.492,
+    "status": "COMPLETE",
+    "ref": 58422208,
+    "C_net": 0.00235502806122449,
+    "dNPX": -0.003795238095238095,
+    "eligible": true
+   }
+  },
+  "eligible_and_reaching_.487": [
+   "N1",
+   "N1b"
+  ],
+  "base": "N1b",
+  "why": "N1b has the higher public score among eligible builds >= .487",
+  "fallback": "F0",
+  "n1_reproduced_ge_.485": true
+ },
+ "rule_V": {
+  "V1_public": null,
+  "V1_status": null,
+  "V1_ref": null,
+  "expected": 0.19,
+  "outcome": "V1 has no score",
+  "r1_may_be_pushed": true
+ },
+ "part_c_lam": 0.35
+}

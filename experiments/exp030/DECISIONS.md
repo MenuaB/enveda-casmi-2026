@@ -177,3 +177,15 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
      the kernel's neural files and with its own CPU neural passes (pre-overlay list and `submission.csv` identical, 400 / 400). The NPX and CAT2 + ABS replays and the T4
      validity replay are rerun with the shim (`runs/replay_base_s_*`, `replay_valid_t4_s`); every Part C reading uses these. The unshimmed runs are kept, unused.
    - The notebook is not affected: it runs in Kaggle's image.
+
+## 2026-11-16 — Rule N applied (N1 and N1b scores read); Part C on the new base
+
+10. **12:45 UTC: N1 = .488, N1b = .492. Rule N makes N1b the base; F0 (.487) is the fallback** (`scripts/decide.py`, committed before any score; `manifests/decision.json`,
+    `score_{n1,n1b}.json`).
+    - Status checks before reading: both submissions COMPLETE (N1 ref 58422179, submitted 07:53:05, first seen complete 12:29:17 → hidden run ≤ 4.60 h; N1b ref 58422208,
+      07:53:39 → 12:44:18, ≤ 4.85 h; 5-minute polls), fast-commit receipts ok and outputs = the fixture (submit gates). Hidden reruns expose no file or receipt.
+    - Readings against expectations (PLAN 2.4): N1 .488 (expected .488; "reproduced" at ≥ .485: yes), N1b .492 (expected .492). Both reproduce their pages exactly.
+    - Rule N: both weights eligible (`C_net` +.0030 / +.0024, Δ_NPX +.0003 / −.0038 ≥ −.005), both ≥ .487. N1b is higher by **exactly .004**, which is not "less than .004
+      apart", so it is not a tie: **the base is N1b**. F0 becomes the fallback, A0 the third.
+    - Consequence for Part C (PLAN 3.1–3.2): the lists handed to R1 are N-1c at `LAM` .35 inside each twin-free half (`strata_lam0.35`), and the model's features are the 46
+      frozen ones **plus `nbr` and `z_nbr`** (48). Rule V waits for V1's score; it decides only whether R1 may be pushed, so the fit and the gate reading go ahead now.
