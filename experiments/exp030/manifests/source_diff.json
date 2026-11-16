@@ -1,0 +1,565 @@
+{
+ "alexchilton__casmi26-lb-0-488-peaks-to-structures-network vs alexchilton__casmi26-lb-0-488-peaks-to-structures-network": {
+  "new": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/alexchilton__casmi26-lb-0-488-peaks-to-structures-network/casmi26-lb-0-488-peaks-to-structures-network.ipynb",
+  "old": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/alexchilton__casmi26-lb-0-488-peaks-to-structures-network/casmi26-lb-0-488-peaks-to-structures-network.ipynb",
+  "new_file_sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f",
+  "old_file_sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f",
+  "new_code_cells": 17,
+  "old_code_cells": 17,
+  "identical_code": true,
+  "only_in_new": [],
+  "only_in_old": [],
+  "n1c_in_new": true,
+  "vs_f0_source": {
+   "new_code_cells": 17,
+   "old_code_cells": 16,
+   "only_in_new": [
+    {
+     "index": 14,
+     "sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+     "chars": 4283,
+     "first_line": "# ===== N-1c (Fable EK-18): test i\u00e7i molek\u00fcler a\u011f yeniden s\u0131ralamas\u0131 (\u03bb 0.25, \u03c4 0.6); overlay'den \u00f6nce; hata -> aynen ====="
+    }
+   ],
+   "only_in_old": []
+  }
+ },
+ "mathleteutd__casmi26-0-492-test-set-network-rerank vs mathleteutd__casmi26-0-492-network-rerank-learned-reranker": {
+  "new": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/mathleteutd__casmi26-0-492-test-set-network-rerank/casmi26-0-492-test-set-network-rerank.ipynb",
+  "old": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/mathleteutd__casmi26-0-492-network-rerank-learned-reranker/casmi26-0-492-network-rerank-learned-reranker.ipynb",
+  "new_file_sha256": "75fdf3f700b65d880952292755d713035f04d65a4431f98b022fb6bef652671e",
+  "old_file_sha256": "a6f28f9a874a13566778983b32f695284d4ec4ad0c7b929ff7fb92bc78bd5242",
+  "new_code_cells": 18,
+  "old_code_cells": 19,
+  "identical_code": false,
+  "only_in_new": [
+   {
+    "index": 0,
+    "sha256": "c266987f4ed8ec7e65428db3b43be94d6b6692bfef35913d57a3c8327b5e36cf",
+    "chars": 913,
+    "first_line": "# Picture: the public score at each network weight (no data loaded)"
+   }
+  ],
+  "only_in_old": [
+   {
+    "index": 0,
+    "sha256": "46a7e0141e1957e08b1d2df5fb12301f445755e0dad9387915173c94da11eb72",
+    "chars": 1321,
+    "first_line": "# Picture: the network weight on the public board, and the re-ranker on the rehearsal set (no data loaded)"
+   },
+   {
+    "index": 17,
+    "sha256": "4c4afae610783fe5b700f419ed1fbabb71651642f41a5517329029a21baf36e4",
+    "chars": 5898,
+    "first_line": "# ===== Ours: learned re-ranker of the pipeline's own candidates (see 'Our method') ====="
+   }
+  ],
+  "n1c_in_new": false,
+  "vs_f0_source": {
+   "new_code_cells": 18,
+   "old_code_cells": 16,
+   "only_in_new": [
+    {
+     "index": 0,
+     "sha256": "c266987f4ed8ec7e65428db3b43be94d6b6692bfef35913d57a3c8327b5e36cf",
+     "chars": 913,
+     "first_line": "# Picture: the public score at each network weight (no data loaded)"
+    },
+    {
+     "index": 1,
+     "sha256": "4d88ee1b900ec2d1f867d9635ed4b1131f3803d4ea3ea80e25d424579fa0054a",
+     "chars": 3039,
+     "first_line": "# \u2500\u2500 Configuration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 2,
+     "sha256": "9ab78bfa02c4ccbd8b6a9fcc0e570d233bbe6ec3d5ead1d45de249e5b0c179e4",
+     "chars": 6296,
+     "first_line": "# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 5,
+     "sha256": "5a955edb251c69d3fe49d86568bf3930bc60a64c9fa8c17aa0293553ff545aae",
+     "chars": 529374,
+     "first_line": "# \u2500\u2500 Pinned sources (generated; hidden in the viewer) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 6,
+     "sha256": "318827555ed781dfb3258cf73be00234e4ff782143d8d0342ee69285bd512e6f",
+     "chars": 14379,
+     "first_line": "# \u2500\u2500 Stage machinery: process runner, compact trace, and the four stage functions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 13,
+     "sha256": "f1471ac0ce8c3594ee9c9b68fd1be675cc7e2113dad7c3cc9e32ed72427aa97a",
+     "chars": 15310,
+     "first_line": "LIB_MAX = {}"
+    },
+    {
+     "index": 15,
+     "sha256": "5b005eb4592a0404230da07c6df0348d7e5b5d55508f4231a70ef501a40893bc",
+     "chars": 4325,
+     "first_line": "# ===== N-1c (Fable EK-18): test i\u00e7i molek\u00fcler a\u011f yeniden s\u0131ralamas\u0131 (\u03bb 0.25, \u03c4 0.6); overlay'den \u00f6nce; hata -> aynen ====="
+    }
+   ],
+   "only_in_old": [
+    {
+     "index": 0,
+     "sha256": "46243fcc394d3ad1cbd14818c15b8fd36ccc32e87f8affabc13fb3f3ea1fdbfa",
+     "chars": 3325,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Configuration \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d"
+    },
+    {
+     "index": 1,
+     "sha256": "5f407becd26523267665876fd8eca7f590921305f30e84c9ecc312b89765a857",
+     "chars": 6350,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Session: paths, run mode, design tokens and small display helpers \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 4,
+     "sha256": "4f2e1794c8025bba19c85eeda8e79597014b936e2f7e301b7fb58c9522fb7c14",
+     "chars": 529460,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Pinned sources (generated; hidden in the viewer) \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 5,
+     "sha256": "43ebebd1ac4f9d788d490ea21b92dfeda70f31402d48ac84a40dffb4f5262372",
+     "chars": 14413,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Stage machinery: process runner, compact trace, and the four stage functions \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 12,
+     "sha256": "1d12fe1bfc88272e78e2cfe48fd790edf893cf4fa30d9b6d7c323236abcff9bc",
+     "chars": 15332,
+     "first_line": "LIB_MAX = {}"
+    }
+   ]
+  }
+ },
+ "heliosli__casmi26-0-494 vs heliosli__casmi26-0-489": {
+  "new": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/heliosli__casmi26-0-494/casmi26-0-494.ipynb",
+  "old": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/heliosli__casmi26-0-489/casmi26-0-489.ipynb",
+  "new_file_sha256": "ee601c310e43ce141eaef6d706c7e40cf458f6090ccb2f58397dce790d024215",
+  "old_file_sha256": "ee601c310e43ce141eaef6d706c7e40cf458f6090ccb2f58397dce790d024215",
+  "new_code_cells": 21,
+  "old_code_cells": 21,
+  "identical_code": true,
+  "only_in_new": [],
+  "only_in_old": [],
+  "n1c_in_new": false,
+  "vs_f0_source": {
+   "new_code_cells": 21,
+   "old_code_cells": 16,
+   "only_in_new": [
+    {
+     "index": 0,
+     "sha256": "1bd9ca4fa0443cf945889fea99a072f651c2020bdb64c3487c05321728638434",
+     "chars": 1890,
+     "first_line": "# \u2500\u2500 Configuration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 1,
+     "sha256": "b752f95b66a7c39ec047e4998dfaf21287138e8d6fc47fdd597b4516573b7067",
+     "chars": 6294,
+     "first_line": "# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 2,
+     "sha256": "479f15419ad65a56ab69398f18e443e775f902d46f751c02c6ffc5da2057b1a3",
+     "chars": 2467,
+     "first_line": "# House style for our own figures (engine/33_style.py at repo commit 30b76796, without its ink and grid"
+    },
+    {
+     "index": 4,
+     "sha256": "5a955edb251c69d3fe49d86568bf3930bc60a64c9fa8c17aa0293553ff545aae",
+     "chars": 529374,
+     "first_line": "# \u2500\u2500 Pinned sources (generated; hidden in the viewer) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 5,
+     "sha256": "1ac5bca4c39899d88240d4a8e43ab622794e99f82e5efe6bbb52379e085a491a",
+     "chars": 13817,
+     "first_line": "# \u2500\u2500 Stage machinery: process runner, compact trace, and the four stage functions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 7,
+     "sha256": "a544830195a70dfed80073bb360b564e79d3c38ea426ddbea9451d0c2f3f0d50",
+     "chars": 5627,
+     "first_line": "# ===== heliosli: FRIGID + E1 on the second T4 (reports/c3_design_v0.md 11.20) ====="
+    },
+    {
+     "index": 8,
+     "sha256": "f52365798dd7435d44fd7f3e0c099ff36d5da6fa2cc6d2d91677a2a130139c58",
+     "chars": 1049,
+     "first_line": "BUNDLE = materialise_sources()"
+    },
+    {
+     "index": 9,
+     "sha256": "1349016a89bbe50fb07dd303408a780609b8c95032361175d5a54099f22e3044",
+     "chars": 1404,
+     "first_line": "import sys, traceback"
+    },
+    {
+     "index": 12,
+     "sha256": "f4aad0d7e4d19ce72e638e14ff84efe26eea2f05eb6111e85d3096440a4f8372",
+     "chars": 6440,
+     "first_line": "# \u2500\u2500 Variant M: rank 1 from the fragment check on the V2 order, ranks 2-25 from CUSTOM (busyaprime experiment) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 13,
+     "sha256": "e6d9752ee7f4967653d7ccaac9ca1e6575c2d79d7be47fceaaf312e869cdfd97",
+     "chars": 2428,
+     "first_line": "# What each layer did in this run, read from the files the stages wrote."
+    },
+    {
+     "index": 14,
+     "sha256": "c569b549dcfb04acac7963b461e50e706b03b361c9b1a64fcbc85ffa5fde9442",
+     "chars": 657,
+     "first_line": "# ===== heliosli: time guard for the FREEZE cell on the 0.477 base ====="
+    },
+    {
+     "index": 15,
+     "sha256": "dd4af66c905d7194a9d399a00664b904dbf570eb1990f5f2a207fe843bf8e93d",
+     "chars": 8381,
+     "first_line": "# ===== heliosli overlay v3 on the 0.468 notebook: same-formula isomer reranker with the training-structure correction ====="
+    },
+    {
+     "index": 16,
+     "sha256": "93537f25db0fa641731aab2ad748ddc63ffa141cf637b04ec74823f2401d4380",
+     "chars": 23273,
+     "first_line": "# ===== heliosli: p1 for the CV-JOINT gate (reports/c3_design_v0.md 48) ====="
+    },
+    {
+     "index": 17,
+     "sha256": "43219ea8ef78808393f447a80c8fc8781024d70cc7addb33c8385e467958ff87",
+     "chars": 43083,
+     "first_line": "# ===== heliosli overlay cvjoint after FREEZE: a joint ranker over the pipeline's own evidence and ours re-judges rank 1 (reports/c3_design_v0.md 36) ====="
+    },
+    {
+     "index": 18,
+     "sha256": "08bba6f68445970ed8289e33c1114c69fa09ae2c289ff0197342ac02c684be07",
+     "chars": 20804,
+     "first_line": "# ===== heliosli M5 part A (after CV-JOINT, before the FRIGID merge): in-list isomer judgement by M2 + ICE-T + M3 (reports/c3_design_v0.md 11-07 10:15, 18:07, 1"
+    },
+    {
+     "index": 19,
+     "sha256": "b3d87e4f026123ed4504be110baefb0ccfe28ccf20b56b2924f802ab0175c0c5",
+     "chars": 2293,
+     "first_line": "# ===== heliosli: merge the FRIGID + E1 candidates (reports/c3_design_v0.md 11.20) ====="
+    },
+    {
+     "index": 20,
+     "sha256": "c94dfce9e0d50d263ee8f3a08e38042691c6ec582e52063645e2977fc4be1c7e",
+     "chars": 5883,
+     "first_line": "# ===== heliosli M5 part B (after the FRIGID merge): the methane probe's self-check, write-back checks, audit (reports/c3_design_v0.md 11-07 18:07 as amended) ="
+    }
+   ],
+   "only_in_old": [
+    {
+     "index": 0,
+     "sha256": "46243fcc394d3ad1cbd14818c15b8fd36ccc32e87f8affabc13fb3f3ea1fdbfa",
+     "chars": 3325,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Configuration \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d"
+    },
+    {
+     "index": 1,
+     "sha256": "5f407becd26523267665876fd8eca7f590921305f30e84c9ecc312b89765a857",
+     "chars": 6350,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Session: paths, run mode, design tokens and small display helpers \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 2,
+     "sha256": "a39902b5293e44366a19d37d142ad6f9bf01e7350a5d97ec5d850cc78a4f8ff0",
+     "chars": 2467,
+     "first_line": "# House style for our own figures (engine/33_style.py at repo commit 4ebb73e9, without its ink and grid"
+    },
+    {
+     "index": 4,
+     "sha256": "4f2e1794c8025bba19c85eeda8e79597014b936e2f7e301b7fb58c9522fb7c14",
+     "chars": 529460,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Pinned sources (generated; hidden in the viewer) \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 5,
+     "sha256": "43ebebd1ac4f9d788d490ea21b92dfeda70f31402d48ac84a40dffb4f5262372",
+     "chars": 14413,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Stage machinery: process runner, compact trace, and the four stage functions \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 7,
+     "sha256": "5d284844e47ea82fedaa6a5caf86c05a280daf7e25d9752315f2fb863ed8386a",
+     "chars": 4543,
+     "first_line": "BUNDLE = materialise_sources()"
+    },
+    {
+     "index": 8,
+     "sha256": "bf1a5c4eb5837a55be1a04544a63669caa6ae2bbe49753648e93d0e85ce1cbc1",
+     "chars": 1628,
+     "first_line": "import sys, traceback"
+    },
+    {
+     "index": 11,
+     "sha256": "ae77c4d456d2d04008eeb5db97fc4a868c35e797b0327a4a77dbec2d4131f378",
+     "chars": 2639,
+     "first_line": "# \u2500\u2500 v8 \u00b7 mass prior table (MASS_PEN / MASS_PPM; empty when off) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 12,
+     "sha256": "1d12fe1bfc88272e78e2cfe48fd790edf893cf4fa30d9b6d7c323236abcff9bc",
+     "chars": 15332,
+     "first_line": "LIB_MAX = {}"
+    },
+    {
+     "index": 13,
+     "sha256": "4ee19d4a3304a8798c599cf3f4704cc5bd99e1af8e2c835c591e67529ecc304e",
+     "chars": 109150,
+     "first_line": "# \u2500\u2500 v8 \u00b7 mass rank-1 rule + learned isomer reranker (romanrozen), guarded and checked \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 14,
+     "sha256": "2ee1ffffe891c7813047ca262a0536747d3ec30445aa82f2c3bce3e2aabc1b33",
+     "chars": 11257,
+     "first_line": "# ===== 0.500 APEX OVERLAY: DUAL-BAND EXTERNAL SPECTRAL LIBRARY RANK-1 PROMOTION ====="
+    },
+    {
+     "index": 15,
+     "sha256": "8b27439af6ea9cae4b664e3aa9098befc011361eea92433b15e7a7a1bfbe96e6",
+     "chars": 2549,
+     "first_line": "# What each layer did in this run, read from the files the stages wrote."
+    }
+   ]
+  }
+ },
+ "zz3t3rn41__casmi26-peaks-to-structures-v2 vs alexchilton__casmi26-lb-0-488-peaks-to-structures-network": {
+  "new": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/zz3t3rn41__casmi26-peaks-to-structures-v2/casmi26-peaks-to-structures-v2.ipynb",
+  "old": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/alexchilton__casmi26-lb-0-488-peaks-to-structures-network/casmi26-lb-0-488-peaks-to-structures-network.ipynb",
+  "new_file_sha256": "4bd26c332358737f6aff67b7866eed216f258d888b733549ca40f2c5545f4414",
+  "old_file_sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f",
+  "new_code_cells": 21,
+  "old_code_cells": 17,
+  "identical_code": false,
+  "only_in_new": [
+   {
+    "index": 0,
+    "sha256": "46a7e0141e1957e08b1d2df5fb12301f445755e0dad9387915173c94da11eb72",
+    "chars": 1321,
+    "first_line": "# Picture: the network weight on the public board, and the re-ranker on the rehearsal set (no data loaded)"
+   },
+   {
+    "index": 1,
+    "sha256": "66067f6abdb6b91b785e8aea20bb8ae493da3afb739ee0e0e507949bfba7a6ee",
+    "chars": 4404,
+    "first_line": "# \u2500\u2500 Configuration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+   },
+   {
+    "index": 2,
+    "sha256": "9ab78bfa02c4ccbd8b6a9fcc0e570d233bbe6ec3d5ead1d45de249e5b0c179e4",
+    "chars": 6296,
+    "first_line": "# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+   },
+   {
+    "index": 5,
+    "sha256": "5a955edb251c69d3fe49d86568bf3930bc60a64c9fa8c17aa0293553ff545aae",
+    "chars": 529374,
+    "first_line": "# \u2500\u2500 Pinned sources (generated; hidden in the viewer) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+   },
+   {
+    "index": 6,
+    "sha256": "318827555ed781dfb3258cf73be00234e4ff782143d8d0342ee69285bd512e6f",
+    "chars": 14379,
+    "first_line": "# \u2500\u2500 Stage machinery: process runner, compact trace, and the four stage functions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+   },
+   {
+    "index": 13,
+    "sha256": "a82bcf3af44c2a05d5f4345532ba7c7378230cb2b00dcf49b64acac601213164",
+    "chars": 31308,
+    "first_line": "# \u2500\u2500 v23 \u00b7 pinned source of the evidence module (written to p2s_code/v23_evidence.py) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+   },
+   {
+    "index": 14,
+    "sha256": "e41ca50bded6de4348ff1e2011d21ea6007abe0af7d1a6f2f500bdc1ba6b75f0",
+    "chars": 11196,
+    "first_line": "# \u2500\u2500 v23 \u00b7 domain evidence for ranks 2-25: library entropy match, ionization chemistry, NP-likeness, heteroatoms \u2500\u2500"
+   },
+   {
+    "index": 15,
+    "sha256": "a610d831e824588cad8b00bb45423e91a9a991266d3d2b44826eefdc75d38736",
+    "chars": 15412,
+    "first_line": "LIB_MAX = {}"
+   },
+   {
+    "index": 17,
+    "sha256": "9a1de36e61c51b57f0f7bac46b966ce7399a1041da941e79751a383cac4303ce",
+    "chars": 3945,
+    "first_line": "# \u2500\u2500 v23 \u00b7 rank-1 arbitration from library evidence (strict), then one strong outside library structure \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+   },
+   {
+    "index": 18,
+    "sha256": "5b005eb4592a0404230da07c6df0348d7e5b5d55508f4231a70ef501a40893bc",
+    "chars": 4325,
+    "first_line": "# ===== N-1c (Fable EK-18): test i\u00e7i molek\u00fcler a\u011f yeniden s\u0131ralamas\u0131 (\u03bb 0.25, \u03c4 0.6); overlay'den \u00f6nce; hata -> aynen ====="
+   },
+   {
+    "index": 19,
+    "sha256": "cc8b8b3083d6bd50b53b26bfe6123b97ee399b8887c6af97dd35087d35ca3aef",
+    "chars": 14144,
+    "first_line": "# ===== 0.500 APEX OVERLAY: MULTI-LIBRARY + INCHIKEY-14 SKELETAL CONNECTIVITY ARBITRATION ====="
+   }
+  ],
+  "only_in_old": [
+   {
+    "index": 0,
+    "sha256": "46243fcc394d3ad1cbd14818c15b8fd36ccc32e87f8affabc13fb3f3ea1fdbfa",
+    "chars": 3325,
+    "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Configuration \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d"
+   },
+   {
+    "index": 1,
+    "sha256": "5f407becd26523267665876fd8eca7f590921305f30e84c9ecc312b89765a857",
+    "chars": 6350,
+    "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Session: paths, run mode, design tokens and small display helpers \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+   },
+   {
+    "index": 4,
+    "sha256": "4f2e1794c8025bba19c85eeda8e79597014b936e2f7e301b7fb58c9522fb7c14",
+    "chars": 529460,
+    "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Pinned sources (generated; hidden in the viewer) \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+   },
+   {
+    "index": 5,
+    "sha256": "43ebebd1ac4f9d788d490ea21b92dfeda70f31402d48ac84a40dffb4f5262372",
+    "chars": 14413,
+    "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Stage machinery: process runner, compact trace, and the four stage functions \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+   },
+   {
+    "index": 12,
+    "sha256": "1d12fe1bfc88272e78e2cfe48fd790edf893cf4fa30d9b6d7c323236abcff9bc",
+    "chars": 15332,
+    "first_line": "LIB_MAX = {}"
+   },
+   {
+    "index": 14,
+    "sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+    "chars": 4283,
+    "first_line": "# ===== N-1c (Fable EK-18): test i\u00e7i molek\u00fcler a\u011f yeniden s\u0131ralamas\u0131 (\u03bb 0.25, \u03c4 0.6); overlay'den \u00f6nce; hata -> aynen ====="
+   },
+   {
+    "index": 15,
+    "sha256": "2ee1ffffe891c7813047ca262a0536747d3ec30445aa82f2c3bce3e2aabc1b33",
+    "chars": 11257,
+    "first_line": "# ===== 0.500 APEX OVERLAY: DUAL-BAND EXTERNAL SPECTRAL LIBRARY RANK-1 PROMOTION ====="
+   }
+  ],
+  "n1c_in_new": false,
+  "vs_f0_source": {
+   "new_code_cells": 21,
+   "old_code_cells": 16,
+   "only_in_new": [
+    {
+     "index": 0,
+     "sha256": "46a7e0141e1957e08b1d2df5fb12301f445755e0dad9387915173c94da11eb72",
+     "chars": 1321,
+     "first_line": "# Picture: the network weight on the public board, and the re-ranker on the rehearsal set (no data loaded)"
+    },
+    {
+     "index": 1,
+     "sha256": "66067f6abdb6b91b785e8aea20bb8ae493da3afb739ee0e0e507949bfba7a6ee",
+     "chars": 4404,
+     "first_line": "# \u2500\u2500 Configuration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 2,
+     "sha256": "9ab78bfa02c4ccbd8b6a9fcc0e570d233bbe6ec3d5ead1d45de249e5b0c179e4",
+     "chars": 6296,
+     "first_line": "# \u2500\u2500 Session: paths, run mode, design tokens and small display helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 5,
+     "sha256": "5a955edb251c69d3fe49d86568bf3930bc60a64c9fa8c17aa0293553ff545aae",
+     "chars": 529374,
+     "first_line": "# \u2500\u2500 Pinned sources (generated; hidden in the viewer) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 6,
+     "sha256": "318827555ed781dfb3258cf73be00234e4ff782143d8d0342ee69285bd512e6f",
+     "chars": 14379,
+     "first_line": "# \u2500\u2500 Stage machinery: process runner, compact trace, and the four stage functions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 13,
+     "sha256": "a82bcf3af44c2a05d5f4345532ba7c7378230cb2b00dcf49b64acac601213164",
+     "chars": 31308,
+     "first_line": "# \u2500\u2500 v23 \u00b7 pinned source of the evidence module (written to p2s_code/v23_evidence.py) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 14,
+     "sha256": "e41ca50bded6de4348ff1e2011d21ea6007abe0af7d1a6f2f500bdc1ba6b75f0",
+     "chars": 11196,
+     "first_line": "# \u2500\u2500 v23 \u00b7 domain evidence for ranks 2-25: library entropy match, ionization chemistry, NP-likeness, heteroatoms \u2500\u2500"
+    },
+    {
+     "index": 15,
+     "sha256": "a610d831e824588cad8b00bb45423e91a9a991266d3d2b44826eefdc75d38736",
+     "chars": 15412,
+     "first_line": "LIB_MAX = {}"
+    },
+    {
+     "index": 17,
+     "sha256": "9a1de36e61c51b57f0f7bac46b966ce7399a1041da941e79751a383cac4303ce",
+     "chars": 3945,
+     "first_line": "# \u2500\u2500 v23 \u00b7 rank-1 arbitration from library evidence (strict), then one strong outside library structure \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+    },
+    {
+     "index": 18,
+     "sha256": "5b005eb4592a0404230da07c6df0348d7e5b5d55508f4231a70ef501a40893bc",
+     "chars": 4325,
+     "first_line": "# ===== N-1c (Fable EK-18): test i\u00e7i molek\u00fcler a\u011f yeniden s\u0131ralamas\u0131 (\u03bb 0.25, \u03c4 0.6); overlay'den \u00f6nce; hata -> aynen ====="
+    },
+    {
+     "index": 19,
+     "sha256": "cc8b8b3083d6bd50b53b26bfe6123b97ee399b8887c6af97dd35087d35ca3aef",
+     "chars": 14144,
+     "first_line": "# ===== 0.500 APEX OVERLAY: MULTI-LIBRARY + INCHIKEY-14 SKELETAL CONNECTIVITY ARBITRATION ====="
+    }
+   ],
+   "only_in_old": [
+    {
+     "index": 0,
+     "sha256": "46243fcc394d3ad1cbd14818c15b8fd36ccc32e87f8affabc13fb3f3ea1fdbfa",
+     "chars": 3325,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Configuration \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d"
+    },
+    {
+     "index": 1,
+     "sha256": "5f407becd26523267665876fd8eca7f590921305f30e84c9ecc312b89765a857",
+     "chars": 6350,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Session: paths, run mode, design tokens and small display helpers \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 4,
+     "sha256": "4f2e1794c8025bba19c85eeda8e79597014b936e2f7e301b7fb58c9522fb7c14",
+     "chars": 529460,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Pinned sources (generated; hidden in the viewer) \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 5,
+     "sha256": "43ebebd1ac4f9d788d490ea21b92dfeda70f31402d48ac84a40dffb4f5262372",
+     "chars": 14413,
+     "first_line": "# \u0432\u201d\u0402\u0432\u201d\u0402 Stage machinery: process runner, compact trace, and the four stage functions \u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402\u0432\u201d\u0402"
+    },
+    {
+     "index": 12,
+     "sha256": "1d12fe1bfc88272e78e2cfe48fd790edf893cf4fa30d9b6d7c323236abcff9bc",
+     "chars": 15332,
+     "first_line": "LIB_MAX = {}"
+    },
+    {
+     "index": 14,
+     "sha256": "2ee1ffffe891c7813047ca262a0536747d3ec30445aa82f2c3bce3e2aabc1b33",
+     "chars": 11257,
+     "first_line": "# ===== 0.500 APEX OVERLAY: DUAL-BAND EXTERNAL SPECTRAL LIBRARY RANK-1 PROMOTION ====="
+    }
+   ]
+  }
+ }
+}

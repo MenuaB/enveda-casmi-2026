@@ -1,0 +1,59 @@
+{
+ "utc": "2026-11-16T07:50Z",
+ "rule_A1": {
+  "applied": "no host statement forbids joint use of test spectra; an answer in topic 752297 (2026-10-26 15:23 UTC, author not exposed by the API, identified by content: the reply to 'Hi David' asking for a yes/no) reads 'Yes, automated, unsupervised processing across test spectra at inference time is allowed.'",
+  "result": "network stage allowed: N1 / N1b are built and may be submitted; Part C may use the N-1c neighbour score if Rule N adopts the stage"
+ },
+ "rule_A2": "no public stage other than N-1c is adopted in EXP030; new claims go to CI-047",
+ "stages": {
+  "N-1c": {
+   "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
+   "pinned_notebook_sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f",
+   "cell_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+   "repull_20261116": "code byte-identical to the pinned copy (17 code cells)",
+   "used_for": [
+    "N1 (LAM .25)",
+    "N1b (LAM .35)",
+    "measure_network.py",
+    "replay_base.py"
+   ]
+  },
+  "V1": {
+   "source_pinned": "mathleteutd/casmi26-0-492-network-rerank-learned-reranker (pinned 2026-11-15, sha256 a6f28f9a874a13566778983b32f695284d4ec4ad0c7b929ff7fb92bc78bd5242)",
+   "repull_20261116": "the old ref returns 404; the page now lives at mathleteutd/casmi26-0-492-test-set-network-rerank (59 votes, run 2026-11-16 04:32 UTC). Its code = the pinned copy minus the learned-reranker cell, with the picture cell redrawn and display strings re-encoded (cp1251 mojibake fixed); the N-1c cell is the same LAM .35 edit. No submission id on the page.",
+   "applied": "V1 is built verbatim from the pinned copy, as PLAN 2.1 says (sha a6f28f9a); it is submitted whatever the page says by then (Rule V)"
+  }
+ },
+ "survey_candidates_ge_492_votes_ge_20": {
+  "heliosli/casmi26-0-494": {
+   "votes": 95,
+   "title_score": 0.494,
+   "code": "byte-identical to the pinned heliosli/casmi26-0-489 (renamed)",
+   "page_text": "states public .477 (submission 57722897); no submission id stated for a score >= .492 (58984375 is a number inside an embedded data table, not a submission statement)",
+   "added": false
+  },
+  "mathleteutd/casmi26-0-492-test-set-network-rerank": {
+   "votes": 59,
+   "title_score": 0.492,
+   "page_text": "LAM .25 -> .35 'scored 0.492'; sweep table .487/.487/.488/.492/.484; no submission id",
+   "added": false,
+   "note": "this is N1b's content; V1's source page"
+  }
+ },
+ "recorded_not_built": {
+  "zz3t3rn41/casmi26-peaks-to-structures-v2": {
+   "votes": 127,
+   "run": "2026-11-16 06:59 UTC",
+   "title": "no score in the title; header claims '0.504+ Apex Architecture' and N-1c at LAM .35 '0.492'; no submission id",
+   "code": "the .488 chain with LAM .35, three 'v23' evidence cells (library entropy, ionization prior, NP-likeness, rank-1 arbitration) and a different overlay cell; it states that it removed the published logistic reranker because its outsider bonus +2.80 'displaced true candidates'"
+  }
+ },
+ "leak_audit": {
+  "file": "manifests/source_audit.json",
+  "result": "0 visible molecule ids, 0 spectrum ids, 0 InChIKey literals in code, markdown and outputs of all five notebooks (the re-pulled four + the pinned V1); SMILES-like literals 0 except heliosli 1 (not adopted); no big literal collections"
+ },
+ "diff_manifest": "manifests/source_diff.json",
+ "repull_dir": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116",
+ "repull_manifest": "manifests/pulled_sources.json",
+ "host_statements": "survey/forum_start.json (CASMI_Experiment_030), quoted in DECISIONS 2"
+}

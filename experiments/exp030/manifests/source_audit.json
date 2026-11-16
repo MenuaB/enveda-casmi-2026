@@ -1,0 +1,2438 @@
+{
+  "audits": {
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/alexchilton__casmi26-lb-0-488-peaks-to-structures-network/casmi26-lb-0-488-peaks-to-structures-network.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [],
+      "bytes": 816835,
+      "cells": 32,
+      "code_cells": 17,
+      "code_sha256": "0d88edc192e1000bb08724032847ed9f106e7eafe4cf5f122148f640f8af1543",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/alexchilton__casmi26-lb-0-488-peaks-to-structures-network/casmi26-lb-0-488-peaks-to-structures-network.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {},
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 12,
+          "head": "\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\ni",
+          "len": 2607
+        },
+        {
+          "cell": 12,
+          "head": "\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\nimpo",
+          "len": 4639
+        },
+        {
+          "cell": 12,
+          "head": "import json,hashlib\nfrom pathlib import Path\nimport pandas as pd,numpy as np\nfro",
+          "len": 2125
+        },
+        {
+          "cell": 12,
+          "head": "\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\nimport nump",
+          "len": 4133
+        },
+        {
+          "cell": 12,
+          "head": "\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\n\nRuns after the fr",
+          "len": 8073
+        },
+        {
+          "cell": 12,
+          "head": "\"\"\"Collect candidates that the frozen pipeline considered but left outside its f",
+          "len": 3833
+        },
+        {
+          "cell": 12,
+          "head": "eyJjZWxscyI6W3siY2VsbF90eXBlIjoibWFya2Rvd24iLCJpZCI6Ijk5NWMyYmU0IiwibWV0YWRhdGEi",
+          "len": 498308
+        },
+        {
+          "cell": 14,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        },
+        {
+          "cell": 14,
+          "head": "from __future__ import annotations\nimport hashlib\nimport json\nimport math\nimport",
+          "len": 13264
+        },
+        {
+          "cell": 17,
+          "head": "from __future__ import annotations\nimport json\nimport math\nimport time\nimport ha",
+          "len": 10952
+        },
+        {
+          "cell": 23,
+          "head": "\"\"\"Spectrum <-> candidate features for a learned same-formula isomer reranker (v",
+          "len": 9453
+        },
+        {
+          "cell": 23,
+          "head": "\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails ",
+          "len": 5662
+        },
+        {
+          "cell": 23,
+          "head": "eNqsvd1yJElypXlfT4EXSIjbv1mJ9NW+wt6tjLTUkMVh7TSblO4mhfv2ez5VNQcQ4ZEZQE5WdXYWEgiP",
+          "len": 87376
+        }
+      ],
+      "markdown_cells": 15,
+      "molecule_id_lines": [
+        {
+          "cell": 5,
+          "line": "MASS_PEN, MASS_PPM = {}, {}   # filled by the v8 mass cell: {molecule_id: {smiles: penalty <= 0}}, {..: {smiles: ppm}}"
+        },
+        {
+          "cell": 6,
+          "line": "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()"
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['runner.py'] = '\"\"\"Execute the pinned corrected baseline once, then export its final candidates.\"\"\"\\nimport os,sys,json,hashlib\\nfrom pathlib import Path\\nfrom IPython.display import display\\n"
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc"
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p"
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n"
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['ranking.py'] = '\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\\nimport numpy as np\\nimport pandas as pd\\n\\ndef stable_rank(values):\\n    values=np.asarray(values,dtype=f"
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the "
+        },
+        {
+          "cell": 12,
+          "line": "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs."
+        },
+        {
+          "cell": 13,
+          "line": "tiles([('Candidates scored', f'{len(act):,}', f'{act.molecule_id.nunique():,} molecules'),"
+        },
+        {
+          "cell": 13,
+          "line": "('Scored molecules', f'{int(act.groupby(\"molecule_id\").neural_ok.all().sum()):,}', 'all spectra usable'),"
+        },
+        {
+          "cell": 13,
+          "line": "('Spectra per molecule', f'{act.groupby(\"molecule_id\").n_spectra.first().median():.0f}', 'median used by the scorer'),"
+        },
+        {
+          "cell": 13,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, 'rows'"
+        },
+        {
+          "cell": 14,
+          "line": "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan"
+        },
+        {
+          "cell": 15,
+          "line": "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 15,
+          "line": "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)"
+        },
+        {
+          "cell": 16,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 17,
+          "line": "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy "
+        },
+        {
+          "cell": 18,
+          "line": "assert list(final.columns)==['molecule_id','smiles']"
+        },
+        {
+          "cell": 18,
+          "line": "assert final.molecule_id.tolist()==SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 20,
+          "line": "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])"
+        },
+        {
+          "cell": 20,
+          "line": "_nm = {str(k): float(v) for k, v in _eq.groupby('molecule_id').nm.median().items()}"
+        },
+        {
+          "cell": 20,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 20,
+          "line": "for _mid, _g in _nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 21,
+          "line": "\"\"\"physical, v2, custom: molecule_id, smiles frames in the same row order. Returns (frame, counts).\"\"\""
+        },
+        {
+          "cell": 21,
+          "line": "assert list(physical.columns) == list(v2.columns) == list(custom.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 21,
+          "line": "assert physical.molecule_id.tolist() == v2.molecule_id.tolist() == custom.molecule_id.tolist(), 'row order differs'"
+        },
+        {
+          "cell": 21,
+          "line": "for mid, ps, vs, cs in zip(custom.molecule_id, physical.smiles, v2.smiles, custom.smiles):"
+        },
+        {
+          "cell": 21,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, \\"
+        },
+        {
+          "cell": 21,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 21,
+          "line": "LIB_MAX = {str(m): float(v) for m, v in _nf.groupby('molecule_id', sort=False).library_max.max().items()}"
+        },
+        {
+          "cell": 21,
+          "line": "for _m, _g in _of.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 21,
+          "line": "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')"
+        },
+        {
+          "cell": 21,
+          "line": "_nm_map = dict(zip(_spec_df['molecule_id'].astype(str), _spec_df['nm']))"
+        },
+        {
+          "cell": 21,
+          "line": "for mid, g in nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 21,
+          "line": "new = pd.DataFrame({'molecule_id': [m for m, _ in merged_tuples], 'smiles': reclaimed_smiles})"
+        },
+        {
+          "cell": 21,
+          "line": "assert new.molecule_id.tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 21,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 21,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 23,
+          "line": "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates"
+        },
+        {
+          "cell": 23,
+          "line": "return (after.molecule_id.astype(str).tolist() == before.molecule_id.astype(str).tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 23,
+          "line": "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 23,
+          "line": "V8_LIB = {str(m): float(v) for m, v in _v8_ev.groupby('molecule_id').library_max.max().items()}"
+        },
+        {
+          "cell": 23,
+          "line": "for _mid, _l in zip(_f.molecule_id.astype(str), _lists):"
+        },
+        {
+          "cell": 23,
+          "line": "_new = pd.DataFrame(_rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 23,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 23,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 24,
+          "line": "L = {m: [x for x in s.split(';') if x] for m, s in zip(sub.molecule_id.astype(str), sub.smiles)}"
+        },
+        {
+          "cell": 24,
+          "line": "for (m, ad), g in te.assign(_m=te.molecule_id.astype(str)).groupby(['_m', 'adduct']):"
+        },
+        {
+          "cell": 24,
+          "line": "for m, s in zip(sub.molecule_id.astype(str), sub.smiles):"
+        },
+        {
+          "cell": 25,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 25,
+          "line": "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 25,
+          "line": "lib_max = {str(m): float(v) for m, v in ev.groupby('molecule_id', sort=False).library_max.first().items()}"
+        },
+        {
+          "cell": 25,
+          "line": "for mid, smiles_str in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str)):"
+        },
+        {
+          "cell": 27,
+          "line": "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info",
+        "kaggle",
+        "casmi",
+        "papermill"
+      ],
+      "pip_installs": [],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 12,
+            "pattern": "eval("
+          },
+          {
+            "cell": 12,
+            "pattern": "exec("
+          },
+          {
+            "cell": 12,
+            "pattern": "compile("
+          },
+          {
+            "cell": 13,
+            "pattern": "compile("
+          },
+          {
+            "cell": 13,
+            "pattern": "importlib.import_module"
+          },
+          {
+            "cell": 14,
+            "pattern": "__import__"
+          }
+        ],
+        "encoded": [
+          {
+            "cell": 13,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 13,
+            "pattern": "base64."
+          },
+          {
+            "cell": 23,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 23,
+            "pattern": "base64."
+          },
+          {
+            "cell": 23,
+            "pattern": "zlib.decompress"
+          }
+        ],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 12,
+            "pattern": "torch.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 6,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 13,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 13,
+            "pattern": "Popen("
+          }
+        ]
+      },
+      "sha256": "9bc6431ef5062876e973b7b7bbcd106ccc4cfaadeea01e3924c42ead8a03d95f",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 6,
+          "line": "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)"
+        }
+      ],
+      "train_table_reads": [
+        "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the ",
+        "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc",
+        "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p",
+        "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs.",
+        "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n",
+        "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()",
+        "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy ",
+        "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates",
+        "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])",
+        "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)",
+        "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])",
+        "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)",
+        "_lotus_df = pd.read_parquet(_lotus_paths[0]).sort_values('monoisotopic_mass').reset_index(drop=True)",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])",
+        "_of = pd.read_parquet(_op)",
+        "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan",
+        "_rr8_train = set(pd.read_parquet(COMP / 'train.parquet', columns=['inchikey14']).inchikey14.astype(str))",
+        "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')",
+        "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])",
+        "b = pd.read_csv(BASELINE, dtype=str, keep_default_na=False)",
+        "base = pd.read_csv(BASELINE, dtype=str, keep_default_na=False) if BASELINE.is_file() else None",
+        "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles",
+        "f = pd.read_parquet(path, columns=['smiles', 'metric_key'])",
+        "final = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "final = pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "final=pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "frames = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in (sub_path, v_path, c_path)]",
+        "if not len(pd.read_parquet(ROOT / 'outsider_evidence.parquet')):",
+        "in_all = np.load(in_hits[0], mmap_mode='r')",
+        "mass_df = pd.read_parquet(mass_hits[0]) if mass_hits else None",
+        "mb_df = pd.read_parquet(mb_hits[0], columns=['smiles', 'exact_mass', 'ion_mode', 'mzs', 'intensities', 'is_casmi_subset'])",
+        "meta_df = pd.read_parquet(meta_hits[0])",
+        "mine = pd.read_csv(ROOT / 'variants_check/submission_V1.csv', dtype=str, keep_default_na=False)",
+        "mz_all = np.load(mz_hits[0], mmap_mode='r')",
+        "n_out = len(pd.read_parquet(ROOT / 'outsider_neural_features.parquet')) if OUTSIDERS_OK else 0",
+        "nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet')",
+        "nf = pd.read_parquet(nf_path)",
+        "p_df = pd.read_csv(hits[0], usecols=cols)",
+        "public = pd.read_csv(ROOT / 'submission_public0466.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)",
+        "sub_df = pd.read_csv(COMP / 'sample_submission.csv')",
+        "te = pd.read_parquet(test_paths[0])",
+        "te = pd.read_parquet(tp[0]); sub = pd.read_csv(sp, dtype=str, keep_default_na=False)"
+      ]
+    },
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/heliosli__casmi26-0-494/casmi26-0-494.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [],
+      "bytes": 775049,
+      "cells": 30,
+      "code_cells": 21,
+      "code_sha256": "be7ff2b485afb46bb2c22dc80843a4dddd3679af4c763e41b7f640129d448cd3",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/heliosli__casmi26-0-494/casmi26-0-494.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {
+        "/kaggle/input/competitions/...": 1,
+        "/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra/test.parquet": 1,
+        "/kaggle/input/enveda-CASMI26-molecule-id-mass-spectra/test.parquet": 1
+      },
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 8,
+          "head": "\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\ni",
+          "len": 2607
+        },
+        {
+          "cell": 8,
+          "head": "\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\nimpo",
+          "len": 4639
+        },
+        {
+          "cell": 8,
+          "head": "import json,hashlib\nfrom pathlib import Path\nimport pandas as pd,numpy as np\nfro",
+          "len": 2125
+        },
+        {
+          "cell": 8,
+          "head": "\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\nimport nump",
+          "len": 4133
+        },
+        {
+          "cell": 8,
+          "head": "\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\n\nRuns after the fr",
+          "len": 8073
+        },
+        {
+          "cell": 8,
+          "head": "\"\"\"Collect candidates that the frozen pipeline considered but left outside its f",
+          "len": 3833
+        },
+        {
+          "cell": 8,
+          "head": "eyJjZWxscyI6W3siY2VsbF90eXBlIjoibWFya2Rvd24iLCJpZCI6Ijk5NWMyYmU0IiwibWV0YWRhdGEi",
+          "len": 498308
+        },
+        {
+          "cell": 10,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        },
+        {
+          "cell": 10,
+          "head": "from __future__ import annotations\nimport hashlib\nimport json\nimport math\nimport",
+          "len": 13264
+        },
+        {
+          "cell": 14,
+          "head": "from __future__ import annotations\nimport json\nimport math\nimport time\nimport ha",
+          "len": 10952
+        },
+        {
+          "cell": 25,
+          "head": "{\"views\":[\"rr3\",\"v2\",\"main\",\"engine2\",\"prefusion\",\"pubchem\",\"ice\",\"gl\",\"rra\"],\"f",
+          "len": 12246
+        },
+        {
+          "cell": 26,
+          "head": "[{\"molecule_id\":\"xb_ADNMXQSCHOROTR\",\"rank1\":\"C1[CH]2[CH]([CH]([CH]([CH](O2)OC3=C",
+          "len": 15777
+        }
+      ],
+      "markdown_cells": 9,
+      "molecule_id_lines": [
+        {
+          "cell": 2,
+          "line": "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()"
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['runner.py'] = '\"\"\"Execute the pinned corrected baseline once, then export its final candidates.\"\"\"\\nimport os,sys,json,hashlib\\nfrom pathlib import Path\\nfrom IPython.display import display\\n"
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc"
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p"
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n"
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['ranking.py'] = '\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\\nimport numpy as np\\nimport pandas as pd\\n\\ndef stable_rank(values):\\n    values=np.asarray(values,dtype=f"
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the "
+        },
+        {
+          "cell": 8,
+          "line": "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs."
+        },
+        {
+          "cell": 9,
+          "line": "tiles([('Candidates scored', f'{len(act):,}', f'{act.molecule_id.nunique():,} molecules'),"
+        },
+        {
+          "cell": 9,
+          "line": "('Scored molecules', f'{int(act.groupby(\"molecule_id\").neural_ok.all().sum()):,}', 'all spectra usable'),"
+        },
+        {
+          "cell": 9,
+          "line": "('Spectra per molecule', f'{act.groupby(\"molecule_id\").n_spectra.first().median():.0f}', 'median used by the scorer'),"
+        },
+        {
+          "cell": 9,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, 'rows'"
+        },
+        {
+          "cell": 10,
+          "line": "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan"
+        },
+        {
+          "cell": 11,
+          "line": "for m, s in zip(sub.molecule_id, sub.smiles):"
+        },
+        {
+          "cell": 11,
+          "line": "pd.DataFrame(rows, columns=['molecule_id', 'formula']).to_csv(root / 'frigid_formulas.tsv', sep='\\\\t', index=False)"
+        },
+        {
+          "cell": 13,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 14,
+          "line": "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy "
+        },
+        {
+          "cell": 15,
+          "line": "assert list(final.columns)==['molecule_id','smiles']"
+        },
+        {
+          "cell": 15,
+          "line": "assert final.molecule_id.tolist()==SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 16,
+          "line": "\"\"\"physical, v2, custom: molecule_id, smiles frames in the same row order. Returns (frame, counts).\"\"\""
+        },
+        {
+          "cell": 16,
+          "line": "assert list(physical.columns) == list(v2.columns) == list(custom.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 16,
+          "line": "assert physical.molecule_id.tolist() == v2.molecule_id.tolist() == custom.molecule_id.tolist(), 'row order differs'"
+        },
+        {
+          "cell": 16,
+          "line": "for mid, ps, vs, cs in zip(custom.molecule_id, physical.smiles, v2.smiles, custom.smiles):"
+        },
+        {
+          "cell": 16,
+          "line": "return pd.DataFrame(rows, columns=['molecule_id', 'smiles']), counts"
+        },
+        {
+          "cell": 16,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, \\"
+        },
+        {
+          "cell": 16,
+          "line": "assert new.molecule_id.tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 16,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 16,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 18,
+          "line": "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles"
+        },
+        {
+          "cell": 24,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 24,
+          "line": "ev = pd.read_parquet(os.path.join(work, \"frozen_candidate_evidence.parquet\"), columns=[\"molecule_id\", \"library_max\"])"
+        },
+        {
+          "cell": 24,
+          "line": "base = {str(m): (None, None, float(v)) for m, v in ev.groupby(\"molecule_id\", sort=False).library_max.first().items()}"
+        },
+        {
+          "cell": 24,
+          "line": "print(\"[rr3] self-test %s: correlation with the offline scores %.5f\" % (case[\"molecule_id\"], r))"
+        },
+        {
+          "cell": 24,
+          "line": "for mid, smiles in zip(sub[\"molecule_id\"].astype(str), sub[\"smiles\"].astype(str)):"
+        },
+        {
+          "cell": 24,
+          "line": "assert len(res) == len(sub) and list(res[\"molecule_id\"]) == list(sub[\"molecule_id\"])"
+        },
+        {
+          "cell": 25,
+          "line": "GP1_CFG = '{\"views\":[\"rr3\",\"v2\",\"main\",\"engine2\",\"prefusion\",\"pubchem\",\"ice\",\"gl\",\"rra\"],\"feats\":[\"rr3_top\",\"rr3_gap\",\"rr3_na\",\"v2_top\",\"v2_gap\",\"v2_na\",\"main_top\",\"main_gap\",\"main_na\",\"engine2_top\",\""
+        },
+        {
+          "cell": 25,
+          "line": "print(\"[p1gate] p1 self-test %s: %.6f vs %.6f %s\" % (case[\"molecule_id\"], got, case[\"p1\"], \"same\" if ok else \"DIFFERS\"))"
+        },
+        {
+          "cell": 25,
+          "line": "need = [\"molecule_id\", \"smiles\", \"metric_key\", \"library_max\", \"baseline_rank\", \"main_rank\", \"engine2_rank\", \"prefusion_rank\","
+        },
+        {
+          "cell": 25,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 25,
+          "line": "ev[\"molecule_id\"] = ev[\"molecule_id\"].astype(str)"
+        },
+        {
+          "cell": 25,
+          "line": "lib = {m: float(v) for m, v in ev.groupby(\"molecule_id\", sort=False).library_max.first().items()}"
+        },
+        {
+          "cell": 25,
+          "line": "by_mol = {m: g for m, g in ev.groupby(\"molecule_id\", sort=False)}"
+        },
+        {
+          "cell": 25,
+          "line": "print(\"[p1gate] RR-A self-test %s: correlation with the offline scores %.5f\" % (case[\"molecule_id\"], r))"
+        },
+        {
+          "cell": 25,
+          "line": "for mid, smiles in zip(sub[\"molecule_id\"].astype(str), sub[\"smiles\"].astype(str)):"
+        },
+        {
+          "cell": 26,
+          "line": "CVDEEP_SELFTEST = '[{\"molecule_id\":\"xb_ADNMXQSCHOROTR\",\"rank1\":\"C1[CH]2[CH]([CH]([CH]([CH](O2)OC3=CC(=C(C(=C3)O)C(=O)CCC4=CC=C(C=C4)O)O)O)OC(=O)C=CC5=CC(=C(C=C5)O)O)OC(=O)C6=CC(=C(C(=C6C7=C(C(=C(C=C7C"
+        },
+        {
+          "cell": 26,
+          "line": "qs = [X.pair_query(case[\"molecule_id\"], specs, X.graph_entry(p[\"smiles\"]), e1) for p in case[\"pairs\"]]"
+        },
+        {
+          "cell": 26,
+          "line": "print(\"[cvjoint] PX self-test %s: a query could not be built; overlay skipped\" % case[\"molecule_id\"])"
+        },
+        {
+          "cell": 26,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 26,
+          "line": "ev = pd.read_parquet(paths[\"ev\"], columns=[\"molecule_id\", \"smiles\", \"metric_key\"])"
+        },
+        {
+          "cell": 26,
+          "line": "ev[\"molecule_id\"] = ev[\"molecule_id\"].astype(str)"
+        },
+        {
+          "cell": 26,
+          "line": "for m, g in ev.groupby(\"molecule_id\", sort=False)}"
+        },
+        {
+          "cell": 26,
+          "line": "ev_lib = pd.read_parquet(paths[\"ev\"], columns=[\"molecule_id\", \"smiles\", \"library_max\"])"
+        },
+        {
+          "cell": 26,
+          "line": "ev_lib[\"molecule_id\"] = ev_lib[\"molecule_id\"].astype(str)"
+        },
+        {
+          "cell": 26,
+          "line": "libmax = {(m, s): float(x) for m, s, x in zip(ev_lib.molecule_id, ev_lib.smiles.astype(str), ev_lib.library_max) if x == x}"
+        },
+        {
+          "cell": 26,
+          "line": "for mid, smiles in zip(sub[\"molecule_id\"].astype(str), sub[\"smiles\"].astype(str)):"
+        },
+        {
+          "cell": 26,
+          "line": "out = [\";\".join(new_lists.get(mid) or [x for x in smiles.split(\";\") if x]) for mid, smiles in zip(sub[\"molecule_id\"].astype(str), sub[\"smiles\"].astype(str))]"
+        },
+        {
+          "cell": 26,
+          "line": "assert len(res) == len(sub) and list(res[\"molecule_id\"]) == list(sub[\"molecule_id\"])"
+        },
+        {
+          "cell": 27,
+          "line": "mids = sub[\"molecule_id\"].astype(str).tolist()"
+        },
+        {
+          "cell": 27,
+          "line": "for _mid, _g in te.groupby(\"molecule_id\"):"
+        },
+        {
+          "cell": 28,
+          "line": "_fr[_r['molecule_id']] = _r"
+        },
+        {
+          "cell": 28,
+          "line": "for _m, _s in zip(_sub.molecule_id, _sub.smiles):"
+        },
+        {
+          "cell": 29,
+          "line": "mids = sub[\"molecule_id\"].astype(str).tolist()"
+        },
+        {
+          "cell": 29,
+          "line": "assert list(res[\"molecule_id\"].astype(str)) == mids"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info",
+        "casmi"
+      ],
+      "pip_installs": [
+        "pip', 'install', '--no-index', '--no-deps', '--quiet', '--target',"
+      ],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 8,
+            "pattern": "eval("
+          },
+          {
+            "cell": 8,
+            "pattern": "exec("
+          },
+          {
+            "cell": 8,
+            "pattern": "compile("
+          },
+          {
+            "cell": 9,
+            "pattern": "compile("
+          },
+          {
+            "cell": 9,
+            "pattern": "importlib.import_module"
+          },
+          {
+            "cell": 10,
+            "pattern": "__import__"
+          },
+          {
+            "cell": 26,
+            "pattern": "eval("
+          }
+        ],
+        "encoded": [
+          {
+            "cell": 9,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 9,
+            "pattern": "base64."
+          }
+        ],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 8,
+            "pattern": "torch.load"
+          },
+          {
+            "cell": 26,
+            "pattern": "torch.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 2,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 9,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 9,
+            "pattern": "Popen("
+          },
+          {
+            "cell": 11,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 11,
+            "pattern": "Popen("
+          }
+        ]
+      },
+      "sha256": "ee601c310e43ce141eaef6d706c7e40cf458f6090ccb2f58397dce790d024215",
+      "smiles_like_string_literals": 1,
+      "spectrum_id_lines": [
+        {
+          "cell": 2,
+          "line": "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)"
+        }
+      ],
+      "train_table_reads": [
+        "LP = np.load(at_root(\"pc_lpmid.npy\"), mmap_mode=\"r\")",
+        "LS = np.load(at_root(\"pc_lsid.npy\"), mmap_mode=\"r\")",
+        "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the ",
+        "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc",
+        "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p",
+        "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs.",
+        "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n",
+        "NP = pd.read_parquet(db_path)",
+        "PK = np.load(at_root(\"pc_ik14.npy\"), mmap_mode=\"r\")",
+        "PM = np.load(tier, mmap_mode=\"r\")",
+        "PN = np.load(at_root(\"pc_np.npy\"), mmap_mode=\"r\")",
+        "PO = np.load(os.path.join(tdir, \"pc_off.npy\"), mmap_mode=\"r\")",
+        "PS = np.load(os.path.join(tdir, \"pc_smiles.npy\"), mmap_mode=\"r\")",
+        "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()",
+        "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy ",
+        "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)",
+        "_kc = pd.read_parquet(os.path.join(_jdir, \"key14_collections.parquet\"))",
+        "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan",
+        "_sub = pd.read_csv(ROOT / 'submission.csv')",
+        "b = pd.read_csv(BASELINE, dtype=str, keep_default_na=False)",
+        "base = pd.read_csv(BASELINE, dtype=str, keep_default_na=False) if BASELINE.is_file() else None",
+        "bits = np.load(os.path.join(os.path.dirname(fp0), \"fp_bits.npy\"))",
+        "ev = pd.read_parquet(ev_path)",
+        "ev = pd.read_parquet(os.path.join(work, \"frozen_candidate_evidence.parquet\"), columns=[\"molecule_id\", \"library_max\"])",
+        "ev = pd.read_parquet(paths[\"ev\"], columns=[\"molecule_id\", \"smiles\", \"metric_key\"])",
+        "ev_lib = pd.read_parquet(paths[\"ev\"], columns=[\"molecule_id\", \"smiles\", \"library_max\"])",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles",
+        "f = pd.read_parquet(path, columns=['smiles', 'metric_key'])",
+        "final = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "final = pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "final=pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "frames = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in (sub_path, v_path, c_path)]",
+        "if not len(pd.read_parquet(ROOT / 'outsider_evidence.parquet')):",
+        "mine = pd.read_csv(ROOT / 'variants_check/submission_V1.csv', dtype=str, keep_default_na=False)",
+        "n_out = len(pd.read_parquet(ROOT / 'outsider_neural_features.parquet')) if OUTSIDERS_OK else 0",
+        "nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet')",
+        "np_keys = set(pd.read_parquet(np_hits[0], columns=[\"key14\"]).key14)",
+        "public = pd.read_csv(ROOT / 'submission_public0466.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(root / 'submission.csv')",
+        "sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)",
+        "te = pd.read_parquet(test_path)",
+        "te_df = pd.read_parquet(str(tp))",
+        "train_ik = set(pd.read_parquet(str(train_path), columns=[\"inchikey14\"]).inchikey14.astype(str))"
+      ]
+    },
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/mathleteutd__casmi26-0-492-test-set-network-rerank/casmi26-0-492-test-set-network-rerank.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [],
+      "bytes": 794592,
+      "cells": 26,
+      "code_cells": 18,
+      "code_sha256": "cebe89899385b81b1bbc7c64d8f903df20912a81e22efc2ecbba8941079b2d83",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/mathleteutd__casmi26-0-492-test-set-network-rerank/casmi26-0-492-test-set-network-rerank.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {},
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 9,
+          "head": "\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\ni",
+          "len": 2607
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\nimpo",
+          "len": 4639
+        },
+        {
+          "cell": 9,
+          "head": "import json,hashlib\nfrom pathlib import Path\nimport pandas as pd,numpy as np\nfro",
+          "len": 2125
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\nimport nump",
+          "len": 4133
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\n\nRuns after the fr",
+          "len": 8073
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Collect candidates that the frozen pipeline considered but left outside its f",
+          "len": 3833
+        },
+        {
+          "cell": 9,
+          "head": "eyJjZWxscyI6W3siY2VsbF90eXBlIjoibWFya2Rvd24iLCJpZCI6Ijk5NWMyYmU0IiwibWV0YWRhdGEi",
+          "len": 498308
+        },
+        {
+          "cell": 11,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        },
+        {
+          "cell": 11,
+          "head": "from __future__ import annotations\nimport hashlib\nimport json\nimport math\nimport",
+          "len": 13264
+        },
+        {
+          "cell": 14,
+          "head": "from __future__ import annotations\nimport json\nimport math\nimport time\nimport ha",
+          "len": 10952
+        },
+        {
+          "cell": 20,
+          "head": "\"\"\"Spectrum <-> candidate features for a learned same-formula isomer reranker (v",
+          "len": 9453
+        },
+        {
+          "cell": 20,
+          "head": "\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails ",
+          "len": 5662
+        },
+        {
+          "cell": 20,
+          "head": "eNqsvd1yJElypXlfT4EXSIjbv1mJ9NW+wt6tjLTUkMVh7TSblO4mhfv2ez5VNQcQ4ZEZQE5WdXYWEgiP",
+          "len": 87376
+        }
+      ],
+      "markdown_cells": 8,
+      "molecule_id_lines": [
+        {
+          "cell": 2,
+          "line": "MASS_PEN, MASS_PPM = {}, {}   # filled by the v8 mass cell: {molecule_id: {smiles: penalty <= 0}}, {..: {smiles: ppm}}"
+        },
+        {
+          "cell": 3,
+          "line": "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['runner.py'] = '\"\"\"Execute the pinned corrected baseline once, then export its final candidates.\"\"\"\\nimport os,sys,json,hashlib\\nfrom pathlib import Path\\nfrom IPython.display import display\\n"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['ranking.py'] = '\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\\nimport numpy as np\\nimport pandas as pd\\n\\ndef stable_rank(values):\\n    values=np.asarray(values,dtype=f"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the "
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs."
+        },
+        {
+          "cell": 10,
+          "line": "tiles([('Candidates scored', f'{len(act):,}', f'{act.molecule_id.nunique():,} molecules'),"
+        },
+        {
+          "cell": 10,
+          "line": "('Scored molecules', f'{int(act.groupby(\"molecule_id\").neural_ok.all().sum()):,}', 'all spectra usable'),"
+        },
+        {
+          "cell": 10,
+          "line": "('Spectra per molecule', f'{act.groupby(\"molecule_id\").n_spectra.first().median():.0f}', 'median used by the scorer'),"
+        },
+        {
+          "cell": 10,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, 'rows'"
+        },
+        {
+          "cell": 11,
+          "line": "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan"
+        },
+        {
+          "cell": 12,
+          "line": "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 12,
+          "line": "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)"
+        },
+        {
+          "cell": 13,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 14,
+          "line": "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy "
+        },
+        {
+          "cell": 15,
+          "line": "assert list(final.columns)==['molecule_id','smiles']"
+        },
+        {
+          "cell": 15,
+          "line": "assert final.molecule_id.tolist()==SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 17,
+          "line": "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])"
+        },
+        {
+          "cell": 17,
+          "line": "_nm = {str(k): float(v) for k, v in _eq.groupby('molecule_id').nm.median().items()}"
+        },
+        {
+          "cell": 17,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 17,
+          "line": "for _mid, _g in _nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 18,
+          "line": "\"\"\"physical, v2, custom: molecule_id, smiles frames in the same row order. Returns (frame, counts).\"\"\""
+        },
+        {
+          "cell": 18,
+          "line": "assert list(physical.columns) == list(v2.columns) == list(custom.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 18,
+          "line": "assert physical.molecule_id.tolist() == v2.molecule_id.tolist() == custom.molecule_id.tolist(), 'row order differs'"
+        },
+        {
+          "cell": 18,
+          "line": "for mid, ps, vs, cs in zip(custom.molecule_id, physical.smiles, v2.smiles, custom.smiles):"
+        },
+        {
+          "cell": 18,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, \\"
+        },
+        {
+          "cell": 18,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 18,
+          "line": "LIB_MAX = {str(m): float(v) for m, v in _nf.groupby('molecule_id', sort=False).library_max.max().items()}"
+        },
+        {
+          "cell": 18,
+          "line": "for _m, _g in _of.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 18,
+          "line": "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')"
+        },
+        {
+          "cell": 18,
+          "line": "_nm_map = dict(zip(_spec_df['molecule_id'].astype(str), _spec_df['nm']))"
+        },
+        {
+          "cell": 18,
+          "line": "for mid, g in nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 18,
+          "line": "new = pd.DataFrame({'molecule_id': [m for m, _ in merged_tuples], 'smiles': reclaimed_smiles})"
+        },
+        {
+          "cell": 18,
+          "line": "assert new.molecule_id.tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 18,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 18,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 20,
+          "line": "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates"
+        },
+        {
+          "cell": 20,
+          "line": "return (after.molecule_id.astype(str).tolist() == before.molecule_id.astype(str).tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 20,
+          "line": "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 20,
+          "line": "V8_LIB = {str(m): float(v) for m, v in _v8_ev.groupby('molecule_id').library_max.max().items()}"
+        },
+        {
+          "cell": 20,
+          "line": "for _mid, _l in zip(_f.molecule_id.astype(str), _lists):"
+        },
+        {
+          "cell": 20,
+          "line": "_new = pd.DataFrame(_rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 20,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 20,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 21,
+          "line": "L = {m: [x for x in s.split(';') if x] for m, s in zip(sub.molecule_id.astype(str), sub.smiles)}"
+        },
+        {
+          "cell": 21,
+          "line": "for (m, ad), g in te.assign(_m=te.molecule_id.astype(str)).groupby(['_m', 'adduct']):"
+        },
+        {
+          "cell": 21,
+          "line": "for m, s in zip(sub.molecule_id.astype(str), sub.smiles):"
+        },
+        {
+          "cell": 22,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 22,
+          "line": "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 22,
+          "line": "lib_max = {str(m): float(v) for m, v in ev.groupby('molecule_id', sort=False).library_max.first().items()}"
+        },
+        {
+          "cell": 22,
+          "line": "for mid, smiles_str in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str)):"
+        },
+        {
+          "cell": 24,
+          "line": "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info",
+        "kaggle",
+        "casmi",
+        "papermill"
+      ],
+      "pip_installs": [],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 9,
+            "pattern": "eval("
+          },
+          {
+            "cell": 9,
+            "pattern": "exec("
+          },
+          {
+            "cell": 9,
+            "pattern": "compile("
+          },
+          {
+            "cell": 10,
+            "pattern": "compile("
+          },
+          {
+            "cell": 10,
+            "pattern": "importlib.import_module"
+          },
+          {
+            "cell": 11,
+            "pattern": "__import__"
+          }
+        ],
+        "encoded": [
+          {
+            "cell": 10,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 10,
+            "pattern": "base64."
+          },
+          {
+            "cell": 20,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 20,
+            "pattern": "base64."
+          },
+          {
+            "cell": 20,
+            "pattern": "zlib.decompress"
+          }
+        ],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 9,
+            "pattern": "torch.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 3,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 10,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 10,
+            "pattern": "Popen("
+          }
+        ]
+      },
+      "sha256": "75fdf3f700b65d880952292755d713035f04d65a4431f98b022fb6bef652671e",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 3,
+          "line": "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)"
+        }
+      ],
+      "train_table_reads": [
+        "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the ",
+        "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc",
+        "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p",
+        "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs.",
+        "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n",
+        "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()",
+        "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy ",
+        "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates",
+        "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])",
+        "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)",
+        "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])",
+        "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)",
+        "_lotus_df = pd.read_parquet(_lotus_paths[0]).sort_values('monoisotopic_mass').reset_index(drop=True)",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])",
+        "_of = pd.read_parquet(_op)",
+        "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan",
+        "_rr8_train = set(pd.read_parquet(COMP / 'train.parquet', columns=['inchikey14']).inchikey14.astype(str))",
+        "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')",
+        "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])",
+        "b = pd.read_csv(BASELINE, dtype=str, keep_default_na=False)",
+        "base = pd.read_csv(BASELINE, dtype=str, keep_default_na=False) if BASELINE.is_file() else None",
+        "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles",
+        "f = pd.read_parquet(path, columns=['smiles', 'metric_key'])",
+        "final = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "final = pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "final=pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "frames = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in (sub_path, v_path, c_path)]",
+        "if not len(pd.read_parquet(ROOT / 'outsider_evidence.parquet')):",
+        "in_all = np.load(in_hits[0], mmap_mode='r')",
+        "mass_df = pd.read_parquet(mass_hits[0]) if mass_hits else None",
+        "mb_df = pd.read_parquet(mb_hits[0], columns=['smiles', 'exact_mass', 'ion_mode', 'mzs', 'intensities', 'is_casmi_subset'])",
+        "meta_df = pd.read_parquet(meta_hits[0])",
+        "mine = pd.read_csv(ROOT / 'variants_check/submission_V1.csv', dtype=str, keep_default_na=False)",
+        "mz_all = np.load(mz_hits[0], mmap_mode='r')",
+        "n_out = len(pd.read_parquet(ROOT / 'outsider_neural_features.parquet')) if OUTSIDERS_OK else 0",
+        "nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet')",
+        "nf = pd.read_parquet(nf_path)",
+        "p_df = pd.read_csv(hits[0], usecols=cols)",
+        "public = pd.read_csv(ROOT / 'submission_public0466.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)",
+        "sub_df = pd.read_csv(COMP / 'sample_submission.csv')",
+        "te = pd.read_parquet(test_paths[0])",
+        "te = pd.read_parquet(tp[0]); sub = pd.read_csv(sp, dtype=str, keep_default_na=False)"
+      ]
+    },
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/zz3t3rn41__casmi26-peaks-to-structures-v2/casmi26-peaks-to-structures-v2.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [],
+      "bytes": 849283,
+      "cells": 33,
+      "code_cells": 21,
+      "code_sha256": "89d3a211a04f234f6c95d3587d2a9b264f076c17cbaf4d9ba450925818644e8d",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/_pull_20261116/zz3t3rn41__casmi26-peaks-to-structures-v2/casmi26-peaks-to-structures-v2.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {},
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 9,
+          "head": "\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\ni",
+          "len": 2607
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\nimpo",
+          "len": 4639
+        },
+        {
+          "cell": 9,
+          "head": "import json,hashlib\nfrom pathlib import Path\nimport pandas as pd,numpy as np\nfro",
+          "len": 2125
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\nimport nump",
+          "len": 4133
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\n\nRuns after the fr",
+          "len": 8073
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Collect candidates that the frozen pipeline considered but left outside its f",
+          "len": 3833
+        },
+        {
+          "cell": 9,
+          "head": "eyJjZWxscyI6W3siY2VsbF90eXBlIjoibWFya2Rvd24iLCJpZCI6Ijk5NWMyYmU0IiwibWV0YWRhdGEi",
+          "len": 498308
+        },
+        {
+          "cell": 11,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        },
+        {
+          "cell": 11,
+          "head": "from __future__ import annotations\nimport hashlib\nimport json\nimport math\nimport",
+          "len": 13264
+        },
+        {
+          "cell": 14,
+          "head": "from __future__ import annotations\nimport json\nimport math\nimport time\nimport ha",
+          "len": 10952
+        },
+        {
+          "cell": 19,
+          "head": "\"\"\"CASMI26 v23: domain evidence for the final answer lists.\n\nFour independent si",
+          "len": 29579
+        },
+        {
+          "cell": 23,
+          "head": "\"\"\"Spectrum <-> candidate features for a learned same-formula isomer reranker (v",
+          "len": 9453
+        },
+        {
+          "cell": 23,
+          "head": "\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails ",
+          "len": 5662
+        },
+        {
+          "cell": 23,
+          "head": "eNqsvd1yJElypXlfT4EXSIjbv1mJ9NW+wt6tjLTUkMVh7TSblO4mhfv2ez5VNQcQ4ZEZQE5WdXYWEgiP",
+          "len": 87376
+        }
+      ],
+      "markdown_cells": 12,
+      "molecule_id_lines": [
+        {
+          "cell": 2,
+          "line": "MASS_PEN, MASS_PPM = {}, {}   # filled by the v8 mass cell: {molecule_id: {smiles: penalty <= 0}}, {..: {smiles: ppm}}"
+        },
+        {
+          "cell": 3,
+          "line": "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['runner.py'] = '\"\"\"Execute the pinned corrected baseline once, then export its final candidates.\"\"\"\\nimport os,sys,json,hashlib\\nfrom pathlib import Path\\nfrom IPython.display import display\\n"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['ranking.py'] = '\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\\nimport numpy as np\\nimport pandas as pd\\n\\ndef stable_rank(values):\\n    values=np.asarray(values,dtype=f"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the "
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs."
+        },
+        {
+          "cell": 10,
+          "line": "tiles([('Candidates scored', f'{len(act):,}', f'{act.molecule_id.nunique():,} molecules'),"
+        },
+        {
+          "cell": 10,
+          "line": "('Scored molecules', f'{int(act.groupby(\"molecule_id\").neural_ok.all().sum()):,}', 'all spectra usable'),"
+        },
+        {
+          "cell": 10,
+          "line": "('Spectra per molecule', f'{act.groupby(\"molecule_id\").n_spectra.first().median():.0f}', 'median used by the scorer'),"
+        },
+        {
+          "cell": 10,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, 'rows'"
+        },
+        {
+          "cell": 11,
+          "line": "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan"
+        },
+        {
+          "cell": 12,
+          "line": "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 12,
+          "line": "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)"
+        },
+        {
+          "cell": 13,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 14,
+          "line": "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy "
+        },
+        {
+          "cell": 15,
+          "line": "assert list(final.columns)==['molecule_id','smiles']"
+        },
+        {
+          "cell": 15,
+          "line": "assert final.molecule_id.tolist()==SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 17,
+          "line": "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])"
+        },
+        {
+          "cell": 17,
+          "line": "_nm = {str(k): float(v) for k, v in _eq.groupby('molecule_id').nm.median().items()}"
+        },
+        {
+          "cell": 17,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 17,
+          "line": "for _mid, _g in _nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 19,
+          "line": "_V23_SRC = '\"\"\"CASMI26 v23: domain evidence for the final answer lists.\\n\\nFour independent signals. Every function returns plain dicts and none of them touches the answer file; the notebook\\nadds the"
+        },
+        {
+          "cell": 20,
+          "line": "_nf['molecule_id'] = _nf.molecule_id.astype(str)"
+        },
+        {
+          "cell": 20,
+          "line": "_cands = {m: list(dict.fromkeys(g.smiles.astype(str))) for m, g in _nf.groupby('molecule_id', sort=False)}"
+        },
+        {
+          "cell": 20,
+          "line": "for m, g in _ok.groupby('molecule_id', sort=False)}"
+        },
+        {
+          "cell": 20,
+          "line": "_of = pd.read_parquet(_op, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 20,
+          "line": "for m, g in _of.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 20,
+          "line": "_q['molecule_id'] = _q.molecule_id.astype(str)"
+        },
+        {
+          "cell": 20,
+          "line": "_q = _q[_q.molecule_id.isin(set(_cands))].copy()"
+        },
+        {
+          "cell": 20,
+          "line": "_obs = {m: set(g.adduct.astype(str)) for m, g in _q.groupby('molecule_id', sort=False)}"
+        },
+        {
+          "cell": 21,
+          "line": "\"\"\"physical, v2, custom: molecule_id, smiles frames in the same row order. Returns (frame, counts).\"\"\""
+        },
+        {
+          "cell": 21,
+          "line": "assert list(physical.columns) == list(v2.columns) == list(custom.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 21,
+          "line": "assert physical.molecule_id.tolist() == v2.molecule_id.tolist() == custom.molecule_id.tolist(), 'row order differs'"
+        },
+        {
+          "cell": 21,
+          "line": "for mid, ps, vs, cs in zip(custom.molecule_id, physical.smiles, v2.smiles, custom.smiles):"
+        },
+        {
+          "cell": 21,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, \\"
+        },
+        {
+          "cell": 21,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 21,
+          "line": "LIB_MAX = {str(m): float(v) for m, v in _nf.groupby('molecule_id', sort=False).library_max.max().items()}"
+        },
+        {
+          "cell": 21,
+          "line": "for _m, _g in _of.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 21,
+          "line": "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')"
+        },
+        {
+          "cell": 21,
+          "line": "_nm_map = dict(zip(_spec_df['molecule_id'].astype(str), _spec_df['nm']))"
+        },
+        {
+          "cell": 21,
+          "line": "for mid, g in nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 21,
+          "line": "new = pd.DataFrame({'molecule_id': [m for m, _ in merged_tuples], 'smiles': reclaimed_smiles})"
+        },
+        {
+          "cell": 21,
+          "line": "assert new.molecule_id.tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 21,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 21,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 23,
+          "line": "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates"
+        },
+        {
+          "cell": 23,
+          "line": "return (after.molecule_id.astype(str).tolist() == before.molecule_id.astype(str).tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 23,
+          "line": "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 23,
+          "line": "V8_LIB = {str(m): float(v) for m, v in _v8_ev.groupby('molecule_id').library_max.max().items()}"
+        },
+        {
+          "cell": 23,
+          "line": "for _mid, _l in zip(_f.molecule_id.astype(str), _lists):"
+        },
+        {
+          "cell": 23,
+          "line": "_new = pd.DataFrame(_rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 23,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 23,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 25,
+          "line": "_ids = _f.molecule_id.astype(str).tolist()"
+        },
+        {
+          "cell": 25,
+          "line": "_moves.append(dict(molecule_id=m, new_leader_sim=None if e_new is None else round(e_new[0], 3),"
+        },
+        {
+          "cell": 25,
+          "line": "_out = pd.DataFrame({'molecule_id': _f.molecule_id, 'smiles': [';'.join(_new[m]) for m in _ids]})"
+        },
+        {
+          "cell": 25,
+          "line": "assert _out.molecule_id.tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 25,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 25,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 27,
+          "line": "L = {m: [x for x in s.split(';') if x] for m, s in zip(sub.molecule_id.astype(str), sub.smiles)}"
+        },
+        {
+          "cell": 27,
+          "line": "for (m, ad), g in te.assign(_m=te.molecule_id.astype(str)).groupby(['_m', 'adduct']):"
+        },
+        {
+          "cell": 27,
+          "line": "for m, s in zip(sub.molecule_id.astype(str), sub.smiles):"
+        },
+        {
+          "cell": 29,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 29,
+          "line": "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 29,
+          "line": "lib_max = {str(m): float(v) for m, v in ev.groupby('molecule_id', sort=False).library_max.first().items()}"
+        },
+        {
+          "cell": 29,
+          "line": "for mid, smiles_str in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str)):"
+        },
+        {
+          "cell": 31,
+          "line": "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info",
+        "kaggle",
+        "casmi",
+        "papermill"
+      ],
+      "pip_installs": [],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 9,
+            "pattern": "eval("
+          },
+          {
+            "cell": 9,
+            "pattern": "exec("
+          },
+          {
+            "cell": 9,
+            "pattern": "compile("
+          },
+          {
+            "cell": 10,
+            "pattern": "compile("
+          },
+          {
+            "cell": 10,
+            "pattern": "importlib.import_module"
+          },
+          {
+            "cell": 11,
+            "pattern": "__import__"
+          }
+        ],
+        "encoded": [
+          {
+            "cell": 10,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 10,
+            "pattern": "base64."
+          },
+          {
+            "cell": 23,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 23,
+            "pattern": "base64."
+          },
+          {
+            "cell": 23,
+            "pattern": "zlib.decompress"
+          }
+        ],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 9,
+            "pattern": "torch.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 3,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 10,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 10,
+            "pattern": "Popen("
+          }
+        ]
+      },
+      "sha256": "4bd26c332358737f6aff67b7866eed216f258d888b733549ca40f2c5545f4414",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 3,
+          "line": "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)"
+        }
+      ],
+      "train_table_reads": [
+        "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the ",
+        "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc",
+        "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p",
+        "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs.",
+        "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n",
+        "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()",
+        "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy ",
+        "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates",
+        "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])",
+        "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)",
+        "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])",
+        "_f = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)",
+        "_lotus_df = pd.read_parquet(_lotus_paths[0]).sort_values('monoisotopic_mass').reset_index(drop=True)",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet')",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])",
+        "_of = pd.read_parquet(_op)",
+        "_of = pd.read_parquet(_op, columns=['molecule_id', 'smiles'])",
+        "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan",
+        "_pp = pd.read_csv(_hits[0], usecols=['inchikey14', 'np_coconut', 'np_lotus',",
+        "_q = pd.read_parquet(ROOT / 'effective_query_spectra.parquet')",
+        "_rr8_train = set(pd.read_parquet(COMP / 'train.parquet', columns=['inchikey14']).inchikey14.astype(str))",
+        "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')",
+        "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])",
+        "b = pd.read_csv(BASELINE, dtype=str, keep_default_na=False)",
+        "base = pd.read_csv(BASELINE, dtype=str, keep_default_na=False) if BASELINE.is_file() else None",
+        "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles",
+        "f = pd.read_parquet(path, columns=['smiles', 'metric_key'])",
+        "final = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "final = pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "final=pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "frames = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in (sub_path, v_path, c_path)]",
+        "if not len(pd.read_parquet(ROOT / 'outsider_evidence.parquet')):",
+        "in_all = np.load(in_hits[0], mmap_mode='r')",
+        "mass_df = pd.read_parquet(mass_hits[0]) if mass_hits else None",
+        "mb_df = pd.read_parquet(mb_hits[0], columns=['smiles', 'exact_mass', 'ion_mode', 'mzs', 'intensities', 'is_casmi_subset'])",
+        "meta_df = pd.read_parquet(meta_hits[0]).reset_index(drop=True)",
+        "mine = pd.read_csv(ROOT / 'variants_check/submission_V1.csv', dtype=str, keep_default_na=False)",
+        "mz_all = np.load(mz_hits[0], mmap_mode='r')",
+        "n_out = len(pd.read_parquet(ROOT / 'outsider_neural_features.parquet')) if OUTSIDERS_OK else 0",
+        "nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet')",
+        "nf = pd.read_parquet(nf_path)",
+        "p_df = pd.read_csv(hits[0], usecols=cols)",
+        "public = pd.read_csv(ROOT / 'submission_public0466.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)",
+        "sub_df = pd.read_csv(COMP / 'sample_submission.csv')",
+        "te = pd.read_parquet(test_paths[0])",
+        "te = pd.read_parquet(tp[0]); sub = pd.read_csv(sp, dtype=str, keep_default_na=False)"
+      ]
+    },
+    "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/mathleteutd__casmi26-0-492-network-rerank-learned-reranker/casmi26-0-492-network-rerank-learned-reranker.ipynb": {
+      "ast_parse_failures": [],
+      "big_literal_collections": [],
+      "bytes": 802252,
+      "cells": 28,
+      "code_cells": 19,
+      "code_sha256": "0c36f1e408d0019bfb0a99ce531d68a6ab4bdd76b681f8909006ded1d845cb7b",
+      "file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/sources/mathleteutd__casmi26-0-492-network-rerank-learned-reranker/casmi26-0-492-network-rerank-learned-reranker.ipynb",
+      "has_saved_outputs": false,
+      "kaggle_input_paths": {},
+      "leak_text": {
+        "code": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "markdown": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        },
+        "outputs": {
+          "id_sample": [],
+          "inchikey_literals": 0,
+          "mol_id_like": 0,
+          "spec_id_like": 0,
+          "visible_mol_ids": 0,
+          "visible_spec_ids": 0
+        }
+      },
+      "long_string_literals_ge2000": [
+        {
+          "cell": 9,
+          "head": "\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\ni",
+          "len": 2607
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\nimpo",
+          "len": 4639
+        },
+        {
+          "cell": 9,
+          "head": "import json,hashlib\nfrom pathlib import Path\nimport pandas as pd,numpy as np\nfro",
+          "len": 2125
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\nimport nump",
+          "len": 4133
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\n\nRuns after the fr",
+          "len": 8073
+        },
+        {
+          "cell": 9,
+          "head": "\"\"\"Collect candidates that the frozen pipeline considered but left outside its f",
+          "len": 3833
+        },
+        {
+          "cell": 9,
+          "head": "eyJjZWxscyI6W3siY2VsbF90eXBlIjoibWFya2Rvd24iLCJpZCI6Ijk5NWMyYmU0IiwibWV0YWRhdGEi",
+          "len": 498308
+        },
+        {
+          "cell": 11,
+          "head": "\"\"\"Untrained MetFrag-lite re-scorer: how much MS/MS intensity a candidate's <=2-",
+          "len": 12857
+        },
+        {
+          "cell": 11,
+          "head": "from __future__ import annotations\nimport hashlib\nimport json\nimport math\nimport",
+          "len": 13264
+        },
+        {
+          "cell": 14,
+          "head": "from __future__ import annotations\nimport json\nimport math\nimport time\nimport ha",
+          "len": 10952
+        },
+        {
+          "cell": 20,
+          "head": "\"\"\"Spectrum <-> candidate features for a learned same-formula isomer reranker (v",
+          "len": 9453
+        },
+        {
+          "cell": 20,
+          "head": "\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails ",
+          "len": 5662
+        },
+        {
+          "cell": 20,
+          "head": "eNqsvd1yJElypXlfT4EXSIjbv1mJ9NW+wt6tjLTUkMVh7TSblO4mhfv2ez5VNQcQ4ZEZQE5WdXYWEgiP",
+          "len": 87376
+        },
+        {
+          "cell": 24,
+          "head": "\"\"\"Learned re-ranker, deployment code (2026-11-15). Embedded as text in the note",
+          "len": 3703
+        }
+      ],
+      "markdown_cells": 9,
+      "molecule_id_lines": [
+        {
+          "cell": 2,
+          "line": "MASS_PEN, MASS_PPM = {}, {}   # filled by the v8 mass cell: {molecule_id: {smiles: penalty <= 0}}, {..: {smiles: ppm}}"
+        },
+        {
+          "cell": 3,
+          "line": "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['runner.py'] = '\"\"\"Execute the pinned corrected baseline once, then export its final candidates.\"\"\"\\nimport os,sys,json,hashlib\\nfrom pathlib import Path\\nfrom IPython.display import display\\n"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['ranking.py'] = '\"\"\"Pure deterministic ranking utilities shared by both notebooks.\"\"\"\\nimport numpy as np\\nimport pandas as pd\\n\\ndef stable_rank(values):\\n    values=np.asarray(values,dtype=f"
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the "
+        },
+        {
+          "cell": 9,
+          "line": "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs."
+        },
+        {
+          "cell": 10,
+          "line": "tiles([('Candidates scored', f'{len(act):,}', f'{act.molecule_id.nunique():,} molecules'),"
+        },
+        {
+          "cell": 10,
+          "line": "('Scored molecules', f'{int(act.groupby(\"molecule_id\").neural_ok.all().sum()):,}', 'all spectra usable'),"
+        },
+        {
+          "cell": 10,
+          "line": "('Spectra per molecule', f'{act.groupby(\"molecule_id\").n_spectra.first().median():.0f}', 'median used by the scorer'),"
+        },
+        {
+          "cell": 10,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, 'rows'"
+        },
+        {
+          "cell": 11,
+          "line": "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan"
+        },
+        {
+          "cell": 12,
+          "line": "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 12,
+          "line": "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)"
+        },
+        {
+          "cell": 13,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 14,
+          "line": "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy "
+        },
+        {
+          "cell": 15,
+          "line": "assert list(final.columns)==['molecule_id','smiles']"
+        },
+        {
+          "cell": 15,
+          "line": "assert final.molecule_id.tolist()==SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 17,
+          "line": "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])"
+        },
+        {
+          "cell": 17,
+          "line": "_nm = {str(k): float(v) for k, v in _eq.groupby('molecule_id').nm.median().items()}"
+        },
+        {
+          "cell": 17,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 17,
+          "line": "for _mid, _g in _nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 18,
+          "line": "\"\"\"physical, v2, custom: molecule_id, smiles frames in the same row order. Returns (frame, counts).\"\"\""
+        },
+        {
+          "cell": 18,
+          "line": "assert list(physical.columns) == list(v2.columns) == list(custom.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 18,
+          "line": "assert physical.molecule_id.tolist() == v2.molecule_id.tolist() == custom.molecule_id.tolist(), 'row order differs'"
+        },
+        {
+          "cell": 18,
+          "line": "for mid, ps, vs, cs in zip(custom.molecule_id, physical.smiles, v2.smiles, custom.smiles):"
+        },
+        {
+          "cell": 18,
+          "line": "assert list(f.columns) == ['molecule_id', 'smiles'] and f.molecule_id.tolist() == SAMPLE_IDS, \\"
+        },
+        {
+          "cell": 18,
+          "line": "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 18,
+          "line": "LIB_MAX = {str(m): float(v) for m, v in _nf.groupby('molecule_id', sort=False).library_max.max().items()}"
+        },
+        {
+          "cell": 18,
+          "line": "for _m, _g in _of.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 18,
+          "line": "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')"
+        },
+        {
+          "cell": 18,
+          "line": "_nm_map = dict(zip(_spec_df['molecule_id'].astype(str), _spec_df['nm']))"
+        },
+        {
+          "cell": 18,
+          "line": "for mid, g in nf.groupby('molecule_id', sort=False):"
+        },
+        {
+          "cell": 18,
+          "line": "new = pd.DataFrame({'molecule_id': [m for m, _ in merged_tuples], 'smiles': reclaimed_smiles})"
+        },
+        {
+          "cell": 18,
+          "line": "assert new.molecule_id.tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 18,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 18,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 20,
+          "line": "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates"
+        },
+        {
+          "cell": 20,
+          "line": "return (after.molecule_id.astype(str).tolist() == before.molecule_id.astype(str).tolist() == SAMPLE_IDS"
+        },
+        {
+          "cell": 20,
+          "line": "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 20,
+          "line": "V8_LIB = {str(m): float(v) for m, v in _v8_ev.groupby('molecule_id').library_max.max().items()}"
+        },
+        {
+          "cell": 20,
+          "line": "for _mid, _l in zip(_f.molecule_id.astype(str), _lists):"
+        },
+        {
+          "cell": 20,
+          "line": "_new = pd.DataFrame(_rows, columns=['molecule_id', 'smiles'])"
+        },
+        {
+          "cell": 20,
+          "line": "assert list(final.columns) == ['molecule_id', 'smiles']"
+        },
+        {
+          "cell": 20,
+          "line": "assert final.molecule_id.tolist() == SAMPLE_IDS and final.molecule_id.is_unique"
+        },
+        {
+          "cell": 21,
+          "line": "L = {m: [x for x in s.split(';') if x] for m, s in zip(sub.molecule_id.astype(str), sub.smiles)}"
+        },
+        {
+          "cell": 21,
+          "line": "for (m, ad), g in te.assign(_m=te.molecule_id.astype(str)).groupby(['_m', 'adduct']):"
+        },
+        {
+          "cell": 21,
+          "line": "for m, s in zip(sub.molecule_id.astype(str), sub.smiles):"
+        },
+        {
+          "cell": 22,
+          "line": "mid = str(r.molecule_id)"
+        },
+        {
+          "cell": 22,
+          "line": "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])"
+        },
+        {
+          "cell": 22,
+          "line": "lib_max = {str(m): float(v) for m, v in ev.groupby('molecule_id', sort=False).library_max.first().items()}"
+        },
+        {
+          "cell": 22,
+          "line": "for mid, smiles_str in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str)):"
+        },
+        {
+          "cell": 24,
+          "line": "_RR_CODE = '\"\"\"Learned re-ranker, deployment code (2026-11-15). Embedded as text in the notebook\\'s last cell; also importable for the offline check.\\n\\napply(work_dir, model, gate) re-orders submissi"
+        },
+        {
+          "cell": 26,
+          "line": "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles"
+        }
+      ],
+      "nb_metadata_keys": [
+        "kernelspec",
+        "language_info",
+        "kaggle",
+        "casmi",
+        "papermill"
+      ],
+      "pip_installs": [],
+      "risky": {
+        "dynamic": [
+          {
+            "cell": 9,
+            "pattern": "eval("
+          },
+          {
+            "cell": 9,
+            "pattern": "exec("
+          },
+          {
+            "cell": 9,
+            "pattern": "compile("
+          },
+          {
+            "cell": 10,
+            "pattern": "compile("
+          },
+          {
+            "cell": 10,
+            "pattern": "importlib.import_module"
+          },
+          {
+            "cell": 11,
+            "pattern": "__import__"
+          },
+          {
+            "cell": 24,
+            "pattern": "exec("
+          }
+        ],
+        "encoded": [
+          {
+            "cell": 10,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 10,
+            "pattern": "base64."
+          },
+          {
+            "cell": 20,
+            "pattern": "b64decode"
+          },
+          {
+            "cell": 20,
+            "pattern": "base64."
+          },
+          {
+            "cell": 20,
+            "pattern": "zlib.decompress"
+          }
+        ],
+        "network": [],
+        "pickle": [
+          {
+            "cell": 9,
+            "pattern": "torch.load"
+          }
+        ],
+        "subprocess": [
+          {
+            "cell": 3,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 10,
+            "pattern": "subprocess."
+          },
+          {
+            "cell": 10,
+            "pattern": "Popen("
+          }
+        ]
+      },
+      "sha256": "a6f28f9a874a13566778983b32f695284d4ec4ad0c7b929ff7fb92bc78bd5242",
+      "smiles_like_string_literals": 0,
+      "spectrum_id_lines": [
+        {
+          "cell": 3,
+          "line": "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)"
+        }
+      ],
+      "train_table_reads": [
+        "MODULES['consensus.py'] = '\"\"\"Leader-safe consensus re-ranking for CASMI26 answer lists.\\n\\nRuns after the frozen 0.465 pipeline and after the neural scorer. It never reruns a\\nmodel: it reorders the ",
+        "MODULES['export_evidence.py'] = '\"\"\"Executed in the frozen pipeline process AFTER every original final rule.\"\"\"\\nimport math,json,shutil\\nfrom pathlib import Path\\nimport pandas as pd\\n\\ndef export(sc",
+        "MODULES['neural_scores.py'] = '\"\"\"Runs after the public pipeline process exits, freeing its GPU memory.\"\"\"\\nimport json,sys,importlib.util,types,hashlib\\nfrom pathlib import Path\\nimport numpy as np,p",
+        "MODULES['outsiders.py'] = '\"\"\"Collect candidates that the frozen pipeline considered but left outside its final list.\\n\\nReads the pipeline\\'s own record of its candidate lists (e004_candidate_inputs.",
+        "MODULES['submission.py'] = 'import json,hashlib\\nfrom pathlib import Path\\nimport pandas as pd,numpy as np\\nfrom ranking import rrf_order\\n\\ndef apply(evidence,baseline,output,weight=.25,offset=3.):\\n",
+        "SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()",
+        "_PUBLIC_RERANKER = \"from __future__ import annotations\\nimport json\\nimport math\\nimport time\\nimport hashlib\\nimport shutil\\nfrom pathlib import Path\\nfrom functools import lru_cache\\n\\nimport numpy ",
+        "_RR8_OVERLAY = '\"\"\"Deploy the v8 isomer reranker on a finished submission, with RR3-style rails (romanrozen).\\n\\nFor every molecule whose best library match is below `lib_tau`:\\n  * G = the candidates",
+        "_RR_CODE = '\"\"\"Learned re-ranker, deployment code (2026-11-15). Embedded as text in the notebook\\'s last cell; also importable for the offline check.\\n\\napply(work_dir, model, gate) re-orders submissi",
+        "_a = _pd.read_parquet(ROOT / 'neural_public.parquet').set_index(['molecule_id', 'smiles'])",
+        "_b = _pd.read_parquet(ROOT / 'neural_ours.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)",
+        "_eq = pd.read_parquet(COMP / 'test.parquet', columns=['molecule_id', 'precursor_mz', 'adduct'])",
+        "_ids = pd.read_parquet(COMP / 'test.parquet', columns=['spectrum_id']).spectrum_id.astype(str)",
+        "_lotus_df = pd.read_parquet(_lotus_paths[0]).sort_values('monoisotopic_mass').reset_index(drop=True)",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'library_max'])",
+        "_nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet', columns=['molecule_id', 'smiles'])",
+        "_of = pd.read_parquet(_op)",
+        "_post = \"from __future__ import annotations\\nimport hashlib\\nimport json\\nimport math\\nimport os\\nimport time\\nfrom functools import lru_cache\\nfrom pathlib import Path\\nimport numpy as np\\nimport pan",
+        "_rr8_train = set(pd.read_parquet(COMP / 'train.parquet', columns=['inchikey14']).inchikey14.astype(str))",
+        "_spec_df = pd.read_parquet(_spec_p, columns=['molecule_id', 'nm']).drop_duplicates('molecule_id')",
+        "_v8_ev = pd.read_parquet(ROOT / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])",
+        "b = pd.read_csv(BASELINE, dtype=str, keep_default_na=False)",
+        "base = pd.read_csv(BASELINE, dtype=str, keep_default_na=False) if BASELINE.is_file() else None",
+        "ev = pd.read_parquet(ev_path, columns=['molecule_id', 'library_max'])",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False)",
+        "f = pd.read_csv(path, dtype=str, keep_default_na=False).set_index('molecule_id').smiles",
+        "f = pd.read_parquet(path, columns=['smiles', 'metric_key'])",
+        "final = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "final = pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "final=pd.read_csv(ROOT/'submission.csv',dtype=str,keep_default_na=False)",
+        "frames = [pd.read_csv(p, dtype=str, keep_default_na=False) for p in (sub_path, v_path, c_path)]",
+        "if not len(pd.read_parquet(ROOT / 'outsider_evidence.parquet')):",
+        "in_all = np.load(in_hits[0], mmap_mode='r')",
+        "mass_df = pd.read_parquet(mass_hits[0]) if mass_hits else None",
+        "mb_df = pd.read_parquet(mb_hits[0], columns=['smiles', 'exact_mass', 'ion_mode', 'mzs', 'intensities', 'is_casmi_subset'])",
+        "meta_df = pd.read_parquet(meta_hits[0])",
+        "mine = pd.read_csv(ROOT / 'variants_check/submission_V1.csv', dtype=str, keep_default_na=False)",
+        "mz_all = np.load(mz_hits[0], mmap_mode='r')",
+        "n_out = len(pd.read_parquet(ROOT / 'outsider_neural_features.parquet')) if OUTSIDERS_OK else 0",
+        "nf = pd.read_parquet(ROOT / 'neural_candidate_features.parquet')",
+        "nf = pd.read_parquet(nf_path)",
+        "p_df = pd.read_csv(hits[0], usecols=cols)",
+        "public = pd.read_csv(ROOT / 'submission_public0466.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)",
+        "sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)",
+        "sub_df = pd.read_csv(COMP / 'sample_submission.csv')",
+        "te = pd.read_parquet(test_paths[0])",
+        "te = pd.read_parquet(tp[0]); sub = pd.read_csv(sp, dtype=str, keep_default_na=False)"
+      ]
+    }
+  },
+  "visible_mol_ids": 400,
+  "visible_spec_ids": 1213
+}
