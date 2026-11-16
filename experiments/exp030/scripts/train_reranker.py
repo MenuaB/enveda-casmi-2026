@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import r1_features as RF  # noqa: E402
 import r1_stage as ST  # noqa: E402
 
@@ -77,7 +78,11 @@ class Data:
     def keyof(self, s):
         k = self.key.get(s)
         if k is None:
-            k = RF.k14(s)
+            from casmi_harness.identity import official_key       # 5 s tautomer timeout (overlay insertions of large structures)
+            try:
+                k = official_key(s, 5)
+            except Exception:
+                k = None
             self.key[s] = k
         return k
 

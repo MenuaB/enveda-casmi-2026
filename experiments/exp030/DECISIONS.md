@@ -147,3 +147,19 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
      expects the fixture and no R1 receipt); "skipped: no evidence files" is what the stage records in a full run without them.
    - Base replays measured on CPU: NPX 624 s; CAT2 + ABS slower (13 min per neural pass on BENCH's long Orbitrap spectra), so its recorded replay was resubmitted with
      16 CPUs and a 2.5 h limit (389019) next to the 1 h one (388980).
+
+8. **2026-11-16 09:20 UTC: the overlay's library contains the CAT2 query spectra; held-out identities are removed from it for the evaluation (fixed before any R1 fit or
+   reading; the plan did not foresee it).**
+   - **Finding** (`replay_base.py --record-overlay`, `overlay_refs.py`; labels used for this description only): on the F0 replays the extlib overlay acts on **220 of 224
+     CAT2 queries (110 BENCH + 110 SHADOW), all at cosine 1.0, the truth in 204**: the reference libraries (extlib / MassBank-harmonized) hold the CAT2 query spectra
+     themselves. F0's CAT2 MRR is .939 / .947 (BENCH / SHADOW) after the overlay against .813 / .821 before it. NPX: 86 hits (80 the truth), cosine median .875, **none ≥ .99**:
+     other-library spectra of training identities, which is NPX's definition (its Enveda spectra removed, other-library spectra kept). ABS: 0 hits. On the visible test the
+     overlay acts on 0 of 400 molecules.
+   - **Why it matters:** the overlay acts after R1, so a self-match fixes rank 1 whatever R1 does; CAT2 would then measure R1 on 20 of 224 queries, and the base's CAT2 level
+     would describe the proxy's construction, not the hidden OTHER class (catalogue answers with weak or no library). The project's standing rule (AGENTS.md: held-out
+     identities removed from every spectral library used in evaluation) and CAT2's own definition (EXP027: no library spectra of the truth) both require removing them.
+   - **Rule applied (once, for every reading of Part C):** the overlay is emulated exactly from the full record of its qualifying references (every reference with ≥ 4
+     matched peaks and cosine ≥ .80, in the cell's encounter order; the standalone run reproduces the replay's output byte for byte and its 86 / 220 matches), with
+     **every reference whose structure is a truth identity of the same set removed** (CAT2 + ABS truths for the CAT2 + ABS set, NIT truths for NIT); it then promotes the
+     first reference with the largest remaining cosine, as the cell does, or nothing. **NPX keeps all references.** Base and R1 lists are both scored after this overlay.
+     The notebook itself is unchanged; this concerns only the labelled measurement. The report gives the CAT2 base level both ways.

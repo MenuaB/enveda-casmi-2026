@@ -28,6 +28,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import n1c_audited as NA  # noqa: E402
 import r1_features as RF  # noqa: E402
 from r1_network import n1c_half, nbr_for  # noqa: E402
+sys.path.insert(0, str(REPO))
+from casmi_harness.identity import official_key  # noqa: E402
+
+_KC: dict = {}
+
+
+def okey(s):
+    """official key with the harness's 5 s tautomer timeout (large peptides), cached; None on failure"""
+    if s not in _KC:
+        try:
+            _KC[s] = official_key(s, 5)
+        except Exception:
+            _KC[s] = None
+    return _KC[s]
+
+
+_PC: dict = {}
+
+
+def plain_key(s):
+    """InChIKey[:14] of the stereo-stripped structure without tautomer canonicalisation (fast fallback for the held-out test)"""
+    if s not in _PC:
+        from rdkit import Chem
+        try:
+            m = Chem.MolFromSmiles(s)
+            m = Chem.MolFromSmiles(Chem.MolToSmiles(m, isomericSmiles=False)) if m is not None else None
+            _PC[s] = Chem.MolToInchiKey(m)[:14] if m is not None else None
+        except Exception:
+            _PC[s] = None
+    return _PC[s]
 
 D27 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_027")
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
@@ -61,8 +91,8 @@ def assemble(name: str, cfg: dict, lam, out: Path) -> dict:
     R = cfg["replay"]
     L0 = read_lists(R / "submission_pre_apex_extlib.csv")
     final_replay = read_lists(R / "submission.csv")
-    hits = json.loads((R / "exp030_overlay_hits.json").read_text())
-    emu = {m: overlay(L0[m], hits.get(m)) for m in L0}
+    hits_replay = json.loads((R / "exp030_overlay_hits.json").read_text())
+    emu = {m: overlay(L0[m], hits_replay.get(m)) for m in L0}
     bad = [m for m in L0 if emu[m] != final_replay[m]]
     if bad:
         raise RuntimeError(f"{name}: overlay emulation differs from the replay on {len(bad)} molecules, e.g. {bad[:3]}")
@@ -71,6 +101,28 @@ def assemble(name: str, cfg: dict, lam, out: Path) -> dict:
     st["molecule_id"] = st.molecule_id.astype(str)
     lab = pd.read_parquet(cfg["labels"])
     truth = dict(zip(lab.molecule_id.astype(str), lab.truth_key))
+    # DECISIONS 8: held-out identities are removed from the overlay's reference library for CAT2 + ABS and NIT (NPX keeps its other-library references by definition).
+    # The overlay then acts on the first reference with the largest cosine among the remaining qualifying ones (the cell's own rule), if any.
+    refs = json.loads((R / "exp030_overlay_refs.json").read_text())
+    held = set() if name == "npx" else set(lab.truth_key)
+    held_plain = set() if name == "npx" else {plain_key(s) for s in lab.truth_smiles} - {None}
+    hits, removed, replaced = {}, 0, 0
+    for m, rl in refs.items():
+        best = best_all = None
+        for cos, n, smi in rl:
+            if best_all is None or cos > best_all[1]:
+                best_all = (smi, cos, n)
+            if held and (plain_key(smi) in held_plain or okey(smi) in held):
+                continue
+            if best is None or cos > best[1]:
+                best = (smi, cos, n)
+        assert best_all is not None and hits_replay.get(m, [None])[0] == best_all[0], m
+        if best is not None:
+            hits[m] = list(best)
+            replaced += int(best[0] != best_all[0])
+        else:
+            removed += 1
+    assert set(refs) == set(hits_replay)
     half = {m: (o if name == "cat2abs" else "ALL") for m, o in zip(st.molecule_id, st.get("origin", pd.Series(["ALL"] * len(st))))}
     stratum = dict(zip(st.molecule_id, st["set"]))
     cluster = dict(zip(st.molecule_id, st["cluster"] if "cluster" in st else st["truth_key"]))
@@ -108,18 +160,20 @@ def assemble(name: str, cfg: dict, lam, out: Path) -> dict:
         for i, s in enumerate(lst[:25]):
             k = T_key.get(s)
             if k is None:
-                k = RF.k14(s)
+                k = okey(s)
             if k == tk:
                 return 1.0 / (i + 1)
         return 0.0
     T_key = dict(zip(T.smiles, T.key14))
-    summ = {"molecules": len(L0), "rows": int(len(T)), "lam": lam, "network": net, "overlay_hits": len(hits), "seconds": round(time.time() - t0, 1), "by_stratum": {}}
+    summ = {"molecules": len(L0), "rows": int(len(T)), "lam": lam, "network": net, "overlay_hits_replay": len(hits_replay), "overlay_hits_held_out_removed": len(hits),
+            "overlay_hits_dropped": removed, "overlay_match_replaced": replaced, "seconds": round(time.time() - t0, 1), "by_stratum": {}}
     for s in sorted(set(stratum.values())):
         ms = [m for m in L0 if stratum.get(m) == s]
         b0 = np.array([rr(emu[m], truth[m]) for m in ms])
         b1 = np.array([rr(base[m], truth[m]) for m in ms])
         tin = T[T.stratum == s].groupby("molecule_id").target.max()
-        summ["by_stratum"][s] = {"n": len(ms), "mrr_F0_lists": float(b0.mean()), "mrr_base": float(b1.mean()), "rank1_base": float((b1 == 1).mean()),
+        bpre = np.array([rr(L1[m], truth[m]) for m in ms])
+        summ["by_stratum"][s] = {"n": len(ms), "mrr_F0_replay_final": float(b0.mean()), "mrr_base_pre_overlay": float(bpre.mean()), "mrr_base": float(b1.mean()), "rank1_base": float((b1 == 1).mean()),
                                  "truth_in_table": float(tin.mean()), "truth_in_25": float(T[(T.stratum == s) & (T.inside == 1)].groupby("molecule_id").target.max().reindex(ms).fillna(0).mean())}
     return summ
 
