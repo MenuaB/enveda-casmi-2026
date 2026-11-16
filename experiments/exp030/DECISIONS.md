@@ -89,3 +89,34 @@ Every rule of `PLAN.md` applied here, in order, before the score or reading it c
    **Reading.** Twin-free, the CAT2 gain at .25 is nearly what the twin-inflated planning number said (+.0094 vs +.0102); at .35 the inflation was larger (+.0096 vs +.0151), and
    .35 costs NPX (−.0038). **Both built weights are eligible; `C_net` ranks .25 above .35 (+.0030 vs +.0024)**, which breaks a public tie (< .004) in N1's favour under Rule N.
    Expected public readings stay as PLAN 2.4 derived them: N1 .488, N1b .492, V1 about .19. This is a reading for Rule N, not a tuning; no other `LAM` is built.
+
+5. **2026-11-16 07:39–07:54 UTC: Part B pushes and submissions (no score read).**
+   - N1 (`exp030-n1` v1) and N1b (`exp030-n1b` v1): push gates 24 / 24 each (`manifests/presubmit_push_{n1,n1b}.json`); fast commits COMPLETE in 274 s / 426 s; commit outputs
+     (`kaggle_out/{n1,n1b}_commit_v1`): receipt fast path, status ok, forward smoke ok, 633 assets, `submission.csv` = the fixture. Submit gates all ok
+     (`presubmit_submit_{n1,n1b}.json`). **Submitted: N1 ref 58422179 (07:53:07 UTC), N1b ref 58422208 (07:53:40 UTC), code e0bca9a.**
+   - V1 (`exp030-v1` v1, verbatim): push gate 9 / 9; the author's commit COMPLETE (wall 731 s, queueing included). GPU quota after the three commits: 693 of 21,600 s.
+
+## 2026-11-16 — Part C data: replay validity, NIT (no EXP030 score read)
+
+6. **The post-pipeline replay is valid; NIT is built; the NIT run goes to a Kaggle T4 (fixed before any score).**
+   - **Rate (PLAN 3.1):** the two neural passes on 12 NPX molecules on a CPU node: 2.8 s per molecule, projecting 0.3–0.5 h per set (bar 4 h) → the replays run on
+     `research_cpu` (job 388951, `runs/rate_neural_npx12/rate.json`).
+   - **Validity check** (`scripts/replay_base.py` + `check_replay_validity.py`, job 388960, `manifests/replay_validity.json`; no label): F0's packaged notebook started from F0's
+     T4 rehearsal frozen files, with ONE line replaced (`PIPELINE_DONE = True`) and the scorer device set to CPU, everything else real, 369 s. **`neural_ours.parquet` max
+     |Δ score| 2.4e-6 (bar 1e-4), 10,000 / 10,000 rows; `neural_public` 2.9e-6; outsiders 7,957 / 7,957; the V2 control, the pre-mass-rule list, the pre-overlay list and
+     `submission.csv` byte-identical.** Passed at the first attempt (no repair). N-1c is not in F0: it is applied afterwards by the audited copy, inside each twin-free half
+     for CAT2 + ABS (identical to what the N1 cell would do on the same list).
+   - **NIT** (`scripts/build_nit.py`, job 388961; `manifests/nit_manifest.json` label-free; data `CASMI_Experiment_030/nit/v1`): source = the harness store's Enveda-180 Zenodo
+     rows (14,341 spectra of 3,717 structures, all absent from train; the store holds only those). Exclusions: 59 proxy truths (NPX / CAT2 / ABS), 1,804 structures with no
+     eligible spectrum (adduct type absent from the strata files, < 3 peaks, non-finite precursor, or a duplicate of a train spectrum: 189 spectra), 0 by mass range or empty
+     pool window. Eligible 1,854 (core 416, water-loss only 1,105, other 333). **Selected 400 (seed 30) at the strata mix: core 306, water-loss only 79, other 15; 1,213
+     spectra (mean 3.03, max 6), all timsTOF, 1,055 positive / 158 negative.** Leakage: 0 truths in train (official or shipped key), 0 in the proxies, 0 spectra equal to a
+     train spectrum, 0 key re-computation mismatches. ≥ 150 → **NIT is in the gates.**
+     **Caveat (recorded, no rule changes):** the release's not-in-train structures are a drug-like screening library (median mass 324, 1 % NP-like, 0 % in COCONUT, 97 %
+     in PubChem); NIT therefore stands for a PubChem-only, non-natural-product answer class, as the plan defines it, and not for natural products absent from train.
+   - **Where NIT runs:** 95 H100 jobs pending on `research` (a > 12 h wait) → a private Kaggle T4 kernel `exp030-nit` (never submitted): F0's packaged notebook + one first cell
+     that builds a mirror input root whose competition folder holds the NIT spectra (sha-pinned) and sets the rerun variable and `EXP012_INPUT_ROOT` (D7 then rewrites the
+     frozen pipeline's paths), `/kaggle/input` → mirror in F0's code cells, and a cleanup cell; nothing else (`scripts/build_nit_kernel.py`, gate `presubmit_nit.py`).
+     Inputs dataset `exp030-nit-inputs` (private): spectra and anonymous ids only. **CPU preflight of this notebook** (job 388970, 56 s): mirror ready, full path, the frozen
+     pipeline's canonical test = exactly the 400 NIT ids (0 visible ids), E004 runtime path = the mirror, engine 2 started. Push gate 8 / 8. Its frozen outputs feed the same
+     CPU replay as the proxies; its own post-pipeline outputs are a cross-check.

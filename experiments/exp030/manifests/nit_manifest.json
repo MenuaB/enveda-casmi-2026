@@ -1,0 +1,136 @@
+{
+  "allowed_adducts": [
+    "[M+CH2O2-H]-",
+    "[M+Cl]-",
+    "[M+H]+",
+    "[M+K]+",
+    "[M+NH4]+",
+    "[M+Na]+",
+    "[M-2H2O+H]+",
+    "[M-H2O+H]+",
+    "[M-H2O-H]-",
+    "[M-H]-"
+  ],
+  "draw_requested_mean": 6.532095260620117,
+  "eligible": {
+    "by_adduct_group": {
+      "core": 416,
+      "v7_other": 333,
+      "waterloss_only": 1105
+    },
+    "n": 1854
+  },
+  "exclusions": {
+    "empty_engine2_pool_window": 0,
+    "in_train_or_train_twin": 0,
+    "mass_outside_query_range": 0,
+    "no_eligible_spectrum": 1804,
+    "no_structure_row": 0,
+    "proxy_truth_NPX_CAT2_ABS": 59
+  },
+  "files": {
+    "labels.parquet": {
+      "bytes": 28634,
+      "sha256": "56c95ef1c87d21320aa1c420b8e50dd6e75bcbe9ae369e7452d754bcf658c7d9"
+    },
+    "labels_spectra.parquet": {
+      "bytes": 28870,
+      "sha256": "9832a2ae9d0de17c44fd04e39654e3dd32593e789eea26edef35258c57f35a9d"
+    },
+    "sample_submission.csv": {
+      "bytes": 43619,
+      "sha256": "18239e94545f2350ca43e09fd97b7f09b09f35d603b506fb306a4d9237264082"
+    },
+    "strata.parquet": {
+      "bytes": 32429,
+      "sha256": "4bbfddfce59df292678a30aa73dfdda776127c07129bbb37436fd610efeb6ee3"
+    },
+    "test.parquet": {
+      "bytes": 5264962,
+      "sha256": "18ced12cc4275810de78b830d0ee10281354b10249bbf147343758ba05ca35d2"
+    }
+  },
+  "gate_status": "in the gates (>= 150 structures)",
+  "leakage": {
+    "identity_recheck_mismatches": 0,
+    "spectra_equal_to_a_train_spectrum": 0,
+    "truth_in_proxies": 0,
+    "truth_in_train_official": 0,
+    "truth_in_train_shipped": 0
+  },
+  "max_n": 400,
+  "max_spectra": 6,
+  "mean_spectra_target": 3.0325,
+  "mix_target": {
+    "core": 246,
+    "v7_other": 12,
+    "waterloss_only": 63
+  },
+  "proxy_truth_keys": 421,
+  "quotas": {
+    "core": 306,
+    "v7_other": 15,
+    "waterloss_only": 79
+  },
+  "rdkit": "2026.03.3",
+  "seed": 30,
+  "selected": {
+    "adduct_mix_spectra": {
+      "[M+CH2O2-H]-": 6,
+      "[M+Cl]-": 3,
+      "[M+H]+": 789,
+      "[M+K]+": 3,
+      "[M+NH4]+": 30,
+      "[M+Na]+": 16,
+      "[M-2H2O+H]+": 52,
+      "[M-H2O+H]+": 165,
+      "[M-H2O-H]-": 37,
+      "[M-H]-": 112
+    },
+    "by_adduct_group": {
+      "core": 306,
+      "v7_other": 15,
+      "waterloss_only": 79
+    },
+    "by_adduct_group_drawn": {
+      "core": 306,
+      "v7_other": 15,
+      "waterloss_only": 79
+    },
+    "in_coconut_2026_share": 0.0,
+    "in_pubchem_share": 1.0,
+    "instrument_mix": {
+      "timsTOF": 1213
+    },
+    "mass_quartiles": [
+      305.185174976,
+      329.170679166,
+      345.385888491
+    ],
+    "mass_range": [
+      249.172878976,
+      416.12117352000007
+    ],
+    "n": 400,
+    "np_like_share": 0.015,
+    "polarity_spectra": {
+      "negative": 158,
+      "positive": 1055
+    },
+    "spectra": 1213,
+    "spectra_per_molecule": {
+      "max": 6,
+      "mean": 3.0325
+    }
+  },
+  "source": "Enveda-180, Zenodo record 21346580 (CC BY 4.0, host-approved), harness store source enveda180_zenodo",
+  "spectra_dropped_duplicate_of_train_spectrum": 189,
+  "store_rows_enveda180": 14341,
+  "store_structures_enveda180": 3717,
+  "train_key_counts": {
+    "official": 274195,
+    "peak_hash": 2411923,
+    "pool_train": 278555,
+    "shipped": 275810
+  }
+}

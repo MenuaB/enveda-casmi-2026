@@ -1,0 +1,99 @@
+"""EXP030 Part C 3.1: replay of every stage of the base after the frozen pipeline, for real, starting from a run directory that holds the frozen pipeline's outputs.
+
+    replay_base.py --notebook F0.ipynb --frozen-dir RUN --input-root ROOT --out DIR [--device cpu]
+
+A0 and F0 share the frozen pipeline byte for byte (sha256 28133fd2), so the EXP027 proxy run directories (A0's runs) hold the base's frozen outputs. What runs, as F0's own
+cell texts (local path substitution as in EXP029's replay): configuration, session, D1 integrity, definitions, the guard (full path), then cell 15 with ONE line replaced:
+`PIPELINE_DONE = run_public_pipeline()` -> `PIPELINE_DONE = True` (the frozen outputs below were copied in). Everything after it is real: the public-bundle and v80 neural passes
+and their z-average, the outside candidates (collected again by outsiders.py from e004_candidate_inputs.json) and their neural pass, the consensus, choose-and-submit, the D9
+receipt, the fragment check, provenance (off), the v8 mass prior, the final layer, the v8 rank-1 rule, the extlib overlay and its receipt, the final receipt. The neural device is
+passed as `--device` (the replay's only other text change: 'cuda' -> 'cpu' in the two scorer calls when run on a CPU node). N-1c is not in F0: it is applied afterwards, inside
+each twin-free half, by the audited copy (n1c_audited.py), exactly as the N1 notebook's cell would act on the same list.
+
+Copied from the frozen run (inputs of the post-pipeline stages; nothing post-pipeline is copied): effective_query_spectra.parquet, frozen_candidate_evidence.parquet,
+e004_candidate_inputs.json, execution_receipt.json, exp025_stage_receipt.json, baseline_submission.csv, submission_baseline0465.csv.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+PY = "/home/mbedrosian/code/enveda-casmi-2026/CASMI_Experiment_001/.uv-analogue/bin/python"
+D25 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_025")
+STATE = ["effective_query_spectra.parquet", "frozen_candidate_evidence.parquet", "e004_candidate_inputs.json", "execution_receipt.json", "exp025_stage_receipt.json",
+         "baseline_submission.csv", "submission_baseline0465.csv"]
+PIPE_LINE = "PIPELINE_DONE = run_public_pipeline()"
+STUB = "PIPELINE_DONE = True   # REPLAY (replay_base.py): the frozen pipeline's outputs were copied from {frozen}; every later line of this cell runs for real"
+
+
+def code(c: dict) -> str:
+    return "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+
+
+def build_script(notebook: Path, input_root: Path, out: Path, frozen: Path, device: str) -> tuple[str, list]:
+    nb = json.loads(notebook.read_text())
+    blocks, used = [], []
+    n_pipe = n_dev = 0
+    for i, c in enumerate(nb["cells"]):
+        if c["cell_type"] != "code":
+            continue
+        s = code(c)
+        if PIPE_LINE in s:
+            assert s.count(PIPE_LINE) == 1
+            s = s.replace(PIPE_LINE, STUB.format(frozen=frozen))
+            n_pipe += 1
+            used.append((i, "pipeline call replaced"))
+        elif "def score_final_lists" in s and device != "cuda":
+            k = s.count("'cuda'],")
+            assert k == 2, k
+            s = s.replace("'cuda'],", f"'{device}'],")
+            n_dev += k
+            used.append((i, f"scorer device -> {device}"))
+        else:
+            used.append((i, "as is"))
+        blocks.append(f"\n# ===== NOTEBOOK CELL {i} =====\n{s}\n")
+    assert n_pipe == 1 and (device == "cuda" or n_dev == 2), (n_pipe, n_dev)
+    return "".join(blocks).replace("/kaggle/input", str(input_root.resolve())).replace("/kaggle/working", str(out)), used
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--notebook", type=Path, required=True)
+    ap.add_argument("--frozen-dir", type=Path, required=True)
+    ap.add_argument("--input-root", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=8)
+    a = ap.parse_args()
+    out = a.out.resolve()
+    if out.exists():
+        raise SystemExit(f"refusing existing output {out}")
+    out.mkdir(parents=True)
+    for n in STATE:
+        shutil.copy2(a.frozen_dir / n, out / n)
+    script, used = build_script(a.notebook, a.input_root, out, a.frozen_dir.resolve(), a.device)
+    (out / "replay_script.py").write_text(script)
+    th = str(a.threads)
+    env = {**os.environ, "EXP012_INPUT_ROOT": str(a.input_root.resolve()), "EXP025_ALLOW_CPU": "1", "OMP_NUM_THREADS": th, "MKL_NUM_THREADS": th, "OPENBLAS_NUM_THREADS": th,
+           "PYTHONPATH": str(D25 / "pylib"), "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1", "KAGGLE_IS_COMPETITION_RERUN": "1"}
+    t0 = time.time()
+    with open(out / "replay.log", "w") as lf:
+        r = subprocess.run([PY, str(out / "replay_script.py")], cwd=out, env=env, stdout=lf, stderr=subprocess.STDOUT)
+    rec = json.loads((out / "exp017_receipt.json").read_text()) if (out / "exp017_receipt.json").is_file() else {}
+    summary = {"rc": r.returncode, "seconds": round(time.time() - t0, 1), "cells": used, "frozen_dir": str(a.frozen_dir), "input_root": str(a.input_root), "device": a.device,
+               "receipt_status": rec.get("status"), "driver_stages": rec.get("driver_stages"), "overlay": rec.get("overlay"), "neural_bundles": rec.get("neural_bundles"),
+               "merge": rec.get("merge"), "v8": rec.get("v8"), "fragment_check": rec.get("fragment_check"), "neural": rec.get("neural"), "input": rec.get("input")}
+    (out / "replay_summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
+    print(json.dumps(summary, indent=1, default=str)[:5000])
+    if r.returncode:
+        print((out / "replay.log").read_text(errors="replace")[-6000:])
+        raise SystemExit(r.returncode)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,74 @@
+{
+ "stage": "push",
+ "all_ok": true,
+ "created_utc": "2026-11-16T08:02:32+00:00",
+ "created_epoch": 1794816152.8494673,
+ "notebook_sha256": "28c6e9601c65bcaee159f4776159436317af7e348d92c597c5aa303e5baee419",
+ "head": "e0bca9a",
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "notebook = F0 (24998e46) + NIT first cell + cleanup cell, '/kaggle/input' -> mirror in F0's cells, nothing else",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "NIT dataset: spectra and anonymous ids only (no structure / label column)",
+   "ok": true,
+   "detail": [
+    "adduct",
+    "base_peak_intensity",
+    "collision_energy_ev",
+    "collision_energy_orig",
+    "collision_energy_orig_units",
+    "instrument_type",
+    "ionization_mode",
+    "molecule_id",
+    "ms2_mzs",
+    "ms2_normalized_intensities",
+    "precursor_mz",
+    "spectrum_id"
+   ]
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, F0's docker image, F0's ten datasets + exp030-nit-inputs",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "every mounted dataset exists on Kaggle (NIT dataset: names and sizes = the package)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "CPU preflight of THIS notebook: mirror ready, full path, frozen pipeline reached engine 2 on exactly the NIT ids, E004 runtime path = mirror",
+   "ok": true,
+   "detail": {
+    "state": {
+     "status": "stopped_by_harness",
+     "stopped_by_harness": "eng/eng_runner.py exists",
+     "wall_s": 56.082
+    },
+    "canon_ids": 400
+   }
+  },
+  {
+   "check": "GPU quota: used + 3 h < weekly allowance; EXP030 Kaggle budget: used + ~9,700 s <= 20,000 s before Nov 21",
+   "ok": true,
+   "detail": {
+    "used_s": 693.142,
+    "allowed_s": 21600.0,
+    "refresh": "2026-11-21T00:00:00.000Z"
+   }
+  },
+  {
+   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for exp030-nit",
+   "ok": true,
+   "detail": {}
+  }
+ ]
+}
