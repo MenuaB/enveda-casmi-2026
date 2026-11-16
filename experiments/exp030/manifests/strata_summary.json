@@ -1,0 +1,258 @@
+{
+ "none": {
+  "npx": {
+   "network": {},
+   "overlay_hits_replay": 86,
+   "overlay_hits_held_out_removed": 86,
+   "by_stratum": {
+    "NPX": {
+     "n": 250,
+     "mrr_F0_replay_final": 0.9347333333333333,
+     "mrr_base_pre_overlay": 0.9374,
+     "mrr_base": 0.9347333333333333,
+     "rank1_base": 0.892,
+     "truth_in_table": 1.0,
+     "truth_in_25": 0.996
+    }
+   },
+   "rows": 11119
+  },
+  "cat2abs": {
+   "network": {},
+   "overlay_hits_replay": 220,
+   "overlay_hits_held_out_removed": 16,
+   "by_stratum": {
+    "ABS": {
+     "n": 97,
+     "mrr_F0_replay_final": 0.0,
+     "mrr_base_pre_overlay": 0.0,
+     "mrr_base": 0.0,
+     "rank1_base": 0.0,
+     "truth_in_table": 0.0,
+     "truth_in_25": 0.0
+    },
+    "CAT2": {
+     "n": 224,
+     "mrr_F0_replay_final": 0.9430431547619048,
+     "mrr_base_pre_overlay": 0.8168261054421768,
+     "mrr_base": 0.798968962585034,
+     "rank1_base": 0.6696428571428571,
+     "truth_in_table": 1.0,
+     "truth_in_25": 1.0
+    }
+   },
+   "rows": 13065
+  },
+  "nit": {
+   "network": {},
+   "overlay_hits_replay": 0,
+   "overlay_hits_held_out_removed": 0,
+   "by_stratum": {
+    "NIT": {
+     "n": 400,
+     "mrr_F0_replay_final": 0.39197839313464317,
+     "mrr_base_pre_overlay": 0.39197839313464317,
+     "mrr_base": 0.39197839313464317,
+     "rank1_base": 0.295,
+     "truth_in_table": 0.695,
+     "truth_in_25": 0.6275
+    }
+   },
+   "rows": 17945
+  }
+ },
+ "0.25": {
+  "npx": {
+   "network": {
+    "ALL": {
+     "molecules": 250,
+     "with_spectra": 234,
+     "with_neighbors": 128,
+     "edges": 216,
+     "changed": 128,
+     "top1_changed": 2
+    }
+   },
+   "overlay_hits_replay": 86,
+   "overlay_hits_held_out_removed": 86,
+   "by_stratum": {
+    "NPX": {
+     "n": 250,
+     "mrr_F0_replay_final": 0.9347333333333333,
+     "mrr_base_pre_overlay": 0.9362666666666667,
+     "mrr_base": 0.9342666666666667,
+     "rank1_base": 0.892,
+     "truth_in_table": 1.0,
+     "truth_in_25": 0.996
+    }
+   },
+   "rows": 11119
+  },
+  "cat2abs": {
+   "network": {
+    "BENCH": {
+     "molecules": 171,
+     "with_spectra": 126,
+     "with_neighbors": 68,
+     "edges": 76,
+     "changed": 67,
+     "top1_changed": 1
+    },
+    "SHADOW": {
+     "molecules": 150,
+     "with_spectra": 120,
+     "with_neighbors": 68,
+     "edges": 85,
+     "changed": 68,
+     "top1_changed": 0
+    }
+   },
+   "overlay_hits_replay": 220,
+   "overlay_hits_held_out_removed": 16,
+   "by_stratum": {
+    "ABS": {
+     "n": 97,
+     "mrr_F0_replay_final": 0.0,
+     "mrr_base_pre_overlay": 0.0,
+     "mrr_base": 0.0,
+     "rank1_base": 0.0,
+     "truth_in_table": 0.0,
+     "truth_in_25": 0.0
+    },
+    "CAT2": {
+     "n": 224,
+     "mrr_F0_replay_final": 0.9430431547619048,
+     "mrr_base_pre_overlay": 0.8232568027210885,
+     "mrr_base": 0.8053996598639455,
+     "rank1_base": 0.6741071428571429,
+     "truth_in_table": 1.0,
+     "truth_in_25": 1.0
+    }
+   },
+   "rows": 13065
+  },
+  "nit": {
+   "network": {
+    "ALL": {
+     "molecules": 400,
+     "with_spectra": 306,
+     "with_neighbors": 67,
+     "edges": 45,
+     "changed": 67,
+     "top1_changed": 0
+    }
+   },
+   "overlay_hits_replay": 0,
+   "overlay_hits_held_out_removed": 0,
+   "by_stratum": {
+    "NIT": {
+     "n": 400,
+     "mrr_F0_replay_final": 0.39197839313464317,
+     "mrr_base_pre_overlay": 0.3928793394105894,
+     "mrr_base": 0.3928793394105894,
+     "rank1_base": 0.295,
+     "truth_in_table": 0.695,
+     "truth_in_25": 0.6275
+    }
+   },
+   "rows": 17945
+  }
+ },
+ "0.35": {
+  "npx": {
+   "network": {
+    "ALL": {
+     "molecules": 250,
+     "with_spectra": 234,
+     "with_neighbors": 128,
+     "edges": 216,
+     "changed": 128,
+     "top1_changed": 7
+    }
+   },
+   "overlay_hits_replay": 86,
+   "overlay_hits_held_out_removed": 86,
+   "by_stratum": {
+    "NPX": {
+     "n": 250,
+     "mrr_F0_replay_final": 0.9347333333333333,
+     "mrr_base_pre_overlay": 0.9401714285714285,
+     "mrr_base": 0.938504761904762,
+     "rank1_base": 0.9,
+     "truth_in_table": 1.0,
+     "truth_in_25": 0.996
+    }
+   },
+   "rows": 11119
+  },
+  "cat2abs": {
+   "network": {
+    "BENCH": {
+     "molecules": 171,
+     "with_spectra": 126,
+     "with_neighbors": 68,
+     "edges": 76,
+     "changed": 68,
+     "top1_changed": 3
+    },
+    "SHADOW": {
+     "molecules": 150,
+     "with_spectra": 120,
+     "with_neighbors": 68,
+     "edges": 85,
+     "changed": 68,
+     "top1_changed": 0
+    }
+   },
+   "overlay_hits_replay": 220,
+   "overlay_hits_held_out_removed": 16,
+   "by_stratum": {
+    "ABS": {
+     "n": 97,
+     "mrr_F0_replay_final": 0.0,
+     "mrr_base_pre_overlay": 0.0,
+     "mrr_base": 0.0,
+     "rank1_base": 0.0,
+     "truth_in_table": 0.0,
+     "truth_in_25": 0.0
+    },
+    "CAT2": {
+     "n": 224,
+     "mrr_F0_replay_final": 0.9430431547619048,
+     "mrr_base_pre_overlay": 0.8243728741496599,
+     "mrr_base": 0.806515731292517,
+     "rank1_base": 0.6741071428571429,
+     "truth_in_table": 1.0,
+     "truth_in_25": 1.0
+    }
+   },
+   "rows": 13065
+  },
+  "nit": {
+   "network": {
+    "ALL": {
+     "molecules": 400,
+     "with_spectra": 306,
+     "with_neighbors": 67,
+     "edges": 45,
+     "changed": 67,
+     "top1_changed": 3
+    }
+   },
+   "overlay_hits_replay": 0,
+   "overlay_hits_held_out_removed": 0,
+   "by_stratum": {
+    "NIT": {
+     "n": 400,
+     "mrr_F0_replay_final": 0.39197839313464317,
+     "mrr_base_pre_overlay": 0.39328520886792945,
+     "mrr_base": 0.39328520886792945,
+     "rank1_base": 0.295,
+     "truth_in_table": 0.695,
+     "truth_in_25": 0.6275
+    }
+   },
+   "rows": 17945
+  }
+ }
+}

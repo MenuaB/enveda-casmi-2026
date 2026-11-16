@@ -1,0 +1,82 @@
+{
+ "replay": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/runs/replay_base_ov_nit_v2",
+ "ref": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/kaggle_out/nit_v1",
+ "neural_ours.parquet": {
+  "rows_replay": 10000,
+  "rows_ref": 10000,
+  "only_one_side": 0,
+  "max_abs_diff_neural_score": 3.337860107421875e-06,
+  "nan_mismatch_neural_score": 0,
+  "max_abs_diff_neural_cos": 2.980232238769531e-07,
+  "nan_mismatch_neural_cos": 0,
+  "max_abs_diff_neural_fp": 1.1175870895385742e-08,
+  "nan_mismatch_neural_fp": 0,
+  "max_abs_diff_neural_std": 1.9073486328125e-06,
+  "nan_mismatch_neural_std": 0
+ },
+ "neural_public.parquet": {
+  "rows_replay": 10000,
+  "rows_ref": 10000,
+  "only_one_side": 0,
+  "max_abs_diff_neural_score": 2.6226043701171875e-06,
+  "nan_mismatch_neural_score": 0,
+  "max_abs_diff_neural_cos": 2.5331974029541016e-07,
+  "nan_mismatch_neural_cos": 0,
+  "max_abs_diff_neural_fp": 7.450580596923828e-09,
+  "nan_mismatch_neural_fp": 0,
+  "max_abs_diff_neural_std": 1.9669532775878906e-06,
+  "nan_mismatch_neural_std": 0
+ },
+ "neural_candidate_features.parquet": {
+  "rows_replay": 10000,
+  "rows_ref": 10000,
+  "only_one_side": 0,
+  "max_abs_diff_neural_score": 1.3202561157665826e-06,
+  "nan_mismatch_neural_score": 0,
+  "max_abs_diff_neural_cos": 1.862645149230957e-07,
+  "nan_mismatch_neural_cos": 0,
+  "max_abs_diff_neural_fp": 6.984919309616089e-09,
+  "nan_mismatch_neural_fp": 0,
+  "max_abs_diff_neural_std": 1.3113021850585938e-06,
+  "nan_mismatch_neural_std": 0
+ },
+ "outsider_neural_features.parquet": {
+  "rows_replay": 7945,
+  "rows_ref": 7945,
+  "only_one_side": 0,
+  "max_abs_diff_neural_score": 2.86102294921875e-06,
+  "nan_mismatch_neural_score": 0,
+  "max_abs_diff_neural_cos": 2.980232238769531e-07,
+  "nan_mismatch_neural_cos": 0,
+  "max_abs_diff_neural_fp": 9.313225746154785e-09,
+  "nan_mismatch_neural_fp": 0,
+  "max_abs_diff_neural_std": 1.430511474609375e-06,
+  "nan_mismatch_neural_std": 0
+ },
+ "outsider_evidence_rows": [
+  7945,
+  7945
+ ],
+ "submission_control_V2.csv": {
+  "identical_bytes": true,
+  "molecules": 400,
+  "lists_differing": 0,
+  "rank1_differing": 0,
+  "examples": []
+ },
+ "submission_pre_apex_extlib.csv": {
+  "identical_bytes": true,
+  "molecules": 400,
+  "lists_differing": 0,
+  "rank1_differing": 0,
+  "examples": []
+ },
+ "submission.csv": {
+  "identical_bytes": true,
+  "molecules": 400,
+  "lists_differing": 0,
+  "rank1_differing": 0,
+  "examples": []
+ },
+ "ok": true
+}
