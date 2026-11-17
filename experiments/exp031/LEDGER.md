@@ -40,7 +40,7 @@ noise, so the climbed build is never the only pick.
 
 | Name | One change on N1b | State |
 |---|---|---|
-| OVG | library overlay: a third reference source, the rest of GNPS's reference libraries, used where the two current libraries give no hit; same thresholds | built; fast-path proof 4/4; replay queued (job 392138) |
+| OVG | library overlay: a third reference source, the rest of GNPS's reference libraries, used where the two current libraries give no hit; same thresholds | ready: fast-path proof 4/4; replay ok (job 392138: 443,930 Source C spectra loaded, 324,884 in sources A+B as before, overlay 22 s on the 48-molecule slice against 10-17 s without; no Source C hit on the slice) |
 | NL5 | network cell: weight of the neighbour score .35 → .5 | built; replay ok; fast-path proof 4/4 |
 | OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4 |
 | NTA | network cell: spectra of every adduct | **dropped, a no-op**: 110 edges instead of 109 among the 400 visible molecules |
