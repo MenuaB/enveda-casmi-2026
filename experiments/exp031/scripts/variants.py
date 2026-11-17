@@ -256,6 +256,9 @@ LNET_NEW = LNET_OLD + """
 LNET10_NEW = LNET_NEW.replace("= 0.6, 0.35, 6, 100, 10, 0.02, 40, 120, 1500.0", "= 0.6, 1.0, 6, 100, 10, 0.02, 40, 120, 1500.0   # EXP031 LNET10: LN_LAM 0.35 -> 1.0")
 assert LNET10_NEW != LNET_NEW
 
+OVG90_USE_NEW = OVG_USE_NEW.replace("and _ovg_best[0] >= TAU:", "and _ovg_best[0] >= 0.90:   # EXP031 OVG90: Source C needs cosine .90\n                   ", 1)
+assert OVG90_USE_NEW != OVG_USE_NEW
+
 VARIANTS: dict[str, dict] = {
     "r1": {"note": "the EXP030 reranker exactly as fitted (logit on the chain's evidence columns; score alone, everywhere, 25 + outsiders), before the library overlay",
            "r1_use": {"alpha": None, "gate": None, "scope": "25+out"}, "edits": []},
@@ -289,6 +292,9 @@ VARIANTS: dict[str, dict] = {
              "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
              "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, OVG_INIT_OLD, OVG_INIT_NEW), (OVL, OVG_LOOP_OLD, OVG_LOOP_NEW), (OVL, OVG_USE_OLD, OVG_USE_NEW),
                        (OVL, LNET_OLD, LNET_NEW)]},
+    "ovg90": {"note": "OVG with a stricter rule for the new library: a Source C structure is promoted only at cosine >= .90 (sources A / B stay at .80)",
+              "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
+              "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, OVG_INIT_OLD, OVG_INIT_NEW), (OVL, OVG_LOOP_OLD, OVG_LOOP_NEW), (OVL, OVG_USE_OLD, OVG90_USE_NEW)]},
     "ov85": {"note": "external-library overlay: minimum cosine for a rank-1 promotion 0.80 -> 0.85 (the other direction after OV70 read .484)",
              "edits": [(OVL, "TAU = 0.80          # Minimum cosine similarity for direct Rank-1 hit",
                         "TAU = 0.85          # EXP031 OV85: 0.80 -> 0.85 (minimum cosine similarity for a direct rank-1 hit)")]},
