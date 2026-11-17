@@ -115,6 +115,147 @@ OVG_USE_NEW = ("                if not (best_match[2] is not None and best_match
                "                    best_match = _ovg_best; EXP029_OVERLAY_COUNTS['source_c_hits'] = EXP029_OVERLAY_COUNTS.get('source_c_hits', 0) + 1\n"
                + OVG_USE_OLD)
 
+# LNET: library analogues. Source C is loaded as in OVG but takes no part in the exact-match promotion; all three libraries vote on the list by analogy.
+LNET_SKIP_OLD = "                        cos, n_matched = calc_cosine(q_mz, q_it, ref[2], ref[3])\n"
+LNET_SKIP_NEW = "                        if len(ref) > 7: continue   # EXP031 LNET: Source C rows are used for analogues only\n" + LNET_SKIP_OLD
+LNET_OLD = "        LIB_TAU = 0.90      # Protect queries already strong in pipeline library\n"
+LNET_NEW = LNET_OLD + """
+        # ===== EXP031 LNET: library analogues. Every test molecule's spectra (merged per precursor like the network cell's) are compared with every reference
+        # spectrum of the same ion mode by modified cosine: a binned sparse product over fragments and neutral losses first (an upper bound of the score),
+        # then the exact greedy score for the best LN_TOPM. The known structures of the analogues (score >= LN_TAU, >= LN_MINPK matched peaks) vote on the
+        # molecule's list like the network cell's neighbours: order = z(-log rank) + LN_LAM * z(sum score^4 * Tanimoto). Runs before the exact-match
+        # promotion; molecules protected by LIB_TAU are left alone. Any error -> the lists stay as they were.
+        EXP029_OVERLAY_COUNTS['lnet'] = {'status': 'not run'}
+        _ln_keep = sub['smiles'].copy()
+        _ln_R = _ln_MT = None
+        try:
+            from scipy import sparse as _ln_sp
+            from rdkit import Chem as _ln_Chem, DataStructs as _ln_DS
+            from rdkit.Chem import rdFingerprintGenerator as _ln_rfg
+            _ln_t0 = time.monotonic()
+            LN_TAU, LN_LAM, LN_MINPK, LN_TOPM, LN_KEEP, LN_BIN, LN_RPK, LN_QPK, LN_BUDGET_S = 0.6, 0.35, 6, 100, 10, 0.02, 40, 120, 1500.0
+            LN_NB = int(3000.0 / LN_BIN) + 4
+            def _ln_vec(mz, it, prec, k):
+                ok = (mz < prec - 1.5) & (it > 0)
+                mz, it = mz[ok], it[ok]
+                if len(mz) < LN_MINPK: return None
+                o = np.argsort(-it, kind='stable')[:k]; mz, w = mz[o], np.sqrt(it[o]); oo = np.argsort(mz, kind='stable')
+                return mz[oo], (w / max(float(np.linalg.norm(w)), 1e-12))[oo].astype(np.float32)
+            def _ln_bins(x):   # the bins a +-0.0101 window around x can touch, each paired with its peak index once
+                a, b, c = np.floor((x - 0.0101) / LN_BIN), np.floor(x / LN_BIN), np.floor((x + 0.0101) / LN_BIN)
+                k2, k3 = b != a, c != b
+                return np.concatenate([a, b[k2], c[k3]]), np.concatenate([np.arange(len(x)), np.nonzero(k2)[0], np.nonzero(k3)[0]])
+            def _ln_mcos(qm, qw, qp, rm, rw, rp):
+                sh = qp - rp; pairs = []
+                for off in ((0.0,) if abs(sh) < 0.005 else (0.0, sh)):
+                    lo = np.searchsorted(rm, qm - off - 0.0101, 'left'); hi = np.searchsorted(rm, qm - off + 0.0101, 'right')
+                    for i in np.nonzero(hi > lo)[0]:
+                        for j in range(lo[i], hi[i]): pairs.append((float(qw[i]) * float(rw[j]), int(i), j))
+                pairs.sort(reverse=True); ui, uj, s, n = set(), set(), 0.0, 0
+                for v, i, j in pairs:
+                    if i in ui or j in uj: continue
+                    ui.add(i); uj.add(j); s += v; n += 1
+                return s, n
+            # reference vectors and the bin x reference matrix, per ion mode
+            _ln_R = {1: [], -1: []}
+            for _ln_r in refs:
+                if _ln_r[0] not in _ln_R: continue
+                _ln_v = _ln_vec(_ln_r[2], _ln_r[3], _ln_r[1], LN_RPK)
+                if _ln_v is not None: _ln_R[_ln_r[0]].append((_ln_v[0], _ln_v[1], float(_ln_r[1]), _ln_r[5]))
+            _ln_MT = {}
+            for _ln_md, _ln_l in _ln_R.items():
+                if not _ln_l: continue
+                _ln_len = np.array([len(v[0]) for v in _ln_l]); _ln_rows = np.repeat(np.arange(len(_ln_l), dtype=np.int32), _ln_len)
+                _ln_mz = np.concatenate([v[0] for v in _ln_l]); _ln_w = np.concatenate([v[1] for v in _ln_l]); _ln_pr = np.repeat(np.array([v[2] for v in _ln_l]), _ln_len)
+                _ln_cf = np.clip(np.floor(_ln_mz / LN_BIN), 0, LN_NB - 1).astype(np.int32)
+                _ln_cn = (LN_NB + np.clip(np.floor((_ln_pr - _ln_mz) / LN_BIN), 0, LN_NB - 1)).astype(np.int32)
+                _ln_MT[_ln_md] = _ln_sp.csr_matrix((np.concatenate([_ln_w, _ln_w]), (np.concatenate([_ln_cf, _ln_cn]), np.concatenate([_ln_rows, _ln_rows]))),
+                                                   shape=(2 * LN_NB, len(_ln_l)), dtype=np.float32)
+                del _ln_len, _ln_rows, _ln_mz, _ln_w, _ln_pr, _ln_cf, _ln_cn
+            _ln_build_s = round(time.monotonic() - _ln_t0, 1)
+            # query vectors: one per (molecule, ion mode, precursor), the spectra of that precursor merged
+            _ln_lists = {str(m): [x for x in str(s).split(';') if x] for m, s in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str))}
+            _ln_Q = []
+            for _ln_mid, _ln_ql in queries.items():
+                if len(_ln_lists.get(_ln_mid, [])) < 2 or lib_max.get(_ln_mid, 0.0) >= LIB_TAU: continue
+                _ln_g = {}
+                for _ln_q in _ln_ql: _ln_g.setdefault((_ln_q['mode'], round(_ln_q['prec'], 2)), []).append(_ln_q)
+                for (_ln_md, _ln_p2), _ln_qs in sorted(_ln_g.items()):
+                    _ln_qp = float(np.median([q['prec'] for q in _ln_qs]))
+                    _ln_mz = np.concatenate([q['mz'] for q in _ln_qs])
+                    _ln_it = np.concatenate([q['it'] / max(float(q['it'].max()) if len(q['it']) else 1.0, 1e-9) for q in _ln_qs])
+                    _ln_k = _ln_mz < _ln_qp - 1.5; _ln_mz, _ln_it = _ln_mz[_ln_k], _ln_it[_ln_k]
+                    if len(_ln_mz) < LN_MINPK: continue
+                    _ln_u, _ln_inv = np.unique(np.round(_ln_mz, 2), return_inverse=True); _ln_wm = np.zeros(len(_ln_u)); np.maximum.at(_ln_wm, _ln_inv, _ln_it)
+                    _ln_o = np.argsort(-_ln_wm, kind='stable')[:LN_QPK]; _ln_u, _ln_wm = _ln_u[_ln_o], np.sqrt(_ln_wm[_ln_o]); _ln_oo = np.argsort(_ln_u)
+                    _ln_Q.append((_ln_mid, _ln_md, _ln_u[_ln_oo], (_ln_wm / max(float(np.linalg.norm(_ln_wm)), 1e-12))[_ln_oo], _ln_qp))
+            # search
+            _ln_H = {}; _ln_nq = _ln_nexact = 0; _ln_trunc = False
+            for _ln_mid, _ln_md, _ln_qm, _ln_qw, _ln_qp in _ln_Q:
+                if time.monotonic() - _ln_t0 > LN_BUDGET_S: _ln_trunc = True; break
+                if _ln_md not in _ln_MT: continue
+                _ln_nq += 1
+                _ln_bf, _ln_if = _ln_bins(_ln_qm); _ln_bn, _ln_in = _ln_bins(_ln_qp - _ln_qm)
+                _ln_cols = np.concatenate([np.clip(_ln_bf, 0, LN_NB - 1), LN_NB + np.clip(_ln_bn, 0, LN_NB - 1)]).astype(np.int32)
+                _ln_qv = _ln_sp.csr_matrix((np.concatenate([_ln_qw[_ln_if], _ln_qw[_ln_in]]).astype(np.float32), (np.zeros(len(_ln_cols), dtype=np.int32), _ln_cols)),
+                                           shape=(1, 2 * LN_NB), dtype=np.float32)
+                _ln_sc = np.asarray((_ln_qv @ _ln_MT[_ln_md]).todense()).ravel()
+                _ln_cand = np.nonzero(_ln_sc >= LN_TAU)[0]
+                if len(_ln_cand) > LN_TOPM: _ln_cand = _ln_cand[np.argsort(-_ln_sc[_ln_cand], kind='stable')[:LN_TOPM]]
+                for _ln_ri in _ln_cand:
+                    _ln_rm, _ln_rw, _ln_rp, _ln_rs = _ln_R[_ln_md][_ln_ri]
+                    _ln_s, _ln_n = _ln_mcos(_ln_qm, _ln_qw, _ln_qp, _ln_rm, _ln_rw, _ln_rp); _ln_nexact += 1
+                    if _ln_n >= LN_MINPK and _ln_s >= LN_TAU:
+                        _ln_d = _ln_H.setdefault(_ln_mid, {})
+                        if _ln_s > _ln_d.get(_ln_rs, 0.0): _ln_d[_ln_rs] = _ln_s
+            # vote
+            _ln_gen = _ln_rfg.GetMorganGenerator(radius=2, fpSize=2048); _ln_fpc = {}
+            def _ln_fp(s):
+                if s not in _ln_fpc:
+                    m = _ln_Chem.MolFromSmiles(s); _ln_fpc[s] = _ln_gen.GetFingerprint(m) if m is not None else None
+                return _ln_fpc[s]
+            _ln_z = lambda v: (v - v.mean()) / (v.std() + 1e-9)
+            _ln_out = []; _ln_with = _ln_ch = _ln_t1 = _ln_same = 0
+            for _ln_mid, _ln_s0 in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str)):
+                _ln_lst = _ln_lists.get(_ln_mid, []); _ln_h = _ln_H.get(_ln_mid)
+                if not _ln_h or len(_ln_lst) < 2:
+                    _ln_out.append(_ln_s0); continue
+                _ln_can = {}
+                for _ln_smi, _ln_v in _ln_h.items():
+                    _ln_m = _ln_Chem.MolFromSmiles(_ln_smi)
+                    if _ln_m is None: continue
+                    _ln_c = _ln_Chem.MolToSmiles(_ln_m)
+                    if _ln_v > _ln_can.get(_ln_c, 0.0): _ln_can[_ln_c] = _ln_v
+                _ln_top = sorted(_ln_can.items(), key=lambda kv: (-kv[1], kv[0]))[:LN_KEEP]
+                _ln_base = -np.log(np.arange(1, len(_ln_lst) + 1)); _ln_N = np.zeros(len(_ln_lst)); _ln_hit1 = False
+                for _ln_c, _ln_v in _ln_top:
+                    _ln_fj = _ln_fp(_ln_c)
+                    if _ln_fj is None: continue
+                    for _ln_i, _ln_x in enumerate(_ln_lst):
+                        _ln_fi = _ln_fp(_ln_x)
+                        if _ln_fi is None: continue
+                        _ln_tn = _ln_DS.TanimotoSimilarity(_ln_fi, _ln_fj); _ln_N[_ln_i] += _ln_v ** 4 * _ln_tn; _ln_hit1 = _ln_hit1 or _ln_tn >= 0.999
+                _ln_with += 1; _ln_same += int(_ln_hit1)
+                _ln_o = np.argsort(-(_ln_z(_ln_base) + LN_LAM * _ln_z(_ln_N)), kind='stable'); _ln_new = [_ln_lst[i] for i in _ln_o]
+                if _ln_new != _ln_lst: _ln_ch += 1; _ln_t1 += int(_ln_new[0] != _ln_lst[0])
+                _ln_out.append(';'.join(_ln_new))
+            sub['smiles'] = _ln_out
+            EXP029_OVERLAY_COUNTS['lnet'] = {'status': 'ran', 'TAU': LN_TAU, 'LAM': LN_LAM, 'references': {str(k): len(v) for k, v in _ln_R.items()}, 'queries': _ln_nq,
+                                             'exact_scores': _ln_nexact, 'molecules_with_analogues': _ln_with, 'with_a_listed_structure': _ln_same,
+                                             'changed_lists': _ln_ch, 'top1_changed': _ln_t1, 'truncated': _ln_trunc, 'build_seconds': _ln_build_s,
+                                             'seconds': round(time.monotonic() - _ln_t0, 1)}
+            print(f"[apex-extlib] EXP031 LNET: {EXP029_OVERLAY_COUNTS['lnet']}", flush=True)
+        except Exception as _ln_e:
+            import traceback as _ln_tb
+            sub['smiles'] = _ln_keep
+            EXP029_OVERLAY_COUNTS['lnet'] = {'status': 'exception', 'exception': _ln_tb.format_exc()[-1500:]}
+            print(f'[apex-extlib] EXP031 LNET FAILED -> lists unchanged: {_ln_e!r}', flush=True)
+        _ln_R = _ln_MT = None
+"""
+
+LNET10_NEW = LNET_NEW.replace("= 0.6, 0.35, 6, 100, 10, 0.02, 40, 120, 1500.0", "= 0.6, 1.0, 6, 100, 10, 0.02, 40, 120, 1500.0   # EXP031 LNET10: LN_LAM 0.35 -> 1.0")
+assert LNET10_NEW != LNET_NEW
+
 VARIANTS: dict[str, dict] = {
     "r1": {"note": "the EXP030 reranker exactly as fitted (logit on the chain's evidence columns; score alone, everywhere, 25 + outsiders), before the library overlay",
            "r1_use": {"alpha": None, "gate": None, "scope": "25+out"}, "edits": []},
@@ -139,6 +280,13 @@ VARIANTS: dict[str, dict] = {
                     "libraries give no hit; same thresholds",
             "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
             "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, OVG_INIT_OLD, OVG_INIT_NEW), (OVL, OVG_LOOP_OLD, OVG_LOOP_NEW), (OVL, OVG_USE_OLD, OVG_USE_NEW)]},
+    "lnet": {"note": "library analogues: reference spectra of the three libraries that match a test spectrum by modified cosine (>= .6, >= 6 peaks) vote on the list "
+                     "by structure similarity, like the network cell's neighbours (weight .35); exact-match promotions unchanged",
+             "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
+             "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, LNET_SKIP_OLD, LNET_SKIP_NEW), (OVL, LNET_OLD, LNET_NEW)]},
+    "lnet10": {"note": "library analogues as in LNET, with the weight of the analogue vote 1.0 instead of .35 (a rank-1 change needs a much smaller lead)",
+               "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
+               "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, LNET_SKIP_OLD, LNET_SKIP_NEW), (OVL, LNET_OLD, LNET10_NEW)]},
 }
 
 

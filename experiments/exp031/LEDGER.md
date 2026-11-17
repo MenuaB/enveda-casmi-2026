@@ -43,6 +43,8 @@ noise, so the climbed build is never the only pick.
 | OVG | library overlay: a third reference source, the rest of GNPS's reference libraries, used where the two current libraries give no hit; same thresholds | ready: fast-path proof 4/4; replay ok (job 392138: 443,930 Source C spectra loaded, 324,884 in sources A+B as before, overlay 22 s on the 48-molecule slice against 10-17 s without; no Source C hit on the slice) |
 | NL5 | network cell: weight of the neighbour score .35 → .5 | built; replay ok; fast-path proof 4/4 |
 | OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4 |
+| LNET | library analogues: reference spectra of the three libraries (769,000) that match a test spectrum by modified cosine (≥ .6, ≥ 6 peaks) vote on the list by structure similarity, like the network cell's neighbours (weight .35); exact-match promotions unchanged | built; replay ok: 28 of the 42 unprotected slice molecules get analogues, 28 lists reordered, 1 rank-1 change, 16 s; fast-path proof running |
+| LNET10 | LNET with the weight of the analogue vote 1.0 | built; replay and proof queued |
 | NTA | network cell: spectra of every adduct | **dropped, a no-op**: 110 edges instead of 109 among the 400 visible molecules |
 
 The other slots are filled from the day-1 readings.
@@ -63,7 +65,6 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
 ## Queue (not built)
 
-- Library analogues: neighbours from the reference libraries (known structures) by modified cosine, scored like the network cell's test neighbours.
 - Library lookup across adducts (ammonium and water-loss queries against protonated references). The visible test set has 9 of 400 molecules without a core adduct,
   so the ceiling is small.
 - Reranker follow-ups after the R1 / R1S readings: inside the 25 only; only below rank 1.
