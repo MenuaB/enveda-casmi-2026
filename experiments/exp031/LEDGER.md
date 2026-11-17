@@ -27,13 +27,14 @@ noise, so the climbed build is never the only pick.
 | 11-17 | OV70 | library overlay: minimum cosine for a rank-1 promotion .80 → .70 | 58462258 | pending | |
 | 11-17 | NT5 | network cell: edge threshold .6 → .5 | 58462845 | pending | |
 | 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | 58462853 | pending | |
-| 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | (pushed 08:41 UTC, commit queued on Kaggle) | | |
+| 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | 58463810 | pending | |
 
 ## Notes
 
 - 11-17: on the 48-molecule replay slice R1 changes rank 1 on 23 of 48 molecules before the overlay (17 after it) and brings 424 outside candidates into the lists;
   R1S changes rank 1 on 7 and brings in 323. OV3 changes 1 list; OV70 and NT5 change none on that slice (it has 10 library hits either way and no network neighbours).
 - 11-17: a fast commit costs about 270 s of GPU quota; five a day is about 1,350 s of the 21,600 s weekly allowance.
+- 11-17: all five submitted between 08:19 and 09:18 UTC. Kaggle held two commits in its queue (NT5 20 minutes, R1S 33 minutes). GPU quota after the five commits: 12,021 of 21,600 s (1,341 s for the five; refresh 11-21).
 
 ## Queue (not built)
 
