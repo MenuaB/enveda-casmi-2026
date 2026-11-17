@@ -1,0 +1,158 @@
+"""EXP031 gate: packaging checks before a variant is pushed and before it is submitted. It protects the submission slot and the GPU quota (a notebook that crashes,
+runs the full pipeline at commit, or mounts a missing dataset); it does not judge the idea - the hidden set does (user order 2026-11-17).
+
+    gate.py push   --name ov70
+    gate.py submit --name ov70 --version 1 --commit-out CASMI_Experiment_031/kaggle_out/ov70_v1
+
+push:   notebook = record; declared difference against N1b only, changed cells still under the fast-path switch; no undefined name; kernel metadata; the 48-molecule
+        CPU replay of THIS notebook ran clean (receipt ok, the changed stage ran); the fast-path proof (4 scenarios) passed for THIS notebook; the mounted datasets
+        exist; quota; submissions today; GPU sessions.
+submit: the push receipt; kernel COMPLETE; the commit run took the fast path, verified all 633 assets and returned the fixture; submissions today.
+Writes manifests/gate_<stage>_<name>.json (and manifests/presubmit_submit.json for `kaggle_ops.py submit --receipt`). Run with the Kaggle-API python from the repo root.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "experiments/exp029/scripts"))
+sys.path.insert(0, str(REPO / "experiments/exp030/scripts"))
+import presubmit_f0 as PF  # noqa: E402  (pure helpers: undefined_names, remote_files, sha)
+
+D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
+D31 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031")
+OUT = REPO / "experiments/exp031/manifests"
+COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
+MAX_PER_DAY = 5
+MAX_GPU_SESSIONS = 2
+FLAG_LINE = "if not EXP017_FAST_COMMIT:\n"
+CHECKS: list[dict] = []
+
+
+def check(name: str, ok: bool, detail=None) -> bool:
+    CHECKS.append({"check": name, "ok": bool(ok), "detail": detail})
+    print(("ok   " if ok else "FAIL ") + name, "" if ok else json.dumps(detail, default=str)[:900], flush=True)
+    return bool(ok)
+
+
+def git(*a: str) -> str:
+    return subprocess.run(["git", "-C", str(REPO), *a], capture_output=True, text=True).stdout.strip()
+
+
+def src(c: dict) -> str:
+    return "".join(c["source"])
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=["push", "submit"])
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--version", type=int)
+    ap.add_argument("--commit-out", type=Path, default=None)
+    a = ap.parse_args()
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    pkg = D31 / "package" / a.name
+    rec = json.loads((pkg / "package_record.json").read_text())
+    nb = Path(rec["notebook"])
+    slug = rec["kernel"]
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    check("notebook file = package record", PF.sha(nb) == rec["notebook_sha256"])
+    cells = json.loads(nb.read_text())["cells"]
+    base = json.loads(Path(rec["base_notebook"]).read_text())["cells"]
+    ins = set(rec["inserted_cells"])
+    rest = [c for i, c in enumerate(cells) if i not in ins]
+    differing = [i for i, (x, y) in enumerate(zip(rest, base)) if x != y]
+    check("difference against N1b's packaged notebook = the declared cells only", PF.sha(Path(rec["base_notebook"])) == rec["base_notebook_sha256"] and len(rest) == len(base)
+          and differing == rec["cells_differing_from_base_after_removing_inserted"], {"differing": differing})
+    guard = [i for i, c in enumerate(base) if c["cell_type"] == "code" and "visible-fixture quota-saving guard" in src(c)]
+    changed_code = [i for i in differing if rest[i]["cell_type"] == "code"]
+    check("guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+          len(guard) == 1 and all(i > guard[0] for i in changed_code) and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code)
+          and all(src(cells[i]).startswith(FLAG_LINE) for i in ins), {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins)})
+    km = json.loads((pkg / "kaggle/kernel-metadata.json").read_text())
+    check("kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image", km["is_private"] is True
+          and km["enable_internet"] is False and km["enable_gpu"] is True and km["competition_sources"] == [COMPETITION] and km["id"] == slug
+          and km["dataset_sources"] == rec["dataset_sources"] and km.get("machine_shape") == "NvidiaTeslaT4" and km.get("docker_image") == rec["docker_image"])
+    undef = PF.undefined_names(nb)
+    check("no undefined name in the packaging cells (static, whole notebook)", not undef, undef)
+
+    # the 48-molecule CPU replay of THIS notebook
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import replay_var as RP   # the EXP030 replay with the hash-checked module line left intact
+    rp = D31 / "runs" / f"replay48_{a.name}"
+    sm = json.loads((rp / "replay_summary.json").read_text()) if (rp / "replay_summary.json").is_file() else {}
+    rcpt = json.loads((rp / "exp017_receipt.json").read_text()) if (rp / "exp017_receipt.json").is_file() else {}
+    same = (rp / "replay_script.py").is_file() and RP.build_script(nb, D30 / "inputs/n1b_mini", rp.resolve())[0] == (rp / "replay_script.py").read_text()
+    net, ov, rr = rcpt.get("network") or {}, (sm.get("overlay") or {}), rcpt.get("reranker") or {}
+    stage_ok = net.get("status") == "ran" and (ov.get("counts") or {}).get("total") == 324884 and (ov.get("audit") or {}).get("hits", 0) > 0
+    if rec.get("r1"):
+        stage_ok = stage_ok and rr.get("status") == "ran" and rr.get("lists_changed", 0) > 0
+    check("48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded 324,884 references and hit, (R1) reranker ran and changed lists",
+          same and sm.get("rc") == 0 and sm.get("receipt_status") == "ok" and stage_ok,
+          {"same_script": same, "rc": sm.get("rc"), "receipt": sm.get("receipt_status"), "network": net, "overlay": ov.get("audit"), "counts": ov.get("counts"),
+           "reranker": {k: v for k, v in rr.items() if k != "exception"}})
+
+    if a.stage == "push":
+        pf = OUT / f"fastpath_proof_{a.name}.json"
+        proof = json.loads(pf.read_text()) if pf.is_file() else {"all_ok": False, "notebook_sha256": None}
+        check("fast-path proof (4 scenarios) passed for this notebook", proof["all_ok"] and proof["notebook_sha256"] == rec["notebook_sha256"],
+              {k: v.get("ok") for k, v in (proof.get("scenarios") or {}).items()})
+        missing = {}
+        for ds in rec["dataset_sources"]:
+            try:
+                if not PF.remote_files(api, ds):
+                    missing[ds] = "no files"
+            except Exception as e:
+                missing[ds] = repr(e)[:160]
+        check(f"all {len(rec['dataset_sources'])} mounted datasets exist on Kaggle", not missing, missing)
+        from kaggle_ops import seconds as secs
+        raw = json.loads(str(api.quota_view()))
+        gq = raw.get("gpuQuota", {})
+        used, allowed = secs(gq.get("timeUsed", 0)), secs(gq.get("totalTimeAllowed", 0))
+        check("GPU quota: used + 20 min < weekly allowance", allowed > 0 and used + 1200 < allowed, {"used_s": used, "allowed_s": allowed})
+    sub_today = [s for s in api.competition_submissions(COMPETITION, page_size=100) if str(getattr(s, "date", ""))[:10] == today]
+    check(f"submissions today ({len(sub_today)}) < {MAX_PER_DAY}", len(sub_today) < MAX_PER_DAY)
+    if a.stage == "push":
+        busy = {}
+        for k in api.kernels_list(mine=True, sort_by="dateRun", page_size=20) or []:
+            try:
+                s = str(api.kernels_status(k.ref).status)
+            except Exception:
+                continue
+            if any(x in s for x in ("RUNNING", "QUEUED")):
+                busy[k.ref] = s
+        check(f"Kaggle GPU sessions running or queued ({len(busy)}) < {MAX_GPU_SESSIONS} and none for this slug", len(busy) < MAX_GPU_SESSIONS and slug not in busy, busy)
+    else:
+        push = json.loads((OUT / f"gate_push_{a.name}.json").read_text())
+        check("push receipt passed for this notebook (< 72 h old)", push["all_ok"] and push["notebook_sha256"] == rec["notebook_sha256"] and time.time() - push["created_epoch"] < 72 * 3600)
+        check("version given", a.version is not None, a.version)
+        st = api.kernels_status(slug)
+        check("kernel latest run COMPLETE", "COMPLETE" in str(st.status), str(st.status))
+        cr = json.loads((a.commit_out / "exp017_receipt.json").read_text()) if a.commit_out and (a.commit_out / "exp017_receipt.json").is_file() else {}
+        out_csv = a.commit_out / "submission.csv" if a.commit_out else None
+        check("commit-run receipt: fast path, status ok, forward smoke ok, all 633 assets verified, submission.csv = the fixture", cr.get("path") == "fast_commit"
+              and cr.get("status") == "ok" and (cr.get("forward_smoke") or {}).get("status") == "ok" and (cr.get("assets") or {}).get("files") == rec["expected_assets"]
+              and out_csv is not None and out_csv.is_file() and PF.sha(out_csv) == rec["fixture_file_sha256"],
+              {k: cr.get(k) for k in ("path", "status", "assets")} | {"smoke": (cr.get("forward_smoke") or {}).get("status"), "csv": str(out_csv)})
+    receipt = {"stage": a.stage, "all_ok": all(c["ok"] for c in CHECKS), "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "created_epoch": time.time(),
+               "package": a.name, "notebook_sha256": rec["notebook_sha256"], "code_commit": rec["code_commit"], "head": git("rev-parse", "--short", "HEAD"), "slug": slug,
+               "version": a.version, "checks": CHECKS}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"gate_{a.stage}_{a.name}.json").write_text(json.dumps(receipt, indent=1, default=str) + "\n")
+    if a.stage == "submit":
+        (OUT / "presubmit_submit.json").write_text(json.dumps(receipt, indent=1, default=str) + "\n")
+    print(json.dumps({"stage": a.stage, "name": a.name, "all_ok": receipt["all_ok"], "failed": [c["check"] for c in CHECKS if not c["ok"]]}, indent=1))
+    sys.exit(0 if receipt["all_ok"] else 1)
+
+
+if __name__ == "__main__":
+    main()
