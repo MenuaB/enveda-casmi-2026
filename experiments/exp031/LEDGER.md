@@ -40,15 +40,18 @@ noise, so the climbed build is never the only pick.
 - 11-17: the visible test set says nothing about the overlay. Among the 400 visible molecules no library match with 4 or more peaks reaches cosine .70 (`scripts/overlay_band_stats.py`, job 392313), while the 48-molecule replay slice has 10 hits and the hidden set has enough to move the score. Overlay variants can only be read on the hidden set.
 - 11-17: a fast commit costs about 270 s of GPU quota; five a day is about 1,350 s of the 21,600 s weekly allowance.
 - 11-17: all five submitted between 08:19 and 09:18 UTC. Kaggle held two commits in its queue (NT5 20 minutes, R1S 33 minutes). GPU quota after the five commits: 12,021 of 21,600 s (1,341 s for the five; refresh 11-21).
+- 11-17 16:15 UTC, list changed to OVG, LNET, OVG90, LNET10, **OV85**. NL5 is out: its reading is already public (see its row).
+- 11-17, every own idea against its own base at the time (all 96 submissions, from the submission list): Mirror bipolar +.001 (EXP017, on F1 .433); PubChem join −.016 (EXP018, on G1 .439); deeper PubChem channel 0 (EXP019); third fusion engines −.022 / −.024 / −.023 (EXP020, on R .439); generated candidates in slots 16–25 +.001 (EXP023); **Mirror re-rank for molecules without [M+H]+ +.001 / +.003 / +.004 / +.008 by weight (EXP024, on B0 .463)**; third engine for the same molecules −.006 / −.009 / −.013 / −.016 (EXP025, on A0 .477); Mirror weight 2 +.001 (EXP027, on A0); the five of 11-17 0 … −.085 (on N1b .492). Every step of the base itself (.393, .439, .463, .477, .487, .492) came from a public notebook.
+- 11-17, the local gates against the hidden readings, where both exist: passed → FP1 −.022, R+U2 0, A0N −.009 (0 of 3 gained); failed → MF1 −.024, R1 −.085 (the gate was right), Mirror on B0 +.003 … +.008 and on A0 +.001 (the gate was wrong). The gates caught the two large failures and carried no information inside ±.01, where every real decision lay; the only own idea that gained is one they failed.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
 | Name | One change on N1b | State |
 |---|---|---|
 | OVG | library overlay: a third reference source, the rest of GNPS's reference libraries, used where the two current libraries give no hit; same thresholds | ready: fast-path proof 4/4; replay ok (job 392138: 443,930 Source C spectra loaded, 324,884 in sources A+B as before, overlay 22 s on the 48-molecule slice against 10-17 s without; no Source C hit on the slice) |
-| NL5 | network cell: weight of the neighbour score .35 → .5 | built; replay ok; fast-path proof 4/4 |
+| NL5 | network cell: weight of the neighbour score .35 → .5 | built; replay ok; fast-path proof 4/4; **not sent**: the cell's author published this reading (weight .50 = .484), and our N1 / N1b reproduced the author's .25 / .35 readings exactly |
 | OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4; **not sent on 11-18** (a loosening, after OV70's reading) |
-| OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | built after OV70's reading; replay ok; fast-path proof 4/4; **reserve** (a public page's threshold, most likely already tuned on the board) |
+| OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | built after OV70's reading; replay ok; fast-path proof 4/4; **on the 11-18 list in NL5's place** (OV70 showed every promotion between .70 and .80 is wrong; this reads the .80–.85 band) |
 | OVGL | stack of OVG and LNET (weight .35) | built; replay ok; fast-path proof 4/4 ; **held** until OVG and LNET are read |
 | OVG90 | OVG with a stricter rule for the new library: a Source C structure is promoted only at cosine ≥ .90 | replay ok (Source C 443,930 loaded, 22 s); fast-path proof 4/4; on the 11-18 list |
 | LNET | library analogues: reference spectra of the three libraries (769,000) that match a test spectrum by modified cosine (≥ .6, ≥ 6 peaks) vote on the list by structure similarity, like the network cell's neighbours (weight .35); exact-match promotions unchanged | built; replay ok: 28 of the 42 unprotected slice molecules get analogues, 28 lists reordered, 1 rank-1 change, 16 s; fast-path proof 4/4 |
@@ -75,6 +78,6 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
 - Library lookup across adducts (ammonium and water-loss queries against protonated references). The visible test set has 9 of 400 molecules without a core adduct,
   so the ceiling is small.
-- Mirror weight on the current chain (EXP024 read +.001 / +.003 / +.008 at weights .5 / 1 / 2 on B0; EXP027 read +.001 at weight 2 on A0).
+- **Mirror weight on the current chain, first in the queue** (EXP024 read +.001 / +.003 / +.008 at weights .5 / 1 / 2 on B0; EXP027 read +.001 at weight 2 on A0). The only own idea in 96 submissions that beat its own base more than once. N1b carries A0's frozen pipeline unchanged (same FROZEN_SHA256 28133fd2…), so EXP027's port (`experiments/exp027/scripts/build_mw2.py`) applies to the pipeline part; the driver cells need N1b's anchors. Read weights 2 and 4.
 - Overlay: 3 matched peaks instead of 4; no protection of pipeline library matches.
 - Stacks of whatever reads above .492.
