@@ -1,5 +1,12 @@
 # Experiment 001 execution status
 
+2026-11-17: **EXP031 started: fast hidden readings on N1b** (`experiments/exp031/LEDGER.md`).
+- User order: lower the bar for our own ideas, use the five daily submissions on fast and simple ideas, the hidden set judges; no plan document, no local proxy gate. The leak rule and the NIST rule stay.
+- One variant = N1b (.492) with one change (`scripts/variants.py`). What still runs before a push protects the slot and the GPU quota: a 48-molecule CPU replay (about 1 minute), the fast-path proof (about 4 minutes), `scripts/gate.py`.
+- Day 1 variants: OV3 and OV70 (library overlay), NT5 (network edge threshold), R1 and R1S (the EXP030 reranker, never submitted before, as fitted and blended).
+- The replay caught one defect before it cost a slot: the reranker stage read "module text differs" (an artefact of the replay's path substitution; `scripts/replay_var.py`).
+- Reading rule: ≥ .500 goes into the stack; .493–.499 is kept for a combined reading; ≤ .492 is dropped. Pick 1 stays the plain chain.
+
 2026-11-16: **EXP030 complete: the base moves to .492 (N1b); R1 not built.**
 - **N1b** = F0 + the public test-set network cell at `LAM` .35 (`exp030-n1b` v1 / 58422208): **public .492**. N1 (`LAM` .25) .488. Rule N: **N1b is the base, F0 (.487) the fallback, A0 third.**
 - **V1** (the ".492" page verbatim, with its published logistic reranker): **.099**; Rule V confirms our strata instrument (it predicted about .19).

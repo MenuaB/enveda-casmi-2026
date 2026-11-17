@@ -23,3 +23,24 @@ noise, so the climbed build is never the only pick.
 
 | Day (UTC) | Name | One change on N1b | Submission | Public | Δ vs .492 |
 |---|---|---|---|---:|---:|
+| 11-17 | OV3 | library overlay: the next two distinct library structures take ranks 2 and 3 | 58462252 | pending | |
+| 11-17 | OV70 | library overlay: minimum cosine for a rank-1 promotion .80 → .70 | 58462258 | pending | |
+| 11-17 | NT5 | network cell: edge threshold .6 → .5 | (commit queued on Kaggle) | | |
+| 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | (commit done, waits for NT5) | | |
+| 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | (not pushed yet) | | |
+
+## Notes
+
+- 11-17: on the 48-molecule replay slice R1 changes rank 1 on 23 of 48 molecules before the overlay (17 after it) and brings 424 outside candidates into the lists;
+  R1S changes rank 1 on 7 and brings in 323. OV3 changes 1 list; OV70 and NT5 change none on that slice (it has 10 library hits either way and no network neighbours).
+- 11-17: a fast commit costs about 270 s of GPU quota; five a day is about 1,350 s of the 21,600 s weekly allowance.
+
+## Queue (not built)
+
+- Network over every adduct, not only `[M+H]+` / `[M-H]-`.
+- Library lookup across adducts (ammonium and water-loss queries against protonated references). The visible test set has 9 of 400 molecules without a core adduct,
+  so the ceiling is small.
+- Reranker follow-ups after the R1 / R1S readings: inside the 25 only; only below rank 1.
+- Mirror weight on the current chain (EXP024 read +.001 / +.003 / +.008 at weights .5 / 1 / 2 on B0; EXP027 read +.001 at weight 2 on A0).
+- Overlay: 3 matched peaks instead of 4; no protection of pipeline library matches.
+- Stacks of whatever reads above .492.
