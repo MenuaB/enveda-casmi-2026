@@ -23,8 +23,8 @@ noise, so the climbed build is never the only pick.
 
 | Day (UTC) | Name | One change on N1b | Submission | Public | Δ vs .492 |
 |---|---|---|---|---:|---:|
-| 11-17 | OV3 | library overlay: the next two distinct library structures take ranks 2 and 3 | 58462252 | pending | |
-| 11-17 | OV70 | library overlay: minimum cosine for a rank-1 promotion .80 → .70 | 58462258 | pending | |
+| 11-17 | OV3 | library overlay: the next two distinct library structures take ranks 2 and 3 | 58462252 | .492 | 0 (dropped) |
+| 11-17 | OV70 | library overlay: minimum cosine for a rank-1 promotion .80 → .70 | 58462258 | .484 | −.008 (dropped) |
 | 11-17 | NT5 | network cell: edge threshold .6 → .5 | 58462845 | pending | |
 | 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | 58462853 | pending | |
 | 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | 58463810 | pending | |
@@ -33,6 +33,8 @@ noise, so the climbed build is never the only pick.
 
 - 11-17: on the 48-molecule replay slice R1 changes rank 1 on 23 of 48 molecules before the overlay (17 after it) and brings 424 outside candidates into the lists;
   R1S changes rank 1 on 7 and brings in 323. OV3 changes 1 list; OV70 and NT5 change none on that slice (it has 10 library hits either way and no network neighbours).
+- 11-17 13:11 UTC, first readings. OV70 lost .008: the promotions the overlay adds between cosine .70 and .80 put a wrong structure above a right rank 1 about twice (one rank-1 → rank-2 move costs .0038) and added no right one. Rank 1 carries most of the score, so loosening the promotion rule is the wrong direction. OVK3 (3 matched peaks, another loosening) is not sent on 11-18; OV85 (.80 → .85) is built as a reserve. The fifth slot of 11-18 goes to OVGL, the stack of the two variants that bring new information (a new library, a new signal), so its reading arrives a day earlier. OV3 read exactly .492: filling ranks 2-3 with further library structures earned nothing.
+- 11-17: the visible test set says nothing about the overlay. Among the 400 visible molecules no library match with 4 or more peaks reaches cosine .70 (`scripts/overlay_band_stats.py`, job 392313), while the 48-molecule replay slice has 10 hits and the hidden set has enough to move the score. Overlay variants can only be read on the hidden set.
 - 11-17: a fast commit costs about 270 s of GPU quota; five a day is about 1,350 s of the 21,600 s weekly allowance.
 - 11-17: all five submitted between 08:19 and 09:18 UTC. Kaggle held two commits in its queue (NT5 20 minutes, R1S 33 minutes). GPU quota after the five commits: 12,021 of 21,600 s (1,341 s for the five; refresh 11-21).
 
@@ -42,7 +44,9 @@ noise, so the climbed build is never the only pick.
 |---|---|---|
 | OVG | library overlay: a third reference source, the rest of GNPS's reference libraries, used where the two current libraries give no hit; same thresholds | ready: fast-path proof 4/4; replay ok (job 392138: 443,930 Source C spectra loaded, 324,884 in sources A+B as before, overlay 22 s on the 48-molecule slice against 10-17 s without; no Source C hit on the slice) |
 | NL5 | network cell: weight of the neighbour score .35 → .5 | built; replay ok; fast-path proof 4/4 |
-| OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4 |
+| OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4; **not sent on 11-18** (a loosening, after OV70's reading) |
+| OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | built after OV70's reading; replay ok; fast-path proof 4/4; **reserve** (a public page's threshold, most likely already tuned on the board) |
+| OVGL | stack of OVG and LNET (weight .35) | built; replay ok; fast-path proof 4/4 |
 | LNET | library analogues: reference spectra of the three libraries (769,000) that match a test spectrum by modified cosine (≥ .6, ≥ 6 peaks) vote on the list by structure similarity, like the network cell's neighbours (weight .35); exact-match promotions unchanged | built; replay ok: 28 of the 42 unprotected slice molecules get analogues, 28 lists reordered, 1 rank-1 change, 16 s; fast-path proof 4/4 |
 | LNET10 | LNET with the weight of the analogue vote 1.0 | built; replay ok: the same 28 lists reordered, 9 rank-1 changes of 42 before the overlay (LNET: 1); fast-path proof 4/4 |
 | NTA | network cell: spectra of every adduct | **dropped, a no-op**: 110 edges instead of 109 among the 400 visible molecules |
