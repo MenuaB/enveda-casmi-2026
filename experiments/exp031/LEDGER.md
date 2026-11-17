@@ -36,9 +36,34 @@ noise, so the climbed build is never the only pick.
 - 11-17: a fast commit costs about 270 s of GPU quota; five a day is about 1,350 s of the 21,600 s weekly allowance.
 - 11-17: all five submitted between 08:19 and 09:18 UTC. Kaggle held two commits in its queue (NT5 20 minutes, R1S 33 minutes). GPU quota after the five commits: 12,021 of 21,600 s (1,341 s for the five; refresh 11-21).
 
+## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
+
+| Name | One change on N1b | State |
+|---|---|---|
+| OVG | library overlay: a third reference source, the rest of GNPS's reference libraries, used where the two current libraries give no hit; same thresholds | built; fast-path proof 4/4; replay queued (job 392138) |
+| NL5 | network cell: weight of the neighbour score .35 → .5 | built; replay ok; fast-path proof 4/4 |
+| OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4 |
+| NTA | network cell: spectra of every adduct | **dropped, a no-op**: 110 edges instead of 109 among the 400 visible molecules |
+
+The other slots are filled from the day-1 readings.
+
+**The wider GNPS table** (`scripts/build_gnps_wide.py`, record `CASMI_Experiment_031/libs/gnps_wide/SOURCE.json`, private dataset `menoobedrosian/exp031-gnps-wide`):
+- Source: GNPS's no-propagated export (downloaded 11-12 in EXP029), 868,735 records. The overlay's current libraries are extlib (93% one GNPS synthesis library) and
+  MassBank-harmonized, so most of GNPS was not in the overlay.
+- Kept: **443,930 reference spectra of 64,076 structures; 50,796 of these structures are in neither current overlay library.** The largest parts are MSnLib (254,194 rows),
+  MoNA (34,017), BMDMS-NP (22,432) and Berkeley Lab (20,883).
+- Left out: 5,763 records of NIST-named libraries (user rule), 56,310 without a readable structure, 36,073 whose precursor the structure does not explain under a common
+  adduct (.02 Da), 102,369 with fewer than 3 peaks, 1,853 without a precursor or ion mode, and 310,060 over the cap of 6 spectra per structure, ion mode and adduct.
+- The stored precursor is the theoretical m/z of the structure's adduct, so the overlay's 10 ppm window compares the query with the structure's own mass.
+- Licence: GNPS reference libraries are CC0 by default. The export also carries GNPS's copies of MassBank, MoNA, HMDB and other libraries under their own licences,
+  some non-commercial. **Flag: non-commercial parts, same as MassBank-harmonized in EXP029.**
+
+No-op check for network variants (`scripts/net_visible_stats.py`, no labels read): among the 400 visible molecules N1b's network has 109 edges over 114 molecules;
+NT5 has 331 edges over 204 molecules; NTA has 110 edges.
+
 ## Queue (not built)
 
-- Network over every adduct, not only `[M+H]+` / `[M-H]-`.
+- Library analogues: neighbours from the reference libraries (known structures) by modified cosine, scored like the network cell's test neighbours.
 - Library lookup across adducts (ammonium and water-loss queries against protonated references). The visible test set has 9 of 400 molecules without a core adduct,
   so the ceiling is small.
 - Reranker follow-ups after the R1 / R1S readings: inside the 25 only; only below rank 1.
