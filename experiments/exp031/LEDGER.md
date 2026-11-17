@@ -49,7 +49,7 @@ noise, so the climbed build is never the only pick.
 | OVK3 | library overlay: minimum matched peaks 4 → 3 | built; replay ok; fast-path proof 4/4; **not sent on 11-18** (a loosening, after OV70's reading) |
 | OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | built after OV70's reading; replay ok; fast-path proof 4/4; **reserve** (a public page's threshold, most likely already tuned on the board) |
 | OVGL | stack of OVG and LNET (weight .35) | built; replay ok; fast-path proof 4/4 ; **held** until OVG and LNET are read |
-| OVG90 | OVG with a stricter rule for the new library: a Source C structure is promoted only at cosine ≥ .90 | built after the day-1 readings; replay and proof queued |
+| OVG90 | OVG with a stricter rule for the new library: a Source C structure is promoted only at cosine ≥ .90 | replay ok (Source C 443,930 loaded, 22 s); fast-path proof 4/4; on the 11-18 list |
 | LNET | library analogues: reference spectra of the three libraries (769,000) that match a test spectrum by modified cosine (≥ .6, ≥ 6 peaks) vote on the list by structure similarity, like the network cell's neighbours (weight .35); exact-match promotions unchanged | built; replay ok: 28 of the 42 unprotected slice molecules get analogues, 28 lists reordered, 1 rank-1 change, 16 s; fast-path proof 4/4 |
 | LNET10 | LNET with the weight of the analogue vote 1.0 | built; replay ok: the same 28 lists reordered, 9 rank-1 changes of 42 before the overlay (LNET: 1); fast-path proof 4/4 |
 | NTA | network cell: spectra of every adduct | **dropped, a no-op**: 110 edges instead of 109 among the 400 visible molecules |
