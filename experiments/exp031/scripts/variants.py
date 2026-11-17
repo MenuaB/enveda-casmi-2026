@@ -69,6 +69,52 @@ OV3_PROMO_NEW = OV3_PROMO_OLD + """                    # EXP031 OV3: the next tw
                         EXP029_OVERLAY_COUNTS['ov3_inserted'] = EXP029_OVERLAY_COUNTS.get('ov3_inserted', 0) + len(_extra3)
 """
 
+# OVG: a third reference source for the overlay (the wider GNPS table of build_gnps_wide.py), used only where sources A / B give no hit
+GNPS_WIDE = D31 / "libs/gnps_wide"
+GNPS_WIDE_SLUG = "menoobedrosian/exp031-gnps-wide"
+OVG_LOAD_OLD = "        if not refs:\n            print('[apex-extlib] No external reference spectra available; keeping submission untouched.')\n"
+OVG_LOAD_NEW = """        # EXP031 OVG, Source C: the wider GNPS reference table (GNPS no-propagated export, NIST-named libraries left out; the stored precursor is the
+        # theoretical m/z of the structure's adduct). Rows carry an 8th field and are kept apart: a Source C structure is used only when sources A / B give
+        # no hit. Missing file, wrong hash or a read error -> Source C is skipped and the overlay runs as before.
+        _ovg_files = sorted(glob.glob(inp + '/**/exp031_gnps_wide.parquet', recursive=True), key=len)
+        if _ovg_files:
+            try:
+                import hashlib
+                _h = hashlib.sha256()
+                with open(_ovg_files[0], 'rb') as _f:
+                    for _b in iter(lambda: _f.read(1 << 24), b''): _h.update(_b)
+                assert _h.hexdigest() == '__GNPS_WIDE_SHA256__', 'exp031_gnps_wide.parquet: hash differs'
+                _g = pd.read_parquet(_ovg_files[0], columns=['smiles', 'precursor_mz', 'ion_mode', 'mzs', 'intensities'])
+                _c = []
+                for row in _g.itertuples(index=False):
+                    mz_p = np.asarray(row.mzs, dtype=np.float64); it_p = np.asarray(row.intensities, dtype=np.float64)
+                    if len(mz_p) < 3: continue
+                    _c.append((int(row.ion_mode), float(row.precursor_mz), mz_p, it_p, '', str(row.smiles), 0.0, 'C'))
+                refs.extend(_c); del _g
+                EXP029_OVERLAY_COUNTS['source_c'] = len(_c); EXP029_OVERLAY_COUNTS['source_c_file'] = _ovg_files[0]
+                print(f'[apex-extlib] EXP031 OVG: {len(_c)} Source C reference spectra.')
+            except Exception as e:
+                EXP029_OVERLAY_COUNTS['source_c_error'] = repr(e)[:300]
+                print(f'[apex-extlib] EXP031 OVG: Source C not loaded: {e}')
+        else:
+            EXP029_OVERLAY_COUNTS['source_c_error'] = 'file not found'
+            print('[apex-extlib] EXP031 OVG: Source C file not found.')
+
+""" + OVG_LOAD_OLD
+OVG_INIT_OLD = "                best_match = (0.0, 0, None)  # (cosine, n_peaks, smi)\n"
+OVG_INIT_NEW = OVG_INIT_OLD + "                _ovg_best = (0.0, 0, None)   # EXP031 OVG: the best Source C match, kept apart\n"
+OVG_LOOP_OLD = ("                        cos, n_matched = calc_cosine(q_mz, q_it, ref[2], ref[3])\n"
+                "                        if n_matched >= K_PEAKS and cos > best_match[0]:\n")
+OVG_LOOP_NEW = ("                        cos, n_matched = calc_cosine(q_mz, q_it, ref[2], ref[3])\n"
+                "                        if len(ref) > 7:   # EXP031 OVG: a Source C row\n"
+                "                            if n_matched >= K_PEAKS and cos > _ovg_best[0]: _ovg_best = (cos, n_matched, ref[5])\n"
+                "                            continue\n"
+                "                        if n_matched >= K_PEAKS and cos > best_match[0]:\n")
+OVG_USE_OLD = "                best_cos, best_k, match_smi = best_match\n"
+OVG_USE_NEW = ("                if not (best_match[2] is not None and best_match[0] >= TAU) and _ovg_best[2] is not None and _ovg_best[0] >= TAU:   # EXP031 OVG: only when A / B give no hit\n"
+               "                    best_match = _ovg_best; EXP029_OVERLAY_COUNTS['source_c_hits'] = EXP029_OVERLAY_COUNTS.get('source_c_hits', 0) + 1\n"
+               + OVG_USE_OLD)
+
 VARIANTS: dict[str, dict] = {
     "r1": {"note": "the EXP030 reranker exactly as fitted (logit on the chain's evidence columns; score alone, everywhere, 25 + outsiders), before the library overlay",
            "r1_use": {"alpha": None, "gate": None, "scope": "25+out"}, "edits": []},
@@ -81,6 +127,18 @@ VARIANTS: dict[str, dict] = {
             "edits": [(OVL, OV3_HELPER_OLD, OV3_HELPER_NEW), (OVL, OV3_INIT_OLD, OV3_INIT_NEW), (OVL, OV3_LOOP_OLD, OV3_LOOP_NEW), (OVL, OV3_PROMO_OLD, OV3_PROMO_NEW)]},
     "nt5": {"note": "network cell: edge threshold (modified cosine) 0.6 -> 0.5, LAM stays 0.35",
             "edits": [(NET, "LAM=0.35, TAU=0.6):", "LAM=0.35, TAU=0.5):")]},
+    # day 2
+    "nl5": {"note": "network cell: weight of the neighbour score LAM 0.35 -> 0.5 (the public page went 0.25 -> 0.35), TAU stays 0.6",
+            "edits": [(NET, "LAM=0.35, TAU=0.6):", "LAM=0.5, TAU=0.6):")]},
+    "nta": {"note": "network cell: spectra of every adduct enter the network, not only [M+H]+ / [M-H]- (edges still need a shared adduct)",
+            "edits": [(NET, "            if str(ad) not in ('[M+H]+', '[M-H]-') or m not in L: continue\n",
+                       "            if m not in L: continue   # EXP031 NTA: every adduct (was: only [M+H]+ / [M-H]-)\n")]},
+    "ovk3": {"note": "external-library overlay: minimum matched peaks for a rank-1 promotion 4 -> 3",
+             "edits": [(OVL, "K_PEAKS = 4         # Minimum matching peaks", "K_PEAKS = 3         # EXP031 OVK3: 4 -> 3 (minimum matching peaks)")]},
+    "ovg": {"note": "external-library overlay: a third reference source, the rest of GNPS's reference libraries (no NIST-named library), used where the two current "
+                    "libraries give no hit; same thresholds",
+            "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
+            "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, OVG_INIT_OLD, OVG_INIT_NEW), (OVL, OVG_LOOP_OLD, OVG_LOOP_NEW), (OVL, OVG_USE_OLD, OVG_USE_NEW)]},
 }
 
 
@@ -121,7 +179,15 @@ def build(name: str) -> dict:
         nb = json.loads(base_nb.read_text())
     cells = nb["cells"]
     edited = []
+    extra = {}
+    if v.get("gnps_wide_sha"):
+        src = json.loads((GNPS_WIDE / "SOURCE.json").read_text())
+        assert A.digest(GNPS_WIDE / "exp031_gnps_wide.parquet") == src["file_sha256"]
+        extra["gnps_wide"] = {k: src[k] for k in ("file_sha256", "rows_kept", "structures", "source_sha256")}
     for marker, old_s, new_s in v["edits"]:
+        if "gnps_wide" in extra:
+            new_s = new_s.replace("__GNPS_WIDE_SHA256__", extra["gnps_wide"]["file_sha256"])
+        assert "__GNPS_WIDE_SHA256__" not in new_s
         i = find_cell(cells, marker)
         t = A.replace_once(A.src(cells[i]), old_s, new_s, f"{name} edit in cell {i}")
         assert t.startswith(f"if not {FLAG}:\n"), "an edited cell must stay under the fast-path switch"
@@ -136,6 +202,7 @@ def build(name: str) -> dict:
     p.write_text(json.dumps(nb, indent=1) + "\n")
     meta = json.loads((BASE / "kaggle/kernel-metadata.json").read_text())
     meta.update({"id": f"{A.OWNER}/exp031-{name}", "title": f"EXP031 {name.upper()}", "code_file": p.name})
+    meta["dataset_sources"] = list(meta["dataset_sources"]) + list(v.get("extra_datasets", []))
     (out / "kaggle/kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     # declared difference against the base: the header, the edited cells, and (R1) one inserted cell + the receipt cell
     inserted = [r1["cell_index"]] if r1 else []
@@ -147,7 +214,8 @@ def build(name: str) -> dict:
     rec.update({"experiment": "EXP031", "name": name, "note": v["note"], "base": "n1b", "base_notebook": str(base_nb), "base_notebook_sha256": rec0["notebook_sha256"],
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
-                "code_commit": commit})
+                "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
+                "replay_input_root": v.get("replay_input_root", str(D30 / "inputs/n1b_mini"))})
     (out / "package_record.json").write_text(json.dumps(rec, indent=2, sort_keys=True, default=str) + "\n")
     return rec
 

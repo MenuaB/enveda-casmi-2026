@@ -91,11 +91,13 @@ def main() -> None:
     rp = D31 / "runs" / f"replay48_{a.name}"
     sm = json.loads((rp / "replay_summary.json").read_text()) if (rp / "replay_summary.json").is_file() else {}
     rcpt = json.loads((rp / "exp017_receipt.json").read_text()) if (rp / "exp017_receipt.json").is_file() else {}
-    same = (rp / "replay_script.py").is_file() and RP.build_script(nb, D30 / "inputs/n1b_mini", rp.resolve())[0] == (rp / "replay_script.py").read_text()
+    same = (rp / "replay_script.py").is_file() and RP.build_script(nb, Path(rec.get("replay_input_root", D30 / "inputs/n1b_mini")), rp.resolve())[0] == (rp / "replay_script.py").read_text()
     net, ov, rr = rcpt.get("network") or {}, (sm.get("overlay") or {}), rcpt.get("reranker") or {}
     stage_ok = net.get("status") == "ran" and (ov.get("counts") or {}).get("total") == 324884 and (ov.get("audit") or {}).get("hits", 0) > 0
     if rec.get("r1"):
         stage_ok = stage_ok and rr.get("status") == "ran" and rr.get("lists_changed", 0) > 0
+    if (rec.get("extra") or {}).get("gnps_wide"):   # OVG: the third reference source loaded in full on the replay
+        stage_ok = stage_ok and (ov.get("counts") or {}).get("source_c") == rec["extra"]["gnps_wide"]["rows_kept"] and "source_c_error" not in (ov.get("counts") or {})
     check("48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded 324,884 references and hit, (R1) reranker ran and changed lists",
           same and sm.get("rc") == 0 and sm.get("receipt_status") == "ok" and stage_ok,
           {"same_script": same, "rc": sm.get("rc"), "receipt": sm.get("receipt_status"), "network": net, "overlay": ov.get("audit"), "counts": ov.get("counts"),
