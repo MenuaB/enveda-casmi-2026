@@ -25,9 +25,9 @@ noise, so the climbed build is never the only pick.
 |---|---|---|---|---:|---:|
 | 11-17 | OV3 | library overlay: the next two distinct library structures take ranks 2 and 3 | 58462252 | pending | |
 | 11-17 | OV70 | library overlay: minimum cosine for a rank-1 promotion .80 → .70 | 58462258 | pending | |
-| 11-17 | NT5 | network cell: edge threshold .6 → .5 | (commit queued on Kaggle) | | |
-| 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | (commit done, waits for NT5) | | |
-| 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | (not pushed yet) | | |
+| 11-17 | NT5 | network cell: edge threshold .6 → .5 | 58462845 | pending | |
+| 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | 58462853 | pending | |
+| 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | (pushed 08:41 UTC, commit queued on Kaggle) | | |
 
 ## Notes
 

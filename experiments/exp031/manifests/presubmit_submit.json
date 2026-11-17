@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-17T08:19:34+00:00",
- "created_epoch": 1794903574.224567,
- "package": "ov70",
- "notebook_sha256": "f4bf97615235c825a6f6073a5ebc93825b2dec9598c3415b490e8d8d1754a0d9",
+ "created_utc": "2026-11-17T08:40:40+00:00",
+ "created_epoch": 1794904840.0905578,
+ "package": "r1",
+ "notebook_sha256": "a5c90780db6a912fd74c1e1eb78341f5bb1792d66afa0ef5a6fe1e06c8f6a40e",
  "code_commit": "9605266",
- "head": "4f399c7",
- "slug": "menoobedrosian/exp031-ov70",
+ "head": "c91e16f",
+ "slug": "menoobedrosian/exp031-r1",
  "version": 1,
  "checks": [
   {
@@ -21,7 +21,7 @@
    "detail": {
     "differing": [
      0,
-     30
+     38
     ]
    }
   },
@@ -33,9 +33,11 @@
      17
     ],
     "changed_code": [
-     30
+     38
     ],
-    "inserted": []
+    "inserted": [
+     30
+    ]
    }
   },
   {
@@ -63,7 +65,7 @@
      "edges": 0,
      "exception": "",
      "molecules": 48,
-     "seconds": 0.5,
+     "seconds": 0.3,
      "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
      "status": "ran",
      "submission_after_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
@@ -73,10 +75,10 @@
      "with_spectra": 32
     },
     "overlay": {
-     "elapsed_s": 16.5,
+     "elapsed_s": 16.7,
      "hits": 10,
      "molecules": 48,
-     "promoted": 10
+     "promoted": 8
     },
     "counts": {
      "source_a": 200724,
@@ -84,11 +86,25 @@
      "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/inputs/n1b_mini/exp029-massbank/spectra.parquet",
      "total": 324884
     },
-    "reranker": {}
+    "reranker": {
+     "acted": 48,
+     "below_gate": 48,
+     "kind": "logit",
+     "lists_changed": 48,
+     "model_sha256": "a69e489736f3fe7d1a5c0ef12c7a55b740587d869ae5415d26ad39b5b5b1b138",
+     "molecules": 48,
+     "neighbour_score": true,
+     "outsiders_promoted_into_25": 424,
+     "rank1_changes": 23,
+     "rows": 2111,
+     "seconds": 5.8,
+     "status": "ran",
+     "use": "{\"alpha\": null, \"gate\": null, \"scope\": \"25+out\"}"
+    }
    }
   },
   {
-   "check": "submissions today (1) < 5",
+   "check": "submissions today (3) < 5",
    "ok": true,
    "detail": null
   },
@@ -118,7 +134,7 @@
      "files": 633
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/ov70_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/r1_v1/submission.csv"
    }
   }
  ]
