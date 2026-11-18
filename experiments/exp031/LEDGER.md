@@ -105,6 +105,8 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
 | SCB1 | neural scorer: our own model b1 (width 384, 6 layers, 13.0 M parameters, 200,000 steps on train.parquet only; diagnostic .795 against the public long-trained model's .660 on its own set) in the public long-trained model's place; the 50/50 average with the public 16-epoch model stays | built (commit 63bd746, notebook sha 81d83f4b…); private dataset `menoobedrosian/exp031-scorer-b1` (5 files at its root; the uploaded model and config downloaded again and hashed: equal); scorer replay ok: receipt ok, both passes on all 1,200 rows, the neural top candidate differs from N1b's for 25 of 48 molecules (NEUO: 19); fast-path proof 4/4; push gate passes except the day's slot count |
 
+| SCB1E | neural scorer: our model b1e (b1 with the instrument emphasis; diagnostic .778 all / .849 enveda-180) in the public long-trained model's place; the 50/50 average stays | **for 11-20**; built (commit 63bd746, notebook sha 20492b5e…); private dataset `menoobedrosian/exp031-scorer-b1e`; scorer replay ok (job 394305): receipt ok, both passes on all 1,200 rows, the neural top candidate differs from N1b's for 20 of 48 molecules (SCB1: 25, NEUO: 19); fast-path proof 4/4 (job 394306); push gate passes except the day's slot count |
+
 **List for 11-19 (changed 11-18 17:25 UTC): SCB1, NEUO, NEG3, NEG5, NEG7 from 00:00:30 UTC, in this order, two at a time** (one background task; the earlier four-name task and the MW4 fallback were stopped). MW4, MW8 and MW2 stay built as reserves. Earlier lists: NEG3, NEG5, NEG7, NEUO + a held slot; before that NEG3, NEG5, NEG7, MW4, MW8.
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
@@ -139,11 +141,11 @@ resume, evaluation, the bundle check, pool equality with the kit).
 | l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
 | l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 10:59 UTC 11-18 |
 | b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces on gpu01 (393509, 393967, 394204; 393166 and 393859 failed, see below) | **DONE 17:11 UTC 11-18**: 1.85 H100-hours; final model = step 184,000, diagnostic .795 all / .846 enveda-180; sha bf4eda02…; packaged, read as SCB1 on 11-19 |
-| b1e | b1 with the instrument emphasis | the same H100 chain, after b1 (job 394210 first, gpu04) | running since 17:13 UTC 11-18 at 31 steps/s; due about 19:15 UTC |
+| b1e | b1 with the instrument emphasis | the same H100 chain, after b1: gpu04 (394210), gpu01 (394226), gpu03 (394291; 394290 failed at the CUDA check on gpu01 and resubmitted itself) | **DONE 20:19 UTC 11-18**: 1.72 H100-hours of training (3.1 hours on the clock: the second piece waited 53 minutes for a GPU); final model = step 176,000, diagnostic .778 all / .849 enveda-180; sha 5835321f…; packaged, candidate SCB1E for 11-20 |
 
 CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
 Measured in the real runs: 1.9 steps/s for both small runs (the first 500 steps of l1c read 1.3), so 120,000 steps take about 17.5 hours: both are due about 05:00 UTC 11-19.
-H100 queue on 11-18: about 50 of 56 busy, 183 jobs waiting on priority. One GPU at a time (what the user agreed to). Watcher: `scorer/watch_runs.sh l1e l1c b1`.
+H100 queue on 11-18: about 50 of 56 busy, 183 jobs waiting on priority. One GPU at a time (what the user agreed to). Watcher: `scorer/watch_runs.sh l1e l1c` (b1 and b1e are done).
 
 **First diagnostics (11-18 14:40 UTC, step 24,000 of 120,000, learning rate still 1.83e-4).** MRR@25 of the gold molecule among 256 candidates (the kit's diagnostic) on
 our 2,738 validation molecules, and on the 1,831 of them that have enveda-180 spectra, using those spectra only:
@@ -200,6 +202,24 @@ now finds the model by its sha256 under `/kaggle/input`, wherever it is mounted,
 were rebuilt flat so that the replay and the proof read the layout Kaggle serves. Replay and proof were run again on the rebuilt notebook (jobs 394213, 394214).
 The larger model costs nothing on the hidden run: the scoring module encodes a handful of spectra per molecule, the candidate fingerprints dominate (replay 274 s against
 NEUO's 260 s for the whole 48-molecule replay).
+
+**b1e finished (11-18 20:19 UTC).** The large model with the instrument emphasis (90 % of each batch from molecules measured on the test's instrument; checkpoint chosen
+on the enveda-180 diagnostic).
+
+| step | 8,000 | 16,000 | 24,000 | 32,000 | 48,000 | 64,000 | 100,000 | 140,000 | 176,000 (kept) | 200,000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| b1e, all spectra, MRR@25 | .568 | .641 | .694 | .718 | .739 | .754 | .766 | .778 | .778 | .777 |
+| b1e, enveda-180 spectra (top-1) | .680 | .741 | .792 | .811 | .823 | .836 | .841 | .846 | .849 (.759) | .846 (.755) |
+
+Against b1 at the end: +.003 on the instrument's spectra (.849 against .846, inside the noise of 1,831 molecules), -.017 on all spectra (.778 against .795). The emphasis
+makes the model learn the instrument's spectra sooner (.792 against .765 at step 24,000) and ends at the same place; the large model had already learnt them without
+it. So b1e is a second model of the same quality with other weights, not a better one. Packaged as private dataset `menoobedrosian/exp031-scorer-b1e` (5 files at the
+root; model and config downloaded again and hashed: equal). Not a hidden score.
+
+**Second dead-GPU node (11-18 19:54 UTC).** b1e's third piece (394290) landed on gpu01, where b1 had trained all afternoon, and failed the CUDA check after 3 s
+(GPU at bus 5D:00.0 listed by `nvidia-smi`, driver initialisation fails). The job excluded gpu01 and resubmitted itself as 394291, which started on gpu03 24 seconds
+later and finished the run: the check added after the gpu02 incident did its job, no hand needed. Other users' single-GPU jobs fail on gpu01 in the same way since
+about 19:53 UTC (`sacct -a -N gpu01`). Not reported to anyone (messages to others need the user's go-ahead).
 
 **Reading rule** = the experiment's: every trained model gets one hidden reading in place of v80 (`0.5*z(public) + 0.5*z(new)`); >= .500 stack, .493-.499 keep,
 <= .492 drop. NEUO (the private model alone) reads on 11-19 whether the weak public half of the average costs anything.
