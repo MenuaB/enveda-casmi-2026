@@ -405,6 +405,56 @@ def neg_edits(t: float) -> list:
     return [(OVL, NEG_OLD, new), (OVL, NEG_END_OLD, NEG_END_NEW)]
 
 
+# ---- the neural scorer: cell 18 picks the private spectrum-candidate model and averages it with the public 16-epoch one; cell 19 is the layer's receipt ----
+SWAP = "def _swap_to_ours(base_bundle):"
+NREC = "EXP029_NEURAL_RECEIPT = {"
+SC_AVG_OLD = ("            _a['neural_score'] = 0.5 * _z(_a['neural_score'].fillna(0.0)) + 0.5 * _z(_b['neural_score'].fillna(0.0))\n"
+              "            _a['neural_cos'] = 0.5 * _a['neural_cos'] + 0.5 * _b['neural_cos'].fillna(0.0)\n"
+              "            _a['neural_fp'] = 0.5 * _a['neural_fp'] + 0.5 * _b['neural_fp'].fillna(0.0)\n"
+              "            _a['neural_std'] = 0.5 * _a['neural_std'] + 0.5 * _b['neural_std'].fillna(0.0)\n")
+SC_AVG_NEW = ("            _x31_wa, _x31_wb = __WA__, __WB__      # EXP031: weight of the public 16-epoch model and of the private model (the source: 0.5, 0.5)\n"
+              "            _a['neural_score'] = _x31_wa * _z(_a['neural_score'].fillna(0.0)) + _x31_wb * _z(_b['neural_score'].fillna(0.0))\n"
+              "            _a['neural_cos'] = _x31_wa * _a['neural_cos'] + _x31_wb * _b['neural_cos'].fillna(0.0)\n"
+              "            _a['neural_fp'] = _x31_wa * _a['neural_fp'] + _x31_wb * _b['neural_fp'].fillna(0.0)\n"
+              "            _a['neural_std'] = _x31_wa * _a['neural_std'] + _x31_wb * _b['neural_std'].fillna(0.0)\n"
+              "            EXP031_SCORER_WEIGHTS = (_x31_wa, _x31_wb)\n")
+SC_REC_OLD = "    print('EXP029 neural receipt', EXP029_NEURAL_RECEIPT, flush=True)\n"
+SC_REC_NEW = SC_REC_OLD + ("    if globals().get('EXP031_SCORER_WEIGHTS') != (__WA__, __WB__):   # EXP031: fail closed when the weighted average did not run\n"
+                           "        raise RuntimeError(f\"EXP031 scorer weights not applied: {globals().get('EXP031_SCORER_WEIGHTS')}\")\n"
+                           "    print('EXP031 scorer weights (public, private)', EXP031_SCORER_WEIGHTS, flush=True)\n")
+# a retrained private model (experiments/exp031/scorer): its dataset is mounted beside the v80 one; cell 18 takes exactly that bundle, checks its two hashes and
+# builds the model from the bundle's own config (the source reads the public config.json, which fixes width 192 / 3 layers)
+SC_PICK_OLD = ("        if not _hits:\n"
+               "            print('OURS: private model not found under /kaggle/input, keeping the public bundle')\n"
+               "            return base_bundle\n"
+               "        _src = _hits[0].parent\n")
+SC_PICK_NEW = ("        _hits = sorted(h for h in _hits if h.parent.name == '__SC_DIR__')   # EXP031: exactly our retrained bundle (the v80 bundle stays mounted, unused)\n"
+               "        if len(_hits) != 1:\n"
+               "            raise RuntimeError(f'EXP031 scorer: expected one __SC_DIR__ bundle, found {_hits}')\n"
+               "        _src = _hits[0].parent\n"
+               "        import hashlib as _x31_hl\n"
+               "        _x31_got = (_x31_hl.sha256((_src / 'final_model.pt').read_bytes()).hexdigest(), _x31_hl.sha256((_src / 'config_used.json').read_bytes()).hexdigest())\n"
+               "        if _x31_got != ('__SC_MODEL_SHA__', '__SC_CONFIG_SHA__'):\n"
+               "            raise RuntimeError(f'EXP031 scorer: bundle differs from its record: {_x31_got}')\n")
+SC_CFG_OLD = "        _s.copy2(_P(base_bundle) / 'config.json', _dst / 'config.json')\n"
+SC_CFG_NEW = "        _s.copy2(_src / 'config_used.json', _dst / 'config.json')   # EXP031: the retrained model's own architecture (the source copies the public config)\n"
+SC_PIN_OLD = "EXP029_NEURAL_RECEIPT['ours_final_model_sha256'] != 'c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46'"
+SC_PIN_NEW = "EXP029_NEURAL_RECEIPT['ours_final_model_sha256'] != '__SC_MODEL_SHA__'"
+SCORER_ROOT = D31 / "scorer"
+
+
+def scorer_weight_edits(wa: float, wb: float) -> list:
+    f = lambda s: s.replace("__WA__", repr(float(wa))).replace("__WB__", repr(float(wb)))
+    return [(SWAP, SC_AVG_OLD, f(SC_AVG_NEW)), (NREC, SC_REC_OLD, f(SC_REC_NEW))]
+
+
+def scorer_model_edits(run: str) -> list:
+    """Edits that put the packaged model of scorer run `run` in the private model's place (read lazily: the package must exist when the variant is built)."""
+    rec = json.loads((SCORER_ROOT / "package" / run / "SOURCE.json").read_text())
+    f = lambda s: s.replace("__SC_DIR__", rec["bundle_dir"]).replace("__SC_MODEL_SHA__", rec["final_model_sha256"]).replace("__SC_CONFIG_SHA__", rec["config_used_sha256"])
+    return [(SWAP, SC_PICK_OLD, f(SC_PICK_NEW)), (SWAP, SC_CFG_OLD, SC_CFG_NEW), (NREC, SC_PIN_OLD, f(SC_PIN_NEW))]
+
+
 def mirror_port(cells: list, lam: float) -> dict:
     """EXP027's MIRROR-W2 port applied to N1b's cells in place: the embedded pipeline gets EXP024's Mirror stage cell before the E006 overlay cell and the three overlay
     edits (`experiments/exp027/scripts/build_mw2.py`, unchanged code); the guard gets EXP027's commit-time Mirror smoke; one verification cell is inserted before the guard.
@@ -506,6 +556,10 @@ VARIANTS: dict[str, dict] = {
     "neg7": {"note": "NEG3 with the contradiction threshold at cosine .7 (nearly every training structure that is not a match is demoted; a true structure's "
                      "best cosine is below .7 in 4.4 % of the cross-laboratory cases)",
              "edits": neg_edits(0.7)},
+    # the neural scorer line (2026-11-18: the user asked for a model of our own; experiments/exp031/scorer)
+    "neuo": {"note": "neural scorer: the long-trained model alone gives the neural score (the source averages it 50/50 with the public 16-epoch model, whose own "
+                     "validation score is .48 against .66); no new training",
+             "edits": scorer_weight_edits(0.0, 1.0)},
 }
 
 

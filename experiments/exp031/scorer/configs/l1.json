@@ -1,0 +1,3 @@
+{
+ "note": "the public architecture (width 192, 3 layers), 120k steps with warm-up and cosine decay (the public v80 run: 28k steps at a constant rate)"
+}
