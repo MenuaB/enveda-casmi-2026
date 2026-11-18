@@ -99,6 +99,9 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 | MW8 | the same at weight 8.0 (the Mirror decides the order of these molecules almost alone) | built (commit 9d972cd); replay ok; fast-path proof 4/4 with the Mirror smoke |
 | NEG3 | a listed structure whose own training spectra (same ion mode and precursor) all match the query below cosine .3 goes behind the rest of the list; runs before the library overlay; the notebook fails if the step does not run | built (commit 872cc6b); replay ok: 30 of 48 lists reordered, 2 rank-1 changes, 39 s; full-scale dry run on 400 real visible lists: 1,564 of 4,315 candidates with a reference demoted, 330 lists reordered, 0 rank-1 changes, 37 s (`scripts/neg_cell_dryrun.py`, job 392976); fast-path proof 4/4 |
 | NEG5 | NEG3 with the threshold at cosine .5 | built; replay ok: 30 lists reordered, 4 rank-1 changes; dry run: 2,859 candidates demoted, 379 lists reordered, 2 rank-1 changes, 35 s; fast-path proof 4/4 |
+| NEG7 | NEG3 with the threshold at cosine .7 (nearly every training structure that is not a match is demoted; the true structure's best cosine is below .7 in 4.4 % of the cross-laboratory cases) | built (commit e56926e); replay ok: 31 lists reordered, 7 rank-1 changes; dry run: 3,504 candidates demoted, 389 lists reordered, 2 rank-1 changes, 41 s; fast-path proof 4/4 |
+
+**List for 11-19: NEG3, NEG5, NEG7, MW4, MW8.** Three doses of the new signal and the two Mirror weights that were never read. MW2 stays built as a reserve: its reading on the older base is known (+.001).
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
 `menoobedrosian/exp020-mirror-v2` (41 files on Kaggle, 59 MB) is mounted and verified by one cell before the guard; the commit runs EXP027's Mirror smoke on the GPU,
