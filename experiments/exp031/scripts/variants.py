@@ -503,6 +503,9 @@ VARIANTS: dict[str, dict] = {
              "edits": neg_edits(0.3)},
     "neg5": {"note": "NEG3 with the contradiction threshold at cosine .5 (more candidates demoted)",
              "edits": neg_edits(0.5)},
+    "neg7": {"note": "NEG3 with the contradiction threshold at cosine .7 (nearly every training structure that is not a match is demoted; a true structure's "
+                     "best cosine is below .7 in 4.4 % of the cross-laboratory cases)",
+             "edits": neg_edits(0.7)},
 }
 
 

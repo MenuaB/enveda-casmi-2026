@@ -28,11 +28,11 @@ noise, so the climbed build is never the only pick.
 | 11-17 | NT5 | network cell: edge threshold .6 → .5 | 58462845 | .486 | −.006 (dropped) |
 | 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | 58462853 | .407 | −.085 (dropped) |
 | 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | 58463810 | .480 | −.012 (dropped) |
-| 11-18 | OVG | library overlay: a third reference source, the rest of GNPS (443,930 spectra, 50,796 structures new to the overlay), same .80 rule | 58486416 | pending | |
-| 11-18 | LNET | library analogues (all three libraries) vote on the list, weight .35 | 58486441 | pending | |
-| 11-18 | OVG90 | OVG, but the new source promotes only at cosine ≥ .90 | 58486775 | pending | |
-| 11-18 | LNET10 | LNET at weight 1.0 | 58486789 | pending | |
-| 11-18 | OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | 58486996 | pending | |
+| 11-18 | OVG | library overlay: a third reference source, the rest of GNPS (443,930 spectra, 50,796 structures new to the overlay), same .80 rule | 58486416 | .473 | −.019 (dropped) |
+| 11-18 | LNET | library analogues (all three libraries) vote on the list, weight .35 | 58486441 | .490 | −.002 (dropped) |
+| 11-18 | OVG90 | OVG, but the new source promotes only at cosine ≥ .90 | 58486775 | .488 | −.004 (dropped) |
+| 11-18 | LNET10 | LNET at weight 1.0 | 58486789 | .457 | −.035 (dropped) |
+| 11-18 | OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | 58486996 | .485 | −.007 (dropped) |
 
 ## Notes
 
@@ -49,6 +49,16 @@ noise, so the climbed build is never the only pick.
 - 11-17, every own idea against its own base at the time (all 96 submissions, from the submission list): Mirror bipolar +.001 (EXP017, on F1 .433); PubChem join −.016 (EXP018, on G1 .439); deeper PubChem channel 0 (EXP019); third fusion engines −.022 / −.024 / −.023 (EXP020, on R .439); generated candidates in slots 16–25 +.001 (EXP023); **Mirror re-rank for molecules without [M+H]+ +.001 / +.003 / +.004 / +.008 by weight (EXP024, on B0 .463)**; third engine for the same molecules −.006 / −.009 / −.013 / −.016 (EXP025, on A0 .477); Mirror weight 2 +.001 (EXP027, on A0); the five of 11-17 0 … −.085 (on N1b .492). Every step of the base itself (.393, .439, .463, .477, .487, .492) came from a public notebook.
 - 11-17, the local gates against the hidden readings, where both exist: passed → FP1 −.022, R+U2 0, A0N −.009 (0 of 3 gained); failed → MF1 −.024, R1 −.085 (the gate was right), Mirror on B0 +.003 … +.008 and on A0 +.001 (the gate was wrong). The gates caught the two large failures and carried no information inside ±.01, where every real decision lay; the only own idea that gained is one they failed.
 - 11-18 00:18 UTC: the five of 11-18 are pushed and submitted (00:00:30 to 00:18:37 UTC, `push_day.sh`); GPU quota 13,230 of 21,600 s after the commits (refresh 11-21).
+- 11-18 05:05 UTC, day 2 complete: **0 of 5 above .492.**
+  - OVG −.019 and OVG90 −.004: the rest of GNPS holds same-mass structures whose spectra match the query at cosine ≥ .80 (and still at ≥ .90) without being the answer. The overlay's rule works for its two libraries only because they hold the answers' own spectra; a wider library adds look-alikes. More libraries for promotion: closed.
+  - LNET −.002 and LNET10 −.035: the analogue vote costs in proportion to its weight. Closed.
+  - OV85 −.007, with OV70's −.008 on the other side: the public threshold .80 sits at its optimum on the board. Overlay thresholds: closed.
+- 11-18, sweep of EXP017–030 for own ideas that never got a hidden reading (subagent, with file references): the cheap leftovers are EXP024's additive Mirror arm (B2: the chain's own re-scorers plus the Mirror, read .467 against B1's .466 on B0, never ported to the current chain) and EXP026's DISTINCT (two molecules sharing a rank 1; 5 rows changed locally). CONSENSUS (one merged spectrum per molecule) was never built and needs a scorer. Everything else needs a new model or belongs to a closed line. None of these is on the 11-19 list: the Mirror dose series and NEG come first.
+- 11-18, facts for the Mirror variants: 34 of the 400 visible molecules have no [M+H]+ spectrum (32 the Mirror can score, nearly all [M-H]- only), so MW2 / MW4 / MW8 touch about 8 % of molecules and the stage needs a few minutes of its 3,000 s budget. The Mirror is a forward model of the ICEBERG family (4–10 s per molecule on a local H100), so "the Mirror for every molecule" would add a second, correlated forward model at high cost: not built.
+- 11-18, **NEG, a new signal: evidence against a candidate.** The public isomer reranker (cell 27) freezes training-set structures in their slots; nothing in the chain asks whether a training structure's own spectra match the query.
+  - Measurement (`scripts/neg_evidence_stats.py`, job 392968; 2,241 timsTOF training molecules against the three overlay libraries, same precursor and ion mode, the overlay's cosine): the true structure's best cosine is below .3 in 0.6 % of cases and below .5 in 1.1 % (median .90); a wrong same-mass structure's is below .3 in 86 % and below .5 in 97 % (median .12).
+  - Scope, no labels read (`scripts/neg_visible_stats.py`): in real visible lists (the B0N visible output; the N1b fixture is a one-structure dummy) 692 of the 1,600 candidates at ranks 2–5 have training spectra of their own at the query's precursor, and 118 of them match below .3 (275 below .5). On the 48-molecule replay slice, 11 of 48 lists have such a candidate in the top 5 and 2 at rank 1.
+  - Almost every visible rank 1 is a training molecule whose spectra match at ≥ .80 (395 of 400), so the visible set cannot read this rule; the hidden set, where most answers are not training molecules, can.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
@@ -80,12 +90,15 @@ The other slots are filled from the day-1 readings.
 No-op check for network variants (`scripts/net_visible_stats.py`, no labels read): among the 400 visible molecules N1b's network has 109 edges over 114 molecules;
 NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
-## Day 3 candidates (11-19), prepared on 11-18 before the day-2 scores
+## Day 3 candidates (11-19), prepared on 11-18
 
 | Name | One change on N1b | State |
 |---|---|---|
 | MW2 | the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 2.0 (EXP024's B1 arm, EXP027's port) | built; the patched pipeline is byte-identical to the one EXP027 ran on the hidden set inside A0 (sha ff335283…); replay ok; fast-path proof 4/4 with the Mirror smoke; push gate passes except the day's slot count |
 | MW4 | the same at weight 4.0 (never read before) | built (pipeline sha cca7f4c7…, differs from MW2 in the weight constant only); replay ok; fast-path proof 4/4 with the Mirror smoke; push gate passes except the day's slot count |
+| MW8 | the same at weight 8.0 (the Mirror decides the order of these molecules almost alone) | built (commit 9d972cd); replay ok; fast-path proof 4/4 with the Mirror smoke |
+| NEG3 | a listed structure whose own training spectra (same ion mode and precursor) all match the query below cosine .3 goes behind the rest of the list; runs before the library overlay; the notebook fails if the step does not run | built (commit 872cc6b); replay ok: 30 of 48 lists reordered, 2 rank-1 changes, 39 s; full-scale dry run on 400 real visible lists: 1,564 of 4,315 candidates with a reference demoted, 330 lists reordered, 0 rank-1 changes, 37 s (`scripts/neg_cell_dryrun.py`, job 392976); fast-path proof 4/4 |
+| NEG5 | NEG3 with the threshold at cosine .5 | built; replay ok: 30 lists reordered, 4 rank-1 changes; dry run: 2,859 candidates demoted, 379 lists reordered, 2 rank-1 changes, 35 s; fast-path proof 4/4 |
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
 `menoobedrosian/exp020-mirror-v2` (41 files on Kaggle, 59 MB) is mounted and verified by one cell before the guard; the commit runs EXP027's Mirror smoke on the GPU,
