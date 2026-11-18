@@ -220,9 +220,9 @@ def main() -> int:
         opt.load_state_dict(st["opt"])
         scaler.load_state_dict(st["scaler"])
         rng.bit_generator.state = st["np_rng"]
-        torch.set_rng_state(st["torch_rng"])
+        torch.set_rng_state(st["torch_rng"].cpu())          # map_location moves the saved generator states to the device; torch wants them on the CPU
         if device.type == "cuda" and st.get("cuda_rng") is not None:
-            torch.cuda.set_rng_state_all(st["cuda_rng"])
+            torch.cuda.set_rng_state_all([t.cpu() for t in st["cuda_rng"]])
         step, best, best_step, history = st["step"], st["best"], st["best_step"], st["history"]
         log(f"resumed at step {step} (best {best:.4f} at {best_step})")
     log(f"parameters {sum(p.numel() for p in model.parameters())/1e6:.2f} M")
