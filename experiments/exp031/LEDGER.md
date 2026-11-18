@@ -136,11 +136,31 @@ resume, evaluation, the bundle check, pool equality with the kit).
 |---|---|---|---|
 | l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
 | l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 10:59 UTC 11-18 |
-| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 first) | queued; the scheduler's estimate for the first piece is 16:40 UTC 11-19 |
+| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 failed at once, see below; 393509 now, gpu02 excluded) | queued since 14:45 UTC 11-18, no start estimate yet; 0 steps done |
 | b1e | b1 with the instrument emphasis | the same H100 chain, after b1 | not started |
 
 CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
+Measured in the real runs: 1.9 steps/s for both small runs (the first 500 steps of l1c read 1.3), so 120,000 steps take about 17.5 hours: both are due about 05:00 UTC 11-19.
 H100 queue on 11-18: about 50 of 56 busy, 183 jobs waiting on priority. One GPU at a time (what the user agreed to). Watcher: `scorer/watch_runs.sh l1e l1c b1`.
+
+**First diagnostics (11-18 14:40 UTC, step 24,000 of 120,000, learning rate still 1.83e-4).** MRR@25 of the gold molecule among 256 candidates (the kit's diagnostic) on
+our 2,738 validation molecules, and on the 1,831 of them that have enveda-180 spectra, using those spectra only:
+
+| Run | step 4,000 | 8,000 | 12,000 | 16,000 | 20,000 | 24,000 all (top-1) | 24,000 enveda-180 (top-1) |
+|---|---|---|---|---|---|---|---|
+| l1c | .379 | .481 | .535 | .572 | .605 | .635 (.502) | .689 (.559) |
+| l1e | .369 | .459 | .520 | .548 | .577 | .610 (.484) | .708 (.582) |
+
+The emphasis does what it is built for (+.019 on the instrument's spectra, -.025 on all spectra at the same step). Both curves still rise. The public v80 run reported .660
+at 26,000 steps on its own validation set (1,000 molecules of a 10 % holdout), which is another set of molecules, so the numbers are not comparable one to one.
+None of this is a hidden score.
+
+**GPU incident 11-18 14:31 UTC.** Job 393166 (b1) started on gpu02 a day before the scheduler's estimate and failed after 7 s: `nvidia-smi` listed the H100, torch reported
+"CUDA driver initialization failed", and the trainer refused to run without a GPU (`require_gpu`), so nothing was trained on the wrong device. The cause is the node, not our
+code: between 14:06 and 14:35 UTC about 40 single-GPU jobs of two other users failed on gpu02 within 2 to 15 s, while jobs on its GPUs 0-3 and 5 keep running (so one or more
+of GPUs 4, 6, 7 is dead, and every job that lands there dies and frees it again). `gpu_train.slurm` now checks CUDA before the trainer; on failure it adds the node to an
+excluded list and submits the same piece again (at most 3 times) without using up a piece. b1 was resubmitted as job 393509 with `--exclude=gpu02` (commit 310359c). The
+fault was not reported to anyone (messages to others need the user's go-ahead).
 
 **Reading rule** = the experiment's: every trained model gets one hidden reading in place of v80 (`0.5*z(public) + 0.5*z(new)`); >= .500 stack, .493-.499 keep,
 <= .492 drop. NEUO (the private model alone) reads on 11-19 whether the weak public half of the average costs anything.
