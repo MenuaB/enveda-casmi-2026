@@ -101,13 +101,49 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 | NEG5 | NEG3 with the threshold at cosine .5 | built; replay ok: 30 lists reordered, 4 rank-1 changes; dry run: 2,859 candidates demoted, 379 lists reordered, 2 rank-1 changes, 35 s; fast-path proof 4/4 |
 | NEG7 | NEG3 with the threshold at cosine .7 (nearly every training structure that is not a match is demoted; the true structure's best cosine is below .7 in 4.4 % of the cross-laboratory cases) | built (commit e56926e); replay ok: 31 lists reordered, 7 rank-1 changes; dry run: 3,504 candidates demoted, 389 lists reordered, 2 rank-1 changes, 41 s; fast-path proof 4/4 |
 
-**List for 11-19: NEG3, NEG5, NEG7, MW4, MW8.** Three doses of the new signal and the two Mirror weights that were never read. MW2 stays built as a reserve: its reading on the older base is known (+.001).
+| NEUO | neural scorer: the long-trained model alone gives the neural score (the source averages it 50/50 with the public 16-epoch model, whose own validation score is .48 against .66); no new training | built (commit cc765b2); scorer replay ok (`replay_sc.py`: both neural passes for real on CPU): the neural top candidate differs from N1b's for 19 of 48 molecules; fast-path proof 4/4; push gate passes except the day's slot count |
+
+**List for 11-19 (changed 11-18 11:10 UTC): NEG3, NEG5, NEG7, NEUO at 00:00:30 UTC; the fifth slot is held for the first model we trained ourselves** (see "Scorer line"); if none is ready, MW4 goes at 19:30 UTC (scheduled). MW8 and MW2 stay built as reserves. The earlier list was NEG3, NEG5, NEG7, MW4, MW8.
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
 `menoobedrosian/exp020-mirror-v2` (41 files on Kaggle, 59 MB) is mounted and verified by one cell before the guard; the commit runs EXP027's Mirror smoke on the GPU,
 so a commit costs about 610 s of quota instead of 270 s. The 48-molecule replay and the proof do not run the Mirror stage itself (the pipeline is stubbed / stopped
 early); at weight 2 that stage is covered by EXP027's hidden run. With the Mirror mount present the replay's output is byte-identical to N1b's own replay, so the extra mount changes no other cell. The stage fails closed (it raises when it scores no molecule). Local roots with the Mirror mount:
 `CASMI_Experiment_031/inputs/mir_mini`, `inputs/mir_visible`, `proof_inputs/mir`.
+
+## Scorer line (started 11-18: the user asked for a model of our own, "Yes, train it")
+
+**What it is.** The chain's second neural scorer ("v80") is Saner Turhaner's public kit `sanpier/casmi-spectrum-model-v1` (stated Apache-2.0 on popwenman's notebook
+`casmi26-scorer-train-v80`; about 390 lines): a 3-layer transformer of width 192 over at most 96 peaks, a fingerprint tower, a contrastive loss with same-formula /
+nearest-mass negatives. The public v80 run trained it for 28,000 steps at a constant rate on a Kaggle T4, about 17 s per 500 steps, so about 30 minutes in all;
+its own validation score went .484 (16 epochs) to .660 (56 epochs). It reads train.parquet as one table and makes no use of `ingest_lib`.
+
+**Where it enters the chain** (read in the notebook on 11-18): cell 18 scores every listed candidate with the public 16-epoch model and with v80 and takes
+`0.5*z + 0.5*z`; the final layer (cell 25) adds `0.75 / (3 + neural rank)` beside `1 / (3 + base rank)`. `_swap_to_ours` builds the private model from the PUBLIC
+`config.json`, so a model of another size needs the EXP031 edit (`variants.scorer_model_edits`: the bundle is chosen by folder name, both hashes are checked, the
+bundle's own config is used). The fast-path commit skips cells 18 / 19; the EXP030 replay stubs the two neural passes, so scorer variants use `scripts/replay_sc.py`
+(both passes and the notebook's own averaging block for real, on CPU; the consensus stays stubbed, so the replay proves the code path and measures the change of the
+neural order, not the effect on the final lists). Reference: `runs/replay48sc_n1b` (N1b itself; differs from the source average for 0 of 48, as it must).
+
+**Our training** (`experiments/exp031/scorer/`): `kit/` = the kit's model.py / features.py / train.py / inference.py unchanged; `prep.py` = the kit's prepare with
+`normalized_smiles`, a process pool and `ingest_lib` per row (cache job 393092, 26 min: 2,430,327 spectra, 273,833 molecules, 10,242 duplicates, 99,039 short
+spectra = the public v80 audit exactly; enveda-180 = 1,153,785 spectra of 182,941 molecules, 66.8 % of the training molecules); `train_x.py` = same model and loss,
+warm-up + cosine decay, a fixed number of steps, 1 % validation identities and no refit, resumable (`state.pt`), optional instrument emphasis, a second diagnostic
+on enveda-180 query spectra; `pack.py` = the Kaggle dataset folder and the local input roots. CPU preflights passed (393131, 393132, 393155, 393156: two pieces,
+resume, evaluation, the bundle check, pool equality with the kit).
+
+| Run | What | Where | State |
+|---|---|---|---|
+| l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:02 UTC 11-18 |
+| l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 11:01 UTC 11-18 |
+| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 first) | queued; the scheduler's estimate for the first piece is 16:40 UTC 11-19 |
+| b1e | b1 with the instrument emphasis | the same H100 chain, after b1 | not started |
+
+CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
+H100 queue on 11-18: about 50 of 56 busy, 183 jobs waiting on priority. One GPU at a time (what the user agreed to). Watcher: `scorer/watch_runs.sh l1e l1c b1`.
+
+**Reading rule** = the experiment's: every trained model gets one hidden reading in place of v80 (`0.5*z(public) + 0.5*z(new)`); >= .500 stack, .493-.499 keep,
+<= .492 drop. NEUO (the private model alone) reads on 11-19 whether the weak public half of the average costs anything.
 
 ## Queue (not built)
 
