@@ -136,7 +136,7 @@ resume, evaluation, the bundle check, pool equality with the kit).
 |---|---|---|---|
 | l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
 | l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 10:59 UTC 11-18 |
-| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 failed at once, see below; 393509 now, gpu02 excluded) | queued since 14:38 UTC 11-18; the scheduler's estimate for the first piece is again 16:40 UTC 11-19; 0 steps done |
+| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (393166 failed on gpu02; 393509 on gpu01 14:44-15:37 UTC; 393859 failed on resume; 393967 queued 15:50 UTC) | step 84,265 of 200,000 after one 53-minute piece (32 steps/s); see below |
 | b1e | b1 with the instrument emphasis | the same H100 chain, after b1 | not started |
 
 CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
@@ -161,6 +161,24 @@ code: between 14:06 and 14:35 UTC about 40 single-GPU jobs of two other users fa
 of GPUs 4, 6, 7 is dead, and every job that lands there dies and frees it again). `gpu_train.slurm` now checks CUDA before the trainer; on failure it adds the node to an
 excluded list and submits the same piece again (at most 3 times) without using up a piece. b1 was resubmitted as job 393509 with `--exclude=gpu02` (commit 310359c). The
 fault was not reported to anyone (messages to others need the user's go-ahead).
+
+**b1's first hour (11-18 14:44-15:37 UTC, gpu01).** The resubmitted job got an H100 six minutes after submission (the scheduler had said 16:40 UTC on 11-19) and ran
+84,265 steps in 53 minutes: 32 steps/s (median; 28 to 35), so the whole 200,000-step run is about 1.8 H100-hours, not the 3 to 4 estimated. Diagnostic MRR@25 (top-1),
+same validation molecules as the small runs:
+
+| step | 8,000 | 16,000 | 24,000 | 32,000 | 48,000 | 64,000 | 84,000 |
+|---|---|---|---|---|---|---|---|
+| b1, all spectra | .566 | .664 | .720 | .736 | .757 | .770 | .776 (.671) |
+| b1, enveda-180 spectra | .616 | .715 | .765 | .791 | .807 | .826 | .832 (.738) |
+
+At step 24,000 the small models read .635 (l1c) and .610 (l1e) on all spectra, at step 32,000 .659 and .633 (l1e .733 on enveda-180): the larger model is far ahead at
+equal steps, and the learning rate is still at about 60 % of its peak. Not a hidden score. Slurm's "MaxRSS" for the piece reads 32.0 GB = the job's limit; the process
+itself holds about 6 GB, the rest is the page cache of 168 checkpoint writes (156 MB each), which the kernel drops on demand: no memory growth in the trainer.
+
+**Resume bug on the GPU (11-18 15:38 UTC).** The second piece (393859) failed after 64 s at `torch.set_rng_state`: the state file was loaded with `map_location=device`,
+which also moved the saved generator states to the GPU, and torch takes them only from the CPU. The CPU preflights could not see this (there the device is the CPU).
+Fixed in `train_x.py` (commit f995aaa: both generator states go back to the CPU); the saved state of step 84,265 loads with the fix (checked on CPU). Resubmitted as
+393967 with 11 pieces left; nothing was lost but the 12 minutes until the watcher reported.
 
 **Reading rule** = the experiment's: every trained model gets one hidden reading in place of v80 (`0.5*z(public) + 0.5*z(new)`); >= .500 stack, .493-.499 keep,
 <= .492 drop. NEUO (the private model alone) reads on 11-19 whether the weak public half of the average costs anything.

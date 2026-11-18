@@ -561,6 +561,19 @@ VARIANTS: dict[str, dict] = {
                      "validation score is .48 against .66); no new training",
              "scorer": {"weights": [0.0, 1.0], "run": None}, "edits": scorer_weight_edits(0.0, 1.0)},
 }
+# one pair of entries per packaged scorer run (scorer/pack.py --run R writes scorer/package/R/SOURCE.json):
+#   sc<R>   our model R in the private model's place, averaged 50/50 with the public 16-epoch model as in the source
+#   sc<R>o  our model R alone gives the neural score (NEUO's weights)
+for _p in sorted((SCORER_ROOT / "package").glob("*/SOURCE.json")):
+    _r = _p.parent.name
+    _c = json.loads(_p.read_text())["config"]
+    _what = (f"our own training of the spectrum-candidate scorer, run `{_r}` (width {_c['width']}, {_c['layers']} layers, {_c['total_steps']} steps, "
+             "trained by us on train.parquet only)")
+    _common = {"extra_datasets": [f"{A.OWNER}/exp031-scorer-{_r}"], "replay_input_root": str(D31 / f"inputs/sc_{_r}_mini")}
+    VARIANTS[f"sc{_r}"] = {"note": f"neural scorer: {_what} in the place of the public long-trained model; the 50/50 average with the public 16-epoch model stays",
+                           "scorer": {"weights": [0.5, 0.5], "run": _r}, "edits": scorer_model_edits(_r), **_common}
+    VARIANTS[f"sc{_r}o"] = {"note": f"neural scorer: {_what} alone gives the neural score (the public 16-epoch model gets weight 0)",
+                            "scorer": {"weights": [0.0, 1.0], "run": _r}, "edits": scorer_model_edits(_r) + scorer_weight_edits(0.0, 1.0), **_common}
 
 
 def find_cell(cells: list, marker: str) -> int:
