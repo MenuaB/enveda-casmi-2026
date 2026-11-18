@@ -306,6 +306,105 @@ print('EXP031 Mirror dataset verified:', len(_x31_want), 'files, weight', EXP027
 '''
 
 
+# NEG: evidence AGAINST a candidate. Inserted at the same anchor as LNET (inside the overlay function, before its promotion loop), plus a fail-closed check at the
+# end of the overlay cell: a silent no-op would read as "no effect" on the board.
+NEG_OLD = "        LIB_TAU = 0.90      # Protect queries already strong in pipeline library\n"
+NEG_NEW = NEG_OLD + """
+        # ===== EXP031 NEG: a candidate whose OWN training spectra do not match the query. For every listed structure the competition training table's spectra
+        # of the same structure (InChIKey14), same ion mode and same precursor (the overlay's 10 ppm window) are compared with the molecule's spectra by the
+        # overlay's cosine. A candidate that has such spectra and whose best cosine is below NEG_T is moved behind the candidates without that contradiction
+        # (order otherwise kept). The isomer reranker above freezes training structures in their slots; this is the missing other half of that rule.
+        # Measured on timsTOF training molecules against reference spectra of other laboratories (scripts/neg_evidence_stats.py): the true structure's best
+        # cosine is below .3 in 0.6 % of cases and below .5 in 1.1 %; a wrong structure's in 86 % and 97 %. Runs before the exact-match promotion.
+        EXP029_OVERLAY_COUNTS['neg'] = {'status': 'not run'}
+        _ng_keep = sub['smiles'].copy()
+        try:
+            import pyarrow.parquet as _ng_pq
+            from rdkit import Chem as _ng_Chem, RDLogger as _ng_RDL
+            _ng_RDL.DisableLog('rdApp.*')
+            _ng_t0 = time.monotonic()
+            NEG_T, NEG_MINPK, NEG_BUDGET_S = __NEG_T__, 3, 1500.0
+            _ng_kc = {}
+            def _ng_key(_ng_x):
+                _ng_k = _ng_kc.get(_ng_x)
+                if _ng_k is None:
+                    try:
+                        _ng_mol = _ng_Chem.MolFromSmiles(_ng_x)
+                        _ng_k = _ng_Chem.MolToInchiKey(_ng_mol)[:14] if _ng_mol is not None else ''
+                    except Exception:
+                        _ng_k = ''
+                    _ng_kc[_ng_x] = _ng_k
+                return _ng_k
+            if _ng_key('CCO') != 'LFQSCWFLJHTTHZ': raise RuntimeError('NEG: InChIKey self-test failed')
+            _ng_lists = {_ng_a: [_ng_b for _ng_b in _ng_c.split(';') if _ng_b] for _ng_a, _ng_c in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str))}
+            _ng_want = {_ng_k for _ng_l in _ng_lists.values() for _ng_k in map(_ng_key, _ng_l) if _ng_k}
+            _ng_pf = _ng_pq.ParquetFile(os.path.join(os.path.dirname(test_paths[0]), 'train.parquet'))
+            _ng_R, _ng_rows = {}, 0
+            for _ng_g in range(_ng_pf.metadata.num_row_groups):
+                _ng_h = _ng_pf.read_row_group(_ng_g, columns=['inchikey14', 'ionization_mode', 'precursor_mz']).to_pandas()
+                _ng_i = np.flatnonzero(_ng_h['inchikey14'].isin(_ng_want).values)
+                if len(_ng_i):
+                    _ng_s = _ng_pf.read_row_group(_ng_g, columns=['ms2_mzs', 'ms2_normalized_intensities']).take(_ng_i).to_pandas()
+                    _ng_hk, _ng_hm, _ng_hp = _ng_h['inchikey14'].values[_ng_i], _ng_h['ionization_mode'].values[_ng_i], _ng_h['precursor_mz'].values[_ng_i]
+                    for _ng_j in range(len(_ng_i)):
+                        _ng_mz = np.asarray(_ng_s['ms2_mzs'].iat[_ng_j], dtype=np.float64); _ng_in = np.asarray(_ng_s['ms2_normalized_intensities'].iat[_ng_j], dtype=np.float64)
+                        _ng_ok = (_ng_mz > 0) & (_ng_in > 0); _ng_mz, _ng_in = _ng_mz[_ng_ok], _ng_in[_ng_ok]
+                        if len(_ng_mz) < NEG_MINPK: continue
+                        _ng_o = np.argsort(_ng_mz)
+                        _ng_R.setdefault(str(_ng_hk[_ng_j]), []).append((1 if 'pos' in str(_ng_hm[_ng_j]).lower() else -1, float(_ng_hp[_ng_j]), _ng_mz[_ng_o], _ng_in[_ng_o]))
+                        _ng_rows += 1
+                    del _ng_s
+                del _ng_h
+                if time.monotonic() - _ng_t0 > NEG_BUDGET_S: raise RuntimeError('NEG: time budget exceeded while reading the training table')
+            if not _ng_rows: raise RuntimeError('NEG: no training spectrum of any listed structure')
+            _ng_read_s = round(time.monotonic() - _ng_t0, 1)
+            _ng_out, _ng_ch, _ng_t1, _ng_nbad, _ng_nref, _ng_mols, _ng_cmp = [], 0, 0, 0, 0, 0, 0
+            for _ng_mid, _ng_s0 in zip(sub['molecule_id'].astype(str), sub['smiles'].astype(str)):
+                _ng_l = _ng_lists.get(_ng_mid, [])
+                _ng_q = [_ng_x for _ng_x in queries.get(_ng_mid, []) if len(_ng_x['mz']) >= NEG_MINPK]
+                if len(_ng_l) < 2 or not _ng_q:
+                    _ng_out.append(_ng_s0); continue
+                _ng_flag = []
+                for _ng_c in _ng_l:
+                    _ng_best = None
+                    for _ng_md, _ng_p, _ng_rm, _ng_ri in _ng_R.get(_ng_key(_ng_c), ()):
+                        for _ng_x in _ng_q:
+                            if _ng_md != _ng_x['mode'] or abs(_ng_p - _ng_x['prec']) > _ng_x['prec'] * 10e-6 + 0.002: continue
+                            _ng_cos, _ng_n = calc_cosine(_ng_x['mz'], _ng_x['it'], _ng_rm, _ng_ri); _ng_cmp += 1
+                            if _ng_best is None or _ng_cos > _ng_best: _ng_best = _ng_cos
+                    _ng_nref += int(_ng_best is not None)
+                    _ng_flag.append(_ng_best is not None and _ng_best < NEG_T)
+                if time.monotonic() - _ng_t0 > NEG_BUDGET_S: raise RuntimeError('NEG: time budget exceeded while comparing spectra')
+                _ng_nbad += sum(_ng_flag); _ng_mols += int(any(_ng_flag))
+                _ng_new = [_ng_c for _ng_c, _ng_f in zip(_ng_l, _ng_flag) if not _ng_f] + [_ng_c for _ng_c, _ng_f in zip(_ng_l, _ng_flag) if _ng_f]
+                if _ng_new != _ng_l: _ng_ch += 1; _ng_t1 += int(_ng_new[0] != _ng_l[0])
+                assert sorted(_ng_new) == sorted(_ng_l)
+                _ng_out.append(';'.join(_ng_new) if _ng_new != _ng_l else _ng_s0)
+            assert len(_ng_out) == len(sub)
+            sub['smiles'] = _ng_out
+            EXP029_OVERLAY_COUNTS['neg'] = {'status': 'ran', 'T': NEG_T, 'listed_structures': len(_ng_want), 'training_spectra_read': _ng_rows, 'structures_with_training_spectra': len(_ng_R),
+                                            'candidates_with_a_reference': _ng_nref, 'contradicted_candidates': _ng_nbad, 'molecules_with_a_contradiction': _ng_mols,
+                                            'changed_lists': _ng_ch, 'top1_changed': _ng_t1, 'comparisons': _ng_cmp, 'read_seconds': _ng_read_s, 'seconds': round(time.monotonic() - _ng_t0, 1)}
+            print(f"[apex-extlib] EXP031 NEG: {EXP029_OVERLAY_COUNTS['neg']}", flush=True)
+        except Exception as _ng_e:
+            import traceback as _ng_tb
+            sub['smiles'] = _ng_keep
+            EXP029_OVERLAY_COUNTS['neg'] = {'status': 'exception', 'exception': _ng_tb.format_exc()[-1500:]}
+            print(f'[apex-extlib] EXP031 NEG FAILED -> lists unchanged: {_ng_e!r}', flush=True)
+        _ng_R = None
+"""
+NEG_END_OLD = "        print('[apex-extlib] overlay failed; existing submission preserved.')"
+NEG_END_NEW = NEG_END_OLD + """
+    if EXP029_OVERLAY_COUNTS.get('neg', {}).get('status') != 'ran':   # EXP031 NEG: fail closed (a silent no-op would read as "no effect" on the board)
+        raise RuntimeError(f"EXP031 NEG did not run: {EXP029_OVERLAY_COUNTS.get('neg')}")"""
+
+
+def neg_edits(t: float) -> list:
+    new = NEG_NEW.replace("__NEG_T__", repr(t))
+    assert new != NEG_NEW
+    return [(OVL, NEG_OLD, new), (OVL, NEG_END_OLD, NEG_END_NEW)]
+
+
 def mirror_port(cells: list, lam: float) -> dict:
     """EXP027's MIRROR-W2 port applied to N1b's cells in place: the embedded pipeline gets EXP024's Mirror stage cell before the E006 overlay cell and the three overlay
     edits (`experiments/exp027/scripts/build_mw2.py`, unchanged code); the guard gets EXP027's commit-time Mirror smoke; one verification cell is inserted before the guard.
@@ -399,6 +498,11 @@ VARIANTS: dict[str, dict] = {
     "mw8": {"note": "the Mirror in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 8.0 (third dose after MW2 / MW4; the Mirror "
                     "score decides the order of these molecules almost alone)",
             "edits": [], "mirror_lam": 8.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/mir_mini")},
+    "neg3": {"note": "evidence against a candidate: a listed structure whose own training spectra (same ion mode and precursor) all match the query below cosine .3 "
+                     "is moved behind the rest of the list; before the library overlay",
+             "edits": neg_edits(0.3)},
+    "neg5": {"note": "NEG3 with the contradiction threshold at cosine .5 (more candidates demoted)",
+             "edits": neg_edits(0.5)},
 }
 
 
