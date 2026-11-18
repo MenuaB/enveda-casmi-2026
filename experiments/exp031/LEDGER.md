@@ -28,6 +28,11 @@ noise, so the climbed build is never the only pick.
 | 11-17 | NT5 | network cell: edge threshold .6 → .5 | 58462845 | .486 | −.006 (dropped) |
 | 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | 58462853 | .407 | −.085 (dropped) |
 | 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | 58463810 | .480 | −.012 (dropped) |
+| 11-18 | OVG | library overlay: a third reference source, the rest of GNPS (443,930 spectra, 50,796 structures new to the overlay), same .80 rule | 58486416 | pending | |
+| 11-18 | LNET | library analogues (all three libraries) vote on the list, weight .35 | 58486441 | pending | |
+| 11-18 | OVG90 | OVG, but the new source promotes only at cosine ≥ .90 | 58486775 | pending | |
+| 11-18 | LNET10 | LNET at weight 1.0 | 58486789 | pending | |
+| 11-18 | OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | 58486996 | pending | |
 
 ## Notes
 
@@ -43,6 +48,7 @@ noise, so the climbed build is never the only pick.
 - 11-17 16:15 UTC, list changed to OVG, LNET, OVG90, LNET10, **OV85**. NL5 is out: its reading is already public (see its row).
 - 11-17, every own idea against its own base at the time (all 96 submissions, from the submission list): Mirror bipolar +.001 (EXP017, on F1 .433); PubChem join −.016 (EXP018, on G1 .439); deeper PubChem channel 0 (EXP019); third fusion engines −.022 / −.024 / −.023 (EXP020, on R .439); generated candidates in slots 16–25 +.001 (EXP023); **Mirror re-rank for molecules without [M+H]+ +.001 / +.003 / +.004 / +.008 by weight (EXP024, on B0 .463)**; third engine for the same molecules −.006 / −.009 / −.013 / −.016 (EXP025, on A0 .477); Mirror weight 2 +.001 (EXP027, on A0); the five of 11-17 0 … −.085 (on N1b .492). Every step of the base itself (.393, .439, .463, .477, .487, .492) came from a public notebook.
 - 11-17, the local gates against the hidden readings, where both exist: passed → FP1 −.022, R+U2 0, A0N −.009 (0 of 3 gained); failed → MF1 −.024, R1 −.085 (the gate was right), Mirror on B0 +.003 … +.008 and on A0 +.001 (the gate was wrong). The gates caught the two large failures and carried no information inside ±.01, where every real decision lay; the only own idea that gained is one they failed.
+- 11-18 00:18 UTC: the five of 11-18 are pushed and submitted (00:00:30 to 00:18:37 UTC, `push_day.sh`); GPU quota 13,230 of 21,600 s after the commits (refresh 11-21).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
