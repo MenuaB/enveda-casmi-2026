@@ -13,7 +13,10 @@ Writes manifests/gate_<stage>_<name>.json (and manifests/presubmit_submit.json f
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
@@ -75,9 +78,36 @@ def main() -> None:
           and differing == rec["cells_differing_from_base_after_removing_inserted"], {"differing": differing})
     guard = [i for i, c in enumerate(base) if c["cell_type"] == "code" and "visible-fixture quota-saving guard" in src(c)]
     changed_code = [i for i in differing if rest[i]["cell_type"] == "code"]
-    check("guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
-          len(guard) == 1 and all(i > guard[0] for i in changed_code) and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code)
-          and all(src(cells[i]).startswith(FLAG_LINE) for i in ins), {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins)})
+    mir = rec.get("mirror")
+    if not mir:
+        check("guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+              len(guard) == 1 and all(i > guard[0] for i in changed_code) and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code)
+              and all(src(cells[i]).startswith(FLAG_LINE) for i in ins), {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins)})
+    else:
+        # Mirror variants (variants.mirror_port): the embedded pipeline cell and the guard differ from N1b's in declared ways, and one verification cell sits before the guard
+        blob_i = [i for i, c in enumerate(base) if c["cell_type"] == "code" and "FROZEN_B64 = '" in src(c)]
+
+        def blob_of(c):
+            t = src(c)
+            b = re.search(r"^FROZEN_B64 = '([A-Za-z0-9+/=]+)'$", t, re.M)
+            pin = re.findall(r"FROZEN_SHA256 = '([0-9a-f]{64})'", t)
+            return (b.group(1) if b else ""), (pin[0] if len(pin) == 1 else None)
+
+        ok, detail = len(guard) == 1 and len(blob_i) == 1, {"guard": guard, "blob": blob_i, "changed_code": changed_code, "inserted": sorted(ins)}
+        if ok:
+            g, b = guard[0], blob_i[0]
+            nb64, npin = blob_of(rest[b])
+            ob64, opin = blob_of(base[b])
+            detail.update({"pipeline_sha256": hashlib.sha256(base64.b64decode(nb64)).hexdigest() if nb64 else None, "pinned": npin})
+            ok = (sorted(i for i in changed_code if i <= g) == sorted([b, g]) and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > g)
+                  and sorted(ins) == [g] and hashlib.sha256(src(cells[g]).encode()).hexdigest() == mir["verify_cell_sha256"]
+                  and f'EXP027_MIRROR_MANIFEST_SHA256 = "{mir["manifest_sha256"]}"' in src(cells[g])
+                  and npin == mir["frozen_sha256"] == detail["pipeline_sha256"] and opin == mir["frozen_sha256_base"]
+                  and src(rest[b]).replace(nb64, ob64).replace(npin, opin) == src(base[b])
+                  and src(rest[g]).count(mir["smoke_addition"]) == 1 and src(rest[g]).replace(mir["smoke_addition"], "") == src(base[g])
+                  and (mir["lam"] != 2.0 or mir["frozen_sha256"] == mir["exp027_mw2_frozen_sha256"]))
+        check("Mirror variant: before the guard only the embedded pipeline (pinned sha = record; at weight 2 = EXP027's pipeline), the guard's Mirror smoke and one "
+              "verification cell differ from N1b; every other changed code cell stays under the fast-path switch", ok, detail)
     km = json.loads((pkg / "kaggle/kernel-metadata.json").read_text())
     check("kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image", km["is_private"] is True
           and km["enable_internet"] is False and km["enable_gpu"] is True and km["competition_sources"] == [COMPETITION] and km["id"] == slug
@@ -145,6 +175,10 @@ def main() -> None:
               and cr.get("status") == "ok" and (cr.get("forward_smoke") or {}).get("status") == "ok" and (cr.get("assets") or {}).get("files") == rec["expected_assets"]
               and out_csv is not None and out_csv.is_file() and PF.sha(out_csv) == rec["fixture_file_sha256"],
               {k: cr.get(k) for k in ("path", "status", "assets")} | {"smoke": (cr.get("forward_smoke") or {}).get("status"), "csv": str(out_csv)})
+        if rec.get("mirror"):
+            ms = cr.get("mirror_smoke") or {}
+            check("commit-run receipt: Mirror smoke ok on the GPU, both polarities scored", ms.get("status") == "ok" and str(ms.get("device", "")).startswith("cuda")
+                  and all(int(((ms.get("by_polarity") or {}).get(k) or {}).get("n_cands_scored", 0)) > 0 for k in ("positive", "negative")), ms)
     receipt = {"stage": a.stage, "all_ok": all(c["ok"] for c in CHECKS), "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "created_epoch": time.time(),
                "package": a.name, "notebook_sha256": rec["notebook_sha256"], "code_commit": rec["code_commit"], "head": git("rev-parse", "--short", "HEAD"), "slug": slug,
                "version": a.version, "checks": CHECKS}

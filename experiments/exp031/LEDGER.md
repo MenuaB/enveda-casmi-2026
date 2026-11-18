@@ -80,6 +80,19 @@ The other slots are filled from the day-1 readings.
 No-op check for network variants (`scripts/net_visible_stats.py`, no labels read): among the 400 visible molecules N1b's network has 109 edges over 114 molecules;
 NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
+## Day 3 candidates (11-19), prepared on 11-18 before the day-2 scores
+
+| Name | One change on N1b | State |
+|---|---|---|
+| MW2 | the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 2.0 (EXP024's B1 arm, EXP027's port) | built; the patched pipeline is byte-identical to the one EXP027 ran on the hidden set inside A0 (sha ff335283…); replay 392915 and proof 392916 queued |
+| MW4 | the same at weight 4.0 (never read before) | built (pipeline sha cca7f4c7…, differs from MW2 in the weight constant only); replay 392917 and proof 392918 queued |
+
+Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
+`menoobedrosian/exp020-mirror-v2` (41 files on Kaggle, 59 MB) is mounted and verified by one cell before the guard; the commit runs EXP027's Mirror smoke on the GPU,
+so a commit costs about 610 s of quota instead of 270 s. The 48-molecule replay and the proof do not run the Mirror stage itself (the pipeline is stubbed / stopped
+early); at weight 2 that stage is covered by EXP027's hidden run. The stage fails closed (it raises when it scores no molecule). Local roots with the Mirror mount:
+`CASMI_Experiment_031/inputs/mir_mini`, `inputs/mir_visible`, `proof_inputs/mir`.
+
 ## Queue (not built)
 
 - Library lookup across adducts (ammonium and water-loss queries against protonated references). The visible test set has 9 of 400 molecules without a core adduct,

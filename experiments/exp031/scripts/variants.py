@@ -6,12 +6,18 @@ slot (48-molecule replay, fast-path proof) run on every variant with N1b's input
 
     variants.py --list
     variants.py --name ov70      -> CASMI_Experiment_031/package/ov70/{kaggle/exp031_ov70.ipynb, kaggle/kernel-metadata.json, package_record.json}
+
+The Mirror variants (mw2, mw4) are the one exception to "cells after the guard only": they carry EXP027's MIRROR-W2 port (EXP024's B1 arm) into N1b's embedded
+pipeline, which is A0's byte for byte, so the pipeline cell, the guard (commit-time Mirror smoke) and one verification cell before the guard differ (`mirror_port`).
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
+import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -259,6 +265,90 @@ assert LNET10_NEW != LNET_NEW
 OVG90_USE_NEW = OVG_USE_NEW.replace("and _ovg_best[0] >= TAU:", "and _ovg_best[0] >= 0.90:   # EXP031 OVG90: Source C needs cosine .90\n                   ", 1)
 assert OVG90_USE_NEW != OVG_USE_NEW
 
+# ---- the Mirror weight on N1b (EXP024 B1 arm; EXP027 MIRROR-W2 read .478 on A0 .477) ----
+D = D30.parent
+MIRROR_DIR = D / "CASMI_Experiment_020/mirror_pkg/exp020-mirror-v2"
+MIRROR_SLUG = "menoobedrosian/exp020-mirror-v2"
+MW2_RECORD = D / "CASMI_Experiment_027/package/mw2_final/package_record.json"     # the port that ran on the hidden set inside A0 (submission 57921943)
+BLOB = "FROZEN_B64 = '"
+GUARD = "visible-fixture quota-saving guard"
+SMOKE_ANCHOR = "    print('EXP025 forward smoke ok', _receipt['forward_smoke'])\n"
+MIRROR_VERIFY = '''# ---- EXP031 MW (EXP027 Part F on N1b): verify the private Mirror v2 dataset (fail closed); runs on BOTH paths. Every file of the mount is checked (size + sha256)
+# against the dataset's own MANIFEST.json, whose hash is pinned here; the source checkpoint is pinned; the Mirror runner's gl_fuse.py must be the pipeline bundle's copy
+# (which the integrity layer above verified). The verified root is handed to the pipeline through the environment. ----
+EXP027_MIRROR_MANIFEST_SHA256 = "__MANIFEST__"
+EXP027_MIRROR_CKPT_SHA256 = "__CKPT__"
+EXP027_MIRROR_LAM = __LAM__
+MIRROR_ROOT = _exp025_dataset_root('exp020-mirror-v2')
+_x31_manifest = MIRROR_ROOT / 'MANIFEST.json'
+if hashlib.sha256(_x31_manifest.read_bytes()).hexdigest() != EXP027_MIRROR_MANIFEST_SHA256:
+    raise RuntimeError('EXP031 Mirror manifest hash mismatch')
+_x31_man = json.loads(_x31_manifest.read_text())
+if _x31_man['checkpoint']['original_sha256'] != EXP027_MIRROR_CKPT_SHA256:
+    raise RuntimeError('EXP031 Mirror source checkpoint SHA is not the EXP016 best.ckpt')
+_x31_skip = ('dataset-metadata.json', 'MANIFEST.json')
+_x31_have = {str(p.relative_to(MIRROR_ROOT)) for p in MIRROR_ROOT.rglob('*') if p.is_file() and p.name not in _x31_skip}
+_x31_want = {r for r in _x31_man['files'] if r not in _x31_skip}
+if _x31_have != _x31_want:
+    raise RuntimeError(f'EXP031 Mirror file set differs: extra={sorted(_x31_have - _x31_want)[:5]} missing={sorted(_x31_want - _x31_have)[:5]}')
+for _x31_rel in sorted(_x31_want):
+    _x31_p = MIRROR_ROOT / _x31_rel
+    if _x31_p.stat().st_size != _x31_man['files'][_x31_rel]['bytes'] or hashlib.sha256(_x31_p.read_bytes()).hexdigest() != _x31_man['files'][_x31_rel]['sha256']:
+        raise RuntimeError(f'EXP031 Mirror asset differs from its manifest: {_x31_rel}')
+for _x31_rel in ('gl_runner.py', 'gl_fuse.py', 'ckpt/mirror.pt'):
+    if _x31_rel not in _x31_want:
+        raise RuntimeError(f'EXP031 Mirror asset missing: {_x31_rel}')
+_x31_fuse = [r['sha256'] for r in EXP025_ASSET_FILES if r['path'].endswith('casmi26-glacier/gl_fuse.py')]
+if len(_x31_fuse) != 1 or _x31_fuse[0] != _x31_man['files']['gl_fuse.py']['sha256']:
+    raise RuntimeError('EXP031 the Mirror runner gl_fuse.py is not byte-identical to the pipeline bundle copy')
+os.environ['EXP027_MIRROR_ROOT'] = str(MIRROR_ROOT)
+print('EXP031 Mirror dataset verified:', len(_x31_want), 'files, weight', EXP027_MIRROR_LAM)
+'''
+
+
+def mirror_port(cells: list, lam: float) -> dict:
+    """EXP027's MIRROR-W2 port applied to N1b's cells in place: the embedded pipeline gets EXP024's Mirror stage cell before the E006 overlay cell and the three overlay
+    edits (`experiments/exp027/scripts/build_mw2.py`, unchanged code); the guard gets EXP027's commit-time Mirror smoke; one verification cell is inserted before the guard.
+    N1b's embedded pipeline must be A0's (same FROZEN_SHA256), and at weight 2.0 the patched pipeline must be byte-identical to the one EXP027 ran on the hidden set."""
+    spec = importlib.util.spec_from_file_location("build_mw2", REPO / "experiments/exp027/scripts/build_mw2.py")
+    MW = importlib.util.module_from_spec(spec)
+    sys.modules["build_mw2"] = MW
+    spec.loader.exec_module(MW)
+    old = json.loads(MW2_RECORD.read_text())
+    manifest_sha = A.digest(MIRROR_DIR / "MANIFEST.json")
+    assert manifest_sha == old["mirror_manifest_sha256"] and MW.MIRROR_CKPT_SHA == old["mirror_ckpt_sha256"], "the local Mirror package is not the one EXP027 shipped"
+    man = json.loads((MIRROR_DIR / "MANIFEST.json").read_text())
+    skip = ("dataset-metadata.json", "MANIFEST.json")
+    have = {str(p.relative_to(MIRROR_DIR)) for p in MIRROR_DIR.rglob("*") if p.is_file() and p.name not in skip}
+    assert have == {r for r in man["files"] if r not in skip}, "local Mirror package differs from its manifest"
+    # the embedded pipeline
+    i_b = find_cell(cells, BLOB)
+    text = A.src(cells[i_b])
+    pin = re.findall(r"FROZEN_SHA256 = '([0-9a-f]{64})'", text)
+    assert pin == [old["blob"]["frozen_sha256_a0"]], "N1b's embedded pipeline is not A0's"
+    new_text, blob = MW.patch_frozen_blob(text, lam, {"frozen_sha256_packaged": pin[0]})
+    if lam == 2.0:
+        assert blob["frozen_sha256_mw2"] == old["blob"]["frozen_sha256_mw2"], "weight 2.0 must reproduce EXP027's patched pipeline byte for byte"
+    cells[i_b] = A.code_cell(new_text)
+    # the guard: EXP027's commit-time Mirror smoke after the forward smoke
+    i_g = find_cell(cells, GUARD)
+    assert i_g > i_b
+    smoke = MW.smoke_addition()
+    g = A.replace_once(A.src(cells[i_g]), SMOKE_ANCHOR, SMOKE_ANCHOR + smoke, "guard smoke anchor")
+    ast.parse(g)
+    cells[i_g] = A.code_cell(g)
+    # the verification cell, before the guard (both paths)
+    d1 = A.src(cells[find_cell(cells, "deployment integrity layer (D1)")])
+    assert [h for _b, h in re.findall(r"casmi26-glacier/gl_fuse\.py', (\d+), '([0-9a-f]{64})'", d1)] == [man["files"]["gl_fuse.py"]["sha256"]], "gl_fuse.py: bundle copy != Mirror copy"
+    assert "def _exp025_dataset_root(name):" in d1
+    v = MIRROR_VERIFY.replace("__MANIFEST__", manifest_sha).replace("__CKPT__", MW.MIRROR_CKPT_SHA).replace("__LAM__", repr(lam))
+    ast.parse(v)
+    cells.insert(i_g, A.code_cell(v))
+    return {"lam": lam, "manifest_sha256": manifest_sha, "ckpt_sha256": MW.MIRROR_CKPT_SHA, "frozen_sha256_base": pin[0], "frozen_sha256": blob["frozen_sha256_mw2"],
+            "exp027_mw2_frozen_sha256": old["blob"]["frozen_sha256_mw2"], "blob": blob, "blob_cell_index_in_base": i_b, "guard_cell_index_in_base": i_g,
+            "verify_cell_index": i_g, "smoke_addition": smoke, "verify_cell_sha256": hashlib.sha256(v.encode()).hexdigest()}
+
+
 VARIANTS: dict[str, dict] = {
     "r1": {"note": "the EXP030 reranker exactly as fitted (logit on the chain's evidence columns; score alone, everywhere, 25 + outsiders), before the library overlay",
            "r1_use": {"alpha": None, "gate": None, "scope": "25+out"}, "edits": []},
@@ -301,6 +391,11 @@ VARIANTS: dict[str, dict] = {
     "lnet10": {"note": "library analogues as in LNET, with the weight of the analogue vote 1.0 instead of .35 (a rank-1 change needs a much smaller lead)",
                "extra_datasets": [GNPS_WIDE_SLUG], "replay_input_root": str(D31 / "inputs/ovg_mini"), "gnps_wide_sha": True,
                "edits": [(OVL, OVG_LOAD_OLD, OVG_LOAD_NEW), (OVL, LNET_SKIP_OLD, LNET_SKIP_NEW), (OVL, LNET_OLD, LNET10_NEW)]},
+    "mw2": {"note": "the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 2.0 "
+                    "(EXP024's B1 arm; EXP027's port, which read .478 on A0 .477)",
+            "edits": [], "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/mir_mini")},
+    "mw4": {"note": "the Mirror in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 4.0 (MW2 with a doubled weight; never read before)",
+            "edits": [], "mirror_lam": 4.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/mir_mini")},
 }
 
 
@@ -355,6 +450,7 @@ def build(name: str) -> dict:
         assert t.startswith(f"if not {FLAG}:\n"), "an edited cell must stay under the fast-path switch"
         cells[i] = A.code_cell(t)
         edited.append({"cell": i, "old_sha256": hashlib.sha256(old_s.encode()).hexdigest()[:16], "new": new_s if len(new_s) < 400 else new_s[:400] + " ..."})
+    mir = mirror_port(cells, float(v["mirror_lam"])) if v.get("mirror_lam") is not None else None
     assert cells[0]["cell_type"] == "markdown"
     cells[0] = A.md_cell(f"# EXP031 {name.upper()}: N1b (EXP030: the public network chain on our packaging, public .492) with one change\n\n"
                          f"Change: {v['note']}. Base notebook sha256 `{rec0['notebook_sha256']}`; every other cell is the base's. A fast hidden reading "
@@ -367,7 +463,7 @@ def build(name: str) -> dict:
     meta["dataset_sources"] = list(meta["dataset_sources"]) + list(v.get("extra_datasets", []))
     (out / "kaggle/kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     # declared difference against the base: the header, the edited cells, and (R1) one inserted cell + the receipt cell
-    inserted = [r1["cell_index"]] if r1 else []
+    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else [])
     rest = [c for i, c in enumerate(cells) if i not in inserted]
     assert len(rest) == len(base_cells)
     differing = [i for i, (a, b) in enumerate(zip(rest, base_cells)) if a != b]
@@ -375,7 +471,7 @@ def build(name: str) -> dict:
     rec = dict(rec0)
     rec.update({"experiment": "EXP031", "name": name, "note": v["note"], "base": "n1b", "base_notebook": str(base_nb), "base_notebook_sha256": rec0["notebook_sha256"],
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
-                "cells": len(cells), "edits": edited, "r1": r1, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
+                "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
                 "replay_input_root": v.get("replay_input_root", str(D30 / "inputs/n1b_mini"))})
     (out / "package_record.json").write_text(json.dumps(rec, indent=2, sort_keys=True, default=str) + "\n")
