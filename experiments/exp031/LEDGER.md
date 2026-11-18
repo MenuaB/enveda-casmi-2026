@@ -103,7 +103,7 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
 | NEUO | neural scorer: the long-trained model alone gives the neural score (the source averages it 50/50 with the public 16-epoch model, whose own validation score is .48 against .66); no new training | built (commit cc765b2); scorer replay ok (`replay_sc.py`: both neural passes for real on CPU): the neural top candidate differs from N1b's for 19 of 48 molecules; fast-path proof 4/4; push gate passes except the day's slot count |
 
-**List for 11-19 (changed 11-18 11:10 UTC): NEG3, NEG5, NEG7, NEUO at 00:00:30 UTC; the fifth slot is held for the first model we trained ourselves** (see "Scorer line"); if none is ready, MW4 goes at 19:30 UTC (scheduled). MW8 and MW2 stay built as reserves. The earlier list was NEG3, NEG5, NEG7, MW4, MW8.
+**List for 11-19 (changed 11-18 11:00 UTC): NEG3, NEG5, NEG7, NEUO at 00:00:30 UTC; the fifth slot is held for the first model we trained ourselves** (see "Scorer line"); if none is ready, MW4 goes at 19:30 UTC (scheduled). MW8 and MW2 stay built as reserves. The earlier list was NEG3, NEG5, NEG7, MW4, MW8.
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
 `menoobedrosian/exp020-mirror-v2` (41 files on Kaggle, 59 MB) is mounted and verified by one cell before the guard; the commit runs EXP027's Mirror smoke on the GPU,
@@ -134,8 +134,8 @@ resume, evaluation, the bundle check, pool equality with the kit).
 
 | Run | What | Where | State |
 |---|---|---|---|
-| l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:02 UTC 11-18 |
-| l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 11:01 UTC 11-18 |
+| l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
+| l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 10:59 UTC 11-18 |
 | b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 first) | queued; the scheduler's estimate for the first piece is 16:40 UTC 11-19 |
 | b1e | b1 with the instrument emphasis | the same H100 chain, after b1 | not started |
 
