@@ -559,7 +559,7 @@ VARIANTS: dict[str, dict] = {
     # the neural scorer line (2026-11-18: the user asked for a model of our own; experiments/exp031/scorer)
     "neuo": {"note": "neural scorer: the long-trained model alone gives the neural score (the source averages it 50/50 with the public 16-epoch model, whose own "
                      "validation score is .48 against .66); no new training",
-             "edits": scorer_weight_edits(0.0, 1.0)},
+             "scorer": {"weights": [0.0, 1.0], "run": None}, "edits": scorer_weight_edits(0.0, 1.0)},
 }
 
 
@@ -637,6 +637,7 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
+                "scorer": v.get("scorer"),
                 "replay_input_root": v.get("replay_input_root", str(D30 / "inputs/n1b_mini"))})
     (out / "package_record.json").write_text(json.dumps(rec, indent=2, sort_keys=True, default=str) + "\n")
     return rec

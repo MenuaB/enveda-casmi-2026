@@ -117,7 +117,11 @@ def main() -> None:
 
     # the 48-molecule CPU replay of THIS notebook
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import replay_var as RP   # the EXP030 replay with the hash-checked module line left intact
+    sc = rec.get("scorer")
+    if sc:
+        import replay_sc as RP    # scorer variants: the two neural passes and the notebook's averaging block run for real on the replay
+    else:
+        import replay_var as RP   # the EXP030 replay with the hash-checked module line left intact
     rp = D31 / "runs" / f"replay48_{a.name}"
     sm = json.loads((rp / "replay_summary.json").read_text()) if (rp / "replay_summary.json").is_file() else {}
     rcpt = json.loads((rp / "exp017_receipt.json").read_text()) if (rp / "exp017_receipt.json").is_file() else {}
@@ -128,6 +132,11 @@ def main() -> None:
         stage_ok = stage_ok and rr.get("status") == "ran" and rr.get("lists_changed", 0) > 0
     if (rec.get("extra") or {}).get("gnps_wide"):   # OVG: the third reference source loaded in full on the replay
         stage_ok = stage_ok and (ov.get("counts") or {}).get("source_c") == rec["extra"]["gnps_wide"]["rows_kept"] and "source_c_error" not in (ov.get("counts") or {})
+    if sc:   # the neural layer ran for real with both models on every row, and its order differs from N1b's own scorer replay (replay48sc_n1b; replay_sc.vs_base)
+        ns, vs = sm.get("neural_shift") or {}, sm.get("vs_n1b_scorer_replay") or {}
+        stage_ok = (stage_ok and ns.get("rows", 0) > 0 and ns.get("private_ok_rows") == ns.get("rows") == ns.get("public_ok_rows")
+                    and vs.get("reference") is True and vs.get("neural_top1_differs_from_n1b", 0) > 0)
+        net = {**net, "scorer": sc, "neural_shift": ns, "vs_n1b_scorer_replay": vs}
     check("48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded 324,884 references and hit, (R1) reranker ran and changed lists",
           same and sm.get("rc") == 0 and sm.get("receipt_status") == "ok" and stage_ok,
           {"same_script": same, "rc": sm.get("rc"), "receipt": sm.get("receipt_status"), "network": net, "overlay": ov.get("audit"), "counts": ov.get("counts"),

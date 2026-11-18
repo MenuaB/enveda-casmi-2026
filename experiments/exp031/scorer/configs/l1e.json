@@ -1,0 +1,8 @@
+{
+ "note": "l1 with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share about 67 %), their spectrum drawn from that instrument's spectra 90 % of the time; checkpoint chosen on the instrument diagnostic; trained on CPU (the hedge against the H100 queue)",
+ "inst_mol_p": 0.9,
+ "inst_p": 0.9,
+ "select": "inst",
+ "require_gpu": false,
+ "eval_every": 4000
+}

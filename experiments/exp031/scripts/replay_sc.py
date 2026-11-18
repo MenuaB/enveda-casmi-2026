@@ -18,8 +18,6 @@ import json
 import sys
 from pathlib import Path
 
-import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "exp030/scripts"))
 import replay_n1_post as RP  # noqa: E402
 
@@ -72,6 +70,7 @@ def build_script(notebook: Path, input_root: Path, out: Path):
 
 def neural_shift(out: Path) -> dict:
     """How far the variant's neural order is from the source's 0.5*z(public) + 0.5*z(private-v80-or-other) order, on the replay's molecules."""
+    import pandas as pd
     a = pd.read_parquet(out / "neural_public.parquet").set_index(["molecule_id", "smiles"])
     b = pd.read_parquet(out / "neural_ours.parquet").set_index(["molecule_id", "smiles"]).reindex(a.index)
     f = pd.read_parquet(out / "neural_candidate_features.parquet").set_index(["molecule_id", "smiles"]).reindex(a.index)
@@ -93,13 +92,33 @@ def neural_shift(out: Path) -> dict:
             "private_ok_rows": int(b.neural_ok.fillna(False).sum()), "public_ok_rows": int(a.neural_ok.sum()), "rows": int(len(a))}
 
 
+REFERENCE = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/runs/replay48sc_n1b")   # this replay of N1b's own notebook
+
+
+def vs_base(out: Path) -> dict:
+    """Against N1b's own scorer replay: molecules whose neural top candidate differs, and final replay lists that differ (the consensus is stubbed, so the
+    final lists react only through the cells after it)."""
+    import pandas as pd
+    if not (REFERENCE / "neural_candidate_features.parquet").is_file() or out.resolve() == REFERENCE.resolve():
+        return {"reference": False}
+    x = pd.read_parquet(out / "neural_candidate_features.parquet").set_index(["molecule_id", "smiles"]).neural_score
+    y = pd.read_parquet(REFERENCE / "neural_candidate_features.parquet").set_index(["molecule_id", "smiles"]).neural_score.reindex(x.index)
+    top = lambda s: s.groupby(level=0, sort=False).idxmax()
+    a, b = (pd.read_csv(d / "submission.csv", dtype=str, keep_default_na=False).set_index("molecule_id").smiles for d in (out, REFERENCE))
+    b = b.reindex(a.index)
+    return {"reference": True, "molecules": int(x.index.get_level_values(0).nunique()), "neural_top1_differs_from_n1b": int((top(x) != top(y)).sum()),
+            "final_lists_differ_from_n1b": int((a != b).sum()), "final_rank1_differs_from_n1b": int((a.str.split(";").str[0] != b.str.split(";").str[0]).sum())}
+
+
 RP.build_script = build_script
 
 if __name__ == "__main__":
-    RP.main()
     out = Path(sys.argv[sys.argv.index("--out") + 1]).resolve()
-    shift = neural_shift(out)
+    if "--compare-only" in sys.argv:      # an existing replay folder: recompute the two comparisons (the reference replay may be newer than the run)
+        sys.argv.remove("--compare-only")
+    else:
+        RP.main()
     summ = json.loads((out / "replay_summary.json").read_text())
-    summ["neural_shift"] = shift
+    summ["neural_shift"], summ["vs_n1b_scorer_replay"] = neural_shift(out), vs_base(out)
     (out / "replay_summary.json").write_text(json.dumps(summ, indent=1, default=str) + "\n")
-    print("neural shift", json.dumps(shift))
+    print("neural shift", json.dumps(summ["neural_shift"]), "| vs N1b", json.dumps(summ["vs_n1b_scorer_replay"]))

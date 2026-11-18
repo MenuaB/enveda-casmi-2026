@@ -6,7 +6,8 @@ same molecule-balanced sampling (one random spectrum per molecule). Differences 
   - a small validation holdout (1 % of the identities, the kit's hash rule) so that no refit is needed;
   - resumable: `state.pt` every `ckpt_every` steps, on the time limit and on SIGTERM; the job is resubmitted until DONE exists;
   - arrays in RAM and vectorised batch construction (the kit loops in Python per molecule);
-  - optional instrument emphasis: with probability `inst_p` the spectrum of a molecule is drawn from its `inst_lib` spectra (the test's instrument) when it has any;
+  - optional instrument emphasis: `inst_mol_p` = the share of each batch drawn from molecules that have `inst_lib` spectra (the test's instrument; their natural
+    share is about two thirds), and with probability `inst_p` the spectrum of such a molecule is drawn from its `inst_lib` spectra;
   - a second diagnostic on `inst_lib` query spectra only.
 The diagnostic is the kit's (true structure against 255 same-formula / nearest-mass known structures; ties count against the truth). It tracks training and
 picks the checkpoint; it is not a gate: every trained model is read on the hidden board.
@@ -44,7 +45,7 @@ BASE = {  # the public v80 run's config ...
     "weight_decay": 0.01, "val_candidates": 256,
     # ... and ours
     "total_steps": 120000, "warmup_steps": 1000, "lr_min_frac": 0.05, "eval_every": 2000, "ckpt_every": 500, "val_fraction": 0.01,
-    "max_validation_molecules": 3000, "inst_lib": "enveda-180", "inst_p": None, "select": "all", "final": "best", "require_gpu": True, "threads": 8}
+    "max_validation_molecules": 3000, "inst_lib": "enveda-180", "inst_p": None, "inst_mol_p": None, "select": "all", "final": "best", "require_gpu": True, "threads": 8}
 STOP = {"flag": False}
 
 
@@ -234,6 +235,8 @@ def main() -> int:
 
     start_step, losses, t_log = step, [], time.time()
     icount = np.diff(data.iptr)
+    train_inst, train_other = data.train[icount[data.train] > 0], data.train[icount[data.train] == 0]
+    log(f"training molecules with {cfg['inst_lib']} spectra {len(train_inst)}, without {len(train_other)} (natural share {len(train_inst)/len(data.train):.3f})")
     arange_b = np.arange(B)[:, None]
     target = torch.arange(B, device=device)
     last_irow = max(0, len(data.irows) - 1)
@@ -246,7 +249,11 @@ def main() -> int:
         for g in opt.param_groups:
             g["lr"] = lr_at(step, cfg)
         # molecule-balanced batch: one random spectrum per molecule (the kit's rule); with inst_p, from the instrument's spectra when the molecule has any
-        ids = rng.choice(data.train, B, replace=False)
+        if cfg["inst_mol_p"]:
+            k = int(rng.binomial(B, cfg["inst_mol_p"]))
+            ids = np.concatenate([rng.choice(train_inst, k, replace=False), rng.choice(train_other, B - k, replace=False)])
+        else:
+            ids = rng.choice(data.train, B, replace=False)
         u = rng.random(B)
         sr = data.rows[data.ptr[ids] + (u * (data.ptr[ids + 1] - data.ptr[ids])).astype(np.int64)]
         if cfg["inst_p"]:
