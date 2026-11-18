@@ -136,7 +136,7 @@ resume, evaluation, the bundle check, pool equality with the kit).
 |---|---|---|---|
 | l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
 | l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 10:59 UTC 11-18 |
-| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 failed at once, see below; 393509 now, gpu02 excluded) | queued since 14:45 UTC 11-18, no start estimate yet; 0 steps done |
+| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (job 393166 failed at once, see below; 393509 now, gpu02 excluded) | queued since 14:38 UTC 11-18; the scheduler's estimate for the first piece is again 16:40 UTC 11-19; 0 steps done |
 | b1e | b1 with the instrument emphasis | the same H100 chain, after b1 | not started |
 
 CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
