@@ -103,7 +103,9 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
 | NEUO | neural scorer: the long-trained model alone gives the neural score (the source averages it 50/50 with the public 16-epoch model, whose own validation score is .48 against .66); no new training | built (commit cc765b2); scorer replay ok (`replay_sc.py`: both neural passes for real on CPU): the neural top candidate differs from N1b's for 19 of 48 molecules; fast-path proof 4/4; push gate passes except the day's slot count |
 
-**List for 11-19 (changed 11-18 11:00 UTC): NEG3, NEG5, NEG7, NEUO at 00:00:30 UTC; the fifth slot is held for the first model we trained ourselves** (see "Scorer line"); if none is ready, MW4 goes at 19:30 UTC (scheduled). MW8 and MW2 stay built as reserves. The earlier list was NEG3, NEG5, NEG7, MW4, MW8.
+| SCB1 | neural scorer: our own model b1 (width 384, 6 layers, 13.0 M parameters, 200,000 steps on train.parquet only; diagnostic .795 against the public long-trained model's .660 on its own set) in the public long-trained model's place; the 50/50 average with the public 16-epoch model stays | built (commit 63bd746, notebook sha 81d83f4b…); private dataset `menoobedrosian/exp031-scorer-b1` (5 files at its root; the uploaded model and config downloaded again and hashed: equal); scorer replay ok: receipt ok, both passes on all 1,200 rows, the neural top candidate differs from N1b's for 25 of 48 molecules (NEUO: 19); fast-path proof 4/4; push gate passes except the day's slot count |
+
+**List for 11-19 (changed 11-18 17:25 UTC): SCB1, NEUO, NEG3, NEG5, NEG7 from 00:00:30 UTC, in this order, two at a time** (one background task; the earlier four-name task and the MW4 fallback were stopped). MW4, MW8 and MW2 stay built as reserves. Earlier lists: NEG3, NEG5, NEG7, NEUO + a held slot; before that NEG3, NEG5, NEG7, MW4, MW8.
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
 `menoobedrosian/exp020-mirror-v2` (41 files on Kaggle, 59 MB) is mounted and verified by one cell before the guard; the commit runs EXP027's Mirror smoke on the GPU,
@@ -136,8 +138,8 @@ resume, evaluation, the bundle check, pool equality with the kit).
 |---|---|---|---|
 | l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
 | l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | running since 10:59 UTC 11-18 |
-| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces (393166 failed on gpu02; 393509 on gpu01 14:44-15:37 UTC; 393859 failed on resume; 393967 queued 15:50 UTC) | step 84,265 of 200,000 after one 53-minute piece (32 steps/s); see below |
-| b1e | b1 with the instrument emphasis | the same H100 chain, after b1 | not started |
+| b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces on gpu01 (393509, 393967, 394204; 393166 and 393859 failed, see below) | **DONE 17:11 UTC 11-18**: 1.85 H100-hours; final model = step 184,000, diagnostic .795 all / .846 enveda-180; sha bf4eda02…; packaged, read as SCB1 on 11-19 |
+| b1e | b1 with the instrument emphasis | the same H100 chain, after b1 (job 394210 first, gpu04) | running since 17:13 UTC 11-18 at 31 steps/s; due about 19:15 UTC |
 
 CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
 Measured in the real runs: 1.9 steps/s for both small runs (the first 500 steps of l1c read 1.3), so 120,000 steps take about 17.5 hours: both are due about 05:00 UTC 11-19.
@@ -179,6 +181,25 @@ itself holds about 6 GB, the rest is the page cache of 168 checkpoint writes (15
 which also moved the saved generator states to the GPU, and torch takes them only from the CPU. The CPU preflights could not see this (there the device is the CPU).
 Fixed in `train_x.py` (commit f995aaa: both generator states go back to the CPU); the saved state of step 84,265 loads with the fix (checked on CPU). Resubmitted as
 393967 with 11 pieces left; nothing was lost but the 12 minutes until the watcher reported.
+
+**b1 finished (11-18 17:11 UTC).** Three pieces on gpu01, 200,000 steps in 1.85 H100-hours.
+
+| step | 100,000 | 120,000 | 140,000 | 160,000 | 180,000 | 184,000 (kept) | 200,000 |
+|---|---|---|---|---|---|---|---|
+| b1, all spectra, MRR@25 (top-1) | .785 | .786 | .789 | .788 | .791 | .795 (.694) | .794 (.692) |
+| b1, enveda-180 spectra | .837 | .839 | .843 | .842 | .844 | .846 (.757) | .846 (.756) |
+
+The curve is flat from about step 100,000 (+.010 in the second half), so more steps of the same model buy little; the gain over the small model comes from the size.
+For scale: the public long-trained model the chain uses reported .660 on its own validation set (another set of molecules), and when it replaced a .48 model the public
+board moved about +.003. A diagnostic of .795 is therefore no promise of a hidden gain; SCB1 reads it on 11-19.
+
+**Packaging catch (11-18 17:17 UTC).** `pack.py` uploaded the model inside one folder (`exp031_scorer_b1/`); Kaggle's file listing showed the five files at the dataset's
+root (a one-folder upload is stored flat), while v80's dataset keeps its folder because it has files beside it. The first SCB1 build selected the bundle by that folder
+name, so the hidden run would have raised and lost the slot (the fast-path commit skips the cell, so nothing would have shown before). Changed before any push: the edit
+now finds the model by its sha256 under `/kaggle/input`, wherever it is mounted, and checks the config's hash beside it; `pack.py` writes flat packages; b1's local roots
+were rebuilt flat so that the replay and the proof read the layout Kaggle serves. Replay and proof were run again on the rebuilt notebook (jobs 394213, 394214).
+The larger model costs nothing on the hidden run: the scoring module encodes a handful of spectra per molecule, the candidate fingerprints dominate (replay 274 s against
+NEUO's 260 s for the whole 48-molecule replay).
 
 **Reading rule** = the experiment's: every trained model gets one hidden reading in place of v80 (`0.5*z(public) + 0.5*z(new)`); >= .500 stack, .493-.499 keep,
 <= .492 drop. NEUO (the private model alone) reads on 11-19 whether the weak public half of the average costs anything.
