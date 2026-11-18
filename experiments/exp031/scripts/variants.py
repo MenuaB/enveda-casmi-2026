@@ -428,14 +428,15 @@ SC_PICK_OLD = ("        if not _hits:\n"
                "            print('OURS: private model not found under /kaggle/input, keeping the public bundle')\n"
                "            return base_bundle\n"
                "        _src = _hits[0].parent\n")
-SC_PICK_NEW = ("        _hits = sorted(h for h in _hits if h.parent.name == '__SC_DIR__')   # EXP031: exactly our retrained bundle (the v80 bundle stays mounted, unused)\n"
-               "        if len(_hits) != 1:\n"
-               "            raise RuntimeError(f'EXP031 scorer: expected one __SC_DIR__ bundle, found {_hits}')\n"
+SC_PICK_NEW = ("        import hashlib as _x31_hl\n"
+               "        _x31_sha = lambda p: _x31_hl.sha256(p.read_bytes()).hexdigest()\n"
+               "        # EXP031: our retrained model, found by its content wherever its dataset is mounted (Kaggle stores a one-folder upload flat); v80 stays mounted, unused\n"
+               "        _hits = sorted(h for h in _hits if _x31_sha(h) == '__SC_MODEL_SHA__')\n"
+               "        if not _hits:\n"
+               "            raise RuntimeError('EXP031 scorer: no final_model.pt with the recorded hash under /kaggle/input')\n"
                "        _src = _hits[0].parent\n"
-               "        import hashlib as _x31_hl\n"
-               "        _x31_got = (_x31_hl.sha256((_src / 'final_model.pt').read_bytes()).hexdigest(), _x31_hl.sha256((_src / 'config_used.json').read_bytes()).hexdigest())\n"
-               "        if _x31_got != ('__SC_MODEL_SHA__', '__SC_CONFIG_SHA__'):\n"
-               "            raise RuntimeError(f'EXP031 scorer: bundle differs from its record: {_x31_got}')\n")
+               "        if _x31_sha(_src / 'config_used.json') != '__SC_CONFIG_SHA__':\n"
+               "            raise RuntimeError('EXP031 scorer: config_used.json beside the model differs from its record')\n")
 SC_CFG_OLD = "        _s.copy2(_P(base_bundle) / 'config.json', _dst / 'config.json')\n"
 SC_CFG_NEW = "        _s.copy2(_src / 'config_used.json', _dst / 'config.json')   # EXP031: the retrained model's own architecture (the source copies the public config)\n"
 SC_PIN_OLD = "EXP029_NEURAL_RECEIPT['ours_final_model_sha256'] != 'c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46'"
@@ -451,7 +452,7 @@ def scorer_weight_edits(wa: float, wb: float) -> list:
 def scorer_model_edits(run: str) -> list:
     """Edits that put the packaged model of scorer run `run` in the private model's place (read lazily: the package must exist when the variant is built)."""
     rec = json.loads((SCORER_ROOT / "package" / run / "SOURCE.json").read_text())
-    f = lambda s: s.replace("__SC_DIR__", rec["bundle_dir"]).replace("__SC_MODEL_SHA__", rec["final_model_sha256"]).replace("__SC_CONFIG_SHA__", rec["config_used_sha256"])
+    f = lambda s: s.replace("__SC_MODEL_SHA__", rec["final_model_sha256"]).replace("__SC_CONFIG_SHA__", rec["config_used_sha256"])
     return [(SWAP, SC_PICK_OLD, f(SC_PICK_NEW)), (SWAP, SC_CFG_OLD, SC_CFG_NEW), (NREC, SC_PIN_OLD, f(SC_PIN_NEW))]
 
 
