@@ -1,0 +1,5 @@
+{
+ "note": "l1 trained on CPU (same model, steps and schedule; evaluation every 4,000 steps): the run that does not wait for the H100 queue",
+ "require_gpu": false,
+ "eval_every": 4000
+}
