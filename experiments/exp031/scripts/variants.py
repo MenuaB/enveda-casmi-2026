@@ -396,6 +396,9 @@ VARIANTS: dict[str, dict] = {
             "edits": [], "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/mir_mini")},
     "mw4": {"note": "the Mirror in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 4.0 (MW2 with a doubled weight; never read before)",
             "edits": [], "mirror_lam": 4.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/mir_mini")},
+    "mw8": {"note": "the Mirror in the pipeline's final joint re-rank for molecules without a real [M+H]+ spectrum, weight 8.0 (third dose after MW2 / MW4; the Mirror "
+                    "score decides the order of these molecules almost alone)",
+            "edits": [], "mirror_lam": 8.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/mir_mini")},
 }
 
 
