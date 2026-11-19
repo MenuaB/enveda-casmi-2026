@@ -442,6 +442,22 @@ SC_CFG_NEW = "        _s.copy2(_src / 'config_used.json', _dst / 'config.json') 
 SC_PIN_OLD = "EXP029_NEURAL_RECEIPT['ours_final_model_sha256'] != 'c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46'"
 SC_PIN_NEW = "EXP029_NEURAL_RECEIPT['ours_final_model_sha256'] != '__SC_MODEL_SHA__'"
 SCORER_ROOT = D31 / "scorer"
+# a twin of the private model: another checkpoint of the SAME public v80 run, already in the mounted v80 dataset (no new dataset, no training). The refit model
+# (final_model.pt: 52 epochs on all identities) gives way to a checkpoint of the 90 % run of the same recipe; architecture, config and the 50/50 average stay.
+# Reads whether the chain keeps its score when the scorer is replaced by an equivalent one (11-19: SCB1 and NEUO both lost .02).
+V80_TWINS = {"best_validation_model.pt": "f7e2383fe5fc0cc85e7333d308bc7201144574f2eef6b59000570d171e0758a7",    # epoch 52 of the 90 % run, the run's diagnostic .660
+             "last_validation_model.pt": "2ff863e7e8d1d17155e4bde38737b1d839299714dc18d5ccd233deb5ba9bca0b"}    # epoch 56 of the 90 % run, .658
+SC_TWIN_OLD = "        _s.copy2(_src / 'final_model.pt', _dst / 'final_model.pt')\n"
+SC_TWIN_NEW = ("        import hashlib as _x31_hl\n"
+               "        _x31_ck = _src / '__TWIN_FILE__'   # EXP031: the same public run's own checkpoint before the refit, in the refit model's place\n"
+               "        if _x31_hl.sha256(_x31_ck.read_bytes()).hexdigest() != '__TWIN_SHA__':\n"
+               "            raise RuntimeError('EXP031 twin: the checkpoint differs from its record')\n"
+               "        _s.copy2(_x31_ck, _dst / 'final_model.pt')\n")
+
+
+def scorer_twin_edits(filename: str) -> list:
+    f = lambda t: t.replace("__TWIN_FILE__", filename).replace("__TWIN_SHA__", V80_TWINS[filename]).replace("__SC_MODEL_SHA__", V80_TWINS[filename])
+    return [(SWAP, SC_TWIN_OLD, f(SC_TWIN_NEW)), (NREC, SC_PIN_OLD, f(SC_PIN_NEW))]
 
 
 def scorer_weight_edits(wa: float, wb: float) -> list:
@@ -561,6 +577,11 @@ VARIANTS: dict[str, dict] = {
     "neuo": {"note": "neural scorer: the long-trained model alone gives the neural score (the source averages it 50/50 with the public 16-epoch model, whose own "
                      "validation score is .48 against .66); no new training",
              "scorer": {"weights": [0.0, 1.0], "run": None}, "edits": scorer_weight_edits(0.0, 1.0)},
+    "v80b": {"note": "neural scorer twin: the public long-trained run's own best-validation checkpoint (epoch 52 of its 90 % run, diagnostic .660) in the place of "
+                     "its refit model (52 epochs on all identities); same recipe, same size, same average; no new training, no new dataset",
+             "scorer": {"weights": [0.5, 0.5], "run": None, "twin": "best_validation_model.pt"}, "edits": scorer_twin_edits("best_validation_model.pt")},
+    "v80l": {"note": "neural scorer twin: the public long-trained run's last checkpoint of its 90 % run (epoch 56, diagnostic .658) in the place of its refit model",
+             "scorer": {"weights": [0.5, 0.5], "run": None, "twin": "last_validation_model.pt"}, "edits": scorer_twin_edits("last_validation_model.pt")},
 }
 # one pair of entries per packaged scorer run (scorer/pack.py --run R writes scorer/package/R/SOURCE.json):
 #   sc<R>   our model R in the private model's place, averaged 50/50 with the public 16-epoch model as in the source

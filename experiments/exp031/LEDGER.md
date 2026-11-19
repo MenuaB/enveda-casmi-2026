@@ -33,11 +33,11 @@ noise, so the climbed build is never the only pick.
 | 11-18 | OVG90 | OVG, but the new source promotes only at cosine ≥ .90 | 58486775 | .488 | −.004 (dropped) |
 | 11-18 | LNET10 | LNET at weight 1.0 | 58486789 | .457 | −.035 (dropped) |
 | 11-18 | OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | 58486996 | .485 | −.007 (dropped) |
-| 11-19 | SCB1 | neural scorer: our own trained model b1 (13.0 M parameters, diagnostic .795) in the public long-trained model's place; the 50/50 average stays | 58531012 | pending | |
-| 11-19 | NEUO | neural scorer: the public long-trained model alone (the 16-epoch model gets weight 0) | 58531032 | pending | |
-| 11-19 | NEG3 | a listed structure whose own training spectra all match the query below cosine .3 goes behind the rest | 58531443 | pending | |
-| 11-19 | NEG5 | NEG3 with the threshold at cosine .5 | 58531458 | pending | |
-| 11-19 | NEG7 | NEG3 with the threshold at cosine .7 | 58531780 | pending | |
+| 11-19 | SCB1 | neural scorer: our own trained model b1 (13.0 M parameters, diagnostic .795) in the public long-trained model's place; the 50/50 average stays | 58531012 | .470 | −.022 (dropped) |
+| 11-19 | NEUO | neural scorer: the public long-trained model alone (the 16-epoch model gets weight 0) | 58531032 | .471 | −.021 (dropped) |
+| 11-19 | NEG3 | a listed structure whose own training spectra all match the query below cosine .3 goes behind the rest | 58531443 | .488 | −.004 (dropped) |
+| 11-19 | NEG5 | NEG3 with the threshold at cosine .5 | 58531458 | .480 | −.012 (dropped) |
+| 11-19 | NEG7 | NEG3 with the threshold at cosine .7 | 58531780 | .469 | −.023 (dropped) |
 
 ## Notes
 
@@ -55,6 +55,7 @@ noise, so the climbed build is never the only pick.
 - 11-17, the local gates against the hidden readings, where both exist: passed → FP1 −.022, R+U2 0, A0N −.009 (0 of 3 gained); failed → MF1 −.024, R1 −.085 (the gate was right), Mirror on B0 +.003 … +.008 and on A0 +.001 (the gate was wrong). The gates caught the two large failures and carried no information inside ±.01, where every real decision lay; the only own idea that gained is one they failed.
 - 11-18 00:18 UTC: the five of 11-18 are pushed and submitted (00:00:30 to 00:18:37 UTC, `push_day.sh`); GPU quota 13,230 of 21,600 s after the commits (refresh 11-21).
 - 11-19 00:19 UTC: the five of 11-19 are pushed and submitted (SCB1, NEUO, NEG3, NEG5, NEG7; 00:00:40 to 00:19:35 UTC, `push_day.sh`, code a29d3e3); all five PENDING on Kaggle; GPU quota 14,574 of 21,600 s after the commits (1,344 s for the five; refresh 11-21). Score watcher: `watch_scores.py --day 2026-11-19 --done 5`.
+- 11-19 05:11 UTC, day 3 read: SCB1 .470, NEUO .471, NEG3 .488, NEG5 .480, NEG7 .469. **0 of 15 above .492 after three days.** The NEG rule loses more the more it demotes (.3 / .5 / .7: −.004 / −.012 / −.023): a training structure whose spectra do not match the query is still more often right than the rest of the list, so the idea is dropped. Both scorer changes lose the same amount (−.021 / −.022), although one removes the weak public model and the other puts a model with a much higher diagnostic in the long-trained model's place; see the scorer section ("First hidden reading").
 - 11-18 05:05 UTC, day 2 complete: **0 of 5 above .492.**
   - OVG −.019 and OVG90 −.004: the rest of GNPS holds same-mass structures whose spectra match the query at cosine ≥ .80 (and still at ≥ .90) without being the answer. The overlay's rule works for its two libraries only because they hold the answers' own spectra; a wider library adds look-alikes. More libraries for promotion: closed.
   - LNET −.002 and LNET10 −.035: the analogue vote costs in proportion to its weight. Closed.
