@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-18T00:18:32+00:00",
- "created_epoch": 1794961112.957662,
- "package": "ov85",
- "notebook_sha256": "1873163ae3ec6b81b979661e6bf6f07a298494011110061f5479fa94469c0949",
- "code_commit": "17069ed",
- "head": "548e11f",
- "slug": "menoobedrosian/exp031-ov85",
+ "created_utc": "2026-11-19T00:19:30+00:00",
+ "created_epoch": 1795047570.607531,
+ "package": "neg7",
+ "notebook_sha256": "24f1a2be841756681bb06f29fcce2fa13ed1aa712c41601357765c87f30334ef",
+ "code_commit": "e56926e",
+ "head": "a29d3e3",
+ "slug": "menoobedrosian/exp031-neg7",
  "version": 1,
  "checks": [
   {
@@ -63,7 +63,7 @@
      "edges": 0,
      "exception": "",
      "molecules": 48,
-     "seconds": 0.6,
+     "seconds": 0.8,
      "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
      "status": "ran",
      "submission_after_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
@@ -73,12 +73,27 @@
      "with_spectra": 32
     },
     "overlay": {
-     "elapsed_s": 16.5,
+     "elapsed_s": 137.1,
      "hits": 10,
      "molecules": 48,
      "promoted": 10
     },
     "counts": {
+     "neg": {
+      "T": 0.7,
+      "candidates_with_a_reference": 196,
+      "changed_lists": 31,
+      "comparisons": 2574,
+      "contradicted_candidates": 182,
+      "listed_structures": 1188,
+      "molecules_with_a_contradiction": 31,
+      "read_seconds": 116.5,
+      "seconds": 116.7,
+      "status": "ran",
+      "structures_with_training_spectra": 399,
+      "top1_changed": 7,
+      "training_spectra_read": 3625
+     },
      "source_a": 200724,
      "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/inputs/n1b_mini/exp029-extlib/ext_meta.parquet",
      "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/inputs/n1b_mini/exp029-massbank/spectra.parquet",
@@ -118,7 +133,7 @@
      "files": 633
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/ov85_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/neg7_v1/submission.csv"
    }
   }
  ]

@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-18T05:14:43+00:00",
- "created_epoch": 1794978883.038471,
+ "all_ok": true,
+ "created_utc": "2026-11-19T00:14:28+00:00",
+ "created_epoch": 1795047268.412523,
  "package": "neg7",
  "notebook_sha256": "24f1a2be841756681bb06f29fcce2fa13ed1aa712c41601357765c87f30334ef",
  "code_commit": "e56926e",
- "head": "2a232a5",
+ "head": "a29d3e3",
  "slug": "menoobedrosian/exp031-neg7",
  "version": null,
  "checks": [
@@ -121,13 +121,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 13230.381,
+    "used_s": 14317.652,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (4) < 5",
+   "ok": true,
    "detail": null
   },
   {
