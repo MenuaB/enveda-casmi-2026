@@ -116,6 +116,12 @@ NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
 | SCL1E | neural scorer: our small model l1e (the public architecture, 120,000 steps, instrument emphasis; diagnostic .703 all / .791 enveda-180) in the public long-trained model's place; the 50/50 average stays | reserve; built (commit 931bf21, notebook sha 410a4f81…); private dataset `menoobedrosian/exp031-scorer-l1e`; scorer replay ok (job 394557): receipt ok, both passes on all 1,200 rows, the neural top candidate differs from N1b's for 17 of 48 molecules; fast-path proof 4/4 (job 394558); push gate passes except the day's slot count |
 
+| SCL1C | neural scorer: our small model l1c (the public architecture, 120,000 steps, no emphasis; diagnostic .726 all / .780 enveda-180) in the public long-trained model's place; the 50/50 average stays | **for 11-20**; built (commit 059de6c, notebook sha 1be4b9bc…); private dataset `menoobedrosian/exp031-scorer-l1c`; scorer replay ok (job 394571): the neural top candidate differs from N1b's for 18 of 48; fast-path proof 4/4 (394572); push gate passes except the day's slot count |
+| V80B | neural scorer twin: the public v80 run's best-validation checkpoint (epoch 52 of its 90 % run, .660) in the place of its refit model; nothing else changes; no new dataset | **for 11-20**; built (commit 059de6c, notebook sha 397d0d0b…); the checkpoint's hash is checked in cell 18 and pinned in the receipt; scorer replay ok (394564): receipt ok, 17 of 48 neural top candidates differ; fast-path proof 4/4 (394565); push gate passes except the day's slot count |
+| V80L | the same with the run's last checkpoint (epoch 56 of the 90 % run, .658) | **for 11-20**; built (notebook sha 7198bbee…); scorer replay ok (394566): 17 of 48; fast-path proof 4/4 (394567); push gate passes except the day's slot count |
+
+**List for 11-20 (set 11-19 05:40 UTC): V80B, V80L, SCB1E, SCL1C, MW4 from 00:00:30 UTC, two at a time.** The twins decide how to read every scorer change; SCB1E and SCL1C are two more of our models (one large, one of the public size) in the same place; MW4 is the Mirror at weight 4 (the one own idea with repeated small gains, never read on N1b). Reserves: SCL1E, MW8, MW2, `sc<run>o`. Quota: 14,574 + about 1,690 s (four fast commits and one with the Mirror smoke) of 21,600 s.
+
 **List for 11-19 (changed 11-18 17:25 UTC): SCB1, NEUO, NEG3, NEG5, NEG7 from 00:00:30 UTC, in this order, two at a time** (one background task; the earlier four-name task and the MW4 fallback were stopped). MW4, MW8 and MW2 stay built as reserves. Earlier lists: NEG3, NEG5, NEG7, NEUO + a held slot; before that NEG3, NEG5, NEG7, MW4, MW8.
 
 Notes on the Mirror variants: they are the one exception to "cells after the guard only" (`variants.mirror_port`, gate check "Mirror variant"). The private dataset
@@ -147,14 +153,14 @@ resume, evaluation, the bundle check, pool equality with the kit).
 
 | Run | What | Where | State |
 |---|---|---|---|
-| l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | running since 11:00 UTC 11-18 |
+| l1c | the public architecture, 120,000 steps with warm-up and cosine decay (4.3 times the public step count) | 8 CPU threads, 4-hour pieces (job 393165 first) | **DONE 05:22 UTC 11-19** (CPU): final model = step 116,000, diagnostic .726 all (top-1 .606) / .780 enveda-180; sha 633f5b67…; packaged, candidate SCL1C for 11-20 |
 | l1e | l1c with instrument emphasis: 90 % of each batch from molecules measured on the test's instrument (natural share 67 %), their spectrum from that instrument 90 % of the time; checkpoint chosen on the instrument diagnostic | 8 CPU threads (job 393164 first) | **DONE 04:46 UTC 11-19** (five 4-hour pieces, 8 CPU threads, no GPU): final model = step 112,000, diagnostic .703 all / .791 enveda-180 (top-1 .685); sha 218230ed…; packaged, candidate SCL1E |
 | b1 | width 384, 6 layers, 8 heads (13.0 M parameters against 2.96 M), 200,000 steps, batch 128, 32 hard negatives | one H100, 1-hour pieces on gpu01 (393509, 393967, 394204; 393166 and 393859 failed, see below) | **DONE 17:11 UTC 11-18**: 1.85 H100-hours; final model = step 184,000, diagnostic .795 all / .846 enveda-180; sha bf4eda02…; packaged, read as SCB1 on 11-19 |
 | b1e | b1 with the instrument emphasis | the same H100 chain, after b1: gpu04 (394210), gpu01 (394226), gpu03 (394291; 394290 failed at the CUDA check on gpu01 and resubmitted itself) | **DONE 20:19 UTC 11-18**: 2.2 H100-hours (131 minutes in three pieces: 53 + 53 + 25; 3.1 hours on the clock, the second piece waited 53 minutes for a GPU); final model = step 176,000, diagnostic .778 all / .849 enveda-180; sha 5835321f…; packaged, candidate SCB1E for 11-20 |
 
 CPU speed (preflight, 8 threads): 1.6 steps/s for the small model, 0.4 for the large one, so the small model takes about a day on CPU and the large one needs the H100.
 Measured in the real runs: 1.9 steps/s for both small runs (the first 500 steps of l1c read 1.3), so 120,000 steps take about 17.5 hours: both are due about 05:00 UTC 11-19.
-H100 queue on 11-18: about 50 of 56 busy, 183 jobs waiting on priority. One GPU at a time (what the user agreed to). Watcher: `scorer/watch_runs.sh l1c` (b1, b1e and l1e are done).
+H100 queue on 11-18: about 50 of 56 busy, 183 jobs waiting on priority. One GPU at a time (what the user agreed to). All four runs are done; nothing of the scorer line is running (the H100 is free).
 
 **First diagnostics (11-18 14:40 UTC, step 24,000 of 120,000, learning rate still 1.83e-4).** MRR@25 of the gold molecule among 256 candidates (the kit's diagnostic) on
 our 2,738 validation molecules, and on the 1,831 of them that have enveda-180 spectra, using those spectra only:
@@ -240,6 +246,35 @@ about 19:53 UTC (`sacct -a -N gpu01`). Not reported to anyone (messages to other
 Flat from about step 88,000. The model of the public size ends .055 to .09 below the large one on the same molecules (.791 against .846 / .849 on the instrument's
 spectra, .703 against .795 on all), so on our diagnostic the size is worth more than the schedule or the emphasis. Packaged as private dataset
 `menoobedrosian/exp031-scorer-l1e` (flat; model and config downloaded again and hashed: equal). Not a hidden score.
+
+**l1c finished (11-19 05:22 UTC).** The public architecture with our schedule, no emphasis: .635 / .676 / .699 / .711 / .722 / .726 on all spectra at steps 24,000 /
+40,000 / 56,000 / 72,000 / 88,000 / 116,000 (kept), .780 on enveda-180 spectra. Against l1e: +.023 on all spectra, -.011 on the instrument's. Private dataset
+`menoobedrosian/exp031-scorer-l1c` (flat, bytes verified).
+
+**First hidden reading (11-19): SCB1 .470 (-.022), NEUO .471 (-.021).** Our model in the long-trained model's place loses as much as dropping the weak public model
+from the average. What was checked the same morning:
+
+1. *The model works inside the notebook.* On the 48 replay molecules (bench molecules with known answers; the pipeline's real 25 finalists; the answer is among them
+   for 27, so the ceiling is .563) the notebook's own scoring gives, as MRR of the answer among the 25: public 16-epoch model .191, long-trained v80 .247, b1 .289,
+   b1e .302, l1e .276; N1b's average .231, SCB1's average .243; the pipeline's own order .411. So b1 is not broken or mis-packaged. All five models have trained on
+   these molecules, so this is no quality estimate.
+2. *The diagnostic is far easier than the task in the chain.* Even on molecules it has trained on, b1 puts the answer first among the real finalists in 10 of 27
+   cases, while its diagnostic reads top-1 .694 on molecules it has never seen. The diagnostic's 256 candidates are same-formula / nearest-mass structures among the
+   273,833 training molecules; the chain's finalists are the closest PubChem isomers the pipeline could find. A diagnostic of .795 against .660 therefore says little
+   about what the scorer does in the chain, where it is a weak voter beside the pipeline's order.
+3. *The public chain's own record of the neural layer* (`consensus.py` presets): no neural term .465, neural rank fusion .466, the leader-safe consensus .468. The
+   whole layer was worth +.003 when it was added, yet exchanging the scorer now costs .021: the later layers (cell 25: `0.75 / (3 + neural rank)` and the constants
+   beside it) were set on the public score with exactly this neural order in place.
+4. *Equivalent models do not give the same order.* In the replay a twin of v80 (below) changes the neural top candidate for 17 of 48 molecules (b1 25, b1e 20,
+   l1c 18, l1e 17, NEUO 19).
+
+Two explanations remain, and the public score of one more of our models cannot tell them apart: (A) the base holds about .02 that belongs to this exact neural
+order on these 130 public molecules, so any other scorer, better or not, reads about .47; (B) the public pair is really the better scorer for the hidden molecules.
+**The twins decide it (11-20):** V80B and V80L put the public v80 run's own checkpoints of its 90 % run (epoch 52, diagnostic .660, and epoch 56, .658; files in the
+mounted v80 dataset, hashes verified on Kaggle) in the place of its refit model (52 epochs on all identities). Same recipe, same size, same average, no training of
+ours. Twins near .47 = (A): scorer quality cannot be read against .492, .492 itself overstates the chain by about .02, and the private score of every fork of the
+public chain (ours included) is likely lower than its public one. Twins near .49 = (B): the scorer line ends unless a model is trained on the chain's real task
+(PubChem-isomer finalists as negatives).
 
 **Reading rule** = the experiment's: every trained model gets one hidden reading in place of v80 (`0.5*z(public) + 0.5*z(new)`); >= .500 stack, .493-.499 keep,
 <= .492 drop. NEUO (the private model alone) reads on 11-19 whether the weak public half of the average costs anything.
