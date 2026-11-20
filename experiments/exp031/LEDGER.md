@@ -104,6 +104,30 @@ The other slots are filled from the day-1 readings.
 No-op check for network variants (`scripts/net_visible_stats.py`, no labels read): among the 400 visible molecules N1b's network has 109 edges over 114 molecules;
 NT5 has 331 edges over 204 molecules; NTA has 110 edges.
 
+## Day 5 candidates (11-21), prepared on 11-20 after the day-4 readings
+
+One generic edit (`scorer_ensemble_edits` in `variants.py`): every further scorer model gets its own pass of the notebook's scorer (a bundle built like the source's
+`ours_bundle`, found by the checkpoint's sha256, its own config where it is one of ours), then one weighted z-average over all models; the private slot stays the
+source's refit model (cell 19's pin unchanged), cell 19 fails closed when the average did not run as built. Why: NEUO (refit alone) lost .021, a twin in the refit's
+place lost .001 / .012, so the two-model average matters much more than which equal model sits in it. Short-trained models may also be what the chain likes
+(public 16-epoch run: 8,000 steps, diagnostic .484; long run 52 epochs; ours 120,000 to 200,000 steps): PUBO reads that.
+
+| Name | One change on N1b | State |
+|---|---|---|
+| PUBO | the public 16-epoch model alone gives the neural score (weights 1 / 0; NEUO's mirror image) | built (notebook sha b4ec3175…); replay ok (neural top-1 differs from N1b's for 19 of 48); proof 4/4; push gate passes except the day's slots |
+| ENT | the long-trained half = mean of that public run's three checkpoints (refit, best, last; 1/6 each); the 16-epoch model keeps .5; no model of ours | built (46f94ed4…); replay ok, two extra passes, receipt as built (top-1 differs for 9 of 48); proof 4/4; gate as above |
+| ENT5 | both halves = mean of their own run's checkpoints (16-epoch run: refit + its 90 % run, .25 each; long run: three at 1/6); five public models | built (cc6843c7…); replay ok, three extra passes (16 of 48); proof 4/4; gate as above |
+| ENA | our large model b1 joins the source's two as a third, 1/3 each; nothing removed | built (c18bcbd5…); replay ok on the `ens` input roots (N1b's roots + our four model datasets), one extra pass (16 of 48); proof 4/4; gate as above |
+| ENF | three families at 1/3: 16-epoch run (2 models), long public run (3), ours (b1, b1e, l1c, l1e); nine models | built (3b0e33ed…); replay ok, seven extra passes of 65 to 81 s each on CPU for 48 molecules (all nine receipts); proof 4/4; gate as above |
+
+Packaging check on the 48 replay molecules (in-sample for every model, so no forecast): MRR of the answer in the notebook's neural order: N1b's average .231,
+PUBO .192, NEUO .247, V80B .231, V80L .235, SCB1 .244, ENT .247, ENT5 .238, ENA .261, ENF .279 (`scratchpad/neural_mrr48.py`).
+Runtime: a pass takes 65 to 81 s on CPU for 48 molecules; ENF adds seven passes to the hidden run (base about 4.5 h of 9 h; SCB1 with the 13 M model finished).
+
+**List for 11-21 (set 11-20 07:30 UTC): PUBO, ENT, ENT5, ENA, ENF from 00:00:30 UTC, two at a time.** Reserves: SCL1E, MW8, MW2, `sc<run>o`.
+Frontier survey 11-20 06:20 UTC: top .552, 52 teams >= .500, ranks 100 to 500 at .496 / .495, ours .492 = rank 728 of 5,614; best voted public notebooks .496
+(heliosli) and .495 (three): +.004 over N1b, under the +.008 refresh bar and inside the range one scorer checkpoint moves the reading (.480 to .492).
+
 ## Day 3 candidates (11-19), prepared on 11-18
 
 | Name | One change on N1b | State |

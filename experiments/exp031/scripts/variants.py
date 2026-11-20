@@ -472,6 +472,88 @@ def scorer_model_edits(run: str) -> list:
     return [(SWAP, SC_PICK_OLD, f(SC_PICK_NEW)), (SWAP, SC_CFG_OLD, SC_CFG_NEW), (NREC, SC_PIN_OLD, f(SC_PIN_NEW))]
 
 
+# ---- an average of more than two scorer models (2026-11-20). NEUO (the refit model alone) lost .021 while a twin checkpoint in the refit's place lost .001 / .012:
+# the average of two different models is worth far more than the choice between equal ones. Each further model gets its own pass of the notebook's scorer
+# (`score_final_lists` with BUNDLE pointing at a bundle built like the source's `ours_bundle`); the result is one weighted z-average over all models. The private
+# slot stays the source's refit model (cell 19's pin is unchanged), found by its content because further model datasets may be mounted beside it.
+V80_REFIT_SHA = "c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46"
+PUB16_HOLDOUT = ("best_validation_model.pt", "969d13443fcf168eae1e00e56a8e0ae87dcb16f337cb6dbac959e7cd218f089c")   # the public kit's own 90 % run, epoch 16, diagnostic .484
+SC_PINB_NEW = ("        import hashlib as _x31_hl\n"
+               "        # EXP031 ensemble: the private slot stays the source's refit model, chosen by its content (further model datasets may be mounted)\n"
+               "        _hits = sorted(h for h in _hits if _x31_hl.sha256(h.read_bytes()).hexdigest() == '" + V80_REFIT_SHA + "')\n"
+               "        if not _hits:\n"
+               "            raise RuntimeError('EXP031 ensemble: the refit model is not under /kaggle/input')\n"
+               "        _src = _hits[0].parent\n")
+SC_ENS_NEW = ("            # EXP031 ensemble: further scorer models beside the source's two; each gets its own pass, then one weighted z-average over all of them\n"
+              "            import hashlib as _x31_hl, shutil as _x31_sh, time as _x31_tm\n"
+              "            from pathlib import Path as _x31_P\n"
+              "            _x31_wa, _x31_wb = __WA__, __WB__      # the public 16-epoch model and the private refit model (the source: 0.5, 0.5)\n"
+              "            _x31_spec = __SPEC__      # label, file name, sha256 of the checkpoint, sha256 of its own config_used.json (None = the public config), weight\n"
+              "            _x31_cols = ('neural_cos', 'neural_fp', 'neural_std')\n"
+              "            _x31_score = _x31_wa * _z(_a['neural_score'].fillna(0.0)) + _x31_wb * _z(_b['neural_score'].fillna(0.0))\n"
+              "            _x31_aux = {}\n"
+              "            for _x31_c in _x31_cols:\n"
+              "                _x31_aux[_x31_c] = _x31_wa * _a[_x31_c] + _x31_wb * _b[_x31_c].fillna(0.0)\n"
+              "            for _x31_k, (_x31_lab, _x31_fn, _x31_ms, _x31_cs, _x31_w) in enumerate(_x31_spec):\n"
+              "                _x31_t0 = _x31_tm.time()\n"
+              "                _x31_hit = None\n"
+              "                for _x31_p in sorted(_x31_P('/kaggle/input').rglob(_x31_fn)):\n"
+              "                    if 'kit_staged' not in str(_x31_p) and _x31_hl.sha256(_x31_p.read_bytes()).hexdigest() == _x31_ms:\n"
+              "                        _x31_hit = _x31_p\n"
+              "                        break\n"
+              "                if _x31_hit is None:\n"
+              "                    raise RuntimeError(f'EXP031 ensemble: no {_x31_fn} with the recorded hash for {_x31_lab} under /kaggle/input')\n"
+              "                _x31_d = _x31_P('/kaggle/working') / f'x31_bundle_{_x31_k}'\n"
+              "                _x31_d.mkdir(parents=True, exist_ok=True)\n"
+              "                _x31_sh.copy2(_x31_P(PUB_BUNDLE) / 'model.py', _x31_d / 'model.py')\n"
+              "                _x31_sh.copy2(_x31_P(PUB_BUNDLE) / 'features.py', _x31_d / 'features.py')\n"
+              "                if _x31_cs is None:\n"
+              "                    _x31_sh.copy2(_x31_P(PUB_BUNDLE) / 'config.json', _x31_d / 'config.json')\n"
+              "                else:\n"
+              "                    _x31_cf = _x31_hit.parent / 'config_used.json'\n"
+              "                    if _x31_hl.sha256(_x31_cf.read_bytes()).hexdigest() != _x31_cs:\n"
+              "                        raise RuntimeError(f'EXP031 ensemble: config_used.json beside {_x31_lab} differs from its record')\n"
+              "                    _x31_sh.copy2(_x31_cf, _x31_d / 'config.json')\n"
+              "                _x31_sh.copy2(_x31_hit, _x31_d / 'final_model.pt')\n"
+              "                BUNDLE = str(_x31_d)\n"
+              "                if not score_final_lists():\n"
+              "                    raise RuntimeError(f'EXP031 ensemble: the pass of {_x31_lab} failed')\n"
+              "                _x31_e = _pd.read_parquet(ROOT / 'neural_candidate_features.parquet').set_index(['molecule_id', 'smiles']).reindex(_a.index)\n"
+              "                _x31_score = _x31_score + _x31_w * _z(_x31_e['neural_score'].fillna(0.0))\n"
+              "                for _x31_c in _x31_cols:\n"
+              "                    _x31_aux[_x31_c] = _x31_aux[_x31_c] + _x31_w * _x31_e[_x31_c].fillna(0.0)\n"
+              "                _a['neural_ok'] = _a['neural_ok'].astype(bool) & _x31_e['neural_ok'].fillna(False).astype(bool)\n"
+              "                print('EXP031 ensemble pass', _x31_k, _x31_lab, 'weight', _x31_w, 'seconds', round(_x31_tm.time() - _x31_t0, 1), flush=True)\n"
+              "            BUNDLE = OURS_BUNDLE\n"
+              "            _a['neural_score'] = _x31_score\n"
+              "            for _x31_c in _x31_cols:\n"
+              "                _a[_x31_c] = _x31_aux[_x31_c]\n"
+              "            EXP031_ENSEMBLE = [['public16', _x31_wa], ['refit', _x31_wb]] + [[_x31_r[0], _x31_r[4]] for _x31_r in _x31_spec]\n")
+SC_ENSREC_NEW = SC_REC_OLD + ("    if globals().get('EXP031_ENSEMBLE') != __EXPECT__:   # EXP031: fail closed when the wider average did not run as built\n"
+                              "        raise RuntimeError(f\"EXP031 ensemble not applied: {globals().get('EXP031_ENSEMBLE')}\")\n"
+                              "    print('EXP031 scorer ensemble', EXP031_ENSEMBLE, flush=True)\n")
+
+
+def ens_member(kind: str, weight: float) -> list:
+    """One further model: 'v80best' / 'v80last' (the long public run's checkpoints), 'pub16h' (the public kit's 90 % run), or a packaged run of ours."""
+    if kind in ("v80best", "v80last"):
+        fn = {"v80best": "best_validation_model.pt", "v80last": "last_validation_model.pt"}[kind]
+        return [kind, fn, V80_TWINS[fn], None, float(weight)]
+    if kind == "pub16h":
+        return [kind, PUB16_HOLDOUT[0], PUB16_HOLDOUT[1], None, float(weight)]
+    rec = json.loads((SCORER_ROOT / "package" / kind / "SOURCE.json").read_text())
+    return [kind, "final_model.pt", rec["final_model_sha256"], rec["config_used_sha256"], float(weight)]
+
+
+def scorer_ensemble_edits(wa: float, wb: float, members: list) -> list:
+    spec = [ens_member(k, w) for k, w in members]
+    total = float(wa) + float(wb) + sum(s[4] for s in spec)
+    assert abs(total - 1.0) < 1e-9, total
+    expect = [["public16", float(wa)], ["refit", float(wb)]] + [[s[0], s[4]] for s in spec]
+    new = SC_ENS_NEW.replace("__WA__", repr(float(wa))).replace("__WB__", repr(float(wb))).replace("__SPEC__", repr([tuple(s) for s in spec]))
+    return [(SWAP, SC_PICK_OLD, SC_PINB_NEW), (SWAP, SC_AVG_OLD, new), (NREC, SC_REC_OLD, SC_ENSREC_NEW.replace("__EXPECT__", repr(expect)))]
+
+
 def mirror_port(cells: list, lam: float) -> dict:
     """EXP027's MIRROR-W2 port applied to N1b's cells in place: the embedded pipeline gets EXP024's Mirror stage cell before the E006 overlay cell and the three overlay
     edits (`experiments/exp027/scripts/build_mw2.py`, unchanged code); the guard gets EXP027's commit-time Mirror smoke; one verification cell is inserted before the guard.
@@ -596,6 +678,32 @@ for _p in sorted((SCORER_ROOT / "package").glob("*/SOURCE.json")):
                            "scorer": {"weights": [0.5, 0.5], "run": _r}, "edits": scorer_model_edits(_r), **_common}
     VARIANTS[f"sc{_r}o"] = {"note": f"neural scorer: {_what} alone gives the neural score (the public 16-epoch model gets weight 0)",
                             "scorer": {"weights": [0.0, 1.0], "run": _r}, "edits": scorer_model_edits(_r) + scorer_weight_edits(0.0, 1.0), **_common}
+
+
+# the wider scorer averages (11-21), all on the same edit; `ens` input roots = N1b's roots plus the four packaged models of ours
+_runs = sorted(p.parent.name for p in (SCORER_ROOT / "package").glob("*/SOURCE.json"))
+_ens_ours = {"extra_datasets": [f"{A.OWNER}/exp031-scorer-{r}" for r in _runs], "replay_input_root": str(D31 / "inputs/ens_mini")}
+VARIANTS["pubo"] = {"note": "neural scorer: the public 16-epoch model alone gives the neural score (NEUO's mirror image: the long-trained model gets weight 0)",
+                    "scorer": {"weights": [1.0, 0.0], "run": None}, "edits": scorer_weight_edits(1.0, 0.0)}
+VARIANTS["ent"] = {"note": "neural scorer: the long-trained half of the average becomes the mean of that public run's three checkpoints (refit, best validation, "
+                           "last; 1/6 each) instead of the refit alone; the public 16-epoch model keeps .5; no model of ours",
+                   "scorer": {"ensemble": [["public16", 0.5], ["refit", 1 / 6], ["v80best", 1 / 6], ["v80last", 1 / 6]]},
+                   "edits": scorer_ensemble_edits(0.5, 1 / 6, [("v80best", 1 / 6), ("v80last", 1 / 6)])}
+VARIANTS["ent5"] = {"note": "neural scorer: both halves of the average become the mean of their own run's checkpoints (16-epoch run: refit and its 90 % run, .25 each; "
+                            "long run: refit, best validation, last, 1/6 each); all five are public models, no model of ours",
+                    "scorer": {"ensemble": [["public16", 0.25], ["pub16h", 0.25], ["refit", 1 / 6], ["v80best", 1 / 6], ["v80last", 1 / 6]]},
+                    "edits": scorer_ensemble_edits(0.25, 1 / 6, [("pub16h", 0.25), ("v80best", 1 / 6), ("v80last", 1 / 6)])}
+if "b1" in _runs:
+    VARIANTS["ena"] = {"note": "neural scorer: our large model b1 (13.0 M parameters) joins the source's two models as a third, 1/3 each; nothing is removed",
+                       "scorer": {"ensemble": [["public16", 1 / 3], ["refit", 1 / 3], ["b1", 1 / 3]]},
+                       "edits": scorer_ensemble_edits(1 / 3, 1 / 3, [("b1", 1 / 3)]), **_ens_ours}
+if {"b1", "b1e", "l1c", "l1e"} <= set(_runs):
+    VARIANTS["enf"] = {"note": "neural scorer: three families at 1/3 each: the public 16-epoch run (refit, 90 % run), the public long run (refit, best, last) and "
+                               "our four trained models (b1, b1e, l1c, l1e); nine models in one average",
+                       "scorer": {"ensemble": [["public16", 1 / 6], ["pub16h", 1 / 6], ["refit", 1 / 9], ["v80best", 1 / 9], ["v80last", 1 / 9],
+                                               ["b1", 1 / 12], ["b1e", 1 / 12], ["l1c", 1 / 12], ["l1e", 1 / 12]]},
+                       "edits": scorer_ensemble_edits(1 / 6, 1 / 9, [("pub16h", 1 / 6), ("v80best", 1 / 9), ("v80last", 1 / 9), ("b1", 1 / 12), ("b1e", 1 / 12),
+                                                                    ("l1c", 1 / 12), ("l1e", 1 / 12)]), **_ens_ours}
 
 
 def find_cell(cells: list, marker: str) -> int:
