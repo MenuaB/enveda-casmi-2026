@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-18T20:30:18+00:00",
- "created_epoch": 1795033818.0492947,
+ "all_ok": true,
+ "created_utc": "2026-11-20T00:07:33+00:00",
+ "created_epoch": 1795133253.9879572,
  "package": "scb1e",
  "notebook_sha256": "20492b5e72264df4dcccaa76a9468c4c040f503e6c6e1e695efefa4807c64239",
  "code_commit": "34d670d",
- "head": "34d670d",
+ "head": "330fb08",
  "slug": "menoobedrosian/exp031-scb1e",
  "version": null,
  "checks": [
@@ -130,13 +130,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 13230.381,
+    "used_s": 15108.124,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {

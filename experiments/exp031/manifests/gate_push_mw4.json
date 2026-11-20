@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-19T05:31:14+00:00",
- "created_epoch": 1795066274.5002875,
+ "all_ok": true,
+ "created_utc": "2026-11-20T00:14:28+00:00",
+ "created_epoch": 1795133668.0994904,
  "package": "mw4",
  "notebook_sha256": "4ce1d3dba11e18e60103b81bd21e12a752ccd1eeb031826b73e5cb300f07335e",
  "code_commit": "e69bc73",
- "head": "059de6c",
+ "head": "330fb08",
  "slug": "menoobedrosian/exp031-mw4",
  "version": null,
  "checks": [
@@ -115,13 +115,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 14573.751,
+    "used_s": 15624.151,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (4) < 5",
+   "ok": true,
    "detail": null
   },
   {

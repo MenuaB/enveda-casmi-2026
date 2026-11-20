@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-19T00:19:30+00:00",
- "created_epoch": 1795047570.607531,
- "package": "neg7",
- "notebook_sha256": "24f1a2be841756681bb06f29fcce2fa13ed1aa712c41601357765c87f30334ef",
- "code_commit": "e56926e",
- "head": "a29d3e3",
- "slug": "menoobedrosian/exp031-neg7",
+ "created_utc": "2026-11-20T00:20:53+00:00",
+ "created_epoch": 1795134053.5885124,
+ "package": "mw4",
+ "notebook_sha256": "4ce1d3dba11e18e60103b81bd21e12a752ccd1eeb031826b73e5cb300f07335e",
+ "code_commit": "e69bc73",
+ "head": "330fb08",
+ "slug": "menoobedrosian/exp031-mw4",
  "version": 1,
  "checks": [
   {
@@ -21,21 +21,30 @@
    "detail": {
     "differing": [
      0,
-     30
+     14,
+     17
     ]
    }
   },
   {
-   "check": "guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+   "check": "Mirror variant: before the guard only the embedded pipeline (pinned sha = record; at weight 2 = EXP027's pipeline), the guard's Mirror smoke and one verification cell differ from N1b; every other changed code cell stays under the fast-path switch",
    "ok": true,
    "detail": {
     "guard": [
      17
     ],
-    "changed_code": [
-     30
+    "blob": [
+     14
     ],
-    "inserted": []
+    "changed_code": [
+     14,
+     17
+    ],
+    "inserted": [
+     17
+    ],
+    "pipeline_sha256": "cca7f4c74c5fb74ab8fe94703f9986eaeeea58e6252106e50674894dd34de8f8",
+    "pinned": "cca7f4c74c5fb74ab8fe94703f9986eaeeea58e6252106e50674894dd34de8f8"
    }
   },
   {
@@ -63,7 +72,7 @@
      "edges": 0,
      "exception": "",
      "molecules": 48,
-     "seconds": 0.8,
+     "seconds": 0.9,
      "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
      "status": "ran",
      "submission_after_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
@@ -73,30 +82,15 @@
      "with_spectra": 32
     },
     "overlay": {
-     "elapsed_s": 137.1,
+     "elapsed_s": 17.3,
      "hits": 10,
      "molecules": 48,
      "promoted": 10
     },
     "counts": {
-     "neg": {
-      "T": 0.7,
-      "candidates_with_a_reference": 196,
-      "changed_lists": 31,
-      "comparisons": 2574,
-      "contradicted_candidates": 182,
-      "listed_structures": 1188,
-      "molecules_with_a_contradiction": 31,
-      "read_seconds": 116.5,
-      "seconds": 116.7,
-      "status": "ran",
-      "structures_with_training_spectra": 399,
-      "top1_changed": 7,
-      "training_spectra_read": 3625
-     },
      "source_a": 200724,
-     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/inputs/n1b_mini/exp029-extlib/ext_meta.parquet",
-     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030/inputs/n1b_mini/exp029-massbank/spectra.parquet",
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/mir_mini/exp029-extlib/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/mir_mini/exp029-massbank/spectra.parquet",
      "total": 324884
     },
     "reranker": {}
@@ -133,7 +127,33 @@
      "files": 633
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/neg7_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/mw4_v1/submission.csv"
+   }
+  },
+  {
+   "check": "commit-run receipt: Mirror smoke ok on the GPU, both polarities scored",
+   "ok": true,
+   "detail": {
+    "by_polarity": {
+     "negative": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 4
+     },
+     "positive": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 6
+     }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 32.97,
+    "status": "ok"
    }
   }
  ]

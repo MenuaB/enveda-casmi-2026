@@ -38,6 +38,11 @@ noise, so the climbed build is never the only pick.
 | 11-19 | NEG3 | a listed structure whose own training spectra all match the query below cosine .3 goes behind the rest | 58531443 | .488 | −.004 (dropped) |
 | 11-19 | NEG5 | NEG3 with the threshold at cosine .5 | 58531458 | .480 | −.012 (dropped) |
 | 11-19 | NEG7 | NEG3 with the threshold at cosine .7 | 58531780 | .469 | −.023 (dropped) |
+| 11-20 | V80B | neural scorer twin: the public long-trained run's own best-validation checkpoint (epoch 52 of its 90 % run, diagnostic .660) in its refit model's place; same recipe, size and average | 58585273 | pending | |
+| 11-20 | V80L | neural scorer twin: the same run's last checkpoint (epoch 56, diagnostic .658) in the refit model's place | 58585296 | pending | |
+| 11-20 | SCB1E | neural scorer: our model b1e (13.0 M parameters, instrument emphasis, diagnostic .778 / .849 enveda-180) in the public long-trained model's place | 58585708 | pending | |
+| 11-20 | SCL1C | neural scorer: our model l1c (the public size, 2.96 M parameters, 120,000 steps, diagnostic .726 / .780) in the public long-trained model's place | 58585727 | pending | |
+| 11-20 | MW4 | the Mirror in the final joint re-rank for molecules without a real [M+H]+ spectrum, weight 4.0 | 58586049 | pending | |
 
 ## Notes
 
@@ -56,6 +61,7 @@ noise, so the climbed build is never the only pick.
 - 11-18 00:18 UTC: the five of 11-18 are pushed and submitted (00:00:30 to 00:18:37 UTC, `push_day.sh`); GPU quota 13,230 of 21,600 s after the commits (refresh 11-21).
 - 11-19 00:19 UTC: the five of 11-19 are pushed and submitted (SCB1, NEUO, NEG3, NEG5, NEG7; 00:00:40 to 00:19:35 UTC, `push_day.sh`, code a29d3e3); all five PENDING on Kaggle; GPU quota 14,574 of 21,600 s after the commits (1,344 s for the five; refresh 11-21). Score watcher: `watch_scores.py --day 2026-11-19 --done 5`.
 - 11-19 05:11 UTC, day 3 read: SCB1 .470, NEUO .471, NEG3 .488, NEG5 .480, NEG7 .469. **0 of 15 above .492 after three days.** The NEG rule loses more the more it demotes (.3 / .5 / .7: −.004 / −.012 / −.023): a training structure whose spectra do not match the query is still more often right than the rest of the list, so the idea is dropped. Both scorer changes lose the same amount (−.021 / −.022), although one removes the weak public model and the other puts a model with a much higher diagnostic in the long-trained model's place; see the scorer section ("First hidden reading").
+- 11-20 00:21 UTC: the five of 11-20 are pushed and submitted (V80B, V80L, SCB1E, SCL1C, MW4; 00:00:55 to 00:20:57 UTC, `push_day.sh`, code 330fb08); all five PENDING on Kaggle; GPU quota 15,945 of 21,600 s after the commits (1,370 s for the five; refresh 11-21 00:00 UTC). Score watcher: `watch_scores.py --day 2026-11-20 --done 5`.
 - 11-18 05:05 UTC, day 2 complete: **0 of 5 above .492.**
   - OVG −.019 and OVG90 −.004: the rest of GNPS holds same-mass structures whose spectra match the query at cosine ≥ .80 (and still at ≥ .90) without being the answer. The overlay's rule works for its two libraries only because they hold the answers' own spectra; a wider library adds look-alikes. More libraries for promotion: closed.
   - LNET −.002 and LNET10 −.035: the analogue vote costs in proportion to its weight. Closed.
