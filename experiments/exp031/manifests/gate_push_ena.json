@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-20T06:08:53+00:00",
- "created_epoch": 1795154933.7037952,
+ "all_ok": true,
+ "created_utc": "2026-11-21T00:07:04+00:00",
+ "created_epoch": 1795219624.4234366,
  "package": "ena",
  "notebook_sha256": "c18bcbd533cd26d3ae49d1ad63e934dd00c257625f79bd1ff7bd6727266c1aed",
  "code_commit": "a754083",
- "head": "a754083",
+ "head": "7d24343",
  "slug": "menoobedrosian/exp031-ena",
  "version": null,
  "checks": [
@@ -139,19 +139,21 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 15944.597,
+    "used_s": 514.990983,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {
-   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "check": "Kaggle GPU sessions running or queued (1) < 2 and none for this slug",
    "ok": true,
-   "detail": {}
+   "detail": {
+    "menoobedrosian/exp031-ent5": "KernelWorkerStatus.RUNNING"
+   }
   }
  ]
 }

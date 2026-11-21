@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-20T06:08:01+00:00",
- "created_epoch": 1795154881.907018,
+ "all_ok": true,
+ "created_utc": "2026-11-21T00:00:50+00:00",
+ "created_epoch": 1795219250.3188853,
  "package": "pubo",
  "notebook_sha256": "b4ec3175d947f76936812eda98070510666b03afeb1cf1761540cb58ef3614b6",
  "code_commit": "a754083",
- "head": "a754083",
+ "head": "7d24343",
  "slug": "menoobedrosian/exp031-pubo",
  "version": null,
  "checks": [
@@ -130,13 +130,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 15944.597,
+    "used_s": 0.0,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {

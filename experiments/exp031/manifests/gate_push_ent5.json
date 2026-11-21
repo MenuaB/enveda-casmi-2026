@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-20T06:08:34+00:00",
- "created_epoch": 1795154914.789342,
+ "all_ok": true,
+ "created_utc": "2026-11-21T00:06:40+00:00",
+ "created_epoch": 1795219600.4861555,
  "package": "ent5",
  "notebook_sha256": "cc6843c76bda6483cb853e618c65987e9f3804f01d88ca9037ebf5f9925064a2",
  "code_commit": "a754083",
- "head": "a754083",
+ "head": "7d24343",
  "slug": "menoobedrosian/exp031-ent5",
  "version": null,
  "checks": [
@@ -147,13 +147,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 15944.597,
+    "used_s": 506.685,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {
