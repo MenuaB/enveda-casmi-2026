@@ -1,0 +1,10 @@
+{
+ "note": "s8 stopped at half the steps: the public recipe for 4,000 steps (8 public epochs), same seed as s8; reads whether even less training suits the chain; CPU",
+ "require_gpu": false,
+ "seed": 20261121,
+ "total_steps": 4000,
+ "warmup_steps": 0,
+ "lr_min_frac": 1.0,
+ "eval_every": 2000,
+ "final": "last"
+}

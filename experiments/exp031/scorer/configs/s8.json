@@ -1,0 +1,10 @@
+{
+ "note": "short twin of the public 16-epoch model: the public recipe (constant rate 2e-4, batch 96, 16 hard negatives) for 8,000 steps, another seed, 99 % of the identities, the last step is the model; CPU",
+ "require_gpu": false,
+ "seed": 20261121,
+ "total_steps": 8000,
+ "warmup_steps": 0,
+ "lr_min_frac": 1.0,
+ "eval_every": 2000,
+ "final": "last"
+}
