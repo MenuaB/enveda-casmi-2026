@@ -161,12 +161,18 @@ No reading of this chain without the neural layer exists, so its worth is unknow
 |---|---|---|
 | NONEU | the neural layer off: the finalists' neural score = minus their pipeline rank, so every stage that reads the neural order sees the pipeline's own; all weights and constants unchanged; both scorer passes still run | built (notebook sha 2df766dc…); replay ok (receipt: 1,200 of 1,200 candidates; final rank 1 differs from N1b's for 0 of 48); proof 4/4; push gate passes except the day's slots |
 | PUB2R | the short-trained half = mean of the public 16-epoch run's two models (refit + its 90 % run, .25 each); the long-trained refit keeps .5; public models only | built (c42c1d0d…); replay ok, one extra pass of 65 s (receipt as built; neural top-1 differs from N1b's for 6 of 48); proof 4/4; gate as above |
-| SCS8O | our own 8,000-step run of the public recipe (s8) alone gives the neural score: PUBO's twin (PUBO read .487) | training on CPU (job 396717) |
-| SCS4O | the same run stopped at 4,000 steps (s4) alone: is even less training better | training on CPU (job 396718) |
-| S8R | s8 in the public 16-epoch model's place, 50/50 with the refit: a twin of the base's short half | waits for s8 |
+| SCS8O | our own 8,000-step run of the public recipe (s8) alone gives the neural score: PUBO's twin (PUBO read .487) | built (8ec9da16…); s8 diagnostic .494 all / .533 enveda-180 (the public 16-epoch run reported .484 on its own validation set); private dataset `exp031-scorer-s8` verified; replay ok (weights 0 / 1 receipt); proof 4/4; gate as above |
+| SCS4O | the same recipe and seed stopped at 4,000 steps (s4) alone: is even less training better | built; s4 diagnostic .404 all / .439 enveda-180; private dataset `exp031-scorer-s4` verified; replay ok; proof 4/4; gate as above |
+| S8R | s8 in the public 16-epoch model's place, 50/50 with the refit: a twin of the base's short half | built (b21832ea…); replay ok (receipt public16 0 / refit .5 / s8 .5, one extra pass of 65 s); proof 4/4; gate as above |
 
 Short runs (`scorer/configs/s4.json`, `s8.json`): the public recipe exactly as far as our trainer goes (constant rate 2e-4, batch 96, 16 hard negatives, no
 warm-up, no decay), seed 20261121, 99 % of the identities, the last step is the model; 1.9 steps/s on 8 CPU threads, no GPU.
+
+Both short runs finished on 11-21 (s4 06:55 UTC, s8 07:30 UTC; 37 and 72 minutes on 8 CPU threads). The two runs gave the same diagnostics at steps 2,000 and
+4,000 (.2938, .4040), so s4 is s8 stopped at half way. Packaging check on the 48 replay molecules (in-sample, no forecast), MRR of the answer in the
+notebook's neural order: N1b's average .231, PUBO .192, SCS8O .182, SCS4O .177, S8R .220, PUB2R .255, NONEU .411 (= the pipeline's own order).
+
+**List for 11-22 (set 11-21 07:40 UTC): NONEU, SCS8O, S8R, SCS4O, PUB2R from 00:00:30 UTC, two at a time.**
 
 Reading rule for the day: NONEU at .487 or above = the layer is worth nothing in this chain and the scorer line ends; NONEU near .47 = the layer is worth
 about .02, and the short models carry it (SCS8O / SCS4O / S8R then say whether the recipe or the one public model does).
