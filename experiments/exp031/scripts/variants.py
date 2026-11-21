@@ -465,6 +465,20 @@ def scorer_weight_edits(wa: float, wb: float) -> list:
     return [(SWAP, SC_AVG_OLD, f(SC_AVG_NEW)), (NREC, SC_REC_OLD, f(SC_REC_NEW))]
 
 
+# NONEU (11-22): what the neural layer is worth in this chain at all. The finalists' neural score becomes minus their pipeline rank, so every later stage that reads
+# the neural order (the consensus orders CUSTOM and V2, the final layer's 0.75 / (3 + neural rank)) sees the pipeline's own order: no neural information, every
+# weight and constant unchanged. Both scorer passes still run; the outside candidates keep their real scores (they have no pipeline rank).
+SC_NONEU_NEW = SC_AVG_OLD + ("            _a['neural_score'] = -_a['baseline_rank'].astype(float)   # EXP031 NONEU: the finalists' neural order = the pipeline's own order\n"
+                             "            EXP031_NONEU = int(len(_a))\n")
+SC_NONEUREC_NEW = SC_REC_OLD + ("    if not globals().get('EXP031_NONEU'):   # EXP031: fail closed when the neural order was not replaced\n"
+                                "        raise RuntimeError('EXP031 NONEU: the neural order was not replaced')\n"
+                                "    print('EXP031 NONEU: neural order = pipeline order for', EXP031_NONEU, 'candidates', flush=True)\n")
+
+
+def scorer_off_edits() -> list:
+    return [(SWAP, SC_AVG_OLD, SC_NONEU_NEW), (NREC, SC_REC_OLD, SC_NONEUREC_NEW)]
+
+
 def scorer_model_edits(run: str) -> list:
     """Edits that put the packaged model of scorer run `run` in the private model's place (read lazily: the package must exist when the variant is built)."""
     rec = json.loads((SCORER_ROOT / "package" / run / "SOURCE.json").read_text())
@@ -704,6 +718,22 @@ if {"b1", "b1e", "l1c", "l1e"} <= set(_runs):
                                                ["b1", 1 / 12], ["b1e", 1 / 12], ["l1c", 1 / 12], ["l1e", 1 / 12]]},
                        "edits": scorer_ensemble_edits(1 / 6, 1 / 9, [("pub16h", 1 / 6), ("v80best", 1 / 9), ("v80last", 1 / 9), ("b1", 1 / 12), ("b1e", 1 / 12),
                                                                     ("l1c", 1 / 12), ("l1e", 1 / 12)]), **_ens_ours}
+
+# 11-22: the layer switched off, the short half widened, and short runs of our own (scorer runs s4 / s8: the public recipe for 4,000 / 8,000 steps; their alone
+# readings are the automatic scs4o / scs8o above)
+VARIANTS["noneu"] = {"note": "neural scorer switched off: the finalists' neural order is replaced by the pipeline's own order (every weight and constant unchanged), "
+                             "which reads what the neural layer is worth in this chain",
+                     "scorer": {"off": True}, "edits": scorer_off_edits()}
+VARIANTS["pub2r"] = {"note": "neural scorer: the short-trained half of the average becomes the mean of the public 16-epoch run's two models (refit and its 90 % run, "
+                             ".25 each); the long-trained refit keeps .5; public models only",
+                     "scorer": {"ensemble": [["public16", 0.25], ["refit", 0.5], ["pub16h", 0.25]]},
+                     "edits": scorer_ensemble_edits(0.25, 0.5, [("pub16h", 0.25)])}
+if "s8" in _runs:
+    VARIANTS["s8r"] = {"note": "neural scorer: our own 8,000-step run of the public recipe (s8) in the public 16-epoch model's place, averaged 50/50 with the "
+                               "long-trained refit as in the source (a twin of the base's short half)",
+                       "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.5], ["s8", 0.5]]},
+                       "edits": scorer_ensemble_edits(0.0, 0.5, [("s8", 0.5)]),
+                       "extra_datasets": [f"{A.OWNER}/exp031-scorer-s8"], "replay_input_root": str(D31 / "inputs/sc_s8_mini")}
 
 
 def find_cell(cells: list, marker: str) -> int:

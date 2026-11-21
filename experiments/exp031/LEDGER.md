@@ -143,6 +143,34 @@ Runtime: a pass takes 65 to 81 s on CPU for 48 molecules; ENF adds seven passes 
 Frontier survey 11-20 06:20 UTC: top .552, 52 teams >= .500, ranks 100 to 500 at .496 / .495, ours .492 = rank 728 of 5,614; best voted public notebooks .496
 (heliosli) and .495 (three): +.004 over N1b, under the +.008 refresh bar and inside the range one scorer checkpoint moves the reading (.480 to .492).
 
+## Day 6 candidates (11-22), prepared on 11-21 after the day-5 readings
+
+Where the neural score acts (read in the notebook on 11-21). It almost never decides rank 1: the consensus takes the leader of `1/(3 + b) + 0.25/(3 + n)`, so a
+pipeline rank 2 passes the pipeline leader only when it is the scorer's first choice and the leader is the scorer's 18th or lower. It sorts ranks 2 to 25, twice
+(consensus weight .75, then the final layer's `0.75 / (3 + neural rank)` beside the popularity, library and natural-product terms). The outside candidates that
+fill empty places are scored by the long-trained refit alone. So a scorer exchange moves the public score through the answer's place among ranks 2 to 25.
+
+Check on the 48 replay molecules, answer removed (`scratchpad/m1_what_scorers_reward.py`; 1,173 other finalists, 398 of them training molecules): no scorer
+prefers training molecules among the finalists (AUC .47 to .52 for all eight models), so "long training memorises the training molecules" does not explain the
+readings. What follows the readings is the distance from the 16-epoch model's order: per-list Spearman with it is .71 for the refit (read .492 beside it), .63 for
+the long run's two other checkpoints (.491, .480), .58 for l1c (.474), .45 / .48 for b1 / b1e (.470, .477).
+
+No reading of this chain without the neural layer exists, so its worth is unknown (the public record is +.003 for an earlier chain). NONEU reads it.
+
+| Name | One change on N1b | State |
+|---|---|---|
+| NONEU | the neural layer off: the finalists' neural score = minus their pipeline rank, so every stage that reads the neural order sees the pipeline's own; all weights and constants unchanged; both scorer passes still run | built (notebook sha 2df766dc…); replay ok (receipt: 1,200 of 1,200 candidates; final rank 1 differs from N1b's for 0 of 48); proof 4/4; push gate passes except the day's slots |
+| PUB2R | the short-trained half = mean of the public 16-epoch run's two models (refit + its 90 % run, .25 each); the long-trained refit keeps .5; public models only | built (c42c1d0d…); replay ok, one extra pass of 65 s (receipt as built; neural top-1 differs from N1b's for 6 of 48); proof 4/4; gate as above |
+| SCS8O | our own 8,000-step run of the public recipe (s8) alone gives the neural score: PUBO's twin (PUBO read .487) | training on CPU (job 396717) |
+| SCS4O | the same run stopped at 4,000 steps (s4) alone: is even less training better | training on CPU (job 396718) |
+| S8R | s8 in the public 16-epoch model's place, 50/50 with the refit: a twin of the base's short half | waits for s8 |
+
+Short runs (`scorer/configs/s4.json`, `s8.json`): the public recipe exactly as far as our trainer goes (constant rate 2e-4, batch 96, 16 hard negatives, no
+warm-up, no decay), seed 20261121, 99 % of the identities, the last step is the model; 1.9 steps/s on 8 CPU threads, no GPU.
+
+Reading rule for the day: NONEU at .487 or above = the layer is worth nothing in this chain and the scorer line ends; NONEU near .47 = the layer is worth
+about .02, and the short models carry it (SCS8O / SCS4O / S8R then say whether the recipe or the one public model does).
+
 ## Day 3 candidates (11-19), prepared on 11-18
 
 | Name | One change on N1b | State |
