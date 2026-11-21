@@ -735,6 +735,18 @@ if "s8" in _runs:
                        "edits": scorer_ensemble_edits(0.0, 0.5, [("s8", 0.5)]),
                        "extra_datasets": [f"{A.OWNER}/exp031-scorer-s8"], "replay_input_root": str(D31 / "inputs/sc_s8_mini")}
 
+# OWN3 (11-22; the user, 11-21: a tie with the base is valuable when it comes from our own model or from something different from the public notebooks): the three
+# own changes that read at par on N1b, in one notebook. OV3 .492, LNET .490, MW4 .489. In the overlay function the analogue vote runs first, then the promotion
+# loop with OV3's ranks 2 and 3; the Mirror acts upstream, inside the pipeline. LNET gets NEG's fail-closed end check: in a stack a silent no-op would be misread.
+OWN_END_NEW = NEG_END_OLD + """
+    if EXP029_OVERLAY_COUNTS.get('lnet', {}).get('status') != 'ran':   # EXP031 OWN3: fail closed (a silent no-op of the analogue vote would be misread)
+        raise RuntimeError(f"EXP031 LNET did not run: {EXP029_OVERLAY_COUNTS.get('lnet')}")"""
+VARIANTS["own3"] = {"note": "stack of the three own changes that read at par on N1b: the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank "
+                            "for molecules without a real [M+H]+ spectrum at weight 4.0 (MW4, .489), library analogues voting on the list at weight .35 "
+                            "(LNET, .490) and the next two library structures at ranks 2 and 3 (OV3, .492)",
+                    "mirror_lam": 4.0, "extra_datasets": [GNPS_WIDE_SLUG, MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/own_mini"), "gnps_wide_sha": True,
+                    "edits": VARIANTS["ov3"]["edits"] + VARIANTS["lnet"]["edits"] + [(OVL, NEG_END_OLD, OWN_END_NEW)]}
+
 
 def find_cell(cells: list, marker: str) -> int:
     hit = [i for i, c in enumerate(cells) if c["cell_type"] == "code" and marker in A.src(c)]

@@ -11,9 +11,10 @@ No plan document and no local proxy gate. Two rules of the user's stay: no visib
 |---|---|---|
 | ≥ .500 | at least one molecule gained | goes into the stack; the stack gets its own reading |
 | .493 – .499 | less than one molecule | kept; two or more of these are combined for one reading |
-| ≤ .492 | no gain | dropped, unless it was one arm of a dose series |
+| ≤ .492 | no gain | dropped, unless it was one arm of a dose series or it is "own, at par" (next row) |
+| .487 – .492, and the change is our own model or a mechanism of our own | at par by a different route (the user, 11-21: "even if we equal the previous best its valuable if it's our model or at least something different than the swarm of public notebooks") | kept as **own, at par**; these are stacked and the stack gets its own reading. A variant made of public models only stays dropped at par. .005 is the size below which a public difference is not evidence |
 
-**Picks (the user selects):** pick 1 stays the plain chain (N1b). Pick 2 is the best stack once one exists. Many readings on 130 molecules select partly on
+**Picks (the user selects):** pick 1 stays the plain chain (N1b). Pick 2 is the best stack once one exists; since 11-21 a stack of own changes that holds par counts for pick 2 as well, because it is a different bet from the public notebooks at the same public score. Many readings on 130 molecules select partly on
 noise, so the climbed build is never the only pick.
 
 **What still runs before every push** (it protects the slot and the GPU quota, it does not judge the idea): a 48-molecule CPU replay of the notebook
@@ -23,26 +24,26 @@ noise, so the climbed build is never the only pick.
 
 | Day (UTC) | Name | One change on N1b | Submission | Public | Δ vs .492 |
 |---|---|---|---|---:|---:|
-| 11-17 | OV3 | library overlay: the next two distinct library structures take ranks 2 and 3 | 58462252 | .492 | 0 (dropped) |
+| 11-17 | OV3 | library overlay: the next two distinct library structures take ranks 2 and 3 | 58462252 | .492 | 0 (own, at par; relabelled 11-21) |
 | 11-17 | OV70 | library overlay: minimum cosine for a rank-1 promotion .80 → .70 | 58462258 | .484 | −.008 (dropped) |
 | 11-17 | NT5 | network cell: edge threshold .6 → .5 | 58462845 | .486 | −.006 (dropped) |
 | 11-17 | R1 | the EXP030 reranker as fitted (score alone, 25 + outsiders), before the overlay | 58462853 | .407 | −.085 (dropped) |
 | 11-17 | R1S | the EXP030 reranker blended with the chain's order (weight 1.0) | 58463810 | .480 | −.012 (dropped) |
 | 11-18 | OVG | library overlay: a third reference source, the rest of GNPS (443,930 spectra, 50,796 structures new to the overlay), same .80 rule | 58486416 | .473 | −.019 (dropped) |
-| 11-18 | LNET | library analogues (all three libraries) vote on the list, weight .35 | 58486441 | .490 | −.002 (dropped) |
-| 11-18 | OVG90 | OVG, but the new source promotes only at cosine ≥ .90 | 58486775 | .488 | −.004 (dropped) |
+| 11-18 | LNET | library analogues (all three libraries) vote on the list, weight .35 | 58486441 | .490 | −.002 (own, at par; relabelled 11-21) |
+| 11-18 | OVG90 | OVG, but the new source promotes only at cosine ≥ .90 | 58486775 | .488 | −.004 (own, at par; relabelled 11-21) |
 | 11-18 | LNET10 | LNET at weight 1.0 | 58486789 | .457 | −.035 (dropped) |
 | 11-18 | OV85 | library overlay: minimum cosine for a rank-1 promotion .80 → .85 | 58486996 | .485 | −.007 (dropped) |
 | 11-19 | SCB1 | neural scorer: our own trained model b1 (13.0 M parameters, diagnostic .795) in the public long-trained model's place; the 50/50 average stays | 58531012 | .470 | −.022 (dropped) |
 | 11-19 | NEUO | neural scorer: the public long-trained model alone (the 16-epoch model gets weight 0) | 58531032 | .471 | −.021 (dropped) |
-| 11-19 | NEG3 | a listed structure whose own training spectra all match the query below cosine .3 goes behind the rest | 58531443 | .488 | −.004 (dropped) |
+| 11-19 | NEG3 | a listed structure whose own training spectra all match the query below cosine .3 goes behind the rest | 58531443 | .488 | −.004 (own, at par; relabelled 11-21) |
 | 11-19 | NEG5 | NEG3 with the threshold at cosine .5 | 58531458 | .480 | −.012 (dropped) |
 | 11-19 | NEG7 | NEG3 with the threshold at cosine .7 | 58531780 | .469 | −.023 (dropped) |
 | 11-20 | V80B | neural scorer twin: the public long-trained run's own best-validation checkpoint (epoch 52 of its 90 % run, diagnostic .660) in its refit model's place; same recipe, size and average | 58585273 | .491 | −.001 (dropped) |
 | 11-20 | V80L | neural scorer twin: the same run's last checkpoint (epoch 56, diagnostic .658) in the refit model's place | 58585296 | .480 | −.012 (dropped) |
 | 11-20 | SCB1E | neural scorer: our model b1e (13.0 M parameters, instrument emphasis, diagnostic .778 / .849 enveda-180) in the public long-trained model's place | 58585708 | .477 | −.015 (dropped) |
 | 11-20 | SCL1C | neural scorer: our model l1c (the public size, 2.96 M parameters, 120,000 steps, diagnostic .726 / .780) in the public long-trained model's place | 58585727 | .474 | −.018 (dropped) |
-| 11-20 | MW4 | the Mirror in the final joint re-rank for molecules without a real [M+H]+ spectrum, weight 4.0 | 58586049 | .489 | −.003 (dropped) |
+| 11-20 | MW4 | the Mirror in the final joint re-rank for molecules without a real [M+H]+ spectrum, weight 4.0 | 58586049 | .489 | −.003 (own, at par; relabelled 11-21) |
 | 11-21 | PUBO | neural scorer: the public 16-epoch model alone (weights 1 / 0; NEUO's mirror image) | 58641072 | .487 | −.005 (dropped) |
 | 11-21 | ENT | neural scorer: the long-trained half = mean of that public run's three checkpoints (refit, best, last; 1/6 each); the 16-epoch model keeps .5 | 58641104 | .482 | −.010 (dropped) |
 | 11-21 | ENT5 | neural scorer: both halves = mean of their own run's checkpoints (16-epoch run: two at .25; long run: three at 1/6); five public models | 58641471 | .489 | −.003 (dropped) |
@@ -88,6 +89,8 @@ noise, so the climbed build is never the only pick.
   - Measurement (`scripts/neg_evidence_stats.py`, job 392968; 2,241 timsTOF training molecules against the three overlay libraries, same precursor and ion mode, the overlay's cosine): the true structure's best cosine is below .3 in 0.6 % of cases and below .5 in 1.1 % (median .90); a wrong same-mass structure's is below .3 in 86 % and below .5 in 97 % (median .12).
   - Scope, no labels read (`scripts/neg_visible_stats.py`): in real visible lists (the B0N visible output; the N1b fixture is a one-structure dummy) 692 of the 1,600 candidates at ranks 2–5 have training spectra of their own at the query's precursor, and 118 of them match below .3 (275 below .5). On the 48-molecule replay slice, 11 of 48 lists have such a candidate in the top 5 and 2 at rank 1.
   - Almost every visible rank 1 is a training molecule whose spectra match at ≥ .80 (395 of 400), so the visible set cannot read this rule; the hidden set, where most answers are not training molecules, can.
+
+- 11-21 08:50 UTC, the user's steer on reading the days so far: a tie with the base is valuable when it comes from our own model or from something different from the public notebooks. The table at the top has a new row for it (.487 – .492 and own = kept as "own, at par"). Re-read under it, five of the 25 readings are own changes at par: OV3 .492 (library ranks 2 and 3), LNET .490 (analogue vote, weight .35), MW4 .489 (our Mirror model in the final re-rank), NEG3 .488 and OVG90 .488. None of them gained; each sits within one rank-2-to-1 move of the base, which the public set cannot tell from zero. NEG and OVG are left out of the first stack because their dose series fall steadily (NEG .488 / .480 / .469 at .3 / .5 / .7; OVG .488 at cosine .90, .473 at .80), which says the small loss at the mildest dose is real. LNET also loses at a high dose (.457 at weight 1.0) but its mild dose is the closest to the base after OV3. First stack: **OWN3** = MW4 + LNET + OV3 (variants.py `own3`). If the three losses add, it reads about .487. Public-only variants at par (V80B .491, ENT5 .489, PUBO .487) stay dropped. The scorer variants of 11-22 are read by the same row: SCS8O or S8R at .487 or above = a scorer trained by us holds par.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
@@ -164,6 +167,7 @@ No reading of this chain without the neural layer exists, so its worth is unknow
 | SCS8O | our own 8,000-step run of the public recipe (s8) alone gives the neural score: PUBO's twin (PUBO read .487) | built (8ec9da16…); s8 diagnostic .494 all / .533 enveda-180 (the public 16-epoch run reported .484 on its own validation set); private dataset `exp031-scorer-s8` verified; replay ok (weights 0 / 1 receipt); proof 4/4; gate as above |
 | SCS4O | the same recipe and seed stopped at 4,000 steps (s4) alone: is even less training better | built; s4 diagnostic .404 all / .439 enveda-180; private dataset `exp031-scorer-s4` verified; replay ok; proof 4/4; gate as above |
 | S8R | s8 in the public 16-epoch model's place, 50/50 with the refit: a twin of the base's short half | built (b21832ea…); replay ok (receipt public16 0 / refit .5 / s8 .5, one extra pass of 65 s); proof 4/4; gate as above |
+| OWN3 | stack of the three own changes that read at par: the Mirror in the final re-rank at weight 4.0 (MW4 .489) + library analogues voting at weight .35 (LNET .490) + the next two library structures at ranks 2 and 3 (OV3 .492); added 11-21 08:50 UTC after the user's steer (own, at par = kept) | built (ed32c9b1…; 12 mounts: N1b's ten + `exp031-gnps-wide` + `exp020-mirror-v2`); replay ok (job 396828: analogue vote ran on 28 molecules, OV3 inserted on 1, Source C 443,930 rows; against N1b's replay 29 of 48 lists change, rank 1 on 0, the top three on 11; the Mirror stage is not part of the replay, MW4's hidden run covers it); the analogue vote now fails closed; proof 4/4 (396829); push gate passes except the day's slots; the commit runs the Mirror smoke on the GPU (about 610 s of quota) |
 
 Short runs (`scorer/configs/s4.json`, `s8.json`): the public recipe exactly as far as our trainer goes (constant rate 2e-4, batch 96, 16 hard negatives, no
 warm-up, no decay), seed 20261121, 99 % of the identities, the last step is the model; 1.9 steps/s on 8 CPU threads, no GPU.
@@ -172,10 +176,10 @@ Both short runs finished on 11-21 (s4 06:55 UTC, s8 07:30 UTC; 37 and 72 minutes
 4,000 (.2938, .4040), so s4 is s8 stopped at half way. Packaging check on the 48 replay molecules (in-sample, no forecast), MRR of the answer in the
 notebook's neural order: N1b's average .231, PUBO .192, SCS8O .182, SCS4O .177, S8R .220, PUB2R .255, NONEU .411 (= the pipeline's own order).
 
-**List for 11-22 (set 11-21 07:40 UTC): NONEU, SCS8O, S8R, SCS4O, PUB2R from 00:00:30 UTC, two at a time.**
+**List for 11-22 (changed 11-21 09:00 UTC): NONEU, SCS8O, S8R, SCS4O, OWN3 from 00:00:30 UTC, in this order, two at a time.** OWN3 takes PUB2R's slot: PUB2R is made of public models only, and under the user's steer of 11-21 a tie from it is worth nothing, while a tie from OWN3 or from a scorer of ours is. PUB2R stays built as a reserve. (Earlier list, 07:40 UTC: NONEU, SCS8O, S8R, SCS4O, PUB2R; its background task was stopped.) Quota: 1,303 + about 1,690 s (four fast commits and one with the Mirror smoke) of 21,600 s.
 
 Reading rule for the day: NONEU at .487 or above = the layer is worth nothing in this chain and the scorer line ends; NONEU near .47 = the layer is worth
-about .02, and the short models carry it (SCS8O / SCS4O / S8R then say whether the recipe or the one public model does).
+about .02, and the short models carry it (SCS8O / SCS4O / S8R then say whether the recipe or the one public model does). By the own-at-par row: SCS8O or S8R at .487 or above = a scorer trained by us holds par (kept, whatever NONEU reads); OWN3 at .487 or above = the own stack holds par and becomes the build to stack further own changes on and the candidate to name for pick 2.
 
 ## Day 3 candidates (11-19), prepared on 11-18
 
