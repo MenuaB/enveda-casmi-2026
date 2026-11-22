@@ -195,6 +195,49 @@ notebook's neural order: N1b's average .231, PUBO .192, SCS8O .182, SCS4O .177, 
 Reading rule for the day: NONEU at .487 or above = the layer is worth nothing in this chain and the scorer line ends; NONEU near .47 = the layer is worth
 about .02, and the short models carry it (SCS8O / SCS4O / S8R then say whether the recipe or the one public model does). By the own-at-par row: SCS8O or S8R at .487 or above = a scorer trained by us holds par (kept, whatever NONEU reads); OWN3 at .487 or above = the own stack holds par and becomes the build to stack further own changes on and the candidate to name for pick 2.
 
+## Day 7 candidates (11-23), prepared on 11-22 after the day-6 readings
+
+**The question.** The neural layer is worth .017 here and only the public 16-epoch model carries it (day-6 note). Is that the recipe's doing or that one draw's?
+The public model is the product of the kit's refit stage: a fresh model, seed + 1, all 273,833 molecules, 16 x 500 steps at a constant rate, half-precision
+arithmetic on a GPU. `scorer/kit_refit.py` calls that function unchanged (`kit.train_stage(refit=True, epochs=16)`) with the public config (hash pinned) on our
+cache, whose molecule table and spectrum order equal the public bundle's row for row (asserted on every run). CPU preflight 397684 ok; one H100 job (397688,
+gpu07, 22 minutes = 0.37 H100-hours for all five runs, 12 s per 500 steps):
+
+| Run | Seed | Mean loss, epoch 1 / 8 / 16 (public run: 4.269 / 2.821 / 2.463) | Model sha | Agreement with the public model on the 48 replay molecules (per-list Spearman; same top candidate) |
+|---|---|---|---|---|
+| k16s | 20261023, the public seed: the same sampling sequence | 4.266 / 2.805 / 2.458 | f70ada10… | **.904; 30 of 48** |
+| k16a | 20261122 | 4.243 / 2.773 / 2.445 | e536ca35… | .768; 17 of 48 |
+| k16b | 20261222 | 4.253 / 2.799 / 2.475 | 6c4a1d3f… | not measured (no replay of its own) |
+| k16c | 20261322 | 4.246 / 2.786 / 2.457 | f7e5c05f… | not measured |
+| k16d | 20261422 | 4.260 / 2.800 / 2.465 | 437acf95… | not measured |
+
+For scale: our CPU run of the same recipe (s8) agrees with the public model at .763 (20 of 48), the long-trained refit at .71. So the same-seed rerun is a near
+copy of the public model (GPU arithmetic is not bit-reproducible, which leaves it at .90), and a new seed is as far from it as any other model.
+Private datasets `menoobedrosian/exp031-scorer-k16{s,a,b,c,d}`, each re-downloaded and hash-checked. The first upload of k16s carried two local folder paths in
+its config file; the driver now writes neutral paths, all five configs were rewritten, and k16s was replaced by a clean version (the old version deleted).
+
+| Name | One change on N1b | State |
+|---|---|---|
+| SCK16SO | the same-seed rerun (k16s) alone gives the neural score: PUBO's twin by our own training (PUBO .487; no layer .475) | built (notebook fc91b534…); replay ok (weights 0 / 1 receipt); proof 4/4; push gate passes except the day's slots |
+| SCK16AO | a new-seed rerun (k16a) alone | built (a5d6bf55…); replay ok; proof 4/4; gate as above |
+| PUBHO | the public run's own first-stage model (`best_validation_model.pt`: same recipe, code, hardware; seed 20261023 where the refit uses 20261024; 90 % of the molecules) alone; public only, no training | built (a40a3a62…); replay ok (receipt public16 0 / refit 0 / pub16h 1, one extra pass of 93 s); proof 4/4; gate as above |
+| K16E4O | the mean of the four new seeds (k16a – k16d, .25 each) alone: what the recipe gives on average | built (dd374477…); replay ok (receipt as built, four extra passes); proof 4/4; gate as above |
+| K16E4R | the four-seed mean in the public model's place (.125 each) beside the long-trained refit (.5): N1b with every scorer weight trained by us | built (61e56e56…); replay ok; proof 4/4; gate as above |
+
+Packaging check on the 48 replay molecules (in-sample, no forecast), MRR of the answer in the notebook's neural order: SCK16SO .177, SCK16AO .253, K16E4O .221,
+K16E4R .257, PUBHO .204 (N1b .231, PUBO .192, SCS8O .182).
+
+**List for 11-23 (set 11-22 06:10 UTC): SCK16SO, SCK16AO, PUBHO, K16E4O, K16E4R from 00:00:30 UTC, in this order, two at a time.** Quota: 2,690 + about
+1,350 s of 21,600 s.
+
+Reading rule for the day (alone readings against PUBO .487 and no layer .475; the own-at-par row applies to all four of ours):
+- SCK16SO at .487 or above and the new seeds near .47: the value belongs to that one draw. A near copy keeps it, a fresh training does not, so no model of ours
+  can carry it and the scorer line ends. It also says the .017 was found on these 130 molecules and should not be counted on in full on the private board.
+- SCK16AO and K16E4O at .487 or above: the recipe carries it when its own code runs on a GPU. Then K16E4R is the own-scorer base (at par or better), and it is
+  stacked with OWN3.
+- SCK16SO near .47 as well: even a near copy loses it; the value sits in the exact checkpoint, at the level of single rank swaps on the public molecules.
+- PUBHO answers the same from the public side: the author's own second model under identical conditions.
+
 ## Day 3 candidates (11-19), prepared on 11-18
 
 | Name | One change on N1b | State |

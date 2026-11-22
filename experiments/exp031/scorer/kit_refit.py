@@ -103,7 +103,8 @@ def main() -> int:
     res = kit.train_stage(data, cfg, out, device, refit=True, epochs=epochs, deadline=time.monotonic() + cfg["refit_hours"] * 3600)
     assert res["completed_epochs"] == epochs and not res["time_budget_exhausted"], res
     final = out / "final_model.pt"
-    (out / "config_used.json").write_text(json.dumps(cfg, indent=2) + "\n")
+    # the bundle's config carries no local path: the notebook reads the model keys only, and the file is uploaded with the model
+    (out / "config_used.json").write_text(json.dumps(dict(cfg, work="cache/kit16", output=f"runs/{a.run}"), indent=2) + "\n")
     check = SpectrumCandidateModel(json.loads((out / "config_used.json").read_text()))        # as the notebook's neural_scores.load_model does
     ck = torch.load(final, map_location="cpu", weights_only=True)
     check.load_state_dict(ck["state_dict"])
