@@ -685,8 +685,12 @@ VARIANTS: dict[str, dict] = {
 for _p in sorted((SCORER_ROOT / "package").glob("*/SOURCE.json")):
     _r = _p.parent.name
     _c = json.loads(_p.read_text())["config"]
-    _what = (f"our own training of the spectrum-candidate scorer, run `{_r}` (width {_c['width']}, {_c['layers']} layers, {_c['total_steps']} steps, "
-             "trained by us on train.parquet only)")
+    if "total_steps" in _c:
+        _what = (f"our own training of the spectrum-candidate scorer, run `{_r}` (width {_c['width']}, {_c['layers']} layers, {_c['total_steps']} steps, "
+                 "trained by us on train.parquet only)")
+    else:   # scorer/kit_refit.py: the public kit's refit stage unchanged, with the public config (epochs x steps_per_epoch)
+        _what = (f"the public kit's own refit stage run by us unchanged, run `{_r}` (the public config, {_c['epochs'] * _c['steps_per_epoch']} steps on one H100, "
+                 f"seed {_c['seed']}{' = the public seed' if _c['seed'] == 20261023 else ''}; trained by us on train.parquet only)")
     _common = {"extra_datasets": [f"{A.OWNER}/exp031-scorer-{_r}"], "replay_input_root": str(D31 / f"inputs/sc_{_r}_mini")}
     VARIANTS[f"sc{_r}"] = {"note": f"neural scorer: {_what} in the place of the public long-trained model; the 50/50 average with the public 16-epoch model stays",
                            "scorer": {"weights": [0.5, 0.5], "run": _r}, "edits": scorer_model_edits(_r), **_common}
@@ -734,6 +738,26 @@ if "s8" in _runs:
                        "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.5], ["s8", 0.5]]},
                        "edits": scorer_ensemble_edits(0.0, 0.5, [("s8", 0.5)]),
                        "extra_datasets": [f"{A.OWNER}/exp031-scorer-s8"], "replay_input_root": str(D31 / "inputs/sc_s8_mini")}
+
+# 11-23: is the public 16-epoch model's value the recipe's or that one draw's? PUBHO = the public run's own 90 % model alone (no training). The reruns of the
+# kit's refit stage (scorer/kit_refit.py: k16s = the public seed, k16a..d = new seeds) are read alone through the automatic sck16so / sck16ao; K16E4O / K16E4R
+# average the four new seeds (alone, and as the short half beside the long-trained refit). `k16` input roots = N1b's roots plus the four new-seed datasets.
+VARIANTS["pubho"] = {"note": "neural scorer: the public 16-epoch run's own 90 % model (best_validation_model.pt: the same recipe, code, hardware and data as the "
+                             "public 16-epoch model, the run's first stage, 90 % of the molecules) alone gives the neural score; a twin of PUBO (.487) that needs "
+                             "no training; public models only",
+                     "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.0], ["pub16h", 1.0]]},
+                     "edits": scorer_ensemble_edits(0.0, 0.0, [("pub16h", 1.0)])}
+_k16 = [r for r in ("k16a", "k16b", "k16c", "k16d") if r in _runs]
+if len(_k16) == 4:
+    _k16_roots = {"extra_datasets": [f"{A.OWNER}/exp031-scorer-{r}" for r in _k16], "replay_input_root": str(D31 / "inputs/k16_mini")}
+    VARIANTS["k16e4o"] = {"note": "neural scorer: the mean of our four new-seed reruns of the public kit's refit stage (k16a - k16d, .25 each) alone gives the "
+                                  "neural score; every scorer weight trained by us",
+                          "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.0]] + [[r, 0.25] for r in _k16]},
+                          "edits": scorer_ensemble_edits(0.0, 0.0, [(r, 0.25) for r in _k16]), **_k16_roots}
+    VARIANTS["k16e4r"] = {"note": "neural scorer: the mean of our four new-seed reruns of the public kit's refit stage (k16a - k16d, .125 each) in the public "
+                                  "16-epoch model's place, beside the long-trained refit (.5) as in the source; every scorer weight trained by us",
+                          "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.5]] + [[r, 0.125] for r in _k16]},
+                          "edits": scorer_ensemble_edits(0.0, 0.5, [(r, 0.125) for r in _k16]), **_k16_roots}
 
 # OWN3 (11-22; the user, 11-21: a tie with the base is valuable when it comes from our own model or from something different from the public notebooks): the three
 # own changes that read at par on N1b, in one notebook. OV3 .492, LNET .490, MW4 .489. In the overlay function the analogue vote runs first, then the promotion

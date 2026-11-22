@@ -68,7 +68,7 @@ def main() -> None:
            "config": json.loads((b / "config_used.json").read_text()), "training_result": res,
            "code": {"kit": "sanpier/casmi-spectrum-model-v1 (Saner Turhaner); model.py / features.py / train.py unchanged in experiments/exp031/scorer/kit; "
                            "stated Apache-2.0 on popwenman's public notebook casmi26-scorer-train-v80",
-                    "trainer": "experiments/exp031/scorer/train_x.py", "prepare": "experiments/exp031/scorer/prep.py", "pieces": pieces,
+                    "trainer": res.get("trainer", "experiments/exp031/scorer/train_x.py"), "prepare": "experiments/exp031/scorer/prep.py", "pieces": pieces,
                     "packed_at_commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()},
            "data": {"train_parquet_sha256": audit["train_sha256"], "spectra": audit["spectra"], "molecules": audit["molecules"],
                     "equals_public_v80_audit": audit.get("equals_public_v80_audit"), "external_data": "none"},

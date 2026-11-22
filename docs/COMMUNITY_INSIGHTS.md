@@ -1323,3 +1323,31 @@ Evidence strength:
 - 10-26: "automated, unsupervised processing across test spectra at inference time is allowed".
 - 10-05: Enveda-180 Zenodo data "fine to use".
 - 11-16 00:52: public weights need the code and permitted data that produced them; a statement that they were trained on train.parquet is not enough.
+
+## CI-048 — public pages at .498; another team's retrains of public models all read lower; the neural layer is worth .017 in our chain and only the one public checkpoint carries it (EXP031, 2026-11-22)
+
+Source: Kaggle API survey 2026-11-22 05:14 UTC (`experiments/exp030/scripts/survey_frontier.py`, leaderboard zip sha bcf0dd91…); the public notebook
+`alexchilton/casmi26-0-498-what-moved-the-board-66-arms` (pulled 05:17 UTC, read as data, not run); our own hidden readings in `experiments/exp031/LEDGER.md`.
+Evidence strength:
+- high for the leaderboard counts and for our own readings (exact public scores);
+- moderate for the other team's table (their statement of 180 scored submissions with submission ids; not re-run by us);
+- low for the page titles' scores (stated claims).
+
+**Leaderboard.** 5,736 teams; rank 1 .552, rank 10 .518, rank 20 .510, rank 50 .502, rank 100 .498, rank 200 .497, rank 500 .495, rank 1,000 .492; 78 teams at .500 or
+above (52 on 11-20). Ours .492 at rank 978.
+
+**Pages.** Four pages state .498 (`goodpjw2008/enveda-casmi-stack-aprior-uniq-lb-0-498`, `alexchilton/…66-arms` = that page's code unchanged,
+`ozertuu/0-498-casmi26-dual-neural-physical-isomer`, `heliosli/casmi26-0-498-public-demo`). By its own text the first is `taeyangg4`'s .495 notebook plus an
+adduct-pattern prior that re-orders ranks 2–25 (APRIOR), one structure per test molecule (UNIQ) and overlay checks. That is +.006 on our .492, under the +.008 refresh bar.
+
+**The other team's arms (their table).** Of 66 one-knob arms, 4 gained more than .002 (largest +.006), 22 tied and 38 fell. Seven arms replace a public
+fingerprint model by their own retrain of it ("his -> ours"): −.013, −.018, −.018, −.024, −.017, −.024, −.007. None held. Their panel preferred an overlay threshold the
+board rejected (TAU .85 by .018 on the panel, .80 by .006 on the board).
+
+**Ours, same pattern.** The chain without the neural layer reads .475 (NONEU); with the public 16-epoch model alone .487; with the source's pair .492. Every model
+not that checkpoint reads at or under "no layer" when alone (.469–.471: the long public recipe's refit, our 8,000- and 4,000-step runs of the short recipe), and a
+model of ours beside the public one removes its value (.470–.477). Two checkpoints of one public run read .011 apart in the same place.
+
+**Reading.** On this board a retrained model does not inherit the score of the checkpoint it replaces, for us and for another team, across two model families.
+Either the public checkpoints are better in a way no retrain reproduces, or the public chains were selected on the ~130 public molecules together with these exact
+checkpoints. EXP031's rerun of the public recipe by its own code, data and seed (11-23) separates the two for the neural scorer.
