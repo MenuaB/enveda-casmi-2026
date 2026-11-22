@@ -227,7 +227,7 @@ its config file; the driver now writes neutral paths, all five configs were rewr
 Packaging check on the 48 replay molecules (in-sample, no forecast), MRR of the answer in the notebook's neural order: SCK16SO .177, SCK16AO .253, K16E4O .221,
 K16E4R .257, PUBHO .204 (N1b .231, PUBO .192, SCS8O .182).
 
-**List for 11-23 (set 11-22 06:10 UTC): SCK16SO, SCK16AO, PUBHO, K16E4O, K16E4R from 00:00:30 UTC, in this order, two at a time.** Quota: 2,690 + about
+**List for 11-23 (set 11-22 05:55 UTC): SCK16SO, SCK16AO, PUBHO, K16E4O, K16E4R from 00:00:30 UTC, in this order, two at a time.** Quota: 2,690 + about
 1,350 s of 21,600 s.
 
 Reading rule for the day (alone readings against PUBO .487 and no layer .475; the own-at-par row applies to all four of ours):
