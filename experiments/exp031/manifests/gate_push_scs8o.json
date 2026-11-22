@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-21T07:36:59+00:00",
- "created_epoch": 1795246619.8989723,
+ "all_ok": true,
+ "created_utc": "2026-11-22T00:01:26+00:00",
+ "created_epoch": 1795305686.1973162,
  "package": "scs8o",
  "notebook_sha256": "8ec9da169de2b922a5d6fadfae4a26bba8914158e809f00213caa8d97ca64c78",
  "code_commit": "e92971b",
- "head": "e92971b",
+ "head": "2b1e65a",
  "slug": "menoobedrosian/exp031-scs8o",
  "version": null,
  "checks": [
@@ -130,19 +130,21 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 1302.906,
+    "used_s": 1309.644912,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {
-   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "check": "Kaggle GPU sessions running or queued (1) < 2 and none for this slug",
    "ok": true,
-   "detail": {}
+   "detail": {
+    "menoobedrosian/exp031-noneu": "KernelWorkerStatus.RUNNING"
+   }
   }
  ]
 }

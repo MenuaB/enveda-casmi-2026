@@ -1,0 +1,184 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-11-22T00:20:47+00:00",
+ "created_epoch": 1795306847.46175,
+ "package": "own3",
+ "notebook_sha256": "ed32c9b10f8f6b45e82ac237c04f37b81d1f4ae556170b51a255df5dea21f6d0",
+ "code_commit": "ae779c0",
+ "head": "2b1e65a",
+ "slug": "menoobedrosian/exp031-own3",
+ "version": 1,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     14,
+     17,
+     30
+    ]
+   }
+  },
+  {
+   "check": "Mirror variant: before the guard only the embedded pipeline (pinned sha = record; at weight 2 = EXP027's pipeline), the guard's Mirror smoke and one verification cell differ from N1b; every other changed code cell stays under the fast-path switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "blob": [
+     14
+    ],
+    "changed_code": [
+     14,
+     17,
+     30
+    ],
+    "inserted": [
+     17
+    ],
+    "pipeline_sha256": "cca7f4c74c5fb74ab8fe94703f9986eaeeea58e6252106e50674894dd34de8f8",
+    "pinned": "cca7f4c74c5fb74ab8fe94703f9986eaeeea58e6252106e50674894dd34de8f8"
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded 324,884 references and hit, (R1) reranker ran and changed lists",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "LAM": 0.35,
+     "TAU": 0.6,
+     "cell_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+     "changed_lists": 0,
+     "edges": 0,
+     "exception": "",
+     "molecules": 48,
+     "seconds": 1.2,
+     "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
+     "status": "ran",
+     "submission_after_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "top1_changed": 0,
+     "with_neighbors": 0,
+     "with_spectra": 32
+    },
+    "overlay": {
+     "elapsed_s": 39.1,
+     "hits": 10,
+     "molecules": 48,
+     "promoted": 10
+    },
+    "counts": {
+     "lnet": {
+      "LAM": 0.35,
+      "TAU": 0.6,
+      "build_seconds": 14.4,
+      "changed_lists": 28,
+      "exact_scores": 3760,
+      "molecules_with_analogues": 28,
+      "queries": 42,
+      "references": {
+       "-1": 154557,
+       "1": 550064
+      },
+      "seconds": 15.9,
+      "status": "ran",
+      "top1_changed": 1,
+      "truncated": false,
+      "with_a_listed_structure": 6
+     },
+     "ov3_inserted": 1,
+     "ov3_molecules": 1,
+     "source_a": 200724,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/own_mini/exp029-extlib/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/own_mini/exp029-massbank/spectra.parquet",
+     "source_c": 443930,
+     "source_c_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/own_mini/exp031-gnps-wide/exp031_gnps_wide.parquet",
+     "total": 324884
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "submissions today (4) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "push receipt passed for this notebook (< 72 h old)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "version given",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "commit-run receipt: fast path, status ok, forward smoke ok, all 633 assets verified, submission.csv = the fixture",
+   "ok": true,
+   "detail": {
+    "path": "fast_commit",
+    "status": "ok",
+    "assets": {
+     "bytes": 19485500396,
+     "files": 633
+    },
+    "smoke": "ok",
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/own3_v1/submission.csv"
+   }
+  },
+  {
+   "check": "commit-run receipt: Mirror smoke ok on the GPU, both polarities scored",
+   "ok": true,
+   "detail": {
+    "by_polarity": {
+     "negative": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 4
+     },
+     "positive": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 6
+     }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 20.11,
+    "status": "ok"
+   }
+  }
+ ]
+}

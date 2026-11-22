@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-21T00:25:59+00:00",
- "created_epoch": 1795220759.334268,
- "package": "enf",
- "notebook_sha256": "3b0e33edc8a3be3840bb20e8ed89287549d11bf1fbeb11b4231fbf85fa7ce777",
- "code_commit": "a754083",
- "head": "7d24343",
- "slug": "menoobedrosian/exp031-enf",
+ "created_utc": "2026-11-22T00:20:47+00:00",
+ "created_epoch": 1795306847.46175,
+ "package": "own3",
+ "notebook_sha256": "ed32c9b10f8f6b45e82ac237c04f37b81d1f4ae556170b51a255df5dea21f6d0",
+ "code_commit": "ae779c0",
+ "head": "2b1e65a",
+ "slug": "menoobedrosian/exp031-own3",
  "version": 1,
  "checks": [
   {
@@ -21,23 +21,32 @@
    "detail": {
     "differing": [
      0,
-     18,
-     19
+     14,
+     17,
+     30
     ]
    }
   },
   {
-   "check": "guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+   "check": "Mirror variant: before the guard only the embedded pipeline (pinned sha = record; at weight 2 = EXP027's pipeline), the guard's Mirror smoke and one verification cell differ from N1b; every other changed code cell stays under the fast-path switch",
    "ok": true,
    "detail": {
     "guard": [
      17
     ],
-    "changed_code": [
-     18,
-     19
+    "blob": [
+     14
     ],
-    "inserted": []
+    "changed_code": [
+     14,
+     17,
+     30
+    ],
+    "inserted": [
+     17
+    ],
+    "pipeline_sha256": "cca7f4c74c5fb74ab8fe94703f9986eaeeea58e6252106e50674894dd34de8f8",
+    "pinned": "cca7f4c74c5fb74ab8fe94703f9986eaeeea58e6252106e50674894dd34de8f8"
    }
   },
   {
@@ -65,80 +74,47 @@
      "edges": 0,
      "exception": "",
      "molecules": 48,
-     "seconds": 0.7,
+     "seconds": 1.2,
      "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
      "status": "ran",
-     "submission_after_sha256": "1000e5df75e87e450bf6c9a1474ba15c919c39d912698129b9a7ae5efec64bbd",
-     "submission_before_sha256": "1000e5df75e87e450bf6c9a1474ba15c919c39d912698129b9a7ae5efec64bbd",
+     "submission_after_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
      "top1_changed": 0,
      "with_neighbors": 0,
-     "with_spectra": 32,
-     "scorer": {
-      "ensemble": [
-       [
-        "public16",
-        0.16666666666666666
-       ],
-       [
-        "pub16h",
-        0.16666666666666666
-       ],
-       [
-        "refit",
-        0.1111111111111111
-       ],
-       [
-        "v80best",
-        0.1111111111111111
-       ],
-       [
-        "v80last",
-        0.1111111111111111
-       ],
-       [
-        "b1",
-        0.08333333333333333
-       ],
-       [
-        "b1e",
-        0.08333333333333333
-       ],
-       [
-        "l1c",
-        0.08333333333333333
-       ],
-       [
-        "l1e",
-        0.08333333333333333
-       ]
-      ]
-     },
-     "neural_shift": {
-      "molecules": 48,
-      "neural_top1_differs_from_source_average": 19,
-      "neural_order_differs_from_source_average": 48,
-      "private_ok_rows": 1200,
-      "public_ok_rows": 1200,
-      "rows": 1200
-     },
-     "vs_n1b_scorer_replay": {
-      "reference": true,
-      "molecules": 48,
-      "neural_top1_differs_from_n1b": 19,
-      "final_lists_differ_from_n1b": 48,
-      "final_rank1_differs_from_n1b": 0
-     }
+     "with_spectra": 32
     },
     "overlay": {
-     "elapsed_s": 10.3,
+     "elapsed_s": 39.1,
      "hits": 10,
      "molecules": 48,
      "promoted": 10
     },
     "counts": {
+     "lnet": {
+      "LAM": 0.35,
+      "TAU": 0.6,
+      "build_seconds": 14.4,
+      "changed_lists": 28,
+      "exact_scores": 3760,
+      "molecules_with_analogues": 28,
+      "queries": 42,
+      "references": {
+       "-1": 154557,
+       "1": 550064
+      },
+      "seconds": 15.9,
+      "status": "ran",
+      "top1_changed": 1,
+      "truncated": false,
+      "with_a_listed_structure": 6
+     },
+     "ov3_inserted": 1,
+     "ov3_molecules": 1,
      "source_a": 200724,
-     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/ens_mini/exp029-extlib/ext_meta.parquet",
-     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/ens_mini/exp029-massbank/spectra.parquet",
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/own_mini/exp029-extlib/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/own_mini/exp029-massbank/spectra.parquet",
+     "source_c": 443930,
+     "source_c_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/own_mini/exp031-gnps-wide/exp031_gnps_wide.parquet",
      "total": 324884
     },
     "reranker": {}
@@ -175,7 +151,33 @@
      "files": 633
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/enf_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/own3_v1/submission.csv"
+   }
+  },
+  {
+   "check": "commit-run receipt: Mirror smoke ok on the GPU, both polarities scored",
+   "ok": true,
+   "detail": {
+    "by_polarity": {
+     "negative": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 4
+     },
+     "positive": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 6
+     }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 20.11,
+    "status": "ok"
    }
   }
  ]

@@ -49,6 +49,11 @@ noise, so the climbed build is never the only pick.
 | 11-21 | ENT5 | neural scorer: both halves = mean of their own run's checkpoints (16-epoch run: two at .25; long run: three at 1/6); five public models | 58641471 | .489 | −.003 (dropped) |
 | 11-21 | ENA | neural scorer: our large model b1 joins the source's two as a third, 1/3 each; nothing removed | 58641483 | .477 | −.015 (dropped) |
 | 11-21 | ENF | neural scorer: nine models, three families at 1/3 (16-epoch run 2, long public run 3, ours 4) | 58642101 | .474 | −.018 (dropped) |
+| 11-22 | NONEU | neural scorer switched off: the finalists' neural order = the pipeline's own order; every weight and constant unchanged | 58693095 | pending | |
+| 11-22 | SCS8O | neural scorer: our own 8,000-step run of the public recipe (s8, diagnostic .494 / .533 enveda-180) alone (PUBO's twin; the public 16-epoch model gets weight 0) | 58693120 | pending | |
+| 11-22 | S8R | neural scorer: s8 in the public 16-epoch model's place, 50/50 with the long-trained refit (every scorer weight trained by us) | 58693495 | pending | |
+| 11-22 | SCS4O | neural scorer: the same recipe and seed stopped at 4,000 steps (s4, diagnostic .404 / .439) alone | 58693511 | pending | |
+| 11-22 | OWN3 | own stack: the Mirror in the final re-rank at weight 4.0 (MW4) + library analogues voting at weight .35 (LNET) + library structures at ranks 2 and 3 (OV3) | 58693851 | pending | |
 
 ## Notes
 
@@ -91,6 +96,7 @@ noise, so the climbed build is never the only pick.
   - Almost every visible rank 1 is a training molecule whose spectra match at ≥ .80 (395 of 400), so the visible set cannot read this rule; the hidden set, where most answers are not training molecules, can.
 
 - 11-21 08:50 UTC, the user's steer on reading the days so far: a tie with the base is valuable when it comes from our own model or from something different from the public notebooks. The table at the top has a new row for it (.487 – .492 and own = kept as "own, at par"). Re-read under it, five of the 25 readings are own changes at par: OV3 .492 (library ranks 2 and 3), LNET .490 (analogue vote, weight .35), MW4 .489 (our Mirror model in the final re-rank), NEG3 .488 and OVG90 .488. None of them gained; each sits within one rank-2-to-1 move of the base, which the public set cannot tell from zero. NEG and OVG are left out of the first stack because their dose series fall steadily (NEG .488 / .480 / .469 at .3 / .5 / .7; OVG .488 at cosine .90, .473 at .80), which says the small loss at the mildest dose is real. LNET also loses at a high dose (.457 at weight 1.0) but its mild dose is the closest to the base after OV3. First stack: **OWN3** = MW4 + LNET + OV3 (variants.py `own3`). If the three losses add, it reads about .487. Public-only variants at par (V80B .491, ENT5 .489, PUBO .487) stay dropped. The scorer variants of 11-22 are read by the same row: SCS8O or S8R at .487 or above = a scorer trained by us holds par.
+- 11-22 00:21 UTC: the five of 11-22 are pushed and submitted (NONEU, SCS8O, S8R, SCS4O, OWN3; 00:00:47 to 00:20:51 UTC, `push_day.sh`, code 2b1e65a); all five PENDING on Kaggle; nothing was retried. GPU quota 2,690 of 21,600 s after the commits (1,387 s for the five, OWN3's with the Mirror smoke; refresh 11-28).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 

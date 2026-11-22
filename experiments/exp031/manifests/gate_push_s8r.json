@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-21T07:37:17+00:00",
- "created_epoch": 1795246637.334521,
+ "all_ok": true,
+ "created_utc": "2026-11-22T00:07:25+00:00",
+ "created_epoch": 1795306045.8692598,
  "package": "s8r",
  "notebook_sha256": "b21832ea6143be61102baf1713788f61d6bd45c0e78581c7e23cf1ac28d48694",
  "code_commit": "e92971b",
- "head": "e92971b",
+ "head": "2b1e65a",
  "slug": "menoobedrosian/exp031-s8r",
  "version": null,
  "checks": [
@@ -139,13 +139,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 1302.906,
+    "used_s": 1816.277,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {
