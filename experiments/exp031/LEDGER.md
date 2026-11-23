@@ -266,7 +266,7 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 | Run | Seed | Where | State |
 |---|---|---|---|
 | k52a – k52d | 20262122 … 20262422 | one H100, job 398263 (with k16e – k16h, four more short seeds 20261522 … 20261822) | done 07:55 UTC (started 06:50 UTC on gpu07, nine hours before the estimate; 1.1 h, 12 s per epoch). Loss at epoch 1 / 16 / 52: k52a 4.258 / 2.462 / 1.873, k52b 4.249 / 2.450 / 1.877, k52c 4.242 / 2.473 / 1.872, k52d 4.238 / 2.465 / 1.871 (public 4.269 / 2.463 / 1.865). k16e – h at epoch 16: 2.440 / 2.474 / 2.468 / 2.463. All eight packed, uploaded as private datasets and verified by re-download (model and config hashes equal) |
-| k52e, k52f | 20262522, 20262622 | CPU (`--cpu`: float32, no AMP, 8 threads; jobs 398273 / 398274), a hedge against the H100 queue | running; 270 s per epoch, about 3.9 h; epoch-1 loss 4.254 / 4.258 (public 4.269) |
+| k52e, k52f | 20262522, 20262622 | CPU (`--cpu`: float32, no AMP, 8 threads; jobs 398273 / 398274), a hedge against the H100 queue | done 10:07 UTC (3.8 h, 264 s per epoch). Loss at epoch 1 / 16 / 32 / 52: k52e 4.254 / 2.458 / 2.127 / 1.862, k52f 4.258 / 2.458 / 2.137 / 1.866 (public 4.269 / 2.463 / 2.124 / 1.865). Packed, uploaded private, verified by re-download. Spare long models: on no list |
 
 **Candidates.**
 
