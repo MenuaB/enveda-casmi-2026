@@ -1,0 +1,170 @@
+{
+ "stage": "push",
+ "all_ok": false,
+ "created_utc": "2026-11-23T08:38:12+00:00",
+ "created_epoch": 1795423092.0599687,
+ "package": "n2",
+ "notebook_sha256": "787b81a3353c3f374302b491aa79f068a55d9a181b0cf186f6b0d2d3cbf790f1",
+ "code_commit": "72ff02b",
+ "head": "72ff02b",
+ "slug": "menoobedrosian/exp031-n2",
+ "version": null,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     8,
+     28,
+     29,
+     30,
+     31,
+     38
+    ]
+   }
+  },
+  {
+   "check": "N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots); the added cells are the pinned .505 notebook's, verbatim, under the fast-path switch; every other changed code cell stays under the switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "changed_code": [
+     8,
+     28,
+     29,
+     30,
+     31,
+     38
+    ],
+    "inserted": [
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41
+    ],
+    "added_ok": true
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed lists, (N2) every added stage applied",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "arm": "D",
+     "base_top1_changed": 0,
+     "cap_s": 1800.0,
+     "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
+     "changed_lists": 21,
+     "edges": 0,
+     "elapsed_s": 570.9074105340987,
+     "exception": "",
+     "lambda_value": 0.35,
+     "library": {
+      "library_entries": {
+       "[M+H]+": 243924,
+       "[M-H]-": 98447
+      },
+      "raw_edges": 478
+     },
+     "library_edges": 91,
+     "lock1": true,
+     "lock_moved_to_rank2": 4,
+     "molecules": 48,
+     "source": "kozykappa/casmi26-lb-0-505",
+     "stage": "n035net D-L1",
+     "status": "ran",
+     "submission_after_sha256": "d62a00acd19984c768283e2aadf96975e8e38f84cb80e68710d10a7e9610f3ae",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "top1_changed": 0,
+     "version": "L1-1.1.0",
+     "with_library_neighbours": 21,
+     "with_neighbours": 0,
+     "with_spectra": 32,
+     "n2_stages": {
+      "aprior": "applied",
+      "e180x": "applied",
+      "fr3to25": "applied",
+      "npx": "applied",
+      "p5tail": "applied",
+      "uniq": "applied"
+     }
+    },
+    "overlay": {
+     "elapsed_s": 11.9,
+     "hits": 10,
+     "mass_rejected": 0,
+     "molecules": 48,
+     "promoted": 6,
+     "tier2_hits": 0,
+     "tier2_moved": 0
+    },
+    "counts": {
+     "source_a": 198581,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2_mini/exp029-massbank/spectra.parquet",
+     "total": 322741
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "fast-path proof (4 scenarios) passed for this notebook",
+   "ok": true,
+   "detail": {
+    "altered_full": true,
+    "fixture_fast": true,
+    "reencoded_fast": true,
+    "rerun_env_full": true
+   }
+  },
+  {
+   "check": "all 11 mounted datasets exist on Kaggle",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "GPU quota: used + 20 min < weekly allowance",
+   "ok": true,
+   "detail": {
+    "used_s": 3908.518,
+    "allowed_s": 21600.0
+   }
+  },
+  {
+   "check": "submissions today (5) < 5",
+   "ok": false,
+   "detail": null
+  },
+  {
+   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "ok": true,
+   "detail": {}
+  }
+ ]
+}

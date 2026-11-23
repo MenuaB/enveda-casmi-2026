@@ -35,6 +35,8 @@ COMPETITION = "enveda-CASMI26-molecule-id-mass-spectra"
 MAX_PER_DAY = 5
 MAX_GPU_SESSIONS = 2
 FLAG_LINE = "if not EXP017_FAST_COMMIT:\n"
+N2_REPLAY_MAY_SKIP: list = []        # N2 stages that cannot apply on the CPU replay (none: every added stage must apply there)
+N2_REPLAY_STATUS = "ok"
 CHECKS: list[dict] = []
 
 
@@ -50,6 +52,44 @@ def git(*a: str) -> str:
 
 def src(c: dict) -> str:
     return "".join(c["source"])
+
+
+def undefined_names(nb_path: Path) -> dict:
+    """presubmit_f0.undefined_names with one correction: a cell is parsed as it is, and lines that start with '!' or '%' are dropped only when it does not parse
+    (the EXP029 helper drops them always, which breaks cells whose continuation lines start with the % operator: the .505 chain's APRIOR, UNIQ and E180X cells)."""
+    import ast
+    import builtins
+
+    def tree(x):
+        try:
+            return ast.parse(x)
+        except SyntaxError:
+            return ast.parse("\n".join(l for l in x.splitlines() if not l.lstrip().startswith(("!", "%"))))
+    srcs = ["".join(c["source"]) for c in json.loads(nb_path.read_text())["cells"] if c["cell_type"] == "code"]
+    trees = [tree(x) for x in srcs]
+    bound = set(dir(builtins)) | {"display", "get_ipython"}
+    for tr in trees:
+        for n in ast.walk(tr):
+            if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+                bound.add(n.id)
+            elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                bound.add(n.name)
+            elif isinstance(n, ast.arg):
+                bound.add(n.arg)
+            elif isinstance(n, ast.ExceptHandler) and n.name:
+                bound.add(n.name)
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                bound.update((al.asname or al.name).split(".")[0] for al in n.names)
+            elif isinstance(n, (ast.Global, ast.Nonlocal)):
+                bound.update(n.names)
+    bad = {}
+    for i, (x, tr) in enumerate(zip(srcs, trees)):
+        if not any(k in x for k in ("EXP029", "EXP025", "EXP030", "EXP031")):
+            continue
+        miss = sorted({n.id for n in ast.walk(tr) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in bound})
+        if miss:
+            bad[f"code cell {i}"] = miss
+    return bad
 
 
 def main() -> None:
@@ -79,7 +119,26 @@ def main() -> None:
     guard = [i for i, c in enumerate(base) if c["cell_type"] == "code" and "visible-fixture quota-saving guard" in src(c)]
     changed_code = [i for i in differing if rest[i]["cell_type"] == "code"]
     mir = rec.get("mirror")
-    if not mir:
+    n2 = rec.get("n2")
+    if n2 and not mir:
+        # N2 variants (n2_port.py): the integrity table before the guard lists the two new pinned snapshots in place of exp029-extlib; the added cells are the pinned
+        # .505 notebook's, verbatim, under the fast-path switch (one markdown cell among them)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import n2_port as N2
+        want_int = N2.A.integrity_cell(N2.A.asset_rows() + N2.snapshot_rows(), N2.A.SNAPSHOT_SLUGS + N2.SNAPSHOTS)
+        srcs = N2.source_cells()
+        ins_l = sorted(ins)
+        added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
+        ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
+                    and all(src(cells[j]) == (srcs[k] if k == 21 else N2.A.wrap_cell(srcs[k])) for k, j in added)
+                    and src(cells[ins_l[-1]]) == N2.A.wrap_cell(N2.STAGE_RECEIPT % {"source": N2.SOURCE, "sha": N2.SRC_SHA}))
+        check("N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots); the added cells are the pinned .505 "
+              "notebook's, verbatim, under the fast-path switch; every other changed code cell stays under the switch",
+              len(guard) == 1 and [i for i in changed_code if i <= guard[0]] == [n2["replaced_cells"]["integrity"]] and src(rest[n2["replaced_cells"]["integrity"]]) == want_int
+              and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and N2.SRC_SHA == n2["source_notebook_sha256"]
+              and len(N2.snapshot_rows()) + len(N2.A.asset_rows()) == rec["expected_assets"],
+              {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added})
+    elif not mir:
         check("guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
               len(guard) == 1 and all(i > guard[0] for i in changed_code) and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code)
               and all(src(cells[i]).startswith(FLAG_LINE) for i in ins), {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins)})
@@ -112,7 +171,7 @@ def main() -> None:
     check("kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image", km["is_private"] is True
           and km["enable_internet"] is False and km["enable_gpu"] is True and km["competition_sources"] == [COMPETITION] and km["id"] == slug
           and km["dataset_sources"] == rec["dataset_sources"] and km.get("machine_shape") == "NvidiaTeslaT4" and km.get("docker_image") == rec["docker_image"])
-    undef = PF.undefined_names(nb)
+    undef = undefined_names(nb)
     check("no undefined name in the packaging cells (static, whole notebook)", not undef, undef)
 
     # the 48-molecule CPU replay of THIS notebook
@@ -127,7 +186,12 @@ def main() -> None:
     rcpt = json.loads((rp / "exp017_receipt.json").read_text()) if (rp / "exp017_receipt.json").is_file() else {}
     same = (rp / "replay_script.py").is_file() and RP.build_script(nb, Path(rec.get("replay_input_root", D30 / "inputs/n1b_mini")), rp.resolve())[0] == (rp / "replay_script.py").read_text()
     net, ov, rr = rcpt.get("network") or {}, (sm.get("overlay") or {}), rcpt.get("reranker") or {}
-    stage_ok = net.get("status") == "ran" and (ov.get("counts") or {}).get("total") == 324884 and (ov.get("audit") or {}).get("hits", 0) > 0
+    ov_total = (rec.get("overlay_expected") or {}).get("total", 324884)
+    stage_ok = net.get("status") == "ran" and (ov.get("counts") or {}).get("total") == ov_total and (ov.get("audit") or {}).get("hits", 0) > 0
+    if n2:   # every added stage of the .505 chain ran on the replay and applied (the cells leave the list as it was on any error; a silent no-op must not pass)
+        st = (rcpt.get("n2") or {}).get("stages") or {}
+        stage_ok = stage_ok and sorted(st) == ["aprior", "e180x", "fr3to25", "npx", "p5tail", "uniq"] and (rcpt.get("n2") or {}).get("not_applied") == N2_REPLAY_MAY_SKIP
+        net = {**net, "n2_stages": {k: v.get("status") for k, v in st.items()}}
     if rec.get("r1"):
         stage_ok = stage_ok and rr.get("status") == "ran" and rr.get("lists_changed", 0) > 0
     if (rec.get("extra") or {}).get("gnps_wide"):   # OVG: the third reference source loaded in full on the replay
@@ -137,8 +201,9 @@ def main() -> None:
         stage_ok = (stage_ok and ns.get("rows", 0) > 0 and ns.get("private_ok_rows") == ns.get("rows") == ns.get("public_ok_rows")
                     and vs.get("reference") is True and vs.get("neural_top1_differs_from_n1b", 0) > 0)
         net = {**net, "scorer": sc, "neural_shift": ns, "vs_n1b_scorer_replay": vs}
-    check("48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded 324,884 references and hit, (R1) reranker ran and changed lists",
-          same and sm.get("rc") == 0 and sm.get("receipt_status") == "ok" and stage_ok,
+    check("48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed "
+          "lists, (N2) every added stage applied",
+          same and sm.get("rc") == 0 and sm.get("receipt_status") == ("ok" if not (n2 and N2_REPLAY_MAY_SKIP) else N2_REPLAY_STATUS) and stage_ok,
           {"same_script": same, "rc": sm.get("rc"), "receipt": sm.get("receipt_status"), "network": net, "overlay": ov.get("audit"), "counts": ov.get("counts"),
            "reranker": {k: v for k, v in rr.items() if k != "exception"}})
 

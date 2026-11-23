@@ -28,6 +28,7 @@ sys.path.insert(0, str(REPO / "experiments/exp025/scripts"))
 sys.path.insert(0, str(REPO / "experiments/exp030/scripts"))
 import build_a0 as A      # noqa: E402
 import build_r1 as BR     # noqa: E402
+import n2_port as N2     # noqa: E402  (EXP031 N2: the public .505 chain's cells on N1b's packaging)
 
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
 D31 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031")
@@ -813,6 +814,14 @@ if len(_k16) == 4:
         VARIANTS["k16e8r"] = {"note": "neural scorer: eight new-seed reruns of the public 16-epoch recipe (k16a - k16h, .0625 each) in the public 16-epoch "
                                       "model's place, beside the public long-trained model (.5): K16E4R with a wider short half",
                               **_ens(0.0, 0.5, [(r, 0.0625) for r in _k16 + _k16x]), **_sc_roots("k16x", _k16 + _k16x)}
+# EXP031 N2 (2026-11-23): the public .505 chain on our packaging (n2_port.py), and our own scorer half on it
+VARIANTS["n2"] = {"note": "the public .505 chain's cells (D-L1 network stage, wider overlay library, P5 tail, FR 3-25, APRIOR, UNIQ, NPX, E180X), verbatim, on our "
+                          "packaging: the port of the refresh chore, read beside the unchanged public notebook (V505)", "n2": True, "edits": []}
+if len(_k16) == 4:
+    VARIANTS["n2k"] = {"note": "the public .505 chain's cells (N2) with K16E4R's scorer: our four reruns of the public 16-epoch recipe (.125 each) as the short half of "
+                               "the neural average beside the public long-trained model (.5); whether the own scorer half holds par on the .505 chain as on N1b",
+                       "n2": True, "scorer": VARIANTS["k16e4r"]["scorer"], "edits": VARIANTS["k16e4r"]["edits"],
+                       "extra_datasets": VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2k_mini")}
 if "k16s" in _runs:
     VARIANTS["k16sr"] = {"note": "neural scorer: our same-seed rerun of the public 16-epoch model (k16s, a near copy: agreement .904) in that model's place, "
                                  "beside the public long-trained model (.5 / .5): N1b's pair with the near copy",
@@ -855,6 +864,7 @@ def build(name: str) -> dict:
         (out / "kaggle").mkdir(parents=True)
         nb = json.loads(base_nb.read_text())
     cells = nb["cells"]
+    n2 = N2.port(cells) if v.get("n2") else None      # first, so that a variant's edits anchor on N2's cells
     edited = []
     extra = {}
     if v.get("gnps_wide_sha"):
@@ -871,19 +881,30 @@ def build(name: str) -> dict:
         cells[i] = A.code_cell(t)
         edited.append({"cell": i, "old_sha256": hashlib.sha256(old_s.encode()).hexdigest()[:16], "new": new_s if len(new_s) < 400 else new_s[:400] + " ..."})
     mir = mirror_port(cells, float(v["mirror_lam"])) if v.get("mirror_lam") is not None else None
+    if n2 and mir:      # the Mirror's verification cell sits before the guard, so every N2 index moves by one
+        assert mir["verify_cell_index"] < min(n2["inserted_cells"])
+        n2["inserted_cells"] = [i + 1 for i in n2["inserted_cells"]]
+        n2["replaced_cells"] = {k: i + (i >= mir["verify_cell_index"]) for k, i in n2["replaced_cells"].items()}
     assert cells[0]["cell_type"] == "markdown"
-    cells[0] = A.md_cell(f"# EXP031 {name.upper()}: N1b (EXP030: the public network chain on our packaging, public .492) with one change\n\n"
-                         f"Change: {v['note']}. Base notebook sha256 `{rec0['notebook_sha256']}`; every other cell is the base's. A fast hidden reading "
-                         "(EXP031); credits are in the cells below, unchanged.\n\n---\n")
+    if n2:
+        cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"
+                             f"{v['note']}. The added and replaced cells are `{N2.SOURCE}`'s (notebook sha256 `{N2.SRC_SHA}`), verbatim; the packaging is N1b's (EXP030, "
+                             f"notebook sha256 `{rec0['notebook_sha256']}`) with the two new libraries as pinned private copies. A fast hidden reading (EXP031); credits "
+                             "are in the cells below, unchanged, and in the added cells' own headers.\n\n---\n")
+    else:
+        cells[0] = A.md_cell(f"# EXP031 {name.upper()}: N1b (EXP030: the public network chain on our packaging, public .492) with one change\n\n"
+                             f"Change: {v['note']}. Base notebook sha256 `{rec0['notebook_sha256']}`; every other cell is the base's. A fast hidden reading "
+                             "(EXP031); credits are in the cells below, unchanged.\n\n---\n")
     nb["cells"] = cells
     p = out / "kaggle" / f"exp031_{name}.ipynb"
     p.write_text(json.dumps(nb, indent=1) + "\n")
     meta = json.loads((BASE / "kaggle/kernel-metadata.json").read_text())
     meta.update({"id": f"{A.OWNER}/exp031-{name}", "title": f"EXP031 {name.upper()}", "code_file": p.name})
-    meta["dataset_sources"] = list(meta["dataset_sources"]) + list(v.get("extra_datasets", []))
+    meta["dataset_sources"] = ([d for d in meta["dataset_sources"] if not (n2 and d in N2.DROP_DATASETS)] + (N2.ADD_DATASETS if n2 else [])
+                               + list(v.get("extra_datasets", [])))
     (out / "kaggle/kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     # declared difference against the base: the header, the edited cells, and (R1) one inserted cell + the receipt cell
-    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else [])
+    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else [])
     rest = [c for i, c in enumerate(cells) if i not in inserted]
     assert len(rest) == len(base_cells)
     differing = [i for i, (a, b) in enumerate(zip(rest, base_cells)) if a != b]
@@ -893,8 +914,10 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
-                "scorer": v.get("scorer"),
-                "replay_input_root": v.get("replay_input_root", str(D30 / "inputs/n1b_mini"))})
+                "scorer": v.get("scorer"), "n2": n2,
+                "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
+    if n2:
+        rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"], "overlay_expected": n2["overlay_expected"]})
     (out / "package_record.json").write_text(json.dumps(rec, indent=2, sort_keys=True, default=str) + "\n")
     return rec
 

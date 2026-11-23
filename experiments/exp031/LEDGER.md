@@ -265,7 +265,7 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 
 | Run | Seed | Where | State |
 |---|---|---|---|
-| k52a – k52d | 20262122 … 20262422 | one H100, job 398263 (with k16e – k16h, four more short seeds 20261522 … 20261822) | queued; estimated start 15:46 UTC |
+| k52a – k52d | 20262122 … 20262422 | one H100, job 398263 (with k16e – k16h, four more short seeds 20261522 … 20261822) | done 07:55 UTC (started 06:50 UTC on gpu07, nine hours before the estimate; 1.1 h, 12 s per epoch). Loss at epoch 1 / 16 / 52: k52a 4.258 / 2.462 / 1.873, k52b 4.249 / 2.450 / 1.877, k52c 4.242 / 2.473 / 1.872, k52d 4.238 / 2.465 / 1.871 (public 4.269 / 2.463 / 1.865). k16e – h at epoch 16: 2.440 / 2.474 / 2.468 / 2.463. All eight packed, uploaded as private datasets and verified by re-download (model and config hashes equal) |
 | k52e, k52f | 20262522, 20262622 | CPU (`--cpu`: float32, no AMP, 8 threads; jobs 398273 / 398274), a hedge against the H100 queue | running; 270 s per epoch, about 3.9 h; epoch-1 loss 4.254 / 4.258 (public 4.269) |
 
 **Candidates.**
@@ -275,23 +275,45 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 | V505 | none of ours: `kozykappa/casmi26-lb-0-505` unchanged on our account (`exp031-v505`, sha 9c011a3a…); a measurement of the public claim, not a candidate | packaged from the audited pull; gate passes except the day's slots (9 SMILES-like literals reviewed: self-test molecules and substructure patterns) |
 | OWNK | OWN3 (Mirror 4.0 + analogue vote .35 + library structures at ranks 2 and 3) on K16E4R's scorer: the two own builds at par, stacked | built (b97d52d4…); replay ok; proof 4/4; gate as above |
 | PK | our four reruns share the short half with the public 16-epoch model (public .25, ours .0625 each) beside v80 (.5): the one arm that can pass .492 | built (67d4cc3a…); replay ok; proof 4/4; gate as above |
-| KK4 | k16a – d and k52a – d, .125 each; both public models at weight 0: every scorer weight ours | waits for k52a – d |
-| KL | k52a – d (.125 each) in v80's place beside the public 16-epoch model (.5): K16E4R's mirror image | waits for k52a – d |
-| K16E8R | eight short seeds (.0625 each) beside v80 (.5): K16E4R with a wider short half | waits for k16e – h |
+| KK4 | k16a – d and k52a – d, .125 each; both public models at weight 0: every scorer weight ours | built (08:01 UTC); replay ok (neural rank 1 differs from N1b's on 24 of 48); proof 4/4; gate passes except the day's slots |
+| KL | k52a – d (.125 each) in v80's place beside the public 16-epoch model (.5): K16E4R's mirror image | built; replay ok (neural rank 1 differs from N1b's on 13 of 48); proof 4/4; gate passes except the day's slots. Not on the list (see below) |
+| K16E8R | eight short seeds (.0625 each) beside v80 (.5): K16E4R with a wider short half | built; replay ok (neural rank 1 differs on 14 of 48); proof 4/4; gate passes except the day's slots; reserve |
+| N2 | the public .505 chain on our packaging (`n2_port.py`): the eight cells that `kozykappa/casmi26-lb-0-505` replaces or adds, verbatim; the two new datasets as pinned private copies | built (787b81a3…); see "N2" below |
+| N2K | N2 with K16E4R's scorer (our four short reruns beside v80) | built (3112895a…); replay and proof running |
 | K16SR (reserve) | the same-seed near copy k16s in the public 16-epoch model's place beside v80 (.5 / .5) | built (d1c52714…); replay ok; proof 4/4; gate as above |
 | KLC (reserve) | k16a – d (.125 each) beside our own-trainer long model l1c (.5): every scorer weight ours without new training | built (de2af849…); replay ok; proof 4/4; gate as above |
 
-**List for 11-24: V505, OWNK, KK4, KL, PK.** If the H100 job is late, KK4 and KL use the CPU models (k52e, k52f at .25 each) or give way to K16SR and KLC.
-V505 is pushed first (its commit runs 21 – 30 minutes), the four variants go one at a time beside it, V505 is submitted last.
+**N2: the port, done on 11-23 ahead of V505's reading** (it puts the port's score beside the public notebook's on the same day; adoption still waits for the scores).
+- *What it is.* The .505 notebook's 23 code cells are the .488 notebook's 17 (N1b's lineage) with two replaced and six added; `n2_port.py` checks this (cells 0 – 13 and 16
+  byte for byte) and carries the eight cells into N1b's notebook verbatim: the D-L1 network stage in N-1c's place, the wider overlay in the old overlay's place, then
+  P5 tail, FR 3-25, APRIOR, UNIQ, NPX, E180X after the layer audit, in the source's order. No constant is changed. No cell needs the exec fallback.
+- *Packaging on top of N1b's.* The integrity table lists `exp031-extlib-gnps-full` and `exp031-fr3to25` and no longer `exp029-extlib` (with both overlay libraries mounted,
+  the cells' shortest-path lookups would take the old one): 643 pinned files. The overlay receipt fails closed on the new library's expected rows (198,581 from the
+  library, 322,741 with MassBank). The network receipt reads the cell's own audit. One new receipt covers the six added stages; a stage that leaves the list as it
+  was is reported as "degraded", not fatal (the source's rule).
+- *The two datasets* (`snapshot_n2.py`): both downloads equal their own SHA256SUMS (4 of 4 and 9 of 9 files); both are CC BY-NC-SA 4.0 (non-commercial, flagged). The
+  library has 198,581 rows, every one with three or more peaks; 117 rows name NIST in `source_library` (all `gnps2:GNPS-NIST14-MATCHES`, kept by EXP029's Rule B1).
+  The FR dataset's two code files import numpy and torch only; its weights were trained by its author on the competition train set and public structure
+  databases (its SOURCE.md). Private copies uploaded; Kaggle's stored names and sizes equal the manifests.
+- *Checks.* Fast-path proof 4/4 (all 643 files verified). 48-molecule CPU replay (21 minutes): every added stage applied — network 571 s (21 lists changed, rank 1
+  locked), overlay 10 hits and 6 promotions, P5 tail 478 s on CPU (the Engine 1 rerun runs inside our patched pipeline; 290 candidates inserted in 31 lists), FR 14.5 s
+  (48 lists), APRIOR 65 s (42 lists), UNIQ 32 s (0 lists), NPX 55 s (24 lists), E180X 2 s (36 lists, 12 leaders). Against N1b's replay: 48 of 48 lists differ, rank 1 on
+  20. Gate passes except the day's slots. The gate now parses cells as they are for its undefined-name check (the EXP029 helper drops every line starting with `%`,
+  which breaks three of the added cells) and requires every added stage to apply on the replay.
+- *Not checked locally:* the hidden run's time. N1b takes about 4.5 h; the added stages' own caps sum to 4.2 h, and each stage has a session guard near 8.6 h.
+
+**List for 11-24: V505, N2, N2K, KK4, OWNK.** KL and PK give way: KK4 differs from K16E4R (.487) only in whose long models it uses, so it answers KL's question; PK's aim
+was to pass .492, which stops mattering if the base moves. If N2K's checks fail, KL takes its slot. V505 is pushed first (its commit runs 21 – 30 minutes), the four
+variants go one at a time beside it, V505 is submitted last.
 
 Reading rule for the day:
-- V505 at .500 or above on our account: the public chain is ported onto our packaging (pinned assets, fast path) as the next base, and K16's scorer half and OWN3 move
-  onto it. V505 itself stays a measurement: its datasets are unpinned and two are non-commercial (flagged).
+- V505 at .500 or above on our account: the public claim holds. N2 within .005 of V505: the port is faithful and N2 is the next base (pinned assets, fast path); N2
+  lower by more than .005: the port lost something, and the stage receipts of the hidden run are not visible, so the next step is a T4 run of both on the visible set.
+- N2K against N2: at par (within .005) our scorer half holds on the new base, and N2K is the own build on it; lower, the public pair stays.
 - KK4 at .487 or above: the neural layer can be entirely ours at par; KK4's scorer replaces the public pair in our own build. KK4 near .47: the public long model is
   needed, and K16E4R (half ours) is the own scorer.
-- KL against K16E4R (.487): whether our long models stand in for v80 as our short ones stand in for the public 16-epoch model.
-- PK at .493 or above: kept on its score. OWNK at .487 or above: the own stack holds par on the own-scorer base and is the build to name for pick 2; by addition it
-  reads .482.
+- OWNK at .487 or above: the own stack holds par on the own-scorer base; by addition it reads .482. Its three changes then move onto N2 (the overlay edits need
+  new anchors in the wider overlay cell).
 
 ## Day 3 candidates (11-19), prepared on 11-18
 

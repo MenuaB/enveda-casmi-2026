@@ -4,7 +4,8 @@
         -> CASMI_Experiment_031/inputs/kk_{mini,visible}, proof_inputs/kk/{altered,reencoded}
 
 A root is the base's root as a tree of file links plus one folder `exp031-scorer-<run>` per run (scorer/package/<run>/dataset, files at the folder's root, as Kaggle
-mounts them). Bases: `n1b` (N1b's roots), `own` (N1b + the Mirror dataset, and in the replay root the wide GNPS library: OWN3's roots). The list of runs must equal
+mounts them). Bases: `n1b` (N1b's roots), `own` (N1b + the Mirror dataset, and in the replay root the wide GNPS library: OWN3's roots), `n2` (N2's roots, made once
+by `link_roots.py --make-n2`: N1b's without exp029-extlib, plus the pinned snapshots exp031-extlib-gnps-full and exp031-fr3to25). The list of runs must equal
 the variant's `extra_datasets`: a model that is linked here but not mounted on Kaggle would pass the replay and fail in the hidden run.
 """
 from __future__ import annotations
@@ -17,7 +18,9 @@ from pathlib import Path
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
 D31 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031")
 BASES = {"n1b": {"mini": D30 / "inputs/n1b_mini", "visible": D30 / "inputs/n1b_visible", "proof": D30 / "proof_inputs/n1b"},
-         "own": {"mini": D31 / "inputs/own_mini", "visible": D31 / "inputs/mir_visible", "proof": D31 / "proof_inputs/mir"}}
+         "own": {"mini": D31 / "inputs/own_mini", "visible": D31 / "inputs/mir_visible", "proof": D31 / "proof_inputs/mir"},
+         "n2": {"mini": D31 / "inputs/n2_mini", "visible": D31 / "inputs/n2_visible", "proof": D31 / "proof_inputs/n2"}}
+N2_DROP, N2_ADD = "exp029-extlib", ("exp031-extlib-gnps-full", "exp031-fr3to25")
 
 
 def link(src: Path, dst: Path, runs: list) -> None:
@@ -33,12 +36,34 @@ def link(src: Path, dst: Path, runs: list) -> None:
     assert have == sorted(f"exp031-scorer-{r}" for r in runs), have
 
 
+def make_n2() -> None:
+    import shutil
+    b, n = BASES["n1b"], BASES["n2"]
+    for src, dst in ((b["mini"], n["mini"]), (b["visible"], n["visible"]), (b["proof"] / "altered", n["proof"] / "altered"), (b["proof"] / "reencoded", n["proof"] / "reencoded")):
+        if dst.exists():
+            raise SystemExit(f"refusing existing {dst}")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["cp", "-rs", str(src.resolve()), str(dst)], check=True)
+        assert (dst / N2_DROP).is_dir() and not (dst / N2_DROP).is_symlink()
+        shutil.rmtree(dst / N2_DROP)                      # a tree of file links made by the line above
+        for slug in N2_ADD:
+            snap = D31 / "snapshots" / slug
+            subprocess.run(["cp", "-rs", str(snap.resolve()), str(dst / slug)], check=True)
+            (dst / slug / "dataset-metadata.json").unlink()        # Kaggle does not mount it
+        print(dst, sorted(p.name for p in dst.iterdir()))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", required=True)
+    ap.add_argument("--make-n2", action="store_true")
+    ap.add_argument("--name")
     ap.add_argument("--base", choices=sorted(BASES), default="n1b")
-    ap.add_argument("--runs", nargs="+", required=True)
+    ap.add_argument("--runs", nargs="+")
     a = ap.parse_args()
+    if a.make_n2:
+        make_n2()
+        return
+    assert a.name and a.runs, "--name and --runs are required"
     b = BASES[a.base]
     link(b["mini"], D31 / f"inputs/{a.name}_mini", a.runs)
     link(b["visible"], D31 / f"inputs/{a.name}_visible", a.runs)
