@@ -1,0 +1,149 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-11-23T00:06:16+00:00",
+ "created_epoch": 1795392376.6368656,
+ "package": "sck16ao",
+ "notebook_sha256": "a5d6bf551caa28b8720d8db7edf8f8361d2f8490da4b066054a87fc32ae8c64b",
+ "code_commit": "ccf2da3",
+ "head": "5142ef8",
+ "slug": "menoobedrosian/exp031-sck16ao",
+ "version": 1,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     18,
+     19
+    ]
+   }
+  },
+  {
+   "check": "guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "changed_code": [
+     18,
+     19
+    ],
+    "inserted": []
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded 324,884 references and hit, (R1) reranker ran and changed lists",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "LAM": 0.35,
+     "TAU": 0.6,
+     "cell_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+     "changed_lists": 0,
+     "edges": 0,
+     "exception": "",
+     "molecules": 48,
+     "seconds": 1.0,
+     "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
+     "status": "ran",
+     "submission_after_sha256": "00fd1f0c501ad9c76c568809a16182a3aab8638e9ed1dfb22225659cac2d1063",
+     "submission_before_sha256": "00fd1f0c501ad9c76c568809a16182a3aab8638e9ed1dfb22225659cac2d1063",
+     "top1_changed": 0,
+     "with_neighbors": 0,
+     "with_spectra": 32,
+     "scorer": {
+      "run": "k16a",
+      "weights": [
+       0.0,
+       1.0
+      ]
+     },
+     "neural_shift": {
+      "molecules": 48,
+      "neural_top1_differs_from_source_average": 19,
+      "neural_order_differs_from_source_average": 48,
+      "private_ok_rows": 1200,
+      "public_ok_rows": 1200,
+      "rows": 1200
+     },
+     "vs_n1b_scorer_replay": {
+      "reference": true,
+      "molecules": 48,
+      "neural_top1_differs_from_n1b": 32,
+      "final_lists_differ_from_n1b": 48,
+      "final_rank1_differs_from_n1b": 0
+     }
+    },
+    "overlay": {
+     "elapsed_s": 12.6,
+     "hits": 10,
+     "molecules": 48,
+     "promoted": 10
+    },
+    "counts": {
+     "source_a": 200724,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/sc_k16a_mini/exp029-extlib/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/sc_k16a_mini/exp029-massbank/spectra.parquet",
+     "total": 324884
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "submissions today (1) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "push receipt passed for this notebook (< 72 h old)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "version given",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "commit-run receipt: fast path, status ok, forward smoke ok, all 633 assets verified, submission.csv = the fixture",
+   "ok": true,
+   "detail": {
+    "path": "fast_commit",
+    "status": "ok",
+    "assets": {
+     "bytes": 19485500396,
+     "files": 633
+    },
+    "smoke": "ok",
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/sck16ao_v1/submission.csv"
+   }
+  }
+ ]
+}

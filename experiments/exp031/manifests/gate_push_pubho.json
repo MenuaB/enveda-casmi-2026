@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-22T05:24:32+00:00",
- "created_epoch": 1795325072.8368094,
+ "all_ok": true,
+ "created_utc": "2026-11-23T00:06:39+00:00",
+ "created_epoch": 1795392399.1000738,
  "package": "pubho",
  "notebook_sha256": "a40a3a621e9253d26624456f321495da57c96c200c4e17398d8dc56f2ff7b0a0",
  "code_commit": "40e2ec6",
- "head": "40e2ec6",
+ "head": "5142ef8",
  "slug": "menoobedrosian/exp031-pubho",
  "version": null,
  "checks": [
@@ -139,13 +139,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 2690.21,
+    "used_s": 3151.18,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {

@@ -54,6 +54,11 @@ noise, so the climbed build is never the only pick.
 | 11-22 | S8R | neural scorer: s8 in the public 16-epoch model's place, 50/50 with the long-trained refit (every scorer weight trained by us) | 58693495 | .479 | −.013 (dropped) |
 | 11-22 | SCS4O | neural scorer: the same recipe and seed stopped at 4,000 steps (s4, diagnostic .404 / .439) alone | 58693511 | .469 | −.023 (dropped) |
 | 11-22 | OWN3 | own stack: the Mirror in the final re-rank at weight 4.0 (MW4) + library analogues voting at weight .35 (LNET) + library structures at ranks 2 and 3 (OV3) | 58693851 | .487 | −.005 (own, at par; kept) |
+| 11-23 | SCK16SO | neural scorer: our rerun of the public kit's refit stage with the public seed (k16s, one H100; agreement with the public model .904, same top candidate on 30 of 48) alone | 58748533 | pending | |
+| 11-23 | SCK16AO | neural scorer: the same rerun with a new seed (k16a; agreement .768, 17 of 48) alone | 58748571 | pending | |
+| 11-23 | PUBHO | neural scorer: the public 16-epoch run's own 90 % model (`best_validation_model.pt`) alone; public models only | 58749000 | pending | |
+| 11-23 | K16E4O | neural scorer: the mean of our four new-seed reruns (k16a - k16d, .25 each) alone | 58749011 | pending | |
+| 11-23 | K16E4R | neural scorer: k16a - k16d (.125 each) in the public 16-epoch model's place, beside the long-trained refit (.5); every scorer weight trained by us | 58749279 | pending | |
 
 ## Notes
 
@@ -105,6 +110,7 @@ noise, so the climbed build is never the only pick.
   - **OWN3 .487** = −.005, exactly the sum of its parts' own readings (OV3 0, LNET −.002, MW4 −.003). At par by the rule, on its edge; three small losses that add up look real, not noise. Kept as the own stack: on the 48 replay molecules it reorders 29 lists.
   - By the day's rule: the layer is worth about .02 and the short models of our trainer do not carry it. The own-at-par row keeps OWN3 and drops SCS8O, S8R, SCS4O.
   - **Next (11-23): the kit's own refit stage run by us, unchanged** (`scorer/kit_refit.py`: `kit.train_stage(refit=True, epochs=16)` with the public config on one H100; the public run took 17 s per 500 steps on a T4). The public seed (the same sampling sequence; the public run's epoch losses 4.269 … 2.463 are the check) and new seeds. Read alone, they separate (a) from (b); the author's own 90 % model (`best_validation_model.pt`, never read alone) is a third twin that needs no training.
+- 11-23 00:19 UTC: the five of 11-23 are pushed and submitted (SCK16SO, SCK16AO, PUBHO, K16E4O, K16E4R; 00:00:55 to 00:18:32 UTC, `push_day.sh`, code 5142ef8); all five PENDING on Kaggle; nothing was retried. GPU quota 3,909 of 21,600 s after the commits (1,218 s for the five; refresh 11-28).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
