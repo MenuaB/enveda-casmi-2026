@@ -773,6 +773,52 @@ VARIANTS["own3"] = {"note": "stack of the three own changes that read at par on 
                     "edits": VARIANTS["ov3"]["edits"] + VARIANTS["lnet"]["edits"] + [(OVL, NEG_END_OLD, OWN_END_NEW)]}
 
 
+# 11-24: the own scorer read further. K16E4R (.487 on 11-23) holds par with our four reruns as the short half of the average; its long half is the PUBLIC v80
+# model (the chain's private slot, which the public notebook calls "ours"). `kit_refit.py --epochs 52` is v80's recipe run by us (k52a..d, new seeds), so KK4 is the
+# first build in which every scorer weight is ours. `_sc_roots(name, runs)`: the mounted datasets and the local roots come from one list (scripts/link_roots.py).
+def _sc_roots(name: str, runs: list) -> dict:
+    return {"extra_datasets": [f"{A.OWNER}/exp031-scorer-{r}" for r in runs], "replay_input_root": str(D31 / f"inputs/{name}_mini")}
+
+
+def _ens(wa: float, wb: float, members: list) -> dict:
+    return {"scorer": {"ensemble": [["public16", wa], ["refit", wb]] + [[r, w] for r, w in members]}, "edits": scorer_ensemble_edits(wa, wb, members)}
+
+
+if len(_k16) == 4:
+    _own_k16 = _sc_roots("ownk", _k16)
+    VARIANTS["ownk"] = {"note": "stack of our two builds that hold par: OWN3 (the Mirror at weight 4.0 + library analogues voting at .35 + library structures at "
+                                "ranks 2 and 3; .487) on K16E4R's scorer (our four new-seed reruns as the short half of the neural average beside the public "
+                                "long-trained model; .487)",
+                        "mirror_lam": 4.0, "gnps_wide_sha": True, "extra_datasets": [GNPS_WIDE_SLUG, MIRROR_SLUG] + _own_k16["extra_datasets"],
+                        "replay_input_root": _own_k16["replay_input_root"], "scorer": VARIANTS["k16e4r"]["scorer"],
+                        "edits": VARIANTS["own3"]["edits"] + VARIANTS["k16e4r"]["edits"]}
+    VARIANTS["pk"] = {"note": "neural scorer: our four new-seed reruns share the short half of the average with the public 16-epoch model (public .25, ours "
+                              ".0625 each) beside the public long-trained model (.5): N1b's pair plus our four",
+                      **_ens(0.25, 0.5, [(r, 0.0625) for r in _k16]), **_k16_roots}
+    if "l1c" in _runs:
+        VARIANTS["klc"] = {"note": "neural scorer: our four new-seed reruns (.125 each) beside our own long-trained model l1c (the public architecture, our "
+                                   "schedule, 116,000 steps; .5); every scorer weight trained by us, no new training",
+                           **_ens(0.0, 0.0, [(r, 0.125) for r in _k16] + [("l1c", 0.5)]), **_sc_roots("klc", _k16 + ["l1c"])}
+    _k52 = [r for r in ("k52a", "k52b", "k52c", "k52d") if r in _runs]
+    if len(_k52) == 4:
+        VARIANTS["kk4"] = {"note": "neural scorer: our four reruns of the public 16-epoch recipe (k16a - k16d) and our four runs of the public long recipe "
+                                   "(k52a - k52d: the same function, 52 epochs, new seeds), .125 each; both public models get weight 0: every scorer weight "
+                                   "trained by us",
+                           **_ens(0.0, 0.0, [(r, 0.125) for r in _k16 + _k52]), **_sc_roots("kk", _k16 + _k52)}
+        VARIANTS["kl"] = {"note": "neural scorer: our four runs of the public long recipe (k52a - k52d, .125 each) in the public long-trained model's place, "
+                                  "beside the public 16-epoch model (.5): K16E4R's mirror image",
+                          **_ens(0.5, 0.0, [(r, 0.125) for r in _k52]), **_sc_roots("kl", _k52)}
+    _k16x = [r for r in ("k16e", "k16f", "k16g", "k16h") if r in _runs]
+    if len(_k16x) == 4:
+        VARIANTS["k16e8r"] = {"note": "neural scorer: eight new-seed reruns of the public 16-epoch recipe (k16a - k16h, .0625 each) in the public 16-epoch "
+                                      "model's place, beside the public long-trained model (.5): K16E4R with a wider short half",
+                              **_ens(0.0, 0.5, [(r, 0.0625) for r in _k16 + _k16x]), **_sc_roots("k16x", _k16 + _k16x)}
+if "k16s" in _runs:
+    VARIANTS["k16sr"] = {"note": "neural scorer: our same-seed rerun of the public 16-epoch model (k16s, a near copy: agreement .904) in that model's place, "
+                                 "beside the public long-trained model (.5 / .5): N1b's pair with the near copy",
+                         **_ens(0.0, 0.5, [("k16s", 0.5)]), **_sc_roots("sc_k16s", ["k16s"])}
+
+
 def find_cell(cells: list, marker: str) -> int:
     hit = [i for i, c in enumerate(cells) if c["cell_type"] == "code" and marker in A.src(c)]
     if len(hit) != 1:

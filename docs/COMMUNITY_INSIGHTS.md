@@ -1351,3 +1351,53 @@ model of ours beside the public one removes its value (.470–.477). Two checkpo
 **Reading.** On this board a retrained model does not inherit the score of the checkpoint it replaces, for us and for another team, across two model families.
 Either the public checkpoints are better in a way no retrain reproduces, or the public chains were selected on the ~130 public molecules together with these exact
 checkpoints. EXP031's rerun of the public recipe by its own code, data and seed (11-23) separates the two for the neural scorer.
+
+## CI-049 — the public chain moves to .505 (FR, P5 tail, APRIOR, UNIQ, NPX, E180X on the .488 chain); 492 teams at .500 or above (EXP031, 2026-11-23)
+
+Source: Kaggle API survey 2026-11-23 06:05 UTC (`experiments/exp030/scripts/survey_frontier.py`); five public notebooks pulled 06:05 – 06:13 UTC and read as data, not run
+(`kozykappa/casmi26-lb-0-505` sha 9c011a3a…, `goodpjw2008/enveda-casmi-stack-npx-e180x-1-1-lb-0-505`, `alexchilton/casmi26-0-501-what-moved-the-board-68-arms`,
+`omerfarukmerey/casmi26-0-500-aprior-stack-fr-after-p5-tail`, `taeyangg4/casmi26-lb-0-495-network-fr-p5-tail`); metadata and small provenance files of
+`taeyangg4/casmi26-extlib-gnps-full` and `taeyangg4/casmi26-fr3to25-clean`.
+Evidence strength:
+- high for the leaderboard counts, for the cell-by-cell lineage (md5 of every code cell) and for what each added cell does (read from code);
+- moderate for the score step of each component (the authors' statements, one run each on about 130 molecules, measured on their own stacks);
+- none of it is run by us yet: V505 (the first notebook unchanged on our account) is read on 11-24.
+
+**Leaderboard.** 5,823 teams; rank 1 .554, rank 10 .522, rank 20 .513, rank 50 .505, rank 100 .505, rank 200 .501, rank 500 .499, rank 1,000 .495; **492 teams at .500 or
+above (78 the day before)**. Ours .492 at rank 1,156. The public chain is +.013 over our base, above the +.008 refresh bar.
+
+**One chain.** .488 notebook (N1b's source) → taeyangg4 .495 → goodpjw2008 .498 → omerfarukmerey .500 → goodpjw2008 .501 → kozykappa .505 → goodpjw2008 .505. The two .505
+notebooks share 22 of 23 code cells byte for byte. Mounts are those of the .488 notebook with `taeyangg4/casmi26-extlib-gnps-full` in place of `takumuhata/casmi26-extlib`
+and `taeyangg4/casmi26-fr3to25-clean` added; the two neural scorers are unchanged (the public 16-epoch model and the v80 kernel output).
+
+**What was added** (cells are 0-based indices of kozykappa's notebook; steps are the authors' statements):
+- Network D-L1 (cell 14, replaces N-1c): weight .35 plus train.parquet library nodes, mass-difference edge weights, two propagation steps; rank 1 as plain weight .35. +.001.
+- Overlay checks (15): InChIKey-14 identity, exact-mass check, a rank-2 hedge at cosine .72 – .80. 0.
+- P5 tail (17): Engine 1 of the frozen pipeline rerun in a subprocess with parents ordered "transformable first"; only newly generated candidates enter, at ranks 3 – 25. +.002.
+- FR 3-25 (18): a stored fragment-network checkpoint (SHA-pinned, CPU) re-orders ranks 3 – 25 by −rank + 3.0·z; ranks 1 – 2 locked. +.001, +.001 more after P5.
+- APRIOR (19): four LightGBM models of "adduct observed given structure", trained at run time on 60,000 enveda-180 molecules; re-orders ranks 2 – 25 by
+  −1.5 ln(rank) + .5 · log-likelihood of the adducts in test.parquet. +.003. Allowed to change rank 1 it scored .459.
+- UNIQ (20): a structure at rank 1 of several test molecules stays with the best match to train reference spectra; the others swap ranks 1 and 2. 0.
+- NPX (22): one LightGBM (natural-product tables against enveda-180, trained at run time); re-orders ranks 2 – 25; swaps rank 1 only for a leader with p < .02 that is in no
+  table when a table natural product with p > .6 sits at ranks 2 – 5. +.004. (Unrelated to our NPX proxy set.)
+- E180X (23): enveda-180 structures not in COCONUT / LOTUS / NPAtlas go to the end of every list, rank 1 included. +.001.
+
+**Rule checks.**
+- Visible test ids or structures: none. 0 of 400 visible molecule ids, 0 of 1,213 spectrum ids, no saved outputs; the only use of the visible file is an md5 of its
+  spectrum ids that switches the run mode (as in the .488 notebook). The hidden rerun computes every stage from test.parquet.
+- SMILES-like literals: 9 distinct, each read in its cell: three substructure patterns of APRIOR's feature dictionary and six toy molecules in commit self-tests (aspirin,
+  glycerol, ethyl acetate, methyl salicylate, ethyl benzoate, phenyl acetate). Recorded in `experiments/exp031/manifests/literal_review_exp031-v505.json`. Our static audit
+  (`exp024/scripts/audit_sources.py`) could not parse three of the new cells (a continuation line starting with "%" is read as a notebook magic); the EXP031 gate now parses
+  every cell as it is.
+- NIST: the new overlay library has 117 rows of `gnps2:GNPS-NIST14-MATCHES` (the old one 258; kept by EXP029 Rule B1 and the host's 11-16 statement); no other NIST name.
+- Licences: both new datasets are CC BY-NC-SA 4.0 (**non-commercial; flagged**, prize eligibility is open). 3,929 overlay rows carry "per source library" with the source
+  files not shipped. The FR checkpoint's training script is shipped, its derived inputs only as SHA-256s.
+- Run: internet off, T4; the added cells' time caps sum to 4.2 h on top of about 5.1 h; NPX and E180X skip themselves past 8.7 h. Every added cell fails closed without a
+  failure signal, and datasets are attached by slug, unpinned.
+
+**The 68-arms page.** Its .498 → .501 step is goodpjw2008's E180X version unchanged. Arms above +.002 stay at four (overlay TAU .85 → .80 +.006; network weight .25 → .35
++.004; a reranker's rank weights +.004; one GBM depth +.004 once and −.006 on three other bases). Nothing new on retraining; no arm re-seeds a neural scorer.
+
+**Reading.** The step from .492 to .505 is seven small public steps of +.001 to +.004, each one run on about 130 molecules. E180X and NPX encode a prior that answers
+are natural products; APRIOR, NPX and E180X need no new dataset and act on a finished list. The neural layer is untouched, so EXP031's own-scorer readings carry over.
+

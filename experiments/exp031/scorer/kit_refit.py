@@ -78,6 +78,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, required=True, help="the config's seed; the refit stage itself seeds with seed + 1, as in the kit")
     ap.add_argument("--epochs", type=int, default=16, choices=(16, 52), help="16 = the public 16-epoch model's refit, 52 = the public long model's (v80)")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--cpu", action="store_true", help="the full run on CPU (float32, no AMP; about 1 s per step): a hedge when no H100 is free; the 3-hour refit budget "
+                                                       "of the config is lifted to 14 hours, nothing else changes")
     a = ap.parse_args()
     for n, want in PIN.items():
         assert sha(PUBLIC / n) == want, f"public bundle file changed: {n}"
@@ -89,14 +91,14 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((PUBLIC / "config.json").read_text())
     public_seed = cfg["seed"]
-    cfg.update({"seed": a.seed, "work": str(work_dir()), "output": str(out), "require_gpu": not a.smoke})
+    cfg.update({"seed": a.seed, "work": str(work_dir()), "output": str(out), "require_gpu": not (a.smoke or a.cpu)})
     epochs = a.epochs
     if a.smoke:
         cfg["steps_per_epoch"], epochs = 5, 2
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
     if cfg["require_gpu"] and device.type != "cuda":
         raise RuntimeError("the refit runs on a GPU (AMP), as the public run did")
-    torch.set_num_threads(min(4, os.cpu_count() or 1))        # as kit.run
+    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", 8)) if a.cpu else min(4, os.cpu_count() or 1))        # GPU runs: as kit.run
     t0 = time.time()
     data = kit.Data(cfg)
     man = pd.read_parquet(PUBLIC / "spectrum_split_manifest.parquet", columns=["key", "source"])
@@ -104,7 +106,7 @@ def main() -> int:
     assert same_order, "our spectrum order differs from the public manifest"
     print(f"data ok: {len(data.mol)} molecules, {len(data.spec)} spectra, spectrum order = the public manifest; device {device}; seed {a.seed} "
           f"(public {public_seed}); {time.time() - t0:.0f}s", flush=True)
-    res = kit.train_stage(data, cfg, out, device, refit=True, epochs=epochs, deadline=time.monotonic() + cfg["refit_hours"] * 3600)
+    res = kit.train_stage(data, cfg, out, device, refit=True, epochs=epochs, deadline=time.monotonic() + (14.0 if a.cpu else cfg["refit_hours"]) * 3600)
     assert res["completed_epochs"] == epochs and not res["time_budget_exhausted"], res
     final = out / "final_model.pt"
     # the bundle's config carries no local path: the notebook reads the model keys only, and the file is uploaded with the model

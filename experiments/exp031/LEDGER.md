@@ -252,6 +252,47 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 - SCK16SO near .47 as well: even a near copy loses it; the value sits in the exact checkpoint, at the level of single rank swaps on the public molecules.
 - PUBHO answers the same from the public side: the author's own second model under identical conditions.
 
+## Day 8 candidates (11-24), prepared on 11-23 after the day-7 readings
+
+**Two things changed on 11-23.**
+1. *The own scorer holds par in the pair.* K16E4R .487: our four reruns of the public 16-epoch recipe as the short half of the neural average, beside the public
+   long-trained model (v80). Alone, every model reads about .47 (day-7 note). Open: can the long half be ours too, so that every scorer weight is ours?
+2. *The public chain moved to .505* (CI-049; survey 11-23 06:05 UTC: 492 teams at .500 or above, 78 the day before; ours rank 1,156 of 5,823). +.013 over N1b, above the
+   +.008 refresh bar. The refresh is a chore (user, 11-17): one reading of the public notebook on our account, then a port onto our packaging if it holds .500.
+
+**Our own long models.** v80's config equals the 16-epoch one except `epochs`; its refit is `train_stage(refit=True, epochs=52)` with the same seed. `kit_refit.py
+--epochs 52` runs that unchanged with new seeds (CPU preflight 398262 ok):
+
+| Run | Seed | Where | State |
+|---|---|---|---|
+| k52a – k52d | 20262122 … 20262422 | one H100, job 398263 (with k16e – k16h, four more short seeds 20261522 … 20261822) | queued; estimated start 15:46 UTC |
+| k52e, k52f | 20262522, 20262622 | CPU (`--cpu`: float32, no AMP, 8 threads; jobs 398273 / 398274), a hedge against the H100 queue | running; 270 s per epoch, about 3.9 h; epoch-1 loss 4.254 / 4.258 (public 4.269) |
+
+**Candidates.**
+
+| Name | One change on N1b | State |
+|---|---|---|
+| V505 | none of ours: `kozykappa/casmi26-lb-0-505` unchanged on our account (`exp031-v505`, sha 9c011a3a…); a measurement of the public claim, not a candidate | packaged from the audited pull; gate passes except the day's slots (9 SMILES-like literals reviewed: self-test molecules and substructure patterns) |
+| OWNK | OWN3 (Mirror 4.0 + analogue vote .35 + library structures at ranks 2 and 3) on K16E4R's scorer: the two own builds at par, stacked | built (b97d52d4…); replay ok; proof 4/4; gate as above |
+| PK | our four reruns share the short half with the public 16-epoch model (public .25, ours .0625 each) beside v80 (.5): the one arm that can pass .492 | built (67d4cc3a…); replay ok; proof 4/4; gate as above |
+| KK4 | k16a – d and k52a – d, .125 each; both public models at weight 0: every scorer weight ours | waits for k52a – d |
+| KL | k52a – d (.125 each) in v80's place beside the public 16-epoch model (.5): K16E4R's mirror image | waits for k52a – d |
+| K16E8R | eight short seeds (.0625 each) beside v80 (.5): K16E4R with a wider short half | waits for k16e – h |
+| K16SR (reserve) | the same-seed near copy k16s in the public 16-epoch model's place beside v80 (.5 / .5) | built (d1c52714…); replay ok; proof 4/4; gate as above |
+| KLC (reserve) | k16a – d (.125 each) beside our own-trainer long model l1c (.5): every scorer weight ours without new training | built (de2af849…); replay ok; proof 4/4; gate as above |
+
+**List for 11-24: V505, OWNK, KK4, KL, PK.** If the H100 job is late, KK4 and KL use the CPU models (k52e, k52f at .25 each) or give way to K16SR and KLC.
+V505 is pushed first (its commit runs 21 – 30 minutes), the four variants go one at a time beside it, V505 is submitted last.
+
+Reading rule for the day:
+- V505 at .500 or above on our account: the public chain is ported onto our packaging (pinned assets, fast path) as the next base, and K16's scorer half and OWN3 move
+  onto it. V505 itself stays a measurement: its datasets are unpinned and two are non-commercial (flagged).
+- KK4 at .487 or above: the neural layer can be entirely ours at par; KK4's scorer replaces the public pair in our own build. KK4 near .47: the public long model is
+  needed, and K16E4R (half ours) is the own scorer.
+- KL against K16E4R (.487): whether our long models stand in for v80 as our short ones stand in for the public 16-epoch model.
+- PK at .493 or above: kept on its score. OWNK at .487 or above: the own stack holds par on the own-scorer base and is the build to name for pick 2; by addition it
+  reads .482.
+
 ## Day 3 candidates (11-19), prepared on 11-18
 
 | Name | One change on N1b | State |

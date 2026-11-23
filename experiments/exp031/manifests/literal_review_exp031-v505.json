@@ -1,0 +1,72 @@
+{
+ "slug": "exp031-v505",
+ "source": "kozykappa/casmi26-lb-0-505",
+ "source_notebook_sha256": "9c011a3a971cb2da5c978404a14ccf9e6159effa4e17e8280e3767ec0327c10e",
+ "reviewed_utc": "2026-11-23",
+ "how": "each literal read in its cell with the lines around it (cells are 0-based indices of the notebook)",
+ "literals": [
+  {
+   "literal": "COC(=O)c1ccccc1O",
+   "cell": 18,
+   "line": 298,
+   "use": "self-test",
+   "note": "FR cell: toy list (methyl salicylate, ethyl benzoate, phenyl acetate) scored against a made-up 3-peak spectrum; only finiteness is asserted, the scores go to an audit record"
+  },
+  {
+   "literal": "CCOC(=O)c1ccccc1",
+   "cell": 18,
+   "line": 298,
+   "use": "self-test",
+   "note": "as above"
+  },
+  {
+   "literal": "CC(=O)Oc1ccccc1",
+   "cell": 18,
+   "line": 298,
+   "use": "self-test",
+   "note": "as above"
+  },
+  {
+   "literal": "S(=O)(=O)[OH]",
+   "cell": 19,
+   "line": 22,
+   "use": "substructure pattern",
+   "note": "APRIOR feature dictionary _AP_SMARTS (sulfo group)"
+  },
+  {
+   "literal": "P(=O)[OH]",
+   "cell": 19,
+   "line": 22,
+   "use": "substructure pattern",
+   "note": "APRIOR _AP_SMARTS (phosphate)"
+  },
+  {
+   "literal": "c1ncc[nH]1",
+   "cell": 19,
+   "line": 24,
+   "use": "substructure pattern",
+   "note": "APRIOR _AP_SMARTS (imidazole)"
+  },
+  {
+   "literal": "CCOC(C)=O",
+   "cell": 19,
+   "line": 264,
+   "use": "self-test",
+   "note": "APRIOR commit dry run: acetic acid, ethyl acetate, glycerol, phenol scored for 20 molecules; only the shape of the result is asserted"
+  },
+  {
+   "literal": "OCC(O)CO",
+   "cell": 19,
+   "line": 264,
+   "use": "self-test",
+   "note": "glycerol; APRIOR dry run (above) and UNIQ fingerprint-runner dry run (cell 20 line 469: ethanol, glycerol, phenol; only the shape is asserted)"
+  },
+  {
+   "literal": "CC(=O)Oc1ccccc1C(=O)O",
+   "cell": 23,
+   "line": 178,
+   "use": "self-test",
+   "note": "E180X: aspirin, asserted to give the InChIKey block BSYNRYMUTXBXSQ (a check of the key function)"
+  }
+ ]
+}
