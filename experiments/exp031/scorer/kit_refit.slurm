@@ -9,7 +9,7 @@
 # EXP031 scorer: the public kit's refit stage, verbatim, on ONE H100 (partition research, H100 requested explicitly; never research8), runs one after another.
 # About 5 minutes per run (the public run: 17 s per 500 steps on a T4). A run that is DONE is skipped. A node whose GPU cannot be initialised ends the job
 # with code 3 before any run starts (gpu01 / gpu02 on 2026-11-18): resubmit with --exclude=<node>.
-#   sbatch [--exclude=NODES] kit_refit.slurm <run>:<seed> [<run>:<seed> ...]
+#   sbatch [--exclude=NODES] kit_refit.slurm <run>:<seed>[:<epochs>] [...]
 set -euo pipefail
 repo=/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp030
 D=/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/scorer
@@ -24,9 +24,10 @@ if ! $py -c "import torch; assert torch.cuda.is_available(); torch.zeros(8, devi
   exit 3
 fi
 for rs in "$@"; do
-  run=${rs%%:*}; seed=${rs##*:}
+  run=${rs%%:*}; rest=${rs#*:}; seed=${rest%%:*}; epochs=16
+  if [ "$rest" != "$seed" ]; then epochs=${rest##*:}; fi      # <run>:<seed>[:<epochs>], 16 by default (52 = the long model's recipe, about 11 minutes)
   if [ -f "$D/runs/$run/DONE" ]; then echo "SKIP $run (DONE)"; continue; fi
-  $py experiments/exp031/scorer/kit_refit.py --run "$run" --seed "$seed"
+  $py experiments/exp031/scorer/kit_refit.py --run "$run" --seed "$seed" --epochs "$epochs"
   echo "RUN_DONE $run $(date -u +%FT%TZ)"
 done
 echo "ALL_DONE $(date -u +%FT%TZ)"

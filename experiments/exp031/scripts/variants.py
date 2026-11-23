@@ -755,7 +755,8 @@ if len(_k16) == 4:
                           "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.0]] + [[r, 0.25] for r in _k16]},
                           "edits": scorer_ensemble_edits(0.0, 0.0, [(r, 0.25) for r in _k16]), **_k16_roots}
     VARIANTS["k16e4r"] = {"note": "neural scorer: the mean of our four new-seed reruns of the public kit's refit stage (k16a - k16d, .125 each) in the public "
-                                  "16-epoch model's place, beside the long-trained refit (.5) as in the source; every scorer weight trained by us",
+                                  "16-epoch model's place, beside the public long-trained refit (v80, .5) as in the source; the short half of the average is ours, the long half "
+                                  "public (the build submitted on 11-23 said 'every scorer weight trained by us': wrong, corrected the same day)",
                           "scorer": {"ensemble": [["public16", 0.0], ["refit", 0.5]] + [[r, 0.125] for r in _k16]},
                           "edits": scorer_ensemble_edits(0.0, 0.5, [(r, 0.125) for r in _k16]), **_k16_roots}
 

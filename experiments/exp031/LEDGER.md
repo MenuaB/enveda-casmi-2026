@@ -51,14 +51,14 @@ noise, so the climbed build is never the only pick.
 | 11-21 | ENF | neural scorer: nine models, three families at 1/3 (16-epoch run 2, long public run 3, ours 4) | 58642101 | .474 | −.018 (dropped) |
 | 11-22 | NONEU | neural scorer switched off: the finalists' neural order = the pipeline's own order; every weight and constant unchanged | 58693095 | .475 | −.017 (dropped; the layer's worth) |
 | 11-22 | SCS8O | neural scorer: our own 8,000-step run of the public recipe (s8, diagnostic .494 / .533 enveda-180) alone (PUBO's twin; the public 16-epoch model gets weight 0) | 58693120 | .471 | −.021 (dropped) |
-| 11-22 | S8R | neural scorer: s8 in the public 16-epoch model's place, 50/50 with the long-trained refit (every scorer weight trained by us) | 58693495 | .479 | −.013 (dropped) |
+| 11-22 | S8R | neural scorer: s8 in the public 16-epoch model's place, 50/50 with the public long-trained refit (v80) | 58693495 | .479 | −.013 (dropped) |
 | 11-22 | SCS4O | neural scorer: the same recipe and seed stopped at 4,000 steps (s4, diagnostic .404 / .439) alone | 58693511 | .469 | −.023 (dropped) |
 | 11-22 | OWN3 | own stack: the Mirror in the final re-rank at weight 4.0 (MW4) + library analogues voting at weight .35 (LNET) + library structures at ranks 2 and 3 (OV3) | 58693851 | .487 | −.005 (own, at par; kept) |
-| 11-23 | SCK16SO | neural scorer: our rerun of the public kit's refit stage with the public seed (k16s, one H100; agreement with the public model .904, same top candidate on 30 of 48) alone | 58748533 | pending | |
-| 11-23 | SCK16AO | neural scorer: the same rerun with a new seed (k16a; agreement .768, 17 of 48) alone | 58748571 | pending | |
-| 11-23 | PUBHO | neural scorer: the public 16-epoch run's own 90 % model (`best_validation_model.pt`) alone; public models only | 58749000 | pending | |
-| 11-23 | K16E4O | neural scorer: the mean of our four new-seed reruns (k16a - k16d, .25 each) alone | 58749011 | pending | |
-| 11-23 | K16E4R | neural scorer: k16a - k16d (.125 each) in the public 16-epoch model's place, beside the long-trained refit (.5); every scorer weight trained by us | 58749279 | pending | |
+| 11-23 | SCK16SO | neural scorer: our rerun of the public kit's refit stage with the public seed (k16s, one H100; agreement with the public model .904, same top candidate on 30 of 48) alone | 58748533 | .475 | −.017 (dropped; = no layer) |
+| 11-23 | SCK16AO | neural scorer: the same rerun with a new seed (k16a; agreement .768, 17 of 48) alone | 58748571 | .474 | −.018 (dropped) |
+| 11-23 | PUBHO | neural scorer: the public 16-epoch run's own 90 % model (`best_validation_model.pt`) alone; public models only | 58749000 | .464 | −.028 (dropped; public only) |
+| 11-23 | K16E4O | neural scorer: the mean of our four new-seed reruns (k16a - k16d, .25 each) alone | 58749011 | .471 | −.021 (dropped) |
+| 11-23 | K16E4R | neural scorer: k16a - k16d (.125 each) in the public 16-epoch model's place, beside the public long-trained refit (v80, .5): the short half of the average is ours, the long half public | 58749279 | .487 | −.005 (own, at par; kept) |
 
 ## Notes
 
@@ -111,6 +111,14 @@ noise, so the climbed build is never the only pick.
   - By the day's rule: the layer is worth about .02 and the short models of our trainer do not carry it. The own-at-par row keeps OWN3 and drops SCS8O, S8R, SCS4O.
   - **Next (11-23): the kit's own refit stage run by us, unchanged** (`scorer/kit_refit.py`: `kit.train_stage(refit=True, epochs=16)` with the public config on one H100; the public run took 17 s per 500 steps on a T4). The public seed (the same sampling sequence; the public run's epoch losses 4.269 … 2.463 are the check) and new seeds. Read alone, they separate (a) from (b); the author's own 90 % model (`best_validation_model.pt`, never read alone) is a third twin that needs no training.
 - 11-23 00:19 UTC: the five of 11-23 are pushed and submitted (SCK16SO, SCK16AO, PUBHO, K16E4O, K16E4R; 00:00:55 to 00:18:32 UTC, `push_day.sh`, code 5142ef8); all five PENDING on Kaggle; nothing was retried. GPU quota 3,909 of 21,600 s after the commits (1,218 s for the five; refresh 11-28).
+- 11-23 05:55 UTC, day 7 read: SCK16SO .475, SCK16AO .474, PUBHO .464, K16E4O .471, K16E4R .487. **0 of 35 above .492 after seven days; two own builds at par (OWN3, K16E4R).**
+  - **The public model's value alone belongs to that one file.** Its near copy by our own run (same code, config, data and seed; agreement .904, same top candidate on 30 of 48) reads .475 = no layer; a new seed .474; the mean of four new seeds .471; its author's own second model (PUBHO) .464. The public file alone reads .487. By the day's rule this is the third case: even a near copy loses it, so the .012 sits at the level of single rank swaps on the 130 public molecules (one rank 1 = .0077). Nothing in the recipe, the seed or the hardware explains it.
+  - **Alone, every model reads the same as no layer**, whatever its training: .464 - .475 for seven models (refit .471, s8 .471, s4 .469, k16s .475, k16a .474, four-seed mean .471, the public 90 % model .464) against .475 without the layer. A model of this kind alone adds nothing to this chain.
+  - **K16E4R .487: the layer's value comes back when the short-recipe models stand beside the public long-trained refit (v80)**, with the public 16-epoch model at weight 0: +.012 over no layer, +.016 over either half alone (four-seed mean .471, refit .471). The same place filled by one CPU model of ours read .479 (S8R), by the public model .492 (N1b). So what carries the layer is the pair "short recipe + long recipe", and four seeds in the short half read .008 better than one (one rank 1; not evidence on its own).
+  - By the own-at-par row: K16E4R is kept (−.005, on the edge, like OWN3). Half of its scorer average is ours (the four reruns), half is the public v80 model. SCK16SO, SCK16AO, K16E4O and PUBHO are dropped.
+  - For the picks: N1b's .492 holds about .005 that K16E4R does not show, and the single-file reading says an amount of that size can be the draw. On the private molecules N1b and K16E4R are expected to read alike; K16E4R averages five models (four of ours, one public) where N1b averages two public ones. Not measured; no local set separates them.
+  - **Correction (11-23 06:20 UTC).** The ledger and two reports to the user called S8R and K16E4R "every scorer weight trained by us". That is wrong: the "refit" in the chain's private slot is the public v80 model (popwenman's public run of the kit, sha c08d2101…; the public notebook's own variable names call it "ours"). In both builds only the short half of the average is ours. The rows, the Day 7 table and `variants.py` are corrected; the submitted K16E4R notebook carries the wrong sentence in its note. No reading changes. The v80 config equals the 16-epoch one except `epochs` (80, stopped at 56, best 52), so its refit is the same function with 52 epochs and the same seed as the 16-epoch model's refit (20261024): the public pair is one sampling sequence read at epoch 16 and at epoch 52.
+  - **Next (11-24):** our own long models (`kit_refit.py --epochs 52`, new seeds), so that a build with every scorer weight ours exists; the stack the rule asks for (K16E4R + OWN3); our four seeds beside the public pair (the one arm that can pass .492); our long models beside the public short one (K16E4R's mirror image).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
@@ -228,7 +236,7 @@ its config file; the driver now writes neutral paths, all five configs were rewr
 | SCK16AO | a new-seed rerun (k16a) alone | built (a5d6bf55…); replay ok; proof 4/4; gate as above |
 | PUBHO | the public run's own first-stage model (`best_validation_model.pt`: same recipe, code, hardware; seed 20261023 where the refit uses 20261024; 90 % of the molecules) alone; public only, no training | built (a40a3a62…); replay ok (receipt public16 0 / refit 0 / pub16h 1, one extra pass of 93 s); proof 4/4; gate as above |
 | K16E4O | the mean of the four new seeds (k16a – k16d, .25 each) alone: what the recipe gives on average | built (dd374477…); replay ok (receipt as built, four extra passes); proof 4/4; gate as above |
-| K16E4R | the four-seed mean in the public model's place (.125 each) beside the long-trained refit (.5): N1b with every scorer weight trained by us | built (61e56e56…); replay ok; proof 4/4; gate as above |
+| K16E4R | the four-seed mean in the public model's place (.125 each) beside the long-trained refit (.5): N1b with the short half of the scorer average trained by us (corrected 11-23: the refit is the public v80 model) | built (61e56e56…); replay ok; proof 4/4; gate as above |
 
 Packaging check on the 48 replay molecules (in-sample, no forecast), MRR of the answer in the notebook's neural order: SCK16SO .177, SCK16AO .253, K16E4O .221,
 K16E4R .257, PUBHO .204 (N1b .231, PUBO .192, SCS8O .182).

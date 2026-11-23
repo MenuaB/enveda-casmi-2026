@@ -11,6 +11,9 @@ Why (2026-11-22): alone in the chain the public model reads .487, the chain with
     kit_refit.py --run k16s --seed 20261023           the public seed: the same sampling sequence as the public run (GPU arithmetic is not bit-reproducible)
     kit_refit.py --run k16a --seed 20261122           a new seed: the recipe's own twin
     kit_refit.py --run smoke_k16 --seed 1 --smoke     CPU preflight: 2 epochs x 5 steps, same checks
+    kit_refit.py --run k52a --seed 20262122 --epochs 52   the public LONG model's recipe (2026-11-23): the chain's second scorer ("v80", popwenman's public run of this
+                                                      kit, sha c08d2101...) is this same function with 52 epochs and the public seed; its config equals the 16-epoch
+                                                      one except `epochs` (80; stopped at 56, best 52). Public refit loss at epoch 1 / 16 / 32 / 52: 4.269 / 2.463 / 2.124 / 1.865.
 
 Writes runs/<run>/{final_model.pt, config_used.json, history.json, training_result.json, DONE} in the layout pack.py reads.
 """
@@ -41,7 +44,7 @@ PIN = {"config.json": "563fb2a2a81ca48ea094f9ab78c157a48a6e9a5503e85e6ce8f0fb361
        "molecules.parquet": "f566b7344cae9299e187f1de4b7a783098e92bbf6b970f5cd5b2f5fe35e53276",
        "spectrum_split_manifest.parquet": "84c5e37e1a468fedd0c3e508516c93e81e39c38efc618101d081e77447bf7c70"}
 KIT_TRAIN_SHA = "6204c62462be4f686fa2e1d46d7d42b994c0087ee8e51fc84208e299d72081d2"
-PUBLIC_REFIT_LOSS = {1: 4.269, 8: 2.821, 16: 2.463}      # the public run's own refit_history.json (mean loss of the epoch)
+PUBLIC_REFIT_LOSS = {1: 4.269, 8: 2.821, 16: 2.463, 32: 2.124, 52: 1.865}      # the public runs' own refit_history.json (mean loss of the epoch; 32 and 52: the v80 run)
 
 
 def sha(p: Path) -> str:
@@ -73,6 +76,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--seed", type=int, required=True, help="the config's seed; the refit stage itself seeds with seed + 1, as in the kit")
+    ap.add_argument("--epochs", type=int, default=16, choices=(16, 52), help="16 = the public 16-epoch model's refit, 52 = the public long model's (v80)")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     for n, want in PIN.items():
@@ -86,7 +90,7 @@ def main() -> int:
     cfg = json.loads((PUBLIC / "config.json").read_text())
     public_seed = cfg["seed"]
     cfg.update({"seed": a.seed, "work": str(work_dir()), "output": str(out), "require_gpu": not a.smoke})
-    epochs = 16
+    epochs = a.epochs
     if a.smoke:
         cfg["steps_per_epoch"], epochs = 5, 2
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
