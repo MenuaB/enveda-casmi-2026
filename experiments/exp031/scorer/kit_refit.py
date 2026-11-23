@@ -14,6 +14,9 @@ Why (2026-11-22): alone in the chain the public model reads .487, the chain with
     kit_refit.py --run k52a --seed 20262122 --epochs 52   the public LONG model's recipe (2026-11-23): the chain's second scorer ("v80", popwenman's public run of this
                                                       kit, sha c08d2101...) is this same function with 52 epochs and the public seed; its config equals the 16-epoch
                                                       one except `epochs` (80; stopped at 56, best 52). Public refit loss at epoch 1 / 16 / 32 / 52: 4.269 / 2.463 / 2.124 / 1.865.
+    kit_refit.py --run x16a --seed 20261122 --cache ext1  the same function on the wider cache (2026-11-23, prep_ext.py): train.parquet's rows unchanged, plus the
+                                                      spectra of molecules train.parquet does not hold, from the reference libraries we already have. The data is the
+                                                      only change; the public loss curve is no check for these runs (other molecules in the batches).
 
 Writes runs/<run>/{final_model.pt, config_used.json, history.json, training_result.json, DONE} in the layout pack.py reads.
 """
@@ -55,8 +58,13 @@ def sha(p: Path) -> str:
     return h.hexdigest()
 
 
-def work_dir() -> Path:
-    """The kit's `work` folder: our cache's arrays (links) + the public bundle's molecule table, which carries the `split` column kit.Data asserts on."""
+def work_dir(cache: str = "full") -> Path:
+    """The kit's `work` folder: our cache's arrays (links) + the public bundle's molecule table, which carries the `split` column kit.Data asserts on.
+    A wider cache (prep_ext.py) is used as it is: its molecule table holds the public rows (same split) and the external-only molecules (split train)."""
+    if cache != "full":
+        w = ROOT / "cache" / cache
+        assert (w / "data_audit.json").is_file() and (w / "spectra.parquet").is_file(), f"no finished cache {w}"
+        return w
     w = ROOT / "cache/kit16"
     full = ROOT / "cache/full"
     if not (w / "READY").exists():
@@ -80,6 +88,7 @@ def main() -> int:
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--cpu", action="store_true", help="the full run on CPU (float32, no AMP; about 1 s per step): a hedge when no H100 is free; the 3-hour refit budget "
                                                        "of the config is lifted to 14 hours, nothing else changes")
+    ap.add_argument("--cache", default="full", help="full = train.parquet only (the public data); ext1 = prep_ext.py's wider cache")
     a = ap.parse_args()
     for n, want in PIN.items():
         assert sha(PUBLIC / n) == want, f"public bundle file changed: {n}"
@@ -91,7 +100,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     cfg = json.loads((PUBLIC / "config.json").read_text())
     public_seed = cfg["seed"]
-    cfg.update({"seed": a.seed, "work": str(work_dir()), "output": str(out), "require_gpu": not (a.smoke or a.cpu)})
+    cfg.update({"seed": a.seed, "work": str(work_dir(a.cache)), "output": str(out), "require_gpu": not (a.smoke or a.cpu)})
     epochs = a.epochs
     if a.smoke:
         cfg["steps_per_epoch"], epochs = 5, 2
@@ -102,15 +111,22 @@ def main() -> int:
     t0 = time.time()
     data = kit.Data(cfg)
     man = pd.read_parquet(PUBLIC / "spectrum_split_manifest.parquet", columns=["key", "source"])
-    same_order = bool(len(man) == len(data.spec) and (man.key.values == data.spec.key.values).all() and (man.source.values == data.spec.source.values).all())
+    n0 = len(man)                                    # the competition rows: the whole cache (full) or its prefix (a wider cache)
+    same_order = bool(len(data.spec) >= n0 and (man.key.values == data.spec.key.values[:n0]).all() and (man.source.values == data.spec.source.values[:n0]).all())
     assert same_order, "our spectrum order differs from the public manifest"
-    print(f"data ok: {len(data.mol)} molecules, {len(data.spec)} spectra, spectrum order = the public manifest; device {device}; seed {a.seed} "
-          f"(public {public_seed}); {time.time() - t0:.0f}s", flush=True)
+    external = int(len(data.spec) - n0)
+    assert (external == 0) == (a.cache == "full") and (data.spec.source.values[n0:] > 0).all(), "rows after the competition's must be external rows of a wider cache"
+    pub = pd.read_parquet(PUBLIC / "molecules.parquet")
+    ours = data.mol.set_index("key").loc[pub.key.values]
+    assert (ours.split.values == pub.split.values).all() and (ours.smiles.values == pub.smiles.values).all(), "the public molecule rows differ in this cache"
+    assert (data.mol.split.eq("validation").sum() == pub.split.eq("validation").sum()), "an external-only molecule may not be a validation identity"
+    print(f"data ok: cache {a.cache}: {len(data.mol)} molecules ({len(data.mol) - len(pub)} external-only), {len(data.spec)} spectra ({external} external); "
+          f"competition rows = the public manifest; device {device}; seed {a.seed} (public {public_seed}); {time.time() - t0:.0f}s", flush=True)
     res = kit.train_stage(data, cfg, out, device, refit=True, epochs=epochs, deadline=time.monotonic() + (14.0 if a.cpu else cfg["refit_hours"]) * 3600)
     assert res["completed_epochs"] == epochs and not res["time_budget_exhausted"], res
     final = out / "final_model.pt"
     # the bundle's config carries no local path: the notebook reads the model keys only, and the file is uploaded with the model
-    (out / "config_used.json").write_text(json.dumps(dict(cfg, work="cache/kit16", output=f"runs/{a.run}"), indent=2) + "\n")
+    (out / "config_used.json").write_text(json.dumps(dict(cfg, work="cache/kit16" if a.cache == "full" else f"cache/{a.cache}", output=f"runs/{a.run}"), indent=2) + "\n")
     check = SpectrumCandidateModel(json.loads((out / "config_used.json").read_text()))        # as the notebook's neural_scores.load_model does
     ck = torch.load(final, map_location="cpu", weights_only=True)
     check.load_state_dict(ck["state_dict"])
@@ -125,7 +141,10 @@ def main() -> int:
               "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None, "amp": device.type == "cuda",
               "final_model_sha256": sha(final), "final_model_bytes": final.stat().st_size, "config_sha256": sha(out / "config_used.json"),
               "public_config_sha256": PIN["config.json"], "spectrum_order_equals_public_manifest": same_order,
-              "final_model_training": "full data: all 273,833 molecules (the kit's refit stage); no holdout exists for this model",
+              "final_model_training": "full data: all 273,833 molecules (the kit's refit stage); no holdout exists for this model" if a.cache == "full" else
+                                      f"all {len(data.mol)} molecules of cache {a.cache}: the 273,833 of train.parquet and {len(data.mol) - len(pub)} external-only ones "
+                                      f"({external} external spectra); no holdout exists for this model",
+              "cache": a.cache, "molecules": int(len(data.mol)), "spectra": int(len(data.spec)), "external_spectra": external,
               "parameters": int(sum(p.numel() for p in check.parameters())), "torch": torch.__version__, "numpy": np.__version__, "smoke": a.smoke}
     (out / "training_result.json").write_text(json.dumps(result, indent=1) + "\n")
     (out / "DONE").write_text(result["final_model_sha256"] + "\n")

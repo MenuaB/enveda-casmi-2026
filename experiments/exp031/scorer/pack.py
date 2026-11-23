@@ -62,6 +62,8 @@ def main() -> None:
     for n in ("final_model.pt", "config_used.json", "training_result.json", "history.json"):
         shutil.copy2(run / n, b / n)
     audit = json.loads((ROOT / "cache/full/data_audit.json").read_text())
+    cache = res.get("cache", "full")                 # a wider cache (prep_ext.py): train.parquet's rows + external-only molecules of the libraries we hold
+    ext = json.loads((ROOT / "cache" / cache / "data_audit.json").read_text()) if cache != "full" else None
     pieces = (run / "pieces.log").read_text().splitlines() if (run / "pieces.log").is_file() else []
     src = {"experiment": "EXP031 scorer", "run": a.run, "slug": f"{OWNER}/{name}", "layout": "flat",
            "final_model_sha256": sha(b / "final_model.pt"), "config_used_sha256": sha(b / "config_used.json"),
@@ -71,9 +73,15 @@ def main() -> None:
                     "trainer": res.get("trainer", "experiments/exp031/scorer/train_x.py"), "prepare": "experiments/exp031/scorer/prep.py", "pieces": pieces,
                     "packed_at_commit": subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()},
            "data": {"train_parquet_sha256": audit["train_sha256"], "spectra": audit["spectra"], "molecules": audit["molecules"],
-                    "equals_public_v80_audit": audit.get("equals_public_v80_audit"), "external_data": "none"},
-           "licence_note": "weights trained by us from random initialisation on the competition's train.parquet only (competition data: CC BY-NC 4.0, non-commercial); "
-                           "no NIST data, no public checkpoint"}
+                    "equals_public_v80_audit": audit.get("equals_public_v80_audit"),
+                    "external_data": "none" if ext is None else {"cache": cache, "external_spectra": ext["external_spectra"],
+                                                                 "external_only_molecules": ext["external_only_molecules"], "rule": ext["rule"],
+                                                                 "sources": {k: {"accepted": v.get("accepted", 0), "identities": v["identities_with_accepted_spectra"],
+                                                                                 "licence": v["licence"]} for k, v in ext["sources"].items()}}},
+           "licence_note": ("weights trained by us from random initialisation on the competition's train.parquet only (competition data: CC BY-NC 4.0, non-commercial); "
+                            "no NIST data, no public checkpoint") if ext is None else
+                           ("weights trained by us from random initialisation on the competition's train.parquet (CC BY-NC 4.0) and external reference spectra: "
+                            + ext["licence_flag"] + "; no NIST data (library names containing NIST are left out), no public checkpoint")}
     (b / "SOURCE.json").write_text(json.dumps(src, indent=1) + "\n")
     (out / "SOURCE.json").write_text(json.dumps(src, indent=1) + "\n")
     (out / "dataset/dataset-metadata.json").write_text(json.dumps({"title": name, "id": f"{OWNER}/{name}", "licenses": [{"name": "other"}]}, indent=2) + "\n")

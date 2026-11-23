@@ -814,6 +814,22 @@ if len(_k16) == 4:
         VARIANTS["k16e8r"] = {"note": "neural scorer: eight new-seed reruns of the public 16-epoch recipe (k16a - k16h, .0625 each) in the public 16-epoch "
                                       "model's place, beside the public long-trained model (.5): K16E4R with a wider short half",
                               **_ens(0.0, 0.5, [(r, 0.0625) for r in _k16 + _k16x]), **_sc_roots("k16x", _k16 + _k16x)}
+# 11-24 / 11-25: more data for the scorer (the user, 11-23: "train more? download more data? combine datasets?"). Longer and larger models were read on 11-19 / 11-20
+# (b1, b1e, l1c: validation .73 - .80 against the public .66, hidden .470 - .477): closed. Not read before: other MOLECULES. `kit_refit.py --cache ext1` is the same
+# function, config and seeds on train.parquet plus the spectra of molecules it does not hold, from the libraries the chain already mounts (prep_ext.py; mostly the GNPS
+# synthesis library the overlay looks answers up in). x16a - d are k16a - d's twins, x52a - d are k52a - d's. X16E4R is K16E4R (.487) with the twins: one change, control read.
+_x16 = [r for r in ("x16a", "x16b", "x16c", "x16d") if r in _runs]
+if len(_x16) == 4:
+    VARIANTS["x16e4r"] = {"note": "neural scorer: K16E4R with models trained on more molecules: our four reruns of the public 16-epoch recipe on train.parquet plus the "
+                                  "reference-library molecules it does not hold (x16a - x16d, .125 each; the same function, config and seeds as k16a - k16d), beside "
+                                  "the public long-trained model (.5)",
+                          **_ens(0.0, 0.5, [(r, 0.125) for r in _x16]), **_sc_roots("x16", _x16)}
+    _x52 = [r for r in ("x52a", "x52b", "x52c", "x52d") if r in _runs]
+    if len(_x52) == 4:
+        VARIANTS["xx4"] = {"note": "neural scorer: KK4 with models trained on more molecules: four runs of the public 16-epoch recipe and four of the long recipe on "
+                                   "train.parquet plus the reference-library molecules it does not hold (x16a - x16d, x52a - x52d, .125 each); both public models get "
+                                   "weight 0: every scorer weight trained by us",
+                           **_ens(0.0, 0.0, [(r, 0.125) for r in _x16 + _x52]), **_sc_roots("xx", _x16 + _x52)}
 # EXP031 N2 (2026-11-23): the public .505 chain on our packaging (n2_port.py), and our own scorer half on it
 VARIANTS["n2"] = {"note": "the public .505 chain's cells (D-L1 network stage, wider overlay library, P5 tail, FR 3-25, APRIOR, UNIQ, NPX, E180X), verbatim, on our "
                           "packaging: the port of the refresh chore, read beside the unchanged public notebook (V505)", "n2": True, "edits": []}
