@@ -303,6 +303,8 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 - *Kaggle's copies:* both private snapshots downloaded again at 08:52 UTC; every file's sha256 equals its manifest.
 - *Not checked locally:* the hidden run's time. N1b takes about 4.5 h; the added stages' own caps sum to 4.2 h, and each stage has a session guard near 8.6 h.
 
+**Scheduled at 08:55 UTC on 11-23** (code c536e2d; quota 3,908.5 of 21,600 s, refresh 11-28): `push_day_v.sh --not-before 2026-11-24T00:00:30Z exp031-v505 V505 kozykappa/casmi26-lb-0-505 n2 n2k kk4 ownk`, waiting in the background of the agent session.
+
 **List for 11-24: V505, N2, N2K, KK4, OWNK.** KL and PK give way: KK4 differs from K16E4R (.487) only in whose long models it uses, so it answers KL's question; PK's aim
 was to pass .492, which stops mattering if the base moves. If N2K's checks fail, KL takes its slot. V505 is pushed first (its commit runs 21 – 30 minutes), the four
 variants go one at a time beside it, V505 is submitted last.
