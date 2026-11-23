@@ -278,8 +278,8 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 | KK4 | k16a – d and k52a – d, .125 each; both public models at weight 0: every scorer weight ours | built (08:01 UTC); replay ok (neural rank 1 differs from N1b's on 24 of 48); proof 4/4; gate passes except the day's slots |
 | KL | k52a – d (.125 each) in v80's place beside the public 16-epoch model (.5): K16E4R's mirror image | built; replay ok (neural rank 1 differs from N1b's on 13 of 48); proof 4/4; gate passes except the day's slots. Not on the list (see below) |
 | K16E8R | eight short seeds (.0625 each) beside v80 (.5): K16E4R with a wider short half | built; replay ok (neural rank 1 differs on 14 of 48); proof 4/4; gate passes except the day's slots; reserve |
-| N2 | the public .505 chain on our packaging (`n2_port.py`): the eight cells that `kozykappa/casmi26-lb-0-505` replaces or adds, verbatim; the two new datasets as pinned private copies | built (787b81a3…); see "N2" below |
-| N2K | N2 with K16E4R's scorer (our four short reruns beside v80) | built (3112895a…); replay and proof running |
+| N2 | the public .505 chain on our packaging (`n2_port.py`): the eight cells that `kozykappa/casmi26-lb-0-505` replaces or adds, verbatim; the two new datasets as pinned private copies | built at commit 15498e3 (77e7b03c…; the first build, 787b81a3…, differs in the header text only, so its replay stands and the proof was run again); replay ok; proof 4/4; gate passes except the day's slots; see "N2" below |
+| N2K | N2 with K16E4R's scorer (our four short reruns beside v80) | built (3112895a…; the rebuild at 15498e3 is byte-identical); replay ok (27 minutes: both neural passes of every model and every added stage applied; neural rank 1 differs from the source average on 15 of 48); proof 4/4; gate passes except the day's slots |
 | K16SR (reserve) | the same-seed near copy k16s in the public 16-epoch model's place beside v80 (.5 / .5) | built (d1c52714…); replay ok; proof 4/4; gate as above |
 | KLC (reserve) | k16a – d (.125 each) beside our own-trainer long model l1c (.5): every scorer weight ours without new training | built (de2af849…); replay ok; proof 4/4; gate as above |
 
@@ -300,6 +300,7 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
   (48 lists), APRIOR 65 s (42 lists), UNIQ 32 s (0 lists), NPX 55 s (24 lists), E180X 2 s (36 lists, 12 leaders). Against N1b's replay: 48 of 48 lists differ, rank 1 on
   20. Gate passes except the day's slots. The gate now parses cells as they are for its undefined-name check (the EXP029 helper drops every line starting with `%`,
   which breaks three of the added cells) and requires every added stage to apply on the replay.
+- *Kaggle's copies:* both private snapshots downloaded again at 08:52 UTC; every file's sha256 equals its manifest.
 - *Not checked locally:* the hidden run's time. N1b takes about 4.5 h; the added stages' own caps sum to 4.2 h, and each stage has a session guard near 8.6 h.
 
 **List for 11-24: V505, N2, N2K, KK4, OWNK.** KL and PK give way: KK4 differs from K16E4R (.487) only in whose long models it uses, so it answers KL's question; PK's aim

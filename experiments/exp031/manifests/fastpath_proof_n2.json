@@ -3,7 +3,7 @@
   "arm": "N1B",
   "fixture_output_sha256": "34c45718efeb03b9d130c7f1ed5a1a72f92c8818479a49d5feef08b5a9f18e04",
   "notebook": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/package/n2/kaggle/exp031_n2.ipynb",
-  "notebook_sha256": "787b81a3353c3f374302b491aa79f068a55d9a181b0cf186f6b0d2d3cbf790f1",
+  "notebook_sha256": "77e7b03cfa1533943f474d74ad0614e4a47620bf5234fa559cdb40e67c8f6a03",
   "scenarios": {
     "altered_full": {
       "checks": {
@@ -18,7 +18,7 @@
       "rerun_env_present": false,
       "status": "stopped_by_harness",
       "stopped_by": "eng/eng_runner.py exists",
-      "wall_s": 38.062
+      "wall_s": 42.125
     },
     "fixture_fast": {
       "checks": {
@@ -30,7 +30,7 @@
       "path": "fast_commit",
       "rerun_env_present": false,
       "status": "complete",
-      "wall_s": 62.006
+      "wall_s": 66.007
     },
     "reencoded_fast": {
       "checks": {
@@ -42,7 +42,7 @@
       "path": "fast_commit",
       "rerun_env_present": false,
       "status": "complete",
-      "wall_s": 62.006
+      "wall_s": 72.007
     },
     "rerun_env_full": {
       "checks": {
@@ -57,7 +57,7 @@
       "rerun_env_present": true,
       "status": "stopped_by_harness",
       "stopped_by": "eng/eng_runner.py exists",
-      "wall_s": 38.079
+      "wall_s": 38.068
     }
   }
 }
