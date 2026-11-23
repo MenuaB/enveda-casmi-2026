@@ -1,0 +1,185 @@
+{
+ "stage": "push",
+ "all_ok": false,
+ "created_utc": "2026-11-23T15:01:20+00:00",
+ "created_epoch": 1795446080.4247828,
+ "package": "xx4",
+ "notebook_sha256": "93f1d488f3bc3e2bf2bfff3da3a24404a80ace95439305d57eef1bedd67c0781",
+ "code_commit": "0b43d0e",
+ "head": "0b43d0e",
+ "slug": "menoobedrosian/exp031-xx4",
+ "version": null,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     18,
+     19
+    ]
+   }
+  },
+  {
+   "check": "guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "changed_code": [
+     18,
+     19
+    ],
+    "inserted": []
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed lists, (N2) every added stage applied",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "LAM": 0.35,
+     "TAU": 0.6,
+     "cell_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+     "changed_lists": 0,
+     "edges": 0,
+     "exception": "",
+     "molecules": 48,
+     "seconds": 0.7,
+     "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
+     "status": "ran",
+     "submission_after_sha256": "b3ee63e4ed2476020d0e30e269dbd5e9d6a5ca430ce37c0ae68ee3b96fbdb8c4",
+     "submission_before_sha256": "b3ee63e4ed2476020d0e30e269dbd5e9d6a5ca430ce37c0ae68ee3b96fbdb8c4",
+     "top1_changed": 0,
+     "with_neighbors": 0,
+     "with_spectra": 32,
+     "scorer": {
+      "ensemble": [
+       [
+        "public16",
+        0.0
+       ],
+       [
+        "refit",
+        0.0
+       ],
+       [
+        "x16a",
+        0.125
+       ],
+       [
+        "x16b",
+        0.125
+       ],
+       [
+        "x16c",
+        0.125
+       ],
+       [
+        "x16d",
+        0.125
+       ],
+       [
+        "x52a",
+        0.125
+       ],
+       [
+        "x52b",
+        0.125
+       ],
+       [
+        "x52c",
+        0.125
+       ],
+       [
+        "x52d",
+        0.125
+       ]
+      ]
+     },
+     "neural_shift": {
+      "molecules": 48,
+      "neural_top1_differs_from_source_average": 27,
+      "neural_order_differs_from_source_average": 48,
+      "private_ok_rows": 1200,
+      "public_ok_rows": 1200,
+      "rows": 1200
+     },
+     "vs_n1b_scorer_replay": {
+      "reference": true,
+      "molecules": 48,
+      "neural_top1_differs_from_n1b": 27,
+      "final_lists_differ_from_n1b": 48,
+      "final_rank1_differs_from_n1b": 0
+     }
+    },
+    "overlay": {
+     "elapsed_s": 12.1,
+     "hits": 10,
+     "molecules": 48,
+     "promoted": 10
+    },
+    "counts": {
+     "source_a": 200724,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/xx_mini/exp029-extlib/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/xx_mini/exp029-massbank/spectra.parquet",
+     "total": 324884
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "fast-path proof (4 scenarios) passed for this notebook",
+   "ok": true,
+   "detail": {
+    "altered_full": true,
+    "fixture_fast": true,
+    "reencoded_fast": true,
+    "rerun_env_full": true
+   }
+  },
+  {
+   "check": "all 18 mounted datasets exist on Kaggle",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "GPU quota: used + 20 min < weekly allowance",
+   "ok": true,
+   "detail": {
+    "used_s": 3908.518,
+    "allowed_s": 21600.0
+   }
+  },
+  {
+   "check": "submissions today (5) < 5",
+   "ok": false,
+   "detail": null
+  },
+  {
+   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "ok": true,
+   "detail": {}
+  }
+ ]
+}

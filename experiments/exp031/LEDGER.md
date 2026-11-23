@@ -305,7 +305,7 @@ Reading rule for the day (alone readings against PUBO .487 and no layer .475; th
 
 **Scheduled at 08:55 UTC on 11-23** (code c536e2d; quota 3,908.5 of 21,600 s, refresh 11-28): `push_day_v.sh --not-before 2026-11-24T00:00:30Z exp031-v505 V505 kozykappa/casmi26-lb-0-505 n2 n2k kk4 ownk`, waiting in the background of the agent session.
 
-**List for 11-24: V505, N2, N2K, KK4, OWNK.** KL and PK give way: KK4 differs from K16E4R (.487) only in whose long models it uses, so it answers KL's question; PK's aim
+**List for 11-24: V505, N2, N2K, KK4, X16E4R** (changed at 15:05 UTC on 11-23: X16E4R takes OWNK's slot, because the user asked on 11-23 whether more data helps and its control K16E4R is already read; OWNK moves to 11-25; the driver was stopped before its start time and scheduled again with `n2 n2k kk4 x16e4r`). The list at 08:55 UTC was V505, N2, N2K, KK4, OWNK. KL and PK give way: KK4 differs from K16E4R (.487) only in whose long models it uses, so it answers KL's question; PK's aim
 was to pass .492, which stops mattering if the base moves. If N2K's checks fail, KL takes its slot. V505 is pushed first (its commit runs 21 – 30 minutes), the four
 variants go one at a time beside it, V505 is submitted last.
 
@@ -317,6 +317,44 @@ Reading rule for the day:
   needed, and K16E4R (half ours) is the own scorer.
 - OWNK at .487 or above: the own stack holds par on the own-scorer base; by addition it reads .482. Its three changes then move onto N2 (the overlay edits need
   new anchors in the wider overlay cell).
+
+**More molecules for the scorer (started 11-23 12:10 UTC; the user: "no way to push further than the public training? train more? download more data? combine
+different datasets?").**
+- Longer and larger are read already and are not repeated: l1c (the public size, 120,000 steps) .474, b1 (13.0 M parameters, 200,000 steps) .470, b1e .477,
+  against .492 with the public long-trained model in the same place; their validation scores were .726 / .795 / .778 against the public .660 (11-19, 11-20).
+- Not read before: molecules outside train.parquet. The kit has an external-data path (`external_paths`) that its author left empty.
+- `scorer/prep_ext.py` → `cache/ext1` (job 398399, 35 minutes, 8 workers, code 0b43d0e): train.parquet's rows as a byte-identical prefix of every array, plus the
+  spectra of identities train.parquet does not hold, from the three libraries we already have.
+
+  | Source | Rows | Identity already in train.parquet | Accepted spectra | New identities |
+  |---|---|---|---|---|
+  | gnps_full (the .505 chain's overlay library; 98 % GNPS MULTIPLEX-SYNTHESIS-LIBRARY) | 198,581 | 8,744 | 186,205 | 141,464 |
+  | MassBank (EXP029 snapshot; 118,402 MS2 rows) | 139,744 | 114,303 | 3,325 | 263 |
+  | gnps_wide (the rest of GNPS's reference libraries) | 443,930 | 440,326 | 3,536 | 1,173 |
+
+  Left out: 117 gnps_full rows whose library names NIST, 21,342 MassBank rows that are not MS2, 3,628 duplicates of a model input, 673 rows with fewer than three
+  peaks, 56 without a precursor. Total: **415,523 molecules (273,833 + 141,690, +52 %), 2,623,393 spectra (2,430,327 + 193,066, +8 %)**. An external molecule has
+  one spectrum (median), a competition molecule six. Adducts of the new spectra: [M+H]+ 104,244, [M+NH4]+ 41,405, [M+Na]+ 23,661, [M+H-H2O]+ 20,136.
+- So "combine datasets" comes down to one library: MassBank and the rest of GNPS are already inside train.parquet (97 % and 99 % of their rows); the synthesis
+  library is not (4 % of its rows).
+- Rule of the cache: a molecule of train.parquet keeps exactly its own spectra; new molecules join as positives and as hard negatives. The kit samples by
+  molecule, so 34 % of each batch is now an external molecule. Nothing of the test set is read. Licence: flagged non-commercial (gnps_full is labelled
+  CC BY-NC-SA 4.0 by its owner; MassBank records partly NC), as N2 and V505 are.
+- Runs (`kit_refit.py --cache ext1`: the same function, config and seeds as the k-runs; CPU preflight job 398582 ok): x16a – x16d = k16a – k16d's twins (CPU jobs
+  398583 – 398586, 8 threads each), x52a – x52d = k52a – k52d's twins (one H100, job 398587, queued behind others at 13:02 UTC).
+- All eight finished by 14:37 UTC on 11-23. x16a – x16d: 70 – 95 minutes each on CPU (257 – 352 s per epoch), loss at epoch 16 2.378 – 2.407 (k16a: 2.445).
+  x52a – x52d: 49 minutes for the four on one H100 (12 s per epoch, 0.8 H100-h), loss at epoch 52 1.855 – 1.873 (k52a: 1.873). The losses of the two caches are
+  not comparable (a third of each batch is now a molecule with one spectrum) and no validation score exists for a model trained on everything. Packaged with
+  `pack.py` (SOURCE.json names the external spectra, their sources and the licence flag; no local path in any file), uploaded as the private datasets
+  `menoobedrosian/exp031-scorer-x16a` … `-x52d`, each model and config downloaded again and hashed: equal.
+- Candidates: **X16E4R** = K16E4R (.487 on 11-23) with x16a – x16d in k16a – k16d's place: one change, its control is already read. **XX4** = KK4 with all eight
+  twins (its control is read on 11-24).
+- Checks (11-23 15:00 UTC, jobs 398602 – 398605): X16E4R built (notebook sha 630fa4f9c218…); scorer replay ok: receipt ok, both neural passes on all 1,200 rows, the neural top candidate
+  differs from N1b's for 16 of 48 molecules (K16E4R: 24), no final rank 1 differs; fast-path proof 4/4; push gate passes except the day's slot count. XX4 built (notebook sha
+  93f1d488f3bc…); scorer replay ok: 27 of 48 (KK4: 15), no final rank 1 differs; fast-path proof 4/4; push gate passes except the day's slot count. X16E4R goes on 11-24, XX4 on 11-25
+  (after KK4's reading).
+- Reading rule: X16E4R at .493 or above: the data helps, XX4 follows and the same models go onto N2. At .482 – .492: par (two checkpoints of one public run read
+  .011 apart in a scorer slot), XX4 is still read once. At .481 or below: the wider data hurts, the line is closed.
 
 ## Day 3 candidates (11-19), prepared on 11-18
 
