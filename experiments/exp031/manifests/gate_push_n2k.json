@@ -1,12 +1,12 @@
 {
  "stage": "push",
  "all_ok": true,
- "created_utc": "2026-11-24T00:01:37+00:00",
- "created_epoch": 1795478497.1232805,
+ "created_utc": "2026-11-24T00:53:28+00:00",
+ "created_epoch": 1795481608.582544,
  "package": "n2k",
- "notebook_sha256": "3112895a739fef6a777c22e22ba955145c84f4c0deab14b66c0696d56b740f89",
- "code_commit": "15498e3",
- "head": "1e04caa",
+ "notebook_sha256": "f08d68f66ec1f05286bc541f0275ae37c660347283053d8435c20f9ce04feedb",
+ "code_commit": "1e04caa",
+ "head": "819c924",
  "slug": "menoobedrosian/exp031-n2k",
  "version": null,
  "checks": [
@@ -16,12 +16,20 @@
    "detail": null
   },
   {
+   "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
+   "ok": true,
+   "detail": {
+    "bytes": 760138
+   }
+  },
+  {
    "check": "difference against N1b's packaged notebook = the declared cells only",
    "ok": true,
    "detail": {
     "differing": [
      0,
      8,
+     14,
      18,
      19,
      28,
@@ -33,7 +41,7 @@
    }
   },
   {
-   "check": "N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots); the added cells are the pinned .505 notebook's, verbatim, under the fast-path switch; every other changed code cell stays under the switch",
+   "check": "N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots) and the pinned-sources cell holds the same frozen pipeline, compressed (decoded here: equal; nothing else in the cell differs); the added cells are the pinned .505 notebook's, verbatim, under the fast-path switch; every other changed code cell stays under the switch",
    "ok": true,
    "detail": {
     "guard": [
@@ -41,6 +49,7 @@
     ],
     "changed_code": [
      8,
+     14,
      18,
      19,
      28,
@@ -86,7 +95,7 @@
      "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
      "changed_lists": 21,
      "edges": 0,
-     "elapsed_s": 469.7231991663575,
+     "elapsed_s": 177.89178361464292,
      "exception": "",
      "lambda_value": 0.35,
      "library": {
@@ -163,7 +172,7 @@
      }
     },
     "overlay": {
-     "elapsed_s": 13.5,
+     "elapsed_s": 13.6,
      "hits": 10,
      "mass_rejected": 0,
      "molecules": 48,
@@ -199,21 +208,19 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 3908.518,
+    "used_s": 5127.399,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (0) < 5",
+   "check": "submissions today (3) < 5",
    "ok": true,
    "detail": null
   },
   {
-   "check": "Kaggle GPU sessions running or queued (1) < 2 and none for this slug",
+   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
    "ok": true,
-   "detail": {
-    "menoobedrosian/exp031-v505": "KernelWorkerStatus.QUEUED"
-   }
+   "detail": {}
   }
  ]
 }
