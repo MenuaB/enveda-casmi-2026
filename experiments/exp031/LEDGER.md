@@ -166,6 +166,7 @@ noise, so the climbed build is never the only pick.
   | N2L | library analogues vote, weight .35 | part of the own build, read alone (N1b: .490) |
 
   Spare, built and checked with the others: N2O (library ranks 2 - 3; N1b: .492 = par exactly). Replay and proof jobs 398967 - 398976, 398979, 398980 (CPU). From 11-25 the Δ column is against N2X once it reads, .505 until then.
+- 11-24 08:10 UTC, checks of the six builds done (jobs 398967 - 398976, 398979, 398980): replay ok, fast-path proof 4/4 and the push gate pass for all six; the only open check is the day's slot count (5 of 5 used on 11-24). On the 48 replay molecules, against N2X: **N2X = N2 on every list** (the 117 rows are dropped: 198,464 / 322,624 references loaded); N2A 2 lists, 1 rank 1; N2O 1 list (one structure inserted); N2L 25 lists, 3 rank 1 (28 molecules with analogues); N2M 0 lists (the replay does not rerun the frozen pipeline, where the Mirror acts; MW4's replay on N1b showed 0 as well and its hidden run read .489 against .492; N2M and N2OWN carry the byte-identical patched pipeline of MW4 and OWN3, sha cca7f4c7…, and the same verification cell); N2OWN: both neural passes on all 1,200 rows, the neural top candidate differs from the source average for 15 of 48. **Scheduled** (code d071a05; quota 5,657.6 of 21,600 s): `push_day.sh --not-before 2026-11-25T00:00:30Z n2x n2own n2a n2m n2l`, two at a time, in the background of the agent session.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
