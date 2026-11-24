@@ -838,6 +838,26 @@ if len(_k16) == 4:
                                "the neural average beside the public long-trained model (.5); whether the own scorer half holds par on the .505 chain as on N1b",
                        "n2": True, "scorer": VARIANTS["k16e4r"]["scorer"], "edits": VARIANTS["k16e4r"]["edits"],
                        "extra_datasets": VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2k_mini")}
+# 11-24: N2's overlay library (the pinned copy of the .505 chain's) holds 117 rows of `gnps2:GNPS-NIST14-MATCHES` (GNPS contributions annotated by NIST matching;
+# 116 structures, 93 of them in no other row). EXP029's Rule B1 kept such rows; the two newer public chains (.509 / .512 claims) drop them, citing the host. The
+# user's rule is "no NIST data", so from 11-25 every N2 build drops them (`"no_nist": True`): the rows never become references, the overlay receipt expects the
+# smaller counts and the drop count itself (a missing column or another count fails the receipt). N2X is the plain chain without them: the control of the day.
+NIST_ROWS = 117
+NIST_OLD = "                for idx, row in meta_df.iterrows():\n"
+NIST_NEW = ("                _x31_nist = meta_df['source_library'].astype(str).str.contains('NIST', case=False)   # EXP031: no NIST-named reference rows\n"
+            "                EXP029_OVERLAY_COUNTS['nist_named_dropped'] = int(_x31_nist.sum())\n"
+            "                meta_df = meta_df[~_x31_nist].copy()\n") + NIST_OLD
+D9 = "EXP029 D9: extlib overlay receipt"
+_E = N2.EXPECTED_OVERLAY
+NO_NIST_EXPECTED = {"source_a": _E["source_a"] - NIST_ROWS, "total": _E["total"] - NIST_ROWS, "nist_named_dropped": NIST_ROWS}
+NO_NIST_EDITS = [(OVL, NIST_OLD, NIST_NEW),
+                 (D9, f"'expected': {{'source_a': {_E['source_a']}, 'total': {_E['total']}}}}}",
+                  f"'expected': {{'source_a': {NO_NIST_EXPECTED['source_a']}, 'total': {NO_NIST_EXPECTED['total']}, 'nist_named_dropped': {NIST_ROWS}}}}}"),
+                 (D9, f"EXP029_OVERLAY_COUNTS.get('source_a') != {_E['source_a']} or EXP029_OVERLAY_COUNTS.get('total') != {_E['total']}",
+                  f"EXP029_OVERLAY_COUNTS.get('source_a') != {NO_NIST_EXPECTED['source_a']} or EXP029_OVERLAY_COUNTS.get('total') != {NO_NIST_EXPECTED['total']} "
+                  f"or EXP029_OVERLAY_COUNTS.get('nist_named_dropped') != {NIST_ROWS}")]
+VARIANTS["n2x"] = {"note": "N2 (the public .505 chain on our packaging) without the overlay library's 117 NIST-named rows (gnps2:GNPS-NIST14-MATCHES): the base "
+                           "of every build from 11-25 on, read against N2 (.505)", "n2": True, "no_nist": True, "edits": []}
 # 11-25: the base moved to N2 (.505 on 11-24; N2K .500). The own changes that held par on N1b, on N2's cells: one reading each, and the whole own build.
 # LNET's three anchors hold in N2's wider overlay cell. OV3's promotion anchor does not: N2 nests the rank-1 branch one level deeper (below `if best_cos >= TAU:`,
 # beside its own rank-2 tier) and rejects a library structure whose exact mass contradicts the molecule (`_ext_mass_ok`); OV3's extra structures pass that check too.
@@ -850,20 +870,21 @@ assert _indent4(OV3_PROMO_NEW).count("if _k3 in _seen3:\n") == 1
 OV3_PROMO_NEW_N2 = _indent4(OV3_PROMO_NEW).replace("if _k3 in _seen3:\n", "if _k3 in _seen3 or not _ext_mass_ok(_s3, mid):   # EXP031 N2O: the wider overlay's own exact-mass check\n")
 _OV3_N2 = [(OVL, OV3_HELPER_OLD, OV3_HELPER_NEW), (OVL, OV3_INIT_OLD, OV3_INIT_NEW), (OVL, OV3_LOOP_OLD, OV3_LOOP_NEW), (OVL, OV3_PROMO_OLD_N2, OV3_PROMO_NEW_N2)]
 _LNET_N2 = VARIANTS["lnet"]["edits"] + [(OVL, NEG_END_OLD, OWN_END_NEW)]      # with OWN3's fail-closed end check
-VARIANTS["n2o"] = {"note": "N2 (the public .505 chain on our packaging) with OV3: after the best library structure takes rank 1, the next two distinct library "
+VARIANTS["n2o"] = {"note": "N2X (N2 without the NIST-named library rows) with OV3: after the best library structure takes rank 1, the next two distinct library "
                            "structures (same thresholds, the overlay's own exact-mass check) take ranks 2 and 3; read at par on N1b (.492)",
-                   "n2": True, "edits": _OV3_N2}
-VARIANTS["n2l"] = {"note": "N2 (the public .505 chain on our packaging) with LNET: reference spectra of the libraries (the chain's two and the wider GNPS table) that "
+                   "n2": True, "no_nist": True, "edits": _OV3_N2}
+VARIANTS["n2l"] = {"note": "N2X (N2 without the NIST-named library rows) with LNET: reference spectra of the libraries (the chain's two and the wider GNPS table) that "
                            "match a test spectrum by modified cosine (>= .6, >= 6 peaks) vote on the list by structure similarity, weight .35; read at par on N1b (.490)",
-                   "n2": True, "edits": _LNET_N2, "extra_datasets": [GNPS_WIDE_SLUG], "gnps_wide_sha": True, "replay_input_root": str(D31 / "inputs/n2w_mini")}
-VARIANTS["n2m"] = {"note": "N2 (the public .505 chain on our packaging) with MW4: the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for "
+                   "n2": True, "no_nist": True, "edits": _LNET_N2, "extra_datasets": [GNPS_WIDE_SLUG], "gnps_wide_sha": True,
+                   "replay_input_root": str(D31 / "inputs/n2w_mini")}
+VARIANTS["n2m"] = {"note": "N2X (N2 without the NIST-named library rows) with MW4: the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for "
                            "molecules without a real [M+H]+ spectrum, weight 4.0; read at par on N1b (.489)",
-                   "n2": True, "edits": [], "mirror_lam": 4.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+                   "n2": True, "no_nist": True, "edits": [], "mirror_lam": 4.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
 if len(_k16) == 4:
-    VARIANTS["n2own"] = {"note": "the whole own build on N2: the Mirror at weight 4.0 (MW4), library analogues voting at .35 (LNET), library structures at ranks 2 "
+    VARIANTS["n2own"] = {"note": "the whole own build on N2X (N2 without the NIST-named library rows): the Mirror at weight 4.0 (MW4), library analogues voting at .35 (LNET), library structures at ranks 2 "
                                  "and 3 (OV3), and K16E4R's scorer (our four reruns of the public 16-epoch recipe as the short half of the neural average beside "
                                  "the public long-trained model; N2K .500)",
-                         "n2": True, "mirror_lam": 4.0, "gnps_wide_sha": True, "scorer": VARIANTS["k16e4r"]["scorer"],
+                         "n2": True, "no_nist": True, "mirror_lam": 4.0, "gnps_wide_sha": True, "scorer": VARIANTS["k16e4r"]["scorer"],
                          "extra_datasets": [GNPS_WIDE_SLUG, MIRROR_SLUG] + VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
                          "edits": _OV3_N2 + _LNET_N2 + VARIANTS["k16e4r"]["edits"]}
 if "k16s" in _runs:
@@ -915,7 +936,8 @@ def build(name: str) -> dict:
         src = json.loads((GNPS_WIDE / "SOURCE.json").read_text())
         assert A.digest(GNPS_WIDE / "exp031_gnps_wide.parquet") == src["file_sha256"]
         extra["gnps_wide"] = {k: src[k] for k in ("file_sha256", "rows_kept", "structures", "source_sha256")}
-    for marker, old_s, new_s in v["edits"]:
+    assert not v.get("no_nist") or n2, "the NIST-named rows are N2's library's"
+    for marker, old_s, new_s in (NO_NIST_EDITS if v.get("no_nist") else []) + v["edits"]:
         if "gnps_wide" in extra:
             new_s = new_s.replace("__GNPS_WIDE_SHA256__", extra["gnps_wide"]["file_sha256"])
         assert "__GNPS_WIDE_SHA256__" not in new_s
@@ -966,7 +988,8 @@ def build(name: str) -> dict:
                 "scorer": v.get("scorer"), "n2": n2,
                 "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
     if n2:
-        rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"], "overlay_expected": n2["overlay_expected"]})
+        rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"],
+                    "overlay_expected": NO_NIST_EXPECTED if v.get("no_nist") else n2["overlay_expected"], "no_nist": bool(v.get("no_nist"))})
     (out / "package_record.json").write_text(json.dumps(rec, indent=2, sort_keys=True, default=str) + "\n")
     return rec
 

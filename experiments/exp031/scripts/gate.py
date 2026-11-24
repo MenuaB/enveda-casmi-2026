@@ -232,6 +232,9 @@ def main() -> None:
         st = (rcpt.get("n2") or {}).get("stages") or {}
         stage_ok = stage_ok and sorted(st) == ["aprior", "e180x", "fr3to25", "npx", "p5tail", "uniq"] and (rcpt.get("n2") or {}).get("not_applied") == N2_REPLAY_MAY_SKIP
         net = {**net, "n2_stages": {k: v.get("status") for k, v in st.items()}}
+    if rec.get("no_nist"):   # the NIST-named library rows were dropped on the replay: the count itself and the smaller Source A
+        stage_ok = (stage_ok and (ov.get("counts") or {}).get("nist_named_dropped") == rec["overlay_expected"]["nist_named_dropped"] > 0
+                    and (ov.get("counts") or {}).get("source_a") == rec["overlay_expected"]["source_a"])
     if rec.get("r1"):
         stage_ok = stage_ok and rr.get("status") == "ran" and rr.get("lists_changed", 0) > 0
     if (rec.get("extra") or {}).get("gnps_wide"):   # OVG: the third reference source loaded in full on the replay
