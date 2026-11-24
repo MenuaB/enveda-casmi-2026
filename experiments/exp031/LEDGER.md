@@ -3,7 +3,7 @@
 **Order (user, 2026-11-17):** lower the bar for our own ideas, use the five daily submissions on fast and simple ideas, and let the hidden set judge them.
 No plan document and no local proxy gate. Two rules of the user's stay: no visible-test leak, no NIST data.
 
-**Base:** N1b, public **.492** (`exp030-n1b` v1, submission 58422208). One public molecule at rank 1 is .0077; one rank-2-to-1 move is .0038.
+**Base from 11-25:** N2, public **.505** (`exp031-n2` v1, submission 58803493, read on 11-24): N1b with the public .505 chain's cells on our packaging. Fallback: N1b, public **.492** (`exp030-n1b` v1, submission 58422208), the base of every reading through 11-24. One public molecule at rank 1 is .0077; one rank-2-to-1 move is .0038.
 
 **How a reading is used.**
 
@@ -14,7 +14,9 @@ No plan document and no local proxy gate. Two rules of the user's stay: no visib
 | ≤ .492 | no gain | dropped, unless it was one arm of a dose series or it is "own, at par" (next row) |
 | .487 – .492, and the change is our own model or a mechanism of our own | at par by a different route (the user, 11-21: "even if we equal the previous best its valuable if it's our model or at least something different than the swarm of public notebooks") | kept as **own, at par**; these are stacked and the stack gets its own reading. A variant made of public models only stays dropped at par. .005 is the size below which a public difference is not evidence |
 
-**Picks (the user selects):** pick 1 stays the plain chain (N1b). Pick 2 is the best stack once one exists; since 11-21 a stack of own changes that holds par counts for pick 2 as well, because it is a different bet from the public notebooks at the same public score. Many readings on 130 molecules select partly on
+**From 11-25 the bands move with the base (+.013):** ≥ .513 goes into the stack; .506 – .512 kept; ≤ .505 dropped; .500 – .505 and our own model or mechanism = own, at par. The Δ column of a row dated 11-25 or later is against .505.
+
+**Picks (the user selects):** pick 1 is the plain chain (N1b through 11-24, N2 from 11-24's reading on). Pick 2 is the best stack once one exists; since 11-21 a stack of own changes that holds par counts for pick 2 as well, because it is a different bet from the public notebooks at the same public score. Many readings on 130 molecules select partly on
 noise, so the climbed build is never the only pick.
 
 **What still runs before every push** (it protects the slot and the GPU quota, it does not judge the idea): a 48-molecule CPU replay of the notebook
@@ -61,9 +63,9 @@ noise, so the climbed build is never the only pick.
 | 11-23 | K16E4R | neural scorer: k16a - k16d (.125 each) in the public 16-epoch model's place, beside the public long-trained refit (v80, .5): the short half of the average is ours, the long half public | 58749279 | .487 | −.005 (own, at par; kept) |
 | 11-24 | KK4 | neural scorer: k16a - k16d and k52a - k52d (our four short and four long runs of the public recipe, .125 each), both public models at weight 0: every scorer weight ours | 58801910 | .474 | −.018 (dropped; = no layer) |
 | 11-24 | X16E4R | neural scorer: K16E4R with x16a - x16d (the same recipe and seeds on train.parquet + 141,690 molecules it does not hold) in k16a - k16d's place | 58802081 | .478 | −.014 (dropped; −.009 against K16E4R) |
-| 11-24 | V505 | the public notebook kozykappa/casmi26-lb-0-505, unchanged, on our account (a measurement of the public claim) | 58802097 | pending | |
-| 11-24 | N2 | the public .505 chain's cells (network stage D-L1, wider overlay library, P5 tail, FR 3-25, APRIOR, UNIQ, NPX, E180X), verbatim, on our packaging | 58803493 | pending | |
-| 11-24 | N2K | N2 with K16E4R's scorer (k16a - k16d as the short half of the neural average, beside the public long-trained model) | 58803508 | pending | |
+| 11-24 | V505 | the public notebook kozykappa/casmi26-lb-0-505, unchanged, on our account (a measurement of the public claim) | 58802097 | .505 | +.013 (the public claim holds on our account; not a candidate) |
+| 11-24 | N2 | the public .505 chain's cells (network stage D-L1, wider overlay library, P5 tail, FR 3-25, APRIOR, UNIQ, NPX, E180X), verbatim, on our packaging | 58803493 | **.505** | +.013 (= V505: the port is faithful; **new base from 11-25**) |
+| 11-24 | N2K | N2 with K16E4R's scorer (k16a - k16d as the short half of the neural average, beside the public long-trained model) | 58803508 | .500 | +.008 on N1b; −.005 against N2 (own, at par on N2; kept) |
 
 ## Notes
 
@@ -130,6 +132,12 @@ noise, so the climbed build is never the only pick.
   - **KK4 .474: a scorer with every weight ours reads the same as no scorer** (NONEU .475). KK4 differs from K16E4R (.487) only in the long half of the average: our four 52-epoch runs (k52a - k52d) in the public long-trained refit's (v80) place. So the .012 that K16E4R holds over no layer needs the public v80 file; four runs of the same recipe and length with new seeds do not stand in for it. This is the second public file of the pair whose value a rerun does not carry (the 16-epoch one: 11-23). By the day's rule: the public long model is needed, K16E4R (half ours) stays the own scorer, KK4 is dropped.
   - **X16E4R .478: the wider data did not help.** Against its twin K16E4R (.487; same recipe, seeds and weights, the four short models trained on 415,523 molecules instead of 273,833) it reads −.009, a little more than one rank 1 (.0077) on the public molecules. By the rule set on 11-23 (.481 or below): the line "more molecules for the scorer" is closed. XX4 (all eight wider-data models, every weight ours; control KK4 .474) is not a candidate; it is built and checked, so it may take a slot that would otherwise stay empty, as a reading, not as a lead.
   - **The scorer line as a whole (11-19 to 11-24, 22 readings):** longer (.474), larger (.470, .477), more seeds (.471 alone), more molecules (.478), all weights ours (.474): none passes the public pair's .492, and without the public v80 file none passes no-layer by more than .003. What we hold from it is K16E4R (.487, own at par, short half ours). The layer is worth .017 in total; no further scorer training is planned.
+- 11-24 07:31 UTC, the day's last three readings. **V505 .505, N2 .505, N2K .500.**
+  - **V505 .505: the public claim holds on our account**, to the digit. The first of three verbatim runs of a public claim that does (EXP029: .465 / .487 for a claimed .500; EXP030: .099).
+  - **N2 .505 = V505: the port is faithful, and N2 is the base from 11-25** (+.013 over N1b, above the +.008 bar for a refresh). It is the same chain on our packaging: pinned and hashed assets, fail-closed stages, fast-path commit (about 270 s of quota a version against V505's 21 - 30 minutes), a receipt. One refresh chore, done in two days beside the scorer line; no experiment was spent on it.
+  - **N2K .500: our scorer half holds on the new base** within the rule's .005 (−.005, the same distance K16E4R keeps from N1b: .487 against .492). N2K is the own build on N2: the short half of the neural average is ours, the long half public. The −.005 has now read twice, on two bases, so it is likely real and about half a molecule.
+  - Day 8 as a whole: 2 of 5 at or above .500 (N2, N2K), both through the public chain's cells; the two readings of our own training (KK4, X16E4R) are below their controls. **Readings so far: 40; own ideas above their base: 0; own at par: OV3, LNET, OVG90, NEG3, MW4, OWN3, K16E4R, N2K.**
+  - Rank: .505 is where the two public notebooks sit, so the place on the board is that of everyone who ran them (survey below).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
