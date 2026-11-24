@@ -92,6 +92,18 @@ def undefined_names(nb_path: Path) -> dict:
     return bad
 
 
+def added_text(N2, srcs: dict, k: int, rec: dict) -> str | None:
+    """The text an added cell of an N2 build must have: the pinned .505 notebook's cell, wrapped, with the record's declared edits for that cell applied (each
+    `old` must occur exactly once). None when a declared edit does not apply."""
+    t = srcs[k] if k == 21 else N2.A.wrap_cell(srcs[k])
+    for e in rec.get("n2_added_edits") or []:
+        if e["added_key"] == k:
+            if t.count(e["old"]) != 1 or e["old"] == e["new"]:
+                return None
+            t = t.replace(e["old"], e["new"])
+    return t
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["push", "submit"])
@@ -139,7 +151,7 @@ def main() -> None:
             ins_l = sorted(i for i in ins if i != g)      # N2's added cells; the verification cell sits at the guard's index in N1b
             added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
             ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
-                        and all(src(cells[j]) == (srcs[k] if k == 21 else N2.A.wrap_cell(srcs[k])) for k, j in added)
+                        and all(src(cells[j]) == added_text(N2, srcs, k, rec) for k, j in added)
                         and src(cells[ins_l[-1]]) == N2.A.wrap_cell(N2.STAGE_RECEIPT % {"source": N2.SOURCE, "sha": N2.SRC_SHA}))
             new_b64, new_cut = N2.frozen_of(src(rest[b]))
             old_b64, old_cut = N2.frozen_of(src(base[b]))
@@ -167,17 +179,18 @@ def main() -> None:
         ins_l = sorted(ins)
         added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
         ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
-                    and all(src(cells[j]) == (srcs[k] if k == 21 else N2.A.wrap_cell(srcs[k])) for k, j in added)
+                    and all(src(cells[j]) == added_text(N2, srcs, k, rec) for k, j in added)
                     and src(cells[ins_l[-1]]) == N2.A.wrap_cell(N2.STAGE_RECEIPT % {"source": N2.SOURCE, "sha": N2.SRC_SHA}))
         check("N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots) and the pinned-sources cell holds "
               "the same frozen pipeline, compressed (decoded here: equal; nothing else in the cell differs); the added cells are the pinned .505 "
-              "notebook's, verbatim, under the fast-path switch; every other changed code cell stays under the switch",
+              "notebook's, verbatim (a declared edit aside: `n2_added_edits`, shown in the detail), under the fast-path switch; every other changed code cell stays under the switch",
               len(guard) == 1 and [i for i in changed_code if i <= guard[0]] == sorted([n2["replaced_cells"]["integrity"], n2["replaced_cells"]["sources"]])
               and src(rest[n2["replaced_cells"]["integrity"]]) == want_int
               and N2.same_sources(src(rest[n2["replaced_cells"]["sources"]]), src(base[n2["replaced_cells"]["sources"]]))
               and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and N2.SRC_SHA == n2["source_notebook_sha256"]
               and len(N2.snapshot_rows()) + len(N2.A.asset_rows()) == rec["expected_assets"],
-              {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added})
+              {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added,
+               "declared_edits_in_added_cells": [{"added_key": e["added_key"], "old": e["old"][:200], "new": e["new"][:200]} for e in rec.get("n2_added_edits") or []]})
     elif not mir:
         check("guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
               len(guard) == 1 and all(i > guard[0] for i in changed_code) and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code)

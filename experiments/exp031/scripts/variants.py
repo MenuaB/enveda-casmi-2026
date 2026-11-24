@@ -887,6 +887,14 @@ if len(_k16) == 4:
                          "n2": True, "no_nist": True, "mirror_lam": 4.0, "gnps_wide_sha": True, "scorer": VARIANTS["k16e4r"]["scorer"],
                          "extra_datasets": [GNPS_WIDE_SLUG, MIRROR_SLUG] + VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
                          "edits": _OV3_N2 + _LNET_N2 + VARIANTS["k16e4r"]["edits"]}
+# N2A: the one evidence-backed public knob that N2 does not have. alexchilton's 70-arm page (read 11-24) reports `_AP_KEEP1` True -> False (the adduct-pattern
+# prior may change rank 1) at +.004 on goodpjw2008's .501 base and +.001 on the .498 base; kozykappa's .505 chain (ours) reached .505 by another route and keeps
+# True. One line in an added cell of the .505 notebook: the record declares it (`n2_added_edits`) and gate.py compares the cell with exactly that edit applied.
+APR = "_AP_KEEP1 = True        # True: rank 1 never changes (ranks 2-25 re-ordered only)"
+VARIANTS["n2a"] = {"note": "N2X (N2 without the NIST-named library rows) with the adduct-pattern prior (APRIOR) allowed to change rank 1: `_AP_KEEP1` True -> False, "
+                           "one line of the .505 chain's own cell (a public page read +.004 / +.001 for it on two neighbouring bases)",
+                   "n2": True, "no_nist": True,
+                   "edits": [(APR, APR, "_AP_KEEP1 = False       # EXP031 N2A: was True (rank 1 never changes); False: the prior may change rank 1")]}
 if "k16s" in _runs:
     VARIANTS["k16sr"] = {"note": "neural scorer: our same-seed rerun of the public 16-epoch model (k16s, a near copy: agreement .904) in that model's place, "
                                  "beside the public long-trained model (.5 / .5): N1b's pair with the near copy",
@@ -931,6 +939,7 @@ def build(name: str) -> dict:
     cells = nb["cells"]
     n2 = N2.port(cells) if v.get("n2") else None      # first, so that a variant's edits anchor on N2's cells
     edited = []
+    added_edits = []      # edits that land in a cell N2 added (the .505 notebook's own cells): kept in full, gate.py applies them to the pinned source
     extra = {}
     if v.get("gnps_wide_sha"):
         src = json.loads((GNPS_WIDE / "SOURCE.json").read_text())
@@ -946,6 +955,8 @@ def build(name: str) -> dict:
         assert t.startswith(f"if not {FLAG}:\n"), "an edited cell must stay under the fast-path switch"
         cells[i] = A.code_cell(t)
         edited.append({"cell": i, "old_sha256": hashlib.sha256(old_s.encode()).hexdigest()[:16], "new": new_s if len(new_s) < 400 else new_s[:400] + " ..."})
+        if n2 and i in n2["inserted_cells"]:
+            added_edits.append({"added_key": N2.ADDED[n2["inserted_cells"].index(i)], "old": old_s, "new": new_s})
     mir = mirror_port(cells, float(v["mirror_lam"])) if v.get("mirror_lam") is not None else None
     if n2 and mir:      # the Mirror's verification cell sits before the guard, so every N2 index moves by one
         assert mir["verify_cell_index"] < min(n2["inserted_cells"])
@@ -985,7 +996,7 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
-                "scorer": v.get("scorer"), "n2": n2,
+                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits,
                 "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
     if n2:
         rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"],
