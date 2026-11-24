@@ -149,6 +149,23 @@ noise, so the climbed build is never the only pick.
   | N2OWN | all three + K16E4R's scorer: the whole own build on N2 (by addition: .505 − .005 − .005 = .495) | OWN3 .487, K16E4R .487 |
 
   Replay and proof jobs 398959 - 398966 (CPU). The fifth slot is open until the public notebooks are read. OWNK and XX4 (both on N1b) are withdrawn: their base is no longer ours.
+- 11-24 09:40 UTC, the three public notebooks read (a subagent, code and text only, nothing run; scores are their authors' statements):
+  - `alexchilton` "70 arms" (.506): 70 one-knob arms on 24 public bases, 191 submissions. 5 gained more than .002, 22 tied, 39 fell. Gained: overlay cosine .85 → .80, network weight .35, APRIOR allowed to change rank 1 (+.004 on a .501 base, +.001 on .498), two others. **Every retrain of a public model by that team fell (−.007 to −.024)**, as ours did. Five submissions of one notebook read .467, .467, .466, .466, .447: a hidden run is not exactly repeatable. Their words on progress: "mostly by running other authors' new public notebooks".
+  - `ishankarnick` (.509) = the .505 chain + one cell: a "virtual natural product" tier. 47.7 M structures made offline by applying the pipeline's 45 one-step transforms to its 710,701 pool structures; about 2,800 per molecule in the mass window, scored by three fingerprint models, a learned prior and two spectrum scorers, merged by score margin. Stated .505 → .509; "every gain in this table is one or two molecules". The tier, the prior and one scorer are offline products without build code.
+  - `ozertuu` (".512+") = a different base (pablodiegoo v30, page .506) + the same tier cell; no submission id. It mounts a dataset (`quantum-sim-linalg-cache`) that the code never reads except in a print, while the chain finds its inputs by recursive file-name search: a file of the same name there would replace an input silently. **Not to be run.**
+  - Neither tier claim reaches +.008; nothing is ported. One knob is taken as an arm (N2A below).
+- 11-24 09:40 UTC, **NIST-named rows.** N2's overlay library holds 117 rows of `gnps2:GNPS-NIST14-MATCHES` (116 structures, 93 of them in no other row); N1b's library held 258. They were kept under EXP029's Rule B1, and the host allows exactly this set by name ("specifically GNPS-NIST14-MATCHES is allowed ... Allowed for library matching and training", thread 745832, 10-09; repeated 10-14 and 11-16). Both newer public chains drop them all the same. The user's rule reads "no NIST data", so **from 11-25 every N2 build drops them** (`no_nist`: the rows never become references; the overlay receipt expects 198,464 / 322,624 references and a drop count of 117, and fails otherwise). N2 (.505) and every earlier base since F0 carry the rows; within the host's rule, stricter than it from now on.
+- 11-24 09:45 UTC, **list for 11-25, revised** (code fafd1d1; the first four builds, with the rows, were removed before any push; jobs 398959 - 398966 cancelled):
+
+  | Name | On N2X = N2 without the 117 NIST-named rows | Why |
+  |---|---|---|
+  | N2X | nothing else | the base from now on, and a second reading of the plain chain (the size of the run-to-run spread) |
+  | N2OWN | the Mirror 4.0 + analogue vote .35 + library ranks 2 - 3 + K16E4R's scorer | the whole own build; by addition .495 |
+  | N2A | `_AP_KEEP1` True → False: APRIOR may change rank 1 (library-backed leaders stay protected by the cell's own rule) | the one evidence-backed public knob N2 lacks; one line in an added cell, declared in the record |
+  | N2M | the Mirror in the final re-rank, weight 4.0 | part of the own build, read alone (N1b: .489) |
+  | N2L | library analogues vote, weight .35 | part of the own build, read alone (N1b: .490) |
+
+  Spare, built and checked with the others: N2O (library ranks 2 - 3; N1b: .492 = par exactly). Replay and proof jobs 398967 - 398976, 398979, 398980 (CPU). From 11-25 the Δ column is against N2X once it reads, .505 until then.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
