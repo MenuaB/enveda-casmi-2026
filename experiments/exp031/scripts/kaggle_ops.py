@@ -101,7 +101,8 @@ def main() -> None:
         try:
             response = plain(retry(lambda: api.kernels_push(str(args.folder))))
         except Exception as error:
-            log("push_error", label=args.label, error=repr(error)[:600])
+            body = getattr(getattr(error, "response", None), "text", None)   # Kaggle's own reason (a 400 says nothing else)
+            log("push_error", label=args.label, error=repr(error)[:600], body=(body or "")[:800])
             raise SystemExit(f"push failed: {error!r}")
         log("push_response", label=args.label, response=response)
         if response.get("versionNumber") is None or response.get("error"):

@@ -1,0 +1,89 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-11-24T00:22:31+00:00",
+ "created_epoch": 1795479751.1760306,
+ "slug": "menoobedrosian/exp031-v505",
+ "version": 1,
+ "source": "kozykappa/casmi26-lb-0-505",
+ "source_notebook_sha256": "9c011a3a971cb2da5c978404a14ccf9e6159effa4e17e8280e3767ec0327c10e",
+ "checks": [
+  {
+   "check": "copy byte-identical to the pulled source and to the record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "kernel metadata: our id, private, no internet, GPU T4, competition source",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "static leak audit of the source: 0 visible ids, 0 InChIKey literals, no big literal collections, every code cell parsed, every SMILES-like literal reviewed",
+   "ok": true,
+   "detail": {
+    "leak": {
+     "code": [
+      0,
+      0,
+      0
+     ],
+     "markdown": [
+      0,
+      0,
+      0
+     ],
+     "outputs": [
+      0,
+      0,
+      0
+     ]
+    },
+    "smiles_like_literals": [
+     "CC(=O)Oc1ccccc1",
+     "CC(=O)Oc1ccccc1C(=O)O",
+     "CCOC(=O)c1ccccc1",
+     "CCOC(C)=O",
+     "COC(=O)c1ccccc1O",
+     "OCC(O)CO",
+     "P(=O)[OH]",
+     "S(=O)(=O)[OH]",
+     "c1ncc[nH]1"
+    ],
+    "unreviewed": [],
+    "unparsed_cells": [],
+    "big": []
+   }
+  },
+  {
+   "check": "every attached dataset / kernel source exists and is readable from our account",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "no blank (private) source dropped from the source's metadata",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "submissions today (2) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "push receipt passed (< 72 h)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "version given",
+   "ok": true,
+   "detail": null
+  }
+ ]
+}

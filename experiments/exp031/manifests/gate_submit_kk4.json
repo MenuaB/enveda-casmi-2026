@@ -1,0 +1,186 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-11-24T00:16:31+00:00",
+ "created_epoch": 1795479391.842241,
+ "package": "kk4",
+ "notebook_sha256": "1e0dfe56b0c75484435390577ef84f5c6436b54655056787eda2e2486ab0d1c8",
+ "code_commit": "22e1bfb",
+ "head": "1e04caa",
+ "slug": "menoobedrosian/exp031-kk4",
+ "version": 1,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     18,
+     19
+    ]
+   }
+  },
+  {
+   "check": "guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "changed_code": [
+     18,
+     19
+    ],
+    "inserted": []
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed lists, (N2) every added stage applied",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "LAM": 0.35,
+     "TAU": 0.6,
+     "cell_sha256": "b6c76c01f3f7b66cee4074b630259994932ce9f76f8485b732a544739e6b35f4",
+     "changed_lists": 0,
+     "edges": 0,
+     "exception": "",
+     "molecules": 48,
+     "seconds": 0.3,
+     "source": "alexchilton/casmi26-lb-0-488-peaks-to-structures-network",
+     "status": "ran",
+     "submission_after_sha256": "78bb51e595fb0b86c85f4871ef5c4ea9d0423f11b8b0207dd05311238c39e049",
+     "submission_before_sha256": "78bb51e595fb0b86c85f4871ef5c4ea9d0423f11b8b0207dd05311238c39e049",
+     "top1_changed": 0,
+     "with_neighbors": 0,
+     "with_spectra": 32,
+     "scorer": {
+      "ensemble": [
+       [
+        "public16",
+        0.0
+       ],
+       [
+        "refit",
+        0.0
+       ],
+       [
+        "k16a",
+        0.125
+       ],
+       [
+        "k16b",
+        0.125
+       ],
+       [
+        "k16c",
+        0.125
+       ],
+       [
+        "k16d",
+        0.125
+       ],
+       [
+        "k52a",
+        0.125
+       ],
+       [
+        "k52b",
+        0.125
+       ],
+       [
+        "k52c",
+        0.125
+       ],
+       [
+        "k52d",
+        0.125
+       ]
+      ]
+     },
+     "neural_shift": {
+      "molecules": 48,
+      "neural_top1_differs_from_source_average": 24,
+      "neural_order_differs_from_source_average": 48,
+      "private_ok_rows": 1200,
+      "public_ok_rows": 1200,
+      "rows": 1200
+     },
+     "vs_n1b_scorer_replay": {
+      "reference": true,
+      "molecules": 48,
+      "neural_top1_differs_from_n1b": 24,
+      "final_lists_differ_from_n1b": 48,
+      "final_rank1_differs_from_n1b": 0
+     }
+    },
+    "overlay": {
+     "elapsed_s": 13.3,
+     "hits": 10,
+     "molecules": 48,
+     "promoted": 10
+    },
+    "counts": {
+     "source_a": 200724,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/kk_mini/exp029-extlib/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/kk_mini/exp029-massbank/spectra.parquet",
+     "total": 324884
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "submissions today (0) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "push receipt passed for this notebook (< 72 h old)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "version given",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "commit-run receipt: fast path, status ok, forward smoke ok, all 633 assets verified, submission.csv = the fixture",
+   "ok": true,
+   "detail": {
+    "path": "fast_commit",
+    "status": "ok",
+    "assets": {
+     "bytes": 19485500396,
+     "files": 633
+    },
+    "smoke": "ok",
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/kk4_v1/submission.csv"
+   }
+  }
+ ]
+}

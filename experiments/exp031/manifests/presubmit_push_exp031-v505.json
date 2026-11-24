@@ -1,8 +1,8 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-23T06:23:04+00:00",
- "created_epoch": 1795414984.915015,
+ "all_ok": true,
+ "created_utc": "2026-11-24T00:00:51+00:00",
+ "created_epoch": 1795478451.679276,
  "slug": "menoobedrosian/exp031-v505",
  "version": null,
  "source": "kozykappa/casmi26-lb-0-505",
@@ -66,8 +66,8 @@
    "detail": 0
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {

@@ -110,6 +110,12 @@ def main() -> None:
 
     check("notebook file = package record", PF.sha(nb) == rec["notebook_sha256"])
     cells = json.loads(nb.read_text())["cells"]
+    sent = json.loads(nb.read_text())          # the text the Kaggle client sends: json.dumps of the notebook with code outputs emptied
+    for c in sent["cells"]:
+        if c["cell_type"] == "code":
+            c["outputs"] = []
+    check("notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
+          len(json.dumps(sent).encode()) < (1 << 20) - 8192, {"bytes": len(json.dumps(sent).encode())})
     base = json.loads(Path(rec["base_notebook"]).read_text())["cells"]
     ins = set(rec["inserted_cells"])
     rest = [c for i, c in enumerate(cells) if i not in ins]
@@ -132,9 +138,12 @@ def main() -> None:
         ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
                     and all(src(cells[j]) == (srcs[k] if k == 21 else N2.A.wrap_cell(srcs[k])) for k, j in added)
                     and src(cells[ins_l[-1]]) == N2.A.wrap_cell(N2.STAGE_RECEIPT % {"source": N2.SOURCE, "sha": N2.SRC_SHA}))
-        check("N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots); the added cells are the pinned .505 "
+        check("N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots) and the pinned-sources cell holds "
+              "the same frozen pipeline, compressed (decoded here: equal; nothing else in the cell differs); the added cells are the pinned .505 "
               "notebook's, verbatim, under the fast-path switch; every other changed code cell stays under the switch",
-              len(guard) == 1 and [i for i in changed_code if i <= guard[0]] == [n2["replaced_cells"]["integrity"]] and src(rest[n2["replaced_cells"]["integrity"]]) == want_int
+              len(guard) == 1 and [i for i in changed_code if i <= guard[0]] == sorted([n2["replaced_cells"]["integrity"], n2["replaced_cells"]["sources"]])
+              and src(rest[n2["replaced_cells"]["integrity"]]) == want_int
+              and N2.same_sources(src(rest[n2["replaced_cells"]["sources"]]), src(base[n2["replaced_cells"]["sources"]]))
               and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and N2.SRC_SHA == n2["source_notebook_sha256"]
               and len(N2.snapshot_rows()) + len(N2.A.asset_rows()) == rec["expected_assets"],
               {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added})

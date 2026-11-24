@@ -911,7 +911,11 @@ def build(name: str) -> dict:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: N1b (EXP030: the public network chain on our packaging, public .492) with one change\n\n"
                              f"Change: {v['note']}. Base notebook sha256 `{rec0['notebook_sha256']}`; every other cell is the base's. A fast hidden reading "
                              "(EXP031); credits are in the cells below, unchanged.\n\n---\n")
+    if n2:      # last, after every edit that reads the plain cell: Kaggle refuses a notebook source of 1 MB or more (N2 with the plain cell: 1.16 MB)
+        assert not mir, "a Mirror variant on N2 patches the pinned-sources cell: compact it after the patch and give the gate a branch for it"
+        n2["replaced_cells"]["sources"] = N2.compact_sources(cells)
     nb["cells"] = cells
+    assert N2.kaggle_source_bytes(nb) < N2.KAGGLE_SOURCE_LIMIT - 20_000, f"notebook source {N2.kaggle_source_bytes(nb)} bytes: Kaggle's limit is 1 MB"
     p = out / "kaggle" / f"exp031_{name}.ipynb"
     p.write_text(json.dumps(nb, indent=1) + "\n")
     meta = json.loads((BASE / "kaggle/kernel-metadata.json").read_text())

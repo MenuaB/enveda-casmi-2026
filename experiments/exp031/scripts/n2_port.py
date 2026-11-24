@@ -23,9 +23,12 @@ Packaging on top of N1b's D1-D10:
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import re
 import sys
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -122,6 +125,54 @@ def wrap(text: str, what: str) -> str:
     w = A.wrap_cell(text)
     assert w.startswith(f"if not {A.FLAG}:\n"), what
     return w
+
+
+# Kaggle refuses a notebook whose source is 1 MB or more ("The kernel source must be less than 1 megabytes in size", 2026-11-24 00:01 UTC: N2 is 1.16 MB, N1b 1.00 MB).
+# N1b's pinned-sources cell holds the frozen pipeline notebook as plain base64 (544 KB for 408 KB of JSON). N2 stores the same bytes compressed (zlib, base85: 137 KB) and
+# rebuilds the same FROZEN_B64 string at run time; materialise_sources() still checks the decoded file against FROZEN_SHA256, so a wrong payload fails closed.
+SRC_PLAIN = re.compile(r"^FROZEN_B64 = '([A-Za-z0-9+/=]+)'$", re.M)
+SRC_HEAD = "import base64 as _x31_b64, zlib as _x31_zlib   # EXP031 N2: the frozen pipeline notebook, compressed (the notebook source must stay under Kaggle's 1 MB limit)\n"
+SRC_COMPACT = re.compile(r"^" + re.escape(SRC_HEAD) + r"FROZEN_B64 = _x31_b64\.b64encode\(_x31_zlib\.decompress\(_x31_b64\.b85decode\('([0-9A-Za-z!#$%&()*+\-;<=>?@^_`{|}~]+)'\)\)\)\.decode\(\)$", re.M)
+KAGGLE_SOURCE_LIMIT = 1 << 20
+
+
+def frozen_of(text: str) -> tuple:
+    """(the FROZEN_B64 string a pinned-sources cell defines, the cell text with that definition cut out), for the plain and for the compact form."""
+    plain, compact = SRC_PLAIN.findall(text), SRC_COMPACT.findall(text)
+    assert len(plain) + len(compact) == 1, "exactly one FROZEN_B64 definition"
+    if plain:
+        return plain[0], SRC_PLAIN.sub("<FROZEN>", text)
+    return base64.b64encode(zlib.decompress(base64.b85decode(compact[0]))).decode(), SRC_COMPACT.sub("<FROZEN>", text)
+
+
+def same_sources(new: str, base: str) -> bool:
+    """The compact cell defines the same FROZEN_B64 as the base's plain cell, and nothing else in the cell differs."""
+    return bool(SRC_COMPACT.search(new)) and bool(SRC_PLAIN.search(base)) and frozen_of(new) == frozen_of(base)
+
+
+def compact_sources(cells: list) -> int:
+    """The pinned-sources cell, in place, with the frozen pipeline notebook compressed. Returns its index."""
+    i = find(cells, "FROZEN_B64 = '")
+    text = A.src(cells[i])
+    b64 = SRC_PLAIN.findall(text)
+    assert len(b64) == 1 and base64.b64encode(base64.b64decode(b64[0], validate=True)).decode() == b64[0]
+    z = base64.b85encode(zlib.compress(base64.b64decode(b64[0]), 9)).decode()
+    new = SRC_PLAIN.sub(lambda m: SRC_HEAD + "FROZEN_B64 = _x31_b64.b64encode(_x31_zlib.decompress(_x31_b64.b85decode('" + z + "'))).decode()", text)
+    assert same_sources(new, text) and len(new) < len(text) - 300_000
+    scope: dict = {}
+    exec(SRC_COMPACT.search(new).group(0), scope)          # the two lines exactly as the notebook runs them
+    assert scope["FROZEN_B64"] == b64[0]
+    cells[i] = A.code_cell(new)
+    return i
+
+
+def kaggle_source_bytes(nb: dict) -> int:
+    """The size of the text the Kaggle client sends for a notebook (json.dumps of the notebook with code outputs emptied)."""
+    c = json.loads(json.dumps(nb))
+    for cell in c["cells"]:
+        if cell["cell_type"] == "code":
+            cell["outputs"] = []
+    return len(json.dumps(c).encode())
 
 
 def port(cells: list) -> dict:

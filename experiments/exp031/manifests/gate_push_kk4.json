@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-23T08:19:57+00:00",
- "created_epoch": 1795421997.0414014,
+ "all_ok": true,
+ "created_utc": "2026-11-24T00:01:59+00:00",
+ "created_epoch": 1795478519.8845687,
  "package": "kk4",
  "notebook_sha256": "1e0dfe56b0c75484435390577ef84f5c6436b54655056787eda2e2486ab0d1c8",
  "code_commit": "22e1bfb",
- "head": "72ff02b",
+ "head": "1e04caa",
  "slug": "menoobedrosian/exp031-kk4",
  "version": null,
  "checks": [
@@ -172,14 +172,16 @@
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {
-   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "check": "Kaggle GPU sessions running or queued (1) < 2 and none for this slug",
    "ok": true,
-   "detail": {}
+   "detail": {
+    "menoobedrosian/exp031-v505": "KernelWorkerStatus.QUEUED"
+   }
   }
  ]
 }
