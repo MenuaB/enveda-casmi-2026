@@ -138,6 +138,17 @@ noise, so the climbed build is never the only pick.
   - **N2K .500: our scorer half holds on the new base** within the rule's .005 (−.005, the same distance K16E4R keeps from N1b: .487 against .492). N2K is the own build on N2: the short half of the neural average is ours, the long half public. The −.005 has now read twice, on two bases, so it is likely real and about half a molecule.
   - Day 8 as a whole: 2 of 5 at or above .500 (N2, N2K), both through the public chain's cells; the two readings of our own training (KK4, X16E4R) are below their controls. **Readings so far: 40; own ideas above their base: 0; own at par: OV3, LNET, OVG90, NEG3, MW4, OWN3, K16E4R, N2K.**
   - Rank: .505 is where the two public notebooks sit, so the place on the board is that of everyone who ran them (survey below).
+- 11-24 07:40 UTC, board survey (`manifests/frontier_survey.json`, tag x31_1124): top .554 (unchanged since 11-22), rank 10 .526, rank 20 .519, rank 50 .510, rank 100 .507, rank 200 .506, rank 500 .505, rank 1,000 .495; **860 teams at .500 or above** (492 a day earlier, 78 the day before that). Ours: .505, rank 552 of 5,897 (1,156 on 11-23). Public notebooks, by the score their titles state (none verified): .512 `ozertuu/0-512-casmi26-dual-neural-physical-isomer` (86 votes) and three zero-vote forks at .510 - .512; .509 `ishankarnick/casmi26-lb-0-509-47-7m-virtual-natural-products` (26 votes); .506 `alexchilton/casmi26-0-506-what-moved-the-board-70-arms` (67 votes). The best public claim is +.007 over N2: under the +.008 bar, so no refresh chore. The three notebooks were pulled as untrusted data (`manifests/pulled_sources_1124.json`) and read for what they say moved the board, not to port them.
+- 11-24 08:20 UTC, **list for 11-25: the own changes on the new base, one reading each, and the whole own build** (code a266247):
+
+  | Name | Change on N2 (.505) | Read on N1b (.492) |
+  |---|---|---|
+  | N2O | OV3: the next two distinct library structures take ranks 2 and 3 (new anchor: N2's overlay nests the rank-1 branch deeper; the extras pass the overlay's own exact-mass check) | .492 |
+  | N2L | LNET: library analogues vote on the list, weight .35 (with the fail-closed end check) | .490 |
+  | N2M | MW4: the Mirror in the pipeline's final re-rank, weight 4.0 (the pinned-sources cell is compressed after the Mirror patch; `gate.py` has a branch for the pair) | .489 |
+  | N2OWN | all three + K16E4R's scorer: the whole own build on N2 (by addition: .505 − .005 − .005 = .495) | OWN3 .487, K16E4R .487 |
+
+  Replay and proof jobs 398959 - 398966 (CPU). The fifth slot is open until the public notebooks are read. OWNK and XX4 (both on N1b) are withdrawn: their base is no longer ours.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
