@@ -21,13 +21,17 @@ BASES = {"n1b": {"mini": D30 / "inputs/n1b_mini", "visible": D30 / "inputs/n1b_v
          "own": {"mini": D31 / "inputs/own_mini", "visible": D31 / "inputs/mir_visible", "proof": D31 / "proof_inputs/mir"},
          "n2": {"mini": D31 / "inputs/n2_mini", "visible": D31 / "inputs/n2_visible", "proof": D31 / "proof_inputs/n2"}}
 N2_DROP, N2_ADD = "exp029-extlib", ("exp031-extlib-gnps-full", "exp031-fr3to25")
+EXTRA = {"exp031-gnps-wide": D31 / "inputs/own_mini/exp031-gnps-wide", "exp020-mirror-v2": D31 / "inputs/mir_visible/exp020-mirror-v2"}   # as OWN3's roots hold them
 
 
-def link(src: Path, dst: Path, runs: list) -> None:
+def link(src: Path, dst: Path, runs: list, extra: tuple = ()) -> None:
     if dst.exists():
         raise SystemExit(f"refusing existing {dst}")
     dst.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["cp", "-rs", str(src.resolve()), str(dst)], check=True)
+    for name in extra:
+        assert EXTRA[name].is_dir() and not (dst / name).exists(), name
+        subprocess.run(["cp", "-rs", str(EXTRA[name].resolve()), str(dst / name)], check=True)
     for r in runs:
         ds = D31 / "scorer/package" / r / "dataset"
         assert (ds / "final_model.pt").is_file() and (ds / "config_used.json").is_file(), ds
@@ -58,17 +62,20 @@ def main() -> None:
     ap.add_argument("--make-n2", action="store_true")
     ap.add_argument("--name")
     ap.add_argument("--base", choices=sorted(BASES), default="n1b")
-    ap.add_argument("--runs", nargs="+")
+    ap.add_argument("--runs", nargs="*", default=[])
+    ap.add_argument("--extra", nargs="*", default=[], choices=sorted(EXTRA), help="dataset folders beside the runs; must equal the variant's other extra_datasets")
+    ap.add_argument("--mini-only", action="store_true", help="only the replay root (a dataset the cells before the guard do not read)")
     a = ap.parse_args()
     if a.make_n2:
         make_n2()
         return
-    assert a.name and a.runs, "--name and --runs are required"
+    assert a.name and (a.runs or a.extra), "--name and --runs or --extra are required"
     b = BASES[a.base]
-    link(b["mini"], D31 / f"inputs/{a.name}_mini", a.runs)
-    link(b["visible"], D31 / f"inputs/{a.name}_visible", a.runs)
-    for k in ("altered", "reencoded"):
-        link(b["proof"] / k, D31 / f"proof_inputs/{a.name}" / k, a.runs)
+    link(b["mini"], D31 / f"inputs/{a.name}_mini", a.runs, a.extra)
+    if not a.mini_only:
+        link(b["visible"], D31 / f"inputs/{a.name}_visible", a.runs, a.extra)
+        for k in ("altered", "reencoded"):
+            link(b["proof"] / k, D31 / f"proof_inputs/{a.name}" / k, a.runs, a.extra)
     print(json.dumps({"name": a.name, "base": a.base, "runs": a.runs, "mini": sorted(p.name for p in (D31 / f"inputs/{a.name}_mini").iterdir())}))
 
 

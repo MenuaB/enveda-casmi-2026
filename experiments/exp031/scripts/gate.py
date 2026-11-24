@@ -126,7 +126,38 @@ def main() -> None:
     changed_code = [i for i in differing if rest[i]["cell_type"] == "code"]
     mir = rec.get("mirror")
     n2 = rec.get("n2")
-    if n2 and not mir:
+    if n2 and mir:
+        # the Mirror on N2 (11-25): before the guard the integrity table is N2's, the pinned-sources cell holds the Mirror-patched pipeline (compressed), the guard has
+        # the Mirror smoke and one verification cell sits before it; the added cells are the pinned .505 notebook's, verbatim
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import n2_port as N2
+        want_int = N2.A.integrity_cell(N2.A.asset_rows() + N2.snapshot_rows(), N2.A.SNAPSHOT_SLUGS + N2.SNAPSHOTS)
+        srcs = N2.source_cells()
+        ok, detail = len(guard) == 1 and guard[0] in ins, {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins)}
+        if ok:
+            g, b, i_int = guard[0], n2["replaced_cells"]["sources"], n2["replaced_cells"]["integrity"]
+            ins_l = sorted(i for i in ins if i != g)      # N2's added cells; the verification cell sits at the guard's index in N1b
+            added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
+            ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
+                        and all(src(cells[j]) == (srcs[k] if k == 21 else N2.A.wrap_cell(srcs[k])) for k, j in added)
+                        and src(cells[ins_l[-1]]) == N2.A.wrap_cell(N2.STAGE_RECEIPT % {"source": N2.SOURCE, "sha": N2.SRC_SHA}))
+            new_b64, new_cut = N2.frozen_of(src(rest[b]))
+            old_b64, old_cut = N2.frozen_of(src(base[b]))
+            npin, opin = re.findall(r"FROZEN_SHA256 = '([0-9a-f]{64})'", new_cut), re.findall(r"FROZEN_SHA256 = '([0-9a-f]{64})'", old_cut)
+            detail.update({"pipeline_sha256": hashlib.sha256(base64.b64decode(new_b64)).hexdigest(), "pinned": npin, "added_ok": ok_added})
+            ok = (sorted(i for i in changed_code if i <= g) == sorted([i_int, b, g]) and src(rest[i_int]) == want_int
+                  and bool(N2.SRC_COMPACT.search(src(rest[b]))) and bool(N2.SRC_PLAIN.search(src(base[b])))
+                  and npin == [mir["frozen_sha256"]] and detail["pipeline_sha256"] == mir["frozen_sha256"] and opin == [mir["frozen_sha256_base"]]
+                  and hashlib.sha256(base64.b64decode(old_b64)).hexdigest() == opin[0] and new_cut.replace(npin[0], opin[0]) == old_cut
+                  and hashlib.sha256(src(cells[g]).encode()).hexdigest() == mir["verify_cell_sha256"]
+                  and f'EXP027_MIRROR_MANIFEST_SHA256 = "{mir["manifest_sha256"]}"' in src(cells[g])
+                  and src(rest[g]).count(mir["smoke_addition"]) == 1 and src(rest[g]).replace(mir["smoke_addition"], "") == src(base[g])
+                  and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > g) and ok_added and N2.SRC_SHA == n2["source_notebook_sha256"]
+                  and len(N2.snapshot_rows()) + len(N2.A.asset_rows()) == rec["expected_assets"])
+        check("Mirror on N2: before the guard only N2's integrity table (= the builder's), the pinned-sources cell (the Mirror-patched pipeline, compressed: pinned sha "
+              "= record = sha of the decoded payload; nothing else in the cell differs), the guard's Mirror smoke and one verification cell differ from N1b; the "
+              "added cells are the pinned .505 notebook's, verbatim; every other changed code cell stays under the fast-path switch", ok, detail)
+    elif n2:
         # N2 variants (n2_port.py): the integrity table before the guard lists the two new pinned snapshots in place of exp029-extlib; the added cells are the pinned
         # .505 notebook's, verbatim, under the fast-path switch (one markdown cell among them)
         sys.path.insert(0, str(Path(__file__).resolve().parent))

@@ -838,6 +838,34 @@ if len(_k16) == 4:
                                "the neural average beside the public long-trained model (.5); whether the own scorer half holds par on the .505 chain as on N1b",
                        "n2": True, "scorer": VARIANTS["k16e4r"]["scorer"], "edits": VARIANTS["k16e4r"]["edits"],
                        "extra_datasets": VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2k_mini")}
+# 11-25: the base moved to N2 (.505 on 11-24; N2K .500). The own changes that held par on N1b, on N2's cells: one reading each, and the whole own build.
+# LNET's three anchors hold in N2's wider overlay cell. OV3's promotion anchor does not: N2 nests the rank-1 branch one level deeper (below `if best_cos >= TAU:`,
+# beside its own rank-2 tier) and rejects a library structure whose exact mass contradicts the molecule (`_ext_mass_ok`); OV3's extra structures pass that check too.
+def _indent4(text: str) -> str:
+    return "".join(("    " + line if line.strip() else line) for line in text.splitlines(keepends=True))
+
+
+OV3_PROMO_OLD_N2 = _indent4(OV3_PROMO_OLD)
+assert _indent4(OV3_PROMO_NEW).count("if _k3 in _seen3:\n") == 1
+OV3_PROMO_NEW_N2 = _indent4(OV3_PROMO_NEW).replace("if _k3 in _seen3:\n", "if _k3 in _seen3 or not _ext_mass_ok(_s3, mid):   # EXP031 N2O: the wider overlay's own exact-mass check\n")
+_OV3_N2 = [(OVL, OV3_HELPER_OLD, OV3_HELPER_NEW), (OVL, OV3_INIT_OLD, OV3_INIT_NEW), (OVL, OV3_LOOP_OLD, OV3_LOOP_NEW), (OVL, OV3_PROMO_OLD_N2, OV3_PROMO_NEW_N2)]
+_LNET_N2 = VARIANTS["lnet"]["edits"] + [(OVL, NEG_END_OLD, OWN_END_NEW)]      # with OWN3's fail-closed end check
+VARIANTS["n2o"] = {"note": "N2 (the public .505 chain on our packaging) with OV3: after the best library structure takes rank 1, the next two distinct library "
+                           "structures (same thresholds, the overlay's own exact-mass check) take ranks 2 and 3; read at par on N1b (.492)",
+                   "n2": True, "edits": _OV3_N2}
+VARIANTS["n2l"] = {"note": "N2 (the public .505 chain on our packaging) with LNET: reference spectra of the libraries (the chain's two and the wider GNPS table) that "
+                           "match a test spectrum by modified cosine (>= .6, >= 6 peaks) vote on the list by structure similarity, weight .35; read at par on N1b (.490)",
+                   "n2": True, "edits": _LNET_N2, "extra_datasets": [GNPS_WIDE_SLUG], "gnps_wide_sha": True, "replay_input_root": str(D31 / "inputs/n2w_mini")}
+VARIANTS["n2m"] = {"note": "N2 (the public .505 chain on our packaging) with MW4: the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for "
+                           "molecules without a real [M+H]+ spectrum, weight 4.0; read at par on N1b (.489)",
+                   "n2": True, "edits": [], "mirror_lam": 4.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+if len(_k16) == 4:
+    VARIANTS["n2own"] = {"note": "the whole own build on N2: the Mirror at weight 4.0 (MW4), library analogues voting at .35 (LNET), library structures at ranks 2 "
+                                 "and 3 (OV3), and K16E4R's scorer (our four reruns of the public 16-epoch recipe as the short half of the neural average beside "
+                                 "the public long-trained model; N2K .500)",
+                         "n2": True, "mirror_lam": 4.0, "gnps_wide_sha": True, "scorer": VARIANTS["k16e4r"]["scorer"],
+                         "extra_datasets": [GNPS_WIDE_SLUG, MIRROR_SLUG] + VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
+                         "edits": _OV3_N2 + _LNET_N2 + VARIANTS["k16e4r"]["edits"]}
 if "k16s" in _runs:
     VARIANTS["k16sr"] = {"note": "neural scorer: our same-seed rerun of the public 16-epoch model (k16s, a near copy: agreement .904) in that model's place, "
                                  "beside the public long-trained model (.5 / .5): N1b's pair with the near copy",
@@ -912,8 +940,9 @@ def build(name: str) -> dict:
                              f"Change: {v['note']}. Base notebook sha256 `{rec0['notebook_sha256']}`; every other cell is the base's. A fast hidden reading "
                              "(EXP031); credits are in the cells below, unchanged.\n\n---\n")
     if n2:      # last, after every edit that reads the plain cell: Kaggle refuses a notebook source of 1 MB or more (N2 with the plain cell: 1.16 MB)
-        assert not mir, "a Mirror variant on N2 patches the pinned-sources cell: compact it after the patch and give the gate a branch for it"
-        n2["replaced_cells"]["sources"] = N2.compact_sources(cells)
+        n2["replaced_cells"]["sources"] = N2.compact_sources(cells)      # with a Mirror variant: the cell as mirror_port patched it (gate.py has a branch for the pair)
+        assert not mir or (n2["replaced_cells"]["sources"] == mir["blob_cell_index_in_base"] < mir["verify_cell_index"]
+                           and N2.frozen_of(A.src(cells[n2["replaced_cells"]["sources"]]))[1].count(mir["frozen_sha256"]) == 1)
     nb["cells"] = cells
     assert N2.kaggle_source_bytes(nb) < N2.KAGGLE_SOURCE_LIMIT - 20_000, f"notebook source {N2.kaggle_source_bytes(nb)} bytes: Kaggle's limit is 1 MB"
     p = out / "kaggle" / f"exp031_{name}.ipynb"
