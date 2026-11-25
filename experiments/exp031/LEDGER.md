@@ -66,6 +66,11 @@ noise, so the climbed build is never the only pick.
 | 11-24 | V505 | the public notebook kozykappa/casmi26-lb-0-505, unchanged, on our account (a measurement of the public claim) | 58802097 | .505 | +.013 (the public claim holds on our account; not a candidate) |
 | 11-24 | N2 | the public .505 chain's cells (network stage D-L1, wider overlay library, P5 tail, FR 3-25, APRIOR, UNIQ, NPX, E180X), verbatim, on our packaging | 58803493 | **.505** | +.013 (= V505: the port is faithful; **new base from 11-25**) |
 | 11-24 | N2K | N2 with K16E4R's scorer (k16a - k16d as the short half of the neural average, beside the public long-trained model) | 58803508 | .500 | +.008 on N1b; −.005 against N2 (own, at par on N2; kept) |
+| 11-25 | N2X | N2 without the overlay library's 117 NIST-named rows (control of every build from 11-25, and a repeat reading of the plain chain); Δ from here on is against N2X once it reads, .505 until then | 58856528 | pending | |
+| 11-25 | N2OWN | the whole own build on N2X: Mirror 4.0 + LNET .35 + OV3 + K16E4R's scorer | 58856555 | pending | |
+| 11-25 | N2A | N2X with `_AP_KEEP1` False (the adduct-pattern prior may change rank 1) | 58856970 | pending | |
+| 11-25 | N2M | N2X with the Mirror at weight 4.0 in the final joint re-rank | 58856986 | pending | |
+| 11-25 | N2L | N2X with LNET (library analogues voting at .35) | 58857241 | pending | |
 
 ## Notes
 
@@ -167,6 +172,7 @@ noise, so the climbed build is never the only pick.
 
   Spare, built and checked with the others: N2O (library ranks 2 - 3; N1b: .492 = par exactly). Replay and proof jobs 398967 - 398976, 398979, 398980 (CPU). From 11-25 the Δ column is against N2X once it reads, .505 until then.
 - 11-24 08:10 UTC, checks of the six builds done (jobs 398967 - 398976, 398979, 398980): replay ok, fast-path proof 4/4 and the push gate pass for all six; the only open check is the day's slot count (5 of 5 used on 11-24). On the 48 replay molecules, against N2X: **N2X = N2 on every list** (the 117 rows are dropped: 198,464 / 322,624 references loaded); N2A 2 lists, 1 rank 1; N2O 1 list (one structure inserted); N2L 25 lists, 3 rank 1 (28 molecules with analogues); N2M 0 lists (the replay does not rerun the frozen pipeline, where the Mirror acts; MW4's replay on N1b showed 0 as well and its hidden run read .489 against .492; N2M and N2OWN carry the byte-identical patched pipeline of MW4 and OWN3, sha cca7f4c7…, and the same verification cell); N2OWN: both neural passes on all 1,200 rows, the neural top candidate differs from the source average for 15 of 48. **Scheduled** (code d071a05; quota 5,657.6 of 21,600 s): `push_day.sh --not-before 2026-11-25T00:00:30Z n2x n2own n2a n2m n2l`, two at a time, in the background of the agent session.
+- 11-25 00:21 UTC, day 9 pushed and submitted (code 948a639; start 00:00:59, done 00:20:24 UTC): all five through the push and submit gates at version 1, all PENDING: N2X 58856528, N2OWN 58856555, N2A 58856970, N2M 58856986, N2L 58857241. 5 of 5 slots used on 11-25. Quota after the five commits: 6,901.4 of 21,600 s (5,657.6 before; refresh 11-28). Hidden runs of this chain took about 6 - 6.5 h on 11-24, so readings are expected from about 06:15 UTC.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
