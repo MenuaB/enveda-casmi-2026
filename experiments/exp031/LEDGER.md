@@ -176,6 +176,17 @@ noise, so the climbed build is never the only pick.
 - 11-25 05:58 UTC, first three of day 9 read: **N2X .505** (= N2: the NIST-free build loses nothing; base from 11-26, N2 stays as the same score with the rows), N2M .501 (−.004: the Mirror costs about one rank-2-to-1 move on this chain, as on N1b; own, at par), N2L .496 (−.009: the analogue vote costs more on N2's wider library than on N1b, where it read −.002; dropped). N2OWN and N2A still pending.
 - 11-25 06:00 UTC, board survey (`manifests/frontier_survey.json`, tag x31_1125): top .554 (unchanged), rank 10 .526, rank 20 .520, rank 50 .513, rank 100 .509, rank 200 .509, rank 500 .506, rank 1,000 .500; 1,047 teams at or above .500 (860 a day earlier); ours .505 at rank **781** of 5,955 (552 of 5,897 a day earlier). The crowd moved to the .509 virtual-natural-product chain: ranks 100 - 200 sit on it, and six public notebooks now carry .509 in the title (ishankarnick 119 votes, goodpjw2008 "Virtual NP + E180X 1.1" 84, ozertuu retitled from .512+ to ".509+" 90, alexchilton "71 arms" 70, two reruns). Highest claims: .512, three notebooks of one account without votes (titles only). So the verified public find is +.004 over our base and the highest claim +.007: both under the +.008 bar, no refresh.
 - 11-25 06:28 UTC, day 9 complete: N2OWN **.484** (−.021: the own changes add up as losses on this chain: Mirror −.004, analogue vote −.009, own scorer half −.005 give −.018 by addition), N2A **.505** (the adduct prior allowed to change rank 1: no change of the score). Totals: 45 readings, 0 own ideas above their base. Own at par on the N2 chain: N2M .501, N2K .500. Every knob of the public chain read so far sits at its best public value (OV70 / OV85 both fell on N1b; N2A ties), so knob arms are not expected to gain. For 11-26, all on N2X: N2O (OV3 alone, checked 11-24), N2M2 (Mirror at weight 2.0), N2MK (Mirror 4.0 + OV3 + own scorer half, no analogue vote; jobs 399829 - 399832: replay, proof and gate pass), plus two more below.
+- 11-25 07:05 UTC, list for 11-26 fixed, all on N2X (.505), every build through replay, fast-path proof 4/4 and the push gate (only the day's slot count open; jobs 399829 - 399832, 399940 - 399943, 400001, 400002):
+
+  | Name | One change on N2X | Why |
+  |---|---|---|
+  | N2PK | our four reruns of the public 16-epoch recipe join the scorer at .0625 each beside both public models (public 16-epoch .25, long-trained .5) | the own scorer at a quarter of N2K's dose (N2K .500); no public model removed; replay: the neural top candidate differs for 7 of 48 (N2K: 15) |
+  | N2O | library structures at ranks 2 and 3 (OV3) | own mechanism; exactly par on N1b |
+  | N2M2 | the Mirror at weight 2.0 | half of N2M's dose (N2M .501) |
+  | N2MK | Mirror 4.0 + OV3 + K16E4R's scorer half | the own build without the analogue vote; by addition about .496 |
+  | N2T | library overlay: rank-2 tier from cosine .60 (the chain: .72) | one dumb knob; on the 48 replay molecules the tier fires for neither threshold, so it may repeat .505 |
+
+  Spare, checked: N2MO (Mirror 4.0 + OV3 with the public scorer pair). Quota before the push: 6,901.4 of 21,600 s.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
