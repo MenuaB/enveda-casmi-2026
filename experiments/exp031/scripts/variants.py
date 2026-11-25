@@ -907,6 +907,12 @@ VARIANTS["n2t"] = {"note": "N2X (N2 without the NIST-named library rows) with a 
                            "[.60, .80) takes rank 2 (the chain: [.72, .80)); rank 1 is kept as before",
                    "n2": True, "no_nist": True,
                    "edits": [(OVL, T2, "        TIER2_TAU = 0.60    # EXP031 N2T: was 0.72; [TIER2_TAU, TAU) -> rank 2 (rank 1 kept)\n")]}
+if len(_k16) == 4:
+    VARIANTS["n2pk"] = {"note": "N2X (N2 without the NIST-named library rows) with our four reruns of the public 16-epoch recipe added to the scorer at a quarter of "
+                                "N2K's dose: they share the short half with the public 16-epoch model (public .25, ours .0625 each) beside the public long-trained "
+                                "model (.5); no public model is removed (N2K, ours as the whole short half, read .500)",
+                        "n2": True, "no_nist": True, "scorer": VARIANTS["pk"]["scorer"], "edits": VARIANTS["pk"]["edits"],
+                        "extra_datasets": VARIANTS["pk"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2k_mini")}
 # N2A: the one evidence-backed public knob that N2 does not have. alexchilton's 70-arm page (read 11-24) reports `_AP_KEEP1` True -> False (the adduct-pattern
 # prior may change rank 1) at +.004 on goodpjw2008's .501 base and +.001 on the .498 base; kozykappa's .505 chain (ours) reached .505 by another route and keeps
 # True. One line in an added cell of the .505 notebook: the record declares it (`n2_added_edits`) and gate.py compares the cell with exactly that edit applied.
