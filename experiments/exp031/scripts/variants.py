@@ -898,6 +898,15 @@ if len(_k16) == 4:
                         "n2": True, "no_nist": True, "mirror_lam": 4.0, "scorer": VARIANTS["k16e4r"]["scorer"],
                         "extra_datasets": [MIRROR_SLUG] + VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
                         "edits": _OV3_N2 + VARIANTS["k16e4r"]["edits"]}
+# 11-26, after N2OWN .484: the two own mechanisms without the own scorer half, and one dumb knob of the overlay's rank-2 tier.
+VARIANTS["n2mo"] = {"note": "N2X (N2 without the NIST-named library rows) with our two own mechanisms and the public scorer pair: the Mirror at weight 4.0 (N2M .501) and "
+                            "library structures at ranks 2 and 3 (OV3); N2MK without the own scorer half",
+                    "n2": True, "no_nist": True, "edits": _OV3_N2, "mirror_lam": 4.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+T2 = "        TIER2_TAU = 0.72    # ours: [TIER2_TAU, TAU) -> rank 2 (rank 1 kept)\n"
+VARIANTS["n2t"] = {"note": "N2X (N2 without the NIST-named library rows) with a wider rank-2 tier in the library overlay: a library structure matched at cosine "
+                           "[.60, .80) takes rank 2 (the chain: [.72, .80)); rank 1 is kept as before",
+                   "n2": True, "no_nist": True,
+                   "edits": [(OVL, T2, "        TIER2_TAU = 0.60    # EXP031 N2T: was 0.72; [TIER2_TAU, TAU) -> rank 2 (rank 1 kept)\n")]}
 # N2A: the one evidence-backed public knob that N2 does not have. alexchilton's 70-arm page (read 11-24) reports `_AP_KEEP1` True -> False (the adduct-pattern
 # prior may change rank 1) at +.004 on goodpjw2008's .501 base and +.001 on the .498 base; kozykappa's .505 chain (ours) reached .505 by another route and keeps
 # True. One line in an added cell of the .505 notebook: the record declares it (`n2_added_edits`) and gate.py compares the cell with exactly that edit applied.
