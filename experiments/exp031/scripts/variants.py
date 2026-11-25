@@ -887,6 +887,17 @@ if len(_k16) == 4:
                          "n2": True, "no_nist": True, "mirror_lam": 4.0, "gnps_wide_sha": True, "scorer": VARIANTS["k16e4r"]["scorer"],
                          "extra_datasets": [GNPS_WIDE_SLUG, MIRROR_SLUG] + VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
                          "edits": _OV3_N2 + _LNET_N2 + VARIANTS["k16e4r"]["edits"]}
+# 11-26, after N2M .501 (−.004) and N2L .496 (−.009) on N2X .505: the Mirror at half the weight (dose), and the own stack without the analogue vote.
+VARIANTS["n2m2"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for molecules "
+                            "without a real [M+H]+ spectrum at weight 2.0: half of N2M's dose (N2M read .501 against N2X .505)",
+                    "n2": True, "no_nist": True, "edits": [], "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+if len(_k16) == 4:
+    VARIANTS["n2mk"] = {"note": "the own build on N2X (N2 without the NIST-named library rows) without the analogue vote: the Mirror at weight 4.0 (N2M .501), library "
+                                "structures at ranks 2 and 3 (OV3), and K16E4R's scorer (our four reruns of the public 16-epoch recipe as the short half of the neural "
+                                "average; N2K .500); N2OWN minus LNET, which read .496 alone",
+                        "n2": True, "no_nist": True, "mirror_lam": 4.0, "scorer": VARIANTS["k16e4r"]["scorer"],
+                        "extra_datasets": [MIRROR_SLUG] + VARIANTS["k16e4r"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
+                        "edits": _OV3_N2 + VARIANTS["k16e4r"]["edits"]}
 # N2A: the one evidence-backed public knob that N2 does not have. alexchilton's 70-arm page (read 11-24) reports `_AP_KEEP1` True -> False (the adduct-pattern
 # prior may change rank 1) at +.004 on goodpjw2008's .501 base and +.001 on the .498 base; kozykappa's .505 chain (ours) reached .505 by another route and keeps
 # True. One line in an added cell of the .505 notebook: the record declares it (`n2_added_edits`) and gate.py compares the cell with exactly that edit applied.
