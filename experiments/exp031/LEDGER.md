@@ -71,11 +71,11 @@ noise, so the climbed build is never the only pick.
 | 11-25 | N2A | N2X with `_AP_KEEP1` False (the adduct-pattern prior may change rank 1) | 58856970 | .505 | 0 (tie; a public knob, not ours: not kept) |
 | 11-25 | N2M | N2X with the Mirror at weight 4.0 in the final joint re-rank | 58856986 | .501 | −.004 (own, at par; kept; MW4 on N1b read −.003) |
 | 11-25 | N2L | N2X with LNET (library analogues voting at .35) | 58857241 | .496 | −.009 (dropped; LNET on N1b read −.002) |
-| 11-26 | N2PK | N2X with our four reruns of the public 16-epoch recipe at .0625 each beside both public models (Δ from here on against N2X .505) | 58916184 | pending | |
-| 11-26 | N2O | N2X with OV3 (library structures at ranks 2 and 3) | 58916214 | pending | |
-| 11-26 | N2M2 | N2X with the Mirror at weight 2.0 | 58916615 | pending | |
-| 11-26 | N2MK | N2X with Mirror 4.0 + OV3 + K16E4R's scorer half | 58916635 | pending | |
-| 11-26 | N2T | N2X with the overlay's rank-2 tier from cosine .60 (the chain: .72) | 58916923 | pending | |
+| 11-26 | N2PK | N2X with our four reruns of the public 16-epoch recipe at .0625 each beside both public models (Δ from here on against N2X .505) | 58916184 | .500 | −.005 (own, at par; kept; the same as N2K at four times the share) |
+| 11-26 | N2O | N2X with OV3 (library structures at ranks 2 and 3) | 58916214 | .505 | 0 (own, at par exactly, as on N1b; kept) |
+| 11-26 | N2M2 | N2X with the Mirror at weight 2.0 | 58916615 | **.509** | **+.004** (kept: the first own change above its base in 50 readings; one rank-2-to-1 move in size, below the .005 evidence line) |
+| 11-26 | N2MK | N2X with Mirror 4.0 + OV3 + K16E4R's scorer half | 58916635 | .498 | −.007 (dropped) |
+| 11-26 | N2T | N2X with the overlay's rank-2 tier from cosine .60 (the chain: .72) | 58916923 | .505 | 0 (tie; a public knob, not kept; the tier did not fire on the replay either) |
 
 ## Notes
 
@@ -193,6 +193,11 @@ noise, so the climbed build is never the only pick.
 
   Spare, checked: N2MO (Mirror 4.0 + OV3 with the public scorer pair). Quota before the push: 6,901.4 of 21,600 s.
 - 11-26 00:18 UTC, day 10 pushed and submitted (code b8e7d3e; start 00:00:34, done 00:18:08 UTC): all five through the push and submit gates at version 1, all PENDING: N2PK 58916184, N2O 58916214, N2M2 58916615, N2MK 58916635, N2T 58916923. 5 of 5 slots used on 11-26. Quota after the five commits: 8,162.5 of 21,600 s (refresh 11-28). Readings expected from about 06:00 UTC.
+- 11-26 06:15 UTC, day 10 read: **N2M2 .509 (+.004)**, N2O .505, N2T .505, N2PK .500, N2MK .498. Totals: 50 readings, 1 own change above its base.
+  - **The Mirror at weight 2.0** (our EXP016 spectrum model in the final joint re-rank, molecules without a real [M+H]+ spectrum) is the same patched pipeline that EXP027 ran, byte for byte. Its public readings on three bases: B0 .463 → .471 (EXP024 B1W20, +.008), A0 .477 → .478 (EXP027, +.001), N2X .505 → .509 (+.004). At weight 4.0: N1b −.003, N2X −.004. Three readings of one sign at 2.0, each within one molecule: weak evidence of a small real gain, and a dose that turns at higher weight.
+  - The own scorer runs cost .005 at a quarter share as at a half (N2PK = N2K = .500): one list decides it, not the share.
+  - Board survey 06:15 UTC (`manifests/frontier_survey.json`, tag x31_1126): top .562, rank 10 .527, rank 20 .520, rank 50 .514, rank 100 .511, rank 200 .509, rank 500 .509, rank 1,000 .505; 1,208 teams at or above .500; **ours .509 at rank 158 of 6,028** (781 a day earlier). Highest public claims: .512 (one account's titles plus a second account's "rerun" title, no votes). +.003 over our best, +.007 over the base: under the +.008 bar, no refresh.
+  - Standing after day 10: base N2X .505 (plain chain, NIST-free); best own build N2M2 .509; own at par N2O .505, N2M .501, N2K / N2PK .500.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
