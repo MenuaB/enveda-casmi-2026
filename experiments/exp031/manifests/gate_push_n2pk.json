@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-25T07:04:46+00:00",
- "created_epoch": 1795590286.4071348,
+ "all_ok": true,
+ "created_utc": "2026-11-26T00:00:53+00:00",
+ "created_epoch": 1795651253.7652087,
  "package": "n2pk",
  "notebook_sha256": "6193de9d6e49d158dda43c2b6ba38a91c8b660c7df3df6cc4da9816c47aed678",
  "code_commit": "803be82",
- "head": "ee7e2fd",
+ "head": "b8e7d3e",
  "slug": "menoobedrosian/exp031-n2pk",
  "version": null,
  "checks": [
@@ -215,8 +215,8 @@
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {

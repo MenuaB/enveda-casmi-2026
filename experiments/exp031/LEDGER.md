@@ -71,6 +71,11 @@ noise, so the climbed build is never the only pick.
 | 11-25 | N2A | N2X with `_AP_KEEP1` False (the adduct-pattern prior may change rank 1) | 58856970 | .505 | 0 (tie; a public knob, not ours: not kept) |
 | 11-25 | N2M | N2X with the Mirror at weight 4.0 in the final joint re-rank | 58856986 | .501 | −.004 (own, at par; kept; MW4 on N1b read −.003) |
 | 11-25 | N2L | N2X with LNET (library analogues voting at .35) | 58857241 | .496 | −.009 (dropped; LNET on N1b read −.002) |
+| 11-26 | N2PK | N2X with our four reruns of the public 16-epoch recipe at .0625 each beside both public models (Δ from here on against N2X .505) | 58916184 | pending | |
+| 11-26 | N2O | N2X with OV3 (library structures at ranks 2 and 3) | 58916214 | pending | |
+| 11-26 | N2M2 | N2X with the Mirror at weight 2.0 | 58916615 | pending | |
+| 11-26 | N2MK | N2X with Mirror 4.0 + OV3 + K16E4R's scorer half | 58916635 | pending | |
+| 11-26 | N2T | N2X with the overlay's rank-2 tier from cosine .60 (the chain: .72) | 58916923 | pending | |
 
 ## Notes
 
@@ -187,6 +192,7 @@ noise, so the climbed build is never the only pick.
   | N2T | library overlay: rank-2 tier from cosine .60 (the chain: .72) | one dumb knob; on the 48 replay molecules the tier fires for neither threshold, so it may repeat .505 |
 
   Spare, checked: N2MO (Mirror 4.0 + OV3 with the public scorer pair). Quota before the push: 6,901.4 of 21,600 s.
+- 11-26 00:18 UTC, day 10 pushed and submitted (code b8e7d3e; start 00:00:34, done 00:18:08 UTC): all five through the push and submit gates at version 1, all PENDING: N2PK 58916184, N2O 58916214, N2M2 58916615, N2MK 58916635, N2T 58916923. 5 of 5 slots used on 11-26. Quota after the five commits: 8,162.5 of 21,600 s (refresh 11-28). Readings expected from about 06:00 UTC.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
