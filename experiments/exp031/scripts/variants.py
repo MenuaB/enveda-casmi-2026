@@ -913,6 +913,20 @@ if len(_k16) == 4:
                                 "model (.5); no public model is removed (N2K, ours as the whole short half, read .500)",
                         "n2": True, "no_nist": True, "scorer": VARIANTS["pk"]["scorer"], "edits": VARIANTS["pk"]["edits"],
                         "extra_datasets": VARIANTS["pk"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2k_mini")}
+# 11-27, after N2M2 .509 (+.004 on N2X; weight 4.0 read .501): the dose on both sides of 2.0, and the own stacks on the Mirror at 2.0.
+for _lam, _nm in ((1.0, "n2m1"), (3.0, "n2m3")):
+    VARIANTS[_nm] = {"note": f"N2X (N2 without the NIST-named library rows) with the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for molecules "
+                             f"without a real [M+H]+ spectrum at weight {_lam}: the dose beside N2M2 (weight 2.0, .509; weight 4.0 read .501; N2X .505)",
+                     "n2": True, "no_nist": True, "edits": [], "mirror_lam": _lam, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+VARIANTS["n2m2o"] = {"note": "N2X (N2 without the NIST-named library rows) with our two own mechanisms: the Mirror at weight 2.0 (N2M2 .509) and library structures at "
+                             "ranks 2 and 3 (OV3; N2O .505 = par)",
+                     "n2": True, "no_nist": True, "edits": _OV3_N2, "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+if len(_k16) == 4:
+    VARIANTS["n2m2p"] = {"note": "the own build on N2X (N2 without the NIST-named library rows) around the Mirror at weight 2.0 (N2M2 .509): plus library structures at ranks "
+                                 "2 and 3 (OV3, par) and our four reruns of the public 16-epoch recipe in the scorer at .0625 each beside both public models (N2PK .500)",
+                         "n2": True, "no_nist": True, "mirror_lam": 2.0, "scorer": VARIANTS["pk"]["scorer"],
+                         "extra_datasets": [MIRROR_SLUG] + VARIANTS["pk"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2own_mini"),
+                         "edits": _OV3_N2 + VARIANTS["pk"]["edits"]}
 # N2A: the one evidence-backed public knob that N2 does not have. alexchilton's 70-arm page (read 11-24) reports `_AP_KEEP1` True -> False (the adduct-pattern
 # prior may change rank 1) at +.004 on goodpjw2008's .501 base and +.001 on the .498 base; kozykappa's .505 chain (ours) reached .505 by another route and keeps
 # True. One line in an added cell of the .505 notebook: the record declares it (`n2_added_edits`) and gate.py compares the cell with exactly that edit applied.
