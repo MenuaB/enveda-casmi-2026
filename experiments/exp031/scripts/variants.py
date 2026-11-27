@@ -936,6 +936,12 @@ for _lam, _nm in ((1.0, "n2m1"), (3.0, "n2m3"), (1.5, "n2m15"), (2.5, "n2m25")):
 VARIANTS["n2m2o"] = {"note": "N2X (N2 without the NIST-named library rows) with our two own mechanisms: the Mirror at weight 2.0 (N2M2 .509) and library structures at "
                              "ranks 2 and 3 (OV3; N2O .505 = par)",
                      "n2": True, "no_nist": True, "edits": _OV3_N2, "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+# N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
+# (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
+VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
+                             "(EXP024's B2 arm; the Mirror's share of the re-rank as in N2M2, .509): for molecules without a real [M+H]+ spectrum only",
+                     "n2": True, "no_nist": True, "edits": [], "mirror_lam": 4.0, "mirror_keep_gl": True, "extra_datasets": [MIRROR_SLUG],
+                     "replay_input_root": str(D31 / "inputs/n2m_mini")}
 # N2M2K3 (11-28): N2M2 with the overlay's minimum matched peaks 4 -> 3 (OVK3: built on 11-17, never sent): a looser library promotion on the Mirror build.
 VARIANTS["n2m2k3"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the library overlay's minimum matched peaks "
                               "for a promotion 4 -> 3 (OVK3)",
