@@ -221,6 +221,17 @@ noise, so the climbed build is never the only pick.
   - **Stacks:** OV3 on top of the Mirror: exact par again (.509). The scorer runs at a quarter share on top: −.003 (.506; .504 by addition), the fourth reading in which our scorer runs cost .003 - .005.
   - **Standing:** base N2X .505. Best own builds **N2M2 / N2M2O .509** (the same score; N2M2O carries two own mechanisms). Fullest own build above the base: N2M2P .506. Own at par: N2O .505, N2M .501, N2K / N2PK .500.
   - **Survey 06:35 UTC (tag x31_1127):** top-10 line .532, rank 20 .523, rank 50 .516, rank 100 .512, rank 200 - 1,000 .509 (the crowd on the public virtual-natural-product chain now fills down to rank 1,000); 1,354 teams >= .500; ours .509 at rank 191 of the board. Highest public claims unchanged: .512 (no votes), .511 (21 votes): +.007 over the base, under the +.008 bar, no refresh.
+- 11-27 07:00 UTC, list for 11-28 (all on N2X; CPU checks running, jobs 404988 - 404995):
+
+  | Name | Change on N2X | Why |
+  |---|---|---|
+  | N2M15 | the Mirror at weight 1.5 | width of the window around 2.0 (1.0 reads 0, 3.0 reads −.004) |
+  | N2M25 | the Mirror at weight 2.5 | the same, upper side |
+  | N2M2B | the Mirror at 2.0 added beside ICEBERG and the proxy GLACIER (EXP024's B2 arm) instead of taking the GLACIER slot | the other way to put the Mirror into the re-rank; B2 read +.004 on B0 at weight 1.0 |
+  | N2M2K3 | Mirror 2.0 + the overlay's minimum matched peaks 4 -> 3 (OVK3, built on 11-17, never sent) | a looser library promotion on the Mirror build |
+  | (fifth) | kept for the stack with the public virtual tier if the user says yes; otherwise unused | |
+
+  The public .509 chain's virtual tier, read not run (details in `docs/COMMUNITY_INSIGHTS.md`): two public datasets, 4.5 GB, 47.7 million one-step derivatives of the public candidate pool plus a learned prior; **licence CC-BY-NC-SA-4.0 (non-commercial; flagged)**; three further datasets in that notebook are not in our N2 build. No port without the user's yes.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
