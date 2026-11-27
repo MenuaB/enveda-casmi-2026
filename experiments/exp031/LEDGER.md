@@ -76,6 +76,11 @@ noise, so the climbed build is never the only pick.
 | 11-26 | N2M2 | N2X with the Mirror at weight 2.0 | 58916615 | **.509** | **+.004** (kept: the first own change above its base in 50 readings; one rank-2-to-1 move in size, below the .005 evidence line) |
 | 11-26 | N2MK | N2X with Mirror 4.0 + OV3 + K16E4R's scorer half | 58916635 | .498 | −.007 (dropped) |
 | 11-26 | N2T | N2X with the overlay's rank-2 tier from cosine .60 (the chain: .72) | 58916923 | .505 | 0 (tie; a public knob, not kept; the tier did not fire on the replay either) |
+| 11-27 | N2M2R | repeat reading of N2M2: the same kernel version 1 submitted again (no commit) | 58970831 | pending | |
+| 11-27 | N2M1 | N2X with the Mirror at weight 1.0 | 58971997 | pending | |
+| 11-27 | N2M3 | N2X with the Mirror at weight 3.0 | 58972029 | pending | |
+| 11-27 | N2M2O | N2X with Mirror 2.0 + OV3 | 58972461 | pending | |
+| 11-27 | N2M2P | N2X with Mirror 2.0 + OV3 + our four scorer runs at .0625 each | 58972473 | pending | |
 
 ## Notes
 
@@ -209,6 +214,8 @@ noise, so the climbed build is never the only pick.
   | N2M2P | Mirror 2.0 + OV3 + our four scorer runs at .0625 each | the own build around the Mirror; by addition about .504 |
 
   **Scheduled** (code at the commit of this note; quota 8,162.5 of 21,600 s): `resubmit.sh --not-before 2026-11-27T00:00:30Z n2m2`, then `push_day.sh n2m1 n2m3 n2m2o n2m2p`, one after the other in the background of the agent session.
+- 11-26 20:30 UTC, frontier survey (tag x31_1126b): rank 10 .527, rank 20 .522, rank 50 .516, rank 100 .512, rank 200 - 500 .509, rank 1,000 .506; 1,300 teams >= .500; ours .509 at rank 180 (158 in the morning). Highest public claims .512 (no votes) and .511 (21 votes): under the +.008 bar over the base, no refresh. Open question put to the user: port the public virtual-natural-product tier under the Mirror build (a public port worth +.004, under the bar; not started without a yes).
+- 11-27 00:15 UTC, day 11 pushed and submitted (builds from code b90f667; start 00:00:38, done 00:15:27 UTC): the repeat through the submit gate alone (N2M2R 58970831, kernel version 1 of exp031-n2m2 again), the four new builds through the push and submit gates at version 1 (N2M1 58971997, N2M3 58972029, N2M2O 58972461, N2M2P 58972473); all five PENDING. 5 of 5 slots used. Quota 9,330.7 of 21,600 s (refresh 2026-11-28).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
