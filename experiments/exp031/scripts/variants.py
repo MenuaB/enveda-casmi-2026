@@ -569,7 +569,7 @@ def scorer_ensemble_edits(wa: float, wb: float, members: list) -> list:
     return [(SWAP, SC_PICK_OLD, SC_PINB_NEW), (SWAP, SC_AVG_OLD, new), (NREC, SC_REC_OLD, SC_ENSREC_NEW.replace("__EXPECT__", repr(expect)))]
 
 
-def mirror_port(cells: list, lam: float) -> dict:
+def mirror_port(cells: list, lam: float, keep_gl: bool = False) -> dict:
     """EXP027's MIRROR-W2 port applied to N1b's cells in place: the embedded pipeline gets EXP024's Mirror stage cell before the E006 overlay cell and the three overlay
     edits (`experiments/exp027/scripts/build_mw2.py`, unchanged code); the guard gets EXP027's commit-time Mirror smoke; one verification cell is inserted before the guard.
     N1b's embedded pipeline must be A0's (same FROZEN_SHA256), and at weight 2.0 the patched pipeline must be byte-identical to the one EXP027 ran on the hidden set."""
@@ -589,8 +589,23 @@ def mirror_port(cells: list, lam: float) -> dict:
     text = A.src(cells[i_b])
     pin = re.findall(r"FROZEN_SHA256 = '([0-9a-f]{64})'", text)
     assert pin == [old["blob"]["frozen_sha256_a0"]], "N1b's embedded pipeline is not A0's"
+    if keep_gl:
+        # EXP024's B2 arm (11-28): on a molecule that has the N1 proxy GLACIER the Mirror is ADDED beside ICEBERG and the proxy GLACIER (weights ICE_LAM, GL_LAM,
+        # MIRROR_LAM) instead of taking the GLACIER slot; a molecule without the proxy keeps EXP027's branch. One expression of the patched overlay cell changes.
+        _b1 = '[ice, _mir], [scope["ICE_LAM"], _ml], top_n=len(candidates))'
+        _b2 = ('([ice, gl, _mir] if (ice and gl) else [ice, _mir]), ([scope["ICE_LAM"], scope["GL_LAM"], _ml] if (ice and gl) else [scope["ICE_LAM"], _ml]), '
+               'top_n=len(candidates))')
+        _po = MW.L.patch_overlay
+
+        def _po_b2(cell_text):
+            out = _po(cell_text)
+            assert out.count(_b1) == 1 and 'audit["branch"] = "mirror_b1"' in out
+            return out.replace(_b1, _b2).replace('audit["mirror_rows"] = True\n', 'audit["mirror_rows"] = True\n            audit["mirror_keep_gl"] = bool(ice and gl)\n', 1)
+        MW.L.patch_overlay = _po_b2
     new_text, blob = MW.patch_frozen_blob(text, lam, {"frozen_sha256_packaged": pin[0]})
-    if lam == 2.0:
+    if keep_gl:
+        assert blob["frozen_sha256_mw2"] != old["blob"]["frozen_sha256_mw2"]
+    elif lam == 2.0:
         assert blob["frozen_sha256_mw2"] == old["blob"]["frozen_sha256_mw2"], "weight 2.0 must reproduce EXP027's patched pipeline byte for byte"
     cells[i_b] = A.code_cell(new_text)
     # the guard: EXP027's commit-time Mirror smoke after the forward smoke
@@ -607,7 +622,7 @@ def mirror_port(cells: list, lam: float) -> dict:
     v = MIRROR_VERIFY.replace("__MANIFEST__", manifest_sha).replace("__CKPT__", MW.MIRROR_CKPT_SHA).replace("__LAM__", repr(lam))
     ast.parse(v)
     cells.insert(i_g, A.code_cell(v))
-    return {"lam": lam, "manifest_sha256": manifest_sha, "ckpt_sha256": MW.MIRROR_CKPT_SHA, "frozen_sha256_base": pin[0], "frozen_sha256": blob["frozen_sha256_mw2"],
+    return {"lam": lam, "keep_gl": keep_gl, "manifest_sha256": manifest_sha, "ckpt_sha256": MW.MIRROR_CKPT_SHA, "frozen_sha256_base": pin[0], "frozen_sha256": blob["frozen_sha256_mw2"],
             "exp027_mw2_frozen_sha256": old["blob"]["frozen_sha256_mw2"], "blob": blob, "blob_cell_index_in_base": i_b, "guard_cell_index_in_base": i_g,
             "verify_cell_index": i_g, "smoke_addition": smoke, "verify_cell_sha256": hashlib.sha256(v.encode()).hexdigest()}
 
@@ -914,13 +929,18 @@ if len(_k16) == 4:
                         "n2": True, "no_nist": True, "scorer": VARIANTS["pk"]["scorer"], "edits": VARIANTS["pk"]["edits"],
                         "extra_datasets": VARIANTS["pk"]["extra_datasets"], "replay_input_root": str(D31 / "inputs/n2k_mini")}
 # 11-27, after N2M2 .509 (+.004 on N2X; weight 4.0 read .501): the dose on both sides of 2.0, and the own stacks on the Mirror at 2.0.
-for _lam, _nm in ((1.0, "n2m1"), (3.0, "n2m3")):
+for _lam, _nm in ((1.0, "n2m1"), (3.0, "n2m3"), (1.5, "n2m15"), (2.5, "n2m25")):
     VARIANTS[_nm] = {"note": f"N2X (N2 without the NIST-named library rows) with the Mirror (our EXP016 spectrum model) in the pipeline's final joint re-rank for molecules "
                              f"without a real [M+H]+ spectrum at weight {_lam}: the dose beside N2M2 (weight 2.0, .509; weight 4.0 read .501; N2X .505)",
                      "n2": True, "no_nist": True, "edits": [], "mirror_lam": _lam, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
 VARIANTS["n2m2o"] = {"note": "N2X (N2 without the NIST-named library rows) with our two own mechanisms: the Mirror at weight 2.0 (N2M2 .509) and library structures at "
                              "ranks 2 and 3 (OV3; N2O .505 = par)",
                      "n2": True, "no_nist": True, "edits": _OV3_N2, "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+# N2M2B (11-28): the Mirror at weight 2.0 ADDED beside ICEBERG and the N1 proxy GLACIER (EXP024's B2 arm; B2 read +.004 on B0 at weight 1.0) instead of taking the GLACIER slot.
+VARIANTS["n2m2b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
+                             "(EXP024's B2 arm) instead of taking the GLACIER slot (N2M2, .509): for molecules without a real [M+H]+ spectrum only",
+                     "n2": True, "no_nist": True, "edits": [], "mirror_lam": 2.0, "mirror_keep_gl": True, "extra_datasets": [MIRROR_SLUG],
+                     "replay_input_root": str(D31 / "inputs/n2m_mini")}
 if len(_k16) == 4:
     VARIANTS["n2m2p"] = {"note": "the own build on N2X (N2 without the NIST-named library rows) around the Mirror at weight 2.0 (N2M2 .509): plus library structures at ranks "
                                  "2 and 3 (OV3, par) and our four reruns of the public 16-epoch recipe in the scorer at .0625 each beside both public models (N2PK .500)",
@@ -997,7 +1017,7 @@ def build(name: str) -> dict:
         edited.append({"cell": i, "old_sha256": hashlib.sha256(old_s.encode()).hexdigest()[:16], "new": new_s if len(new_s) < 400 else new_s[:400] + " ..."})
         if n2 and i in n2["inserted_cells"]:
             added_edits.append({"added_key": N2.ADDED[n2["inserted_cells"].index(i)], "old": old_s, "new": new_s})
-    mir = mirror_port(cells, float(v["mirror_lam"])) if v.get("mirror_lam") is not None else None
+    mir = mirror_port(cells, float(v["mirror_lam"]), keep_gl=bool(v.get("mirror_keep_gl"))) if v.get("mirror_lam") is not None else None
     if n2 and mir:      # the Mirror's verification cell sits before the guard, so every N2 index moves by one
         assert mir["verify_cell_index"] < min(n2["inserted_cells"])
         n2["inserted_cells"] = [i + 1 for i in n2["inserted_cells"]]
