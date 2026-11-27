@@ -229,9 +229,13 @@ noise, so the climbed build is never the only pick.
   | N2M25 | the Mirror at weight 2.5 | the same, upper side |
   | N2M2B | the Mirror at 2.0 added beside ICEBERG and the proxy GLACIER (EXP024's B2 arm) instead of taking the GLACIER slot | the other way to put the Mirror into the re-rank; B2 read +.004 on B0 at weight 1.0 |
   | N2M2K3 | Mirror 2.0 + the overlay's minimum matched peaks 4 -> 3 (OVK3, built on 11-17, never sent) | a looser library promotion on the Mirror build |
-  | (fifth) | kept for the stack with the public virtual tier if the user says yes; otherwise unused | |
+  | N2M4B | the same added-term branch at weight 4.0 | beside ICEBERG and the proxy GLACIER the Mirror at 2.0 has half the share it has in N2M2; 4.0 gives N2M2's share |
 
   The public .509 chain's virtual tier, read not run (details in `docs/COMMUNITY_INSIGHTS.md`): two public datasets, 4.5 GB, 47.7 million one-step derivatives of the public candidate pool plus a learned prior; **licence CC-BY-NC-SA-4.0 (non-commercial; flagged)**; three further datasets in that notebook are not in our N2 build. No port without the user's yes.
+- 11-27 07:16 UTC, the five for 11-28 pass replay, fast-path proof 4/4 and the push gate (only the day's slot count open; jobs 404988 - 404995, 405064, 405065). Notes on the checks:
+  - The CPU replay does not run the Mirror stage (full path only), so the replay lists of every Mirror build are equal (N2M15 = N2M25 = N2M2B = N2M4B = N2M2 on the 48 molecules). The added-term branch is covered by `experiments/exp031/tests/test_n2m2b.py` on EXP027's synthetic molecules: where a Mirror molecule has ICEBERG and GLACIER evidence the result equals EXP024's B2 arm (18 of 200, all 18 lists differ from the replace branch), everywhere else it equals EXP027's result.
+  - N2M2K3: the looser overlay match changes nothing on the 48 replay molecules (10 hits, 6 promotions, as N2M2), so it is a likely repeat of .509 and goes last; a port of the public virtual tier would take its slot if the user says yes in time.
+  - **Scheduled:** `push_day.sh --not-before 2026-11-28T00:00:30Z n2m15 n2m25 n2m2b n2m4b n2m2k3` in the background of the agent session (quota refreshes at 00:00 UTC on 11-28).
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
