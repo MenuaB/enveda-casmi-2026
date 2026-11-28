@@ -279,7 +279,8 @@ noise, so the climbed build is never the only pick.
   | N2W5 | ours | ours, weight .5 | 26 | 0 | 212 | 88 | 46 |
 
   Reading: the prior enters the tier's score with its level as well as its spread (score = fingerprint z-score + weight x log-odds, compared with fixed thresholds of the public cell). Our prior sits lower (mean -11.2 against -8.0), so a larger weight also pushes every library row down: N2W5 puts fewer rows in and none at rank 1. N2W behaves closest to N2V (the same rank 1 on 47 of 48). Our prior also separates PubChem rows from the rest more widely than the public one (8.9 against 6.1 log-odds), because 93.6 % of the pool structures it learned from are PubChem structures. None of this says which is right: the hidden reading does, and differences between the priors are expected to be inside the public score's resolution (the whole tier was +.004 for the public chain).
-  - Mirror stacks N2WM2 / N2W5M2 built; replays 406471 / 406473, proofs 406472 / 406474 queued.
+  - Mirror stacks N2WM2 / N2W5M2 built; replays 406471 / 406473, proofs 406472 / 406474: **both pass** (13:27 UTC; tier applied on 48 of 48, rank 1 changed in 2 / 0; proofs 4/4; push gate: only the day's slot count open).
+- **Ready for 11-29, after N2V and N2VM2 are read (about 08:00 UTC):** N2W0, N2W, N2W5, N2WM2, N2W5M2, all through replay, proof and gate. The user's order of 11-28 limits the builds on the PUBLIC library to two; the own-library builds fall under the standing order (up to 5 a day for our own ideas). Rule for the day's three other slots: if N2V reads at or below the base (.505) and N2VM2 at or below N2M2 (.509), the tier gives nothing under our chain and the own-library builds get at most one slot (N2W); otherwise N2W first, then the Mirror stack if N2VM2 read above N2V, then N2W5 or N2W0.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
