@@ -81,11 +81,11 @@ noise, so the climbed build is never the only pick.
 | 11-27 | N2M3 | N2X with the Mirror at weight 3.0 | 58972029 | .501 | −.004 (= the Mirror at 4.0; dose arm, not kept) |
 | 11-27 | N2M2O | N2X with Mirror 2.0 + OV3 | 58972461 | **.509** | **+.004** (= N2M2: OV3 adds nothing and costs nothing, the third exact par; kept: the own build with two mechanisms) |
 | 11-27 | N2M2P | N2X with Mirror 2.0 + OV3 + our four scorer runs at .0625 each | 58972473 | .506 | +.001 (kept: the fullest own build above the base; the scorer runs cost .003 here) |
-| 11-28 | N2M15 | N2X with the Mirror at weight 1.5 | 59025022 | pending | |
-| 11-28 | N2M25 | N2X with the Mirror at weight 2.5 | 59025054 | pending | |
-| 11-28 | N2M2B | N2X with the Mirror at 2.0 added beside ICEBERG and the proxy GLACIER (EXP024's B2 arm) | 59025432 | pending | |
-| 11-28 | N2M4B | the same added-term branch at weight 4.0 | 59025448 | pending | |
-| 11-28 | N2M2K3 | N2X with Mirror 2.0 + the overlay's minimum matched peaks 4 → 3 | 59025719 | pending | |
+| 11-28 | N2M15 | N2X with the Mirror at weight 1.5 | 59025022 | .505 | 0 (dose arm, not kept) |
+| 11-28 | N2M25 | N2X with the Mirror at weight 2.5 | 59025054 | .505 | 0 (dose arm, not kept) |
+| 11-28 | N2M2B | N2X with the Mirror at 2.0 added beside ICEBERG and the proxy GLACIER (EXP024's B2 arm) | 59025432 | **.509** | **+.004** (= N2M2: the added-term branch at 2.0 reads the same; kept as a variant of N2M2) |
+| 11-28 | N2M4B | the same added-term branch at weight 4.0 | 59025448 | .505 | 0 (dose arm, not kept) |
+| 11-28 | N2M2K3 | N2X with Mirror 2.0 + the overlay's minimum matched peaks 4 → 3 | 59025719 | **.509** | **+.004** (= N2M2, as the replay said: the looser match changes nothing that scores; not kept as its own build) |
 
 ## Notes
 
@@ -242,6 +242,12 @@ noise, so the climbed build is never the only pick.
   - N2M2K3: the looser overlay match changes nothing on the 48 replay molecules (10 hits, 6 promotions, as N2M2), so it is a likely repeat of .509 and goes last; a port of the public virtual tier would take its slot if the user says yes in time.
   - **Scheduled:** `push_day.sh --not-before 2026-11-28T00:00:30Z n2m15 n2m25 n2m2b n2m4b n2m2k3` in the background of the agent session (quota refreshes at 00:00 UTC on 11-28).
 - 11-28 00:19 UTC, day 12 pushed and submitted (start 00:00:34, done 00:19:20 UTC): all five through the push and submit gates at version 1, all PENDING: N2M15 59025022, N2M25 59025054, N2M2B 59025432, N2M4B 59025448, N2M2K3 59025719. 5 of 5 slots used. Quota 1,372.1 of 21,600 s (new week; refresh 2026-12-05). No answer from the user on the virtual-tier port, so it is not started.
+- 11-28 06:30 UTC, day 12 read: N2M15 .505, N2M25 .505, **N2M2B .509**, N2M4B .505, **N2M2K3 .509**. Totals: 60 readings; 6 above the base, all six carry the Mirror at weight 2.0.
+  - **The Mirror's gain on N2X sits at weight 2.0 alone.** Replace branch: 1.0 -> .505, 1.5 -> .505, 2.0 -> .509 (N2M2, its repeat, and under OV3 and OVK3), 2.5 -> .505, 3.0 -> .501, 4.0 -> .501. Added-term branch: 2.0 -> .509, 4.0 -> .505. One rank-2-to-1 move in size, inside a window narrower than 1.0 in weight, with a compensating loss already at 2.5. It repeats on the public molecules; it is not evidence of a gain on other molecules (the private part of the test set). The three bases that gained at 2.0 (B0 +.008, A0 +.001, N2X +.004) were all read on the same public molecules.
+  - **The Mirror line is finished:** dose, both ways into the re-rank, and stacks with OV3, OVK3 and our scorer runs are read. Nothing above .509.
+  - **Standing:** base N2X .505; best own build N2M2 .509 (equal: N2M2O, N2M2B); fullest own build above base N2M2P .506.
+  - **Survey 06:30 UTC (tag x31_1128):** rank 3 .551, rank 10 .533, rank 20 .523, rank 50 .517, rank 100 .513, rank 200 .510, rank 500 - 1,000 .509; 1,488 teams >= .500; **ours .509 at rank 358** (191 a day earlier: ties rank by date and the crowd keeps arriving at .509 - .511). Highest public claims: .512 (three notebooks, no votes), .511 (koushikrudra v80, 30 votes; govindupadhyay1307 V3, 21 votes): +.006 / +.007 over the base, under the +.008 bar.
+  - **No own fast idea is left unread on this chain.** No list for 11-29 unless the user answers the open question (stack the Mirror on the public virtual-tier chain) or names another direction; sending repeats only to use the slots adds nothing.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
