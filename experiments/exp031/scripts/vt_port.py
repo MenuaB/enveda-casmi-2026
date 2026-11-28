@@ -113,7 +113,8 @@ def own_pins() -> dict:
 
 def spec(own=None) -> dict:
     """own = None: the public cell on the public datasets (N2V). own = {'lp': KEY}: the same cell on OUR library; KEY names a prior of vt_own_pins.json
-    (a per-row file in OUR row order) or is None (no prior: W_LP 0). -> datasets, pins, local files, the cell's config edit."""
+    (a per-row file in OUR row order) or is None (no prior: W_LP 0); optional 'w': the prior's weight (default the cell's 0.25).
+    -> datasets, pins, local files, the cell's config edit."""
     if own is None:
         return {"datasets": list(DATASETS), "pins": dict(PINS), "local": {rel: LOCAL / rel for rel in PINS}, "edit": None, "library": "public casmi26-vt0", "prior": "public vt_lp_e1",
                 "local_only": False}
@@ -129,7 +130,8 @@ def spec(own=None) -> dict:
         q = o["priors"][lp]; rel = q["slug"].split("/")[1] + "/" + q["file"]
         assert q["rows"] == t["rows"] and q["row_order"] == t["name"], "a prior must be a per-row file in OUR row order"
         pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"]); local_only = bool(q.get("local_only"))
-        edit = (CFG_OLD, "'W_LP': 0.25, 'LP': %r}" % q["file"]); prior = q["note"]
+        w = float(own.get("w", 0.25))             # the prior's weight in the reader's score; the public cell's is 0.25 (set for the public prior's scale)
+        edit = (CFG_OLD, "'W_LP': %r, 'LP': %r}" % (w, q["file"])); prior = q["note"] + ("" if w == 0.25 else " at weight %r (the public cell's weight is 0.25)" % w)
     return {"datasets": datasets + [d for d in DATASETS if "scorer" in d], "pins": pins, "local": local, "edit": edit, "library": "own " + t["name"], "prior": prior,
             "local_only": local_only, "tier_slug": t["slug"]}
 

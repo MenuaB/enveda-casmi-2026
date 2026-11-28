@@ -952,11 +952,17 @@ VARIANTS["n2vm2"] = {"note": "N2X (N2 without the NIST-named library rows) with 
 # is a per-row file in the PUBLIC row order: it is never mounted on our library. N2W0 = no prior (W_LP 0); N2W = our prior (vt_own_prior.py); N2WM2 = N2W on the
 # Mirror build; N2WAB = the public prior re-indexed onto our rows, for a local replay against N2V only (local_only: the push gate refuses it).
 _OWNP = VT.own_pins() if VT.OWN_FILE.is_file() else None
-for _n, _lp, _mir, _what in (("n2w0", None, False, "no prior (W_LP 0)"), ("n2w", "own1", False, "our own learned prior (version 1)"),
-                             ("n2wm2", "own1", True, "our own learned prior (version 1)"), ("n2wab", "e1ab", False, "the public prior re-indexed onto our rows (LOCAL replay only)")):
+# Weight of our prior: its values are calibrated log-odds on their natural scale and spread about half as wide inside a mass window as the public prior's (median sd
+# 1.75 against 3.27 over 298 windows), so at the cell's weight 0.25 it moves the order about half as far. N2W keeps 0.25; N2W5 doubles it (0.5 = the public
+# prior's reach); *M2 = the same on the Mirror build.
+for _n, _lp, _w, _mir, _what in (("n2w0", None, 0.25, False, "no prior (W_LP 0)"), ("n2w", "own1", 0.25, False, "our own learned prior (version 1) at the cell's weight 0.25"),
+                                 ("n2w5", "own1", 0.5, False, "our own learned prior (version 1) at weight 0.5"),
+                                 ("n2wm2", "own1", 0.25, True, "our own learned prior (version 1) at the cell's weight 0.25"),
+                                 ("n2w5m2", "own1", 0.5, True, "our own learned prior (version 1) at weight 0.5"),
+                                 ("n2wab", "e1ab", 0.25, False, "the public prior re-indexed onto our rows (LOCAL replay only)")):
     if _OWNP is None or (_lp is not None and _lp not in _OWNP["priors"]):
         continue          # the library or this prior is not built / pinned yet
-    _own = {"lp": _lp}
+    _own = {"lp": _lp} if _w == 0.25 else {"lp": _lp, "w": _w}
     VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows)" + (" with the Mirror at weight 2.0 (N2M2, .509)" if _mir else "") + " and the virtual natural-product "
                             "tier on OUR build of the library (47.7 M one-step derivatives of the candidate pool, build_vt_own.py), " + _what,
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),

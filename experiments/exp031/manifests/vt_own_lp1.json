@@ -1,0 +1,264 @@
+{
+ "against_public_prior_local_only": {
+  "inputs": {
+   "own_prior_sha256": "a898bf3257217d94280e115a43b97c2f7c99608352a80500895443d46a0ca185",
+   "public_e1_on_own_sha256": "d57d48be63d1a05cf3852d76f983a72429d71f4184a60f338efa1fb26ed066cc"
+  },
+  "note": "comparison only: the public prior is not used anywhere in vt_own_prior.py",
+  "own": {
+   "mean": -11.153465541089473,
+   "sd": 2.1595197687000955
+  },
+  "own_vs_public_e1": {
+   "pearson": 0.7144525091654137,
+   "spearman": 0.7342870684138202
+  },
+  "own_vs_public_g1": {
+   "pearson": 0.7380441918281043,
+   "spearman": 0.7507805479918892
+  },
+  "public_e1": {
+   "mean": -7.991423911709227,
+   "sd": 4.1013785805605005
+  },
+  "public_g1": {
+   "mean": -6.6143526443116745,
+   "sd": 2.729659912369712
+  },
+  "rows": 47702392,
+  "seconds": 44.7,
+  "windows": {
+   "max_rows": 14394,
+   "mean_spearman_inside_window_own_vs_e1": 0.5994424266591478,
+   "median_rows": 1707.0,
+   "own_vs_public_e1": {
+    "mean_top5_overlap": 0.2613065326633166,
+    "same_top1": 0.2236180904522613
+   },
+   "own_vs_public_g1": {
+    "mean_top5_overlap": 0.24874371859296482,
+    "same_top1": 0.2185929648241206
+   },
+   "targets": 400,
+   "used": 398,
+   "yardstick_public_g1_vs_public_e1": {
+    "mean_top5_overlap": 0.6733668341708543,
+    "same_top1": 0.585427135678392
+   }
+  },
+  "yardstick_public_g1_vs_public_e1": {
+   "pearson": 0.9337303535294673,
+   "spearman": 0.9417543892828141
+  }
+ },
+ "built_utc": "2026-11-28T12:44:49Z",
+ "code_commit": "1f42e98",
+ "code_sha256": {
+  "build_vt_own.py": "9355aab9b19a12b205b769652792ae635f5fff67497aefed988ac4f2f64d9706",
+  "vt_own_cpu_job.slurm": "f106f105d2154c2e6d0634888a56a29901bd07cabd04b2dbf0434755815651d6",
+  "vt_own_prior.py": "bc35367fa954b556995dad5b9634b5a5941f074b44abc8836c5344901fd356c0"
+ },
+ "files": {
+  "vt_lp_own1.npy": {
+   "bytes": 95404912,
+   "sha256": "a898bf3257217d94280e115a43b97c2f7c99608352a80500895443d46a0ca185"
+  },
+  "vt_pc_own2.npy": {
+   "bytes": 47702520,
+   "sha256": "50d8a5a5a2fbcd7868376a930ea30bbcbe451154cda343285134d98c785567a9"
+  }
+ },
+ "labels": {
+  "negative": "every row of the tier",
+  "negatives": 47702392,
+  "positive": "a pool structure that some pool parent (mass 100-1100) gives in one step of the transform table (v1_aux/pool_hits.npz)",
+  "positives": 252141
+ },
+ "licence": "A derivative of the pool: the non-commercial restriction of the competition train structures carries over. No NIST data, no test-set data. The PubChem flag adds a PubChem-derived 0/1 feature.",
+ "meaning": "vt_lp_own1.npy: float16, one value per row of v1 in v1's row order: out-of-fold log-odds (natural scale, true base rate) that the row is a reported structure",
+ "metrics": {
+  "base_rate": 0.005257917953241251,
+  "best_iterations": [
+   828,
+   695,
+   932,
+   597,
+   767
+  ],
+  "held_back_log_loss": [
+   0.024782270205444087,
+   0.024499961113869678,
+   0.02431218965662437,
+   0.024421005188646334,
+   0.024371439234159235
+  ],
+  "log_loss_of_the_base_rate_alone": 0.03283773021459368,
+  "mean_predicted_probability": 0.005364509069374566,
+  "out_of_fold_auc": 0.9972852254374698,
+  "out_of_fold_log_loss": 0.007069883969472377,
+  "per_fold": [
+   {
+    "auc": 0.9973727901758418,
+    "fold": 0,
+    "log_loss": 0.007091233059202449,
+    "positives": 50643,
+    "tier_rows": 9539394
+   },
+   {
+    "auc": 0.9971741357866704,
+    "fold": 1,
+    "log_loss": 0.007018988790374146,
+    "positives": 50187,
+    "tier_rows": 9536092
+   },
+   {
+    "auc": 0.9973731125464589,
+    "fold": 2,
+    "log_loss": 0.007100587646468093,
+    "positives": 50498,
+    "tier_rows": 9558563
+   },
+   {
+    "auc": 0.9971920869139628,
+    "fold": 3,
+    "log_loss": 0.007109417395012351,
+    "positives": 50516,
+    "tier_rows": 9535792
+   },
+   {
+    "auc": 0.9973138356993057,
+    "fold": 4,
+    "log_loss": 0.00702909512432108,
+    "positives": 50297,
+    "tier_rows": 9532551
+   }
+  ],
+  "positives": 252141,
+  "positives_log_odds": {
+   "mean": 0.8469247817993164,
+   "sd": 2.400357246398926
+  },
+  "rows": 47702392,
+  "tier_log_odds": {
+   "max": 7.1015625,
+   "mean": -11.153465541089473,
+   "min": -19.21875,
+   "quantiles": {
+    "1%": -15.2734375,
+    "50%": -11.3046875,
+    "99%": -3.890625
+   },
+   "sd": 2.1595197687000955
+  }
+ },
+ "name": "EXP031 own learned prior for the own virtual natural-product tier, version 1",
+ "nist_data_used": false,
+ "parameters": {
+  "base_rate_correction": "log-odds = model log-odds + ln(negative_share) = z + ln(0.1); nothing else is rescaled",
+  "early_stopping": "one tenth of the training parents (default_rng(seed + 2).permutation % 10 == 0) held back; stop after 40 rounds without gain, at most 1500",
+  "fold_rule": "fold of a row = fold of its first parent; parent folds = numpy default_rng(seed).permutation(pool rows) % 5",
+  "folds": 5,
+  "lightgbm": {
+   "bagging_fraction": 0.8,
+   "bagging_freq": 1,
+   "deterministic": true,
+   "feature_fraction": 0.8,
+   "force_row_wise": true,
+   "lambda_l2": 1.0,
+   "learning_rate": 0.08,
+   "max_bin": 255,
+   "min_data_in_leaf": 200,
+   "num_leaves": 127,
+   "num_threads": 8,
+   "objective": "binary",
+   "seed": 20261128,
+   "verbose": -1
+  },
+  "negative_sample": "numpy default_rng(seed + 1).random(rows) < 0.1",
+  "negative_share": 0.1,
+  "seed": 20261128,
+  "storage": "float16 (rounding error below 0.01 for |log-odds| < 16)"
+ },
+ "pubchem_flag": {
+  "file": "vt_pc_own2.npy",
+  "flagged_here_not_in_v1": 526,
+  "flagged_in_v1_not_here": 0,
+  "positives_flagged": 235893,
+  "rule": "1 = the row's identity (InChIKey block 1 of its SMILES) is the identity of a row of the PubChem tier; no mass condition",
+  "tier_rows_flagged": 500272,
+  "v1_vt_pc_flagged": 499746
+ },
+ "public_tier_or_public_prior_used": false,
+ "rows": 47702392,
+ "second_check_2026-11-28": "file sha256 recomputed; float16, 47,702,392 finite values, mean -11.153, sd 2.160; Pearson with the public e1 (moved onto our rows) .7145; spread inside 298 random mass windows (+-5 ppm, >= 20 rows): median sd ours 1.75, public e1 3.27 (ratio 1.87), median Pearson .65",
+ "software": {
+  "lightgbm": "4.6.0",
+  "numpy": "2.5.3",
+  "python": "3.12.3",
+  "rdkit": "2026.03.3"
+ },
+ "test_set_used": false,
+ "tier_manifest_sha256": "09b226662987d2e3f52f1e2ba6bb492404b572f27bc2c5ed4efaa543cb379eda",
+ "top_features": [
+  {
+   "feature": "pubchem",
+   "gain_share": 0.50853,
+   "split_share": 0.00886
+  },
+  {
+   "feature": "n_parents",
+   "gain_share": 0.19685,
+   "split_share": 0.00776
+  },
+  {
+   "feature": "first_transform",
+   "gain_share": 0.06165,
+   "split_share": 0.04177
+  },
+  {
+   "feature": "npar",
+   "gain_share": 0.06069,
+   "split_share": 0.0082
+  },
+  {
+   "feature": "n_from_parent_transform",
+   "gain_share": 0.01767,
+   "split_share": 0.02735
+  },
+  {
+   "feature": "parent_np_likeness",
+   "gain_share": 0.01656,
+   "split_share": 0.09072
+  },
+  {
+   "feature": "smiles_len",
+   "gain_share": 0.0136,
+   "split_share": 0.04208
+  },
+  {
+   "feature": "n_heavy",
+   "gain_share": 0.01179,
+   "split_share": 0.01533
+  },
+  {
+   "feature": "parent_source",
+   "gain_share": 0.0088,
+   "split_share": 0.00994
+  },
+  {
+   "feature": "mass_step",
+   "gain_share": 0.00773,
+   "split_share": 0.01181
+  },
+  {
+   "feature": "logp",
+   "gain_share": 0.00715,
+   "split_share": 0.07048
+  },
+  {
+   "feature": "mass",
+   "gain_share": 0.00652,
+   "split_share": 0.03356
+  }
+ ]
+}
