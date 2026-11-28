@@ -23,6 +23,11 @@ def build_script(notebook: Path, input_root: Path, out: Path):
         if sub != l:
             assert script.count(sub) == 1, "hash-checked line not found exactly once"
             script = script.replace(sub, l)
+    # EXP031 N2V: the public tier cell starts one worker per CPU of the machine (`os.cpu_count()`), and a Slurm node reports all of its cores. The replay caps the
+    # count at the job's 8 CPUs. On Kaggle the cell is unchanged.
+    cap = "str(os.cpu_count() or 4)"
+    if script.count(cap) == 1 and "def _vt_overlay(is_rerun):" in script:
+        script = script.replace(cap, "'8'")
     return script, used
 
 

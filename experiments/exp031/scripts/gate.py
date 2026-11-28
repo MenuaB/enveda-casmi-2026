@@ -104,6 +104,23 @@ def added_text(N2, srcs: dict, k: int, rec: dict) -> str | None:
     return t
 
 
+def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
+    """(index of the tier cell or None, ok). A build with the public .509 chain's last cell (vt_port.py): the cell is the builder's text (header with the asset
+    pins, the pinned cell verbatim, receipt tail) under the fast-path switch, sits between E180X and N2's stage receipt, the pinned local copies are in place and
+    the pipeline's scorer is held to the pinned v80 copy. A build without it: nothing to check."""
+    vt = rec.get("vtier")
+    if not vt:
+        return None, True
+    import vt_port as VT
+    j = vt["cell_index"]
+    want = VT.cell_text(N2.A.wrap_cell)
+    ok = (j in ins and j + 1 == max(ins) and src(cells[j]) == want and want.startswith(FLAG_LINE) and hashlib.sha256(want.encode()).hexdigest() == vt["cell_sha256"]
+          and "EXP031 N2 (D11)" in src(cells[j + 1]) and VT.SRC_SHA == vt["source_notebook_sha256"] and VT.CELL_SHA == vt["source_cell_sha256"] and VT.local_pins_ok()
+          and all(d in rec["dataset_sources"] for d in VT.DATASETS)
+          and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
+    return j, ok
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["push", "submit"])
@@ -145,10 +162,11 @@ def main() -> None:
         import n2_port as N2
         want_int = N2.A.integrity_cell(N2.A.asset_rows() + N2.snapshot_rows(), N2.A.SNAPSHOT_SLUGS + N2.SNAPSHOTS)
         srcs = N2.source_cells()
-        ok, detail = len(guard) == 1 and guard[0] in ins, {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins)}
+        vt_i, vt_ok = vtier_check(rec, cells, ins, N2)
+        ok, detail = len(guard) == 1 and guard[0] in ins and vt_ok, {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins), "vtier_ok": vt_ok}
         if ok:
             g, b, i_int = guard[0], n2["replaced_cells"]["sources"], n2["replaced_cells"]["integrity"]
-            ins_l = sorted(i for i in ins if i != g)      # N2's added cells; the verification cell sits at the guard's index in N1b
+            ins_l = sorted(i for i in ins if i != g and i != vt_i)      # N2's added cells; the verification cell sits at the guard's index in N1b
             added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
             ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
                         and all(src(cells[j]) == added_text(N2, srcs, k, rec) for k, j in added)
@@ -176,7 +194,8 @@ def main() -> None:
         import n2_port as N2
         want_int = N2.A.integrity_cell(N2.A.asset_rows() + N2.snapshot_rows(), N2.A.SNAPSHOT_SLUGS + N2.SNAPSHOTS)
         srcs = N2.source_cells()
-        ins_l = sorted(ins)
+        vt_i, vt_ok = vtier_check(rec, cells, ins, N2)
+        ins_l = sorted(i for i in ins if i != vt_i)
         added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
         ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
                     and all(src(cells[j]) == added_text(N2, srcs, k, rec) for k, j in added)
@@ -187,9 +206,9 @@ def main() -> None:
               len(guard) == 1 and [i for i in changed_code if i <= guard[0]] == sorted([n2["replaced_cells"]["integrity"], n2["replaced_cells"]["sources"]])
               and src(rest[n2["replaced_cells"]["integrity"]]) == want_int
               and N2.same_sources(src(rest[n2["replaced_cells"]["sources"]]), src(base[n2["replaced_cells"]["sources"]]))
-              and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and N2.SRC_SHA == n2["source_notebook_sha256"]
+              and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and vt_ok and N2.SRC_SHA == n2["source_notebook_sha256"]
               and len(N2.snapshot_rows()) + len(N2.A.asset_rows()) == rec["expected_assets"],
-              {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added,
+              {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added, "vtier_ok": vt_ok,
                "declared_edits_in_added_cells": [{"added_key": e["added_key"], "old": e["old"][:200], "new": e["new"][:200]} for e in rec.get("n2_added_edits") or []]})
     elif not mir:
         check("guard cell and every cell before it are N1b's (header aside); every changed or inserted code cell stays under the fast-path switch",
@@ -245,6 +264,11 @@ def main() -> None:
         st = (rcpt.get("n2") or {}).get("stages") or {}
         stage_ok = stage_ok and sorted(st) == ["aprior", "e180x", "fr3to25", "npx", "p5tail", "uniq"] and (rcpt.get("n2") or {}).get("not_applied") == N2_REPLAY_MAY_SKIP
         net = {**net, "n2_stages": {k: v.get("status") for k, v in st.items()}}
+    if rec.get("vtier"):   # the tier ran on the replay in the scoring-rerun mode and was applied (on a failure the cell keeps the pipeline's list: that must not pass)
+        vr = json.loads((rp / "exp031_vt_receipt.json").read_text()) if (rp / "exp031_vt_receipt.json").is_file() else {}
+        stage_ok = (stage_ok and vr.get("applied") is True and vr.get("same_ids") is True and vr.get("molecules") == 48 and len(vr.get("assets") or {}) == rec["vtier"]["pins"]
+                    and vr.get("cell_sha256") == rec["vtier"]["source_cell_sha256"])
+        net = {**net, "vtier": {k: vr.get(k) for k in ("status", "molecules", "lists_changed", "rank1_changed", "seconds")}}
     if rec.get("no_nist"):   # the NIST-named library rows were dropped on the replay: the count itself and the smaller Source A
         stage_ok = (stage_ok and (ov.get("counts") or {}).get("nist_named_dropped") == rec["overlay_expected"]["nist_named_dropped"] > 0
                     and (ov.get("counts") or {}).get("source_a") == rec["overlay_expected"]["source_a"])

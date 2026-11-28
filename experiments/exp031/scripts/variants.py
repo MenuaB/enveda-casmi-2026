@@ -29,6 +29,7 @@ sys.path.insert(0, str(REPO / "experiments/exp030/scripts"))
 import build_a0 as A      # noqa: E402
 import build_r1 as BR     # noqa: E402
 import n2_port as N2     # noqa: E402  (EXP031 N2: the public .505 chain's cells on N1b's packaging)
+import vt_port as VT     # noqa: E402  (EXP031 N2V: the public .509 chain's last cell, the virtual tier)
 
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
 D31 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031")
@@ -936,6 +937,16 @@ for _lam, _nm in ((1.0, "n2m1"), (3.0, "n2m3"), (1.5, "n2m15"), (2.5, "n2m25")):
 VARIANTS["n2m2o"] = {"note": "N2X (N2 without the NIST-named library rows) with our two own mechanisms: the Mirror at weight 2.0 (N2M2 .509) and library structures at "
                              "ranks 2 and 3 (OV3; N2O .505 = par)",
                      "n2": True, "no_nist": True, "edits": _OV3_N2, "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG], "replay_input_root": str(D31 / "inputs/n2m_mini")}
+# N2V / N2VM2 (11-29; user order of 11-28: "Only make 2 subs with mounting our chain on the public set"): the public .509 chain's last cell, the virtual
+# natural-product tier (vt_port.py), verbatim after E180X, on our base and on our Mirror build. Four public datasets are mounted by slug and pinned by hash in the
+# cell's header; with the tier's scorers mounted the pipeline's scorer is held to the pinned v80 copy (VT.SCORER_EDIT, the .509 notebook's own fix in our form).
+VARIANTS["n2v"] = {"note": "N2X (N2 without the NIST-named library rows) with the public .509 chain's last cell: the virtual natural-product tier (47.7 M one-step "
+                           "derivatives of the candidate pool, public datasets casmi26-vt0 / casmi26-vtlp, CC-BY-NC-SA) merged into the final lists",
+                   "n2": True, "no_nist": True, "vtier": True, "edits": [VT.SCORER_EDIT], "extra_datasets": list(VT.DATASETS), "replay_input_root": str(D31 / "inputs/n2v_mini")}
+VARIANTS["n2vm2"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .509 chain's last cell: the virtual "
+                             "natural-product tier (public datasets casmi26-vt0 / casmi26-vtlp, CC-BY-NC-SA) merged into the final lists",
+                     "n2": True, "no_nist": True, "vtier": True, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG] + list(VT.DATASETS),
+                     "replay_input_root": str(D31 / "inputs/n2vm_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1033,6 +1044,18 @@ def build(name: str) -> dict:
         assert mir["verify_cell_index"] < min(n2["inserted_cells"])
         n2["inserted_cells"] = [i + 1 for i in n2["inserted_cells"]]
         n2["replaced_cells"] = {k: i + (i >= mir["verify_cell_index"]) for k, i in n2["replaced_cells"].items()}
+    vt = None
+    if v.get("vtier"):      # the .509 chain's last cell: after E180X (the last list-changing stage, as in its source), right before N2's stage receipt (D11)
+        assert n2 and VT.local_pins_ok(), "the tier needs N2's cells and the pinned local copies of its datasets"
+        j = n2["inserted_cells"][-1]
+        assert "EXP031 N2 (D11)" in A.src(cells[j]) and "E180X" in A.src(cells[j - 1]) and v["edits"].count(VT.SCORER_EDIT) == 1
+        vt_text = VT.cell_text(A.wrap_cell)
+        assert vt_text.startswith(f"if not {FLAG}:\n") and "exp025_cell" not in vt_text.split("\n", 2)[1], "the tier cell must sit under the fast-path switch as plain code"
+        cells.insert(j, A.code_cell(vt_text))
+        n2["inserted_cells"] = n2["inserted_cells"][:-1] + [j + 1]
+        n2["replaced_cells"] = {k: i + (i >= j) for k, i in n2["replaced_cells"].items()}
+        vt = {"cell_index": j, "cell_sha256": hashlib.sha256(vt_text.encode()).hexdigest(), "source": VT.SOURCE, "source_notebook_sha256": VT.SRC_SHA,
+              "source_cell_sha256": VT.CELL_SHA, "datasets": list(VT.DATASETS), "pins": len(VT.PINS), "licence_flag": "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0"}
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"
@@ -1057,7 +1080,7 @@ def build(name: str) -> dict:
                                + list(v.get("extra_datasets", [])))
     (out / "kaggle/kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     # declared difference against the base: the header, the edited cells, and (R1) one inserted cell + the receipt cell
-    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else [])
+    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else []) + ([vt["cell_index"]] if vt else [])
     rest = [c for i, c in enumerate(cells) if i not in inserted]
     assert len(rest) == len(base_cells)
     differing = [i for i, (a, b) in enumerate(zip(rest, base_cells)) if a != b]
@@ -1067,7 +1090,7 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
-                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits,
+                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt,
                 "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
     if n2:
         rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"],

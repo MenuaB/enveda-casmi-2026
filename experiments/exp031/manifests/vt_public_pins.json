@@ -1,0 +1,74 @@
+{
+ "casmi-scorer-x1full/config_used.json": [
+  825,
+  "587afcb75c8cda2ca27ed28e404508936c840308cb422761a5ad19e515e523c2"
+ ],
+ "casmi-scorer-x1full/final_model.pt": [
+  11872818,
+  "67dcec2aafe2020abf4e2d1f8ac489ca5b22c3266cd691a89cb2976f63cd8a15"
+ ],
+ "casmi-scorer-x1full/refit_history.json": [
+  28954,
+  "02272239eab31c0a5fca173ded334687e37dc93c51055d85da1cce7295e12988"
+ ],
+ "casmi-scorer-x1full/training_result.json": [
+  160,
+  "5707ae3b8ac6fd4abfefe1bb64711a3fe1802064e8b1a90eb1b93ff8e498f0f9"
+ ],
+ "casmi26-scorer-v2-model/README.md": [
+  1199,
+  "97dcc78f7e52e855416da0c57044de76be9dea322c6ad9537f806bb18afb3abb"
+ ],
+ "casmi26-scorer-v2-model/config_used.json": [
+  836,
+  "5ed9578966792110846b3bf7c11a34d8247fa8e57d168b37124d208924fd9524"
+ ],
+ "casmi26-scorer-v2-model/final_model.pt": [
+  11872818,
+  "c08d2101154d057890de088be63834eb622468892a3b842512fdc5a65e02ff46"
+ ],
+ "casmi26-scorer-v2-model/training_result.json": [
+  389,
+  "85470f47e1e18e1105efc99223d59a507bdb54f413f04e06dd93b236eaf12e87"
+ ],
+ "casmi26-vt0/vt_mass.npy": [
+  381619264,
+  "f0ab996ef48e857b67e76653bb661eb70d6e68d337fc2158a38e1367af5fced0"
+ ],
+ "casmi26-vt0/vt_npar.npy": [
+  95404912,
+  "81c064a6eef24f1d5ddcdcd29c46624c1f21f7e4a4906a6cecb34077438502fa"
+ ],
+ "casmi26-vt0/vt_off.npy": [
+  381619272,
+  "3cc5ce99218f54ab0e56fce2d53df86af632db594bead0f480f0d5b63a07a395"
+ ],
+ "casmi26-vt0/vt_pc.npy": [
+  47702520,
+  "a80ffdcdc8272567c16488351c821b9096a9ab6098f3fe5f8c183a1b8c3e6397"
+ ],
+ "casmi26-vt0/vt_smiles.npy": [
+  3248720130,
+  "987e60aeb4f49c25c4cdba303765a1cf591922b375aec72fae2712381d29ab1a"
+ ],
+ "casmi26-vt0/vt_tf_names.json": [
+  636,
+  "8fc2d1f723321e2e7770a3bf7bb93d3fb0573af0f364c170bf5cc046c4b8c386"
+ ],
+ "casmi26-vt0/vt_tfmask.npy": [
+  381619264,
+  "ac993eab7b4d53121837327d3570142fbcbfbe90cdace27ad6b6238f81fb54f0"
+ ],
+ "casmi26-vtlp/vt_lp_e1.npy": [
+  95404912,
+  "3f25f53c76536fcfb8a1d04477c64b134d83bf0f758155f8e4ba9c9ac3ef26a4"
+ ],
+ "casmi26-vtlp/vt_lp_g1.npy": [
+  95404912,
+  "d0d8aa805472cdc26c79ad67b07e43a14e6f0010eda891aa8f7a85a1f227e6f7"
+ ],
+ "casmi26-vtlp/vt_lp_j1.npy": [
+  95404912,
+  "531486321d23a42f6f3a33c3656ac62485ac6907c1d8be0534f0a7c66250f801"
+ ]
+}
