@@ -268,6 +268,18 @@ noise, so the climbed build is never the only pick.
   - On its own labels: out-of-fold AUC .9973, log-loss .0071 against .0328 for the base rate alone. Half of the gain is the PubChem flag (93.6 % of the positives are PubChem structures against 1.05 % of the rows), then the number of parents (.20), the first transform (.06), the product count (.06).
   - **It is a different prior from the public one, not a copy:** Pearson .71 with the public e1 (the two public priors agree with each other at .93); inside a mass window the two pick the same top row in 22 % of 398 windows (the two public ones: 59 %). Its spread inside a window is about half the public prior's (median sd 1.75 against 3.27), so at the cell's weight 0.25 it moves the order about half as far.
   - Builds: **N2W** (our library + our prior at the cell's weight 0.25) and **N2W5** (weight 0.5 = about the public prior's reach); Mirror stacks N2WM2 / N2W5M2 defined. N2W and N2W5: replays 406463 / 406465, proofs 406464 / 406466 queued.
+- 11-28 13:10 UTC, **N2W and N2W5 pass** (replays 406463 / 406465: the tier applied on 48 of 48 molecules in 200 / 208 s; proofs 4/4; push gate: only the day's slot count open; 16 mounted datasets exist on Kaggle). The four tier builds on the 48 replay molecules, against the list before the tier (no labels):
+
+  | Build | Library | Prior | Lists changed | Rank 1 changed | Tier entries | Entries shared with N2V | Rank 1 equal to N2V |
+  |---|---|---|---|---|---|---|---|
+  | N2V | public | public e1, weight .25 | 26 | 2 | 244 | 244 | 48 |
+  | N2WAB (local only) | ours | public e1 moved onto our rows | 26 | 2 | 244 | 244 | 48 |
+  | N2W0 | ours | none | 26 | 5 | 252 | 120 | 43 |
+  | N2W | ours | ours, weight .25 | 26 | 2 | 227 | 129 | 47 |
+  | N2W5 | ours | ours, weight .5 | 26 | 0 | 212 | 88 | 46 |
+
+  Reading: the prior enters the tier's score with its level as well as its spread (score = fingerprint z-score + weight x log-odds, compared with fixed thresholds of the public cell). Our prior sits lower (mean -11.2 against -8.0), so a larger weight also pushes every library row down: N2W5 puts fewer rows in and none at rank 1. N2W behaves closest to N2V (the same rank 1 on 47 of 48). Our prior also separates PubChem rows from the rest more widely than the public one (8.9 against 6.1 log-odds), because 93.6 % of the pool structures it learned from are PubChem structures. None of this says which is right: the hidden reading does, and differences between the priors are expected to be inside the public score's resolution (the whole tier was +.004 for the public chain).
+  - Mirror stacks N2WM2 / N2W5M2 built; replays 406471 / 406473, proofs 406472 / 406474 queued.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
