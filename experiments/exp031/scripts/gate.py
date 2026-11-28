@@ -113,10 +113,13 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
         return None, True
     import vt_port as VT
     j = vt["cell_index"]
-    want = VT.cell_text(N2.A.wrap_cell)
+    own = vt.get("own")          # None: the public library; {'lp': KEY}: our own library and prior (vt_own_pins.json)
+    sp = VT.spec(own)
+    want = VT.cell_text(N2.A.wrap_cell, own)
     ok = (j in ins and j + 1 == max(ins) and src(cells[j]) == want and want.startswith(FLAG_LINE) and hashlib.sha256(want.encode()).hexdigest() == vt["cell_sha256"]
-          and "EXP031 N2 (D11)" in src(cells[j + 1]) and VT.SRC_SHA == vt["source_notebook_sha256"] and VT.CELL_SHA == vt["source_cell_sha256"] and VT.local_pins_ok()
-          and all(d in rec["dataset_sources"] for d in VT.DATASETS)
+          and "EXP031 N2 (D11)" in src(cells[j + 1]) and VT.SRC_SHA == vt["source_notebook_sha256"] and VT.CELL_SHA == vt["source_cell_sha256"] and VT.local_pins_ok(own)
+          and all(d in rec["dataset_sources"] for d in sp["datasets"]) and sp["datasets"] == vt["datasets"] and len(sp["pins"]) == vt["pins"]
+          and (own is None or not any(x in d for d in rec["dataset_sources"] for x in ("casmi26-vt0", "casmi26-vtlp")))   # an own build never mounts the public library or its prior
           and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok
 
@@ -287,6 +290,8 @@ def main() -> None:
           {"same_script": same, "rc": sm.get("rc"), "receipt": sm.get("receipt_status"), "network": net, "overlay": ov.get("audit"), "counts": ov.get("counts"),
            "reranker": {k: v for k, v in rr.items() if k != "exception"}})
 
+    if rec.get("local_only"):
+        check("this build is for local replays only (it mounts a file that is never uploaded)", False)
     if a.stage == "push":
         pf = OUT / f"fastpath_proof_{a.name}.json"
         proof = json.loads(pf.read_text()) if pf.is_file() else {"all_ok": False, "notebook_sha256": None}

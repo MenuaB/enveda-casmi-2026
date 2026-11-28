@@ -1,0 +1,40 @@
+{
+ "tier": {
+  "name": "v1",
+  "slug": "menoobedrosian/exp031-vt-own-v1",
+  "rows": 47702392,
+  "local": "vt_own/v1",
+  "receipt": "manifests/vt_own_v1.json",
+  "files": {
+   "vt_mass.npy": [
+    381619264,
+    "4f61f2e680a691b5c88d844b4aec37fef62dbaa1cabce028457be9c8e78de170"
+   ],
+   "vt_npar.npy": [
+    95404912,
+    "bf18ec85258e4e4e2e8d05563d2101e2bd6140868ddfa7db993bc0ca9992840f"
+   ],
+   "vt_off.npy": [
+    381619272,
+    "243cbe56bf575116b2d70ac127507323c49ca17b68a0d78fcbb66f55949deb34"
+   ],
+   "vt_pc.npy": [
+    47702520,
+    "a41b57fd2561a78dff2278db50f9632af3d27d84b61bc1ea59d15f667e084d8f"
+   ],
+   "vt_smiles.npy": [
+    3248720130,
+    "eed0cd36b4ddcc1f087030f4ca924a2117cef774ffa4785126a1f0e5d373b76a"
+   ],
+   "vt_tf_names.json": [
+    636,
+    "8fc2d1f723321e2e7770a3bf7bb93d3fb0573af0f364c170bf5cc046c4b8c386"
+   ],
+   "vt_tfmask.npy": [
+    381619264,
+    "b131fec02107680d3a9529b273976b2201a3b29368de330e8c0b1203c23c85d4"
+   ]
+  }
+ },
+ "priors": {}
+}

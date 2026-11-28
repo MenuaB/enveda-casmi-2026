@@ -947,6 +947,20 @@ VARIANTS["n2vm2"] = {"note": "N2X (N2 without the NIST-named library rows) with 
                              "natural-product tier (public datasets casmi26-vt0 / casmi26-vtlp, CC-BY-NC-SA) merged into the final lists",
                      "n2": True, "no_nist": True, "vtier": True, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0, "extra_datasets": [MIRROR_SLUG] + list(VT.DATASETS),
                      "replay_input_root": str(D31 / "inputs/n2vm_mini")}
+# N2W* (user order of 11-28, second half: "at the same time work on our own version"): the same cell on OUR build of the library (build_vt_own.py; 47,702,392 rows,
+# the public tier's row set, every SMILES equal; private dataset exp031-vt-own-v1) in place of casmi26-vt0, and OUR prior in place of casmi26-vtlp. The public prior
+# is a per-row file in the PUBLIC row order: it is never mounted on our library. N2W0 = no prior (W_LP 0); N2W = our prior (vt_own_prior.py); N2WM2 = N2W on the
+# Mirror build; N2WAB = the public prior re-indexed onto our rows, for a local replay against N2V only (local_only: the push gate refuses it).
+_OWNP = VT.own_pins() if VT.OWN_FILE.is_file() else None
+for _n, _lp, _mir, _what in (("n2w0", None, False, "no prior (W_LP 0)"), ("n2w", "own1", False, "our own learned prior (version 1)"),
+                             ("n2wm2", "own1", True, "our own learned prior (version 1)"), ("n2wab", "e1ab", False, "the public prior re-indexed onto our rows (LOCAL replay only)")):
+    if _OWNP is None or (_lp is not None and _lp not in _OWNP["priors"]):
+        continue          # the library or this prior is not built / pinned yet
+    _own = {"lp": _lp}
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows)" + (" with the Mirror at weight 2.0 (N2M2, .509)" if _mir else "") + " and the virtual natural-product "
+                            "tier on OUR build of the library (47.7 M one-step derivatives of the candidate pool, build_vt_own.py), " + _what,
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
+                    "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1046,16 +1060,22 @@ def build(name: str) -> dict:
         n2["replaced_cells"] = {k: i + (i >= mir["verify_cell_index"]) for k, i in n2["replaced_cells"].items()}
     vt = None
     if v.get("vtier"):      # the .509 chain's last cell: after E180X (the last list-changing stage, as in its source), right before N2's stage receipt (D11)
-        assert n2 and VT.local_pins_ok(), "the tier needs N2's cells and the pinned local copies of its datasets"
+        own = v["vtier"] if isinstance(v["vtier"], dict) else None      # None: the public library and prior; {'lp': KEY}: OUR library (vt_own_pins.json) and prior KEY
+        sp = VT.spec(own)
+        assert n2 and VT.local_pins_ok(own), "the tier needs N2's cells and the pinned local copies of its datasets"
+        assert [d for d in v["extra_datasets"] if d != MIRROR_SLUG] == sp["datasets"], "the variant must mount exactly the tier's datasets"
         j = n2["inserted_cells"][-1]
         assert "EXP031 N2 (D11)" in A.src(cells[j]) and "E180X" in A.src(cells[j - 1]) and v["edits"].count(VT.SCORER_EDIT) == 1
-        vt_text = VT.cell_text(A.wrap_cell)
+        vt_text = VT.cell_text(A.wrap_cell, own)
         assert vt_text.startswith(f"if not {FLAG}:\n") and "exp025_cell" not in vt_text.split("\n", 2)[1], "the tier cell must sit under the fast-path switch as plain code"
         cells.insert(j, A.code_cell(vt_text))
         n2["inserted_cells"] = n2["inserted_cells"][:-1] + [j + 1]
         n2["replaced_cells"] = {k: i + (i >= j) for k, i in n2["replaced_cells"].items()}
         vt = {"cell_index": j, "cell_sha256": hashlib.sha256(vt_text.encode()).hexdigest(), "source": VT.SOURCE, "source_notebook_sha256": VT.SRC_SHA,
-              "source_cell_sha256": VT.CELL_SHA, "datasets": list(VT.DATASETS), "pins": len(VT.PINS), "licence_flag": "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0"}
+              "source_cell_sha256": VT.CELL_SHA, "datasets": list(sp["datasets"]), "pins": len(sp["pins"]),
+              "licence_flag": "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if own is None else "own library (a derivative of the pool: non-commercial through the train structures)"}
+        if own is not None:
+            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"]), "local_only": sp["local_only"]})
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"
@@ -1090,7 +1110,7 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
-                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt,
+                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt, "local_only": bool(vt and vt.get("local_only")),
                 "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
     if n2:
         rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"],

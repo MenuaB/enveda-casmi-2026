@@ -42,12 +42,11 @@ PINS = {
 }
 MARK = "# ===== VIRTUAL NATURAL-PRODUCT TIER (casmi26-vt0) ====="
 
-HEAD = """# EXP031 N2V: the last cell of the public .509 notebook (%(source)s, notebook sha256 %(nb)s, cell sha256 %(cell)s), verbatim below this header.
-# Its extra inputs are four public datasets mounted by name; this header pins their files by size and sha256 and fails closed. The tier's two datasets
-# (casmi26-vt0, casmi26-vtlp) are CC-BY-NC-SA-4.0 and ship without build code.
+HEAD = """# EXP031 N2V: the last cell of the public .509 notebook (%(source)s, notebook sha256 %(nb)s, cell sha256 %(cell)s), verbatim below this header%(edit)s.
+%(library)s
 import os, glob as _vt_gl, hashlib as _vt_hl
 _vt_t0 = time.time()
-EXP031_VT = {'status': 'not run', 'source': %(source)r, 'source_notebook_sha256': %(nb)r, 'cell_sha256': %(cell)r, 'assets': {}}
+EXP031_VT = {'status': 'not run', 'source': %(source)r, 'source_notebook_sha256': %(nb)r, 'cell_sha256': %(cell)r, %(extra)s'assets': {}}
 _VT_PINS = %(pins)r
 for _vt_rel, (_vt_n, _vt_s) in sorted(_VT_PINS.items()):
     _vt_p = sorted(_vt_gl.glob('/kaggle/input/**/' + _vt_rel, recursive=True), key=len)
@@ -97,16 +96,62 @@ def tier_text() -> str:
     return t
 
 
-def cell_text(wrap) -> str:
-    """The cell as it enters our notebook: header (asset pins), the tier cell verbatim, tail (receipt); `wrap` is build_a0.wrap_cell (the fast-path switch)."""
-    head = HEAD % {"source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA, "pins": PINS}
-    return wrap(head + tier_text().rstrip("\n") + "\n" + TAIL)
+LIB_PUBLIC = ("# Its extra inputs are four public datasets mounted by name; this header pins their files by size and sha256 and fails closed. The tier's two datasets\n"
+              "# (casmi26-vt0, casmi26-vtlp) are CC-BY-NC-SA-4.0 and ship without build code.")
+LIB_OWN = ("# The tier's LIBRARY here is our own build (build_vt_own.py: the one-step derivatives of the pipeline's candidate pool by the pipeline's transform table;\n"
+           "# 47,702,392 rows, the same row set as the public casmi26-vt0, receipt manifests/vt_own_v1.json), mounted as %s. Prior: %s.\n"
+           "# The two re-rank scorers are the public cell's. This header pins every file by size and sha256 and fails closed.")
+
+# ---- our own library (and priors) in place of casmi26-vt0 / casmi26-vtlp --------------------------------------------------------------------------------------
+OWN_FILE = Path(__file__).resolve().parents[1] / "manifests/vt_own_pins.json"   # tier files and priors of our own build: slug, file, bytes, sha256, local copy
+CFG_OLD = "'W_LP': 0.25, 'LP': 'vt_lp_e1.npy'}"                                  # the one place of the public cell an own build changes (which prior file)
 
 
-def local_pins_ok() -> bool:
-    """The local copies the replay roots link are the pinned files."""
-    for rel, (n, s) in PINS.items():
-        p = LOCAL / rel
+def own_pins() -> dict:
+    return json.loads(OWN_FILE.read_text())
+
+
+def spec(own=None) -> dict:
+    """own = None: the public cell on the public datasets (N2V). own = {'lp': KEY}: the same cell on OUR library; KEY names a prior of vt_own_pins.json
+    (a per-row file in OUR row order) or is None (no prior: W_LP 0). -> datasets, pins, local files, the cell's config edit."""
+    if own is None:
+        return {"datasets": list(DATASETS), "pins": dict(PINS), "local": {rel: LOCAL / rel for rel in PINS}, "edit": None, "library": "public casmi26-vt0", "prior": "public vt_lp_e1",
+                "local_only": False}
+    o = own_pins(); t = o["tier"]; lp = own.get("lp")
+    pins = {rel: tuple(v) for rel, v in PINS.items() if "scorer" in rel}
+    local = {rel: LOCAL / rel for rel in pins}
+    for f, (n, h) in t["files"].items():
+        rel = t["slug"].split("/")[1] + "/" + f; pins[rel] = (n, h); local[rel] = D31 / t["local"] / f
+    datasets = [t["slug"]]; local_only = False
+    if lp is None:
+        edit = (CFG_OLD, "'W_LP': 0}"); prior = "none (W_LP 0)"
+    else:
+        q = o["priors"][lp]; rel = q["slug"].split("/")[1] + "/" + q["file"]
+        assert q["rows"] == t["rows"] and q["row_order"] == t["name"], "a prior must be a per-row file in OUR row order"
+        pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"]); local_only = bool(q.get("local_only"))
+        edit = (CFG_OLD, "'W_LP': 0.25, 'LP': %r}" % q["file"]); prior = q["note"]
+    return {"datasets": datasets + [d for d in DATASETS if "scorer" in d], "pins": pins, "local": local, "edit": edit, "library": "own " + t["name"], "prior": prior,
+            "local_only": local_only, "tier_slug": t["slug"]}
+
+
+def cell_text(wrap, own=None) -> str:
+    """The cell as it enters our notebook: header (asset pins), the tier cell (verbatim; an own build changes the prior entry of its config line), tail (receipt);
+    `wrap` is build_a0.wrap_cell (the fast-path switch)."""
+    sp = spec(own); body = tier_text()
+    if sp["edit"]:
+        assert body.count(sp["edit"][0]) == 1 and "casmi26-vt0" not in "".join(sp["pins"]) and "vtlp" not in "".join(sp["pins"])
+        body = body.replace(*sp["edit"])
+    head = HEAD % {"source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA, "pins": dict(sorted(sp["pins"].items())), "extra": "" if own is None else "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]),
+                   "edit": "" if not sp["edit"] else " except its config line's prior entry (%s -> %s)" % sp["edit"],
+                   "library": LIB_PUBLIC if own is None else LIB_OWN % (sp["tier_slug"], sp["prior"])}
+    return wrap(head + body.rstrip("\n") + "\n" + TAIL)
+
+
+def local_pins_ok(own=None) -> bool:
+    """The local copies the replay roots link are the pinned files (by size; the hashes are in vt_public_pins.json / vt_own_pins.json and checked by the cell)."""
+    sp = spec(own)
+    for rel, (n, _s) in sp["pins"].items():
+        p = sp["local"][rel]
         if not p.is_file() or p.stat().st_size != n:
             return False
     return json.loads((Path(__file__).resolve().parents[1] / "manifests/vt_public_pins.json").read_text()).items() >= {k: list(v) for k, v in PINS.items()}.items()
