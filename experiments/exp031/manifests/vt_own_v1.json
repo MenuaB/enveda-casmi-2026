@@ -1,0 +1,180 @@
+{
+ "against_public_tier": {
+  "exact_smiles": {
+   "own_only": 0,
+   "public_only": 0,
+   "share_of_own_they_have": 1.0,
+   "share_of_public_we_have": 1.0,
+   "shared": 47702392
+  },
+  "files_byte_identical": {
+   "vt_mass.npy": false,
+   "vt_npar.npy": false,
+   "vt_off.npy": false,
+   "vt_pc.npy": false,
+   "vt_smiles.npy": false,
+   "vt_tf_names.json": true,
+   "vt_tfmask.npy": false
+  },
+  "rows_public": 47702392,
+  "shared_rows": {
+   "mass_bitwise_equal": 0.9887418014593482,
+   "mass_max_abs_diff": 2.2737367544323206e-13,
+   "npar_equal": 1.0,
+   "npar_own_larger": 0.0,
+   "npar_public_larger": 0.0,
+   "pc_equal": 0.999988826556119,
+   "pc_own_mean": 0.010476329992005432,
+   "pc_own_only": 7,
+   "pc_public_only": 526,
+   "public_pc_mean": 0.010487209949555569,
+   "same_relative_order": 0.5150144570321433,
+   "tfmask_equal": 1.0
+  },
+  "source": "ishankarnick/casmi26-vt0 as downloaded 2026-11-28 (vt_public_pins.json)"
+ },
+ "aux_dir": "CASMI_Experiment_031/vt_own/v1_aux",
+ "built_utc": "2026-11-28T11:09:48Z",
+ "code_sha256": {
+  "build_vt_own.py": "9355aab9b19a12b205b769652792ae635f5fff67497aefed988ac4f2f64d9706",
+  "vt_own_compare.py": "fcb9776ee6555209dc7df4dfc77c946da959357d13e98cb8a7a5a75baf44a21a",
+  "vt_own_pc.py": "04953b3a428edb5c1a6d26f0edadc5c10a2b7e66b9e930c564e1b9c0a05292b0"
+ },
+ "code_sha256_in_manifest": {
+  "build_vt_own.py": "9355aab9b19a12b205b769652792ae635f5fff67497aefed988ac4f2f64d9706",
+  "vt_own_pc.py": "04953b3a428edb5c1a6d26f0edadc5c10a2b7e66b9e930c564e1b9c0a05292b0"
+ },
+ "data_dir": "CASMI_Experiment_031/vt_own/v1",
+ "files": {
+  "vt_mass.npy": {
+   "bytes": 381619264,
+   "sha256": "4f61f2e680a691b5c88d844b4aec37fef62dbaa1cabce028457be9c8e78de170"
+  },
+  "vt_npar.npy": {
+   "bytes": 95404912,
+   "sha256": "bf18ec85258e4e4e2e8d05563d2101e2bd6140868ddfa7db993bc0ca9992840f"
+  },
+  "vt_off.npy": {
+   "bytes": 381619272,
+   "sha256": "243cbe56bf575116b2d70ac127507323c49ca17b68a0d78fcbb66f55949deb34"
+  },
+  "vt_pc.npy": {
+   "bytes": 47702520,
+   "sha256": "a41b57fd2561a78dff2278db50f9632af3d27d84b61bc1ea59d15f667e084d8f"
+  },
+  "vt_smiles.npy": {
+   "bytes": 3248720130,
+   "sha256": "eed0cd36b4ddcc1f087030f4ca924a2117cef774ffa4785126a1f0e5d373b76a"
+  },
+  "vt_tf_names.json": {
+   "bytes": 636,
+   "sha256": "8fc2d1f723321e2e7770a3bf7bb93d3fb0573af0f364c170bf5cc046c4b8c386"
+  },
+  "vt_tfmask.npy": {
+   "bytes": 381619264,
+   "sha256": "b131fec02107680d3a9529b273976b2201a3b29368de330e8c0b1203c23c85d4"
+  }
+ },
+ "inputs": {
+  "pool": {
+   "licence": "Kaggle dataset ahmedberatozer/casmi26-v2-pool (card licence 'Other': use under the source licences, non-commercial, with attribution). Sources: CASMI 2026 competition train structures (competition rules; CC BY-NC components: NON-COMMERCIAL), COCONUT (CC BY 4.0), LOTUS (CC0 1.0 through Wikidata; the frozen Zenodo exports are CC BY 4.0).",
+   "parents": 697182,
+   "rows": 710701,
+   "sha256": "82b8c40315611289b9a4004b3af18d6d3402b3cd5baa4ee5723da07b7e2f6bb0"
+  },
+  "pubchem_tier": {
+   "licence": "Kaggle dataset ahmedberatozer/casmi26-pubchem-tier (card licence 'Other': use under the source licences, non-commercial, with attribution), a prepared subset of NCBI PubChem structures (PubChem data are largely public domain; contributor-specific restrictions can apply). Used for the flag only: no PubChem structure is added to the tier.",
+   "rows": 105875489,
+   "sha256": {
+    "pc_mass.npy": "e0d7b6d7f5640c1709ec52b235ee7e7ec4615efcb2e5cb80b7886d7d261f6d94",
+    "pc_off.npy": "0aa81667eccdeeea3f521d621100a597104014504a6f19ad292401da03460392",
+    "pc_smiles.npy": "7a888630a74c1f84027dacf4dec804798d2bc18a40043eb901eca6f0b959f34e"
+   }
+  },
+  "table": {
+   "licence": "Kaggle dataset ahmedberatozer/casmi26-v3-models, code/casmi/derive.py (card licence 'Other', as above; the v4g notebook code is Apache 2.0).",
+   "sha256": "7c1e8c3afb4c17a3ae58fbc6c36fd4cfc552da97b9129c9b46cca3cdc6ee4892"
+  }
+ },
+ "licence": "A derivative of the pool: the non-commercial restriction of the competition train structures carries over. No NIST data, no test-set data.",
+ "manifest_sha256": "09b226662987d2e3f52f1e2ba6bb492404b572f27bc2c5ed4efaa543cb379eda",
+ "name": "EXP031 own virtual natural-product tier, version 1",
+ "nist_data_used": false,
+ "open": [
+  "order of rows inside a run of equal mass differs from the public tier (a per-row file made for the public order must not be mounted on ours)",
+  "1.1 % of the masses differ from the public ones in the last bit (max 2.3e-13 Da)",
+  "PubChem flag: 526 public flags missed, 7 extra (unused by the reader's score)"
+ ],
+ "parameters": {
+  "cap_per_parent_transform": 64,
+  "identity": "InChIKey block 1 of the product SMILES (no tautomer canonicalisation)",
+  "max_parent_mass": 1100.0,
+  "min_parent_mass": 100.0,
+  "npar": "number of products (parent, transform, distinct product SMILES) with the row's identity; distinct parents: aux vt_nparents.npy",
+  "order": "mass ascending, ties in (parent row, transform, match) order of the first product",
+  "pool_removal": "identity of any pool row",
+  "sample": 0,
+  "shards": 12,
+  "transforms": [
+   "hydroxyl_arom",
+   "hydroxyl_aliph",
+   "hydroxyl_ch",
+   "methyl_O",
+   "methyl_N",
+   "methyl_c",
+   "methoxy_arom",
+   "acetyl_O",
+   "acetyl_N",
+   "malonyl_O",
+   "hexose_O",
+   "pentose_O",
+   "deoxyhexose_O",
+   "glucuronyl_O",
+   "hexose_C",
+   "sulfate_O",
+   "prenyl_c",
+   "prenyl_O",
+   "ethyl_O",
+   "hydrogenate_CC",
+   "hydrogenate_CO",
+   "dehydrogenate",
+   "oxidize_CHOH",
+   "carboxyl_c",
+   "carboxyl_CH3",
+   "amine_c",
+   "chloro_c",
+   "coumaroyl_O",
+   "feruloyl_O",
+   "caffeoyl_O",
+   "galloyl_O",
+   "benzoyl_O",
+   "demethyl_O",
+   "demethyl_N",
+   "dehydroxyl_arom",
+   "dehydroxyl_aliph",
+   "deacetyl_O",
+   "dehexose",
+   "depentose",
+   "dedeoxyhexose",
+   "demalonyl",
+   "desulfate",
+   "deprenyl",
+   "decarboxyl",
+   "demethoxy"
+  ]
+ },
+ "rows": 47702392,
+ "second_check_2026-11-28": "independent reader: 300 random mass windows (+-8 ppm), 1,123,161 rows: the same SMILES set in 300 of 300, the same npar and transform mask on every row, PubChem flag differs on 11 rows; the 7 files' sizes and sha256 recomputed = MANIFEST",
+ "software": {
+  "numpy": "2.5.3",
+  "python": "3.12.3",
+  "rdkit": "2026.03.3"
+ },
+ "test_set_used": false,
+ "verify": {
+  "manifest_sha256": "09b226662987d2e3f52f1e2ba6bb492404b572f27bc2c5ed4efaa543cb379eda",
+  "rows": 47702392,
+  "sampled": 20000,
+  "wrong": 0
+ }
+}
