@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-27T00:15:23+00:00",
- "created_epoch": 1795738523.4224105,
- "package": "n2m2p",
- "notebook_sha256": "c828d3de01b3cc0cc516f43757f265b201657ad704f050fecc2f09baea914c15",
- "code_commit": "b90f667",
- "head": "4b55910",
- "slug": "menoobedrosian/exp031-n2m2p",
+ "created_utc": "2026-11-28T00:19:16+00:00",
+ "created_epoch": 1795825156.1649516,
+ "package": "n2m2k3",
+ "notebook_sha256": "49c2c3777a285df7883d37a49ec24163e40d8c982aee3418d6adf03b77df9c7e",
+ "code_commit": "65a07ba",
+ "head": "b224aa9",
+ "slug": "menoobedrosian/exp031-n2m2k3",
  "version": 1,
  "checks": [
   {
@@ -19,7 +19,7 @@
    "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
    "ok": true,
    "detail": {
-    "bytes": 770190
+    "bytes": 763698
    }
   },
   {
@@ -31,8 +31,6 @@
      8,
      14,
      17,
-     18,
-     19,
      28,
      29,
      30,
@@ -52,8 +50,6 @@
      8,
      14,
      17,
-     18,
-     19,
      28,
      29,
      30,
@@ -102,7 +98,7 @@
      "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
      "changed_lists": 21,
      "edges": 0,
-     "elapsed_s": 143.2548817959905,
+     "elapsed_s": 419.5302711185068,
      "exception": "",
      "lambda_value": 0.35,
      "library": {
@@ -114,13 +110,13 @@
      },
      "library_edges": 91,
      "lock1": true,
-     "lock_moved_to_rank2": 3,
+     "lock_moved_to_rank2": 4,
      "molecules": 48,
      "source": "kozykappa/casmi26-lb-0-505",
      "stage": "n035net D-L1",
      "status": "ran",
-     "submission_after_sha256": "15eb0235b55617604e59fce1074f1ec41be6229dd0665ae8ae4d0a7fdac83e5f",
-     "submission_before_sha256": "6c18582b2dcfa19e8c28a280adf5ec84882d0dbe77ef4af10eb744cb8afb5303",
+     "submission_after_sha256": "d62a00acd19984c768283e2aadf96975e8e38f84cb80e68710d10a7e9610f3ae",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
      "top1_changed": 0,
      "version": "L1-1.1.0",
      "with_library_neighbours": 21,
@@ -133,53 +129,10 @@
       "npx": "applied",
       "p5tail": "applied",
       "uniq": "applied"
-     },
-     "scorer": {
-      "ensemble": [
-       [
-        "public16",
-        0.25
-       ],
-       [
-        "refit",
-        0.5
-       ],
-       [
-        "k16a",
-        0.0625
-       ],
-       [
-        "k16b",
-        0.0625
-       ],
-       [
-        "k16c",
-        0.0625
-       ],
-       [
-        "k16d",
-        0.0625
-       ]
-      ]
-     },
-     "neural_shift": {
-      "molecules": 48,
-      "neural_top1_differs_from_source_average": 7,
-      "neural_order_differs_from_source_average": 48,
-      "private_ok_rows": 1200,
-      "public_ok_rows": 1200,
-      "rows": 1200
-     },
-     "vs_n1b_scorer_replay": {
-      "reference": true,
-      "molecules": 48,
-      "neural_top1_differs_from_n1b": 7,
-      "final_lists_differ_from_n1b": 48,
-      "final_rank1_differs_from_n1b": 20
      }
     },
     "overlay": {
-     "elapsed_s": 16.5,
+     "elapsed_s": 12.1,
      "hits": 10,
      "mass_rejected": 0,
      "molecules": 48,
@@ -189,11 +142,9 @@
     },
     "counts": {
      "nist_named_dropped": 117,
-     "ov3_inserted": 1,
-     "ov3_molecules": 1,
      "source_a": 198464,
-     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2own_mini/exp031-extlib-gnps-full/ext_meta.parquet",
-     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2own_mini/exp029-massbank/spectra.parquet",
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2m_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2m_mini/exp029-massbank/spectra.parquet",
      "total": 322624
     },
     "reranker": {}
@@ -230,7 +181,7 @@
      "files": 643
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2m2p_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2m2k3_v1/submission.csv"
    }
   },
   {
@@ -255,7 +206,7 @@
     "molecules": 2,
     "rdkit": "2025.03.6",
     "scores": 12,
-    "seconds": 18.24,
+    "seconds": 18.49,
     "status": "ok"
    }
   }

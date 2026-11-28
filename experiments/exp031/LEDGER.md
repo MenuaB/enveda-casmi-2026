@@ -81,6 +81,11 @@ noise, so the climbed build is never the only pick.
 | 11-27 | N2M3 | N2X with the Mirror at weight 3.0 | 58972029 | .501 | −.004 (= the Mirror at 4.0; dose arm, not kept) |
 | 11-27 | N2M2O | N2X with Mirror 2.0 + OV3 | 58972461 | **.509** | **+.004** (= N2M2: OV3 adds nothing and costs nothing, the third exact par; kept: the own build with two mechanisms) |
 | 11-27 | N2M2P | N2X with Mirror 2.0 + OV3 + our four scorer runs at .0625 each | 58972473 | .506 | +.001 (kept: the fullest own build above the base; the scorer runs cost .003 here) |
+| 11-28 | N2M15 | N2X with the Mirror at weight 1.5 | 59025022 | pending | |
+| 11-28 | N2M25 | N2X with the Mirror at weight 2.5 | 59025054 | pending | |
+| 11-28 | N2M2B | N2X with the Mirror at 2.0 added beside ICEBERG and the proxy GLACIER (EXP024's B2 arm) | 59025432 | pending | |
+| 11-28 | N2M4B | the same added-term branch at weight 4.0 | 59025448 | pending | |
+| 11-28 | N2M2K3 | N2X with Mirror 2.0 + the overlay's minimum matched peaks 4 → 3 | 59025719 | pending | |
 
 ## Notes
 
@@ -236,6 +241,7 @@ noise, so the climbed build is never the only pick.
   - The CPU replay does not run the Mirror stage (full path only), so the replay lists of every Mirror build are equal (N2M15 = N2M25 = N2M2B = N2M4B = N2M2 on the 48 molecules). The added-term branch is covered by `experiments/exp031/tests/test_n2m2b.py` on EXP027's synthetic molecules: where a Mirror molecule has ICEBERG and GLACIER evidence the result equals EXP024's B2 arm (18 of 200, all 18 lists differ from the replace branch), everywhere else it equals EXP027's result.
   - N2M2K3: the looser overlay match changes nothing on the 48 replay molecules (10 hits, 6 promotions, as N2M2), so it is a likely repeat of .509 and goes last; a port of the public virtual tier would take its slot if the user says yes in time.
   - **Scheduled:** `push_day.sh --not-before 2026-11-28T00:00:30Z n2m15 n2m25 n2m2b n2m4b n2m2k3` in the background of the agent session (quota refreshes at 00:00 UTC on 11-28).
+- 11-28 00:19 UTC, day 12 pushed and submitted (start 00:00:34, done 00:19:20 UTC): all five through the push and submit gates at version 1, all PENDING: N2M15 59025022, N2M25 59025054, N2M2B 59025432, N2M4B 59025448, N2M2K3 59025719. 5 of 5 slots used. Quota 1,372.1 of 21,600 s (new week; refresh 2026-12-05). No answer from the user on the virtual-tier port, so it is not started.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
