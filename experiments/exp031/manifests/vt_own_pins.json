@@ -36,5 +36,17 @@
    ]
   }
  },
- "priors": {}
+ "priors": {
+  "e1ab": {
+   "slug": "local-only/exp031-vt-lp-e1-on-own",
+   "file": "vt_lp_e1_on_own.npy",
+   "bytes": 95404912,
+   "sha256": "d57d48be63d1a05cf3852d76f983a72429d71f4184a60f338efa1fb26ed066cc",
+   "rows": 47702392,
+   "row_order": "v1",
+   "local": "vt_own/ab_public_prior/vt_lp_e1_on_own.npy",
+   "local_only": true,
+   "note": "the public vt_lp_e1 moved onto our row order by exact SMILES (CC-BY-NC-SA derivative; LOCAL replay only, never uploaded)"
+  }
+ }
 }
