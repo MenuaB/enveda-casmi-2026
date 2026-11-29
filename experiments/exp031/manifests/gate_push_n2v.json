@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-11-28T09:51:22+00:00",
- "created_epoch": 1795859482.1281111,
+ "all_ok": true,
+ "created_utc": "2026-11-29T00:01:07+00:00",
+ "created_epoch": 1795910467.9331396,
  "package": "n2v",
  "notebook_sha256": "1a2ecc0fbd89adca129dd26e0cc4b2ba7244edd57c5d9b056e5c8988005b508e",
  "code_commit": "f6e8394",
- "head": "f6e8394",
+ "head": "53aed2d",
  "slug": "menoobedrosian/exp031-n2v",
  "version": null,
  "checks": [
@@ -178,8 +178,8 @@
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {
