@@ -40,3 +40,16 @@ def test_own_scorers_replace_both_public_ones():
                                                              "exp031-scorer-x52a/config_used.json", "exp031-scorer-x52a/final_model.pt"]
     other = VT.cell_text(WRAP, {"lp": "own1"}).split(VT.MARK, 1)[1]
     assert cell.replace(sp["edit2"][1], sp["edit2"][0]) == other      # the scorer list is the one difference in the cell
+
+
+def test_rule_change_touches_the_rule_line_only():
+    base = VT.cell_text(WRAP, {"lp": "own1"}).split(VT.MARK, 1)[1]
+    for rule in ({"kmax": 1}, {"mode": "vnew"}, {"mode": "vnew", "strat": "restpos"}):
+        own = {"lp": "own1", "rule": rule}; sp = VT.spec(own); cell = VT.cell_text(WRAP, own).split(VT.MARK, 1)[1]
+        want = dict(VT.RULE_BASE); want.update(rule)
+        assert sp["edit3"] == (VT.RULE_OLD, "VT_RULE = %r" % want) and cell.count(sp["edit3"][1]) == 1 and cell.replace(sp["edit3"][1], VT.RULE_OLD) == base
+        assert sp["pins"] == VT.spec({"lp": "own1"})["pins"] and sp["datasets"] == VT.spec({"lp": "own1"})["datasets"]
+    with pytest.raises(AssertionError):
+        VT.spec({"lp": "own1", "rule": {"not_a_key": 1}})
+    with pytest.raises(AssertionError):
+        VT.spec({"lp": "own1", "rule": {"kmax": 10}})      # no change is not a variant

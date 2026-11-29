@@ -979,6 +979,21 @@ for _n, _mir in (("n2ws", False), ("n2wsm2", True)):
                             "tier on OUR build of the library, our own learned prior (version 1) at weight 0.25 and OUR scorers (k52a, x52a) in the tier's re-rank",
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
                     "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+# 11-29, for 11-30: the defining measurement of the library line and one merge arm, all on OUR library with OUR prior (public scorers in the tier, as N2W).
+#   N2WPA / N2WPB = the cell's own probe mode 'vnew': the list is the tier's top 25 structures that the pipeline's list does not hold, and every molecule outside
+#   the stratum counts as 'C'. The reading is the credit the library can add at most in that stratum: PA = the stratum the tier is applied on ('notrestpos'),
+#   PB = the other one ('restpos': no library match >= 0.825, ExtLib left the list alone, positive spectra), where the public rule keeps the tier out.
+#   N2WK1M2 = N2WM2 with at most one tier structure placed by score in front of pipeline answers (kmax 10 -> 1; the fill from rank 3 stays).
+for _n, _rule, _mir, _what in (("n2wpa", {"mode": "vnew"}, False, "PROBE (mode vnew on the tier's own stratum: the tier's structures alone; not a candidate for a pick)"),
+                               ("n2wpb", {"mode": "vnew", "strat": "restpos"}, False, "PROBE (mode vnew on the stratum the public rule leaves out; not a candidate for a pick)"),
+                               ("n2wk1m2", {"kmax": 1}, True, "merge rule kmax 10 -> 1")):
+    if _OWNP is None or "own1" not in _OWNP["priors"]:
+        continue
+    _own = {"lp": "own1", "rule": _rule}
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows)" + (" with the Mirror at weight 2.0 (N2M2, .509)" if _mir else "") + " and the virtual natural-product "
+                            "tier on OUR build of the library with our own learned prior (version 1) at weight 0.25; " + _what,
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
+                    "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1093,7 +1108,8 @@ def build(name: str) -> dict:
               "source_cell_sha256": VT.CELL_SHA, "datasets": list(sp["datasets"]), "pins": len(sp["pins"]),
               "licence_flag": "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if own is None else "own library (a derivative of the pool: non-commercial through the train structures)"}
         if own is not None:
-            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"]) + list(sp.get("edit2") or ()), "local_only": sp["local_only"], **({"scorers": sp["scorers"]} if sp.get("scorers") else {})})
+            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"]) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
+                       **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {})})
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"
