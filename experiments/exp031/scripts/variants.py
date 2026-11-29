@@ -994,6 +994,25 @@ for _n, _rule, _mir, _what in (("n2wpa", {"mode": "vnew"}, False, "PROBE (mode v
                             "tier on OUR build of the library with our own learned prior (version 1) at weight 0.25; " + _what,
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
                     "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+# N2WQ* (11-29, after the day's reading N2W .502 / N2WM2 .506 against .509 / .513 with the public prior): OUR prior, version 2 (vt_own_prior.py --version 2: the
+# PubChem flag left out, the product's Morgan fingerprint added; version 1 is close to a PubChem flag and nearly flat over the new structures). Same library, same
+# cell, public scorers in the tier as in N2W. N2WQ = plain, N2WQM2 = on the Mirror build (the candidate), N2WQ4 / N2WQ4M2 = weight 0.4 (version 2 spreads 0.63 as wide inside a mass window as the public
+# prior, median sd 2.21 against 3.48 over 400 windows, so 0.4 gives it the public prior's reach), N2WQSM2 = N2WQM2 with OUR scorers in the tier (every model and data
+# file of the library step ours),
+# N2WQPA / N2WQPB = the cell's probe mode 'vnew' as N2WPA / N2WPB (the tier's credit alone: the direct comparison of two priors).
+for _n, _own, _mir, _what in (("n2wq", {"lp": "own2"}, False, "at the cell's weight 0.25"), ("n2wqm2", {"lp": "own2"}, True, "at the cell's weight 0.25"),
+                              ("n2wq4", {"lp": "own2", "w": 0.4}, False, "at weight 0.4"), ("n2wq4m2", {"lp": "own2", "w": 0.4}, True, "at weight 0.4"),
+                              ("n2wqsm2", {"lp": "own2", "neural": _VT_SC}, True, "at the cell's weight 0.25, and OUR scorers (k52a, x52a) in the tier's re-rank"),
+                              ("n2wqpa", {"lp": "own2", "rule": {"mode": "vnew"}}, False,
+                               "at weight 0.25; PROBE (mode vnew on the tier's own stratum: the tier's structures alone; not a candidate for a pick)"),
+                              ("n2wqpb", {"lp": "own2", "rule": {"mode": "vnew", "strat": "restpos"}}, False,
+                               "at weight 0.25; PROBE (mode vnew on the stratum the public rule leaves out; not a candidate for a pick)")):
+    if _OWNP is None or "own2" not in _OWNP["priors"]:
+        continue
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows)" + (" with the Mirror at weight 2.0 (N2M2, .509)" if _mir else "") + " and the virtual natural-product "
+                            "tier on OUR build of the library with our own learned prior, version 2 (no PubChem flag, structure fingerprint), " + _what,
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
+                    "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "

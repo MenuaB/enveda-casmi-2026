@@ -1429,3 +1429,9 @@ Evidence strength: our five scores are measured (one submission each, about 130 
 - New public titles claim .511 for the virtual tier with one setting changed (`kmax1`: at most one tier structure per list instead of ten; `jiyuhao1213/casmi26-v167-kmax1`, `kozykappa/casmi26-from-0-501-to-0-511-npx-e180x-vt`, `alexchilton/casmi26-0-511-what-moved-the-board-77-arms`). Titles only: none downloaded, none run. +.006 over our base .505 and +.002 over our .509 builds: under the +.008 bar, and +.002 is half of one rank-2-to-1 move.
 - Titles with .515 to .550 in the name have 0 to 3 votes and no measurement behind them here; not followed.
 
+
+### 2026-11-29 15:00 UTC survey (EXP031 day 13, after the day's readings)
+
+- Board (public): rank 1 .562, rank 10 .536, rank 50 .518, rank 100 .515, rank 200 .511, rank 500 .511, rank 1,000 .509; 1,652 teams at .500 or more. Ours .513, rank 138 (N2VM2).
+- New notebook titles since the morning (titles only; not downloaded, not run; evidence: weak, a title is a claim): "CASMI26 public Rajrajak99 0.518 route validation" (gengsr, 6 votes), "CASMI26 public sovereign 0.520 route with CE fix" (gengsr, 1 vote), "Enveda CASMI26 Apex Sovereign 0520 CE Fix" and "… Congener 0522" (jtheyogi, 0 votes). Rank 50-100 moving from .517 / .513 to .518 / .515 in one day fits a public route near .518.
+- Not followed: the user's order of 11-28 caps public-library builds at the two already read (N2V .509, N2VM2 .513), and the rule since 11-17 is that a public claim counts only after a verbatim run and a refresh is a chore at +.008 over our base. The .518 title is +.005 over our best reading. Named to the user as a decision of theirs.

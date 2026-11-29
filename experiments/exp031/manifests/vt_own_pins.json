@@ -59,6 +59,18 @@
    "local_only": false,
    "receipt": "manifests/vt_own_lp1.json",
    "note": "our own learned prior, version 1 (vt_own_prior.py: LightGBM out-of-fold log-odds; nothing public enters it)"
+  },
+  "own2": {
+   "slug": "menoobedrosian/exp031-vt-own-lp2",
+   "file": "vt_lp_own2.npy",
+   "bytes": 95404912,
+   "sha256": "829b56cbdc45a0bf71f1a6301abb5f20de10085aeb6d89be8cc740e0fc7ccff5",
+   "rows": 47702392,
+   "row_order": "v1",
+   "local": "vt_own/lp2/vt_lp_own2.npy",
+   "local_only": false,
+   "receipt": "manifests/vt_own_lp2.json",
+   "note": "our own learned prior, version 2 (vt_own_prior.py --version 2: LightGBM out-of-fold log-odds, no PubChem flag, product fingerprint added; nothing public enters it)"
   }
  }
 }
