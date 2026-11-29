@@ -86,8 +86,11 @@ noise, so the climbed build is never the only pick.
 | 11-28 | N2M2B | N2X with the Mirror at 2.0 added beside ICEBERG and the proxy GLACIER (EXP024's B2 arm) | 59025432 | **.509** | **+.004** (= N2M2: the added-term branch at 2.0 reads the same; kept as a variant of N2M2) |
 | 11-28 | N2M4B | the same added-term branch at weight 4.0 | 59025448 | .505 | 0 (dose arm, not kept) |
 | 11-28 | N2M2K3 | N2X with Mirror 2.0 + the overlay's minimum matched peaks 4 → 3 | 59025719 | **.509** | **+.004** (= N2M2, as the replay said: the looser match changes nothing that scores; not kept as its own build) |
-| 11-29 | N2V | N2X + the public .509 chain's last cell (virtual natural-product tier, public library and prior) | 59075495 | pending | |
-| 11-29 | N2VM2 | the same tier on N2M2 (Mirror at weight 2.0) | 59075521 | pending | |
+| 11-29 | N2V | N2X + the public .509 chain's last cell (virtual natural-product tier, public library and prior) | 59075495 | **.509** | **+.004** (= the public notebook's own .509: the tier ports onto our chain at full size; kept as the reference for the own-library builds) |
+| 11-29 | N2VM2 | the same tier on N2M2 (Mirror at weight 2.0) | 59075521 | **.513** | **+.008** (the tier and the Mirror add up: +.004 each; best reading so far; public library and prior, so CC-BY-NC-SA assets without build code) |
+| 11-29 | N2W | N2X + the tier on OUR library with OUR prior at weight .25 (public scorers in the tier) | pending | pending | |
+| 11-29 | N2WM2 | the same on N2M2 (Mirror at weight 2.0): the own-library twin of N2VM2 | pending | pending | |
+| 11-29 | N2WSM2 | N2WM2 with OUR scorers (k52a, x52a) in the tier's re-rank | pending | pending | |
 
 ## Notes
 
@@ -287,6 +290,8 @@ noise, so the climbed build is never the only pick.
 - 11-29 00:35 UTC, **N2WS and N2WSM2 pass** (replays 406994 / 406996, proofs 406995 / 406997, push gate: every check ok). N2WS = N2W with OUR scorers in the tier's re-rank in place of the cell's two public ones, like for like: k52a (our run of the public long recipe on train.parquet) for `casmi26-scorer-v2-model` at 0.125, x52a (the same recipe on train.parquet plus the external reference spectra) for `casmi-scorer-x1full` at 0.375 (`vt_port.spec`'s `neural` option, commit 1c36cc5; the text of every earlier tier build is unchanged, `test_vt_port.py`). With it every model and data file the library step adds is ours; the step's code stays the public cell's. N2WSM2 = the same on the Mirror build.
   - Replay (48 molecules, against the list before the tier): the lists before the tier equal N2V's on 48 of 48 (mounting our scorers changes nothing upstream); the tier applied on 48 of 48 in 225 s; 26 lists changed, rank 1 changed on 2, 227 tier entries (124 shared with N2V), rank 1 equal to N2V on 47. Against N2W: rank 1 equal on 48 of 48, 25 final lists differ below rank 1. Licence: k52a = train.parquet only, x52a = train.parquet + external reference spectra; both non-commercial, no NIST.
   - Slot order for 11-29 after the two readings (rule above unchanged): N2W first; N2WS is the next own-library build after it (it replaces N2W5 / N2W0 in the order, since it is the more different build); the Mirror versions N2WM2 / N2WSM2 only if N2VM2 read above N2V.
+- 11-29 07:00 UTC, day 13 read (first two): **N2V .509, N2VM2 .513**. The tier gives +.004 under our chain (the public notebook's own gain) and stacks with the Mirror (.505 -> .509 with either, .513 with both). Totals: 62 readings; 8 above the base. N2VM2 is the best reading so far and reaches the stack band (>= .513); it rests on the public library and prior. Board at 07:00 UTC: rank 10 .536, rank 50 .518, rank 100 .514, rank 200 .511; ours .513, rank 135.
+  - By the rule above (N2V above the base, N2VM2 above N2V): the three other slots go to own-library builds. Sent: **N2W** (own library + own prior against N2V .509), **N2WM2** (the own-library twin of N2VM2 .513: the candidate for our best build) and **N2WSM2** (N2WM2 with our scorers: the fully own step on the best build; it takes the slot named for N2WS, because the Mirror stacks and the pair N2WM2 / N2WSM2 reads the scorer change on the build that matters). N2WS, N2W5, N2W0 wait for 11-30.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
