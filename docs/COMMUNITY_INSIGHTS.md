@@ -1422,3 +1422,10 @@ Evidence strength: our five scores are measured (one submission each, about 130 
 - **Licence of both: CC-BY-NC-SA-4.0 (non-commercial; flag for prize eligibility).**
 - The notebook mounts three more datasets our N2 build does not: `bgunshui/casmi26-scorer-v2-model`, `ishankarnick/casmi-scorer-x1full`, `sanpier/catalogue-experiment-saner`. Whether the .509 needs them or they belong to the .505 chain under other names is not checked (a cell-level diff against the pinned .505 notebook is the first step of a port).
 - Not ported: +.004 over our base is under the +.008 bar; the question whether to stack it under our Mirror build is with the user.
+
+### 2026-11-29 00:13 UTC survey (EXP031 day 13)
+
+- Board: 6,231 teams, 1,581 at or above .500; rank 10 .536, rank 50 .517, rank 100 .513, rank 200 .511, rank 500 .510, rank 1,000 .509. Ours .509, rank 644 (rank 358 a day earlier at the same score: the crowd on the public virtual-tier chain passed us).
+- New public titles claim .511 for the virtual tier with one setting changed (`kmax1`: at most one tier structure per list instead of ten; `jiyuhao1213/casmi26-v167-kmax1`, `kozykappa/casmi26-from-0-501-to-0-511-npx-e180x-vt`, `alexchilton/casmi26-0-511-what-moved-the-board-77-arms`). Titles only: none downloaded, none run. +.006 over our base .505 and +.002 over our .509 builds: under the +.008 bar, and +.002 is half of one rank-2-to-1 move.
+- Titles with .515 to .550 in the name have 0 to 3 votes and no measurement behind them here; not followed.
+

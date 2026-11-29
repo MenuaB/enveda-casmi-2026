@@ -967,6 +967,18 @@ for _n, _lp, _w, _mir, _what in (("n2w0", None, 0.25, False, "no prior (W_LP 0)"
                             "tier on OUR build of the library (47.7 M one-step derivatives of the candidate pool, build_vt_own.py), " + _what,
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
                     "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+# N2WS (11-29): N2W with OUR scorers in the tier's re-rank in place of the cell's two public ones, like for like: k52a (our run of the public long recipe on
+# train.parquet) for casmi26-scorer-v2-model at 0.125, x52a (the same recipe on train.parquet plus the external reference spectra) for casmi-scorer-x1full at 0.375.
+# With it every model and data file the library step adds is ours (the step's code stays the public cell's). N2WSM2 = the same on the Mirror build.
+_VT_SC = [["k52a", 0.125], ["x52a", 0.375]]
+for _n, _mir in (("n2ws", False), ("n2wsm2", True)):
+    if _OWNP is None or "own1" not in _OWNP["priors"] or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC):
+        continue
+    _own = {"lp": "own1", "neural": _VT_SC}
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows)" + (" with the Mirror at weight 2.0 (N2M2, .509)" if _mir else "") + " and the virtual natural-product "
+                            "tier on OUR build of the library, our own learned prior (version 1) at weight 0.25 and OUR scorers (k52a, x52a) in the tier's re-rank",
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
+                    "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1081,7 +1093,7 @@ def build(name: str) -> dict:
               "source_cell_sha256": VT.CELL_SHA, "datasets": list(sp["datasets"]), "pins": len(sp["pins"]),
               "licence_flag": "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if own is None else "own library (a derivative of the pool: non-commercial through the train structures)"}
         if own is not None:
-            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"]), "local_only": sp["local_only"]})
+            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"]) + list(sp.get("edit2") or ()), "local_only": sp["local_only"], **({"scorers": sp["scorers"]} if sp.get("scorers") else {})})
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"

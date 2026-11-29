@@ -107,20 +107,36 @@ OWN_FILE = Path(__file__).resolve().parents[1] / "manifests/vt_own_pins.json"   
 CFG_OLD = "'W_LP': 0.25, 'LP': 'vt_lp_e1.npy'}"                                  # the one place of the public cell an own build changes (which prior file)
 
 
+NEURAL_OLD = "'NEURAL': [['casmi26-scorer-v2-model/**/final_model.pt', 0.125], ['casmi-scorer-x1full/**/final_model.pt', 0.375]]"   # the cell's two re-rank scorers
+SCORER_PKG = D31 / "scorer/package"                                             # our own scorers (kit_refit.py): <run>/SOURCE.json + <run>/dataset/
+LIB_OWN_SC_OLD = "The two re-rank scorers are the public cell's."
+
+
 def own_pins() -> dict:
     return json.loads(OWN_FILE.read_text())
 
 
 def spec(own=None) -> dict:
     """own = None: the public cell on the public datasets (N2V). own = {'lp': KEY}: the same cell on OUR library; KEY names a prior of vt_own_pins.json
-    (a per-row file in OUR row order) or is None (no prior: W_LP 0); optional 'w': the prior's weight (default the cell's 0.25).
-    -> datasets, pins, local files, the cell's config edit."""
+    (a per-row file in OUR row order) or is None (no prior: W_LP 0); optional 'w': the prior's weight (default the cell's 0.25); optional
+    'neural': [[RUN, weight], ...] = our own scorers (scorer/package/RUN) in place of the cell's two public re-rank scorers.
+    -> datasets, pins, local files, the cell's config edit(s)."""
     if own is None:
         return {"datasets": list(DATASETS), "pins": dict(PINS), "local": {rel: LOCAL / rel for rel in PINS}, "edit": None, "library": "public casmi26-vt0", "prior": "public vt_lp_e1",
                 "local_only": False}
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
-    pins = {rel: tuple(v) for rel, v in PINS.items() if "scorer" in rel}
-    local = {rel: LOCAL / rel for rel in pins}
+    neural = own.get("neural"); edit2 = None; scorers = None
+    if neural is None:
+        pins = {rel: tuple(v) for rel, v in PINS.items() if "scorer" in rel}
+        local = {rel: LOCAL / rel for rel in pins}; sc_datasets = [d for d in DATASETS if "scorer" in d]
+    else:                                          # our own scorers: same kit architecture and file layout as the public two (final_model.pt + config_used.json)
+        pins, local, sc_datasets, pats = {}, {}, [], []
+        for run, wt in neural:
+            src = json.loads((SCORER_PKG / run / "SOURCE.json").read_text()); name = src["slug"].split("/")[1]
+            for f, key in (("final_model.pt", "final_model_sha256"), ("config_used.json", "config_used_sha256")):
+                q = SCORER_PKG / run / "dataset" / f; pins[name + "/" + f] = (q.stat().st_size, src[key]); local[name + "/" + f] = q
+            sc_datasets.append(src["slug"]); pats.append([name + "/**/final_model.pt", float(wt)])
+        edit2 = (NEURAL_OLD, "'NEURAL': %r" % pats); scorers = "ours: " + ", ".join("%s at %r" % (r, float(w_)) for r, w_ in neural)
     for f, (n, h) in t["files"].items():
         rel = t["slug"].split("/")[1] + "/" + f; pins[rel] = (n, h); local[rel] = D31 / t["local"] / f
     datasets = [t["slug"]]; local_only = False
@@ -132,7 +148,7 @@ def spec(own=None) -> dict:
         pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"]); local_only = bool(q.get("local_only"))
         w = float(own.get("w", 0.25))             # the prior's weight in the reader's score; the public cell's is 0.25 (set for the public prior's scale)
         edit = (CFG_OLD, "'W_LP': %r, 'LP': %r}" % (w, q["file"])); prior = q["note"] + ("" if w == 0.25 else " at weight %r (the public cell's weight is 0.25)" % w)
-    return {"datasets": datasets + [d for d in DATASETS if "scorer" in d], "pins": pins, "local": local, "edit": edit, "library": "own " + t["name"], "prior": prior,
+    return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
             "local_only": local_only, "tier_slug": t["slug"]}
 
 
@@ -143,9 +159,15 @@ def cell_text(wrap, own=None) -> str:
     if sp["edit"]:
         assert body.count(sp["edit"][0]) == 1 and "casmi26-vt0" not in "".join(sp["pins"]) and "vtlp" not in "".join(sp["pins"])
         body = body.replace(*sp["edit"])
-    head = HEAD % {"source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA, "pins": dict(sorted(sp["pins"].items())), "extra": "" if own is None else "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]),
-                   "edit": "" if not sp["edit"] else " except its config line's prior entry (%s -> %s)" % sp["edit"],
-                   "library": LIB_PUBLIC if own is None else LIB_OWN % (sp["tier_slug"], sp["prior"])}
+    e2 = sp.get("edit2")
+    if e2:                                         # our own scorers in the cell's NEURAL list; no public scorer file may stay pinned
+        assert body.count(e2[0]) == 1 and not any(k.startswith(("casmi-scorer", "casmi26-scorer")) for k in sp["pins"]) and LIB_OWN.count(LIB_OWN_SC_OLD) == 1
+        body = body.replace(*e2)
+    lib = LIB_PUBLIC if own is None else LIB_OWN % (sp["tier_slug"], sp["prior"])
+    head = HEAD % {"source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA, "pins": dict(sorted(sp["pins"].items())),
+                   "extra": "" if own is None else "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else ""),
+                   "edit": "" if not sp["edit"] else " except its config line's prior entry (%s -> %s)" % sp["edit"] + (" and scorer list (%s -> %s)" % e2 if e2 else ""),
+                   "library": lib if not e2 else lib.replace(LIB_OWN_SC_OLD, "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])}
     return wrap(head + body.rstrip("\n") + "\n" + TAIL)
 
 
