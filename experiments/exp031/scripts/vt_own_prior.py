@@ -22,6 +22,12 @@ positive, every other derivative (= every row of the tier) a negative, and a mod
 PubChem flag used here (vt_pc_own2.npy): identity (InChIKey block 1 of the SMILES) equal to the identity of ANY row of the pipeline's PubChem tier,
 with no mass condition. v1's vt_pc.npy compares only within 1e-4 Da and so misses net-charged rows; this file is the corrected flag (v1 is not changed).
 
+Version 2 (`--version 2`, written to vt_own/lp2 as vt_lp_own2.npy; version 1 is not changed by it): the same labels, folds, sampling and model,
+with two changes to the features: the PubChem flag is left out (no PubChem file is read at all), and the product's 512-bit Morgan fingerprint
+(radius 2, RDKit generator, no chirality) is added. Why: v1 is close to a PubChem flag (85 % of its top 1 % of rows are PubChem rows), so it lifts
+structures the pipeline's own PubChem channel already offers and is nearly flat over the new structures the tier exists for (hidden readings of
+2026-11-29: N2W .502 against .509 with the public prior). Version 2 has to order the new structures by what they look like.
+
 Inputs: vt_own/v1 and vt_own/v1_aux (our tier), the pool (pool_meta.parquet), the pipeline's transform table (through build_vt_own, staged copy),
 the PubChem tier (flag only). No test-set file, no spectrum, no NIST data.
 
@@ -32,7 +38,8 @@ Steps (CPU only, 8 workers; <work> = vt_own/lp1_work, deleted when done):
   --table                       positives table, PubChem flag, sibling counts                              -> <work>/pos_table.npz, route_extra.npz, lp1/vt_pc_own2.npy
   --fold K                      train without fold K, predict fold K                                       -> <work>/oof_K.npz
   --assemble                    lp1/vt_lp_own1.npy, lp1/MANIFEST.json (metrics inside)
-(I = 'env' reads SLURM_ARRAY_TASK_ID; `--stage1 env` runs the first three steps as one array of 5 + 12 + 12 tasks.)
+(I = 'env' reads SLURM_ARRAY_TASK_ID; `--stage1 env` runs the first three steps as one array of 5 + 12 + 12 tasks; version 2 has no --pc step:
+its array is 5 + 12 tasks, and --desc also writes <work>/fp_III.npy.)
 """
 from __future__ import annotations
 
@@ -52,6 +59,7 @@ import build_vt_own as B  # noqa: E402
 
 ROOT = B.ROOT
 V1, AUX, OUT, WORK = ROOT / "v1", ROOT / "v1_aux", ROOT / "lp1", ROOT / "lp1_work"
+VER, FP_BITS, FP_RADIUS = 1, 512, 2                           # use_version(2) switches the output folder and the feature set
 PC_DIR = B.D31 / "inputs/n2m_mini/casmi26-pubchem-popularity-prior/casmi26-pubchem-tier"
 SEED, FOLDS, NEG_RATE, INNER = 20261128, 5, 0.1, 10
 LGB = dict(objective="binary", learning_rate=0.08, num_leaves=127, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1,
@@ -62,6 +70,17 @@ DESC_U1 = ["n_heavy", "n_C", "n_N", "n_O", "n_S", "n_P", "n_halogen", "n_other_e
            "n_radical_atoms"]
 DESC_REST = ["n_H", "net_charge", "tpsa", "logp"]
 _W: dict = {}
+
+
+def use_version(v):
+    """1 = the prior with the PubChem flag (lp1); 2 = no PubChem flag, product fingerprint added (lp2)."""
+    global VER, OUT, WORK
+    assert v in (1, 2), v
+    VER, OUT, WORK = v, ROOT / f"lp{v}", ROOT / f"lp{v}_work"
+
+
+def lp_file():
+    return f"vt_lp_own{VER}.npy"
 
 
 # ------------------------------------------------------------------------------------------------ pure pieces (tests/test_vt_own_prior.py)
@@ -101,14 +120,18 @@ def log_loss(y, z):
     return float(np.mean(np.maximum(z, 0) - y * z + np.log1p(np.exp(-np.abs(z)))))
 
 
-def feature_names(tf_names):
-    return ([f"tf_{n}" for n in tf_names] + ["n_transforms", "npar", "n_parents", "first_transform", "first_match", "n_from_parent_transform", "n_from_parent",
+def feature_names(tf_names, ver=None):
+    ver = VER if ver is None else ver
+    base = ([f"tf_{n}" for n in tf_names] + ["n_transforms", "npar", "n_parents", "first_transform", "first_match", "n_from_parent_transform", "n_from_parent",
                                              "mass", "smiles_len"] + DESC_U1 + DESC_REST + ["frac_sp3_C", "parent_mass", "parent_heavy", "parent_source",
-                                                                                           "parent_np_likeness", "mass_step", "pubchem"])
+                                                                                           "parent_np_likeness", "mass_step"])
+    return base + (["pubchem"] if ver == 1 else [f"fp_{i}" for i in range(FP_BITS)])
 
 
-def features(D, P, idx):
-    """float32 feature matrix of rows idx of table D (tier or positives; same fields); P = pool columns (mass, n_heavy, src, np_likeness)."""
+def features(D, P, idx, ver=None):
+    """float32 feature matrix of rows idx of table D (tier or positives; same fields); P = pool columns (mass, n_heavy, src, np_likeness).
+    Version 1 ends with the PubChem flag D['pc']; version 2 has no such column and ends with the bits of D['fp'] (packed, FP_BITS / 8 bytes a row)."""
+    ver = VER if ver is None else ver
     first = np.asarray(D["first"][idx]).astype(np.uint64); par = (first >> np.uint64(B.P_SHIFT)).astype(np.int64)
     tf = np.asarray(D["tfmask"][idx]).astype(np.uint64); n = len(idx)
     bits = ((tf[:, None] >> np.arange(45, dtype=np.uint64)[None, :]) & np.uint64(1)).astype(np.float32)
@@ -117,7 +140,7 @@ def features(D, P, idx):
     cols = [bits, bits.sum(1), D["npar"][idx], D["nparents"][idx], (first >> np.uint64(B.T_SHIFT)) & np.uint64(0xFF), first & np.uint64(0xFFF),
             D["n_sib"][idx], D["n_par"][idx], mass, D["slen"][idx], u1, D["nH"][idx], D["q"][idx], np.asarray(D["f"][idx]).astype(np.float32),
             np.where(nC > 0, sp3 / np.maximum(nC, 1), 0.0), P["mass"][par], P["n_heavy"][par], P["src"][par], P["np_likeness"][par], mass - P["mass"][par],
-            D["pc"][idx]]
+            D["pc"][idx] if ver == 1 else np.unpackbits(np.asarray(D["fp"][idx]), axis=1)[:, :FP_BITS]]
     X = np.empty((n, sum(1 if np.ndim(c) == 1 else c.shape[1] for c in cols)), np.float32); k = 0
     for c in cols:
         c = np.asarray(c)
@@ -150,23 +173,30 @@ def describe(smiles):
          len(rings), sum(1 for r in rings if all(ar[i] for i in r)), max((len(r) for r in rings), default=0), sum(1 for c in ch if c), ndb, ntb, nco,
          sum(1 for x, h in zip(z, hs) if x == 8 and h), sum(1 for a, x in zip(atoms, z) if x == 6 and a.GetHybridization() == SP3),
          rd.CalcNumRotatableBonds(mol), rd.CalcNumHBD(mol), rd.CalcNumHBA(mol), sum(1 for a in atoms if a.GetNumRadicalElectrons())]
-    return [min(int(v), 255) for v in u], min(sum(hs), 65535), max(-127, min(127, sum(ch))), float(rd.CalcTPSA(mol)), float(_W["logp"](mol))
+    fp = np.packbits(_W["fpgen"].GetFingerprintAsNumPy(mol)) if _W.get("fpgen") is not None else None
+    return [min(int(v), 255) for v in u], min(sum(hs), 65535), max(-127, min(127, sum(ch))), float(rd.CalcTPSA(mol)), float(_W["logp"](mol)), fp
 
 
 def describe_many(smis):
     n = len(smis); u1 = np.zeros((n, len(DESC_U1)), np.uint8); nH = np.zeros(n, np.uint16); q = np.zeros(n, np.int8); f = np.zeros((n, 2), np.float16); bad = 0
+    fp = np.zeros((n, FP_BITS // 8), np.uint8) if _W.get("fpgen") is not None else None
     for i, s in enumerate(smis):
         d = describe(s)
         if d is None:
             bad += 1; continue
-        u1[i] = d[0]; nH[i] = d[1]; q[i] = d[2]; f[i] = d[3:]
-    return u1, nH, q, f, bad
+        u1[i] = d[0]; nH[i] = d[1]; q[i] = d[2]; f[i] = d[3:5]
+        if fp is not None:
+            fp[i] = d[5]
+    return u1, nH, q, f, bad, fp
 
 
 def _init(smarts=None):
     B._init(smarts, 64)
     from rdkit.Chem import Crippen, rdMolDescriptors
-    _W["rd"] = rdMolDescriptors; _W["logp"] = Crippen.MolLogP
+    _W["rd"] = rdMolDescriptors; _W["logp"] = Crippen.MolLogP; _W["fpgen"] = None
+    if VER == 2:
+        from rdkit.Chem import rdFingerprintGenerator
+        _W["fpgen"] = rdFingerprintGenerator.GetMorganGenerator(radius=FP_RADIUS, fpSize=FP_BITS)
 
 
 def _pool(smarts=None):
@@ -194,6 +224,8 @@ def desc(a):
             parts.append(r)
             if (j + 1) % 100 == 0 or j + 1 == len(tasks):
                 print(f"  {j + 1}/{len(tasks)} chunks, {time.time() - t0:.0f}s", flush=True)
+    if VER == 2:                                                # the fingerprints first: the .npz is the part's "done" mark
+        fo = WORK / f"fp_{i:03d}of{a.of:03d}.npy"; ft = fo.with_suffix(".tmp.npy"); np.save(ft, np.concatenate([p[5] for p in parts])); os.replace(ft, fo)
     tmp = out.with_suffix(".tmp.npz")
     np.savez_compressed(tmp, a0=a0, b0=b0, u1=np.concatenate([p[0] for p in parts]), nH=np.concatenate([p[1] for p in parts]), q=np.concatenate([p[2] for p in parts]),
                         f=np.concatenate([p[3] for p in parts]), bad=sum(p[4] for p in parts))
@@ -300,17 +332,23 @@ def table(a):
     assert sum(p[4] for p in parts) == 0
     tier = B.read_tier(V1); N = len(tier["mass"]); first = np.asarray(np.load(AUX / "vt_first.npy", mmap_mode="r"))
     allc = np.concatenate([first, code]); n_sib = group_counts(allc >> np.uint64(B.T_SHIFT)); n_par = group_counts(allc >> np.uint64(B.P_SHIFT)); del allc
+    clip = lambda x: np.minimum(x, 65535).astype(np.uint16)  # noqa: E731
+    np.savez(WORK / "route_extra.npz", n_sib=clip(n_sib[:N]), n_par=clip(n_par[:N]))
+    pos = dict(pool_row=pr, first=code, mass=mass, tfmask=g["tfmask"], npar=clip(g["npar"]), nparents=clip(g["nparents"]),
+               slen=np.array([len(s) for s in smi], np.uint32), u1=np.concatenate([p[0] for p in parts]), nH=np.concatenate([p[1] for p in parts]),
+               q=np.concatenate([p[2] for p in parts]), f=np.concatenate([p[3] for p in parts]), n_sib=clip(n_sib[N:]), n_par=clip(n_par[N:]))
+    if VER == 2:                                                # no PubChem file is read; the positives' fingerprints go into the table
+        np.savez(WORK / "pos_table.npz", fp=np.concatenate([p[5] for p in parts]), **pos)
+        info = dict(positives=n_pos, tier_rows=N, fingerprint_bits=FP_BITS, fingerprint_radius=FP_RADIUS)
+        (WORK / "table.json").write_text(json.dumps(info)); print(json.dumps(info), f"{time.time() - t0:.0f}s", flush=True)
+        return
     stats = [json.loads((WORK / f"pc_{i:03d}of{a.of:03d}.json").read_text()) for i in range(a.of)]; n_pc = len(np.load(Path(a.pc_dir) / "pc_mass.npy", mmap_mode="r"))
     assert sum(s["rows"] for s in stats) == n_pc, "PubChem parts incomplete"
     flag = np.zeros(N + n_pos, np.uint8)
     for i in range(a.of):
         flag[np.load(WORK / f"pc_{i:03d}of{a.of:03d}.npy")] = 1
     np.save(OUT / "vt_pc_own2.npy", flag[:N])
-    clip = lambda x: np.minimum(x, 65535).astype(np.uint16)  # noqa: E731
-    np.savez(WORK / "route_extra.npz", n_sib=clip(n_sib[:N]), n_par=clip(n_par[:N]))
-    np.savez(WORK / "pos_table.npz", pool_row=pr, first=code, mass=mass, tfmask=g["tfmask"], npar=clip(g["npar"]), nparents=clip(g["nparents"]),
-             slen=np.array([len(s) for s in smi], np.uint32), u1=np.concatenate([p[0] for p in parts]), nH=np.concatenate([p[1] for p in parts]),
-             q=np.concatenate([p[2] for p in parts]), f=np.concatenate([p[3] for p in parts]), n_sib=clip(n_sib[N:]), n_par=clip(n_par[N:]), pc=flag[N:])
+    np.savez(WORK / "pos_table.npz", pc=flag[N:], **pos)
     old = np.asarray(tier["pc"])
     info = dict(positives=n_pos, tier_rows=N, pubchem_rows=n_pc, pubchem_keyed=int(sum(s["keyed"] for s in stats)), tier_flagged=int(flag[:N].sum()),
                 positives_flagged=int(flag[N:].sum()), v1_flagged=int(old.sum()), flagged_here_not_v1=int(((flag[:N] == 1) & (old == 0)).sum()),
@@ -326,9 +364,13 @@ def load_tables(a):
     assert [int(x["a0"]) for x in d] == [N * i // a.of for i in range(a.of)] and int(d[-1]["b0"]) == N and sum(int(x["bad"]) for x in d) == 0
     ex = np.load(WORK / "route_extra.npz")
     T = dict(first=np.asarray(np.load(AUX / "vt_first.npy", mmap_mode="r")), tfmask=np.asarray(tier["tfmask"]), mass=np.asarray(tier["mass"]), npar=np.asarray(tier["npar"]),
-             nparents=np.asarray(np.load(AUX / "vt_nparents.npy", mmap_mode="r")), slen=(off[1:] - off[:-1]).astype(np.uint32), pc=np.load(OUT / "vt_pc_own2.npy"),
+             nparents=np.asarray(np.load(AUX / "vt_nparents.npy", mmap_mode="r")), slen=(off[1:] - off[:-1]).astype(np.uint32),
              u1=np.concatenate([x["u1"] for x in d]), nH=np.concatenate([x["nH"] for x in d]), q=np.concatenate([x["q"] for x in d]), f=np.concatenate([x["f"] for x in d]),
              n_sib=ex["n_sib"], n_par=ex["n_par"])
+    if VER == 1:
+        T["pc"] = np.load(OUT / "vt_pc_own2.npy")
+    else:
+        T["fp"] = np.concatenate([np.load(WORK / f"fp_{i:03d}of{a.of:03d}.npy") for i in range(a.of)]); assert T["fp"].shape[1] == FP_BITS // 8
     assert all(len(v) == N for v in T.values())
     p = np.load(WORK / "pos_table.npz"); POS = {k: p[k] for k in T}; POS["pool_row"] = p["pool_row"]
     m = pd.read_parquet(B.POOL_DIR / "pool_meta.parquet", columns=["mass", "n_heavy", "src", "np_likeness"])
@@ -384,7 +426,7 @@ def assemble(a):
         per_fold.append(dict(fold=k, tier_rows=int(len(o["z"])), positives=int(len(o["zp"])), auc=float(roc_auc_score(y, s)), log_loss=log_loss(y, s)))
     assert not np.isnan(z).any() and not np.isnan(zp).any(), "a row has no out-of-fold value"
     lp = z.astype(np.float16); assert np.isfinite(lp).all()
-    OUT.mkdir(parents=True, exist_ok=True); np.save(OUT / "vt_lp_own1.npy", lp)
+    OUT.mkdir(parents=True, exist_ok=True); np.save(OUT / lp_file(), lp)
     y = np.r_[np.zeros(N, np.int8), np.ones(n_pos, np.int8)]; s = np.r_[lp.astype(np.float32), zp]; z64 = lp.astype(np.float64); base = n_pos / (N + n_pos)
     top = np.argsort(-gain)
     metrics = dict(rows=N, positives=n_pos, base_rate=base, out_of_fold_auc=float(roc_auc_score(y, s)), out_of_fold_log_loss=log_loss(y, s),
@@ -398,10 +440,10 @@ def assemble(a):
     for f, m in v1m["files"].items():                           # the tier this prior belongs to, file by file
         assert (V1 / f).stat().st_size == m["bytes"], f
     man = dict(
-        name="EXP031 own learned prior for the own virtual natural-product tier, version 1", built_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        paths_relative_to="the vt_own data folder (v1 = the tier, v1_aux = its side files, lp1 = this prior)", rows=N,
-        meaning="vt_lp_own1.npy: float16, one value per row of v1 in v1's row order: out-of-fold log-odds (natural scale, true base rate) that the row is a reported structure",
-        files={f: dict(bytes=(OUT / f).stat().st_size, sha256=B.sha256(OUT / f)) for f in ("vt_lp_own1.npy", "vt_pc_own2.npy")},
+        name=f"EXP031 own learned prior for the own virtual natural-product tier, version {VER}", built_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        paths_relative_to=f"the vt_own data folder (v1 = the tier, v1_aux = its side files, lp{VER} = this prior)", rows=N,
+        meaning=lp_file() + ": float16, one value per row of v1 in v1's row order: out-of-fold log-odds (natural scale, true base rate) that the row is a reported structure",
+        files={f: dict(bytes=(OUT / f).stat().st_size, sha256=B.sha256(OUT / f)) for f in ((lp_file(), "vt_pc_own2.npy") if VER == 1 else (lp_file(),))},
         inputs=dict(
             tier_manifest=dict(path=rel(V1 / "MANIFEST.json"), sha256=B.sha256(V1 / "MANIFEST.json")),
             tier_files={rel(V1 / f): m["sha256"] for f, m in v1m["files"].items()},
@@ -411,21 +453,24 @@ def assemble(a):
                       licence=B.LICENCES["pool"]),
             transform_table=dict(path="casmi26-v3-models/code/casmi/derive.py (Kaggle dataset ahmedberatozer/casmi26-v3-models)", sha256=B.sha256(B.CODE_DIR / "casmi/derive.py"),
                                  licence=B.LICENCES["table"]),
-            pubchem_tier=dict(path="casmi26-pubchem-tier/pc_{mass,off,smiles}.npy (Kaggle dataset ahmedberatozer/casmi26-pubchem-tier)", rows=info["pubchem_rows"],
-                              sha256={f: B.sha256(Path(a.pc_dir) / f) for f in ("pc_mass.npy", "pc_off.npy", "pc_smiles.npy")},
-                              licence="card licence 'Other' (non-commercial, with attribution); a prepared subset of NCBI PubChem structures. Used for one 0/1 feature only.")),
+            **({} if VER == 2 else dict(pubchem_tier=dict(
+                path="casmi26-pubchem-tier/pc_{mass,off,smiles}.npy (Kaggle dataset ahmedberatozer/casmi26-pubchem-tier)", rows=info["pubchem_rows"],
+                sha256={f: B.sha256(Path(a.pc_dir) / f) for f in ("pc_mass.npy", "pc_off.npy", "pc_smiles.npy")},
+                licence="card licence 'Other' (non-commercial, with attribution); a prepared subset of NCBI PubChem structures. Used for one 0/1 feature only.")))),
         labels=dict(positive="a pool structure that some pool parent (mass 100-1100) gives in one step of the transform table (v1_aux/pool_hits.npz)", positives=n_pos,
                     negative="every row of the tier", negatives=N),
         features=names, categorical_features=["first_transform", "parent_source"],
-        pubchem_flag=dict(file="vt_pc_own2.npy", rule="1 = the row's identity (InChIKey block 1 of its SMILES) is the identity of a row of the PubChem tier; no mass condition",
-                          tier_rows_flagged=info["tier_flagged"], positives_flagged=info["positives_flagged"], v1_vt_pc_flagged=info["v1_flagged"],
-                          flagged_here_not_in_v1=info["flagged_here_not_v1"], flagged_in_v1_not_here=info["flagged_v1_not_here"]),
+        **(dict(pubchem_flag=dict(file="vt_pc_own2.npy", rule="1 = the row's identity (InChIKey block 1 of its SMILES) is the identity of a row of the PubChem tier; no mass condition",
+                                  tier_rows_flagged=info["tier_flagged"], positives_flagged=info["positives_flagged"], v1_vt_pc_flagged=info["v1_flagged"],
+                                  flagged_here_not_in_v1=info["flagged_here_not_v1"], flagged_in_v1_not_here=info["flagged_v1_not_here"])) if VER == 1 else
+           dict(fingerprint=dict(kind="Morgan, RDKit rdFingerprintGenerator.GetMorganGenerator, no chirality", radius=FP_RADIUS, bits=FP_BITS, of="the product SMILES of the row"),
+                pubchem_used=False, changes_from_version_1="the PubChem flag is left out; the product fingerprint is added; labels, folds, sampling and model unchanged")),
         parameters=dict(folds=FOLDS, fold_rule="fold of a row = fold of its first parent; parent folds = numpy default_rng(seed).permutation(pool rows) % 5", seed=SEED,
                         negative_share=NEG_RATE, negative_sample="numpy default_rng(seed + 1).random(rows) < 0.1",
                         early_stopping=f"one tenth of the training parents (default_rng(seed + 2).permutation % {INNER} == 0) held back; stop after {EARLY} rounds without gain, at most {MAX_ROUNDS}",
                         base_rate_correction="log-odds = model log-odds + ln(negative_share) = z + ln(0.1); nothing else is rescaled", lightgbm=LGB,
                         storage="float16 (rounding error below 0.01 for |log-odds| < 16)"),
-        metrics=metrics, licence=B.LICENCES["result"] + " The PubChem flag adds a PubChem-derived 0/1 feature.", test_set_used=False, nist_data_used=False,
+        metrics=metrics, licence=B.LICENCES["result"] + (" The PubChem flag adds a PubChem-derived 0/1 feature." if VER == 1 else ""), test_set_used=False, nist_data_used=False,
         public_tier_or_public_prior_used=False,
         code_commit="PLACEHOLDER: fill in when the scripts are committed",
         code_sha256={p.name: B.sha256(p) for p in (Path(__file__).resolve(), scripts / "build_vt_own.py", scripts / "vt_own_cpu_job.slurm")},
@@ -442,13 +487,15 @@ def main():
         ap.add_argument("--" + f, action="store_true")
     ap.add_argument("--fold"); ap.add_argument("--part", default="0"); ap.add_argument("--of", type=int, default=12); ap.add_argument("--of-pos", type=int, default=5)
     ap.add_argument("--chunk", type=int, default=5000); ap.add_argument("--pc-chunk", type=int, default=20000); ap.add_argument("--pc-dir", default=str(PC_DIR))
-    ap.add_argument("--max-rounds", type=int, default=0)
+    ap.add_argument("--max-rounds", type=int, default=0); ap.add_argument("--version", type=int, default=1, choices=(1, 2))
     ap.add_argument("--stage1", help="one Slurm array for the three independent passes: task 0..of_pos-1 = positives, then `of` descriptor parts, then `of` PubChem parts")
-    a = ap.parse_args()
+    a = ap.parse_args(); use_version(a.version)
     if a.stage1 is not None:
         i = _part(a, a.stage1)
         a.positives, a.desc, a.pc = i < a.of_pos, a.of_pos <= i < a.of_pos + a.of, i >= a.of_pos + a.of
         a.part = str(i if a.positives else i - a.of_pos if a.desc else i - a.of_pos - a.of); assert int(a.part) < (a.of_pos if a.positives else a.of)
+        assert not (a.pc and VER == 2), "version 2 reads no PubChem file: its stage-1 array is of_pos + of tasks"
+    assert not (a.pc and VER == 2), "version 2 has no --pc step"
     if a.positives:
         a.of = a.of_pos; positives(a)
     if a.desc:

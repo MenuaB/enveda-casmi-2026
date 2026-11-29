@@ -65,3 +65,16 @@ def test_feature_layout():
     assert np.isnan(col["parent_np_likeness"]).all()
     assert not any(c.startswith("pool_") or "label" in c for c in names)             # nothing of the product's own pool record is a feature
     assert L.group_counts(np.array([5, 7, 5, 5, 9])).tolist() == [3, 1, 3, 3, 1]
+
+
+def test_version_2_layout_has_fingerprint_and_no_pubchem():
+    tf = [f"t{i}" for i in range(45)]; n1, n2 = L.feature_names(tf, 1), L.feature_names(tf, 2); n = 4; rng = np.random.default_rng(2)
+    assert n1[-1] == "pubchem" and "pubchem" not in n2 and n2[:len(n1) - 1] == n1[:-1] and n2[len(n1) - 1:] == [f"fp_{i}" for i in range(L.FP_BITS)]
+    bits = rng.integers(0, 2, (n, L.FP_BITS)).astype(np.uint8)
+    D = dict(first=np.zeros(n, np.uint64), tfmask=np.ones(n, np.uint64), mass=np.arange(100.0, 104.0), npar=np.ones(n, np.uint16), nparents=np.ones(n, np.uint16),
+             slen=np.full(n, 20, np.uint32), u1=rng.integers(0, 50, (n, len(L.DESC_U1))).astype(np.uint8), nH=np.full(n, 12, np.uint16), q=np.zeros(n, np.int8),
+             f=np.ones((n, 2), np.float16), n_sib=np.full(n, 3, np.uint16), n_par=np.full(n, 9, np.uint16), fp=np.packbits(bits, axis=1))
+    P = dict(mass=np.arange(90.0, 100.0), n_heavy=np.arange(10, dtype=np.float32), src=np.ones(10, np.float32), np_likeness=np.zeros(10, np.float32))
+    X = L.features(D, P, np.array([2, 0, 3]), ver=2)                                     # the version-2 table has no 'pc' field at all
+    assert X.shape == (3, len(n2)) and X.dtype == np.float32 and np.array_equal(X[:, len(n1) - 1:], bits[[2, 0, 3]].astype(np.float32))
+    assert np.array_equal(X[:, :len(n1) - 1], L.features(dict(D, pc=np.zeros(n, np.uint8)), P, np.array([2, 0, 3]), ver=1)[:, :-1])
