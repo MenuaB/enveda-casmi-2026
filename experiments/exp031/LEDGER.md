@@ -88,9 +88,9 @@ noise, so the climbed build is never the only pick.
 | 11-28 | N2M2K3 | N2X with Mirror 2.0 + the overlay's minimum matched peaks 4 → 3 | 59025719 | **.509** | **+.004** (= N2M2, as the replay said: the looser match changes nothing that scores; not kept as its own build) |
 | 11-29 | N2V | N2X + the public .509 chain's last cell (virtual natural-product tier, public library and prior) | 59075495 | **.509** | **+.004** (= the public notebook's own .509: the tier ports onto our chain at full size; kept as the reference for the own-library builds) |
 | 11-29 | N2VM2 | the same tier on N2M2 (Mirror at weight 2.0) | 59075521 | **.513** | **+.008** (the tier and the Mirror add up: +.004 each; best reading so far; public library and prior, so CC-BY-NC-SA assets without build code) |
-| 11-29 | N2W | N2X + the tier on OUR library with OUR prior at weight .25 (public scorers in the tier) | pending | pending | |
-| 11-29 | N2WM2 | the same on N2M2 (Mirror at weight 2.0): the own-library twin of N2VM2 | pending | pending | |
-| 11-29 | N2WSM2 | N2WM2 with OUR scorers (k52a, x52a) in the tier's re-rank | pending | pending | |
+| 11-29 | N2W | N2X + the tier on OUR library with OUR prior at weight .25 (public scorers in the tier) | 59090436 | pending | |
+| 11-29 | N2WM2 | the same on N2M2 (Mirror at weight 2.0): the own-library twin of N2VM2 | 59090448 | pending | |
+| 11-29 | N2WSM2 | N2WM2 with OUR scorers (k52a, x52a) in the tier's re-rank | 59092738 | pending | |
 
 ## Notes
 
@@ -292,6 +292,7 @@ noise, so the climbed build is never the only pick.
   - Slot order for 11-29 after the two readings (rule above unchanged): N2W first; N2WS is the next own-library build after it (it replaces N2W5 / N2W0 in the order, since it is the more different build); the Mirror versions N2WM2 / N2WSM2 only if N2VM2 read above N2V.
 - 11-29 07:00 UTC, day 13 read (first two): **N2V .509, N2VM2 .513**. The tier gives +.004 under our chain (the public notebook's own gain) and stacks with the Mirror (.505 -> .509 with either, .513 with both). Totals: 62 readings; 8 above the base. N2VM2 is the best reading so far and reaches the stack band (>= .513); it rests on the public library and prior. Board at 07:00 UTC: rank 10 .536, rank 50 .518, rank 100 .514, rank 200 .511; ours .513, rank 135.
   - By the rule above (N2V above the base, N2VM2 above N2V): the three other slots go to own-library builds. Sent: **N2W** (own library + own prior against N2V .509), **N2WM2** (the own-library twin of N2VM2 .513: the candidate for our best build) and **N2WSM2** (N2WM2 with our scorers: the fully own step on the best build; it takes the slot named for N2WS, because the Mirror stacks and the pair N2WM2 / N2WSM2 reads the scorer change on the build that matters). N2WS, N2W5, N2W0 wait for 11-30.
+- 11-29 08:09 UTC, the three own-library builds are pushed and submitted, all through the push and submit gates at version 1, all PENDING: N2W 59090436 (07:07 UTC), N2WM2 59090448 (07:08 UTC), N2WSM2 59092738 (08:08 UTC; its commit run waited about an hour in Kaggle's queue). 5 of 5 slots used. Quota 2,715.6 of 21,600 s (refresh 2026-12-05). Scores expected about 14:30 - 15:30 UTC.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 

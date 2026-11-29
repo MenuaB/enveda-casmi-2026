@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-29T00:07:42+00:00",
- "created_epoch": 1795910862.0047112,
- "package": "n2vm2",
- "notebook_sha256": "40fcdb8b3d99d601280e4aded8e09734c51f8febe71410477546c351ec5aa2b9",
- "code_commit": "f6e8394",
- "head": "53aed2d",
- "slug": "menoobedrosian/exp031-n2vm2",
+ "created_utc": "2026-11-29T08:08:45+00:00",
+ "created_epoch": 1795939725.555406,
+ "package": "n2wsm2",
+ "notebook_sha256": "ed52038084042f8bf06bcb4185d1f62fb79fa64ff21ac4c453398dc3f038779d",
+ "code_commit": "8c1fb45",
+ "head": "1c7ecfc",
+ "slug": "menoobedrosian/exp031-n2wsm2",
  "version": 1,
  "checks": [
   {
@@ -19,7 +19,7 @@
    "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
    "ok": true,
    "detail": {
-    "bytes": 831248
+    "bytes": 832176
    }
   },
   {
@@ -102,7 +102,7 @@
      "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
      "changed_lists": 21,
      "edges": 0,
-     "elapsed_s": 327.9892576877028,
+     "elapsed_s": 167.44606616254896,
      "exception": "",
      "lambda_value": 0.35,
      "library": {
@@ -139,11 +139,11 @@
       "molecules": 48,
       "lists_changed": 26,
       "rank1_changed": 2,
-      "seconds": 223.4
+      "seconds": 225.3
      }
     },
     "overlay": {
-     "elapsed_s": 15.1,
+     "elapsed_s": 14.4,
      "hits": 10,
      "mass_rejected": 0,
      "molecules": 48,
@@ -154,15 +154,15 @@
     "counts": {
      "nist_named_dropped": 117,
      "source_a": 198464,
-     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2vm_mini/exp031-extlib-gnps-full/ext_meta.parquet",
-     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/n2vm_mini/exp029-massbank/spectra.parquet",
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wsm2_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wsm2_mini/exp029-massbank/spectra.parquet",
      "total": 322624
     },
     "reranker": {}
    }
   },
   {
-   "check": "submissions today (1) < 5",
+   "check": "submissions today (4) < 5",
    "ok": true,
    "detail": null
   },
@@ -192,7 +192,7 @@
      "files": 643
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2vm2_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2wsm2_v1/submission.csv"
    }
   },
   {
@@ -217,7 +217,7 @@
     "molecules": 2,
     "rdkit": "2025.03.6",
     "scores": 12,
-    "seconds": 19.48,
+    "seconds": 17.84,
     "status": "ok"
    }
   }
