@@ -91,6 +91,11 @@ noise, so the climbed build is never the only pick.
 | 11-29 | N2W | N2X + the tier on OUR library with OUR prior at weight .25 (public scorers in the tier) | 59090436 | .502 | −.003 (−.007 against N2V .509, its public-library twin: with our prior v1 the tier costs instead of gaining; dropped as a build, kept as the reference for the next prior) |
 | 11-29 | N2WM2 | the same on N2M2 (Mirror at weight 2.0): the own-library twin of N2VM2 | 59090448 | .506 | +.001 (−.007 against N2VM2 .513 and −.003 against N2M2 .509: the same loss as on the plain line; kept, not a pick candidate) |
 | 11-29 | N2WSM2 | N2WM2 with OUR scorers (k52a, x52a) in the tier's re-rank | 59092738 | .505 | .000 (−.001 against N2WM2: our two scorers do the public scorers' job in the tier; own, at par) |
+| 11-30 | N2WQM2 | N2M2 + the tier on OUR library with OUR prior v2 (no PubChem flag, structure fingerprint) at weight .25 | to push | | |
+| 11-30 | N2WQ4M2 | the same at weight .4 (the public prior's reach) | to push | | |
+| 11-30 | N2WQSM2 | N2WQM2 with OUR scorers (k52a, x52a) in the tier: every model and data file of the step ours | to push | | |
+| 11-30 | N2WQPA | PROBE on N2X: the tier's own top 25 (prior v2) on the stratum the tier is applied on | to push | | |
+| 11-30 | N2WQPB | PROBE on N2X: the same on the stratum the public rule skips | to push | | |
 
 ## Notes
 
@@ -315,6 +320,13 @@ noise, so the climbed build is never the only pick.
   - Spread inside a run: median sd 2.21 against the public 3.48 (0.63), so weight 0.4 gives it the public prior's reach at the cell's 0.25.
   - Builds defined (`variants.py`, all on our library, public scorers in the tier unless named): N2WQ / N2WQM2 (weight 0.25, plain / Mirror), N2WQ4 / N2WQ4M2 (weight 0.4), N2WQSM2 (N2WQM2 with our scorers: every model and data file of the step ours), N2WQPA / N2WQPB (the probes of 09:45 UTC on this prior). Replays and proofs queued 15:55 UTC: N2WQM2 407285 / 407286, N2WQ4M2 407287 / 407288, N2WQSM2 407289 / 407290, N2WQPA 407291 / 407292, N2WQPB 407293 / 407294.
   - **List for 11-30** (replaces the 14:50 plan: with version 2 this close to the public prior, a probe under version 1 and a build without any prior tell less than two weights and the fully own build): N2WQM2, N2WQ4M2, N2WQSM2, N2WQPA, N2WQPB. Each one that does not pass its checks is replaced from the ready list (N2W0, N2WPA, N2WPB, N2WK1M2, N2W5).
+- 11-29 16:40 UTC, **the five builds on prior version 2 pass** (replays 407285 / 407287 / 407289 / 407291 / 407293: the tier applied on 48 of 48 molecules; proofs 4/4; push gate: only the day's slot count open; the new prior dataset exists on Kaggle). Five replays shared one node and took 36-43 minutes; the gate's replay check (lists before the tier equal to the reference) holds for all five, so no stage was lost.
+  - Final lists on the 48 replay molecules (no labels), Mirror builds, against N2VM2 (public prior): N2WQM2 differs in the top 3 on 13 molecules and at rank 1 on 2; N2WM2 (prior v1) on 20 and 1. Of 25 answers, 23.6 are shared (v1: 22.6). Weight 0.4 against 0.25: top 3 differs on 4, rank 1 on none. Our scorers against the public ones on prior v2: top 3 differs on 15, rank 1 on none.
+  - Push scheduled for 11-30 00:00:30 UTC in this order: N2WQM2, N2WQ4M2, N2WQSM2, N2WQPA, N2WQPB. Quota before: 2,715.6 of 21,600 s.
+  - How to read them (base N2X .505; N2M2 .509; N2VM2 .513 = the public-library twin; N2WM2 .506 = prior v1):
+    - N2WQM2 / N2WQ4M2 at .512-.513: the own library step equals the public one, and the fully own chain is at our best reading. At .509: the tier neither helps nor costs on our prior. At .506 or less: the prior is not the whole difference.
+    - N2WQSM2 against N2WQM2: our scorers on the new prior (on v1: −.001).
+    - N2WQPA: the credit of the tier's own top 25 on the stratum it is applied on. Under .004: the merge already collects what the library reaches. Over .015: room for the rank-1 threshold, more weight or better scorers. N2WQPB over .008: answers exist in the stratum the public rule skips. Either near .5: the tier failed in the hidden run and the pipeline list was kept.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
