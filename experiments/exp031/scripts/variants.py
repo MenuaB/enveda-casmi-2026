@@ -1013,6 +1013,29 @@ for _n, _own, _mir, _what in (("n2wq", {"lp": "own2"}, False, "at the cell's wei
                             "tier on OUR build of the library with our own learned prior, version 2 (no PubChem flag, structure fingerprint), " + _what,
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
                     "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+# 12-01, after the 11-30 read (N2WQM2 .512 = the public twin's .513 less .001; probe N2WQPA .013 = what the library's own structures can add at most; the merge
+# collects .003-.004 of it). The merge rule puts a tier structure above a pipeline answer when its score beats the answer's by a margin (1.5 for rank 1, 1.0 below),
+# and the tier score holds weight x prior. Among the top rows of a mass window our prior v2 sits 2.9 log-odds under the public prior (400 windows, local arrays):
+# 0.7 in the score at weight 0.25. So with the public margins fewer of our structures pass (48 replay molecules: 1 at rank 1 and 3 at rank 2, public 2 and 5).
+#   n2wqc8m2  margins 0.8 / 0.3: the public margins moved by our prior's level
+#   n2wqc3m2  margins 0.3 / -0.2: looser by another 0.5 (the dose)
+#   n2wqk0m2  kmax 0: no tier structure above the pipeline's first two answers, only the block from rank 3 (what the margin rule adds or costs at all)
+#   n2wqp1    probe: the tier's FIRST new structure alone (score / .0077 = the number of public molecules whose answer is the tier's first new structure)
+#   n2wqspa   probe: N2WQPA with OUR scorers in the tier's re-rank (the ceiling under our ordering, against .013 under the public scorers')
+for _n, _own, _mir, _what in (
+        ("n2wqc8m2", {"lp": "own2", "rule": {"c1": 0.8, "c": 0.3}}, True, "at weight 0.25, with the merge margins 1.5 / 1.0 moved to 0.8 / 0.3 (our prior's level)"),
+        ("n2wqc3m2", {"lp": "own2", "rule": {"c1": 0.3, "c": -0.2}}, True, "at weight 0.25, with the merge margins 1.5 / 1.0 moved to 0.3 / -0.2"),
+        ("n2wqk0m2", {"lp": "own2", "rule": {"kmax": 0}}, True, "at weight 0.25, with no tier structure above the pipeline's first two answers (kmax 0: the block from rank 3 only)"),
+        ("n2wqp1", {"lp": "own2", "rule": {"mode": "vnew", "lo": 1, "hi": 1}}, False,
+         "at weight 0.25; PROBE (mode vnew, the tier's first new structure alone; not a candidate for a pick)"),
+        ("n2wqspa", {"lp": "own2", "neural": _VT_SC, "rule": {"mode": "vnew"}}, False,
+         "at weight 0.25, and OUR scorers (k52a, x52a) in the tier's re-rank; PROBE (mode vnew: the tier's structures alone; not a candidate for a pick)")):
+    if _OWNP is None or "own2" not in _OWNP["priors"] or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC):
+        continue
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows)" + (" with the Mirror at weight 2.0 (N2M2, .509)" if _mir else "") + " and the virtual natural-product "
+                            "tier on OUR build of the library with our own learned prior, version 2 (no PubChem flag, structure fingerprint), " + _what,
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
+                    "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
