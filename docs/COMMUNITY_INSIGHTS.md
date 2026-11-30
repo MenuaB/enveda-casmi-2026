@@ -1435,3 +1435,11 @@ Evidence strength: our five scores are measured (one submission each, about 130 
 - Board (public): rank 1 .562, rank 10 .536, rank 50 .518, rank 100 .515, rank 200 .511, rank 500 .511, rank 1,000 .509; 1,652 teams at .500 or more. Ours .513, rank 138 (N2VM2).
 - New notebook titles since the morning (titles only; not downloaded, not run; evidence: weak, a title is a claim): "CASMI26 public Rajrajak99 0.518 route validation" (gengsr, 6 votes), "CASMI26 public sovereign 0.520 route with CE fix" (gengsr, 1 vote), "Enveda CASMI26 Apex Sovereign 0520 CE Fix" and "… Congener 0522" (jtheyogi, 0 votes). Rank 50-100 moving from .517 / .513 to .518 / .515 in one day fits a public route near .518.
 - Not followed: the user's order of 11-28 caps public-library builds at the two already read (N2V .509, N2VM2 .513), and the rule since 11-17 is that a public claim counts only after a verbatim run and a refresh is a chore at +.008 over our base. The .518 title is +.005 over our best reading. Named to the user as a decision of theirs.
+
+
+### 2026-11-30 07:06 UTC survey (EXP031 day 14, after the day's readings)
+
+- Board (public): 6,329 teams, 1,721 at .500 or more; rank 1 .569, rank 10 .536, rank 20 .530, rank 50 .519, rank 100 .515, rank 200 .511, rank 500 .511, rank 1,000 .509. Ours .513, rank 146 (N2VM2; rank 138 fifteen hours earlier at the same score).
+- Notebook titles (titles only; not downloaded, not run; evidence: weak, a title is a claim): "CASMI26 public Rajrajak99 0.518 route validation" (gengsr, 9 votes, up from 6), "CASMI 2026 | SOTA 0.518+ Virtual Tier Consensus" (Rishabh Bafna, 8 votes, new), "CASMI26 public sovereign 0.520 route with CE fix" (gengsr, 1 vote), "Enveda CASMI26 Apex Sovereign Congener 0522" (0 votes), "casmi26 exp338 sovereign 0520 denovo vanguard" (3 votes), one title with .550 (0 votes).
+- Reading: the public chain has moved from .509-.513 to a claimed .518 with two notebooks at 8-9 votes. That is +.005 over our best reading (.513) and +.006 over our best own build (N2WQM2 .512): under the +.008 refresh bar, and the user's order of 11-28 caps public-library builds at the two already read. Not followed.
+- Our own reading of the same day, for the record: the virtual tier on our own library with our own prior v2 reads .512 (N2WQM2), against .513 for the public library and prior under the same chain (N2VM2).
