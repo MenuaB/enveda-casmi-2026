@@ -78,3 +78,14 @@ def test_version_2_layout_has_fingerprint_and_no_pubchem():
     X = L.features(D, P, np.array([2, 0, 3]), ver=2)                                     # the version-2 table has no 'pc' field at all
     assert X.shape == (3, len(n2)) and X.dtype == np.float32 and np.array_equal(X[:, len(n1) - 1:], bits[[2, 0, 3]].astype(np.float32))
     assert np.array_equal(X[:, :len(n1) - 1], L.features(dict(D, pc=np.zeros(n, np.uint8)), P, np.array([2, 0, 3]), ver=1)[:, :-1])
+
+
+def test_version_3_is_version_2_with_a_higher_round_cap():
+    tf = [f"t{i}" for i in range(45)]; before = (L.VER, L.OUT, L.WORK, L.MAX_ROUNDS)
+    try:
+        L.use_version(3)
+        assert L.MAX_ROUNDS == 6000 and L.OUT.name == "lp3" and L.WORK.name == "lp3_work" and L.lp_file() == "vt_lp_own3.npy"
+        assert L.feature_names(tf) == L.feature_names(tf, 2)                             # the same 599 columns: no PubChem flag, the fingerprint
+        L.use_version(2); assert L.MAX_ROUNDS == 1500 and L.lp_file() == "vt_lp_own2.npy"
+    finally:
+        L.VER, L.OUT, L.WORK, L.MAX_ROUNDS = before

@@ -27,6 +27,8 @@ with two changes to the features: the PubChem flag is left out (no PubChem file 
 (radius 2, RDKit generator, no chirality) is added. Why: v1 is close to a PubChem flag (85 % of its top 1 % of rows are PubChem rows), so it lifts
 structures the pipeline's own PubChem channel already offers and is nearly flat over the new structures the tier exists for (hidden readings of
 2026-11-29: N2W .502 against .509 with the public prior). Version 2 has to order the new structures by what they look like.
+Version 3 (`--version 3`, vt_own/lp3, vt_lp_own3.npy): version 2 with at most 6,000 boosting rounds instead of 1,500 (every fold of version 2
+stopped at its cap while the held-back log-loss was still falling). Nothing else differs.
 
 Inputs: vt_own/v1 and vt_own/v1_aux (our tier), the pool (pool_meta.parquet), the pipeline's transform table (through build_vt_own, staged copy),
 the PubChem tier (flag only). No test-set file, no spectrum, no NIST data.
@@ -65,6 +67,7 @@ SEED, FOLDS, NEG_RATE, INNER = 20261128, 5, 0.1, 10
 LGB = dict(objective="binary", learning_rate=0.08, num_leaves=127, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1,
            lambda_l2=1.0, max_bin=255, seed=SEED, deterministic=True, force_row_wise=True, num_threads=8, verbose=-1)
 MAX_ROUNDS, EARLY = 1500, 40
+ROUNDS_BY_VERSION = {1: 1500, 2: 1500, 3: 6000}                # every fold of version 2 stopped at its cap while still gaining
 DESC_U1 = ["n_heavy", "n_C", "n_N", "n_O", "n_S", "n_P", "n_halogen", "n_other_element", "n_aromatic_atoms", "n_ring_atoms", "n_rings", "n_aromatic_rings",
            "largest_ring", "n_charged_atoms", "n_double_bonds", "n_triple_bonds", "n_carbonyl", "n_OH", "n_sp3_C", "n_rotatable", "h_donors", "h_acceptors",
            "n_radical_atoms"]
@@ -73,10 +76,10 @@ _W: dict = {}
 
 
 def use_version(v):
-    """1 = the prior with the PubChem flag (lp1); 2 = no PubChem flag, product fingerprint added (lp2)."""
-    global VER, OUT, WORK
-    assert v in (1, 2), v
-    VER, OUT, WORK = v, ROOT / f"lp{v}", ROOT / f"lp{v}_work"
+    """1 = the prior with the PubChem flag (lp1); 2 = no PubChem flag, product fingerprint added (lp2); 3 = version 2 trained longer (lp3)."""
+    global VER, OUT, WORK, MAX_ROUNDS
+    assert v in (1, 2, 3), v
+    VER, OUT, WORK, MAX_ROUNDS = v, ROOT / f"lp{v}", ROOT / f"lp{v}_work", ROUNDS_BY_VERSION[v]
 
 
 def lp_file():
@@ -194,7 +197,7 @@ def _init(smarts=None):
     B._init(smarts, 64)
     from rdkit.Chem import Crippen, rdMolDescriptors
     _W["rd"] = rdMolDescriptors; _W["logp"] = Crippen.MolLogP; _W["fpgen"] = None
-    if VER == 2:
+    if VER >= 2:
         from rdkit.Chem import rdFingerprintGenerator
         _W["fpgen"] = rdFingerprintGenerator.GetMorganGenerator(radius=FP_RADIUS, fpSize=FP_BITS)
 
@@ -224,7 +227,7 @@ def desc(a):
             parts.append(r)
             if (j + 1) % 100 == 0 or j + 1 == len(tasks):
                 print(f"  {j + 1}/{len(tasks)} chunks, {time.time() - t0:.0f}s", flush=True)
-    if VER == 2:                                                # the fingerprints first: the .npz is the part's "done" mark
+    if VER >= 2:                                                # the fingerprints first: the .npz is the part's "done" mark
         fo = WORK / f"fp_{i:03d}of{a.of:03d}.npy"; ft = fo.with_suffix(".tmp.npy"); np.save(ft, np.concatenate([p[5] for p in parts])); os.replace(ft, fo)
     tmp = out.with_suffix(".tmp.npz")
     np.savez_compressed(tmp, a0=a0, b0=b0, u1=np.concatenate([p[0] for p in parts]), nH=np.concatenate([p[1] for p in parts]), q=np.concatenate([p[2] for p in parts]),
@@ -337,7 +340,7 @@ def table(a):
     pos = dict(pool_row=pr, first=code, mass=mass, tfmask=g["tfmask"], npar=clip(g["npar"]), nparents=clip(g["nparents"]),
                slen=np.array([len(s) for s in smi], np.uint32), u1=np.concatenate([p[0] for p in parts]), nH=np.concatenate([p[1] for p in parts]),
                q=np.concatenate([p[2] for p in parts]), f=np.concatenate([p[3] for p in parts]), n_sib=clip(n_sib[N:]), n_par=clip(n_par[N:]))
-    if VER == 2:                                                # no PubChem file is read; the positives' fingerprints go into the table
+    if VER >= 2:                                                # no PubChem file is read; the positives' fingerprints go into the table
         np.savez(WORK / "pos_table.npz", fp=np.concatenate([p[5] for p in parts]), **pos)
         info = dict(positives=n_pos, tier_rows=N, fingerprint_bits=FP_BITS, fingerprint_radius=FP_RADIUS)
         (WORK / "table.json").write_text(json.dumps(info)); print(json.dumps(info), f"{time.time() - t0:.0f}s", flush=True)
@@ -453,7 +456,7 @@ def assemble(a):
                       licence=B.LICENCES["pool"]),
             transform_table=dict(path="casmi26-v3-models/code/casmi/derive.py (Kaggle dataset ahmedberatozer/casmi26-v3-models)", sha256=B.sha256(B.CODE_DIR / "casmi/derive.py"),
                                  licence=B.LICENCES["table"]),
-            **({} if VER == 2 else dict(pubchem_tier=dict(
+            **({} if VER >= 2 else dict(pubchem_tier=dict(
                 path="casmi26-pubchem-tier/pc_{mass,off,smiles}.npy (Kaggle dataset ahmedberatozer/casmi26-pubchem-tier)", rows=info["pubchem_rows"],
                 sha256={f: B.sha256(Path(a.pc_dir) / f) for f in ("pc_mass.npy", "pc_off.npy", "pc_smiles.npy")},
                 licence="card licence 'Other' (non-commercial, with attribution); a prepared subset of NCBI PubChem structures. Used for one 0/1 feature only.")))),
@@ -464,7 +467,8 @@ def assemble(a):
                                   tier_rows_flagged=info["tier_flagged"], positives_flagged=info["positives_flagged"], v1_vt_pc_flagged=info["v1_flagged"],
                                   flagged_here_not_in_v1=info["flagged_here_not_v1"], flagged_in_v1_not_here=info["flagged_v1_not_here"])) if VER == 1 else
            dict(fingerprint=dict(kind="Morgan, RDKit rdFingerprintGenerator.GetMorganGenerator, no chirality", radius=FP_RADIUS, bits=FP_BITS, of="the product SMILES of the row"),
-                pubchem_used=False, changes_from_version_1="the PubChem flag is left out; the product fingerprint is added; labels, folds, sampling and model unchanged")),
+                pubchem_used=False, changes_from_version_1="the PubChem flag is left out; the product fingerprint is added; labels, folds, sampling and model unchanged"
+                + ("" if VER == 2 else f"; version 3 = version 2 with at most {MAX_ROUNDS} rounds instead of {ROUNDS_BY_VERSION[2]}"))),
         parameters=dict(folds=FOLDS, fold_rule="fold of a row = fold of its first parent; parent folds = numpy default_rng(seed).permutation(pool rows) % 5", seed=SEED,
                         negative_share=NEG_RATE, negative_sample="numpy default_rng(seed + 1).random(rows) < 0.1",
                         early_stopping=f"one tenth of the training parents (default_rng(seed + 2).permutation % {INNER} == 0) held back; stop after {EARLY} rounds without gain, at most {MAX_ROUNDS}",
@@ -487,15 +491,15 @@ def main():
         ap.add_argument("--" + f, action="store_true")
     ap.add_argument("--fold"); ap.add_argument("--part", default="0"); ap.add_argument("--of", type=int, default=12); ap.add_argument("--of-pos", type=int, default=5)
     ap.add_argument("--chunk", type=int, default=5000); ap.add_argument("--pc-chunk", type=int, default=20000); ap.add_argument("--pc-dir", default=str(PC_DIR))
-    ap.add_argument("--max-rounds", type=int, default=0); ap.add_argument("--version", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--max-rounds", type=int, default=0); ap.add_argument("--version", type=int, default=1, choices=(1, 2, 3))
     ap.add_argument("--stage1", help="one Slurm array for the three independent passes: task 0..of_pos-1 = positives, then `of` descriptor parts, then `of` PubChem parts")
     a = ap.parse_args(); use_version(a.version)
     if a.stage1 is not None:
         i = _part(a, a.stage1)
         a.positives, a.desc, a.pc = i < a.of_pos, a.of_pos <= i < a.of_pos + a.of, i >= a.of_pos + a.of
         a.part = str(i if a.positives else i - a.of_pos if a.desc else i - a.of_pos - a.of); assert int(a.part) < (a.of_pos if a.positives else a.of)
-        assert not (a.pc and VER == 2), "version 2 reads no PubChem file: its stage-1 array is of_pos + of tasks"
-    assert not (a.pc and VER == 2), "version 2 has no --pc step"
+        assert not (a.pc and VER >= 2), "versions 2 and 3 read no PubChem file: their stage-1 array is of_pos + of tasks"
+    assert not (a.pc and VER >= 2), "versions 2 and 3 have no --pc step"
     if a.positives:
         a.of = a.of_pos; positives(a)
     if a.desc:
