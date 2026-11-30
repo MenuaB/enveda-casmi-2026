@@ -91,11 +91,11 @@ noise, so the climbed build is never the only pick.
 | 11-29 | N2W | N2X + the tier on OUR library with OUR prior at weight .25 (public scorers in the tier) | 59090436 | .502 | −.003 (−.007 against N2V .509, its public-library twin: with our prior v1 the tier costs instead of gaining; dropped as a build, kept as the reference for the next prior) |
 | 11-29 | N2WM2 | the same on N2M2 (Mirror at weight 2.0): the own-library twin of N2VM2 | 59090448 | .506 | +.001 (−.007 against N2VM2 .513 and −.003 against N2M2 .509: the same loss as on the plain line; kept, not a pick candidate) |
 | 11-29 | N2WSM2 | N2WM2 with OUR scorers (k52a, x52a) in the tier's re-rank | 59092738 | .505 | .000 (−.001 against N2WM2: our two scorers do the public scorers' job in the tier; own, at par) |
-| 11-30 | N2WQM2 | N2M2 + the tier on OUR library with OUR prior v2 (no PubChem flag, structure fingerprint) at weight .25 | to push | | |
-| 11-30 | N2WQ4M2 | the same at weight .4 (the public prior's reach) | to push | | |
-| 11-30 | N2WQSM2 | N2WQM2 with OUR scorers (k52a, x52a) in the tier: every model and data file of the step ours | to push | | |
-| 11-30 | N2WQPA | PROBE on N2X: the tier's own top 25 (prior v2) on the stratum the tier is applied on | to push | | |
-| 11-30 | N2WQPB | PROBE on N2X: the same on the stratum the public rule skips | to push | | |
+| 11-30 | N2WQM2 | N2M2 + the tier on OUR library with OUR prior v2 (no PubChem flag, structure fingerprint) at weight .25 | 59129234 | pending | |
+| 11-30 | N2WQ4M2 | the same at weight .4 (the public prior's reach) | 59129265 | pending | |
+| 11-30 | N2WQSM2 | N2WQM2 with OUR scorers (k52a, x52a) in the tier: every model and data file of the step ours | 59129749 | pending | |
+| 11-30 | N2WQPA | PROBE on N2X: the tier's own top 25 (prior v2) on the stratum the tier is applied on | 59129769 | pending | |
+| 11-30 | N2WQPB | PROBE on N2X: the same on the stratum the public rule skips | 59130037 | pending | |
 
 ## Notes
 
@@ -327,6 +327,8 @@ noise, so the climbed build is never the only pick.
     - N2WQM2 / N2WQ4M2 at .512-.513: the own library step equals the public one, and the fully own chain is at our best reading. At .509: the tier neither helps nor costs on our prior. At .506 or less: the prior is not the whole difference.
     - N2WQSM2 against N2WQM2: our scorers on the new prior (on v1: −.001).
     - N2WQPA: the credit of the tier's own top 25 on the stratum it is applied on. Under .004: the merge already collects what the library reaches. Over .015: room for the rank-1 threshold, more weight or better scorers. N2WQPB over .008: answers exist in the stratum the public rule skips. Either near .5: the tier failed in the hidden run and the pipeline list was kept.
+
+**11-30 00:22 UTC: day 14 push.** The five prior-v2 builds went out at 00:00:38 UTC through the push and submit gates (N2WQM2 59129234, N2WQ4M2 59129265, N2WQSM2 59129749, N2WQPA 59129769, N2WQPB 59130037; code 913360f; all five slots of 11-30 used). GPU quota 4,056.5 of 21,600 s after the five fast commits (2,715.6 before; refresh 12-05). Scores are expected about 07:30 UTC.
 
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
