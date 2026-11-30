@@ -152,12 +152,13 @@ def spec(own=None) -> dict:
         pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"]); local_only = bool(q.get("local_only"))
         w = float(own.get("w", 0.25))             # the prior's weight in the reader's score; the public cell's is 0.25 (set for the public prior's scale)
         edit = (CFG_OLD, "'W_LP': %r, 'LP': %r}" % (w, q["file"])); prior = q["note"] + ("" if w == 0.25 else " at weight %r (the public cell's weight is 0.25)" % w)
-    edit3 = None
+    edit3 = rule = None
     if own.get("rule"):
         assert RULE_OLD == "VT_RULE = %r" % RULE_BASE and set(own["rule"]) <= set(RULE_BASE) | {"lo", "hi"} and own["rule"] != {}
-        r = dict(RULE_BASE); r.update(own["rule"]); assert r != RULE_BASE
+        rule = dict(sorted(own["rule"].items()))   # the cell text must not depend on the order the change was written in (the package record stores it sorted)
+        r = dict(RULE_BASE); r.update(rule); assert r != RULE_BASE
         edit3 = (RULE_OLD, "VT_RULE = %r" % r)
-    return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
+    return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
             "local_only": local_only, "tier_slug": t["slug"]}
 
 
@@ -178,7 +179,7 @@ def cell_text(wrap, own=None) -> str:
         body = body.replace(*e3)
     lib = LIB_PUBLIC if own is None else LIB_OWN % (sp["tier_slug"], sp["prior"])
     head = HEAD % {"source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA, "pins": dict(sorted(sp["pins"].items())),
-                   "extra": "" if own is None else "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (own["rule"],) if e3 else ""),
+                   "extra": "" if own is None else "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (sp["rule"],) if e3 else ""),
                    "edit": "" if not sp["edit"] else " except its config line's prior entry (%s -> %s)" % sp["edit"] + (" and scorer list (%s -> %s)" % e2 if e2 else "") + (" and merge rule (%s -> %s)" % e3 if e3 else ""),
                    "library": lib if not e2 else lib.replace(LIB_OWN_SC_OLD, "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])}
     return wrap(head + body.rstrip("\n") + "\n" + TAIL)

@@ -53,3 +53,15 @@ def test_rule_change_touches_the_rule_line_only():
         VT.spec({"lp": "own1", "rule": {"not_a_key": 1}})
     with pytest.raises(AssertionError):
         VT.spec({"lp": "own1", "rule": {"kmax": 10}})      # no change is not a variant
+
+
+def test_rule_change_text_does_not_depend_on_key_order():
+    import inspect
+    assert "def cell_text" in inspect.getsource(VT)
+    try:
+        a = VT.spec({"lp": "own2", "rule": {"c1": 0.8, "c": 0.3}}); b = VT.spec({"lp": "own2", "rule": {"c": 0.3, "c1": 0.8}})
+        p = VT.spec({"lp": "own2", "rule": {"mode": "vnew", "lo": 1, "hi": 1}}); q = VT.spec({"lp": "own2", "rule": {"hi": 1, "lo": 1, "mode": "vnew"}})
+    except (KeyError, FileNotFoundError):
+        import pytest; pytest.skip("own pins not on this machine")
+    assert a["edit3"] == b["edit3"] and repr(a["rule"]) == repr(b["rule"]) and p["edit3"] == q["edit3"] and repr(p["rule"]) == repr(q["rule"])
+    assert "'c': 0.3, 'c1': 0.8" in a["edit3"][1] and "'hi': 1, 'lo': 1" in p["edit3"][1]
