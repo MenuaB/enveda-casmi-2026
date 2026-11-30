@@ -65,3 +65,59 @@ def test_rule_change_text_does_not_depend_on_key_order():
         import pytest; pytest.skip("own pins not on this machine")
     assert a["edit3"] == b["edit3"] and repr(a["rule"]) == repr(b["rule"]) and p["edit3"] == q["edit3"] and repr(p["rule"]) == repr(q["rule"])
     assert "'c': 0.3, 'c1': 0.8" in a["edit3"][1] and "'hi': 1, 'lo': 1" in p["edit3"][1]
+
+
+# ---- cell 2: the .512 notebook's tier cell (kmax 1, third re-rank scorer, parent-spectrum evidence) ---------------------------------------------------------
+HAVE_C2 = VT.SRC2.is_file() and "pid1" in VT.own_pins().get("pids", {})
+
+
+def test_first_cell_text_is_unchanged_for_submitted_builds():
+    import variants as V
+    for name in ("n2vm2", "n2wqm2", "n2wqsm2"):      # public library; our library and prior; our scorers too
+        rec = VT.D31 / f"package/{name}/package_record.json"
+        if rec.is_file():
+            vt = json.loads(rec.read_text())["vtier"]
+            assert hashlib.sha256(VT.cell_text(V.A.wrap_cell, vt.get("own")).encode()).hexdigest() == vt["cell_sha256"], name
+
+
+@pytest.mark.skipif(not HAVE_C2, reason="the .512 notebook or our parent file is not on this machine")
+def test_second_cell_on_our_library_mounts_our_parent_file_and_keeps_the_evidence_config():
+    own = {"cell": 2, "lp": "own2", "pid": "pid1"}
+    sp = VT.spec(own); t = VT.cell_text(WRAP, own); body = VT.tier_text(2)
+    assert VT.cell_of(own) == 2 and not VT.is_public(own) and VT.CELL2_SHA in t and ".512 notebook" in t.split(VT.MARK)[0]
+    assert "'kmax': 1," in body and VT.CFG2_OLD in body and VT.NEURAL2_OLD in body and body != VT.tier_text(1)
+    assert sp["edit"] == (VT.CFG2_OLD, "'W_LP': 0.25, 'LP': 'vt_lp_own2.npy', 'PS': %r}" % (VT.PS_BASE,))
+    assert t.split(VT.MARK, 1)[1].rstrip("\n").startswith(body.replace(*sp["edit"]).split(VT.MARK, 1)[1].rstrip("\n"))
+    assert "exp031-vt-own-pid1/vt_pid.npy" in sp["pins"] and "menoobedrosian/exp031-vt-own-pid1" in sp["datasets"]
+    assert not any(x in " ".join(list(sp["pins"]) + sp["datasets"]) for x in VT.PUBLIC_TIER_NAMES)
+    assert VT.NEURAL2_OLD in t and sp["edit2"] is None                      # the cell's scorers: two public files and the pipeline's own v80 bundle
+
+
+@pytest.mark.skipif(not HAVE_C2, reason="the .512 notebook or our parent file is not on this machine")
+def test_second_cell_evidence_off_needs_no_parent_file():
+    own = {"cell": 2, "lp": "own2", "ps": None}
+    sp = VT.spec(own); t = VT.cell_text(WRAP, own)
+    assert sp["edit"][1] == "'W_LP': 0.25, 'LP': 'vt_lp_own2.npy'}" and "'PS'" not in t.split(VT.MARK, 1)[1].split("_VT_FILES")[0]
+    assert not any("pid" in k for k in sp["pins"]) and "evidence is off" in sp["parent"]
+
+
+@pytest.mark.skipif(not (HAVE_C2 and HAVE_SC), reason="the .512 notebook, our parent file or our scorers are not on this machine")
+def test_second_cell_with_our_scorers_drops_all_three_of_the_cell():
+    own = {"cell": 2, "lp": "own2", "pid": "pid1", "neural": SC}
+    sp = VT.spec(own); t = VT.cell_text(WRAP, own)
+    assert VT.NEURAL2_OLD not in t.split(VT.MARK, 1)[1] and "OURS_BUNDLE" not in t.split(VT.MARK, 1)[1].split("_VT_FILES")[0] and sp["edit2"][0] == VT.NEURAL2_OLD   # (the header names the old list)
+    assert not any(k.startswith(("casmi-scorer", "casmi26-scorer")) for k in sp["pins"]) and "The re-rank scorers are our own too" in t
+
+
+def test_first_cell_refuses_the_second_cell_options():
+    with pytest.raises(AssertionError):
+        VT.spec({"lp": "own2", "pid": "pid1"})
+    with pytest.raises(AssertionError):
+        VT.spec({"cell": 2, "public": True, "lp": "own2"})
+
+
+@pytest.mark.skipif(not HAVE_C2, reason="the .512 notebook is not on this machine")
+def test_second_cell_rule_change_starts_from_its_own_rule():
+    own = {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}}
+    sp = VT.spec(own)
+    assert sp["edit3"][0] == "VT_RULE = %r" % VT.RULE2_BASE and "'kmax': 1," in sp["edit3"][1] and "'c': 0.3, 'c1': 0.8," in sp["edit3"][1]

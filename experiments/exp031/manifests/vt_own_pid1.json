@@ -1,0 +1,28 @@
+{
+ "name": "EXP031 own virtual tier: parent pool pid per row (for the parent-spectrum evidence of the public .512 cell)",
+ "built_utc": "2026-11-30T12:09:14Z",
+ "rows": 47702392,
+ "row_order": "v1",
+ "dtype": "int32",
+ "definition": "pool pid of the first product's parent (vt_first >> 20 = pool row; order: parent row, transform, match); no row is without a parent",
+ "tier_files_sha256": {
+  "vt_mass.npy": "4f61f2e680a691b5c88d844b4aec37fef62dbaa1cabce028457be9c8e78de170",
+  "vt_smiles.npy": "eed0cd36b4ddcc1f087030f4ca924a2117cef774ffa4785126a1f0e5d373b76a"
+ },
+ "pool_sha256": "82b8c40315611289b9a4004b3af18d6d3402b3cd5baa4ee5723da07b7e2f6bb0",
+ "rows_with_one_parent": 47237741,
+ "rows_whose_parent_is_a_train_structure": 14127226,
+ "distinct_parents": 697109,
+ "licence": "A derivative of the pool, as the tier is: the non-commercial restriction of the competition train structures carries over. No NIST data, no test-set data.",
+ "test_set_used": false,
+ "nist_data_used": false,
+ "files": {
+  "vt_pid.npy": {
+   "bytes": 190809696,
+   "sha256": "2bb16dc1c79611ca75371e201c8bf3d2307b309d540c64ead8bf197f8399a938"
+  }
+ },
+ "seconds": 3.6,
+ "code_commit": "1c0c4e3",
+ "dataset": "menoobedrosian/exp031-vt-own-pid1 (private)"
+}

@@ -11,6 +11,14 @@ The cell finds its inputs by name under /kaggle/input: the pipeline's own assets
 mounted by slug (DATASETS). The header pins those datasets' files by size and sha256 and fails closed. Licence of casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0
 (non-commercial: flagged in the ledger); they ship without build code. The tier's own rule stands: in the scoring rerun any failure keeps the pipeline's list.
 The tail writes exp031_vt_receipt.json (applied or not, lists changed).
+
+Cell 2 (user order of 2026-11-30: use further public finds on the full stack, and keep our own version of each part): the same author's next notebook,
+ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence (pulled 2026-11-30). Its last cell is the same tier with three changes: VT_RULE kmax 10 -> 1, a third
+re-rank scorer (the pipeline's own v80 bundle, OURS_BUNDLE, at 0.15) and "parent-spectrum evidence" (cfg PS: every tier row has a parent pool structure, file
+vt_pid.npy of the new dataset casmi26-vtpid; the query's consensus spectrum against the parent's train spectra by modified cosine, added to the tier's score with
+weight 1.0 for the ORDER of the tier's candidates only). The diff of the embedded vt_core.py / vt_runner.py against cell 1 was read as text (untrusted/pub512_ps):
+it reads the pool tables, the competition's train.parquet and test.parquet; no network, no file outside the mounted inputs. An own build of cell 2 mounts OUR
+parent file (vt_own_pid.py: the same file name in our row order) and never the public one.
 """
 from __future__ import annotations
 
@@ -42,7 +50,7 @@ PINS = {
 }
 MARK = "# ===== VIRTUAL NATURAL-PRODUCT TIER (casmi26-vt0) ====="
 
-HEAD = """# EXP031 N2V: the last cell of the public .509 notebook (%(source)s, notebook sha256 %(nb)s, cell sha256 %(cell)s), verbatim below this header%(edit)s.
+HEAD = """# EXP031 N2V: the last cell of the public %(tag)s notebook (%(source)s, notebook sha256 %(nb)s, cell sha256 %(cell)s), verbatim below this header%(edit)s.
 %(library)s
 import os, glob as _vt_gl, hashlib as _vt_hl
 _vt_t0 = time.time()
@@ -84,14 +92,15 @@ SCORER_NEW = ("        _hits = [h for h in _hits if 'exp029-scorer-v80' in str(h
 SCORER_EDIT = (SCORER_MARK, SCORER_OLD, SCORER_NEW)
 
 
-def tier_text() -> str:
-    """The public notebook's last code cell (the tier), hash-checked."""
-    raw = SRC.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != SRC_SHA:
-        raise RuntimeError("pinned .509 notebook hash changed")
-    code = ["".join(c["source"]) if not isinstance(c["source"], str) else c["source"] for c in json.loads(raw)["cells"] if c["cell_type"] == "code"]
+def tier_text(cell: int = 1) -> str:
+    """The public notebook's last code cell (the tier), hash-checked. cell 1: the .509 notebook's; cell 2: the .512 notebook's (CELLS)."""
+    c = CELLS[cell]
+    raw = c["src"].read_bytes()
+    if hashlib.sha256(raw).hexdigest() != c["src_sha"]:
+        raise RuntimeError("pinned %s notebook hash changed" % c["tag"])
+    code = ["".join(c_["source"]) if not isinstance(c_["source"], str) else c_["source"] for c_ in json.loads(raw)["cells"] if c_["cell_type"] == "code"]
     t = code[-1]
-    if not t.startswith(MARK) or hashlib.sha256(t.encode()).hexdigest() != CELL_SHA:
+    if not t.startswith(MARK) or hashlib.sha256(t.encode()).hexdigest() != c["cell_sha"]:
         raise RuntimeError("the tier cell is not the pinned one")
     return t
 
@@ -114,20 +123,82 @@ RULE_OLD = "VT_RULE = {'mode': 'score', 'c': 1.0, 'c1': 1.5, 'pmin': 1, 'kmax': 
 RULE_BASE = {'mode': 'score', 'c': 1.0, 'c1': 1.5, 'pmin': 1, 'kmax': 10, 'strat': 'notrestpos', 'fill': [3, 8], 'cmp1': True}
 
 
+# ---- cell 2: the .512 notebook's tier cell (kmax 1, a third re-rank scorer = the pipeline's own v80 bundle, parent-spectrum evidence) -------------------------
+SRC2 = D31 / "untrusted/pub_1130/ishankarnick__casmi26-lb-0-512-parent-spectrum-evidence/casmi26-lb-0-512-parent-spectrum-evidence.ipynb"
+SRC2_SHA = "3d2bac049f8087705f44f307518954173e4e9498fdd81a59b73518878f6eed2b"
+CELL2_SHA = "f9adc25c470147c56e5c1e6a362e57f63f84762c91e8c6e24fb00672ba0314e2"
+SOURCE2 = "ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence"
+PID_DATASET = "ishankarnick/casmi26-vtpid"
+PID_REL = "casmi26-vtpid/vt_pid.npy"
+PID_PIN = None   # (bytes, sha256) of the public parent file as downloaded on 2026-11-30; None until it is pinned (a public cell-2 build then refuses)
+PS_BASE = {'w': 1.0, 'minm': 4, 'gate': False}
+NEURAL2_OLD = ("'NEURAL': [['casmi26-scorer-v2-model/**/final_model.pt', 0.125], ['casmi-scorer-x1full/**/final_model.pt', 0.375], "
+               "[os.path.join(str(globals().get('OURS_BUNDLE', '/missing_ours_bundle')), 'final_model.pt'), 0.15]]")
+CFG2_OLD = "'W_LP': 0.25, 'LP': 'vt_lp_e1.npy', 'PS': %r}" % (PS_BASE,)
+RULE2_BASE = {'mode': 'score', 'c': 1.0, 'c1': 1.5, 'pmin': 1, 'kmax': 1, 'strat': 'notrestpos', 'fill': [3, 8], 'cmp1': True}
+LIB2_PUBLIC = ("# Its extra inputs are five public datasets mounted by name; this header pins their files by size and sha256 and fails closed. The tier's three datasets\n"
+               "# (casmi26-vt0, casmi26-vtlp, casmi26-vtpid) are non-commercial (CC-BY-NC-SA-4.0) and ship without build code. The third re-rank scorer is the\n"
+               "# pipeline's own pinned v80 copy (OURS_BUNDLE).")
+LIB2_OWN = ("# The tier's LIBRARY here is our own build (build_vt_own.py: the one-step derivatives of the pipeline's candidate pool by the pipeline's transform table;\n"
+            "# 47,702,392 rows, the same row set as the public casmi26-vt0, receipt manifests/vt_own_v1.json), mounted as %s. Prior: %s.\n"
+            "# Parent of every row (the cell's parent-spectrum evidence): %s.\n"
+            "# The re-rank scorers are the public cell's (two public files and the pipeline's own pinned v80 copy). This header pins every file by size and sha256 and fails closed.")
+LIB2_OWN_SC_OLD = "The re-rank scorers are the public cell's (two public files and the pipeline's own pinned v80 copy)."
+CELLS = {
+    1: {"src": SRC, "src_sha": SRC_SHA, "cell_sha": CELL_SHA, "source": SOURCE, "tag": ".509", "datasets": DATASETS, "pins": PINS, "cfg_old": CFG_OLD,
+        "neural_old": NEURAL_OLD, "rule_base": RULE_BASE, "lib_public": LIB_PUBLIC, "lib_own": LIB_OWN, "sc_old": LIB_OWN_SC_OLD},
+    2: {"src": SRC2, "src_sha": SRC2_SHA, "cell_sha": CELL2_SHA, "source": SOURCE2, "tag": ".512", "datasets": DATASETS + [PID_DATASET],
+        "pins": None if PID_PIN is None else {**PINS, PID_REL: PID_PIN}, "cfg_old": CFG2_OLD, "neural_old": NEURAL2_OLD, "rule_base": RULE2_BASE,
+        "lib_public": LIB2_PUBLIC, "lib_own": LIB2_OWN, "sc_old": LIB2_OWN_SC_OLD},
+}
+LICENCE2_FLAG = "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0; casmi26-vtpid: the same author's parent file of vt0 (licence as on its card, read at the pin; treated as non-commercial)"
+PUBLIC_TIER_NAMES = ("casmi26-vt0", "casmi26-vtlp", "casmi26-vtpid")   # an own build mounts none of these
+
+
+def cell_of(own) -> int:
+    """Which public cell a build carries: 1 = the .509 notebook's (the default), 2 = the .512 notebook's (own['cell'] = 2)."""
+    return int((own or {}).get("cell", 1))
+
+
+def is_public(own) -> bool:
+    """True: the public library, prior (and parent file) are mounted (own is None, or {'cell': 2, 'public': True}). False: OUR library."""
+    return own is None or bool(own.get("public"))
+
+
 def own_pins() -> dict:
     return json.loads(OWN_FILE.read_text())
 
 
+def _rule_edit(own, c):
+    """own['rule'] -> (sorted rule change, (old line, new line)) or (None, None)"""
+    if not (own or {}).get("rule"):
+        return None, None
+    base = c["rule_base"]; old = "VT_RULE = %r" % base
+    assert set(own["rule"]) <= set(base) | {"lo", "hi"} and own["rule"] != {}
+    rule = dict(sorted(own["rule"].items()))       # the cell text must not depend on the order the change was written in (the package record stores it sorted)
+    r = dict(base); r.update(rule); assert r != base
+    return rule, (old, "VT_RULE = %r" % r)
+
+
 def spec(own=None) -> dict:
-    """own = None: the public cell on the public datasets (N2V). own = {'lp': KEY}: the same cell on OUR library; KEY names a prior of vt_own_pins.json
-    (a per-row file in OUR row order) or is None (no prior: W_LP 0); optional 'w': the prior's weight (default the cell's 0.25); optional
-    'neural': [[RUN, weight], ...] = our own scorers (scorer/package/RUN) in place of the cell's two public re-rank scorers.
-    Optional 'rule': {key: value} = changes to the cell's merge rule VT_RULE (its own keys only; e.g. {'kmax': 1}, or the cell's probe mode
-    {'mode': 'vnew'}: the list becomes the tier's own structures and every molecule outside the stratum counts as 'C').
+    """own = None: the public .509 cell on the public datasets (N2V). own = {'cell': 2, 'public': True}: the public .512 cell on the public datasets.
+    own = {'lp': KEY}: the cell on OUR library; KEY names a prior of vt_own_pins.json (a per-row file in OUR row order) or is None (no prior: W_LP 0);
+    optional 'w': the prior's weight (default the cell's 0.25); optional 'neural': [[RUN, weight], ...] = our own scorers (scorer/package/RUN) in place of
+    the cell's public re-rank scorers. Optional 'rule' (public or own): {key: value} = changes to the cell's merge rule VT_RULE (its own keys only; e.g.
+    {'kmax': 1}, or the cell's probe mode {'mode': 'vnew'}: the list becomes the tier's own structures and every molecule outside the stratum counts as 'C').
+    With 'cell': 2 on OUR library: 'pid': KEY names OUR parent file (vt_own_pins.json, 'pids'); optional 'ps': the evidence's config (default the cell's
+    {'w': 1.0, 'minm': 4, 'gate': False}) or None (evidence off, no parent file).
     -> datasets, pins, local files, the cell's config edit(s)."""
-    if own is None:
-        return {"datasets": list(DATASETS), "pins": dict(PINS), "local": {rel: LOCAL / rel for rel in PINS}, "edit": None, "library": "public casmi26-vt0", "prior": "public vt_lp_e1",
-                "local_only": False}
+    cell = cell_of(own); c = CELLS[cell]
+    rule, edit3 = _rule_edit(own, c)
+    if is_public(own):
+        assert c["pins"] is not None, "the public parent file of cell 2 is not pinned yet (PID_PIN)"
+        assert not (set(own or {}) - {"cell", "public", "rule"}), "a public build changes nothing but the merge rule"
+        sp = {"datasets": list(c["datasets"]), "pins": dict(c["pins"]), "local": {rel: LOCAL / rel for rel in c["pins"]}, "edit": None, "library": "public casmi26-vt0",
+              "prior": "public vt_lp_e1", "local_only": False}
+        if edit3:
+            sp.update({"edit3": edit3, "rule": rule})
+        return sp
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
     neural = own.get("neural"); edit2 = None; scorers = None
     if neural is None:
@@ -140,48 +211,61 @@ def spec(own=None) -> dict:
             for f, key in (("final_model.pt", "final_model_sha256"), ("config_used.json", "config_used_sha256")):
                 q = SCORER_PKG / run / "dataset" / f; pins[name + "/" + f] = (q.stat().st_size, src[key]); local[name + "/" + f] = q
             sc_datasets.append(src["slug"]); pats.append([name + "/**/final_model.pt", float(wt)])
-        edit2 = (NEURAL_OLD, "'NEURAL': %r" % pats); scorers = "ours: " + ", ".join("%s at %r" % (r, float(w_)) for r, w_ in neural)
+        edit2 = (c["neural_old"], "'NEURAL': %r" % pats); scorers = "ours: " + ", ".join("%s at %r" % (r, float(w_)) for r, w_ in neural)
     for f, (n, h) in t["files"].items():
         rel = t["slug"].split("/")[1] + "/" + f; pins[rel] = (n, h); local[rel] = D31 / t["local"] / f
     datasets = [t["slug"]]; local_only = False
+    tail, parent = "}", None                       # cell 2: the evidence's config follows the prior entry on the same line
+    if cell == 2:
+        ps = own.get("ps", PS_BASE)
+        if ps is not None:
+            q = o["pids"][own["pid"]]; rel = q["slug"].split("/")[1] + "/" + q["file"]
+            assert q["rows"] == t["rows"] and q["row_order"] == t["name"] and q["file"] == "vt_pid.npy", "the parent file must be a per-row vt_pid.npy in OUR row order"
+            assert set(ps) == set(PS_BASE), "the evidence's config keeps the cell's keys"
+            pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"])
+            tail = ", 'PS': %r}" % (dict(ps),); parent = q["note"] + ", mounted as " + q["slug"] + ("" if dict(ps) == PS_BASE else "; evidence config %r (the cell's: %r)" % (dict(ps), PS_BASE))
+        else:
+            parent = "none (the evidence is off)"
+    else:
+        assert "pid" not in own and "ps" not in own, "the .509 cell has no parent-spectrum evidence"
     if lp is None:
-        edit = (CFG_OLD, "'W_LP': 0}"); prior = "none (W_LP 0)"
+        edit = (c["cfg_old"], "'W_LP': 0" + tail); prior = "none (W_LP 0)"
     else:
         q = o["priors"][lp]; rel = q["slug"].split("/")[1] + "/" + q["file"]
         assert q["rows"] == t["rows"] and q["row_order"] == t["name"], "a prior must be a per-row file in OUR row order"
         pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"]); local_only = bool(q.get("local_only"))
         w = float(own.get("w", 0.25))             # the prior's weight in the reader's score; the public cell's is 0.25 (set for the public prior's scale)
-        edit = (CFG_OLD, "'W_LP': %r, 'LP': %r}" % (w, q["file"])); prior = q["note"] + ("" if w == 0.25 else " at weight %r (the public cell's weight is 0.25)" % w)
-    edit3 = rule = None
-    if own.get("rule"):
-        assert RULE_OLD == "VT_RULE = %r" % RULE_BASE and set(own["rule"]) <= set(RULE_BASE) | {"lo", "hi"} and own["rule"] != {}
-        rule = dict(sorted(own["rule"].items()))   # the cell text must not depend on the order the change was written in (the package record stores it sorted)
-        r = dict(RULE_BASE); r.update(rule); assert r != RULE_BASE
-        edit3 = (RULE_OLD, "VT_RULE = %r" % r)
+        edit = (c["cfg_old"], "'W_LP': %r, 'LP': %r" % (w, q["file"]) + tail); prior = q["note"] + ("" if w == 0.25 else " at weight %r (the public cell's weight is 0.25)" % w)
     return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
-            "local_only": local_only, "tier_slug": t["slug"]}
+            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {})}
 
 
 def cell_text(wrap, own=None) -> str:
     """The cell as it enters our notebook: header (asset pins), the tier cell (verbatim; an own build changes the prior entry of its config line), tail (receipt);
     `wrap` is build_a0.wrap_cell (the fast-path switch)."""
-    sp = spec(own); body = tier_text()
+    cell = cell_of(own); c = CELLS[cell]; pub = is_public(own)
+    sp = spec(own); body = tier_text(cell)
     if sp["edit"]:
-        assert body.count(sp["edit"][0]) == 1 and "casmi26-vt0" not in "".join(sp["pins"]) and "vtlp" not in "".join(sp["pins"])
+        assert body.count(sp["edit"][0]) == 1 and not any(x in "".join(sp["pins"]) for x in PUBLIC_TIER_NAMES) and "vtlp" not in "".join(sp["pins"])
         body = body.replace(*sp["edit"])
     e2 = sp.get("edit2")
     if e2:                                         # our own scorers in the cell's NEURAL list; no public scorer file may stay pinned
-        assert body.count(e2[0]) == 1 and not any(k.startswith(("casmi-scorer", "casmi26-scorer")) for k in sp["pins"]) and LIB_OWN.count(LIB_OWN_SC_OLD) == 1
+        assert body.count(e2[0]) == 1 and not any(k.startswith(("casmi-scorer", "casmi26-scorer")) for k in sp["pins"]) and c["lib_own"].count(c["sc_old"]) == 1
         body = body.replace(*e2)
     e3 = sp.get("edit3")
     if e3:                                         # a changed merge rule (one line of the cell)
         assert body.count(e3[0]) == 1
         body = body.replace(*e3)
-    lib = LIB_PUBLIC if own is None else LIB_OWN % (sp["tier_slug"], sp["prior"])
-    head = HEAD % {"source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA, "pins": dict(sorted(sp["pins"].items())),
-                   "extra": "" if own is None else "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (sp["rule"],) if e3 else ""),
-                   "edit": "" if not sp["edit"] else " except its config line's prior entry (%s -> %s)" % sp["edit"] + (" and scorer list (%s -> %s)" % e2 if e2 else "") + (" and merge rule (%s -> %s)" % e3 if e3 else ""),
-                   "library": lib if not e2 else lib.replace(LIB_OWN_SC_OLD, "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])}
+    if pub:
+        lib = c["lib_public"]; extra = "'rule_change': %r, " % (sp["rule"],) if e3 else ""
+        edit = " except its merge rule (%s -> %s)" % e3 if e3 else ""
+    else:
+        lib = c["lib_own"] % ((sp["tier_slug"], sp["prior"]) + ((sp["parent"],) if cell == 2 else ()))
+        extra = "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (sp["rule"],) if e3 else "")
+        edit = " except its config line's prior entry (%s -> %s)" % sp["edit"] + (" and scorer list (%s -> %s)" % e2 if e2 else "") + (" and merge rule (%s -> %s)" % e3 if e3 else "")
+        if e2:
+            lib = lib.replace(c["sc_old"], "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])
+    head = HEAD % {"tag": c["tag"], "source": c["source"], "nb": c["src_sha"], "cell": c["cell_sha"], "pins": dict(sorted(sp["pins"].items())), "extra": extra, "edit": edit, "library": lib}
     return wrap(head + body.rstrip("\n") + "\n" + TAIL)
 
 
@@ -192,4 +276,5 @@ def local_pins_ok(own=None) -> bool:
         p = sp["local"][rel]
         if not p.is_file() or p.stat().st_size != n:
             return False
-    return json.loads((Path(__file__).resolve().parents[1] / "manifests/vt_public_pins.json").read_text()).items() >= {k: list(v) for k, v in PINS.items()}.items()
+    want = CELLS[cell_of(own)]["pins"] if is_public(own) else PINS
+    return json.loads((Path(__file__).resolve().parents[1] / "manifests/vt_public_pins.json").read_text()).items() >= {k: list(v) for k, v in want.items()}.items()

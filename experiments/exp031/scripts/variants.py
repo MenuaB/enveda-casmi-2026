@@ -1036,6 +1036,27 @@ for _n, _own, _mir, _what in (
                             "tier on OUR build of the library with our own learned prior, version 2 (no PubChem flag, structure fingerprint), " + _what,
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], **({"mirror_lam": 2.0} if _mir else {}),
                     "extra_datasets": ([MIRROR_SLUG] if _mir else []) + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+# N2*E* (12-01; user order of 11-30: "see if you can use any more public finds to improve our full stack. keep working on each part separatly also"; picks:
+# "one of our own full stack and one frankstein of anything good we find"). The public frontier's one measured step past the .509 tier is the same author's
+# .512 notebook (ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence): its last cell = the tier with kmax 1, a third re-rank scorer (the pipeline's v80
+# bundle at 0.15) and parent-spectrum evidence (vt_port.py, cell 2). On our Mirror build:
+#   n2vem2    FRANK track: the .512 cell verbatim on the public library, prior and parent file (N2VM2 .513 is the same build with the .509 cell)
+#   n2wqem2   OWN track: the .512 cell on OUR library, OUR prior v2 and OUR parent file (vt_own_pid.py); the cell's scorers (N2WQM2 .512 with the .509 cell)
+#   n2wqesm2  OWN track: the same with OUR two scorers in the tier's re-rank and no third one: every model and data file of the step ours (N2WQSM2 .508)
+for _n, _own, _what in (
+        ("n2vem2", {"cell": 2, "public": True}, "the public .512 chain's last cell, verbatim: the virtual natural-product tier with one score insert per molecule (kmax 1), "
+         "a third re-rank scorer (the pipeline's v80 copy) and parent-spectrum evidence (public datasets casmi26-vt0 / casmi26-vtlp / casmi26-vtpid, non-commercial)"),
+        ("n2wqem2", {"cell": 2, "lp": "own2", "pid": "pid1"}, "the public .512 chain's tier cell (kmax 1, third re-rank scorer, parent-spectrum evidence) on OUR build of the "
+         "library with our own learned prior, version 2, and our own parent file"),
+        ("n2wqesm2", {"cell": 2, "lp": "own2", "pid": "pid1", "neural": _VT_SC}, "the public .512 chain's tier cell (kmax 1, parent-spectrum evidence) on OUR build of the "
+         "library with our own learned prior, version 2, our own parent file and OUR scorers (k52a, x52a) in the tier's re-rank: every model and data file of the step ours")):
+    if _OWNP is None or "own2" not in _OWNP["priors"] or "pid1" not in _OWNP.get("pids", {}) or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC):
+        continue
+    if VT.is_public(_own) and VT.CELLS[2]["pins"] is None:
+        continue
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and " + _what,
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0,
+                    "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1146,12 +1167,15 @@ def build(name: str) -> dict:
         cells.insert(j, A.code_cell(vt_text))
         n2["inserted_cells"] = n2["inserted_cells"][:-1] + [j + 1]
         n2["replaced_cells"] = {k: i + (i >= j) for k, i in n2["replaced_cells"].items()}
-        vt = {"cell_index": j, "cell_sha256": hashlib.sha256(vt_text.encode()).hexdigest(), "source": VT.SOURCE, "source_notebook_sha256": VT.SRC_SHA,
-              "source_cell_sha256": VT.CELL_SHA, "datasets": list(sp["datasets"]), "pins": len(sp["pins"]),
-              "licence_flag": "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if own is None else "own library (a derivative of the pool: non-commercial through the train structures)"}
+        vc = VT.CELLS[VT.cell_of(own)]      # which public cell: 1 = the .509 notebook's, 2 = the .512 notebook's (own['cell'])
+        vt = {"cell_index": j, "cell_sha256": hashlib.sha256(vt_text.encode()).hexdigest(), "source": vc["source"], "source_notebook_sha256": vc["src_sha"],
+              "source_cell_sha256": vc["cell_sha"], "datasets": list(sp["datasets"]), "pins": len(sp["pins"]),
+              "licence_flag": ("casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if VT.cell_of(own) == 1 else VT.LICENCE2_FLAG) if VT.is_public(own)
+              else "own library (a derivative of the pool: non-commercial through the train structures)"}
         if own is not None:
-            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"]) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
-                       **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {})})
+            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
+                       **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {}),
+                       **({"parent": sp["parent"]} if sp.get("parent") else {})})
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"

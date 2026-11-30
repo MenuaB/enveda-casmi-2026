@@ -113,13 +113,13 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
         return None, True
     import vt_port as VT
     j = vt["cell_index"]
-    own = vt.get("own")          # None: the public library; {'lp': KEY}: our own library and prior (vt_own_pins.json)
-    sp = VT.spec(own)
+    own = vt.get("own")          # None: the public library; {'lp': KEY}: our own library and prior (vt_own_pins.json); 'cell': 2 = the .512 notebook's cell
+    sp = VT.spec(own); vc = VT.CELLS[VT.cell_of(own)]
     want = VT.cell_text(N2.A.wrap_cell, own)
     ok = (j in ins and j + 1 == max(ins) and src(cells[j]) == want and want.startswith(FLAG_LINE) and hashlib.sha256(want.encode()).hexdigest() == vt["cell_sha256"]
-          and "EXP031 N2 (D11)" in src(cells[j + 1]) and VT.SRC_SHA == vt["source_notebook_sha256"] and VT.CELL_SHA == vt["source_cell_sha256"] and VT.local_pins_ok(own)
+          and "EXP031 N2 (D11)" in src(cells[j + 1]) and vc["src_sha"] == vt["source_notebook_sha256"] and vc["cell_sha"] == vt["source_cell_sha256"] and vc["source"] == vt["source"] and VT.local_pins_ok(own)
           and all(d in rec["dataset_sources"] for d in sp["datasets"]) and sp["datasets"] == vt["datasets"] and len(sp["pins"]) == vt["pins"]
-          and (own is None or not any(x in d for d in rec["dataset_sources"] for x in ("casmi26-vt0", "casmi26-vtlp")))   # an own build never mounts the public library or its prior
+          and (VT.is_public(own) or not any(x in d for d in rec["dataset_sources"] for x in VT.PUBLIC_TIER_NAMES))   # an own build never mounts the public library, its prior or its parent file
           and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok
 
@@ -272,6 +272,17 @@ def main() -> None:
         stage_ok = (stage_ok and vr.get("applied") is True and vr.get("same_ids") is True and vr.get("molecules") == 48 and len(vr.get("assets") or {}) == rec["vtier"]["pins"]
                     and vr.get("cell_sha256") == rec["vtier"]["source_cell_sha256"])
         net = {**net, "vtier": {k: vr.get(k) for k in ("status", "molecules", "lists_changed", "rank1_changed", "seconds")}}
+        import vt_port as VT2
+        vown = rec["vtier"].get("own")
+        if VT2.cell_of(vown) == 2 and (VT2.is_public(vown) or vown.get("ps", VT2.PS_BASE) is not None):
+            # the .512 cell's parent-spectrum evidence falls back to the plain tier on an error in the scoring rerun: on the replay it must have run and given evidence,
+            # and the third re-rank scorer (the pipeline's v80 bundle) must have been found unless the build names its own scorers
+            lg = (rp / "replay.log").read_text(errors="replace") if (rp / "replay.log").is_file() else ""
+            m = re.search(r"parent-spectrum evidence non-zero for (\d+)/(\d+) molecules", lg)
+            ps = {"failed": "PARENT SPECTRA FAILED" in lg, "nonzero": int(m.group(1)) if m else None, "of": int(m.group(2)) if m else None,
+                  "third_scorer_missing": "missing_ours_bundle" in lg}
+            stage_ok = stage_ok and not ps["failed"] and (ps["nonzero"] or 0) >= 1 and not ps["third_scorer_missing"]
+            net["vtier"]["parent_spectra"] = ps
     if rec.get("no_nist"):   # the NIST-named library rows were dropped on the replay: the count itself and the smaller Source A
         stage_ok = (stage_ok and (ov.get("counts") or {}).get("nist_named_dropped") == rec["overlay_expected"]["nist_named_dropped"] > 0
                     and (ov.get("counts") or {}).get("source_a") == rec["overlay_expected"]["source_a"])

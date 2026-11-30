@@ -84,5 +84,18 @@
    "receipt": "manifests/vt_own_lp3.json",
    "note": "our own learned prior, version 3 (vt_own_prior.py --version 3: version 2 trained to early stopping, 3,093-3,801 rounds; nothing public enters it). A spare: version 2 with more spread."
   }
+ },
+ "pids": {
+  "pid1": {
+   "slug": "menoobedrosian/exp031-vt-own-pid1",
+   "file": "vt_pid.npy",
+   "bytes": 190809696,
+   "sha256": "2bb16dc1c79611ca75371e201c8bf3d2307b309d540c64ead8bf197f8399a938",
+   "rows": 47702392,
+   "row_order": "v1",
+   "local": "vt_own/pid1/vt_pid.npy",
+   "receipt": "manifests/vt_own_pid1.json",
+   "note": "our own parent file (vt_own_pid.py: the pool pid of the first product's parent of every row of our tier; nothing public enters it but the pool's row ids)"
+  }
  }
 }
