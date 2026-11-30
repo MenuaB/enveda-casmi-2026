@@ -1043,13 +1043,17 @@ for _n, _own, _mir, _what in (
 #   n2vem2    FRANK track: the .512 cell verbatim on the public library, prior and parent file (N2VM2 .513 is the same build with the .509 cell)
 #   n2wqem2   OWN track: the .512 cell on OUR library, OUR prior v2 and OUR parent file (vt_own_pid.py); the cell's scorers (N2WQM2 .512 with the .509 cell)
 #   n2wqesm2  OWN track: the same with OUR two scorers in the tier's re-rank and no third one: every model and data file of the step ours (N2WQSM2 .508)
+#   n2wqec8m2 OWN track: n2wqem2 with the merge margins at our prior's level (0.8 / 0.3; N2WQC8M2 is the same change on the .509 cell)
 for _n, _own, _what in (
         ("n2vem2", {"cell": 2, "public": True}, "the public .512 chain's last cell, verbatim: the virtual natural-product tier with one score insert per molecule (kmax 1), "
          "a third re-rank scorer (the pipeline's v80 copy) and parent-spectrum evidence (public datasets casmi26-vt0 / casmi26-vtlp / casmi26-vtpid, non-commercial)"),
         ("n2wqem2", {"cell": 2, "lp": "own2", "pid": "pid1"}, "the public .512 chain's tier cell (kmax 1, third re-rank scorer, parent-spectrum evidence) on OUR build of the "
          "library with our own learned prior, version 2, and our own parent file"),
         ("n2wqesm2", {"cell": 2, "lp": "own2", "pid": "pid1", "neural": _VT_SC}, "the public .512 chain's tier cell (kmax 1, parent-spectrum evidence) on OUR build of the "
-         "library with our own learned prior, version 2, our own parent file and OUR scorers (k52a, x52a) in the tier's re-rank: every model and data file of the step ours")):
+         "library with our own learned prior, version 2, our own parent file and OUR scorers (k52a, x52a) in the tier's re-rank: every model and data file of the step ours"),
+        ("n2wqec8m2", {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}}, "the public .512 chain's tier cell (kmax 1, third re-rank scorer, parent-spectrum "
+         "evidence) on OUR build of the library with our own learned prior, version 2, and our own parent file, with the merge margins 1.5 / 1.0 moved to 0.8 / 0.3 "
+         "(our prior's level: its top rows sit 2.9 log-odds under the public prior's)")):
     if _OWNP is None or "own2" not in _OWNP["priors"] or "pid1" not in _OWNP.get("pids", {}) or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC):
         continue
     if VT.is_public(_own) and VT.CELLS[2]["pins"] is None:
