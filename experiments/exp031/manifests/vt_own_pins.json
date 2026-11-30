@@ -71,6 +71,18 @@
    "local_only": false,
    "receipt": "manifests/vt_own_lp2.json",
    "note": "our own learned prior, version 2 (vt_own_prior.py --version 2: LightGBM out-of-fold log-odds, no PubChem flag, product fingerprint added; nothing public enters it)"
+  },
+  "own3": {
+   "slug": "menoobedrosian/exp031-vt-own-lp3",
+   "file": "vt_lp_own3.npy",
+   "bytes": 95404912,
+   "sha256": "70fb919924e59076161db0362a94fa442fc5c43a8cb932d38e6b7b1cad5369c2",
+   "rows": 47702392,
+   "row_order": "v1",
+   "local": "vt_own/lp3/vt_lp_own3.npy",
+   "local_only": false,
+   "receipt": "manifests/vt_own_lp3.json",
+   "note": "our own learned prior, version 3 (vt_own_prior.py --version 3: version 2 trained to early stopping, 3,093-3,801 rounds; nothing public enters it). A spare: version 2 with more spread."
   }
  }
 }

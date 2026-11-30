@@ -1,0 +1,274 @@
+{
+ "name": "EXP031 own learned prior for the own virtual natural-product tier, version 3",
+ "built_utc": "2026-11-30T01:17:41Z",
+ "rows": 47702392,
+ "meaning": "vt_lp_own3.npy: float16, one value per row of v1 in v1's row order: out-of-fold log-odds (natural scale, true base rate) that the row is a reported structure",
+ "files": {
+  "vt_lp_own3.npy": {
+   "bytes": 95404912,
+   "sha256": "70fb919924e59076161db0362a94fa442fc5c43a8cb932d38e6b7b1cad5369c2"
+  }
+ },
+ "labels": {
+  "positive": "a pool structure that some pool parent (mass 100-1100) gives in one step of the transform table (v1_aux/pool_hits.npz)",
+  "positives": 252141,
+  "negative": "every row of the tier",
+  "negatives": 47702392
+ },
+ "parameters": {
+  "folds": 5,
+  "fold_rule": "fold of a row = fold of its first parent; parent folds = numpy default_rng(seed).permutation(pool rows) % 5",
+  "seed": 20261128,
+  "negative_share": 0.1,
+  "negative_sample": "numpy default_rng(seed + 1).random(rows) < 0.1",
+  "early_stopping": "one tenth of the training parents (default_rng(seed + 2).permutation % 10 == 0) held back; stop after 40 rounds without gain, at most 6000",
+  "base_rate_correction": "log-odds = model log-odds + ln(negative_share) = z + ln(0.1); nothing else is rescaled",
+  "lightgbm": {
+   "objective": "binary",
+   "learning_rate": 0.08,
+   "num_leaves": 127,
+   "min_data_in_leaf": 200,
+   "feature_fraction": 0.8,
+   "bagging_fraction": 0.8,
+   "bagging_freq": 1,
+   "lambda_l2": 1.0,
+   "max_bin": 255,
+   "seed": 20261128,
+   "deterministic": true,
+   "force_row_wise": true,
+   "num_threads": 8,
+   "verbose": -1
+  },
+  "storage": "float16 (rounding error below 0.01 for |log-odds| < 16)"
+ },
+ "fingerprint": {
+  "kind": "Morgan, RDKit rdFingerprintGenerator.GetMorganGenerator, no chirality",
+  "radius": 2,
+  "bits": 512,
+  "of": "the product SMILES of the row"
+ },
+ "pubchem_used": false,
+ "changes_from_version_1": "the PubChem flag is left out; the product fingerprint is added; labels, folds, sampling and model unchanged; version 3 = version 2 with at most 6000 rounds instead of 1500",
+ "metrics": {
+  "rows": 47702392,
+  "positives": 252141,
+  "base_rate": 0.005257917953241251,
+  "out_of_fold_auc": 0.9763895440177984,
+  "out_of_fold_log_loss": 0.015355465652553964,
+  "log_loss_of_the_base_rate_alone": 0.03283773021459368,
+  "mean_predicted_probability": 0.004902477034255926,
+  "tier_log_odds": {
+   "mean": -9.709390251363345,
+   "sd": 3.150387349175817,
+   "min": -23.21875,
+   "max": 7.6640625,
+   "quantiles": {
+    "1%": -17.03125,
+    "50%": -9.5546875,
+    "99%": -2.8671875
+   }
+  },
+  "positives_log_odds": {
+   "mean": -1.2812471389770508,
+   "sd": 3.217442035675049
+  },
+  "per_fold": [
+   {
+    "fold": 0,
+    "tier_rows": 9539394,
+    "positives": 50643,
+    "auc": 0.9766129247409937,
+    "log_loss": 0.015424729158168875
+   },
+   {
+    "fold": 1,
+    "tier_rows": 9536092,
+    "positives": 50187,
+    "auc": 0.9763890966459047,
+    "log_loss": 0.015235070035462714
+   },
+   {
+    "fold": 2,
+    "tier_rows": 9558563,
+    "positives": 50498,
+    "auc": 0.9767830617081878,
+    "log_loss": 0.015358153556914018
+   },
+   {
+    "fold": 3,
+    "tier_rows": 9535792,
+    "positives": 50516,
+    "auc": 0.9760537208319091,
+    "log_loss": 0.015383590312295248
+   },
+   {
+    "fold": 4,
+    "tier_rows": 9532551,
+    "positives": 50297,
+    "auc": 0.9761940465145458,
+    "log_loss": 0.015375757436567829
+   }
+  ],
+  "best_iterations": [
+   3555,
+   3446,
+   3780,
+   3801,
+   3093
+  ],
+  "held_back_log_loss": [
+   0.07159481108082555,
+   0.07232143267562473,
+   0.07189171423680872,
+   0.07122709677782549,
+   0.07226919352815926
+  ]
+ },
+ "licence": "A derivative of the pool: the non-commercial restriction of the competition train structures carries over. No NIST data, no test-set data.",
+ "test_set_used": false,
+ "nist_data_used": false,
+ "public_tier_or_public_prior_used": false,
+ "code_commit": "6a0bc87 (branch exp/031-fast-readings-20261117): vt_own_prior.py --version 3, build_vt_own.py, vt_own_cpu_job.slurm",
+ "code_sha256": {
+  "vt_own_prior.py": "629780ca77cf0e76ca84d19d889309951a6170d31517637f3deaa599edb90150",
+  "build_vt_own.py": "9355aab9b19a12b205b769652792ae635f5fff67497aefed988ac4f2f64d9706",
+  "vt_own_cpu_job.slurm": "f106f105d2154c2e6d0634888a56a29901bd07cabd04b2dbf0434755815651d6"
+ },
+ "software": {
+  "python": "3.12.3",
+  "numpy": "2.5.3",
+  "lightgbm": "4.6.0",
+  "rdkit": "2026.03.3"
+ },
+ "feature_count": 599,
+ "top_features": [
+  {
+   "feature": "first_transform",
+   "gain_share": 0.14265,
+   "split_share": 0.04214
+  },
+  {
+   "feature": "n_transforms",
+   "gain_share": 0.13835,
+   "split_share": 0.00332
+  },
+  {
+   "feature": "n_parents",
+   "gain_share": 0.12371,
+   "split_share": 0.00334
+  },
+  {
+   "feature": "npar",
+   "gain_share": 0.07736,
+   "split_share": 0.00388
+  },
+  {
+   "feature": "parent_np_likeness",
+   "gain_share": 0.03201,
+   "split_share": 0.05547
+  },
+  {
+   "feature": "mass_step",
+   "gain_share": 0.01878,
+   "split_share": 0.00721
+  },
+  {
+   "feature": "n_from_parent_transform",
+   "gain_share": 0.01765,
+   "split_share": 0.01677
+  },
+  {
+   "feature": "logp",
+   "gain_share": 0.0161,
+   "split_share": 0.03746
+  },
+  {
+   "feature": "n_from_parent",
+   "gain_share": 0.01474,
+   "split_share": 0.03577
+  },
+  {
+   "feature": "tpsa",
+   "gain_share": 0.01394,
+   "split_share": 0.03109
+  },
+  {
+   "feature": "mass",
+   "gain_share": 0.01381,
+   "split_share": 0.02007
+  },
+  {
+   "feature": "parent_mass",
+   "gain_share": 0.01296,
+   "split_share": 0.02291
+  },
+  {
+   "feature": "frac_sp3_C",
+   "gain_share": 0.01267,
+   "split_share": 0.03183
+  },
+  {
+   "feature": "parent_source",
+   "gain_share": 0.01247,
+   "split_share": 0.00371
+  },
+  {
+   "feature": "first_match",
+   "gain_share": 0.01097,
+   "split_share": 0.02208
+  }
+ ],
+ "fingerprint_gain_share": 0.23,
+ "dataset": {
+  "slug": "menoobedrosian/exp031-vt-own-lp3",
+  "private": true,
+  "created_utc": "2026-11-30T01:25:43Z",
+  "staged_manifest": "the dataset's MANIFEST.json (full feature list and importances)"
+ },
+ "note_rounds": "early stopping ended every fold between 3,093 and 3,801 rounds (cap 6,000): the model is trained out under this rule; out-of-fold AUC .9764 (v2 .9739), log-loss .01536 (v2 .01573)",
+ "against_v2_and_public_prior_local_only": {
+  "note": "comparison only, computed after the build on local arrays (no labels, no test-set file); the public prior (moved onto our rows, local only) is not used anywhere in vt_own_prior.py",
+  "own2": {
+   "gap_pubchem_minus_other": 4.212,
+   "sd_among_other_rows": 2.656,
+   "pubchem_share_top_1pct": 0.186,
+   "pubchem_share_top_0.1pct": 0.306,
+   "pearson_with_public_e1": 0.883,
+   "pearson_with_own2": 1.0
+  },
+  "own3": {
+   "gap_pubchem_minus_other": 4.888,
+   "sd_among_other_rows": 3.118,
+   "pubchem_share_top_1pct": 0.189,
+   "pubchem_share_top_0.1pct": 0.3,
+   "pearson_with_public_e1": 0.883,
+   "pearson_with_own2": 0.986
+  },
+  "public_e1": {
+   "gap_pubchem_minus_other": 6.133,
+   "sd_among_other_rows": 4.067
+  },
+  "windows": {
+   "what": "400 random runs of 2,800 consecutive rows of the mass-sorted library (seed 7; the same runs as in the version-2 receipt)",
+   "median_sd": {
+    "own2": 2.208,
+    "own3": 2.6,
+    "e1": 3.483
+   },
+   "same_top_row_as_public_e1": {
+    "own2": 183,
+    "own3": 165,
+    "of": 400
+   },
+   "mean_shared_of_top_25_with_public_e1": {
+    "own2": 14.8,
+    "own3": 14.398
+   },
+   "median_pearson_with_public_e1": {
+    "own2": 0.857,
+    "own3": 0.855
+   }
+  },
+  "reading": "version 3 is version 2 with more spread (Pearson .986 with it; in-window sd 2.60 against 2.21, public 3.48); it is not closer to the public prior's order (same Pearson .883; same top row in 165 of 400 runs against 183). At weight .25 it reaches about as far as version 2 at weight .29, between the two version-2 builds submitted on 2026-11-30 (weights .25 and .4). A spare, not a new candidate."
+ }
+}
