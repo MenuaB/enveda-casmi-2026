@@ -24,5 +24,14 @@
  },
  "seconds": 3.6,
  "code_commit": "1c0c4e3",
- "dataset": "menoobedrosian/exp031-vt-own-pid1 (private)"
+ "dataset": "menoobedrosian/exp031-vt-own-pid1 (private)",
+ "against_public_parent_file_local_only": {
+  "public_file": "ishankarnick/casmi26-vtpid vt_pid.npy (CC-BY-NC-SA-4.0), sha256 a97aacf9..., in the PUBLIC row order",
+  "same_dtype_and_rows": true,
+  "same_set_of_parents": true,
+  "distinct_parents": 697109,
+  "share_of_parents_with_the_same_number_of_rows": 1.0,
+  "rows_equal_in_place": 0.1048,
+  "reading": "the two files hold the same parents the same number of times; they differ by the row order inside equal-mass runs, as the two tiers do"
+ }
 }

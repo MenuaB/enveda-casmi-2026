@@ -130,7 +130,7 @@ CELL2_SHA = "f9adc25c470147c56e5c1e6a362e57f63f84762c91e8c6e24fb00672ba0314e2"
 SOURCE2 = "ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence"
 PID_DATASET = "ishankarnick/casmi26-vtpid"
 PID_REL = "casmi26-vtpid/vt_pid.npy"
-PID_PIN = None   # (bytes, sha256) of the public parent file as downloaded on 2026-11-30; None until it is pinned (a public cell-2 build then refuses)
+PID_PIN = (190809696, 'a97aacf97afb7abbc170459d1f754a889da806ea253376d769951e027bb20c78')   # the public parent file as downloaded on 2026-11-30 (vt_public_pins.json)
 PS_BASE = {'w': 1.0, 'minm': 4, 'gate': False}
 NEURAL2_OLD = ("'NEURAL': [['casmi26-scorer-v2-model/**/final_model.pt', 0.125], ['casmi-scorer-x1full/**/final_model.pt', 0.375], "
                "[os.path.join(str(globals().get('OURS_BUNDLE', '/missing_ours_bundle')), 'final_model.pt'), 0.15]]")
@@ -151,7 +151,7 @@ CELLS = {
         "pins": None if PID_PIN is None else {**PINS, PID_REL: PID_PIN}, "cfg_old": CFG2_OLD, "neural_old": NEURAL2_OLD, "rule_base": RULE2_BASE,
         "lib_public": LIB2_PUBLIC, "lib_own": LIB2_OWN, "sc_old": LIB2_OWN_SC_OLD},
 }
-LICENCE2_FLAG = "casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0; casmi26-vtpid: the same author's parent file of vt0 (licence as on its card, read at the pin; treated as non-commercial)"
+LICENCE2_FLAG = "casmi26-vt0, casmi26-vtlp and casmi26-vtpid: CC-BY-NC-SA-4.0 (non-commercial; the card of vtpid read on 2026-11-30)"
 PUBLIC_TIER_NAMES = ("casmi26-vt0", "casmi26-vtlp", "casmi26-vtpid")   # an own build mounts none of these
 
 

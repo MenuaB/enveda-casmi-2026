@@ -70,5 +70,9 @@
  "casmi26-vtlp/vt_lp_j1.npy": [
   95404912,
   "531486321d23a42f6f3a33c3656ac62485ac6907c1d8be0534f0a7c66250f801"
+ ],
+ "casmi26-vtpid/vt_pid.npy": [
+  190809696,
+  "a97aacf97afb7abbc170459d1f754a889da806ea253376d769951e027bb20c78"
  ]
 }

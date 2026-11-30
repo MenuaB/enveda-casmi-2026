@@ -121,3 +121,11 @@ def test_second_cell_rule_change_starts_from_its_own_rule():
     own = {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}}
     sp = VT.spec(own)
     assert sp["edit3"][0] == "VT_RULE = %r" % VT.RULE2_BASE and "'kmax': 1," in sp["edit3"][1] and "'c': 0.3, 'c1': 0.8," in sp["edit3"][1]
+
+
+@pytest.mark.skipif(not (VT.SRC2.is_file() and VT.CELLS[2]["pins"]), reason="the .512 notebook or the public parent file's pin is not on this machine")
+def test_second_cell_public_build_is_verbatim_and_pins_the_public_parent_file():
+    own = {"cell": 2, "public": True}
+    sp = VT.spec(own); t = VT.cell_text(WRAP, own)
+    assert VT.is_public(own) and sp["edit"] is None and VT.tier_text(2).rstrip("\n") in t and "'library'" not in t.split(VT.MARK)[0]
+    assert sp["datasets"] == VT.DATASETS + [VT.PID_DATASET] and VT.PID_REL in sp["pins"] and len(sp["pins"]) == len(VT.PINS) + 1
