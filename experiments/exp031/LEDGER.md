@@ -346,6 +346,18 @@ noise, so the climbed build is never the only pick.
 
 **11-30 07:45 UTC: the 12-01 list, and why.** The merge rule of the tier (`vt_core.merge` in the public cell) puts a tier structure above pipeline answer i when tier score > pipeline score_i + margin (1.5 for rank 1, 1.0 below; at most 10), then places the first 8 new tier structures from rank 3 on, under the pipeline's first two answers. The tier score is (fingerprint score − window mean) / window sd + route terms + weight × prior, so the prior enters with its level, not only its order. Local arrays, no labels: in 400 runs of 2,800 mass-sorted rows the top row's prior is .09 (ours, v2) against 2.92 (public e1); the mean of the top 25 is −2.45 against .48. Our prior sits 2.9 log-odds lower among the rows that matter: .72 in the score at weight .25. On the 48 replay molecules the first new structure lands at rank 1 / 2 / 3 in 2 / 5 / 19 lists with the public prior (N2VM2) and in 1 / 3 / 22 with ours (N2WQM2, and the same with weight .4 and with our scorers). So the public margins are too strict for our prior by about .7, and the weight-.4 build of 11-30 moved level and order together (its −.002 does not speak against more reach on its own). The readings of 12-01: N2WQC8M2 above N2WQM2 .512 = the margin was the missing piece (and the .513 of the public twin is in reach or passed); N2WQC3M2 against it = the dose; N2WQK0M2 = what the margin rule adds at all (equal to .512 = all of the gain is the block from rank 3; under it = the inserts above carry gain). N2WQP1 / .0077 = the number of public molecules whose answer is the tier's first new structure; with PA .013 this splits the ceiling into rank 1 and the rest. N2WQSPA against .013 = whether our scorers order the tier's structures worse than the public scorers (N2WQSM2 read .004 under N2WQM2).
 
+**11-30 08:45 UTC: the 12-01 builds on the 48 replay molecules (a packaging check and a count, not a gate).** Position of the first new tier structure, as rank 1 / rank 2 / rank 3, and in brackets the number of new tier structures in the first two ranks over the 48 lists:
+
+| build | rank 1 / 2 / 3 | new in top 2 | against N2WQM2: lists with another rank 1 / another top 3 |
+|---|---|---|---|
+| N2VM2 (public library and prior, .513) | 2 / 5 / 19 | 8 | |
+| N2WQM2 (ours, .512) | 1 / 3 / 22 | 5 | |
+| N2WQC8M2 (margins .8 / .3) | 1 / 6 / 19 | 8 | 0 / 3 |
+| N2WQC3M2 (margins .3 / −.2) | 4 / 8 / 14 | 16 | 3 / 8 |
+| N2WQK0M2 (kmax 0) | 0 / 0 / 26 | 0 | 1 / 4 |
+
+The level-matched margins give the public build's count (8); the looser pair doubles it; kmax 0 leaves the block from rank 3 only. Probes: N2WQP1 gives one structure in 26 lists and C in 22, and that structure is N2WQPA's first in all 48; N2WQSPA gives C in the same 22, its first structure is N2WQPA's first in 36 of 48, and it shares 11.8 structures a list with N2WQPA on average. Packaging: the first builds of N2WQC8M2, N2WQC3M2 and N2WQP1 failed the gate's cell check, because the cell header printed the rule change in the order it was written and the package record stores it sorted; `vt_port.py` now sorts the keys (commit db56cc6, with a test), the three were rebuilt, and their second replays give the same submission files as the first (sha256 cea8a5a1…, 6cac58db…, a01e47a3…). The first packages, replays, roots and proof folders are kept aside with the suffix `.order1` / `.used1` / in `proof/order1`.
+
 ## Day 2 candidates (11-18), prepared on 11-17 before any day-1 score was read
 
 | Name | One change on N1b | State |
