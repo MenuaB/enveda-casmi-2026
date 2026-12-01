@@ -409,6 +409,17 @@ Builds defined: n2vefm2 (FRANK: N2VEM2 + FWD), n2wqefm2 and n2wqesfm2 (OWN), n2v
 Lists: 29 re-ranked, 29 changed; rank 1 changed in 0, rank 2 in 8, the first three in 16. First new tier structure at rank 1 / 2 / 3: 1 / 5 / 20 before, 1 / 7 / 17 after (new in the top two: 6, then 8). Of the 20 tier candidates at rank 3, 15 stay, 1 goes to rank 2, 4 go down (ranks 4, 6, 8, 8). So the step moves ranks 2 and below only; its public effect can be a few thousandths either way, no more.
 Two changes after the first build (both before any push): (1) when the session clock leaves no time for a runner the list is kept, and a molecule a runner does not reach inside its budget stays out of that model (a new candidate never stands unscored against scored ones); on the CPU replay no runner starts and the cell works with the main stage's scores alone, which checks the packaging only; (2) budget 2,400 s per model instead of the public cell's 1,500 s: at a T4's 1 / 1.7 of the measured rate, about 600 covered hidden molecules need about 2,000 s with ICEBERG and 600 s with GLACIER (commits 6e5982e, 7cbfcbe). The four builds n2vefm2, n2wqefm2, n2vfm2, n2wqfm2 are in replay and proof (jobs 408622 – 408629); the first two builds of n2vefm2 are set aside (`package/n2vefm2.first1`, `.first2`).
 
+**12-01 01:25 UTC: the four FWD builds pass the packaging checks** (replays 408622 / 408624 / 408626 / 408628, 24 minutes each; proofs 4 of 4; push gate: every check ok, the daily slot count aside). On the CPU replay no runner starts, so the cell works there with the main stage's scores alone (the real behaviour is the dry run above):
+
+| build | base | track | replay: lists changed / rank 1 / rank 2 / rank 3 (of 48) | main-stage scores reused (ICEBERG / GLACIER) | new to the models (ICEBERG) |
+|---|---|---|---|---|---|
+| N2VEFM2 | N2VEM2 (pending) | FRANK | 28 / 0 / 7 / 13 | 377 / 361 | 319 |
+| N2WQEFM2 | N2WQEM2 (pending) | OWN | 28 / 0 / 7 / 13 | 377 / 361 | 321 |
+| N2VFM2 | N2VM2 .513 | FRANK | 28 / 0 / 8 / 13 | 367 / 352 | 333 |
+| N2WQFM2 | N2WQM2 .512 | OWN | 28 / 0 / 6 / 13 | 365 / 350 | 336 |
+
+For 12-02: one per track, on the base that reads higher today (the .512 cell's build if N2VEM2 is at least N2VM2's .513, and if N2WQEM2 is at least N2WQM2's .512; otherwise the .509 cell's). Reading rule: against its own base, same day's noise of about .004. Not built: the Mirror as a third model at the end (rank 1 does not move under this rule, so it could only reorder lower ranks on about 11 public molecules); a rank-1-locked variant (rank 1 changed in 0 of 29 lists in the dry run).
+
 **The wider GNPS table** (`scripts/build_gnps_wide.py`, record `CASMI_Experiment_031/libs/gnps_wide/SOURCE.json`, private dataset `menoobedrosian/exp031-gnps-wide`):
 - Source: GNPS's no-propagated export (downloaded 11-12 in EXP029), 868,735 records. The overlay's current libraries are extlib (93% one GNPS synthesis library) and
   MassBank-harmonized, so most of GNPS was not in the overlay.
