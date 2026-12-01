@@ -449,6 +449,18 @@ Two checks of our cell on one H100 (jobs 408671 and 408672, 3 minutes each), bot
 
 **12-01 07:45 UTC: the harness environment was repaired.** The first replays of the new builds failed in one second on two nodes (exit 127: the harness venv's interpreter "No such file or directory"). Cause: the venv `CASMI_Experiment_015/venv` linked to a uv-managed CPython 3.12.3 under `/mnt/weka/mbedrosian/pretraining-v2-rehearsal/…`, and that folder left the shared disk at about 06:19 UTC today (not removed by this session; the disk stood at 100 %). Repair in place, nothing deleted: `bin/python` now points to `/usr/bin/python3.12` (the same 3.12.3, present on every node) and `pyvenv.cfg` has `home = /usr/bin`; the old values are kept beside them (`python_link.before_1201.txt`, `pyvenv.cfg.before_1201`). The site-packages were untouched (numpy 2.5.3, pandas 3.0.6, RDKit 2026.03.3, torch 2.14.1 import as before). The replays were resubmitted (408688 to 408691); the proofs use the notebook environment and had passed.
 
+**12-01 08:15 UTC: the five 12-02 builds pass the packaging checks** (replays 408688 to 408691, 42 minutes each on the repaired environment against 24 yesterday, the shared disk being full; proofs 408675 / 408679 / 408681 / 408683; N2VEFM2's checks of 01:25 UTC repeated; push gate: every check ok, the daily slot count aside). On the CPU replay the re-rank works with the main stage's scores alone (a packaging check; the real behaviour is the H100 dry run):
+
+| build | track | replay (48 lists): against its base, lists with another rank 1 / another top 3 / any change | note |
+|---|---|---|---|
+| N2VEFM2 | FRANK | N2VEM2: 0 / 13 / 28 | built 01:25 UTC |
+| N2WQEC8FM2 | OWN | N2WQEC8M2: 0 / 14 / 28 | re-rank receipt: applied, 28 changed, rank 2 on 7, rank 3 on 13 |
+| N2VEF1LM2 | FRANK | N2VEFM2: 0 / 6 / 21 | weights 1.0 / 1.0, rank 1 held: rank 2 changes on 8 |
+| N2WQESFM2 | OWN, every tier file ours | N2WQESM2: 0 / 13 / 28 | |
+| N2WQES5M2 | OWN, every tier file ours | N2WQESM2: 0 / 7 / 24 | all five scorers loaded (receipt lists the ten files); against N2WQEM2 (the cell's public scorers): 0 / 14 / 25 |
+
+Push scheduled for 00:00:30 UTC on 12-02: `push_day.sh --not-before 2026-12-02T00:00:30Z n2vefm2 n2wqec8fm2 n2vef1lm2 n2wqes5m2 n2wqesfm2` (quota before the push: 5,432.6 s used of 21,600 s).
+
 **The wider GNPS table** (`scripts/build_gnps_wide.py`, record `CASMI_Experiment_031/libs/gnps_wide/SOURCE.json`, private dataset `menoobedrosian/exp031-gnps-wide`):
 - Source: GNPS's no-propagated export (downloaded 11-12 in EXP029), 868,735 records. The overlay's current libraries are extlib (93% one GNPS synthesis library) and
   MassBank-harmonized, so most of GNPS was not in the overlay.
