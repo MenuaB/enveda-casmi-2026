@@ -1076,6 +1076,17 @@ for _n, _b in (("n2vefm2", "n2vem2"), ("n2wqefm2", "n2wqem2"), ("n2wqesfm2", "n2
                     "first 25 ranks, formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own "
                     "pinned runners, with the main stage's scores reused)", "fwd": {}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# 12-02 (after the 12-01 reading: N2VEM2 .515, N2WQEC8M2 .514 = best own build): the re-rank on the best own build, and one dose point on the FRANK base.
+#   n2wqec8fm2  OWN track: n2wqec8m2 + the re-rank
+#   n2vef1m2    FRANK track: n2vem2 + the re-rank with the two models at 1.0 / 1.0 (the public rule's 0.5 / 0.5 doubled)
+for _n, _b, _o, _t in (("n2wqec8fm2", "n2wqec8m2", {}, "ICEBERG + GLACIER at 0.5 / 0.5"),
+                       ("n2vef1m2", "n2vem2", {"lams": [1.0, 1.0]}, "ICEBERG + GLACIER at 1.0 / 1.0, twice the public rule's weights")):
+    if _b not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + f"; then a last forward-model re-rank of the final lists ({_t}, inside the first 25 ranks, "
+                    "formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, "
+                    "with the main stage's scores reused)", "fwd": dict(_o), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
