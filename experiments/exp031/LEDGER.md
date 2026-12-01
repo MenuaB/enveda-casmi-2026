@@ -96,15 +96,15 @@ noise, so the climbed build is never the only pick.
 | 11-30 | N2WQSM2 | N2WQM2 with OUR scorers (k52a, x52a) in the tier: every model and data file of the step ours | 59129749 | **.508** | **+.003** (−.004 against N2WQM2, −.001 against N2M2: the first build above the base in which every model and data file of the library step is ours; own, at par with N2M2) |
 | 11-30 | N2WQPA | PROBE on N2X: the tier's own top 25 (prior v2) on the stratum the tier is applied on | 59129769 | .013 | probe (the library's structures that the pipeline list does not hold carry .013 when they stand alone: the most any merge rule can add. The merge collects .003-.004 of it) |
 | 11-30 | N2WQPB | PROBE on N2X: the same on the stratum the public rule skips | 59130037 | .000 | probe (no credit on the stratum the public rule skips: the skip is right, no rule of our own is needed there. The tier ran: a failed tier would read near .5) |
-| 12-01 | N2WQC8M2 | N2WQM2 with the merge margins 1.5 / 1.0 moved to .8 / .3 (our prior's level: its top rows sit 2.9 log-odds under the public prior's) | to push | | |
+| 12-01 | N2WQC8M2 | N2WQM2 with the merge margins 1.5 / 1.0 moved to .8 / .3 (our prior's level: its top rows sit 2.9 log-odds under the public prior's) | 59181876 | pending | |
 | — | N2WQC3M2 | N2WQC8M2 with margins .3 / −.2 (looser by another .5: the dose) | not pushed | | built and gate-ready; slot given away on 11-30: the public arm `c` .75 on the public prior read −.003, so a looser lower margin is expected to lose |
 | — | N2WQK0M2 | N2WQM2 with no tier structure above the pipeline's first two answers (kmax 0: the block from rank 3 only) | not pushed | | built and gate-ready; a spare (the public lists cut short already say ranks 3-25 hold .009) |
 | — | N2WQP1 | PROBE on N2X: the tier's first new structure alone (score / .0077 = molecules whose answer it is) | not pushed | | built and gate-ready; a spare (the new cell changes the tier's first structure) |
 | — | N2WQSPA | PROBE on N2X: N2WQPA with OUR scorers in the tier's re-rank (the ceiling under our ordering; .013 under the public scorers') | not pushed | | built and gate-ready; a spare |
-| 12-01 | N2VEM2 | FRANK: N2M2 + the public .512 notebook's tier cell verbatim (kmax 1, third re-rank scorer = the pipeline's v80, parent-spectrum evidence; public library, prior and parent file) | to push | | |
-| 12-01 | N2WQEM2 | OWN: the same cell on OUR library, OUR prior v2 and OUR parent file (the cell's scorers) | to push | | |
-| 12-01 | N2WQESM2 | OWN: N2WQEM2 with OUR two scorers in the tier and no third one: every model and data file of the step ours | to push | | |
-| 12-01 | N2WQEC8M2 | OWN: N2WQEM2 with the merge margins at our prior's level (.8 / .3) | to push | | |
+| 12-01 | N2VEM2 | FRANK: N2M2 + the public .512 notebook's tier cell verbatim (kmax 1, third re-rank scorer = the pipeline's v80, parent-spectrum evidence; public library, prior and parent file) | 59181309 | pending | |
+| 12-01 | N2WQEM2 | OWN: the same cell on OUR library, OUR prior v2 and OUR parent file (the cell's scorers) | 59181320 | pending | |
+| 12-01 | N2WQESM2 | OWN: N2WQEM2 with OUR two scorers in the tier and no third one: every model and data file of the step ours | 59181645 | pending | |
+| 12-01 | N2WQEC8M2 | OWN: N2WQEM2 with the merge margins at our prior's level (.8 / .3) | 59181658 | pending | |
 
 ## Notes
 
@@ -390,6 +390,8 @@ The new cell changes rank 1 in 2 of 48 lists on the public library and in none o
 | NTA | network cell: spectra of every adduct | **dropped, a no-op**: 110 edges instead of 109 among the 400 visible molecules |
 
 The other slots are filled from the day-1 readings.
+
+**12-01 00:22 UTC: day 15 push.** The five builds went out at 00:00:50 UTC through the push and submit gates (N2VEM2 59181309, N2WQEM2 59181320, N2WQESM2 59181645, N2WQEC8M2 59181658, N2WQC8M2 59181876; code 2230513; all five slots of 12-01 used). GPU quota 5,432.6 of 21,600 s used after the five fast commits (4,056.5 before; 16,167 s left; refresh 12-05). Scores are due about 07:00 UTC; the reading rule is in note "11-30 12:15 UTC".
 
 **The wider GNPS table** (`scripts/build_gnps_wide.py`, record `CASMI_Experiment_031/libs/gnps_wide/SOURCE.json`, private dataset `menoobedrosian/exp031-gnps-wide`):
 - Source: GNPS's no-propagated export (downloaded 11-12 in EXP029), 868,735 records. The overlay's current libraries are extlib (93% one GNPS synthesis library) and

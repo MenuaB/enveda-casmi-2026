@@ -1,0 +1,231 @@
+{
+ "stage": "submit",
+ "all_ok": true,
+ "created_utc": "2026-12-01T00:07:31+00:00",
+ "created_epoch": 1796083651.1089754,
+ "package": "n2vem2",
+ "notebook_sha256": "3782c80c3d9e3ba68ed171a42563c2aa8e241dfa77c9aee31816462eab965a82",
+ "code_commit": "364ead3",
+ "head": "2230513",
+ "slug": "menoobedrosian/exp031-n2vem2",
+ "version": 1,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
+   "ok": true,
+   "detail": {
+    "bytes": 843060
+   }
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     8,
+     14,
+     17,
+     18,
+     28,
+     29,
+     30,
+     31,
+     38
+    ]
+   }
+  },
+  {
+   "check": "Mirror on N2: before the guard only N2's integrity table (= the builder's), the pinned-sources cell (the Mirror-patched pipeline, compressed: pinned sha = record = sha of the decoded payload; nothing else in the cell differs), the guard's Mirror smoke and one verification cell differ from N1b; the added cells are the pinned .505 notebook's, verbatim; every other changed code cell stays under the fast-path switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "changed_code": [
+     8,
+     14,
+     17,
+     18,
+     28,
+     29,
+     30,
+     31,
+     38
+    ],
+    "inserted": [
+     17,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43
+    ],
+    "vtier_ok": true,
+    "pipeline_sha256": "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8",
+    "pinned": [
+     "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8"
+    ],
+    "added_ok": true
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed lists, (N2) every added stage applied",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "arm": "D",
+     "base_top1_changed": 0,
+     "cap_s": 1800.0,
+     "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
+     "changed_lists": 21,
+     "edges": 0,
+     "elapsed_s": 247.3310001976788,
+     "exception": "",
+     "lambda_value": 0.35,
+     "library": {
+      "library_entries": {
+       "[M+H]+": 243924,
+       "[M-H]-": 98447
+      },
+      "raw_edges": 478
+     },
+     "library_edges": 91,
+     "lock1": true,
+     "lock_moved_to_rank2": 4,
+     "molecules": 48,
+     "source": "kozykappa/casmi26-lb-0-505",
+     "stage": "n035net D-L1",
+     "status": "ran",
+     "submission_after_sha256": "d62a00acd19984c768283e2aadf96975e8e38f84cb80e68710d10a7e9610f3ae",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "top1_changed": 0,
+     "version": "L1-1.1.0",
+     "with_library_neighbours": 21,
+     "with_neighbours": 0,
+     "with_spectra": 32,
+     "n2_stages": {
+      "aprior": "applied",
+      "e180x": "applied",
+      "fr3to25": "applied",
+      "npx": "applied",
+      "p5tail": "applied",
+      "uniq": "applied"
+     },
+     "vtier": {
+      "status": "applied",
+      "molecules": 48,
+      "lists_changed": 26,
+      "rank1_changed": 1,
+      "seconds": 306.5,
+      "parent_spectra": {
+       "failed": false,
+       "nonzero": 22,
+       "of": 48,
+       "third_scorer_missing": false
+      }
+     }
+    },
+    "overlay": {
+     "elapsed_s": 20.5,
+     "hits": 10,
+     "mass_rejected": 0,
+     "molecules": 48,
+     "promoted": 6,
+     "tier2_hits": 0,
+     "tier2_moved": 0
+    },
+    "counts": {
+     "nist_named_dropped": 117,
+     "source_a": 198464,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2vem2_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2vem2_mini/exp029-massbank/spectra.parquet",
+     "total": 322624
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "submissions today (0) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "push receipt passed for this notebook (< 72 h old)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "version given",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "check": "kernel latest run COMPLETE",
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
+  },
+  {
+   "check": "commit-run receipt: fast path, status ok, forward smoke ok, all 633 assets verified, submission.csv = the fixture",
+   "ok": true,
+   "detail": {
+    "path": "fast_commit",
+    "status": "ok",
+    "assets": {
+     "bytes": 19434903423,
+     "files": 643
+    },
+    "smoke": "ok",
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2vem2_v1/submission.csv"
+   }
+  },
+  {
+   "check": "commit-run receipt: Mirror smoke ok on the GPU, both polarities scored",
+   "ok": true,
+   "detail": {
+    "by_polarity": {
+     "negative": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 4
+     },
+     "positive": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 6
+     }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 19.61,
+    "status": "ok"
+   }
+  }
+ ]
+}

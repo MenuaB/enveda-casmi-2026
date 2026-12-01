@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-11-30T00:21:55+00:00",
- "created_epoch": 1795998115.6100132,
- "package": "n2wqpb",
- "notebook_sha256": "82d2c78610ecdcf5c34fe635855f12385c7010f69fe53536e70aae9fc68e28ec",
- "code_commit": "195c576",
- "head": "913360f",
- "slug": "menoobedrosian/exp031-n2wqpb",
+ "created_utc": "2026-12-01T00:20:10+00:00",
+ "created_epoch": 1796084410.8980966,
+ "package": "n2wqc8m2",
+ "notebook_sha256": "084868871af27dafcdba1deaa74eba9071b0247a54e02bb517c86ddf37e9a586",
+ "code_commit": "db56cc6",
+ "head": "2230513",
+ "slug": "menoobedrosian/exp031-n2wqc8m2",
  "version": 1,
  "checks": [
   {
@@ -19,7 +19,7 @@
    "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
    "ok": true,
    "detail": {
-    "bytes": 824619
+    "bytes": 832348
    }
   },
   {
@@ -30,6 +30,7 @@
      0,
      8,
      14,
+     17,
      18,
      28,
      29,
@@ -40,7 +41,7 @@
    }
   },
   {
-   "check": "N2 variant: before the guard only the integrity table differs from N1b (= the builder's table for N2's snapshots) and the pinned-sources cell holds the same frozen pipeline, compressed (decoded here: equal; nothing else in the cell differs); the added cells are the pinned .505 notebook's, verbatim (a declared edit aside: `n2_added_edits`, shown in the detail), under the fast-path switch; every other changed code cell stays under the switch",
+   "check": "Mirror on N2: before the guard only N2's integrity table (= the builder's), the pinned-sources cell (the Mirror-patched pipeline, compressed: pinned sha = record = sha of the decoded payload; nothing else in the cell differs), the guard's Mirror smoke and one verification cell differ from N1b; the added cells are the pinned .505 notebook's, verbatim; every other changed code cell stays under the fast-path switch",
    "ok": true,
    "detail": {
     "guard": [
@@ -49,6 +50,7 @@
     "changed_code": [
      8,
      14,
+     17,
      18,
      28,
      29,
@@ -57,18 +59,23 @@
      38
     ],
     "inserted": [
-     34,
+     17,
      35,
      36,
      37,
      38,
      39,
      40,
-     42
+     41,
+     42,
+     43
     ],
-    "added_ok": true,
     "vtier_ok": true,
-    "declared_edits_in_added_cells": []
+    "pipeline_sha256": "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8",
+    "pinned": [
+     "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8"
+    ],
+    "added_ok": true
    }
   },
   {
@@ -95,7 +102,7 @@
      "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
      "changed_lists": 21,
      "edges": 0,
-     "elapsed_s": 1320.4147499520332,
+     "elapsed_s": 253.69460069015622,
      "exception": "",
      "lambda_value": 0.35,
      "library": {
@@ -130,13 +137,13 @@
      "vtier": {
       "status": "applied",
       "molecules": 48,
-      "lists_changed": 48,
-      "rank1_changed": 48,
-      "seconds": 403.1
+      "lists_changed": 26,
+      "rank1_changed": 1,
+      "seconds": 392.2
      }
     },
     "overlay": {
-     "elapsed_s": 11.3,
+     "elapsed_s": 18.7,
      "hits": 10,
      "mass_rejected": 0,
      "molecules": 48,
@@ -147,8 +154,8 @@
     "counts": {
      "nist_named_dropped": 117,
      "source_a": 198464,
-     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqpb_mini/exp031-extlib-gnps-full/ext_meta.parquet",
-     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqpb_mini/exp029-massbank/spectra.parquet",
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqc8m2_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqc8m2_mini/exp029-massbank/spectra.parquet",
      "total": 322624
     },
     "reranker": {}
@@ -185,7 +192,33 @@
      "files": 643
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2wqpb_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2wqc8m2_v1/submission.csv"
+   }
+  },
+  {
+   "check": "commit-run receipt: Mirror smoke ok on the GPU, both polarities scored",
+   "ok": true,
+   "detail": {
+    "by_polarity": {
+     "negative": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 4
+     },
+     "positive": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 6
+     }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 20.31,
+    "status": "ok"
    }
   }
  ]
