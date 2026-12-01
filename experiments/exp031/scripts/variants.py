@@ -1085,8 +1085,8 @@ for _n, _b in (("n2vefm2", "n2vem2"), ("n2wqefm2", "n2wqem2"), ("n2wqesfm2", "n2
 # 12-02 (after the 12-01 reading: N2VEM2 .515, N2WQEC8M2 .514 = best own build): the re-rank on the best own build, and one dose point on the FRANK base.
 #   n2wqec8fm2  OWN track: n2wqec8m2 + the re-rank
 #   n2vef1lm2   FRANK track: n2vem2 + the re-rank with the two models at 1.0 / 1.0 (the public rule's 0.5 / 0.5 doubled) and rank 1 held. Dry run on 48
-#               lists (one H100, job 408672): at 1.0 / 1.0 without the hold rank 1 changes on 4 of 29 lists (0 at 0.5 / 0.5); a rank-1 swap needs evidence of
-#               about 7 to 1 to pay (rank 1 is right about half the time, rank 2 about one time in fifteen), so the dose point keeps rank 1.
+#               lists (one H100, job 408672): at 1.0 / 1.0 without the hold rank 1 changes on 4 of 29 lists (0 at 0.5 / 0.5); a rank-1 swap pays only
+#               when the evidence outweighs how much more often rank 1 is right than rank 2 (several times), so the dose point keeps rank 1.
 for _n, _b, _o, _t in (("n2wqec8fm2", "n2wqec8m2", {}, "ICEBERG + GLACIER at 0.5 / 0.5"),
                        ("n2vef1lm2", "n2vem2", {"lams": [1.0, 1.0], "lock_r1": True}, "ICEBERG + GLACIER at 1.0 / 1.0, twice the public rule's weights, rank 1 held")):
     if _b not in VARIANTS:

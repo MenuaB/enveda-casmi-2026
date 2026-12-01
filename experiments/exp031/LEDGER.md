@@ -105,6 +105,13 @@ noise, so the climbed build is never the only pick.
 | 12-01 | N2WQEM2 | OWN: the same cell on OUR library, OUR prior v2 and OUR parent file (the cell's scorers) | 59181320 | **.513** | **+.008** (+.001 against N2WQM2 .512; −.002 against N2VEM2, its public-library twin: our library, prior and parent file carry the .512 cell as well as the public ones, inside the noise) |
 | 12-01 | N2WQESM2 | OWN: N2WQEM2 with OUR two scorers in the tier and no third one: every model and data file of the step ours | 59181645 | **.509** | **+.004** (+.001 against N2WQSM2 .508; −.004 against N2WQEM2: our two scorers cost the same .004 in this cell as in the .509 cell; the best build in which every model and data file of the library step is ours) |
 | 12-01 | N2WQEC8M2 | OWN: N2WQEM2 with the merge margins at our prior's level (.8 / .3) | 59181658 | **.514** | **+.009** (+.001 against N2WQEM2 .513; −.001 against N2VEM2: **best own build**; own library, own prior v2, own parent file, margins at our prior's level) |
+| 12-02 | N2VEFM2 | FRANK: N2VEM2 + a last forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the formula groups of the first 25 ranks: the public exp355 rule, on our chain's pinned runners) | to push | | |
+| 12-02 | N2WQEC8FM2 | OWN: N2WQEC8M2 + the same re-rank | to push | | |
+| 12-02 | N2VEF1LM2 | FRANK: N2VEFM2 with the two models at 1.0 / 1.0 and rank 1 held (the dose point) | to push | | |
+| 12-02 | N2WQESFM2 | OWN: N2WQESM2 + the re-rank (every model and data file of the library step ours) | to push | | |
+| 12-02 | N2WQES5M2 | OWN: N2WQESM2 with FIVE of our own scorers in the tier (k52a + k52b in the first scorer's place, x52a + x52b in the second's, x52c in the third's) | to push | | |
+| — | N2WQEFM2 | OWN: N2WQEM2 + the re-rank | not pushed | | built and gate-ready; a spare (N2WQEC8FM2 is the same step on the higher own base) |
+| — | N2VFM2 / N2WQFM2 | the re-rank on the .509 cell's builds (N2VM2 .513 / N2WQM2 .512) | not pushed | | built and gate-ready; spares (the .512 cell's builds read higher on both tracks) |
 
 ## Notes
 
@@ -419,6 +426,26 @@ Two changes after the first build (both before any push): (1) when the session c
 | N2WQFM2 | N2WQM2 .512 | OWN | 28 / 0 / 6 / 13 | 365 / 350 | 336 |
 
 For 12-02: one per track, on the base that reads higher today (the .512 cell's build if N2VEM2 is at least N2VM2's .513, and if N2WQEM2 is at least N2WQM2's .512; otherwise the .509 cell's). Reading rule: against its own base, same day's noise of about .004. Not built: the Mirror as a third model at the end (rank 1 does not move under this rule, so it could only reorder lower ranks on about 11 public molecules); a rank-1-locked variant (rank 1 changed in 0 of 29 lists in the dry run).
+
+**12-01 07:30 UTC: day 15 read, the public reading, and the 12-02 list.** All five scored (seen 07:12 UTC; the last one was submitted at 00:20 UTC, so a hidden run of the tier builds takes at most 6 h 52 min; the re-rank's session clock of 8.45 h then leaves about 5,400 s, more than the 2 x 2,400 s budget):
+
+| build | score | against |
+|---|---|---|
+| N2VEM2 (FRANK: the .512 cell, public library) | **.515** | N2VM2 .513: +.002 (the public chain gained +.003 from the same cell) |
+| N2WQEC8M2 (OWN: the .512 cell, our library, prior v2, parent file, margins at our prior's level) | **.514** | N2WQEM2 .513: +.001 |
+| N2WQEM2 (OWN: the same without the margins) | .513 | N2WQM2 .512: +.001; N2VEM2 .515: −.002 |
+| N2WQC8M2 (OWN: the .509 cell with the margins) | .512 | N2WQM2 .512: .000 |
+| N2WQESM2 (OWN: our two scorers in the cell) | .509 | N2WQSM2 .508: +.001; N2WQEM2 .513: −.004 |
+
+Reading: the .512 cell adds +.001 to +.002 on each of our three lines (FRANK, OWN, OWN with our scorers); one reading each is inside the noise, three in the same direction are a small real step. **Best reading: N2VEM2 .515 (FRANK). Best own build: N2WQEC8M2 .514.** Our library, prior and parent file stay within .001 to .002 of the public ones; the one own part that costs a measurable amount is the pair of scorers in the tier (−.004 in both cells). 75 readings, 17 above the base. Board at 07:15 UTC: 6,406 teams; rank 1 .573, rank 10 .537, rank 50 .521, rank 100 .516, rank 200 .513, rank 500 .512; ours .515, rank 111.
+
+Public reading (eight notebooks pulled as text into `untrusted/pub_1201b`; details in `docs/COMMUNITY_INSIGHTS.md`): the end-of-chain re-rank is now MEASURED. exp355 (the rule's source) scored .514 against .511 for the same notebook without it (stated in the hardened copy `kozykappa/casmi26-0-514-exp355-ice-gl-guarded-h1n1` and in `mathleteutd/casmi26-parent-spectra-forward-model-isomers`), and exp356 (the same plus NPX .38 and a neutral-loss re-rank, rank 1 held) also .514: so the step is worth about +.003 on the public chain and the two extras add nothing visible. The hardened copy explains why the step only runs in the scoring rerun (the frozen pipeline builds the runners' wheel site there; in a fast commit the runners cannot start), which is the path our own cell takes by design. Not ported: a JESTR score as a third channel for ranks 2 to 5 (`voidhydra/casmi26-v512-jestr`: +.009 on a 216-query panel, no Kaggle score, needs a re-implemented model and a weights dataset), a documentation prior (`dennis6886`, no score), neutral-loss consistency (`samarthmishra208`, no score; exp356 says nothing visible).
+
+Two checks of our cell on one H100 (jobs 408671 and 408672, 3 minutes each), both on N2VEM2's 48 replay lists:
+- **Reuse is safe.** With reuse off every candidate is predicted again: ICEBERG gives the main stage's score on 377 of 377 shared pairs exactly, GLACIER on 361 of 361 within .0007, and the final lists are the same as with reuse (29 changed; rank 1 in 0, rank 2 in 8, rank 3 in 15). Peak GPU memory: ICEBERG 3.3 GB, GLACIER 0.4 GB.
+- **Weights 1.0 / 1.0 move rank 1** on 4 of 29 lists (0 at 0.5 / 0.5), rank 2 on 13, the first three on 24. A rank-1 swap pays only when the evidence outweighs how much more often rank 1 is right than rank 2 (several times, on every list we have scored locally; not measured on the hidden set), so the dose build holds rank 1 (N2VEF1LM2).
+
+**12-02 list** (five rows above): the re-rank on the best build of each track (N2VEFM2, N2WQEC8FM2) and on the line where every tier file is ours (N2WQESFM2): three paired readings of one step; its dose point with rank 1 held (N2VEF1LM2); and the scorers, the one own part that costs: five of our own scorers in the cell's three places instead of two (N2WQES5M2, against N2WQESM2 .509; k52a - d and x52a - d are four seeds of one recipe each, all packaged since 11-22, so this is a config change). Reading rule: each re-rank build against its own base (.515, .514, .509), the public chain's +.003 as the reference; three builds that all read exactly their base would mean the cell did not run in the hidden rerun.
 
 **The wider GNPS table** (`scripts/build_gnps_wide.py`, record `CASMI_Experiment_031/libs/gnps_wide/SOURCE.json`, private dataset `menoobedrosian/exp031-gnps-wide`):
 - Source: GNPS's no-propagated export (downloaded 11-12 in EXP029), 868,735 records. The overlay's current libraries are extlib (93% one GNPS synthesis library) and
