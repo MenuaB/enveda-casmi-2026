@@ -40,9 +40,11 @@ PINS = {
     "casmi26-glacier/gl_fuse.py": "ea390f5f29705c015f39c509cc2b86e6a360d0bb90db61c87c507068f38ae58e",
     "casmi26-glacier/gl_runner.py": "5c4f74313ac54263d05d987c39d012d81ec57c5f35e1095ecd49a5bcb6440fca",
 }
-# top_n / lams / rank 1 free: the public cell's. budget_s: its 1,500 s per model. session_s: the notebook's clock (NB_T0) after which no runner may still be working;
+# top_n / lams / rank 1 free: the public cell's. budget_s: 2,400 s per model (the public cell: 1,500 s; the one-H100 dry run of 12-01, job 408619, predicted the
+# new candidates of 28 molecules at 25.5 predictions per second with ICEBERG and 57.5 with GLACIER, about 50 and 60 predictions per molecule; at a T4's 1 / 1.7 of
+# that rate about 600 covered hidden molecules need about 2,000 s with ICEBERG and 600 s with GLACIER). session_s: the notebook's clock (NB_T0) after which no runner may still be working;
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
-CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 1500.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
+CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
 OPTIONS = ("top_n", "lams", "lock_r1", "reuse")
 

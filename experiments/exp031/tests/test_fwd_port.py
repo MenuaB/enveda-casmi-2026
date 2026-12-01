@@ -57,10 +57,10 @@ def test_cell_follows_the_pinned_public_rule_and_sits_under_the_switch():
     import variants as V
     t = FW.cell_text(V.A.wrap_cell)
     assert t.startswith(f"if not {V.FLAG}:\n") and "exp025_cell" not in t.split("\n", 2)[1] and t.count(FW.MARK) == 1
-    assert FW.cfg_of()["lams"] == [0.5, 0.5] and FW.cfg_of()["top_n"] == 25 and FW.cfg_of()["lock_r1"] is False
+    assert FW.cfg_of()["lams"] == [0.5, 0.5] and FW.cfg_of()["top_n"] == 25 and FW.cfg_of()["lock_r1"] is False and FW.cfg_of()["budget_s"] == 2400.0
     assert "'--any-rdkit'" in t and "effective_query_spectra.parquet" in t and FW.CELL_SHA in t
     with pytest.raises(AssertionError):
-        FW.cfg_of({"budget_s": 9000.0})          # only the listed options can be set by a variant
+        FW.cfg_of({"budget_s": 9000.0})          # the budget is the module's (2,400 s per model inside the session clock)          # only the listed options can be set by a variant
 
 
 def test_applied_lists_are_slot_preserving_permutations(tmp_path):
