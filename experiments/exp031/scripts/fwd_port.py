@@ -16,7 +16,9 @@ The public cell is NOT taken verbatim, because on our chain it would do nothing 
   - it gives GLACIER the [M+Na]+ spectra too; our main stage scores [M+H]+ only with GLACIER (measured better on this chain's ancestors), and so does this cell;
   - it predicts every candidate again; ours reuses the scores the main stage wrote in the same run (ice_work/ice_out.json, gl_work/gl_out.json: same runner, same
     spectra, same score definition) and predicts only the candidates the main stage never saw;
-  - ours has a session clock (the notebook must end inside the 9-hour limit) and a receipt (exp031_fwd_receipt.json).
+  - ours has a session clock (the notebook must end inside the 9-hour limit; when it leaves no time for a runner the list is kept, and a molecule the
+    runner does not reach inside its budget stays out of that model, so a new candidate never stands unscored against scored ones) and a receipt
+    (exp031_fwd_receipt.json). On the CPU replay no runner starts: the cell then works with the main stage's scores alone, which checks the packaging only.
 The rule itself (weights, the 1 / rank base, 25 ranks, slot-preserving formula groups, rank 1 free) is the public cell's. Any error keeps the list.
 """
 from __future__ import annotations
@@ -114,10 +116,10 @@ def _fw_scores(run, items, cached, budget_s, gpu):
     info = {'molecules': len(items), 'candidates': sum(len(it['cands']) for it in items), 'reused': sum(v is not None for r in got.values() for v in r.values()),
             'to_predict': sum(len(it['cands']) for it in todo), 'predicted': 0, 'budget_s': round(float(budget_s), 1), 'runner': 'not needed'}
     if todo:
-        if budget_s < _FW['min_budget_s']:
-            info['runner'] = 'skipped: session clock'
-        elif not gpu:
+        if not gpu:      # the CPU replay only (outside it the cell stops before this): the main stage's scores alone, so new candidates stand unscored
             info['runner'] = 'skipped: no GPU (replay)'
+        elif budget_s < _FW['min_budget_s']:
+            raise RuntimeError(f'EXP031 FWD: the session clock leaves {budget_s:.0f} s for a runner')
         else:
             _t = time.time()
             out = run(todo, float(budget_s)) or {}
@@ -135,6 +137,11 @@ def _fw_scores(run, items, cached, budget_s, gpu):
             info['runner_seconds'] = round(time.time() - _t, 1)
             if info['predicted'] == 0:
                 raise RuntimeError(f'EXP031 FWD: the runner returned no score for {info["to_predict"]} candidates')
+            # a molecule the runner did not reach inside its budget stays out of this model: its new candidates would stand unscored against scored ones
+            late = [it['mid'] for it in todo if all(got[it['mid']][c] is None for c in it['cands'])]
+            for m in late:
+                got.pop(m)
+            info['molecules_not_reached'] = len(late)
     scores = {m: {c: v for c, v in row.items() if v is not None} for m, row in got.items()}
     return {m: row for m, row in scores.items() if row}, info
 

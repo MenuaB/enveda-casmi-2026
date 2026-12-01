@@ -100,9 +100,19 @@ def test_replay_without_gpu_uses_the_main_stage_scores_only(tmp_path, monkeypatc
     assert rec["lists"]["changed"] > 0 and all(sorted(before[m].split(";")) == sorted(after[m].split(";")) for m in before)
 
 
-def test_session_clock_stops_the_runners_not_the_reuse(tmp_path):
-    rec, _, _, _ = run(tmp_path, age_s=FW.CFG_BASE["session_s"] - 200.0)
-    assert rec["status"] == "applied" and rec["ice"]["runner"] == rec["gl"]["runner"] == "skipped: session clock" and rec["ice"]["reused"] > 0
+def test_session_clock_without_time_for_a_runner_keeps_the_list(tmp_path):
+    rec, before, after, _ = run(tmp_path, age_s=FW.CFG_BASE["session_s"] - 200.0)
+    assert rec["status"].startswith("not applied") and "session clock" in rec["status"] and before == after
+
+
+def test_a_molecule_the_runner_did_not_reach_stays_out_of_that_model(tmp_path):
+    def half(items, budget):       # the runner stops inside its budget after the first half of the molecules
+        return fake(items[:len(items) // 2], budget)
+    rec, before, after, root = run(tmp_path, hook=half)
+    assert rec["status"] == "applied" and rec["ice"]["molecules_not_reached"] > 0 and rec["gl"]["molecules_not_reached"] > 0
+    (tmp_path / "full_run").mkdir()
+    full, _, _, _ = run(tmp_path / "full_run", hook=fake)
+    assert full["ice"]["molecules_not_reached"] == 0 and rec["lists"]["reranked"] < full["lists"]["reranked"]
 
 
 def test_a_runner_that_returns_nothing_keeps_the_list(tmp_path):
