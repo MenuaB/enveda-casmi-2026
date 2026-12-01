@@ -972,6 +972,9 @@ for _n, _lp, _w, _mir, _what in (("n2w0", None, 0.25, False, "no prior (W_LP 0)"
 # train.parquet) for casmi26-scorer-v2-model at 0.125, x52a (the same recipe on train.parquet plus the external reference spectra) for casmi-scorer-x1full at 0.375.
 # With it every model and data file the library step adds is ours (the step's code stays the public cell's). N2WSM2 = the same on the Mirror build.
 _VT_SC = [["k52a", 0.125], ["x52a", 0.375]]
+# 12-02: five of our own scorers in the cell's three places: two seeds of each recipe share the place of one (k52a + k52b at 0.125, x52a + x52b at 0.375) and a
+# third seed of the wider recipe (x52c) takes the third scorer's 0.15. k52a - d / x52a - d are four seeds of one recipe each (ledger, 11-22).
+_VT_SC5 = [["k52a", 0.0625], ["k52b", 0.0625], ["x52a", 0.1875], ["x52b", 0.1875], ["x52c", 0.15]]
 for _n, _mir in (("n2ws", False), ("n2wsm2", True)):
     if _OWNP is None or "own1" not in _OWNP["priors"] or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC):
         continue
@@ -1052,10 +1055,13 @@ for _n, _own, _what in (
          "library with our own learned prior, version 2, and our own parent file"),
         ("n2wqesm2", {"cell": 2, "lp": "own2", "pid": "pid1", "neural": _VT_SC}, "the public .512 chain's tier cell (kmax 1, parent-spectrum evidence) on OUR build of the "
          "library with our own learned prior, version 2, our own parent file and OUR scorers (k52a, x52a) in the tier's re-rank: every model and data file of the step ours"),
+        ("n2wqes5m2", {"cell": 2, "lp": "own2", "pid": "pid1", "neural": _VT_SC5}, "the public .512 chain's tier cell (kmax 1, parent-spectrum evidence) on OUR build of the "
+         "library with our own learned prior, version 2, our own parent file and FIVE of our own scorers in the tier's re-rank (k52a + k52b in the first scorer's place, "
+         "x52a + x52b in the second's, x52c in the third's): every model and data file of the step ours"),
         ("n2wqec8m2", {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}}, "the public .512 chain's tier cell (kmax 1, third re-rank scorer, parent-spectrum "
          "evidence) on OUR build of the library with our own learned prior, version 2, and our own parent file, with the merge margins 1.5 / 1.0 moved to 0.8 / 0.3 "
          "(our prior's level: its top rows sit 2.9 log-odds under the public prior's)")):
-    if _OWNP is None or "own2" not in _OWNP["priors"] or "pid1" not in _OWNP.get("pids", {}) or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC):
+    if _OWNP is None or "own2" not in _OWNP["priors"] or "pid1" not in _OWNP.get("pids", {}) or not all((VT.SCORER_PKG / r / "SOURCE.json").is_file() for r, _ in _VT_SC + _VT_SC5):
         continue
     if VT.is_public(_own) and VT.CELLS[2]["pins"] is None:
         continue
@@ -1078,9 +1084,11 @@ for _n, _b in (("n2vefm2", "n2vem2"), ("n2wqefm2", "n2wqem2"), ("n2wqesfm2", "n2
 
 # 12-02 (after the 12-01 reading: N2VEM2 .515, N2WQEC8M2 .514 = best own build): the re-rank on the best own build, and one dose point on the FRANK base.
 #   n2wqec8fm2  OWN track: n2wqec8m2 + the re-rank
-#   n2vef1m2    FRANK track: n2vem2 + the re-rank with the two models at 1.0 / 1.0 (the public rule's 0.5 / 0.5 doubled)
+#   n2vef1lm2   FRANK track: n2vem2 + the re-rank with the two models at 1.0 / 1.0 (the public rule's 0.5 / 0.5 doubled) and rank 1 held. Dry run on 48
+#               lists (one H100, job 408672): at 1.0 / 1.0 without the hold rank 1 changes on 4 of 29 lists (0 at 0.5 / 0.5); a rank-1 swap needs evidence of
+#               about 7 to 1 to pay (rank 1 is right about half the time, rank 2 about one time in fifteen), so the dose point keeps rank 1.
 for _n, _b, _o, _t in (("n2wqec8fm2", "n2wqec8m2", {}, "ICEBERG + GLACIER at 0.5 / 0.5"),
-                       ("n2vef1m2", "n2vem2", {"lams": [1.0, 1.0]}, "ICEBERG + GLACIER at 1.0 / 1.0, twice the public rule's weights")):
+                       ("n2vef1lm2", "n2vem2", {"lams": [1.0, 1.0], "lock_r1": True}, "ICEBERG + GLACIER at 1.0 / 1.0, twice the public rule's weights, rank 1 held")):
     if _b not in VARIANTS:
         continue
     VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + f"; then a last forward-model re-rank of the final lists ({_t}, inside the first 25 ranks, "
