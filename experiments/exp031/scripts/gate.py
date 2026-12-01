@@ -116,11 +116,29 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
     own = vt.get("own")          # None: the public library; {'lp': KEY}: our own library and prior (vt_own_pins.json); 'cell': 2 = the .512 notebook's cell
     sp = VT.spec(own); vc = VT.CELLS[VT.cell_of(own)]
     want = VT.cell_text(N2.A.wrap_cell, own)
-    ok = (j in ins and j + 1 == max(ins) and src(cells[j]) == want and want.startswith(FLAG_LINE) and hashlib.sha256(want.encode()).hexdigest() == vt["cell_sha256"]
-          and "EXP031 N2 (D11)" in src(cells[j + 1]) and vc["src_sha"] == vt["source_notebook_sha256"] and vc["cell_sha"] == vt["source_cell_sha256"] and vc["source"] == vt["source"] and VT.local_pins_ok(own)
+    nf = 1 if rec.get("fwd") else 0      # a forward re-rank cell (fwd_port.py) sits between the tier and the stage receipt
+    ok = (j in ins and j + 1 + nf == max(ins) and src(cells[j]) == want and want.startswith(FLAG_LINE) and hashlib.sha256(want.encode()).hexdigest() == vt["cell_sha256"]
+          and "EXP031 N2 (D11)" in src(cells[j + 1 + nf]) and vc["src_sha"] == vt["source_notebook_sha256"] and vc["cell_sha"] == vt["source_cell_sha256"] and vc["source"] == vt["source"] and VT.local_pins_ok(own)
           and all(d in rec["dataset_sources"] for d in sp["datasets"]) and sp["datasets"] == vt["datasets"] and len(sp["pins"]) == vt["pins"]
           and (VT.is_public(own) or not any(x in d for d in rec["dataset_sources"] for x in VT.PUBLIC_TIER_NAMES))   # an own build never mounts the public library, its prior or its parent file
           and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
+    return j, ok
+
+
+def fwd_check(rec: dict, cells: list, ins: set, N2) -> tuple:
+    """(index of the forward re-rank cell or None, ok). A build with fwd_port.py's cell: it is the builder's text for the recorded options, under the fast-path
+    switch, right after the tier cell and right before N2's stage receipt; the rule's source pins and the runner pins are the module's; the replay root holds
+    the pinned runner files. A build without it: nothing to check."""
+    fw = rec.get("fwd")
+    if not fw:
+        return None, True
+    import fwd_port as FW
+    j = fw["cell_index"]
+    want = FW.cell_text(N2.A.wrap_cell, fw["options"])
+    ok = (bool(rec.get("vtier")) and j == rec["vtier"]["cell_index"] + 1 and j in ins and j + 1 == max(ins) and src(cells[j]) == want and want.startswith(FLAG_LINE)
+          and hashlib.sha256(want.encode()).hexdigest() == fw["cell_sha256"] and "EXP031 N2 (D11)" in src(cells[j + 1]) and FW.cfg_of(fw["options"]) == fw["cfg"]
+          and (FW.SOURCE, FW.SRC_SHA, FW.CELL_SHA) == (fw["rule_source"], fw["rule_notebook_sha256"], fw["rule_cell_sha256"]) and FW.PINS == fw["pins"]
+          and FW.local_pins_ok(Path(rec["replay_input_root"])) and sum(src(c).count(FW.MARK) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok
 
 
@@ -166,10 +184,11 @@ def main() -> None:
         want_int = N2.A.integrity_cell(N2.A.asset_rows() + N2.snapshot_rows(), N2.A.SNAPSHOT_SLUGS + N2.SNAPSHOTS)
         srcs = N2.source_cells()
         vt_i, vt_ok = vtier_check(rec, cells, ins, N2)
-        ok, detail = len(guard) == 1 and guard[0] in ins and vt_ok, {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins), "vtier_ok": vt_ok}
+        fw_i, fw_ok = fwd_check(rec, cells, ins, N2)
+        ok, detail = len(guard) == 1 and guard[0] in ins and vt_ok and fw_ok, {"guard": guard, "changed_code": changed_code, "inserted": sorted(ins), "vtier_ok": vt_ok, "fwd_ok": fw_ok}
         if ok:
             g, b, i_int = guard[0], n2["replaced_cells"]["sources"], n2["replaced_cells"]["integrity"]
-            ins_l = sorted(i for i in ins if i != g and i != vt_i)      # N2's added cells; the verification cell sits at the guard's index in N1b
+            ins_l = sorted(i for i in ins if i != g and i != vt_i and i != fw_i)      # N2's added cells; the verification cell sits at the guard's index in N1b
             added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
             ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
                         and all(src(cells[j]) == added_text(N2, srcs, k, rec) for k, j in added)
@@ -198,7 +217,8 @@ def main() -> None:
         want_int = N2.A.integrity_cell(N2.A.asset_rows() + N2.snapshot_rows(), N2.A.SNAPSHOT_SLUGS + N2.SNAPSHOTS)
         srcs = N2.source_cells()
         vt_i, vt_ok = vtier_check(rec, cells, ins, N2)
-        ins_l = sorted(i for i in ins if i != vt_i)
+        fw_i, fw_ok = fwd_check(rec, cells, ins, N2)
+        ins_l = sorted(i for i in ins if i != vt_i and i != fw_i)
         added = [(k, j) for k, j in zip(N2.ADDED, ins_l)]
         ok_added = (len(ins_l) == len(N2.ADDED) + 1 and all(cells[j]["cell_type"] == ("markdown" if k == 21 else "code") for k, j in added)
                     and all(src(cells[j]) == added_text(N2, srcs, k, rec) for k, j in added)
@@ -209,7 +229,7 @@ def main() -> None:
               len(guard) == 1 and [i for i in changed_code if i <= guard[0]] == sorted([n2["replaced_cells"]["integrity"], n2["replaced_cells"]["sources"]])
               and src(rest[n2["replaced_cells"]["integrity"]]) == want_int
               and N2.same_sources(src(rest[n2["replaced_cells"]["sources"]]), src(base[n2["replaced_cells"]["sources"]]))
-              and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and vt_ok and N2.SRC_SHA == n2["source_notebook_sha256"]
+              and all(src(rest[i]).startswith(FLAG_LINE) for i in changed_code if i > guard[0]) and ok_added and vt_ok and fw_ok and N2.SRC_SHA == n2["source_notebook_sha256"]
               and len(N2.snapshot_rows()) + len(N2.A.asset_rows()) == rec["expected_assets"],
               {"guard": guard, "changed_code": changed_code, "inserted": ins_l, "added_ok": ok_added, "vtier_ok": vt_ok,
                "declared_edits_in_added_cells": [{"added_key": e["added_key"], "old": e["old"][:200], "new": e["new"][:200]} for e in rec.get("n2_added_edits") or []]})
@@ -283,6 +303,13 @@ def main() -> None:
                   "third_scorer_missing": "missing_ours_bundle" in lg}
             stage_ok = stage_ok and not ps["failed"] and (ps["nonzero"] or 0) >= 1 and not ps["third_scorer_missing"]
             net["vtier"]["parent_spectra"] = ps
+    if rec.get("fwd"):   # the forward re-rank ran on the replay (the main stage's scores of the 48-molecule rehearsal are in place) and changed lists; on any
+        # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.
+        fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}
+        fl, fi, fg = fr.get("lists") or {}, fr.get("ice") or {}, fr.get("gl") or {}
+        stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and fl.get("reranked", 0) >= 1
+                    and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file())
+        net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds")}}
     if rec.get("no_nist"):   # the NIST-named library rows were dropped on the replay: the count itself and the smaller Source A
         stage_ok = (stage_ok and (ov.get("counts") or {}).get("nist_named_dropped") == rec["overlay_expected"]["nist_named_dropped"] > 0
                     and (ov.get("counts") or {}).get("source_a") == rec["overlay_expected"]["source_a"])

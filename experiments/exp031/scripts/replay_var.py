@@ -5,6 +5,7 @@ happens, so the notebook itself is unaffected; without this the replay reads "mo
     replay_var.py --notebook NB --input-root CASMI_Experiment_030/inputs/n1b_mini --out CASMI_Experiment_031/runs/replay48_<name>
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -28,6 +29,14 @@ def build_script(notebook: Path, input_root: Path, out: Path):
     cap = "str(os.cpu_count() or 4)"
     if script.count(cap) == 1 and "def _vt_overlay(is_rerun):" in script:
         script = script.replace(cap, "'8'")
+    # EXP031 FWD: the cell reuses the scores the main stage wrote in the same run (ice_work/ice_out.json, gl_work/gl_out.json). On the replay the main stage is
+    # A0's 48-molecule H100 rehearsal (RP.A0RUN), so its two score files are put where the cell looks for them (once; nothing is overwritten).
+    if "# ===== EXP031 FWD: forward-model re-rank of the final lists =====" in script:
+        for rel in ("ice_work/ice_out.json", "gl_work/gl_out.json"):
+            dst = Path(out) / rel
+            if Path(out).is_dir() and not dst.exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(RP.A0RUN / rel, dst)
     return script, used
 
 

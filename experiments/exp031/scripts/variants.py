@@ -30,6 +30,7 @@ import build_a0 as A      # noqa: E402
 import build_r1 as BR     # noqa: E402
 import n2_port as N2     # noqa: E402  (EXP031 N2: the public .505 chain's cells on N1b's packaging)
 import vt_port as VT     # noqa: E402  (EXP031 N2V: the public .509 chain's last cell, the virtual tier)
+import fwd_port as FW    # noqa: E402  (EXP031 FWD: a last forward-model re-rank of the final lists, after the tier)
 
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
 D31 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031")
@@ -1061,6 +1062,20 @@ for _n, _own, _what in (
     VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and " + _what,
                     "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0,
                     "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+# FWD (12-01; user order of 11-30: further public finds on the full stack): a last forward-model re-rank of the final lists, after the tier (fwd_port.py). The rule is
+# the last cell of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only (first in Kaggle's score order on 12-01; no score on its page): inside the first
+# 25 ranks every formula group is re-sorted by z(1 / rank) + 0.5 z(ICEBERG) + 0.5 z(GLACIER), slots kept. Our chain has both models in its main stage already (the
+# same pinned runners), so nothing new is mounted; what is new is that the tier's candidates and the later stages' moves are judged by them too.
+#   n2vefm2    FRANK track: n2vem2 + the re-rank          n2vfm2    the same on the .509 cell's build (n2vm2 .513)
+#   n2wqefm2   OWN track: n2wqem2 + the re-rank           n2wqfm2   the same on the .509 cell's build (n2wqm2 .512)
+#   n2wqesfm2  OWN track, every tier file ours: n2wqesm2 + the re-rank
+for _n, _b in (("n2vefm2", "n2vem2"), ("n2wqefm2", "n2wqem2"), ("n2wqesfm2", "n2wqesm2"), ("n2vfm2", "n2vm2"), ("n2wqfm2", "n2wqm2")):
+    if _b not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then a last forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the "
+                    "first 25 ranks, formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own "
+                    "pinned runners, with the main stage's scores reused)", "fwd": {}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1180,6 +1195,19 @@ def build(name: str) -> dict:
             vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
                        **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {}),
                        **({"parent": sp["parent"]} if sp.get("parent") else {})})
+    fwd = None
+    if v.get("fwd") is not None:      # the forward-model re-rank of the final lists: right after the tier, before N2's stage receipt (D11)
+        assert vt and FW.local_pins_ok(Path(v["replay_input_root"])), "the forward re-rank goes after the virtual tier and needs the pinned runner files"
+        j = n2["inserted_cells"][-1]
+        assert j == vt["cell_index"] + 1 and "EXP031 N2 (D11)" in A.src(cells[j]) and VT.MARK in A.src(cells[j - 1])
+        fw_text = FW.cell_text(A.wrap_cell, v["fwd"])
+        assert fw_text.startswith(f"if not {FLAG}:\n") and "exp025_cell" not in fw_text.split("\n", 2)[1], "the cell must sit under the fast-path switch as plain code"
+        cells.insert(j, A.code_cell(fw_text))
+        n2["inserted_cells"] = n2["inserted_cells"][:-1] + [j + 1]
+        n2["replaced_cells"] = {k: i + (i >= j) for k, i in n2["replaced_cells"].items()}
+        fwd = {"cell_index": j, "cell_sha256": hashlib.sha256(fw_text.encode()).hexdigest(), "options": dict(v["fwd"]), "cfg": FW.cfg_of(v["fwd"]),
+               "rule_source": FW.SOURCE, "rule_notebook_sha256": FW.SRC_SHA, "rule_cell_sha256": FW.CELL_SHA, "pins": dict(FW.PINS),
+               "licence": "ICEBERG and GLACIER: ms-pred, MIT; the ms-pred authors' MassSpecGym-trained weights (no NIST data); already in the chain's main stage"}
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"
@@ -1204,7 +1232,7 @@ def build(name: str) -> dict:
                                + list(v.get("extra_datasets", [])))
     (out / "kaggle/kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     # declared difference against the base: the header, the edited cells, and (R1) one inserted cell + the receipt cell
-    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else []) + ([vt["cell_index"]] if vt else [])
+    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else []) + ([vt["cell_index"]] if vt else []) + ([fwd["cell_index"]] if fwd else [])
     rest = [c for i, c in enumerate(cells) if i not in inserted]
     assert len(rest) == len(base_cells)
     differing = [i for i, (a, b) in enumerate(zip(rest, base_cells)) if a != b]
@@ -1214,7 +1242,7 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
-                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt, "local_only": bool(vt and vt.get("local_only")),
+                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt, "fwd": fwd, "local_only": bool(vt and vt.get("local_only")),
                 "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
     if n2:
         rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"],
