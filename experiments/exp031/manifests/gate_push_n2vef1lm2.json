@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-12-01T08:12:05+00:00",
- "created_epoch": 1796112725.3758852,
+ "all_ok": true,
+ "created_utc": "2026-12-02T00:08:10+00:00",
+ "created_epoch": 1796170090.9890187,
  "package": "n2vef1lm2",
  "notebook_sha256": "9965615ac3bf1dc7aebe12bb27b4727fb8ced2f5b003f4c1662586ca203d7159",
  "code_commit": "0a4b0af",
- "head": "59f693c",
+ "head": "d3e74ef",
  "slug": "menoobedrosian/exp031-n2vef1lm2",
  "version": null,
  "checks": [
@@ -217,13 +217,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 5432.604,
+    "used_s": 5986.101,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {
