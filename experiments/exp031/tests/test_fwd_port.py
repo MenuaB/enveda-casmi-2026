@@ -252,19 +252,27 @@ def test_the_single_rank_probe_cuts_the_final_lists(tmp_path):
     assert FW.body_text({"probe": {"mode": "rank", "k": 2}}) == FW.body_text({"probe": {"k": 2, "mode": "rank"}})
 
 
-def test_the_conditional_probe_keeps_only_the_molecules_whose_first_two_are_isomers(tmp_path):
-    from rdkit import Chem
-    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
-    f = lambda x: CalcMolFormula(Chem.MolFromSmiles(x))
+def test_the_conditional_probe_keeps_only_the_molecules_whose_first_two_are_one_site_variants(tmp_path):
+    ns = {}
+    src = FW.body_text({"probe": {"mode": "rank", "k": 1, "cond": "site12"}})
+    exec(src[src.index("def _fw_cuts"):src.index("_fw_pi = ")], ns)
+    one = ns["_fw_one_site"]
+    assert one("Oc1ccc2ccccc2c1", "Oc1cccc2ccccc12")                              # a hydroxyl at another place
+    assert one("COc1ccc(O)cc1", "COc1cccc(O)c1") and one("COc1cc(O)ccc1O", "COc1ccc(O)cc1O")
+    assert one("OCC1OC(Oc2ccc(O)c3ccccc23)C(O)C(O)C1O", "OCC1OC(Oc2cc(O)c3ccccc3c2)C(O)C(O)C1O")          # a sugar at another place
+    assert not one("Oc1ccc2ccccc2c1", "Oc1ccc2ccccc2c1")                           # the same structure
+    assert not one("Oc1ccc2ccccc2c1", "Oc1ccc2ccccc2c1C") and not one("CCCCCCCC(=O)O", "c1ccccc1CCO") and not one("not a smiles", "C")
     kept = None
     for k in (1, 2):
         d = tmp_path / str(k); d.mkdir()
-        rec, before, after, root = run(d, {"probe": {"cond": "iso12", "k": k, "mode": "rank"}})
+        rec, before, after, root = run(d, {"probe": {"cond": "site12", "k": k, "mode": "rank"}})
         full = {m: v.split(";") for m, v in pd.read_csv(root / "submission_before_probe.csv", dtype=str, keep_default_na=False).values}
-        iso = {m for m, l in full.items() if len(l) >= 2 and f(l[0]) == f(l[1])}
-        assert rec["cfg"]["probe"] == {"mode": "rank", "k": k, "cond": "iso12"} and list(rec["cfg"]["probe"]) == ["mode", "k", "cond"] and 0 < len(iso) < 48
-        assert all(after[m] == (full[m][k - 1] if m in iso else "C") for m in full)
-        kept = iso if kept is None else kept
-        assert iso == kept          # both probes read the same molecules
+        pr = json.loads((root / "exp031_probe_receipt.json").read_text())
+        site = {m for m, l in full.items() if len(l) >= 2 and one(l[0], l[1])}
+        assert rec["cfg"]["probe"] == {"mode": "rank", "k": k, "cond": "site12"} and list(rec["cfg"]["probe"]) == ["mode", "k", "cond"] and set(pr["kept"]) == site and 0 < len(site) < 48
+        assert all(after[m] == (full[m][k - 1] if m in site else "C") for m in full)
+        kept = site if kept is None else kept
+        assert site == kept          # both probes read the same molecules
+    print("one-site pairs on the 48 replay lists:", len(kept))
     with pytest.raises(AssertionError):
-        FW.cfg_of({"probe": {"mode": "rank", "k": 1, "cond": "other"}})
+        FW.cfg_of({"probe": {"mode": "rank", "k": 1, "cond": "iso12"}})

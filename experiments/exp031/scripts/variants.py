@@ -1193,15 +1193,16 @@ for _n, _pb, _t in (("n2vefr2", {"mode": "rank", "k": 2}, "the structure at rank
     VARIANTS[_n] = {**VARIANTS["n2vefm2"], "note": VARIANTS["n2vefm2"]["note"] + f"; PROBE (not a candidate for a pick): the final lists cut to {_t}",
                     "fwd": {"probe": dict(_pb)}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
-# CONDITIONAL single-rank probes (12-02): the same cut, only on the molecules whose first two structures are isomers of each other (one molecular formula), 'C'
-# elsewhere. Read together they give, on the hidden split, the share of molecules where such a pair has the answer first (n2vefr1i) and second (n2vefr2i): the
-# prize and the risk of any step that decides between the first two same-formula structures (e.g. site evidence from an analogue's shifted fragments).
-for _n, _k in (("n2vefr1i", 1), ("n2vefr2i", 2)):
+# CONDITIONAL single-rank probes (12-02): the same cut, only on the molecules whose first two structures are ONE-SITE VARIANTS of each other (one group at a
+# different place: fwd_port's test on the maximum common substructure), 'C' elsewhere. Read together they give, on the hidden split, the share of molecules where
+# such a pair has the answer first (n2vefr1s) and second (n2vefr2s): the prize and the risk of a step that decides between two such leaders (site evidence from
+# an analogue's shifted fragments). A first form on "the first two share a formula" (n2vefr1i / n2vefr2i, packaged, never pushed) restricts almost nothing.
+for _n, _k in (("n2vefr1s", 1), ("n2vefr2s", 2)):
     if "n2vefm2" not in VARIANTS:
         continue
     VARIANTS[_n] = {**VARIANTS["n2vefm2"], "note": VARIANTS["n2vefm2"]["note"] + f"; PROBE (not a candidate for a pick): the final lists cut to the structure at rank {_k} alone, "
-                    "only on the molecules whose first two structures share a molecular formula ('C' elsewhere)",
-                    "fwd": {"probe": {"mode": "rank", "k": _k, "cond": "iso12"}}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+                    "only on the molecules whose first two structures are one-site variants of each other ('C' elsewhere)",
+                    "fwd": {"probe": {"mode": "rank", "k": _k, "cond": "site12"}}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
 # 12-02 (the user's order of 12-02: a step of our own that the public notebooks do not have). N2WQPD = the DEEP PROBE of the library step. Why: on the stratum
 # without a spectral anchor (positive spectra, no library match >= 0.825) the library's own first 25 new structures read .000 (N2WQPB, 11-30), although one-step

@@ -359,13 +359,49 @@ PROBE_EDITS = (
 )
 
 
-# The conditional probe (probe option 'cond': 'iso12'): the cut only on the molecules whose first two structures share a molecular formula, 'C' elsewhere.
+# The conditional probe (probe option 'cond': 'site12'): the cut only on the molecules whose first two structures are ONE-SITE VARIANTS of each other, 'C'
+# elsewhere. One-site variants: two different structures for which one cut of a single bond outside a ring (both ends taking a hydrogen) leaves the same
+# core and the same piece of at most 12 heavy atoms: one group that sits at a different place. (A maximum common substructure does not do: it drops a bond
+# instead of an atom, so two naphthols share all 11 atoms. "The first two share a molecular formula" restricts almost nothing: 40 of 48 replay lists.)
+# The receipt lists the molecules that met the condition (the gate checks the rows against it).
 PROBE_COND_EDITS = (
     ("_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n",
      "_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n"
-     "if _FW['probe'].get('cond') == 'iso12':      # only where the first two structures are isomers of each other (one molecular formula); 'C' elsewhere\n"
-     "    _fw_pi = [len(l) >= 2 and len(set(_fw_formulas(l[:2]))) == 1 for l in _fw_pl]\n"
-     "    _fw_pr = [r if ok else ['C'] for r, ok in zip(_fw_pr, _fw_pi)]\n"),
+     "\n"
+     "\n"
+     "def _fw_cuts(smi, max_piece=12):\n"
+     "    from rdkit import Chem\n"
+     "    m, out = Chem.MolFromSmiles(smi), set()\n"
+     "    if m is None:\n"
+     "        return None, out\n"
+     "    for b in m.GetBonds():          # every single bond outside a ring: cut it, both ends take a hydrogen\n"
+     "        if b.IsInRing() or b.GetBondType() != Chem.BondType.SINGLE:\n"
+     "            continue\n"
+     "        try:\n"
+     "            fr = Chem.GetMolFrags(Chem.FragmentOnBonds(m, [b.GetIdx()], addDummies=False), asMols=True)\n"
+     "        except Exception:\n"
+     "            continue\n"
+     "        if len(fr) != 2:\n"
+     "            continue\n"
+     "        piece, core = sorted(fr, key=lambda x: x.GetNumHeavyAtoms())\n"
+     "        if 1 <= piece.GetNumHeavyAtoms() <= max_piece:\n"
+     "            out.add((Chem.MolToSmiles(core), Chem.MolToSmiles(piece)))\n"
+     "    return Chem.MolToSmiles(m), out\n"
+     "\n"
+     "\n"
+     "def _fw_one_site(a, b):\n"
+     "    try:\n"
+     "        ca, xa = _fw_cuts(a)\n"
+     "        cb, xb = _fw_cuts(b)\n"
+     "        return ca is not None and cb is not None and ca != cb and bool(xa & xb)      # two different structures that fall into the same core and the same piece\n"
+     "    except Exception:\n"
+     "        return False\n"
+     "\n"
+     "\n"
+     "_fw_pi = [len(l) >= 2 and _fw_one_site(l[0], l[1]) for l in _fw_pl]      # condition 'site12': the first two structures are one-site variants\n"
+     "_fw_pr = [r if ok else ['C'] for r, ok in zip(_fw_pr, _fw_pi)]\n"),
+    ("EXP031_PROBE = {'probe': dict(_FW['probe']), ",
+     "EXP031_PROBE = {'kept': sorted(str(m) for m, ok in zip(_fw_ps.molecule_id, _fw_pi) if ok), 'probe': dict(_FW['probe']), "),
 )
 
 
@@ -404,7 +440,7 @@ def cfg_of(opts=None) -> dict:
     if "probe" in opts:           # the single-rank probe: written in one key order (the configuration is printed into the cell)
         pb = opts["probe"]
         assert {"mode", "k"} <= set(pb) <= {"mode", "k", "cond"} and pb["mode"] in ("rank", "from") and isinstance(pb["k"], int) and (1 if pb["mode"] == "rank" else 2) <= pb["k"] <= 25 and deep is None
-        assert pb.get("cond", "iso12") == "iso12"      # optional condition: only the molecules whose first two structures share a molecular formula; 'C' elsewhere
+        assert pb.get("cond", "site12") == "site12"      # optional condition: only the molecules whose first two structures are one-site variants; 'C' elsewhere
         cfg["probe"] = {"mode": pb["mode"], "k": pb["k"], **({"cond": pb["cond"]} if "cond" in pb else {})}
     if "mirror_all" in opts:      # the Mirror as the third model of every molecule
         assert opts["mirror_all"] is True and "mirror_lam" in opts
