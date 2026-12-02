@@ -332,8 +332,10 @@ def main() -> None:
         fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}
         fl, fi, fg = fr.get("lists") or {}, fr.get("ice") or {}, fr.get("gl") or {}
         stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and fl.get("reranked", 0) >= 1
-                    and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file())
-        net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds")}}
+                    and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file()
+                    # the Mirror form: the cell found molecules for the Mirror (on the CPU replay no runner starts, so no Mirror score exists there)
+                    and (not rec["fwd"]["cfg"].get("mirror_lam") or ((fr.get("mirror") or {}).get("status") == "ok" and (fr.get("mirror") or {}).get("molecules", 0) >= 1)))
+        net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds"), **({"mirror": fr.get("mirror")} if rec["fwd"]["cfg"].get("mirror_lam") else {})}}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass
         dr = json.loads((rp / "exp031_doc_receipt.json").read_text()) if (rp / "exp031_doc_receipt.json").is_file() else {}
         dl = dr.get("lists") or {}

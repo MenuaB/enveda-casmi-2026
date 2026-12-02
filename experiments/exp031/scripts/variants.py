@@ -1120,6 +1120,23 @@ for _n, _b, _m, _pos in (("n2vedfm2", "n2vem2", "formula_consensus", "before_fwd
                     "fwd": {} if _pos == "before_fwd" else {"session_s": DC.FWD_SESSION_S_BEFORE_DOC}, "doc": {"mode": _m, "pos": _pos},
                     "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}      # a fresh copy of the base build's root (a replay root holds no __pycache__)
 
+# FWD with the Mirror (12-02, our own addition to the public rule; fwd_port.py option mirror_lam): the two public forward models leave a molecule without a real
+# positive [M+H]+ spectrum as it is; here its first ranks are scored on its native spectra by the Mirror (our EXP016 model, already mounted and verified by
+# every Mirror build), which joins the same formula-group re-sort at weight 1.0 (twice GLACIER's, the ratio the main stage reads best at).
+#   n2vefxm2     FRANK: n2vem2 + the re-rank with the Mirror            n2wqec8fxm2  OWN: n2wqec8m2 + the same
+#   n2vedfxm2    FRANK: n2vedfm2 with the Mirror in the re-rank         n2wqec8dfxm2 OWN: n2wqec8dfm2 with the Mirror in the re-rank
+for _n, _b, _doc in (("n2vefxm2", "n2vem2", None), ("n2wqec8fxm2", "n2wqec8m2", None), ("n2vedfxm2", "n2vem2", "formula_consensus"),
+                     ("n2wqec8dfxm2", "n2wqec8m2", "formula_consensus")):
+    if _b not in VARIANTS:
+        continue
+    _ft = ("a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 ranks, formula groups, slots kept: the rule of the "
+           "public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, with the main stage's scores reused; our own addition: "
+           "the Mirror at 1.0 as a third model for the molecules without a real [M+H]+ spectrum)")
+    _dt = ("a documentation re-rank of the first 25 ranks (PubMed, LOTUS, PubChem substance counts, formula share, mass error; " + _DOC_T.get(_doc, "") + ": cell 33 "
+           "of the public notebook dennis6886/casmi26-parent-spectrum-reranking, on the chain's own tables)")
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then " + (f"{_dt}; then {_ft}" if _doc else _ft), "fwd": {"mirror_lam": 1.0},
+                    **({"doc": {"mode": _doc, "pos": "before_fwd"}} if _doc else {}), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
