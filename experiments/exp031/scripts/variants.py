@@ -1096,6 +1096,27 @@ for _n, _b, _o, _t in (("n2wqec8fm2", "n2wqec8m2", {}, "ICEBERG + GLACIER at 0.5
                     "formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, "
                     "with the main stage's scores reused)", "fwd": dict(_o), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# PSG (12-04; user order of 11-30: public finds on the full stack, and each own part worked on): the parent-spectrum evidence COUNTS IN THE MERGE. The notebook first
+# in Kaggle's score order (josepedrosolano/casmi26-v66ag) adds a bonus to a tier candidate that its private analogue channel also proposes (a derivative of a
+# mass-shifted spectral neighbour) and redoes the merge with the bonus in the score. Its channel and ranker are not public. The tier cell we already run has the
+# same kind of evidence (the query against the parent's library spectra by modified cosine) and a switch for it: 'gate' False (as published) uses the evidence
+# for the tier's own order and takes it out again before the merge; 'gate': True leaves it in. No file is added, no model: one entry of the cell's config.
+#   n2wqec8gfm2  OWN: n2wqec8fm2 with the evidence in the merge       n2vegfm2  FRANK: n2vefm2 with the evidence in the merge
+_PSG = {"w": 1.0, "minm": 4, "gate": True}
+for _n, _own, _what in (
+        ("n2vegfm2", {"cell": 2, "public": True, "ps": dict(_PSG)}, "the public .512 chain's last cell (kmax 1, third re-rank scorer, parent-spectrum evidence; public "
+         "datasets casmi26-vt0 / casmi26-vtlp / casmi26-vtpid, non-commercial) with the evidence left in the tier's score at the merge (the cell's own switch 'gate')"),
+        ("n2wqec8gfm2", {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}, "ps": dict(_PSG)}, "the public .512 chain's tier cell (kmax 1, third "
+         "re-rank scorer, parent-spectrum evidence) on OUR build of the library with our own learned prior, version 2, and our own parent file, merge margins 0.8 / 0.3, "
+         "with the evidence left in the tier's score at the merge (the cell's own switch 'gate')")):
+    if _OWNP is None or "own2" not in _OWNP["priors"] or "pid1" not in _OWNP.get("pids", {}) or (VT.is_public(_own) and VT.CELLS[2]["pins"] is None):
+        continue
+    VARIANTS[_n] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and " + _what + "; then a last forward-model "
+                    "re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 ranks, formula groups, slots kept: the rule of the public notebook "
+                    "adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, with the main stage's scores reused)",
+                    "n2": True, "no_nist": True, "vtier": _own, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0, "fwd": {},
+                    "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # DOC (12-03; user order of 11-30): a documentation re-rank of the final lists (doc_port.py). Rule: cell 33 of the public notebook
 # dennis6886/casmi26-parent-spectrum-reranking (the first 25 ranks re-sorted by -log(1 + rank index) + 1.35 x a documentation signal; rank 1 moves only under a
 # guard). Two public placements: after the forward re-rank (that notebook; its parent read .514, its page .515) and, with the 'formula_consensus' guard, BEFORE

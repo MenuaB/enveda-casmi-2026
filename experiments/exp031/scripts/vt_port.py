@@ -188,16 +188,21 @@ def spec(own=None) -> dict:
     {'kmax': 1}, or the cell's probe mode {'mode': 'vnew'}: the list becomes the tier's own structures and every molecule outside the stratum counts as 'C').
     With 'cell': 2 on OUR library: 'pid': KEY names OUR parent file (vt_own_pins.json, 'pids'); optional 'ps': the evidence's config (default the cell's
     {'w': 1.0, 'minm': 4, 'gate': False}) or None (evidence off, no parent file).
+    With 'cell': 2 on the public library: optional 'ps' = a changed evidence config (the cell's keys; 'gate': True = the evidence stays in the tier's score at
+    the merge with the pipeline's answers, where the cell as published uses it for the tier's own order only).
     -> datasets, pins, local files, the cell's config edit(s)."""
     cell = cell_of(own); c = CELLS[cell]
     rule, edit3 = _rule_edit(own, c)
     if is_public(own):
         assert c["pins"] is not None, "the public parent file of cell 2 is not pinned yet (PID_PIN)"
-        assert not (set(own or {}) - {"cell", "public", "rule"}), "a public build changes nothing but the merge rule"
+        assert not (set(own or {}) - {"cell", "public", "rule", "ps"}), "a public build changes nothing but the merge rule and the evidence's config"
         sp = {"datasets": list(c["datasets"]), "pins": dict(c["pins"]), "local": {rel: LOCAL / rel for rel in c["pins"]}, "edit": None, "library": "public casmi26-vt0",
               "prior": "public vt_lp_e1", "local_only": False}
         if edit3:
             sp.update({"edit3": edit3, "rule": rule})
+        if "ps" in (own or {}):                    # cell 2: the evidence's config (its own keys; e.g. 'gate': True = the evidence also counts in the merge)
+            ps = dict(own["ps"]); assert cell == 2 and set(ps) == set(PS_BASE) and ps != PS_BASE, "the evidence's config keeps the cell's keys and differs from the cell's"
+            sp.update({"edit4": ("'PS': %r}" % (PS_BASE,), "'PS': %r}" % (ps,)), "ps": ps})
         return sp
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
     neural = own.get("neural"); edit2 = None; scorers = None
@@ -256,9 +261,13 @@ def cell_text(wrap, own=None) -> str:
     if e3:                                         # a changed merge rule (one line of the cell)
         assert body.count(e3[0]) == 1
         body = body.replace(*e3)
+    e4 = sp.get("edit4")
+    if e4:                                         # a public build with a changed evidence config (one entry of the cell's config line)
+        assert pub and body.count(e4[0]) == 1
+        body = body.replace(*e4)
     if pub:
-        lib = c["lib_public"]; extra = "'rule_change': %r, " % (sp["rule"],) if e3 else ""
-        edit = " except its merge rule (%s -> %s)" % e3 if e3 else ""
+        lib = c["lib_public"]; extra = ("'rule_change': %r, " % (sp["rule"],) if e3 else "") + ("'evidence_config': %r, " % (sp["ps"],) if e4 else "")
+        edit = (" except its merge rule (%s -> %s)" % e3 if e3 else "") + ((" and" if e3 else " except") + " its evidence config (%s -> %s)" % e4 if e4 else "")
     else:
         lib = c["lib_own"] % ((sp["tier_slug"], sp["prior"]) + ((sp["parent"],) if cell == 2 else ()))
         extra = "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (sp["rule"],) if e3 else "")
