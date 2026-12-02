@@ -228,3 +228,25 @@ def test_the_cell_text_does_not_depend_on_the_order_of_the_options():
                  ({"deep": 150, "lams": [2.0, 2.0], "mirror_lam": 2.0}, {"mirror_lam": 2.0, "lams": [2.0, 2.0], "deep": 150}),
                  ({"session_s": 28800.0, "mirror_lam": 1.0}, {"mirror_lam": 1.0, "session_s": 28800.0})):
         assert FW.body_text(a) == FW.body_text(b) and list(FW.cfg_of(a)) == list(FW.cfg_of(b))
+
+
+def test_the_single_rank_probe_cuts_the_final_lists(tmp_path):
+    for i, (pb, cut) in enumerate((({"mode": "rank", "k": 2}, lambda l: l[1:2]), ({"k": 3, "mode": "rank"}, lambda l: l[2:3]), ({"mode": "from", "k": 4}, lambda l: l[3:]))):
+        d = tmp_path / str(i); d.mkdir()
+        rec, before, after, root = run(d, {"probe": pb})
+        full = dict(pd.read_csv(root / "submission_before_probe.csv", dtype=str, keep_default_na=False).values)
+        plain = dict(pd.read_csv(root / "submission_before_fwd.csv", dtype=str, keep_default_na=False).values)
+        assert rec["status"] == "applied" and rec["cfg"]["probe"] == {"mode": pb["mode"], "k": pb["k"]} and list(rec["cfg"]["probe"]) == ["mode", "k"] and plain == before
+        assert any(full[m] != before[m] for m in before)          # the probe cuts the list AFTER the forward step
+        assert all(after[m] == (";".join(cut(full[m].split(";"))) or "C") for m in before) and list(after) == list(before)
+        pr = json.loads((root / "exp031_probe_receipt.json").read_text())
+        assert pr["molecules"] == 48 and pr["placeholders"] == sum(v == "C" for v in after.values())
+    for bad in ({"mode": "rank", "k": 0}, {"mode": "from", "k": 1}, {"mode": "top", "k": 2}, {"mode": "rank"}):
+        with pytest.raises(AssertionError):
+            FW.cfg_of({"probe": bad})
+    with pytest.raises(AssertionError):
+        FW.cfg_of({"probe": {"mode": "rank", "k": 2}, "deep": 150})
+    (tmp_path / "x").mkdir()
+    with pytest.raises(RuntimeError):          # a forward step that did not apply stops the notebook: no probe of an unfinished list
+        run(tmp_path / "x", {"probe": {"mode": "rank", "k": 2}}, hook=lambda items, b: {})
+    assert FW.body_text({"probe": {"mode": "rank", "k": 2}}) == FW.body_text({"probe": {"k": 2, "mode": "rank"}})

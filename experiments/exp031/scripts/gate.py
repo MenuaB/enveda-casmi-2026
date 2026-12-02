@@ -354,6 +354,17 @@ def main() -> None:
                         # the Mirror form: the cell found molecules for the Mirror (on the CPU replay no runner starts, so no Mirror score exists there)
                         and (not rec["fwd"]["cfg"].get("mirror_lam") or ((fr.get("mirror") or {}).get("status") == "ok" and (fr.get("mirror") or {}).get("molecules", 0) >= 1)))
             net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds"), **({"mirror": fr.get("mirror")} if rec["fwd"]["cfg"].get("mirror_lam") else {})}}
+            pb = rec["fwd"]["cfg"].get("probe")
+            if pb:   # the single-rank probe: the replay's final lists are exactly the cut of the lists the forward step left (rank K alone, or ranks K..25 moved up)
+                import csv
+                rd = lambda f: {r["molecule_id"]: [t for t in r["smiles"].split(";") if t] for r in csv.DictReader(open(rp / f))} if (rp / f).is_file() else {}
+                full, got = rd("submission_before_probe.csv"), rd("submission.csv")
+                cut = (lambda l: l[pb["k"] - 1:pb["k"]]) if pb["mode"] == "rank" else (lambda l: l[pb["k"] - 1:25])
+                pr = json.loads((rp / "exp031_probe_receipt.json").read_text()) if (rp / "exp031_probe_receipt.json").is_file() else {}
+                probe_ok = (len(full) == 48 and list(full) == list(got) and all(got[m] == (cut(full[m][:25]) or ["C"]) for m in full) and pr.get("probe") == pb
+                            and pr.get("molecules") == 48 and sum(v != ["C"] for v in got.values()) >= 24)
+                stage_ok = stage_ok and probe_ok
+                net["fwd"]["probe"] = {"ok": probe_ok, "receipt": pr}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass
         dr = json.loads((rp / "exp031_doc_receipt.json").read_text()) if (rp / "exp031_doc_receipt.json").is_file() else {}
         dl = dr.get("lists") or {}

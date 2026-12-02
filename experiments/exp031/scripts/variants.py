@@ -1180,6 +1180,19 @@ for _n, _b in (("n2vefam2", "n2vem2"), ("n2wqec8fam2", "n2wqec8m2")):
                     "with the main stage's scores reused; our own addition: the Mirror at 1.0 as a third model for EVERY molecule)",
                     "fwd": {"mirror_lam": 1.0, "mirror_all": True}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# SINGLE-RANK PROBES of our best build's lists (12-02; fwd_port.py option probe; not candidates for a pick). Why: the credit a list earns at ranks 2-25 is the
+# LOWER bound of what a re-order of it could add, and we have no reading of where the answers sit in our own best list (the public tier author's cut lists on the
+# .509 notebook: rank 1 only .464, ranks 1-2 .500, all 25 .509, so 7.2 % of the answers at rank 2). Each probe is N2VEFM2 (.517) with its final lists cut:
+#   n2vefr2  rank 2 alone (score = the share of molecules whose answer sits at rank 2)        n2vefr3  rank 3 alone
+#   n2vefs4  ranks 4-25 moved up to start at rank 1 (with the two above and N2VEFM2's .517: the rank-1 share, and bounds on the number of answers at ranks 4-25)
+# The scores are k / N for whole numbers k, so the readings also say what N of the public split can be.
+for _n, _pb, _t in (("n2vefr2", {"mode": "rank", "k": 2}, "the structure at rank 2 alone"), ("n2vefr3", {"mode": "rank", "k": 3}, "the structure at rank 3 alone"),
+                    ("n2vefs4", {"mode": "from", "k": 4}, "ranks 4-25 moved up to start at rank 1")):
+    if "n2vefm2" not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS["n2vefm2"], "note": VARIANTS["n2vefm2"]["note"] + f"; PROBE (not a candidate for a pick): the final lists cut to {_t}",
+                    "fwd": {"probe": dict(_pb)}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # 12-02 (the user's order of 12-02: a step of our own that the public notebooks do not have). N2WQPD = the DEEP PROBE of the library step. Why: on the stratum
 # without a spectral anchor (positive spectra, no library match >= 0.825) the library's own first 25 new structures read .000 (N2WQPB, 11-30), although one-step
 # products cover about a quarter of recently catalogued natural products (24 % of 8,419; docs/COMMUNITY_INSIGHTS.md, 2026-12-02): there the limit is the order
