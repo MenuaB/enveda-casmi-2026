@@ -164,3 +164,46 @@ def test_the_mirror_scores_the_molecules_the_two_models_cannot(tmp_path):
     rec2, _, after2, _ = run(tmp_path / "bad", {"mirror_lam": 1.0}, hook={"ice": fake, "gl": fake, "mir": broken})
     assert rec2["status"] == "applied" and rec2["mirror"]["status"].startswith("failed") and after2 == after0                 # a Mirror failure: the two-model re-rank stands
 
+
+PB = D31 / "runs/replay48_n2wqpb"            # a replay of the library probe build: the library's own lists on its stratum, 'C' elsewhere, and the step's record
+
+
+def run_deep(tmp_path, opts, hook, drop=None):
+    root = tmp_path / "work"
+    root.mkdir()
+    for f in ("submission.csv", "vt_lists.json", "effective_query_spectra.parquet"):
+        if f != drop:
+            shutil.copy(PB / f, root / f)
+    ns = {"ROOT": root, "INPUT": INPUT, "NB_T0": time.time() - 600.0, "IS_RERUN": True, "pd": pd, "json": json, "time": time, "os": os, "EXP031_FWD_TEST_RUNNERS": hook}
+    exec(compile(FW.body_text(opts), "fwd_deep_cell", "exec"), ns)
+    return ns["EXP031_FWD"], dict(pd.read_csv(PB / "submission.csv", dtype=str, keep_default_na=False).values), dict(pd.read_csv(root / "submission.csv", dtype=str, keep_default_na=False).values)
+
+
+@pytest.mark.skipif(not (PB / "vt_lists.json").is_file(), reason="the probe build's replay is not on this machine")
+def test_the_deep_form_resorts_the_library_structures_and_cuts_to_25(tmp_path):
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    opts = {"deep": 40, "lams": [2.0, 2.0], "mirror_lam": 2.0}
+    assert FW.cfg_of(opts)["top_n"] == 40 and FW.cfg_of(opts)["cut"] == 25 and "z(-ln rank)" in FW.body_text(opts) and "1.0 / (i + 1)" not in FW.body_text(opts)
+    for bad in ({"deep": 25}, {"deep": 201}, {"deep": 40, "top_n": 30}, {"deep": 40, "lock_r1": True}):
+        with pytest.raises(AssertionError):
+            FW.cfg_of(bad)
+    (tmp_path / "a").mkdir(); (tmp_path / "b").mkdir()
+    rec, before, after = run_deep(tmp_path / "a", opts, {"ice": fake, "gl": fake, "mir": fake})
+    vt = json.loads((PB / "vt_lists.json").read_text())
+    assert rec["status"] == "applied" and rec["deep"]["lists"] == sum(v != "C" for v in before.values()) > 0 and 25 < rec["deep"]["longest"] <= 40
+    lifted = 0
+    for m in before:
+        b, a = before[m].split(";"), after[m].split(";")
+        if b == ["C"]:
+            assert a == b          # outside the stratum: untouched
+            continue
+        d = vt[m]; have = {k for k in d["tower_keys"] if k}
+        deep = [s for s, k in zip(d["smiles"], d["keys"]) if k not in have][:40]
+        assert len(a) == min(25, len(deep)) and len(set(a)) == len(a) and set(a) <= set(deep)
+        f = lambda xs: [CalcMolFormula(Chem.MolFromSmiles(x)) for x in xs]
+        assert f(a) == f(deep[:len(a)])          # every slot keeps its formula
+        lifted += bool(set(a) - set(b))
+    assert lifted > 0 and rec["lists"]["changed"] >= lifted          # structures from beyond rank 25 reach the list
+    with pytest.raises(RuntimeError):          # a failure is loud: without the library step's record the notebook stops
+        run_deep(tmp_path / "b", opts, {"ice": fake, "gl": fake, "mir": fake}, drop="vt_lists.json")

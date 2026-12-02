@@ -183,7 +183,8 @@ def _rule_edit(own, c):
 def spec(own=None) -> dict:
     """own = None: the public .509 cell on the public datasets (N2V). own = {'cell': 2, 'public': True}: the public .512 cell on the public datasets.
     own = {'lp': KEY}: the cell on OUR library; KEY names a prior of vt_own_pins.json (a per-row file in OUR row order) or is None (no prior: W_LP 0);
-    optional 'w': the prior's weight (default the cell's 0.25); optional 'neural': [[RUN, weight], ...] = our own scorers (scorer/package/RUN) in place of
+    optional 'w': the prior's weight (default the cell's 0.25); optional 'k' (probe builds, rule mode 'vnew'): the number of candidates the step keeps per molecule in its record (the cell's: 50);
+    optional 'neural': [[RUN, weight], ...] = our own scorers (scorer/package/RUN) in place of
     the cell's public re-rank scorers. Optional 'rule' (public or own): {key: value} = changes to the cell's merge rule VT_RULE (its own keys only; e.g.
     {'kmax': 1}, or the cell's probe mode {'mode': 'vnew'}: the list becomes the tier's own structures and every molecule outside the stratum counts as 'C').
     With 'cell': 2 on OUR library: 'pid': KEY names OUR parent file (vt_own_pins.json, 'pids'); optional 'ps': the evidence's config (default the cell's
@@ -235,6 +236,10 @@ def spec(own=None) -> dict:
             parent = "none (the evidence is off)"
     else:
         assert "pid" not in own and "ps" not in own, "the .509 cell has no parent-spectrum evidence"
+    k = own.get("k")                               # probe builds only: how many candidates the step keeps per molecule in its record (the cell's own: 50)
+    if k is not None:
+        assert isinstance(k, int) and 50 < k <= 400 and (own.get("rule") or {}).get("mode") == "vnew", "a deeper record is for a probe build (rule mode 'vnew')"
+        tail = ", 'K': %d" % k + tail
     if lp is None:
         edit = (c["cfg_old"], "'W_LP': 0" + tail); prior = "none (W_LP 0)"
     else:

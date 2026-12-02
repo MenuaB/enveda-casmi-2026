@@ -46,7 +46,7 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam")      # session_s can only be lowered (a build with a later step leaves it time)
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep")      # session_s can only be lowered (a build with a later step leaves it time)
 # The Mirror as a third model (our own addition, 12-02; option mirror_lam): the two public models are blind to a molecule without a real positive [M+H]+ spectrum
 # (GLACIER) or without [M+H]+ / [M+Na]+ (ICEBERG), so the public rule leaves such a molecule as it is. With the option, those molecules' first ranks are scored
 # on their native spectra by the Mirror (our EXP016 spectrum model, the private dataset exp020-mirror-v2 the Mirror builds mount and verify), with the main
@@ -288,13 +288,47 @@ MIRROR_EDITS = (
 )
 
 
-def cell_template(mirror: bool) -> str:
-    """CELL, or CELL with the Mirror edits (each anchor is in CELL exactly once)."""
-    if not mirror:
-        return CELL
+# The deep form (our own, 12-02; option deep = N, 26..200; a PROBE of the library step, not a rule for a pick). Why: on molecules without a spectral anchor the
+# library's own first 25 structures read .000 on the hidden public split (N2WQPB, 11-30), although one-step products cover about a quarter of recently
+# catalogued natural products (docs/COMMUNITY_INSIGHTS.md, 2026-12-02): the limit is the order inside the library, where a row shares its mass with a median of
+# 966 others. What it does: in a notebook whose library cell runs in its probe mode ('vnew': the list is the library's own new structures, 'C' elsewhere), each
+# such list is replaced by the library step's first N new structures of this run (vt_lists.json, the step's own record and order), the same formula-group
+# re-sort is run over those N with the base term z(-ln rank) in place of z(1 / rank) (1 / rank ties every rank beyond the first few to the bottom, so no model
+# could lift a deep row), and the list is cut to 25. A failure is loud (the notebook stops): a probe that silently kept the plain list would read as the plain probe.
+DEEP_EDITS = (
+    ("    _fw_lists = {str(m): [x for x in str(s).split(';') if x] for m, s in zip(_fw_sub.molecule_id, _fw_sub.smiles)}\n",
+     "    _fw_lists = {str(m): [x for x in str(s).split(';') if x] for m, s in zip(_fw_sub.molecule_id, _fw_sub.smiles)}\n"
+     "    _fw_vt = json.load(open(ROOT / 'vt_lists.json'))          # the library step's record of this run: its candidates in its own order\n"
+     "    _fw_deep = 0\n"
+     "    for _fw_m in list(_fw_lists):\n"
+     "        _fw_d = _fw_vt.get(_fw_m)\n"
+     "        if _fw_lists[_fw_m] == ['C'] or not _fw_d:\n"
+     "            continue\n"
+     "        _fw_have = set(k for k in (_fw_d.get('tower_keys') or []) if k)\n"
+     "        _fw_dn = [s for s, k in zip(_fw_d['smiles'], _fw_d['keys']) if k not in _fw_have]      # the probe mode's own definition of a new structure\n"
+     "        assert _fw_dn[:25] == _fw_lists[_fw_m], 'EXP031 FWD deep: a list is not the library probe list of this run'\n"
+     "        _fw_lists[_fw_m] = _fw_dn[:_FW['top_n']]\n"
+     "        _fw_deep += 1\n"
+     "    assert _fw_deep, 'EXP031 FWD deep: no library probe list'\n"
+     "    EXP031_FWD['deep'] = {'lists': _fw_deep, 'structures': sum(len(v) for v in _fw_lists.values() if v != ['C']), 'longest': max(len(v) for v in _fw_lists.values())}\n"),
+    ("    base = [1.0 / (i + 1) for i in range(len(top))]\n", "    base = [-_fw_math.log(i + 1.0) for i in range(len(top))]      # deep form: z(-ln rank)\n"),
+    ("        _fw_new.append(';'.join(_fw_re + _fw_l[_FW['top_n']:]))\n", "        _fw_new.append(';'.join((_fw_re + _fw_l[_FW['top_n']:])[:_FW['cut']]))\n"),
+    ("print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=True)\n",
+     "print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=True)\n"
+     "if not EXP031_FWD['status'].startswith('applied'):      # deep form = a probe: a failure must be a failed submission, not the plain probe list\n"
+     "    raise RuntimeError('EXP031 FWD deep (probe): ' + EXP031_FWD['status'])\n"),
+    ("_fw_t0 = time.time()\n",
+     "_fw_t0 = time.time()\n"
+     "# DEEP FORM (our own; a probe of the library step): the lists are the library's first %(top_n)d new structures of this run, the base term is z(-ln rank),\n"
+     "# and the re-sorted list is cut to 25.\n"),
+)
+
+
+def cell_template(mirror: bool, deep: bool = False) -> str:
+    """CELL, with the Mirror edits and / or the deep edits (each anchor is in the text exactly once)."""
     out = CELL
-    for old, new in MIRROR_EDITS:
-        assert out.count(old) == 1, f"Mirror edit anchor not unique: {old[:60]!r}"
+    for old, new in (MIRROR_EDITS if mirror else ()) + (DEEP_EDITS if deep else ()):
+        assert out.count(old) == 1, f"edit anchor not unique: {old[:60]!r}"
         out = out.replace(old, new)
     return out
 
@@ -314,11 +348,15 @@ def cfg_of(opts=None) -> dict:
     """The cell's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
     assert set(opts) <= set(OPTIONS), f"unknown FWD options: {sorted(set(opts) - set(OPTIONS))}"
+    deep = opts.pop("deep", None)
     cfg = {**CFG_BASE, **opts}
     if "mirror_lam" in opts:      # the Mirror form of the cell; without the option the configuration and the cell are the two-model ones, unchanged
         assert isinstance(opts["mirror_lam"], float) and 0.0 < opts["mirror_lam"] <= 4.0
         cfg.update(MIRROR_CFG)
-    assert isinstance(cfg["top_n"], int) and 2 <= cfg["top_n"] <= 25 and len(cfg["lams"]) == 2 and all(float(x) >= 0 for x in cfg["lams"]) and sum(cfg["lams"]) > 0
+    if deep is not None:          # the deep form (a probe of the library step): the first `deep` library structures are re-sorted, the list is cut to 25
+        assert isinstance(deep, int) and 26 <= deep <= 200 and "top_n" not in opts and "lock_r1" not in opts
+        cfg.update({"top_n": deep, "deep": deep, "cut": 25})
+    assert isinstance(cfg["top_n"], int) and 2 <= cfg["top_n"] <= (200 if deep else 25) and len(cfg["lams"]) == 2 and all(float(x) >= 0 for x in cfg["lams"]) and sum(cfg["lams"]) > 0
     assert isinstance(cfg["lock_r1"], bool) and isinstance(cfg["reuse"], bool)
     assert 3600.0 <= float(cfg["session_s"]) <= CFG_BASE["session_s"], "the session clock can only be lowered"
     return cfg
@@ -329,7 +367,7 @@ def body_text(opts=None) -> str:
     src = source_cell()
     # the rule we follow is really in the pinned cell: the weights, the 25 ranks, the 1 / rank base
     assert "[0.5, 0.5], top_n=25, min_covered=2)" in src and "_base_scores = [1.0 / (i + 1) for i in range(len(_top25))]" in src
-    return cell_template("mirror_lam" in cfg) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
+    return cell_template("mirror_lam" in cfg, "deep" in cfg) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
                                                  "cell": CELL_SHA, "cfg": cfg, "pins": PINS, "lam_mir": repr(cfg.get("mirror_lam"))}
 
 

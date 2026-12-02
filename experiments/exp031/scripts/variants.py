@@ -1168,6 +1168,21 @@ for _n, _b, _doc in (("n2vefxm2", "n2vem2", None), ("n2wqec8fxm2", "n2wqec8m2", 
     VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then " + (f"{_dt}; then {_ft}" if _doc else _ft), "fwd": {"mirror_lam": 1.0},
                     **({"doc": {"mode": _doc, "pos": "before_fwd"}} if _doc else {}), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# 12-02 (the user's order of 12-02: a step of our own that the public notebooks do not have). N2WQPD = the DEEP PROBE of the library step. Why: on the stratum
+# without a spectral anchor (positive spectra, no library match >= 0.825) the library's own first 25 new structures read .000 (N2WQPB, 11-30), although one-step
+# products cover about a quarter of recently catalogued natural products (24 % of 8,419; docs/COMMUNITY_INSIGHTS.md, 2026-12-02): there the limit is the order
+# inside the library (a row shares its mass with a median of 966 rows), which the step takes from the fingerprint model and the prior alone. The probe keeps
+# N2WQPB's lists (our library, our prior v2) on the Mirror base, lets the step record its first 200 candidates, and re-sorts each list's first 150 new structures
+# with the forward models (ICEBERG, GLACIER, and our Mirror where the two are blind) before the list is cut to 25 (fwd_port, deep form). Reads against .000.
+_PD = {"lp": "own2", "rule": {"mode": "vnew", "strat": "restpos"}, "k": 200}
+if _OWNP is not None and "own2" in _OWNP["priors"]:
+    VARIANTS["n2wqpd"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the virtual natural-product tier on OUR build "
+                                  "of the library with our own learned prior, version 2, at weight 0.25; PROBE (mode vnew on the stratum without a spectral anchor: the "
+                                  "tier's structures alone; not a candidate for a pick), DEEP: the first 150 new structures of each list re-sorted by the forward models "
+                                  "(ICEBERG 2.0, GLACIER 2.0, the Mirror 2.0 where the two are blind; base z(-ln rank)), then cut to 25",
+                          "n2": True, "no_nist": True, "vtier": _PD, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0, "fwd": {"deep": 150, "lams": [2.0, 2.0], "mirror_lam": 2.0},
+                          "extra_datasets": [MIRROR_SLUG] + VT.spec(_PD)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2wqpd_mini")}
+
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
