@@ -114,7 +114,7 @@ noise, so the climbed build is never the only pick.
 | 12-03 | N2VEGFM2 | FRANK: N2VEFM2 with the parent-spectrum evidence left in the tier's score at the merge (the tier cell's own switch `gate`; our stand-in for the agreement step of the notebook first in Kaggle's score order, whose analogue channel is private) | to push | | |
 | — | N2VEDCFM2 | FRANK: N2VEDFM2 with the stricter guard (`corroborated_challenger`) | not pushed | | built and gate-ready; a spare (its slot of 12-03 went to N2VEGFM2: a third step instead of a second guard) |
 | — | N2WQEC8GFM2 | OWN: N2WQEC8FM2 with the evidence in the merge | not pushed | | built and gate-ready; for 12-04 if N2VEGFM2 reads up |
-| — | N2VEFAM2 / N2WQEC8FAM2 | FRANK / OWN: the forward re-rank with OUR Mirror as the third model of every molecule (the FX builds: only where the two public models are blind) | not pushed | | in packaging checks; for 12-04 |
+| — | N2VEFAM2 / N2WQEC8FAM2 | FRANK / OWN: the forward re-rank with OUR Mirror as the third model of every molecule (the FX builds: only where the two public models are blind) | not pushed | | built and gate-ready (replay: the Mirror scores 46 of 48 molecules, 18 in the FX builds); for 12-04 |
 | 12-03 | N2VEFXM2 | FRANK: N2VEFM2 with OUR Mirror as a third model of the forward re-rank, for the molecules without a real positive [M+H]+ spectrum (our own addition) | to push | | |
 | — | N2WQEC8DFM2 | OWN: N2WQEC8M2 + the documentation re-rank (`formula_consensus`), then the forward re-rank | not pushed | | built and gate-ready; its slot of 12-03 went to the probe N2WQPD (the documentation step is read on N2VEDFM2 that day); for 12-04 if N2VEDFM2 reads up |
 | 12-03 | N2WQEC8FXM2 | OWN: N2WQEC8FM2 with the Mirror in the forward re-rank | to push | | |

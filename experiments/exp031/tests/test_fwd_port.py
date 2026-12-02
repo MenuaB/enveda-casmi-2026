@@ -221,3 +221,10 @@ def test_with_mirror_all_the_mirror_scores_every_molecule(tmp_path):
     assert rec["status"] == "applied" and rec["cfg"]["mirror_all"] is True and rec["mirror"]["status"] == "ok" and rec["mirror"]["molecules"] == len(seen)
     assert any(any(s.get("adduct") == "[M+H]+" and s.get("mode") == "positive" for s in it["spectra"]) for it in seen)          # molecules the two public models also score
     assert rec["mirror"]["molecules"] >= rec["ice"]["molecules"] and all(sorted(before[m].split(";")) == sorted(after[m].split(";")) for m in before)
+
+
+def test_the_cell_text_does_not_depend_on_the_order_of_the_options():
+    for a, b in (({"mirror_lam": 1.0, "mirror_all": True}, {"mirror_all": True, "mirror_lam": 1.0}),
+                 ({"deep": 150, "lams": [2.0, 2.0], "mirror_lam": 2.0}, {"mirror_lam": 2.0, "lams": [2.0, 2.0], "deep": 150}),
+                 ({"session_s": 28800.0, "mirror_lam": 1.0}, {"mirror_lam": 1.0, "session_s": 28800.0})):
+        assert FW.body_text(a) == FW.body_text(b) and list(FW.cfg_of(a)) == list(FW.cfg_of(b))

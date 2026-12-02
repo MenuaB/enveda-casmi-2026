@@ -358,6 +358,8 @@ def cfg_of(opts=None) -> dict:
     """The cell's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
     assert set(opts) <= set(OPTIONS), f"unknown FWD options: {sorted(set(opts) - set(OPTIONS))}"
+    opts = {k: opts[k] for k in OPTIONS if k in opts}      # one key order whatever order the options were written in: the configuration is printed into the cell,
+                                                           # and the package record stores the options sorted (the gate builds the cell again from the record)
     deep = opts.pop("deep", None)
     cfg = {**CFG_BASE, **opts}
     if "mirror_lam" in opts:      # the Mirror form of the cell; without the option the configuration and the cell are the two-model ones, unchanged
