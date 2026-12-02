@@ -1,0 +1,30 @@
+---
+name: exp024-frontier-refresh-state
+description: "EXP024 (base refresh + Mirror adduct coverage) essentially FINISHED 2026-10-27: B0 .463 = new base (R fallback), B1 .466 / B2 not adopted (BENCH POOL harm), what is left, pitfalls"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 07840620-d6da-4ecc-b364-2b6406c9c3f3
+  modified: 2026-10-26T13:02:24.534Z
+---
+
+EXP024 runs in worktree `/mnt/weka/mbedrosian/code/enveda-casmi-2026/wt-exp024` (branch `exp/024-frontier-refresh-20261026` from exp/023). Plan/brief: `experiments/exp024/{PLAN,START_AGENT}.md`; live status `experiments/exp024/STATUS.md`. Data: `/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_024/` (sources/ untrusted downloads, audit/, assets/, package/<arm>/, inputs/, runs/, logs/). Kaggle quota at start 4,175/21,600 s (refresh 2026-10-31).
+
+Facts found 2026-10-26:
+- `kaggle kernels pull owner/slug/VERSION` returns 403; only the latest version can be pulled. dmitriigluzdov (latest Oct 24) and flexonafft (latest = a different "Neural RRF" recipe) are NOT v16 / v47. **B0 source = `ahmedberatozer/casmi26-v22-n1-challenger` (only exactly-pinnable one; sha 6ed28d3c..., recorded in manifests/source_selection.json before any score).**
+- The source = R's own lineage (E004/E006 cells, same engines); 11 of its 15 datasets are R's. New: sergiomalv ChEBI/LMSD (CC BY), franciscoangulo PubChemLite (CC0), dmitriigluzdov popularity prior (the 4 arrays it reads are byte-identical to our pinned `exp013-pinned-popularity-prior-v1`). Private snapshots `menoobedrosian/exp024-chebi-lmsd-v1`, `exp024-pubchemlite-cc0-v1` uploaded + verified.
+- Builder `experiments/exp024/scripts/build_b0.py --arm {B0,B1,B2,B1W05,B1W20,BX} {bootstrap|final}`; arm text in `arms.py`. All arms share every upstream cell; B1/B2 differ only in a Mirror stage cell (before the E006 overlay) and the joint re-rank patch in the overlay's `rerank_row` (B1: Mirror takes the GLACIER slot; B2: B0's re-scorers + z(Mirror)). BX = local-only multi-arm notebook (EXP024_BX=1) that re-runs overlay + E2R2 for every arm on identical upstream state (one BENCH run gives B0/B1/B2/variants).
+- Source fail-open spots found (engine 2 `try/except`, PubChemLite skip, PubChem channel, E2R2, v7c): B0 packaging makes engine 2 / PubChem channel / main engine fail closed with receipts; the rest are only recorded.
+- Local run: `sbatch --job-name=exp024-X [--mem=29G] experiments/exp024/scripts/run_local.slurm RUN NOTEBOOK INPUT_ROOT`; input roots via `scripts/make_inputs.py`; `EXP024_DUMP=1` stage dump, `EXP024_BX=1` multi-arm. Mirror parity set = EXP017 parity items (200 pairs): `scripts/mirror_parity.py`.
+- BENCH adduct groups (plan): HAS_H / NH4_WL / NEG_ONLY / OTHER defined in `scripts/part_c.py`; rule population for forward-model-slot candidates = Mirror-clean (strata.mirror_seen False).
+- Pitfall: `pkill -f` in the same Bash call matches my own shell (exit 144); kill by PID. `sleep` chains are blocked; use Monitor/until.
+
+Progress 2026-10-26 (afternoon): B0 mini/visible/BX-mini/parity all passed. **B0 SUBMITTED 14:43 UTC = submission 57669743** (kernel menoobedrosian/exp024-b0 v1, commit c3d1825). B1 kernel pushed + committed (menoobedrosian/exp024-b1 v1), submission waits for the 29 GB SHADOW-400 rehearsal (jobs b1 362606, b2 362607, b0 362647). BX on BENCH = job 362605 (output runs/bx_bench: submission_{B0,B1,B2,B1W05,B1W20}.csv, then `scripts/part_c.py`). Mirror parity: v2 runner bit-identical to EXP017-accepted packaged runs.
+Next: B1 submit after rehearsal; day 2 (UTC midnight): push+submit B2, B1W05, B1W20 (finals already built in package/<arm>/final, proofs pass); Part C, rule 2, docs (FINAL_CANDIDATES, STATUS top, COMMUNITY_INSIGHTS CI-041), SHORT_REPORT, result.json.
+Pitfall: 29 GB cgroup jobs on a cold-cache node spend ~1 h on the 13 GB asset hash (weka read); Kaggle does it in minutes.
+
+**2026-10-26 18:48 UTC: B0 public = 0.463 (57669743) = the source's score; rule 1 met, B0 is the new base (R .439 -> fallback). B1 submitted 18:40 UTC = 57675568 (pending). B0/B1/B2 shadow-400 + memory rehearsals passed (tree anon PSS ~10 GB). Waiting: BX BENCH 362605 (ETA ~23:00 UTC), B1 score; day 2: submit B2 / B1W05 / B1W20 after 00:00 UTC (kernels committed).**
+
+**2026-10-27 outcome:** B0 .463 new base (R .439 fallback); B1 .466 (57675568), B2 submitted 57677454, B1W05 57680589; Mirror NOT adopted: BENCH (replay of all arms from the dump; Mirror stage offline because the stage's own 7.5 h run cap skipped it in the local BENCH run; I lowered the job time limit and could not raise it) shows POOL -.0125 [-.0275,-.0014] on all molecules (5 negative-mode lists), +.002 overall; truth scored for only 65/498 Mirror-eligible molecules => retrieval-limited. Remaining at write time: B1W20 submit after 00:00 UTC Oct 27; fill B2/B1W05/B1W20 public scores (placeholders B2_SCORE, B1W05_SCORE, B1W20_SCORE in SHORT_REPORT, FINAL_CANDIDATES, STATUS top, EXPERIMENTS, CI-041), `scripts/make_result.py`, final commit. Lessons: local-evidence runs need the run cap lifted and a time limit set once (never lowered); chem.score_key is uncached (17 ms/SMILES) so overlay passes cost ~25 min per 1,135 molecules; cgroup memory.peak is page-cache inflated (use scripts/rss_tree.py).
+
+**FINISHED 2026-10-27 04:55 UTC (final commit on exp/024-frontier-refresh-20261026):** public B0 .463 (57669743, new base, R fallback), B1 .466, B2 .467, B1W05 .464, B1W20 .471 (public rises with Mirror weight; BENCH POOL harm grows with it; instruments disagree; variants never decide). Rule 2 fails on BENCH (POOL -.0125 [-.0275,-.0014] all molecules) for B1/B2 => B0 stays the base; B1/B2 alternatives. All placeholders filled; docs/FINAL_CANDIDATES, docs/STATUS top, EXPERIMENTS.md, CI-041, reports/SHORT_REPORT.md, manifests/result.json done. ~23 H100-h, 14 GB, 5 kernel versions, quota 6,224/21,600 s (refresh 10-31). Next idea: candidate retrieval for no-[M+H]+ molecules (truth scored for only 65/498), fuse into B0; a hidden-like instrument is still missing.
