@@ -104,5 +104,6 @@ def test_the_forward_step_before_this_one_has_the_lowered_clock():
         FW.cfg_of({"session_s": FW.CFG_BASE["session_s"] + 1.0})          # the clock can only be lowered
     for name, v in V.VARIANTS.items():
         if v.get("doc"):
-            assert v.get("fwd") is not None and v["doc"]["pos"] in ("before_fwd", "last") and v["doc"]["mode"] in DC.MODES
-            assert (v["doc"]["pos"] == "last") == (v["fwd"].get("session_s") == DC.FWD_SESSION_S_BEFORE_DOC), name
+            assert v["doc"]["pos"] in ("before_fwd", "last") and v["doc"]["mode"] in DC.MODES and (v.get("fwd") is not None or v["doc"]["pos"] == "last")
+            if v.get("fwd") is not None:          # a forward step BEFORE the documentation step has the lowered clock; one after it keeps its own
+                assert (v["doc"]["pos"] == "last") == (v["fwd"].get("session_s") == DC.FWD_SESSION_S_BEFORE_DOC), name

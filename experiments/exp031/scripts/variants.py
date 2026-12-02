@@ -1120,6 +1120,16 @@ for _n, _b, _m, _pos in (("n2vedfm2", "n2vem2", "formula_consensus", "before_fwd
                     "fwd": {} if _pos == "before_fwd" else {"session_s": DC.FWD_SESSION_S_BEFORE_DOC}, "doc": {"mode": _m, "pos": _pos},
                     "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}      # a fresh copy of the base build's root (a replay root holds no __pycache__)
 
+# DOC alone (spares for 12-03: the documentation re-rank without the forward re-rank, in case the forward step reads flat or down on 12-02; also the arm that
+# isolates the documentation step).   n2vedm2 / n2vedcm2  FRANK: n2vem2 + DOC (the two guards)      n2wqec8dm2  OWN: n2wqec8m2 + DOC ('formula_consensus')
+for _n, _b, _m in (("n2vedm2", "n2vem2", "formula_consensus"), ("n2vedcm2", "n2vem2", "corroborated_challenger"), ("n2wqec8dm2", "n2wqec8m2", "formula_consensus")):
+    if _b not in VARIANTS:
+        continue
+    assert "fwd" not in VARIANTS[_b]
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then a documentation re-rank of the first 25 ranks (PubMed, LOTUS, PubChem substance counts, formula "
+                    f"share, mass error; {_DOC_T[_m]}: cell 33 of the public notebook dennis6886/casmi26-parent-spectrum-reranking, on the chain's own tables)",
+                    "doc": {"mode": _m, "pos": "last"}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # FWD with the Mirror (12-02, our own addition to the public rule; fwd_port.py option mirror_lam): the two public forward models leave a molecule without a real
 # positive [M+H]+ spectrum as it is; here its first ranks are scored on its native spectra by the Mirror (our EXP016 model, already mounted and verified by
 # every Mirror build), which joins the same formula-group re-sort at weight 1.0 (twice GLACIER's, the ratio the main stage reads best at).
