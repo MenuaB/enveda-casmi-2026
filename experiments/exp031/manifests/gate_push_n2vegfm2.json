@@ -1,12 +1,12 @@
 {
  "stage": "push",
  "all_ok": false,
- "created_utc": "2026-12-02T07:44:46+00:00",
- "created_epoch": 1796197486.9140482,
+ "created_utc": "2026-12-02T07:47:20+00:00",
+ "created_epoch": 1796197640.588068,
  "package": "n2vegfm2",
  "notebook_sha256": "507aa7919f078058ecc1a6b35acc9670e4b92e8037e6b513d1ca2341a44a4c66",
  "code_commit": "ef31957",
- "head": "ef31957",
+ "head": "bf2c19b",
  "slug": "menoobedrosian/exp031-n2vegfm2",
  "version": null,
  "checks": [
@@ -42,7 +42,7 @@
   },
   {
    "check": "Mirror on N2: before the guard only N2's integrity table (= the builder's), the pinned-sources cell (the Mirror-patched pipeline, compressed: pinned sha = record = sha of the decoded payload; nothing else in the cell differs), the guard's Mirror smoke and one verification cell differ from N1b; the added cells are the pinned .505 notebook's, verbatim; every other changed code cell stays under the fast-path switch",
-   "ok": false,
+   "ok": true,
    "detail": {
     "guard": [
      17
@@ -71,9 +71,14 @@
      43,
      44
     ],
-    "vtier_ok": false,
+    "vtier_ok": true,
     "fwd_ok": true,
-    "doc_ok": true
+    "doc_ok": true,
+    "pipeline_sha256": "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8",
+    "pinned": [
+     "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8"
+    ],
+    "added_ok": true
    }
   },
   {
