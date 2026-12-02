@@ -46,7 +46,7 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse")
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s")      # session_s can only be lowered (a build with a later step leaves it time)
 
 CELL = '''# ===== EXP031 FWD: forward-model re-rank of the final lists =====
 # After the last list-changing stage: inside the first %(top_n)d ranks of a molecule, every group of candidates with one molecular formula is re-sorted by
@@ -252,6 +252,7 @@ def cfg_of(opts=None) -> dict:
     cfg = {**CFG_BASE, **opts}
     assert isinstance(cfg["top_n"], int) and 2 <= cfg["top_n"] <= 25 and len(cfg["lams"]) == 2 and all(float(x) >= 0 for x in cfg["lams"]) and sum(cfg["lams"]) > 0
     assert isinstance(cfg["lock_r1"], bool) and isinstance(cfg["reuse"], bool)
+    assert 3600.0 <= float(cfg["session_s"]) <= CFG_BASE["session_s"], "the session clock can only be lowered"
     return cfg
 
 

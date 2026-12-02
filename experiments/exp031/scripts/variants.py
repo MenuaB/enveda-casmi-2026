@@ -31,6 +31,7 @@ import build_r1 as BR     # noqa: E402
 import n2_port as N2     # noqa: E402  (EXP031 N2: the public .505 chain's cells on N1b's packaging)
 import vt_port as VT     # noqa: E402  (EXP031 N2V: the public .509 chain's last cell, the virtual tier)
 import fwd_port as FW    # noqa: E402  (EXP031 FWD: a last forward-model re-rank of the final lists, after the tier)
+import doc_port as DC    # noqa: E402  (EXP031 DOC: a documentation re-rank of the final lists, before the forward re-rank or last)
 
 D30 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_030")
 D31 = Path("/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031")
@@ -1095,6 +1096,29 @@ for _n, _b, _o, _t in (("n2wqec8fm2", "n2wqec8m2", {}, "ICEBERG + GLACIER at 0.5
                     "formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, "
                     "with the main stage's scores reused)", "fwd": dict(_o), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# DOC (12-03; user order of 11-30): a documentation re-rank of the final lists (doc_port.py). Rule: cell 33 of the public notebook
+# dennis6886/casmi26-parent-spectrum-reranking (the first 25 ranks re-sorted by -log(1 + rank index) + 1.35 x a documentation signal; rank 1 moves only under a
+# guard). Two public placements: after the forward re-rank (that notebook; its parent read .514, its page .515) and, with the 'formula_consensus' guard, BEFORE
+# the forward re-rank (kozykappa/casmi26-0516-e-overlay-then-ice-gl-isomer-fusion; later public notebooks name it their .516 base). No dataset is added.
+# On our 48 replay lists (N2VEM2, 12-02): every list changes; rank 1 on 5 with 'formula_consensus', on 1 with 'corroborated_challenger'.
+#   n2vedfm2     FRANK: n2vem2 + DOC ('formula_consensus') + the forward re-rank: the public .516 order
+#   n2vedcfm2    FRANK: the same with the stricter rank-1 guard ('corroborated_challenger')
+#   n2vefdcm2    FRANK: n2vem2 + the forward re-rank + DOC ('corroborated_challenger') last: the public .515 order
+#   n2wqec8dfm2  OWN: n2wqec8m2 + DOC ('formula_consensus') + the forward re-rank       n2wqec8dcfm2  OWN: the same with the stricter guard
+_DOC_T = {"formula_consensus": "rank 1 may go to a challenger from ranks 2 to 4", "corroborated_challenger": "rank 1 may go only to a same-formula challenger from "
+          "ranks 2 or 3 with PubMed and natural-product evidence"}
+for _n, _b, _m, _pos in (("n2vedfm2", "n2vem2", "formula_consensus", "before_fwd"), ("n2vedcfm2", "n2vem2", "corroborated_challenger", "before_fwd"),
+                         ("n2vefdcm2", "n2vem2", "corroborated_challenger", "last"), ("n2wqec8dfm2", "n2wqec8m2", "formula_consensus", "before_fwd"),
+                         ("n2wqec8dcfm2", "n2wqec8m2", "corroborated_challenger", "before_fwd")):
+    if _b not in VARIANTS:
+        continue
+    _dt = (f"a documentation re-rank of the first 25 ranks (PubMed, LOTUS, PubChem substance counts, formula share, mass error; {_DOC_T[_m]}: cell 33 of the "
+           "public notebook dennis6886/casmi26-parent-spectrum-reranking, on the chain's own tables)")
+    _ft = ("a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 ranks, formula groups, slots kept: the rule of the "
+           "public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, with the main stage's scores reused)")
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then " + (f"{_dt}; then {_ft}" if _pos == "before_fwd" else f"{_ft}; then {_dt}"),
+                    "fwd": {} if _pos == "before_fwd" else {"session_s": DC.FWD_SESSION_S_BEFORE_DOC}, "doc": {"mode": _m, "pos": _pos}}      # the replay root is the base build's (same inputs)
+
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1227,6 +1251,26 @@ def build(name: str) -> dict:
         fwd = {"cell_index": j, "cell_sha256": hashlib.sha256(fw_text.encode()).hexdigest(), "options": dict(v["fwd"]), "cfg": FW.cfg_of(v["fwd"]),
                "rule_source": FW.SOURCE, "rule_notebook_sha256": FW.SRC_SHA, "rule_cell_sha256": FW.CELL_SHA, "pins": dict(FW.PINS),
                "licence": "ICEBERG and GLACIER: ms-pred, MIT; the ms-pred authors' MassSpecGym-trained weights (no NIST data); already in the chain's main stage"}
+    doc = None
+    if v.get("doc") is not None:      # the documentation re-rank of the final lists (doc_port.py): before the forward re-rank or last; always before N2's stage receipt
+        assert vt and DC.local_pins_ok(Path(v["replay_input_root"])), "the documentation re-rank goes after the virtual tier and needs the chain's pinned chem.py and data files"
+        d_opts = dict(v["doc"])
+        pos = d_opts.pop("pos")
+        assert pos in ("before_fwd", "last") and (fwd or pos == "last")
+        if pos == "last" and fwd:     # the step needs up to half an hour on the hidden set: the forward re-rank before it ends by hour 8
+            assert fwd["cfg"]["session_s"] <= DC.FWD_SESSION_S_BEFORE_DOC, "a forward re-rank followed by the documentation step needs the lowered session clock"
+        j = fwd["cell_index"] if pos == "before_fwd" else n2["inserted_cells"][-1]
+        assert "EXP031 N2 (D11)" in A.src(cells[n2["inserted_cells"][-1]])
+        dc_text = DC.cell_text(A.wrap_cell, d_opts)
+        assert dc_text.startswith(f"if not {FLAG}:\n") and "exp025_cell" not in dc_text.split("\n", 2)[1], "the cell must sit under the fast-path switch as plain code"
+        cells.insert(j, A.code_cell(dc_text))
+        if pos == "before_fwd":
+            fwd["cell_index"] += 1
+        n2["inserted_cells"] = n2["inserted_cells"][:-1] + [n2["inserted_cells"][-1] + 1]
+        n2["replaced_cells"] = {k: i + (i >= j) for k, i in n2["replaced_cells"].items()}
+        doc = {"cell_index": j, "pos": pos, "cell_sha256": hashlib.sha256(dc_text.encode()).hexdigest(), "options": d_opts, "cfg": DC.cfg_of(d_opts),
+               "rule_source": DC.SOURCE, "rule_notebook_sha256": DC.SRC_SHA, "rule_cell_sha256": DC.CELL_SHA, "pins": dict(DC.PINS),
+               "licence": "no dataset added: the rule reads the pool table of casmi26-v2-pool and the casmi26-pubchem-popularity-prior tables, both inputs of the chain's main stage"}
     assert cells[0]["cell_type"] == "markdown"
     if n2:
         cells[0] = A.md_cell(f"# EXP031 {name.upper()}: the public .505 chain on our packaging\n\n"
@@ -1251,7 +1295,7 @@ def build(name: str) -> dict:
                                + list(v.get("extra_datasets", [])))
     (out / "kaggle/kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
     # declared difference against the base: the header, the edited cells, and (R1) one inserted cell + the receipt cell
-    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else []) + ([vt["cell_index"]] if vt else []) + ([fwd["cell_index"]] if fwd else [])
+    inserted = ([r1["cell_index"]] if r1 else []) + ([mir["verify_cell_index"]] if mir else []) + (n2["inserted_cells"] if n2 else []) + ([vt["cell_index"]] if vt else []) + ([fwd["cell_index"]] if fwd else []) + ([doc["cell_index"]] if doc else [])
     rest = [c for i, c in enumerate(cells) if i not in inserted]
     assert len(rest) == len(base_cells)
     differing = [i for i, (a, b) in enumerate(zip(rest, base_cells)) if a != b]
@@ -1261,7 +1305,7 @@ def build(name: str) -> dict:
                 "notebook": str(p), "notebook_sha256": A.digest(p), "kernel": meta["id"], "kernel_metadata_sha256": A.digest(out / "kaggle/kernel-metadata.json"),
                 "cells": len(cells), "edits": edited, "r1": r1, "mirror": mir, "inserted_cells": inserted, "cells_differing_from_base_after_removing_inserted": differing,
                 "code_commit": commit, "dataset_sources": meta["dataset_sources"], "extra_datasets": list(v.get("extra_datasets", [])), "extra": extra,
-                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt, "fwd": fwd, "local_only": bool(vt and vt.get("local_only")),
+                "scorer": v.get("scorer"), "n2": n2, "n2_added_edits": added_edits, "vtier": vt, "fwd": fwd, "doc": doc, "local_only": bool(vt and vt.get("local_only")),
                 "replay_input_root": v.get("replay_input_root", str(D31 / "inputs/n2_mini") if n2 else str(D30 / "inputs/n1b_mini"))})
     if n2:
         rec.update({"expected_assets": n2["expected_assets"], "expected_asset_bytes": n2["expected_asset_bytes"],
