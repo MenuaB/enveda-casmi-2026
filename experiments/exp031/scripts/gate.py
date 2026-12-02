@@ -331,11 +331,29 @@ def main() -> None:
         # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.
         fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}
         fl, fi, fg = fr.get("lists") or {}, fr.get("ice") or {}, fr.get("gl") or {}
-        stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and fl.get("reranked", 0) >= 1
-                    and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file()
-                    # the Mirror form: the cell found molecules for the Mirror (on the CPU replay no runner starts, so no Mirror score exists there)
-                    and (not rec["fwd"]["cfg"].get("mirror_lam") or ((fr.get("mirror") or {}).get("status") == "ok" and (fr.get("mirror") or {}).get("molecules", 0) >= 1)))
-        net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds"), **({"mirror": fr.get("mirror")} if rec["fwd"]["cfg"].get("mirror_lam") else {})}}
+        if rec["fwd"]["cfg"].get("deep"):
+            # the deep form (a probe of the library step): its lists are the library's own structures, which the main stage never scored, so the CPU replay can only
+            # show that the long lists were built and handed to the runners (no reuse, no change). The runner path on such structures is shown by the one-H100 dry
+            # run of THIS build's replay (fwd_dry.py -> runs/fwd_dry_<name>/fwd_dry_summary.json): the same configuration, the same lists, every model predicted,
+            # and structures from beyond rank 25 reached a list.
+            fd = fr.get("deep") or {}
+            dp = rp.parent / ("fwd_dry_" + rp.name.split("replay48_", 1)[-1]) / "fwd_dry_summary.json"
+            dry = json.loads(dp.read_text()) if dp.is_file() else {}
+            dq = dry.get("receipt") or {}
+            dry_ok = (dq.get("status") == "applied" and dq.get("cfg") == rec["fwd"]["cfg"] and (dq.get("deep") or {}) == fd
+                      and all(((dq.get(k) or {}).get("predicted") or 0) >= 1 for k in ("ice", "gl", "mirror")) and ((dry.get("deep_lifted") or {}).get("lists") or 0) >= 1)
+            stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and (fd.get("lists") or 0) >= 1
+                        and (fd.get("longest") or 0) > 25 and (fi.get("to_predict") or 0) >= 1 and (fg.get("to_predict") or 0) >= 1
+                        and (fr.get("mirror") or {}).get("status") == "ok" and ((fr.get("mirror") or {}).get("molecules") or 0) >= 1 and dry_ok)
+            net = {**net, "fwd": {"status": fr.get("status"), "deep": fd, "lists": fl, "ice": fi, "gl": fg, "mirror": fr.get("mirror"), "seconds": fr.get("seconds"),
+                                  "dry_run": {"file": str(dp), "found": dp.is_file(), "ok": dry_ok, "predicted": {k: (dq.get(k) or {}).get("predicted") for k in ("ice", "gl", "mirror")},
+                                              "runner_seconds": {k: (dq.get(k) or {}).get("runner_seconds") for k in ("ice", "gl", "mirror")}, "deep_lifted": dry.get("deep_lifted")}}}
+        else:
+            stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and fl.get("reranked", 0) >= 1
+                        and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file()
+                        # the Mirror form: the cell found molecules for the Mirror (on the CPU replay no runner starts, so no Mirror score exists there)
+                        and (not rec["fwd"]["cfg"].get("mirror_lam") or ((fr.get("mirror") or {}).get("status") == "ok" and (fr.get("mirror") or {}).get("molecules", 0) >= 1)))
+            net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds"), **({"mirror": fr.get("mirror")} if rec["fwd"]["cfg"].get("mirror_lam") else {})}}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass
         dr = json.loads((rp / "exp031_doc_receipt.json").read_text()) if (rp / "exp031_doc_receipt.json").is_file() else {}
         dl = dr.get("lists") or {}
