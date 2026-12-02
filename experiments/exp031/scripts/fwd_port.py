@@ -46,7 +46,7 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep")      # session_s can only be lowered (a build with a later step leaves it time)
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep", "mirror_all")      # session_s can only be lowered (a build with a later step leaves it time)
 # The Mirror as a third model (our own addition, 12-02; option mirror_lam): the two public models are blind to a molecule without a real positive [M+H]+ spectrum
 # (GLACIER) or without [M+H]+ / [M+Na]+ (ICEBERG), so the public rule leaves such a molecule as it is. With the option, those molecules' first ranks are scored
 # on their native spectra by the Mirror (our EXP016 spectrum model, the private dataset exp020-mirror-v2 the Mirror builds mount and verify), with the main
@@ -324,10 +324,20 @@ DEEP_EDITS = (
 )
 
 
-def cell_template(mirror: bool, deep: bool = False) -> str:
+# The Mirror for every molecule (our own, 12-02; option mirror_all, with mirror_lam): the Mirror form scores only the molecules the two public models are blind to.
+# Our EXP016 report puts the Mirror level with the frozen GLACIER on timsTOF [M+H]+ isomers (top-1 .724 against .696 at six spectra, overlapping intervals), and it
+# is trained on the host's instrument, so with this option it enters the re-sort of every molecule as the third model (its trained adducts, native spectra).
+MIRROR_ALL_EDITS = (
+    ("                         for it in _fw_ice.build_ice_input(_fw_te, _fw_cands, covered_only=False)\n"
+     "                         if not any(s.get('adduct') == '[M+H]+' and s.get('mode') == 'positive' for s in it['spectra'])]\n",
+     "                         for it in _fw_ice.build_ice_input(_fw_te, _fw_cands, covered_only=False)]      # option mirror_all: every molecule\n"),
+)
+
+
+def cell_template(mirror: bool, deep: bool = False, mirror_all: bool = False) -> str:
     """CELL, with the Mirror edits and / or the deep edits (each anchor is in the text exactly once)."""
     out = CELL
-    for old, new in (MIRROR_EDITS if mirror else ()) + (DEEP_EDITS if deep else ()):
+    for old, new in (MIRROR_EDITS if mirror else ()) + (MIRROR_ALL_EDITS if mirror_all else ()) + (DEEP_EDITS if deep else ()):
         assert out.count(old) == 1, f"edit anchor not unique: {old[:60]!r}"
         out = out.replace(old, new)
     return out
@@ -353,6 +363,8 @@ def cfg_of(opts=None) -> dict:
     if "mirror_lam" in opts:      # the Mirror form of the cell; without the option the configuration and the cell are the two-model ones, unchanged
         assert isinstance(opts["mirror_lam"], float) and 0.0 < opts["mirror_lam"] <= 4.0
         cfg.update(MIRROR_CFG)
+    if "mirror_all" in opts:      # the Mirror as the third model of every molecule
+        assert opts["mirror_all"] is True and "mirror_lam" in opts
     if deep is not None:          # the deep form (a probe of the library step): the first `deep` library structures are re-sorted, the list is cut to 25
         assert isinstance(deep, int) and 26 <= deep <= 200 and "top_n" not in opts and "lock_r1" not in opts
         cfg.update({"top_n": deep, "deep": deep, "cut": 25})
@@ -367,7 +379,7 @@ def body_text(opts=None) -> str:
     src = source_cell()
     # the rule we follow is really in the pinned cell: the weights, the 25 ranks, the 1 / rank base
     assert "[0.5, 0.5], top_n=25, min_covered=2)" in src and "_base_scores = [1.0 / (i + 1) for i in range(len(_top25))]" in src
-    return cell_template("mirror_lam" in cfg, "deep" in cfg) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
+    return cell_template("mirror_lam" in cfg, "deep" in cfg, bool(cfg.get("mirror_all"))) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
                                                  "cell": CELL_SHA, "cfg": cfg, "pins": PINS, "lam_mir": repr(cfg.get("mirror_lam"))}
 
 

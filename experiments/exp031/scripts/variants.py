@@ -1168,6 +1168,18 @@ for _n, _b, _doc in (("n2vefxm2", "n2vem2", None), ("n2wqec8fxm2", "n2wqec8m2", 
     VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then " + (f"{_dt}; then {_ft}" if _doc else _ft), "fwd": {"mirror_lam": 1.0},
                     **({"doc": {"mode": _doc, "pos": "before_fwd"}} if _doc else {}), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# FWD with the Mirror on EVERY molecule (12-02, our own; fwd_port.py option mirror_all). The FX builds use the Mirror only where the two public models are blind.
+# Our EXP016 report puts the Mirror level with the frozen GLACIER on the host instrument's [M+H]+ isomers (top-1 .724 against .696, overlapping intervals), and it
+# is the only forward model trained on that instrument: here it joins the re-sort of every molecule at weight 1.0.
+#   n2vefam2     FRANK: n2vem2 + the re-rank with the Mirror on every molecule      n2wqec8fam2  OWN: n2wqec8m2 + the same
+for _n, _b in (("n2vefam2", "n2vem2"), ("n2wqec8fam2", "n2wqec8m2")):
+    if _b not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 "
+                    "ranks, formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, "
+                    "with the main stage's scores reused; our own addition: the Mirror at 1.0 as a third model for EVERY molecule)",
+                    "fwd": {"mirror_lam": 1.0, "mirror_all": True}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # 12-02 (the user's order of 12-02: a step of our own that the public notebooks do not have). N2WQPD = the DEEP PROBE of the library step. Why: on the stratum
 # without a spectral anchor (positive spectra, no library match >= 0.825) the library's own first 25 new structures read .000 (N2WQPB, 11-30), although one-step
 # products cover about a quarter of recently catalogued natural products (24 % of 8,419; docs/COMMUNITY_INSIGHTS.md, 2026-12-02): there the limit is the order

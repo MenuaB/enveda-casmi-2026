@@ -207,3 +207,17 @@ def test_the_deep_form_resorts_the_library_structures_and_cuts_to_25(tmp_path):
     assert lifted > 0 and rec["lists"]["changed"] >= lifted          # structures from beyond rank 25 reach the list
     with pytest.raises(RuntimeError):          # a failure is loud: without the library step's record the notebook stops
         run_deep(tmp_path / "b", opts, {"ice": fake, "gl": fake, "mir": fake}, drop="vt_lists.json")
+
+
+def test_with_mirror_all_the_mirror_scores_every_molecule(tmp_path):
+    seen = []
+
+    def mir(items, budget):
+        seen.extend(items)
+        return fake(items, budget)
+    with pytest.raises(AssertionError):
+        FW.cfg_of({"mirror_all": True})          # only with the Mirror form
+    rec, before, after, _ = run(tmp_path, {"mirror_lam": 1.0, "mirror_all": True}, hook={"ice": fake, "gl": fake, "mir": mir})
+    assert rec["status"] == "applied" and rec["cfg"]["mirror_all"] is True and rec["mirror"]["status"] == "ok" and rec["mirror"]["molecules"] == len(seen)
+    assert any(any(s.get("adduct") == "[M+H]+" and s.get("mode") == "positive" for s in it["spectra"]) for it in seen)          # molecules the two public models also score
+    assert rec["mirror"]["molecules"] >= rec["ice"]["molecules"] and all(sorted(before[m].split(";")) == sorted(after[m].split(";")) for m in before)
