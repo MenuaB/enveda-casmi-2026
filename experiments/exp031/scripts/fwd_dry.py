@@ -46,6 +46,9 @@ def main() -> None:
         shutil.copy2(A0RUN / rel, out / rel)
     shutil.copytree(A0RUN / "ice_site", out / "ice_site", symlinks=True)
     opts = json.loads(a.opts)
+    if "mirror_lam" in opts:      # the Mirror form: the notebook's verification cell hands the mount over in this variable
+        os.environ["EXP027_MIRROR_ROOT"] = str(a.input_root.resolve() / "exp020-mirror-v2")
+        assert (a.input_root / "exp020-mirror-v2/ckpt/mirror.pt").is_file(), "the input root holds no Mirror package"
     ns = {"ROOT": out, "INPUT": a.input_root.resolve(), "NB_T0": time.time(), "IS_RERUN": True, "pd": pd, "json": json, "time": time, "os": os}
     exec(compile(FW.body_text(opts), "fwd_cell", "exec"), ns)
     rec = ns["EXP031_FWD"]

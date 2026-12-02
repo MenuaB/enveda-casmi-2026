@@ -46,7 +46,7 @@ def run(tmp_path, opts=None, hook=fake, cached=True, age_s=600.0, allow_cpu=Fals
         (monkeypatch.setenv if allow_cpu else monkeypatch.delenv)(*(("EXP025_ALLOW_CPU", "1") if allow_cpu else ("EXP025_ALLOW_CPU", False)))
     ns = {"ROOT": root, "INPUT": Path(input_root), "NB_T0": time.time() - age_s, "IS_RERUN": True, "pd": pd, "json": json, "time": time, "os": os}
     if hook is not None:
-        ns["EXP031_FWD_TEST_RUNNERS"] = {"ice": hook, "gl": hook}
+        ns["EXP031_FWD_TEST_RUNNERS"] = hook if isinstance(hook, dict) else {"ice": hook, "gl": hook}
     exec(compile(FW.body_text(opts), "fwd_cell", "exec"), ns)
     before = dict(pd.read_csv(LISTS, dtype=str, keep_default_na=False).values)
     after = dict(pd.read_csv(root / "submission.csv", dtype=str, keep_default_na=False).values)
@@ -134,3 +134,33 @@ def test_a_changed_runner_file_keeps_the_list(tmp_path):
         f.write("\n# changed\n")
     rec, before, after, _ = run(tmp_path, input_root=bad)
     assert rec["status"].startswith("not applied") and "hash differs" in rec["status"] and before == after
+
+
+def test_the_cell_without_options_is_the_packaged_one():
+    assert hashlib.sha256(FW.body_text().encode()).hexdigest() == FW.BODY_SHA_DEFAULT          # builds packaged since 12-01 stay valid at the gate
+    assert "mirror" not in FW.body_text().lower() and "mirror_lam" not in FW.cfg_of() and "mirror_lam" not in FW.cfg_of({"session_s": 28800.0})
+
+
+def test_the_mirror_scores_the_molecules_the_two_models_cannot(tmp_path):
+    (tmp_path / "plain").mkdir(); (tmp_path / "mir").mkdir(); (tmp_path / "bad").mkdir()
+    plain, before, after0, _ = run(tmp_path / "plain")
+    seen = []
+
+    def mir(items, budget):
+        seen.extend(items)
+        return fake(items, budget)
+    rec, _, after, _ = run(tmp_path / "mir", {"mirror_lam": 1.0}, hook={"ice": fake, "gl": fake, "mir": mir})
+    assert rec["status"] == "applied" and rec["cfg"]["mirror_lam"] == 1.0 and rec["mirror"]["status"] == "ok" and rec["mirror"]["molecules"] == len(seen) > 0
+    assert rec["mirror"]["reused"] == 0 and rec["mirror"]["predicted"] == rec["mirror"]["candidates"] > 0
+    assert all(not any(s.get("adduct") == "[M+H]+" and s.get("mode") == "positive" for s in it["spectra"]) for it in seen)        # only molecules without a real [M+H]+
+    assert all(s.get("adduct") in FW.MIRROR_CFG["mirror_adducts"] for it in seen for s in it["spectra"])
+    assert rec["lists"]["reranked"] > plain["lists"]["reranked"]                                # molecules the two public models leave as they are
+    mids = {it["mid"] for it in seen}
+    assert all(after[m] == after0[m] for m in before if m not in mids)                         # every other molecule: the two-model result, unchanged
+    assert all(sorted(before[m].split(";")) == sorted(after[m].split(";")) for m in before)
+
+    def broken(items, budget):
+        raise OSError("no runner")
+    rec2, _, after2, _ = run(tmp_path / "bad", {"mirror_lam": 1.0}, hook={"ice": fake, "gl": fake, "mir": broken})
+    assert rec2["status"] == "applied" and rec2["mirror"]["status"].startswith("failed") and after2 == after0                 # a Mirror failure: the two-model re-rank stands
+

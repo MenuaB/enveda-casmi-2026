@@ -46,7 +46,13 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s")      # session_s can only be lowered (a build with a later step leaves it time)
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam")      # session_s can only be lowered (a build with a later step leaves it time)
+# The Mirror as a third model (our own addition, 12-02; option mirror_lam): the two public models are blind to a molecule without a real positive [M+H]+ spectrum
+# (GLACIER) or without [M+H]+ / [M+Na]+ (ICEBERG), so the public rule leaves such a molecule as it is. With the option, those molecules' first ranks are scored
+# on their native spectra by the Mirror (our EXP016 spectrum model, the private dataset exp020-mirror-v2 the Mirror builds mount and verify), with the main
+# stage's own runner call, and the Mirror enters the same formula-group re-sort with its weight. A Mirror failure leaves the two-model re-rank as it is.
+MIRROR_CFG = {"mirror_adducts": ["[M+H]+", "[M+Na]+", "[M+K]+", "[M+NH4]+", "[M-H2O+H]+", "[M]+", "[M-H]-", "[M+Cl]-"], "mirror_group": 8, "mirror_workers": 2}
+BODY_SHA_DEFAULT = "7fbba58301672a8cd85a751eb1817e13053fcafef69e3d96e9d1ccbf164299f9"      # the cell without options, as packaged from 12-01 (tests)
 
 CELL = '''# ===== EXP031 FWD: forward-model re-rank of the final lists =====
 # After the last list-changing stage: inside the first %(top_n)d ranks of a molecule, every group of candidates with one molecular formula is re-sorted by
@@ -234,6 +240,65 @@ print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=Tr
 '''
 
 
+MIRROR_EDITS = (
+    ("        _fw_run_ice, _fw_run_gl = _fw_hook['ice'], _fw_hook['gl']\n",
+     "        _fw_run_ice, _fw_run_gl = _fw_hook['ice'], _fw_hook['gl']\n        _fw_run_mir = _fw_hook.get('mir', _fw_hook['gl'])\n"),
+    ("wheels=os.path.join(_fw_ice_pkg, 'wheels'), extra_args=['--any-rdkit'], grace_s=_FW['grace_s'])\n",
+     "wheels=os.path.join(_fw_ice_pkg, 'wheels'), extra_args=['--any-rdkit'], grace_s=_FW['grace_s'])\n"
+     "        _fw_mir_root = os.environ.get('EXP027_MIRROR_ROOT', '')      # set by the notebook's Mirror verification cell (every file checked against the pinned manifest)\n"
+     "\n"
+     "        def _fw_run_mir(items, b):      # the main stage's Mirror call: groups of molecules, the runner's own adduct list, the same wheel site\n"
+     "            assert _fw_mir_root and os.path.isfile(os.path.join(_fw_mir_root, 'gl_runner.py')) and os.path.isfile(os.path.join(_fw_mir_root, 'ckpt', 'mirror.pt'))\n"
+     "            out, t0 = {}, time.time()\n"
+     "            for g0 in range(0, len(items), _FW['mirror_group']):\n"
+     "                left = b - (time.time() - t0)\n"
+     "                if left < 60:\n"
+     "                    break\n"
+     "                out.update(_fw_gl.run_gl(_fw_mir_root, items[g0:g0 + _FW['mirror_group']], workdir=str(ROOT / 'fwd_mirror'), device='cuda', budget_s=left, site=_fw_site,\n"
+     "                                         wheels=os.path.join(_fw_ice_pkg, 'wheels'), extra_args=['--adducts', 'trained', '--workers', str(_FW['mirror_workers'])], log=None) or {})\n"
+     "            return out\n"),
+    ("min(_FW['budget_s'], _fw_left() / 2 - _FW['grace_s']), _fw_gpu)\n", "min(_FW['budget_s'], _fw_left() / 3 - _FW['grace_s']), _fw_gpu)\n"),
+    ("min(_FW['budget_s'], _fw_left() - _FW['grace_s']), _fw_gpu)\n", "min(_FW['budget_s'], _fw_left() / 2 - _FW['grace_s']), _fw_gpu)\n"),
+    ("    _fw_new, _fw_n = [], {'reranked': 0, 'changed': 0, 'rank1': 0, 'rank2': 0, 'rank3': 0}\n",
+     "    _fw_mir_sc, EXP031_FWD['mirror'] = {}, {'status': 'not run'}\n"
+     "    try:      # the Mirror: molecules without a real positive [M+H]+ spectrum, native spectra of the adducts it was trained on; a failure leaves the two-model re-rank\n"
+     "        _fw_mir_items = [dict(it, spectra=[s for s in it['spectra'] if s.get('adduct') in _FW['mirror_adducts']])\n"
+     "                         for it in _fw_ice.build_ice_input(_fw_te, _fw_cands, covered_only=False)\n"
+     "                         if not any(s.get('adduct') == '[M+H]+' and s.get('mode') == 'positive' for s in it['spectra'])]\n"
+     "        _fw_mir_items = [it for it in _fw_mir_items if it['spectra'] and it['cands']]\n"
+     "        if _fw_mir_items:\n"
+     "            _fw_mir_sc, EXP031_FWD['mirror'] = _fw_scores(_fw_run_mir, _fw_mir_items, {}, min(_FW['budget_s'], _fw_left() - _FW['grace_s']), _fw_gpu)\n"
+     "        else:\n"
+     "            EXP031_FWD['mirror'] = {'molecules': 0}\n"
+     "        EXP031_FWD['mirror']['status'] = 'ok'\n"
+     "    except Exception as _fw_me:\n"
+     "        _fw_mir_sc, EXP031_FWD['mirror'] = {}, {'status': 'failed: the two-model re-rank stands (' + repr(_fw_me)[:300] + ')'}\n"
+     "    _fw_new, _fw_n = [], {'reranked': 0, 'changed': 0, 'rank1': 0, 'rank2': 0, 'rank3': 0}\n"),
+    ("        if _fw_m not in _fw_form or (_fw_m not in _fw_ice_sc and _fw_m not in _fw_gl_sc):\n",
+     "        if _fw_m not in _fw_form or (_fw_m not in _fw_ice_sc and _fw_m not in _fw_gl_sc and _fw_m not in _fw_mir_sc):\n"),
+    ("_fw_order(_fw_top, _fw_form[_fw_m], _fw_ice_sc.get(_fw_m, {}), _fw_gl_sc.get(_fw_m, {}))\n",
+     "_fw_order(_fw_top, _fw_form[_fw_m], _fw_ice_sc.get(_fw_m, {}), _fw_gl_sc.get(_fw_m, {}), _fw_mir_sc.get(_fw_m, {}))\n"),
+    ("def _fw_order(top, formulas, ice, gl):", "def _fw_order(top, formulas, ice, gl, mir):"),
+    ("[ice, gl], _FW['lams'], top_n=len(top) - 1, min_covered=2)", "[ice, gl, mir], list(_FW['lams']) + [_FW['mirror_lam']], top_n=len(top) - 1, min_covered=2)"),
+    ("[ice, gl], _FW['lams'], top_n=len(top), min_covered=2)", "[ice, gl, mir], list(_FW['lams']) + [_FW['mirror_lam']], top_n=len(top), min_covered=2)"),
+    ("# the main stage's scores reused where it has them (same run, same runner, same score definition), a session clock, a receipt. Any error keeps the list.\n",
+     "# the main stage's scores reused where it has them (same run, same runner, same score definition), a session clock, a receipt. Any error keeps the list.\n"
+     "# Our own addition (not in the public cell): a molecule without a real positive [M+H]+ spectrum is scored on its native spectra by the Mirror (our EXP016\n"
+     "# spectrum model, the verified private dataset exp020-mirror-v2), which enters the same re-sort as a third model with weight %(lam_mir)s.\n"),
+)
+
+
+def cell_template(mirror: bool) -> str:
+    """CELL, or CELL with the Mirror edits (each anchor is in CELL exactly once)."""
+    if not mirror:
+        return CELL
+    out = CELL
+    for old, new in MIRROR_EDITS:
+        assert out.count(old) == 1, f"Mirror edit anchor not unique: {old[:60]!r}"
+        out = out.replace(old, new)
+    return out
+
+
 def source_cell() -> str:
     """The public notebook's last cell (the rule's source), hash-checked. Read as data, never executed."""
     raw = SRC.read_bytes()
@@ -250,6 +315,9 @@ def cfg_of(opts=None) -> dict:
     opts = dict(opts or {})
     assert set(opts) <= set(OPTIONS), f"unknown FWD options: {sorted(set(opts) - set(OPTIONS))}"
     cfg = {**CFG_BASE, **opts}
+    if "mirror_lam" in opts:      # the Mirror form of the cell; without the option the configuration and the cell are the two-model ones, unchanged
+        assert isinstance(opts["mirror_lam"], float) and 0.0 < opts["mirror_lam"] <= 4.0
+        cfg.update(MIRROR_CFG)
     assert isinstance(cfg["top_n"], int) and 2 <= cfg["top_n"] <= 25 and len(cfg["lams"]) == 2 and all(float(x) >= 0 for x in cfg["lams"]) and sum(cfg["lams"]) > 0
     assert isinstance(cfg["lock_r1"], bool) and isinstance(cfg["reuse"], bool)
     assert 3600.0 <= float(cfg["session_s"]) <= CFG_BASE["session_s"], "the session clock can only be lowered"
@@ -261,8 +329,8 @@ def body_text(opts=None) -> str:
     src = source_cell()
     # the rule we follow is really in the pinned cell: the weights, the 25 ranks, the 1 / rank base
     assert "[0.5, 0.5], top_n=25, min_covered=2)" in src and "_base_scores = [1.0 / (i + 1) for i in range(len(_top25))]" in src
-    return CELL % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA,
-                   "cfg": cfg, "pins": PINS}
+    return cell_template("mirror_lam" in cfg) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
+                                                 "cell": CELL_SHA, "cfg": cfg, "pins": PINS, "lam_mir": repr(cfg.get("mirror_lam"))}
 
 
 def cell_text(wrap, opts=None) -> str:
