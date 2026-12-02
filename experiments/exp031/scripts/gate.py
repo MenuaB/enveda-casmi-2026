@@ -360,9 +360,15 @@ def main() -> None:
                 rd = lambda f: {r["molecule_id"]: [t for t in r["smiles"].split(";") if t] for r in csv.DictReader(open(rp / f))} if (rp / f).is_file() else {}
                 full, got = rd("submission_before_probe.csv"), rd("submission.csv")
                 cut = (lambda l: l[pb["k"] - 1:pb["k"]]) if pb["mode"] == "rank" else (lambda l: l[pb["k"] - 1:25])
+                if pb.get("cond") == "iso12":      # only the molecules whose first two structures share a molecular formula
+                    from rdkit import Chem
+                    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+                    _f = lambda x: CalcMolFormula(Chem.MolFromSmiles(x)) if Chem.MolFromSmiles(x) is not None else "?" + x
+                    _cut0 = cut
+                    cut = lambda l: _cut0(l) if len(l) >= 2 and _f(l[0]) == _f(l[1]) else []
                 pr = json.loads((rp / "exp031_probe_receipt.json").read_text()) if (rp / "exp031_probe_receipt.json").is_file() else {}
                 probe_ok = (len(full) == 48 and list(full) == list(got) and all(got[m] == (cut(full[m][:25]) or ["C"]) for m in full) and pr.get("probe") == pb
-                            and pr.get("molecules") == 48 and sum(v != ["C"] for v in got.values()) >= 24)
+                            and pr.get("molecules") == 48 and sum(v != ["C"] for v in got.values()) >= (4 if pb.get("cond") else 24))
                 stage_ok = stage_ok and probe_ok
                 net["fwd"]["probe"] = {"ok": probe_ok, "receipt": pr}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass

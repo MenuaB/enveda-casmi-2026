@@ -250,3 +250,21 @@ def test_the_single_rank_probe_cuts_the_final_lists(tmp_path):
     with pytest.raises(RuntimeError):          # a forward step that did not apply stops the notebook: no probe of an unfinished list
         run(tmp_path / "x", {"probe": {"mode": "rank", "k": 2}}, hook=lambda items, b: {})
     assert FW.body_text({"probe": {"mode": "rank", "k": 2}}) == FW.body_text({"probe": {"k": 2, "mode": "rank"}})
+
+
+def test_the_conditional_probe_keeps_only_the_molecules_whose_first_two_are_isomers(tmp_path):
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    f = lambda x: CalcMolFormula(Chem.MolFromSmiles(x))
+    kept = None
+    for k in (1, 2):
+        d = tmp_path / str(k); d.mkdir()
+        rec, before, after, root = run(d, {"probe": {"cond": "iso12", "k": k, "mode": "rank"}})
+        full = {m: v.split(";") for m, v in pd.read_csv(root / "submission_before_probe.csv", dtype=str, keep_default_na=False).values}
+        iso = {m for m, l in full.items() if len(l) >= 2 and f(l[0]) == f(l[1])}
+        assert rec["cfg"]["probe"] == {"mode": "rank", "k": k, "cond": "iso12"} and list(rec["cfg"]["probe"]) == ["mode", "k", "cond"] and 0 < len(iso) < 48
+        assert all(after[m] == (full[m][k - 1] if m in iso else "C") for m in full)
+        kept = iso if kept is None else kept
+        assert iso == kept          # both probes read the same molecules
+    with pytest.raises(AssertionError):
+        FW.cfg_of({"probe": {"mode": "rank", "k": 1, "cond": "other"}})

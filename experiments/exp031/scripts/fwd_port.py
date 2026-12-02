@@ -359,11 +359,21 @@ PROBE_EDITS = (
 )
 
 
-def cell_template(mirror: bool, deep: bool = False, mirror_all: bool = False, probe: bool = False) -> str:
+# The conditional probe (probe option 'cond': 'iso12'): the cut only on the molecules whose first two structures share a molecular formula, 'C' elsewhere.
+PROBE_COND_EDITS = (
+    ("_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n",
+     "_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n"
+     "if _FW['probe'].get('cond') == 'iso12':      # only where the first two structures are isomers of each other (one molecular formula); 'C' elsewhere\n"
+     "    _fw_pi = [len(l) >= 2 and len(set(_fw_formulas(l[:2]))) == 1 for l in _fw_pl]\n"
+     "    _fw_pr = [r if ok else ['C'] for r, ok in zip(_fw_pr, _fw_pi)]\n"),
+)
+
+
+def cell_template(mirror: bool, deep: bool = False, mirror_all: bool = False, probe: bool = False, probe_cond: bool = False) -> str:
     """CELL, with the Mirror edits and / or the deep edits (each anchor is in the text exactly once)."""
     out = CELL
     assert not (deep and probe), 'the deep form and the single-rank probe both end the cell: one of them'
-    for old, new in (MIRROR_EDITS if mirror else ()) + (MIRROR_ALL_EDITS if mirror_all else ()) + (DEEP_EDITS if deep else ()) + (PROBE_EDITS if probe else ()):
+    for old, new in (MIRROR_EDITS if mirror else ()) + (MIRROR_ALL_EDITS if mirror_all else ()) + (DEEP_EDITS if deep else ()) + (PROBE_EDITS if probe else ()) + (PROBE_COND_EDITS if probe_cond else ()):
         assert out.count(old) == 1, f"edit anchor not unique: {old[:60]!r}"
         out = out.replace(old, new)
     return out
@@ -393,8 +403,9 @@ def cfg_of(opts=None) -> dict:
         cfg.update(MIRROR_CFG)
     if "probe" in opts:           # the single-rank probe: written in one key order (the configuration is printed into the cell)
         pb = opts["probe"]
-        assert set(pb) == {"mode", "k"} and pb["mode"] in ("rank", "from") and isinstance(pb["k"], int) and (1 if pb["mode"] == "rank" else 2) <= pb["k"] <= 25 and deep is None
-        cfg["probe"] = {"mode": pb["mode"], "k": pb["k"]}
+        assert {"mode", "k"} <= set(pb) <= {"mode", "k", "cond"} and pb["mode"] in ("rank", "from") and isinstance(pb["k"], int) and (1 if pb["mode"] == "rank" else 2) <= pb["k"] <= 25 and deep is None
+        assert pb.get("cond", "iso12") == "iso12"      # optional condition: only the molecules whose first two structures share a molecular formula; 'C' elsewhere
+        cfg["probe"] = {"mode": pb["mode"], "k": pb["k"], **({"cond": pb["cond"]} if "cond" in pb else {})}
     if "mirror_all" in opts:      # the Mirror as the third model of every molecule
         assert opts["mirror_all"] is True and "mirror_lam" in opts
     if deep is not None:          # the deep form (a probe of the library step): the first `deep` library structures are re-sorted, the list is cut to 25
@@ -411,7 +422,7 @@ def body_text(opts=None) -> str:
     src = source_cell()
     # the rule we follow is really in the pinned cell: the weights, the 25 ranks, the 1 / rank base
     assert "[0.5, 0.5], top_n=25, min_covered=2)" in src and "_base_scores = [1.0 / (i + 1) for i in range(len(_top25))]" in src
-    return cell_template("mirror_lam" in cfg, "deep" in cfg, bool(cfg.get("mirror_all")), "probe" in cfg) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
+    return cell_template("mirror_lam" in cfg, "deep" in cfg, bool(cfg.get("mirror_all")), "probe" in cfg, bool((cfg.get("probe") or {}).get("cond"))) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
                                                  "cell": CELL_SHA, "cfg": cfg, "pins": PINS, "lam_mir": repr(cfg.get("mirror_lam"))}
 
 
