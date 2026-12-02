@@ -201,7 +201,8 @@ def spec(own=None) -> dict:
         if edit3:
             sp.update({"edit3": edit3, "rule": rule})
         if "ps" in (own or {}):                    # cell 2: the evidence's config (its own keys; e.g. 'gate': True = the evidence also counts in the merge)
-            ps = dict(own["ps"]); assert cell == 2 and set(ps) == set(PS_BASE) and ps != PS_BASE, "the evidence's config keeps the cell's keys and differs from the cell's"
+            assert cell == 2 and set(own["ps"]) == set(PS_BASE) and dict(own["ps"]) != PS_BASE, "the evidence's config keeps the cell's keys and differs from the cell's"
+            ps = {k: own["ps"][k] for k in PS_BASE}      # the cell's key order (the package record stores the config sorted)
             sp.update({"edit4": ("'PS': %r}" % (PS_BASE,), "'PS': %r}" % (ps,)), "ps": ps})
         return sp
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
@@ -227,6 +228,7 @@ def spec(own=None) -> dict:
             q = o["pids"][own["pid"]]; rel = q["slug"].split("/")[1] + "/" + q["file"]
             assert q["rows"] == t["rows"] and q["row_order"] == t["name"] and q["file"] == "vt_pid.npy", "the parent file must be a per-row vt_pid.npy in OUR row order"
             assert set(ps) == set(PS_BASE), "the evidence's config keeps the cell's keys"
+            ps = {k: ps[k] for k in PS_BASE}      # the cell's key order: the text must not depend on the order the config was written in (the package record stores it sorted)
             pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"])
             tail = ", 'PS': %r}" % (dict(ps),); parent = q["note"] + ", mounted as " + q["slug"] + ("" if dict(ps) == PS_BASE else "; evidence config %r (the cell's: %r)" % (dict(ps), PS_BASE))
         else:

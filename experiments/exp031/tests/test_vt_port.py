@@ -129,3 +129,19 @@ def test_second_cell_public_build_is_verbatim_and_pins_the_public_parent_file():
     sp = VT.spec(own); t = VT.cell_text(WRAP, own)
     assert VT.is_public(own) and sp["edit"] is None and VT.tier_text(2).rstrip("\n") in t and "'library'" not in t.split(VT.MARK)[0]
     assert sp["datasets"] == VT.DATASETS + [VT.PID_DATASET] and VT.PID_REL in sp["pins"] and len(sp["pins"]) == len(VT.PINS) + 1
+
+
+def test_the_evidence_config_enters_the_cell_in_the_cells_key_order():
+    """The package record stores the config with sorted keys; the gate rebuilds the cell from the record, so the text must be the same either way."""
+    import variants as V
+    g = {"w": 1.0, "minm": 4, "gate": True}
+    for own in ({"cell": 2, "public": True}, {"cell": 2, "lp": "own2", "pid": "pid1"}):
+        try:
+            a = VT.cell_text(V.A.wrap_cell, {**own, "ps": dict(g)})
+            b = VT.cell_text(V.A.wrap_cell, {**own, "ps": dict(sorted(g.items()))})
+            base = VT.cell_text(V.A.wrap_cell, own)
+        except (KeyError, FileNotFoundError, AssertionError):
+            pytest.skip("our own pins are not on this machine")
+        assert a == b and a != base and "'PS': {'w': 1.0, 'minm': 4, 'gate': True}}" in a and "'PS': {'w': 1.0, 'minm': 4, 'gate': True}}" not in base
+    with pytest.raises(AssertionError):
+        VT.spec({"cell": 2, "public": True, "ps": dict(VT.PS_BASE)})          # a public build names the config only when it differs from the cell's
