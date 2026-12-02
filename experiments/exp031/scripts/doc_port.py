@@ -53,7 +53,7 @@ TAIL = '''
 _dc_t0 = time.time()
 EXP031_DOC = {'status': 'not run', 'cfg': %(cfg)r, 'rule_source': %(source)r, 'rule_cell_sha256': %(cell)r}
 try:
-    import hashlib as _dc_hl, shutil as _dc_sh
+    import hashlib as _dc_hl, shutil as _dc_sh, sys
     _dc_in = Path(INPUT)
     for _dc_rel, _dc_sha in sorted(%(pins)r.items()):
         _dc_hits = sorted(str(p) for p in _dc_in.rglob(_dc_rel))
@@ -72,7 +72,11 @@ try:
     _dc_work.mkdir(exist_ok=True)
     pd.read_parquet(Path(ROOT) / 'effective_query_spectra.parquet', columns=['molecule_id', 'adduct', 'precursor_mz']).to_parquet(_dc_work / 'test.parquet', index=False)
     _dc_sh.copy(_dc_sub, Path(ROOT) / 'submission_before_doc.csv')
-    _dc_diag = apply_overlay(EXP031_DOC['cfg']['mode'], _dc_sub, _dc_work, _dc_in)
+    _dc_dwb, sys.dont_write_bytecode = sys.dont_write_bytecode, True      # the public function loads chem.py from the inputs: no cache file is written beside it
+    try:
+        _dc_diag = apply_overlay(EXP031_DOC['cfg']['mode'], _dc_sub, _dc_work, _dc_in)
+    finally:
+        sys.dont_write_bytecode = _dc_dwb
     _dc_after = pd.read_csv(_dc_sub, dtype=str, keep_default_na=False)
     assert list(_dc_after.columns) == ['molecule_id', 'smiles'] and list(_dc_after.molecule_id) == list(_dc_before.molecule_id)
     _dc_n = {'changed': 0, 'rank1': 0, 'rank2': 0, 'rank3': 0}

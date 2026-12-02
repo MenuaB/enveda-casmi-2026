@@ -1117,7 +1117,8 @@ for _n, _b, _m, _pos in (("n2vedfm2", "n2vem2", "formula_consensus", "before_fwd
     _ft = ("a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 ranks, formula groups, slots kept: the rule of the "
            "public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, with the main stage's scores reused)")
     VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then " + (f"{_dt}; then {_ft}" if _pos == "before_fwd" else f"{_ft}; then {_dt}"),
-                    "fwd": {} if _pos == "before_fwd" else {"session_s": DC.FWD_SESSION_S_BEFORE_DOC}, "doc": {"mode": _m, "pos": _pos}}      # the replay root is the base build's (same inputs)
+                    "fwd": {} if _pos == "before_fwd" else {"session_s": DC.FWD_SESSION_S_BEFORE_DOC}, "doc": {"mode": _m, "pos": _pos},
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}      # a fresh copy of the base build's root (a replay root holds no __pycache__)
 
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.

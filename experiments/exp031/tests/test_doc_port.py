@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.dont_write_bytecode = True          # nothing is written into the replay root the cell reads
 DC = pytest.importorskip("doc_port")
 D31 = DC.D31
 RUN = D31 / "runs/replay48_n2vem2"                             # a tier build's replay: final lists and the pipeline's spectra table
