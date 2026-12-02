@@ -1495,3 +1495,18 @@ Survey 00:25 UTC: 6,469 teams; rank 1 .573, rank 2 .570, rank 3 .551, rank 10 .5
 - **`alexchilton/casmi26-0-514-what-moved-the-board-78-arms`**: exp355 verbatim scored .514 on their account (submission 59176352); a table of 78 one-knob arms on fixed bases: 5 gained more than +.002 (largest +.006, an overlay threshold in early November), 42 fell (largest −.047, a neural weight). On the tier: `c` 1.0 → .75 −.003, `c` → 1.25 −.001, `kmax` 1 → 2 .000, `c1` 1.5 → 1.25 .000, the v80 scorer at .15 in the tier .000. Their summary: the board moved by new signals in new notebooks, not by tuning a known one.
 - **`josepedrosolano/casmi26-v66ag`** (first in Kaggle's score order; no score on its page): the .512 notebook plus an analogue channel of the author's own (library neighbours at a known mass shift, the edit applied at every site, a LightGBM ranker, inserts at ranks 2 / 4 / 6) and a bonus for tier candidates the channel also proposes. It mounts a dataset that is not public (the ranker and its code), so it cannot be run or ported; `casmi26-jcag` is the same on a notebook that mounts `ozertuu/quantum-sim-linalg-cache` (never used).
 - **Not measured, not ported:** `adityaraj0612/casmi26-exp378-0516-sdr` (re-ordering ranks 2 to 25 by the disagreement of the two neural scorers, at most three ranks per candidate); `exp365` / `exp367` / `exp371` (forward re-rank at .65 with rank 1 locked, 40 ranks at .6, GLACIER alone); `dfenglei/casmi26-p518rv-fork` (a ".518 to .520 target" title; the tier's rank-1 margin set by an adduct log-likelihood difference; mounts `nakhun/casmi26-extlib2`, which we do not use); `mizeroluckygall/casmi26-evidence-gated-isomer-rerank` (exp356 + the `corroborated_challenger` call, the same cells as `dennis6886`).
+
+## 2026-12-02 07:20 UTC: public notebooks since midnight (EXP031 day 16, read as text; `untrusted/pub_1202b`)
+
+- Board: 6,497 teams; rank 1 .573, rank 10 .537, rank 50 .522, rank 100 .517, rank 200 .515, rank 500 .514. Ours .517, rank 103.
+- `kozykappa/casmi26-v66ag-public-inputs`: `josepedrosolano/casmi26-v66ag` (first in Kaggle's score order) with two guards added so that the analogue channel
+  and the agreement step are skipped when the private analogue dataset is not attached. Nothing else differs. Without that dataset the notebook is the
+  documentation chain; its distinguishing step still cannot be run or ported.
+- `josepedrosolano/casmi26-p518ag`: mounts `nakhun/casmi26-extlib2` (NIST risk) and `ozertuu/quantum-sim-linalg-cache`. Not used.
+- `yuna5577/casmi26-shake-up-rehearsal-is-0-004-real` (analysis, no submission): on the 250 example molecules the author draws a public and a private board
+  of the real sizes 20,000 times and picks, among 37 one-knob changes of a library rule, the one that looks best on the public draw. On an untuned base
+  44 % of the public gain survives on the private draw; on a tuned base none does, and the pick is below the untouched base in 45 % to 64 % of draws.
+  The width of a 130-molecule reading is set by the board's size, not by the change. Consequence for us: a +.002 public reading of a knob is not evidence;
+  steps that add a new kind of information (a model, a data source) are the ones worth their slot, and the two final picks should differ in kind.
+- New forks named ".515" / ".516" (`mraz1006/*`, `shalukumari456/casmi26-exp382-0516-nlc-formula-h1n1-sdr`): titles are targets; not run by us.
+- Our own measurement of the public forward re-rank (three paired builds): +.002, +.001, +.001 (public chain: +.003); weights 1.0 / 1.0 with rank 1 held = the same score.
