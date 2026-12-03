@@ -1280,6 +1280,20 @@ for _n, _b in (("n2veadfm2", "n2vedfm2"), ("n2veads2fm2", "n2veds2fm2")):
                     "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
                     "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# T2 (12-03): the tier fills TWO ranks (3 and 4) with its new structures instead of eight (3 to 10): merge rule 'fill': [3, 2]. Source of the idea: the public
+# notebook dennis6886/casmi26-parent-spectrum-reranking (`vt_tail_restore` with cutoff 4: the final first four stay, then the list from before the tier; its
+# author's held-out figure: MRR@25 .4125 -> .4183 on 413 molecules, interval +.0037 to +.0080; no public reading). Here it is the tier's own rule line, so the
+# documentation and forward re-ranks still follow. Our readings so far say the same thing from the other side: the library's whole credit in its own order is
+# .013 on its stratum (N2WQPA), most of it at its first ranks, while eight inserted rows push every later answer of the pipeline down by eight.
+#   n2wqec8t2dfm2  OWN: n2wqec8dfm2 (documentation re-rank on the best own build) with 'fill': [3, 2]; reads against n2wqec8dfm2
+#   n2vet2dfm2     FRANK: n2vedfm2 (.518) with the same rule line
+for _n, _b in (("n2wqec8t2dfm2", "n2wqec8dfm2"), ("n2vet2dfm2", "n2vedfm2")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], "rule": {**(VARIANTS[_b]["vtier"].get("rule") or {}), "fill": [3, 2]}}
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; the tier fills two ranks (3 and 4) with its new structures instead of eight (merge rule 'fill': [3, 2])",
+                    "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # CONDITIONAL single-rank probes (12-02): the same cut, only on the molecules whose first two structures are ONE-SITE VARIANTS of each other (one group at a
 # different place: fwd_port's test on the maximum common substructure), 'C' elsewhere. Read together they give, on the hidden split, the share of molecules where
 # such a pair has the answer first (n2vefr1s) and second (n2vefr2s): the prize and the risk of a step that decides between two such leaders (site evidence from
