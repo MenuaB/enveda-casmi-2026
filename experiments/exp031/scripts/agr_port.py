@@ -50,6 +50,10 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
 OPTIONS = ("w", "budget_s")
+# Probe form (option 'probe': 'top1new'; not a candidate for a pick): the channel runs for EVERY molecule, no agreement follows, and the list becomes the
+# channel's best structure that the list after the tier does not hold, alone ('C' for every other molecule). Its score is the share of public molecules whose
+# answer is that structure: what any use of the channel's first proposal could win. A failure is loud (a kept list would read as a score).
+PROBES = ("top1new",)
 
 # Declared edits of the public analog cell (everything else verbatim, up to its ENGINE-SUPPORT section, which the source switches off and we leave out):
 EDITS_ANALOG = (
@@ -78,6 +82,51 @@ EDITS_AGREE = (
     ("AGREE_W = 0.5\n", "AGREE_W = %(w)r\n"),
     ("    print('[agree]', dict(audit), flush=True)\n", "    print('[agree]', dict(audit), flush=True)\n    globals()['_ag_agree'] = dict(audit)\n"),
 )
+
+EDITS_ANALOG_PROBE = (
+    ("                dumped[mid] = dict(direct=float(dm), cands={k: float(p) for k, p in zip(top.ik14, top.pred)})\n",
+     "                dumped[mid] = dict(direct=float(dm), cands={k: float(p) for k, p in zip(top.ik14, top.pred)})\n"
+     "                dumped[mid]['top'] = [[str(k), str(s), float(p)] for k, s, p in zip(top.ik14[:25], top.smiles[:25], top.pred[:25])]      # EXP031 probe: the first candidates' structures\n"),
+)
+EDITS_AGREE_PROBE = (
+    ("AGREE_ON = True\n", "AGREE_ON = False      # EXP031 probe: no agreement; the probe below replaces the list\n"),
+)
+PROBE_HEAD = '''if _ag_go:
+    _AGR_ONLY = {str(m) for m in _ag_c}      # EXP031 probe: the channel runs for every molecule
+'''
+PROBE_TAIL = '''
+
+# ----- ours: PROBE 'top1new' (not a candidate for a pick): the channel's best structure that the list does not hold, alone; 'C' for every other molecule -----
+EXP031_AGR['probe'] = 'top1new'
+try:
+    assert _ag_go, EXP031_AGR['status']
+    _ag_audit = globals().get('_ag_audit')      # set by the channel's cell when it finishes
+    assert isinstance(_ag_audit, dict), 'EXP031 AGR: the channel did not finish'
+    assert ANALOG_MODE == 'dump' and not AGREE_ON and not _ag_audit.get('budget') and not _ag_audit.get('error'), 'EXP031 AGR probe: the channel did not reach every molecule'
+    _ag_a = json.load(open(Path(ROOT) / 'analog_cands.json', encoding='utf-8'))
+    import analog_core as _ag_ac      # the pinned module, from the folder the public function put on the path
+    _ag_new, _ag_kept = [], {}
+    for _ag_m, _ag_l in _ag_c.items():
+        _ag_v, _ag_pick = _ag_a.get(str(_ag_m)), None
+        if _ag_v and _ag_v.get('top') and _ag_v['direct'] < ANALOG_DIRECT_TAU:
+            _ag_have = {_ag_ac.ik14(s) for s in _ag_l.split(';')[:25] if s}
+            _ag_pick = next(((i, t) for i, t in enumerate(_ag_v['top']) if t[0] not in _ag_have), None)
+        if _ag_pick is not None:
+            assert _ag_pick[1][1] and ';' not in _ag_pick[1][1]
+            _ag_kept[str(_ag_m)] = {'key': _ag_pick[1][0], 'pred': round(float(_ag_pick[1][2]), 4), 'place': _ag_pick[0] + 1}
+            _ag_new.append(_ag_pick[1][1])
+        else:
+            _ag_new.append('C')
+    pd.DataFrame({'molecule_id': list(_ag_c), 'smiles': list(_ag_c.values())}).to_csv(Path(ROOT) / 'submission_before_agr_probe.csv', index=False)
+    pd.DataFrame({'molecule_id': list(_ag_c), 'smiles': _ag_new}).to_csv(Path(ROOT) / 'submission.csv.agr_tmp', index=False)
+    os.replace(Path(ROOT) / 'submission.csv.agr_tmp', Path(ROOT) / 'submission.csv')
+    EXP031_AGR.update({'channel': _ag_audit, 'channel_molecules': len(_ag_a), 'with_candidates': sum(1 for v in _ag_a.values() if v['cands']),
+                       'direct': sum(1 for v in _ag_a.values() if v['direct'] >= ANALOG_DIRECT_TAU), 'kept': _ag_kept, 'status': 'applied'})
+finally:
+    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)
+    json.dump(EXP031_AGR, open(Path(ROOT) / 'exp031_agr_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
+    print('EXP031 AGR receipt', json.dumps(EXP031_AGR, default=str)[:2000], flush=True)
+'''
 
 HEAD = '''
 
@@ -183,22 +232,30 @@ def _edited(text: str, edits, fmt=None) -> str:
 def cfg_of(opts=None) -> dict:
     """The step's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
+    opts.pop("probe", None)                                    # the probe form: see probe_of
     assert set(opts) <= set(OPTIONS), f"unknown AGR options: {sorted(set(opts) - set(OPTIONS))}"
     cfg = {k: opts.get(k, v) for k, v in CFG_BASE.items()}
     assert 0.0 < float(cfg["w"]) <= 2.0 and 120.0 <= float(cfg["budget_s"]) <= 2400.0
     return cfg
 
 
+def probe_of(opts=None):
+    """None (a candidate build) or the name of the probe form."""
+    pb = dict(opts or {}).get("probe")
+    assert pb is None or pb in PROBES, f"unknown AGR probe form: {pb!r}"
+    return pb
+
+
 def body_text(opts=None) -> str:
     """Our checks, the two public cells with the declared edits, our receipt: plain code for the end of the tier cell."""
-    cfg = cfg_of(opts)
+    cfg, probe = cfg_of(opts), probe_of(opts)
     src = source_cells()
     # the files cell is the public notebook's own packing of the five files: the same names and hashes as our pinned copy
     assert all(src["files"].count("'%s': ('%s'," % (n, h)) == 1 for n, (_s, h) in FILES.items()) and src["files"].count("': ('") == len(FILES)
     analog = src["analog"]
     assert analog.count(SUPPORT_MARK) == 1 and "SUPPORT_ON = False" in analog[analog.index(SUPPORT_MARK):]
-    analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG)
-    agree = _edited(src["agree"].rstrip() + "\n", EDITS_AGREE, {"w": float(cfg["w"])})
+    analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG + (EDITS_ANALOG_PROBE if probe else ()))
+    agree = _edited(src["agree"].rstrip() + "\n", (EDITS_AGREE_PROBE + EDITS_AGREE[1:]) if probe else EDITS_AGREE, {"w": float(cfg["w"])})
     # what our call relies on is really in the pinned text
     assert "ANALOG_MODE = 'dump'" in analog and "ANALOG_DIRECT_TAU = 0.80" in analog and "AGREE_DIRECT_TAU = 0.80" in agree and "AGREE_TOWER = False" in agree
     assert "json.dump(dumped, open(os.path.join(work, 'analog_cands.json'), 'w', encoding='utf-8'))" in analog and "AGREE_VARIANTS = ()" in agree
@@ -209,6 +266,8 @@ def body_text(opts=None) -> str:
     assert analog.count("subprocess.") == 1 and "subprocess.run([sys.executable, os.path.join(dst, 'analog_fpnet.py')" in analog and "Popen" not in analog and "subprocess" not in agree
     fmt = {"i_files": CELLS["files"][0], "i_analog": CELLS["analog"][0], "i_agree": CELLS["agree"][0], "source": SOURCE, "origin": ORIGIN, "nb": SRC_SHA,
            "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())}}
+    if probe:
+        return HEAD % fmt + PROBE_HEAD + analog + MID % fmt + agree + PROBE_TAIL
     return HEAD % fmt + analog + MID % fmt + agree + TAIL
 
 

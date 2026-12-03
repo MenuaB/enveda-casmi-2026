@@ -344,11 +344,20 @@ def main() -> None:
             # every molecule the tier changed without an error or a budget stop and found candidates, and the agreement met no error; a failure keeps the list
             ar = json.loads((rp / "exp031_agr_receipt.json").read_text()) if (rp / "exp031_agr_receipt.json").is_file() else {}
             ch, ag2 = ar.get("channel") or {}, ar.get("agreement") or {}
-            agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("molecules") == 48 and (ar.get("tier_changed") or 0) >= 1
+            if ag.get("probe"):   # the probe form: the channel reached every molecule, and the final lists are exactly one new structure for the kept molecules, 'C' elsewhere
+                import csv as _csv
+                _rd = lambda f: {r["molecule_id"]: [x for x in r["smiles"].split(";") if x] for r in _csv.DictReader(open(rp / f))} if (rp / f).is_file() else {}
+                full, got, kept = _rd("submission_before_agr_probe.csv"), _rd("submission.csv"), ar.get("kept") or {}
+                agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("probe") == ag["probe"] and ar.get("molecules") == 48 and len(full) == 48
+                          and list(full) == list(got) and ar.get("channel_molecules") == 48 - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
+                          and (ch.get("logits") or 0) >= 1 and 2 <= len(kept) < 48 and set(kept) <= set(full)
+                          and all((len(got[m]) == 1 and got[m] != ["C"] and got[m][0] not in full[m][:25]) if m in kept else got[m] == ["C"] for m in full))
+            else:
+              agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("molecules") == 48 and (ar.get("tier_changed") or 0) >= 1
                       and ar.get("channel_molecules") == ar.get("tier_changed") - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
                       and (ar.get("with_candidates") or 0) >= 1 and (ch.get("logits") or 0) >= 1 and not ag2.get("error") and (rp / "submission_before_agree.csv").is_file())
             stage_ok = stage_ok and agr_ok
-            net["vtier"]["agr"] = {"status": ar.get("status"), "tier_changed": ar.get("tier_changed"), "channel": ch, "with_candidates": ar.get("with_candidates"),
+            net["vtier"]["agr"] = {"status": ar.get("status"), "tier_changed": ar.get("tier_changed"), "channel": ch, "with_candidates": ar.get("with_candidates"), "probe_kept": len(ar.get("kept") or {}) if ag.get("probe") else None,
                                    "agreement": ag2, "lists": ar.get("lists"), "seconds": ar.get("seconds")}
     if rec.get("fwd"):   # the forward re-rank ran on the replay (the main stage's scores of the 48-molecule rehearsal are in place) and changed lists; on any
         # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.

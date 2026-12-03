@@ -1280,6 +1280,18 @@ for _n, _b in (("n2veadfm2", "n2vedfm2"), ("n2veads2fm2", "n2veds2fm2")):
                     "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
                     "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# AGR probe (12-03, after an outside note supplied by the user: before any selector is trained, measure what a perfect choice among the channels' proposals could
+# gain). On the hidden split that number is a probe's score: N2WQP1S reads it for our SITE step's first row, this build for the analog channel's first proposal.
+#   n2veap   PROBE (FRANK tier, no later step): the analog channel's best structure that the list after the tier does not hold, alone; 'C' elsewhere. Each
+#            public molecule it reads is worth .0039 for an insertion at rank 2 (a wrong one costs about .0001)
+if "n2vem2" in VARIANTS:
+    assert "fwd" not in VARIANTS["n2vem2"] and "doc" not in VARIANTS["n2vem2"]
+    _own = {**VARIANTS["n2vem2"]["vtier"], "agr": {"probe": "top1new", "budget_s": 2400.0}}
+    VARIANTS["n2veap"] = {**VARIANTS["n2vem2"], "note": VARIANTS["n2vem2"]["note"] + "; PROBE (not a candidate for a pick): the public analog channel (cell 32 of "
+                          "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag) run for every molecule, and the list cut to the "
+                          "channel's best structure that it does not hold, alone",
+                          "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2veap_mini")}
+
 # T2 (12-03): the tier fills TWO ranks (3 and 4) with its new structures instead of eight (3 to 10): merge rule 'fill': [3, 2]. Source of the idea: the public
 # notebook dennis6886/casmi26-parent-spectrum-reranking (`vt_tail_restore` with cutoff 4: the final first four stay, then the list from before the tier; its
 # author's held-out figure: MRR@25 .4125 -> .4183 on 413 molecules, interval +.0037 to +.0080; no public reading). Here it is the tier's own rule line, so the

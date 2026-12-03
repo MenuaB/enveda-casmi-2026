@@ -70,3 +70,21 @@ def test_the_step_goes_at_the_end_of_the_public_tier_cell_only():
         VT.spec({"cell": 2, "lp": "own2", "pid": "pid1", "agr": {}})              # our own library: the step is a public component (FRANK only)
     with pytest.raises(AssertionError):
         VT.spec({**base, "rule": {"kmax": 2}, "agr": {}})                          # the agreement redoes the merge with the cell's own rule
+
+
+def test_the_probe_form_changes_only_its_own_build():
+    plain, probe = AG.body_text({}), AG.body_text({"probe": "top1new", "budget_s": 2400.0})
+    assert "EXP031 probe" not in plain and "PROBE 'top1new'" not in plain and AG.cfg_of({"probe": "top1new"}) == AG.CFG_BASE
+    assert probe.count("AGREE_ON = False") == 1 and "AGREE_ON = bool(" not in probe and probe.count("dumped[mid]['top'] = ") == 1
+    assert probe.count("_AGR_ONLY = {str(m) for m in _ag_c}") == 1 and "submission_before_agree.csv').is_file(), 'EXP031 AGR: the agreement did not finish'" not in probe
+    assert probe.index("_AGR_ONLY = {str(m) for m in _ag_c}") < probe.index("def _analog_overlay") < probe.index("PROBE 'top1new'")
+    assert "except Exception as _ag_e:\n    try:        # the agreement writes" not in probe          # a probe's failure is loud: no list is kept
+    compile(probe, "agr_probe", "exec")
+    compile("if not FAST:\n" + textwrap.indent(probe, "    "), "agr_probe_wrapped", "exec")
+    assert AG.probe_of({}) is None and AG.probe_of({"probe": "top1new"}) == "top1new"
+    with pytest.raises(AssertionError):
+        AG.probe_of({"probe": "all"})
+    VT = pytest.importorskip("vt_port")
+    if VT.SRC2.is_file() and VT.OWN_FILE.is_file():
+        assert VT.spec({"cell": 2, "public": True, "agr": {"probe": "top1new"}})["agr"]["probe"] == "top1new"
+        assert "probe" not in VT.spec({"cell": 2, "public": True, "agr": {}})["agr"]
