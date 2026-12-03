@@ -1280,6 +1280,19 @@ for _n, _b in (("n2veadfm2", "n2vedfm2"), ("n2veads2fm2", "n2veds2fm2")):
                     "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
                     "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# AGR on every molecule (12-03 18:20 UTC; agr_port option scope 'all'). The public notebook runs the channel for every molecule and its agreement acts wherever the
+# list equals the tier's merge; N2VEADFM2 ran the channel only where the tier had changed the list. On the replay the two builds give the same lists (the 22
+# molecules N2VEADFM2 skips are outside the tier's stratum, where the agreement does not act); they can differ only on an in-stratum molecule whose list the merge
+# left unchanged. This build has the public scope, so nothing of the public step is left out, and takes N2VEADFM2's slot.
+#   n2veawdfm2    FRANK: n2vedfm2 (.518) + the agreement step with the public notebook's scope (channel budget 2,400 s, as the probe)
+if "n2vedfm2" in VARIANTS:
+    _own = {**VARIANTS["n2vedfm2"]["vtier"], "agr": {"scope": "all", "budget_s": 2400.0}}
+    VARIANTS["n2veawdfm2"] = {**VARIANTS["n2vedfm2"], "note": VARIANTS["n2vedfm2"]["note"] + "; and, right after the tier, the public analog channel with its tier "
+                              "agreement, run for every molecule as in the public notebook (a tier candidate that a mass-shifted spectral-neighbour search also proposes "
+                              "gets a bonus, then the tier's merge is redone: cells 32 and 34 of the public notebook kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, "
+                              "origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
+                              "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2veawdfm2_mini")}
+
 # AGR probe (12-03, after an outside note supplied by the user: before any selector is trained, measure what a perfect choice among the channels' proposals could
 # gain). On the hidden split that number is a probe's score: N2WQP1S reads it for our SITE step's first row, this build for the analog channel's first proposal.
 #   n2veap   PROBE (FRANK tier, no later step): the analog channel's best structure that the list after the tier does not hold, alone; 'C' elsewhere. Each

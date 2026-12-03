@@ -354,7 +354,7 @@ def main() -> None:
                           and all((len(got[m]) == 1 and got[m] != ["C"] and got[m][0] not in full[m][:25]) if m in kept else got[m] == ["C"] for m in full))
             else:
               agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("molecules") == 48 and (ar.get("tier_changed") or 0) >= 1
-                      and ar.get("channel_molecules") == ar.get("tier_changed") - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
+                      and ar.get("channel_molecules") == (48 if ag["cfg"].get("scope") == "all" else ar.get("tier_changed")) - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
                       and (ar.get("with_candidates") or 0) >= 1 and (ch.get("logits") or 0) >= 1 and not ag2.get("error") and (rp / "submission_before_agree.csv").is_file())
             stage_ok = stage_ok and agr_ok
             net["vtier"]["agr"] = {"status": ar.get("status"), "tier_changed": ar.get("tier_changed"), "channel": ch, "with_candidates": ar.get("with_candidates"), "probe_kept": len(ar.get("kept") or {}) if ag.get("probe") else None,

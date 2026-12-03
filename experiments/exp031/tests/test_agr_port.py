@@ -72,6 +72,25 @@ def test_the_step_goes_at_the_end_of_the_public_tier_cell_only():
         VT.spec({**base, "rule": {"kmax": 2}, "agr": {}})                          # the agreement redoes the merge with the cell's own rule
 
 
+def test_the_public_scope_is_an_option_that_adds_one_line():
+    plain, wide = AG.body_text({}), AG.body_text({"scope": "all", "budget_s": 2400.0})
+    assert "scope" not in AG.cfg_of({}) and AG.cfg_of({"scope": "all"}) == {**AG.CFG_BASE, "scope": "all"}
+    assert AG.ALL_HEAD not in plain and wide.count(AG.ALL_HEAD) == 1 and wide.index(AG.ALL_HEAD) < wide.index("def _analog_overlay")
+    cfg_line = lambda c: "EXP031_AGR = {'status': 'not run', 'cfg': %r," % (c,)
+    assert plain.count(cfg_line(AG.CFG_BASE)) == 1 and wide.count(cfg_line(AG.cfg_of({"scope": "all", "budget_s": 2400.0}))) == 1
+    assert wide.replace(AG.ALL_HEAD, "").replace(cfg_line(AG.cfg_of({"scope": "all", "budget_s": 2400.0})), cfg_line(AG.CFG_BASE)) == plain      # nothing else differs
+    assert "AGREE_ON = bool(" in wide and "PROBE 'top1new'" not in wide
+    compile(wide, "agr_all", "exec")
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"scope": "tier"})
+    with pytest.raises(AssertionError):
+        AG.body_text({"probe": "top1new", "scope": "all"})
+    VT = pytest.importorskip("vt_port")
+    if VT.SRC2.is_file() and VT.OWN_FILE.is_file():
+        assert VT.spec({"cell": 2, "public": True, "agr": {"scope": "all"}})["agr"]["cfg"]["scope"] == "all"
+        assert "scope" not in VT.spec({"cell": 2, "public": True, "agr": {}})["agr"]["cfg"]
+
+
 def test_the_probe_form_changes_only_its_own_build():
     plain, probe = AG.body_text({}), AG.body_text({"probe": "top1new", "budget_s": 2400.0})
     assert "EXP031 probe" not in plain and "PROBE 'top1new'" not in plain and AG.cfg_of({"probe": "top1new"}) == AG.CFG_BASE

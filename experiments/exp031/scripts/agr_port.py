@@ -49,7 +49,17 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # budget_s: the channel's own time (the agreement takes seconds); a molecule it does not reach keeps its list. session_limit_s: the notebook's clock (NB_T0)
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
-OPTIONS = ("w", "budget_s")
+OPTIONS = ("w", "budget_s", "scope")
+# scope 'all' (12-03 18:20 UTC, after reading the public cell again): the public notebook runs the channel for EVERY molecule, and its agreement cell acts wherever the
+# current list equals the tier's merge. That can include a list the merge left as it was inside the tier's stratum (a tier candidate below the margin can enter
+# once it has the bonus). The first form of this port ran the channel only where the tier had changed the list. Measured on the replay (job 417354): the 22 molecules
+# the first form skips are all outside the tier's stratum, where the agreement does not act ('outside' 8 of the 8 that have channel candidates), so the two forms
+# give the same lists there; they can differ only on an in-stratum molecule whose list the merge does not change. With the option the channel's scope is the
+# public notebook's (about twice the channel time); a build without the option keeps its text byte for byte.
+SCOPES = ("all",)
+ALL_HEAD = '''if _ag_go:
+    _AGR_ONLY = {str(m) for m in _ag_c}      # EXP031 scope 'all': the channel runs for every molecule, as in the public notebook
+'''
 # Probe form (option 'probe': 'top1new'; not a candidate for a pick): the channel runs for EVERY molecule, no agreement follows, and the list becomes the
 # channel's best structure that the list after the tier does not hold, alone ('C' for every other molecule). Its score is the share of public molecules whose
 # answer is that structure: what any use of the channel's first proposal could win. A failure is loud (a kept list would read as a score).
@@ -236,6 +246,9 @@ def cfg_of(opts=None) -> dict:
     assert set(opts) <= set(OPTIONS), f"unknown AGR options: {sorted(set(opts) - set(OPTIONS))}"
     cfg = {k: opts.get(k, v) for k, v in CFG_BASE.items()}
     assert 0.0 < float(cfg["w"]) <= 2.0 and 120.0 <= float(cfg["budget_s"]) <= 2400.0
+    if "scope" in opts:                                        # the key exists only in a build that asks for it (the plain form's record is unchanged)
+        assert opts["scope"] in SCOPES, f"unknown AGR scope: {opts['scope']!r}"
+        cfg["scope"] = opts["scope"]
     return cfg
 
 
@@ -267,8 +280,9 @@ def body_text(opts=None) -> str:
     fmt = {"i_files": CELLS["files"][0], "i_analog": CELLS["analog"][0], "i_agree": CELLS["agree"][0], "source": SOURCE, "origin": ORIGIN, "nb": SRC_SHA,
            "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())}}
     if probe:
+        assert "scope" not in cfg, "the probe form has its own scope (every molecule)"
         return HEAD % fmt + PROBE_HEAD + analog + MID % fmt + agree + PROBE_TAIL
-    return HEAD % fmt + analog + MID % fmt + agree + TAIL
+    return HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + analog + MID % fmt + agree + TAIL
 
 
 def local_pins_ok(root: Path) -> bool:
