@@ -1180,6 +1180,19 @@ for _n, _b in (("n2vefam2", "n2vem2"), ("n2wqec8fam2", "n2wqec8m2")):
                     "with the main stage's scores reused; our own addition: the Mirror at 1.0 as a third model for EVERY molecule)",
                     "fwd": {"mirror_lam": 1.0, "mirror_all": True}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# DOC + FWD with the Mirror on every molecule (12-03, spares for 12-04: the two steps read apart on 12-03 as N2VEDFM2 and N2VEFAM2; this is their sum).
+#   n2vedfam2    FRANK: n2vedfm2 with the Mirror on every molecule in the re-rank        n2wqec8dfam2  OWN: n2wqec8dfm2 with the same
+for _n, _b in (("n2vedfam2", "n2vem2"), ("n2wqec8dfam2", "n2wqec8m2")):
+    if _b not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then a documentation re-rank of the first 25 ranks (PubMed, LOTUS, PubChem substance counts, "
+                    "formula share, mass error; " + _DOC_T["formula_consensus"] + ": cell 33 of the public notebook dennis6886/casmi26-parent-spectrum-reranking, on "
+                    "the chain's own tables); then a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 ranks, formula "
+                    "groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, with the "
+                    "main stage's scores reused; our own addition: the Mirror at 1.0 as a third model for EVERY molecule)",
+                    "fwd": {"mirror_lam": 1.0, "mirror_all": True}, "doc": {"mode": "formula_consensus", "pos": "before_fwd"},
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # SINGLE-RANK PROBES of our best build's lists (12-02; fwd_port.py option probe; not candidates for a pick). Why: the credit a list earns at ranks 2-25 is the
 # LOWER bound of what a re-order of it could add, and we have no reading of where the answers sit in our own best list (the public tier author's cut lists on the
 # .509 notebook: rank 1 only .464, ranks 1-2 .500, all 25 .509, so 7.2 % of the answers at rank 2). Each probe is N2VEFM2 (.517) with its final lists cut:
