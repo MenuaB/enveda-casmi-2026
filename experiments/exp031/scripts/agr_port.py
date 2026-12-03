@@ -128,8 +128,9 @@ TAIL = '''
 try:
     if _ag_go:
         assert ANALOG_MODE == 'dump' and ANALOG_DIRECT_TAU == AGREE_DIRECT_TAU and not AGREE_TOWER and not AGREE_VARIANTS
-        assert isinstance(globals().get('_ag_audit'), dict), 'EXP031 AGR: the channel did not finish'
-        assert isinstance(globals().get('_ag_agree'), dict) and (Path(ROOT) / 'submission_before_agree.csv').is_file(), 'EXP031 AGR: the agreement did not finish'
+        _ag_audit, _ag_agree = globals().get('_ag_audit'), globals().get('_ag_agree')      # set by the two cells above when they finish
+        assert isinstance(_ag_audit, dict), 'EXP031 AGR: the channel did not finish'
+        assert isinstance(_ag_agree, dict) and (Path(ROOT) / 'submission_before_agree.csv').is_file(), 'EXP031 AGR: the agreement did not finish'
         _ag_a = json.load(open(Path(ROOT) / 'analog_cands.json', encoding='utf-8'))
         _ag_x = pd.read_csv(Path(ROOT) / 'submission_before_agree.csv', dtype=str, keep_default_na=False)
         _ag_y = pd.read_csv(Path(ROOT) / 'submission.csv', dtype=str, keep_default_na=False)
