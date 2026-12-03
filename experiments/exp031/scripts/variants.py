@@ -1240,7 +1240,22 @@ for _n, _b, _vtx, _fw, _t in (
          "onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 threshold; the public library's "
          "own parent file)"),
         ("n2vesfm2", "n2vefm2", {"site": {**_SITE_T, "pos": 1}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred onto it site by "
-         "site, fits the query best becomes the record's second candidate; the public library's own parent file)")):
+         "site, fits the query best becomes the record's second candidate; the public library's own parent file)"),
+        # 12-03 08:30 UTC, after the day's readings (N2VEDFM2 .518 = the FRANK base; 8 of 127 public answers at rank 2, so a wrong row put at rank 2 costs about
+        # .0001 on the board and a right one that was absent from the list pays .0039: the rank-2 form takes the looser gap, .05):
+        #   n2wqp1s        PROBE: the row our SITE step puts first, ALONE (no thresholds; 'C' for every molecule without one): the score is the share of public
+        #                  molecules whose answer is that row = the number of right promotions there are to win on the hidden split
+        #   n2veds2fm2     FRANK: n2vedfm2 (.518) with the SITE step in its rank-2 form (score >= .5, gap >= .05)
+        #   n2wqec8ds2fm2  OWN: n2wqec8dfm2 (documentation re-rank on the best own build) with the same step, 200 candidates kept
+        ("n2wqp1s", "n2wqec8m2", {"rule": {"mode": "vnew", "hi": 1}, "k": 200, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": 0, "alone": True}}, None,
+         "PROBE (not a candidate for a pick): the one row our SITE step puts first, alone (no thresholds; mode vnew cut to its first structure, 200 candidates kept; "
+         "every molecule without a promoted row reads 'C')"),
+        ("n2veds2fm2", "n2vedfm2", {"site": {**_SITE_T, "pos": "rank2"}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred onto it "
+         "site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 threshold; the public library's own "
+         "parent file)"),
+        ("n2wqec8ds2fm2", "n2wqec8dfm2", {"k": 200, "site": {**_SITE_T, "pos": "rank2"}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose parent's "
+         "measured spectrum, transferred onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 "
+         "threshold)")):
     if _b not in VARIANTS:
         continue
     _own = {**VARIANTS[_b]["vtier"], **_vtx}

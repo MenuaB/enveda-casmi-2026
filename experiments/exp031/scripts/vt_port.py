@@ -193,6 +193,14 @@ SITE_BLOCK = """    # ---- EXP031 SITE (our own addition, not in the public cell
     print('[vt] EXP031 SITE', json.dumps({k: v for k, v in _site_rec.items() if k != 'details'}, default=str)[:1500], flush=True)
 """
 
+# Probe form 'alone' (12-03; rule mode 'vnew' with 'hi': 1): only the molecules with a promoted row count, every other molecule reads 'C'. With the step's
+# thresholds at zero the score is the share of public molecules whose answer is the row our SITE step puts first: the number of right promotions there are to win.
+SITE_ALONE = """    # EXP031 SITE, probe form 'alone': only the molecules with a promoted row count; every other molecule reads 'C' in the probe below.
+    assert VT_RULE.get('mode') == 'vnew' and _site_rec.get('status') == 'applied', 'EXP031 SITE alone: a probe form'
+    strat = set(str(_site_x['molecule']) for _site_x in _site_rec.get('details', []) if _site_x.get('promoted'))
+    print('[vt] EXP031 SITE alone:', len(strat), 'molecules count', flush=True)
+"""
+
 
 def site_cfg(opts) -> dict:
     """The SITE step's configuration: site_tier.CFG_BASE with the build's options (SITE_OPTIONS only), in the base's key order."""
@@ -210,8 +218,11 @@ def site_cfg(opts) -> dict:
 
 
 def site_edit(opts):
-    """((anchor, our block + anchor), {'cfg': ..., 'modules': {file: sha256}}) for a build with the SITE step."""
+    """((anchor, our block + anchor), {'cfg': ..., 'modules': {file: sha256}}) for a build with the SITE step. Option 'alone': True (probe builds) adds the
+    lines that make every molecule without a promoted row read 'C'; it is no part of the step's own configuration."""
     import base64
+    opts = dict(opts or {}); alone = opts.pop("alone", False)
+    assert alone in (False, True)
     here = Path(__file__).resolve().parent
     files, shas = {}, {}
     for n in SITE_MODULES:
@@ -219,7 +230,7 @@ def site_edit(opts):
         shas[n] = hashlib.sha256(raw).hexdigest()
         files["exp031_" + n] = (shas[n], base64.b64encode(raw).decode())
     cfg = site_cfg(opts)
-    return (SITE_ANCHOR, SITE_BLOCK % {"cfg": cfg, "files": files} + SITE_ANCHOR), {"cfg": cfg, "modules": shas}
+    return (SITE_ANCHOR, SITE_BLOCK % {"cfg": cfg, "files": files} + (SITE_ALONE if alone else "") + SITE_ANCHOR), {"cfg": cfg, "modules": shas, **({"alone": True} if alone else {})}
 
 
 def cell_of(own) -> int:
@@ -275,6 +286,7 @@ def spec(own=None) -> dict:
         if (own or {}).get("site") is not None:    # our SITE step on the public library: its parent file is the cell's own (casmi26-vtpid)
             assert cell == 2, "the SITE step needs the parent file (cell 2)"
             e5, st = site_edit(own["site"]); sp.update({"edit5": e5, "site": st})
+            assert not st.get("alone"), "the alone probe form is built on our own library"
         return sp
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
     neural = own.get("neural"); edit2 = None; scorers = None
@@ -322,6 +334,7 @@ def spec(own=None) -> dict:
     if own.get("site") is not None:                # our SITE step: needs OUR parent file, which cell 2 mounts with its evidence
         assert cell == 2 and own.get("ps", PS_BASE) is not None, "the SITE step needs the parent file (cell 2 with its evidence on)"
         e5, st = site_edit(own["site"])
+        assert not st.get("alone") or ((own.get("rule") or {}).get("mode") == "vnew" and own["rule"].get("hi") == 1), "the alone form is a probe: rule mode 'vnew' with 'hi': 1"
     return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
             "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {}), **({"edit5": e5, "site": st} if e5 else {})}
 

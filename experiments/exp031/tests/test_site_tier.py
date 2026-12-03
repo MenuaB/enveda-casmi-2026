@@ -124,3 +124,23 @@ def test_the_tier_cell_carries_the_step_once_and_its_text_does_not_depend_on_opt
     with pytest.raises(AssertionError):
         VT.spec({"lp": "own2", "site": {}})                                      # cell 1 has no parent file
     compile(a, "tier_cell", "exec")
+
+
+def test_the_alone_probe_form_adds_its_lines_only_when_asked_and_only_to_a_probe():
+    VT = pytest.importorskip("vt_port")
+    if not (VT.SRC2.is_file() and VT.OWN_FILE.is_file()):
+        pytest.skip("the pinned notebook or the own-library pins are not on this machine")
+    base = {"lp": "own2", "cell": 2, "pid": "pid1"}
+    wrap = lambda s: s
+    probe = {**base, "rule": {"mode": "vnew", "hi": 1}, "k": 200}
+    plain = VT.cell_text(wrap, {**probe, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": 0}})
+    alone = VT.cell_text(wrap, {**probe, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": 0, "alone": True}})
+    assert "EXP031 SITE alone" not in plain and alone.count("strat = set(str(_site_x['molecule'])") == 1
+    assert alone.index("_site_rec = _site_mod") < alone.index("strat = set(str(_site_x['molecule'])") < alone.index(VT.SITE_ANCHOR.strip())
+    sp = VT.spec({**probe, "site": {"pos": 0, "alone": True}})
+    assert sp["site"]["alone"] is True and "alone" not in sp["site"]["cfg"]
+    assert "alone" not in VT.spec({**probe, "site": {"pos": 0}})["site"]
+    with pytest.raises(AssertionError):
+        VT.spec({**base, "k": 200, "site": {"pos": 0, "alone": True}})           # not a probe: the merge rule is the cell's
+    with pytest.raises(AssertionError):
+        VT.spec({**base, "rule": {"mode": "vnew"}, "k": 200, "site": {"pos": 0, "alone": True}})   # the cut to one structure is part of the form
