@@ -1213,7 +1213,9 @@ for _n, _pb, _t in (("n2vefr2", {"mode": "rank", "k": 2}, "the structure at rank
 # molecules only (site_dev.py, site_dev2.py; ledger note 12-03): among the position alternatives of one parent top-1 .374 against chance .277 (.87 at a score
 # gap of .05); with the truth placed among all same-mass library rows that have a spectral parent, MRR@25 .441 against .330 for the site-blind value.
 #   n2wqepa      PROBE: the library's own new structures (mode vnew, every molecule) in the .512 cell's order on OUR library (the twin of the next one)
-#   n2wqps       PROBE: the same with the SITE step, the promoted row first: read against n2wqepa = what the promotion is worth at rank 1 on the hidden split
+#   n2wqps       PROBE: the same with the SITE step WITHOUT thresholds, the best row first for every molecule that has a scored row: read against n2wqepa = whether
+#                the site evidence orders the library better than the tier's own order on the hidden split (a probe pays nothing for a wrong promotion beyond the
+#                rank it takes from the tier's own first row, so the loose form reads the evidence itself; the builds below use thresholds)
 #   n2wqec8sfm2  OWN: n2wqec8fm2 (.515) with the SITE step, the promoted row SECOND in the record (the tier's own first row keeps its place): it lands at rank 3-4
 #   n2wqec8s2fm2 OWN: the same, the promoted row first with its score just under the merge's rank-1 threshold (it takes rank 2 where the rule allows)
 #   n2vesfm2     FRANK: n2vefm2 (.517) with the SITE step on the public library and its public parent file, the promoted row second
@@ -1224,9 +1226,11 @@ for _n, _pb, _t in (("n2vefr2", {"mode": "rank", "k": 2}, "the structure at rank
 _SITE_T = {"min_score": 0.5, "min_gap": 0.05}
 for _n, _b, _vtx, _fw, _t in (
         ("n2wqepa", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200}, None, "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick)"),
-        ("n2wqps", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200, "site": {**_SITE_T, "pos": 0}}, None,
-         "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick) with our SITE step: a row whose parent's measured "
-         "spectrum, transferred onto it site by site, fits the query best is moved to the front of the record"),
+        ("n2wqps", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": 0}}, None,
+         "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick) with our SITE step without thresholds: the row whose "
+         "parent's measured spectrum, transferred onto it site by site, fits the query best is moved to the front of the record of every molecule that has one"),
+        ("n2wqec8s2tfm2", "n2wqec8fm2", {"k": 200, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": "rank2"}}, {}, "LOCAL TEST of the merge path, never pushed: our SITE step "
+         "inside the tier in its rank-2 form without thresholds"),
         ("n2wqec8sfm2", "n2wqec8fm2", {"k": 200, "site": {**_SITE_T, "pos": 1}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose parent's measured spectrum, "
          "transferred onto it site by site, fits the query best becomes the record's second candidate)"),
         ("n2wqec8s2fm2", "n2wqec8fm2", {"k": 200, "site": {**_SITE_T, "min_gap": 0.1, "pos": "rank2"}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose "

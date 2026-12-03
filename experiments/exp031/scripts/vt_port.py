@@ -157,9 +157,10 @@ PUBLIC_TIER_NAMES = ("casmi26-vt0", "casmi26-vtlp", "casmi26-vtpid")   # an own 
 
 # ---- SITE (12-03, our own; not in any public cell): the tier's record of a molecule is re-ordered by the MEASURED spectra of its candidates' parents -----
 # before the cell merges it with the pipeline's list (site_tier.py; the transfer rule is site_transfer.py). Both modules go into the cell as text (base64, sha256
-# checked in the cell), are written beside the cell's own modules and imported from there. Needs the parent file (cell 2). A failure keeps the tier's order in
-# the scoring rerun and is loud in a probe build (rule mode 'vnew' / 'vonly'), where a silent no-op would read as the plain probe.
-SITE_ANCHOR = "    assert R, 'vt_runner returned nothing'\n"
+# checked in the cell), are written beside the cell's own modules and imported from there. Needs the parent file (cell 2). The block sits after the cell has
+# worked out its stratum and before its merge loop, and touches only the molecules the merge will touch. A failure keeps the tier's order in the scoring rerun
+# and is loud in a probe build (rule mode 'vnew' / 'vonly'), where a silent no-op would read as the plain probe.
+SITE_ANCHOR = "    _probe = VT_RULE.get('mode') in ('vonly', 'vnew') or bool(VT_RULE.get('probe'))   # probe: molecules outside the stratum / not scored count as 'C'\n"
 SITE_MODULES = ("site_transfer.py", "site_tier.py")
 SITE_OPTIONS = ("min_score", "min_gap", "pos", "top_parents", "tower_n", "budget_s")
 SITE_BLOCK = """    # ---- EXP031 SITE (our own addition, not in the public cell): the record's candidates of a molecule with a positive [M+H]+ spectrum are compared with the
@@ -180,7 +181,7 @@ SITE_BLOCK = """    # ---- EXP031 SITE (our own addition, not in the public cell
         assert _site_left > 300, 'session clock: SITE skipped'
         _site_rec = _site_mod['exp031_site_tier.py'].apply(R, test, vt, _vt_find('vt_pid.npy'), os.path.join(pool, 'pool_meta.parquet'), os.path.join(comp, 'train.parquet'),
                                                           _site_mod['exp031_site_transfer.py'], dict(_site_cfg, budget_s=min(_site_cfg['budget_s'], _site_left)),
-                                                          rule=VT_RULE, tower={str(m): [x for x in str(s).split(';') if x] for m, s in zip(sub.molecule_id, sub.smiles)},
+                                                          rule=VT_RULE, tower={str(m): [x for x in str(s).split(';') if x] for m, s in zip(sub.molecule_id, sub.smiles)}, only=strat,
                                                           log=lambda *a: print('[vt]', *a, flush=True))
         _site_rec['status'] = 'applied'
     except Exception as _site_e:
@@ -195,16 +196,21 @@ SITE_BLOCK = """    # ---- EXP031 SITE (our own addition, not in the public cell
 
 def site_cfg(opts) -> dict:
     """The SITE step's configuration: site_tier.CFG_BASE with the build's options (SITE_OPTIONS only), in the base's key order."""
-    import site_tier as TI
+    import ast          # the base is read from the module's text: the push gate runs under an interpreter without numpy, which the module imports
+    base = None
+    for node in ast.parse((Path(__file__).resolve().parent / "site_tier.py").read_text()).body:
+        if isinstance(node, ast.Assign) and any(getattr(x, "id", None) == "CFG_BASE" for x in node.targets):
+            base = ast.literal_eval(node.value)
+    assert isinstance(base, dict), "CFG_BASE not found in site_tier.py"
     opts = dict(opts or {})
     assert set(opts) <= set(SITE_OPTIONS), f"unknown SITE options: {sorted(set(opts) - set(SITE_OPTIONS))}"
-    cfg = {k: opts.get(k, v) for k, v in TI.CFG_BASE.items()}
+    cfg = {k: opts.get(k, v) for k, v in base.items()}
     assert cfg["pos"] in (0, 1, "rank2") and 0.0 <= cfg["min_gap"] <= 1.0 and 0.0 <= cfg["min_score"] <= 1.0 and 1 <= cfg["top_parents"] <= 30 and 0 <= cfg["tower_n"] <= 25 and 60 <= cfg["budget_s"] <= 2400
     return cfg
 
 
 def site_edit(opts):
-    """((anchor, anchor + our block), {'cfg': ..., 'modules': {file: sha256}}) for a build with the SITE step."""
+    """((anchor, our block + anchor), {'cfg': ..., 'modules': {file: sha256}}) for a build with the SITE step."""
     import base64
     here = Path(__file__).resolve().parent
     files, shas = {}, {}
@@ -213,7 +219,7 @@ def site_edit(opts):
         shas[n] = hashlib.sha256(raw).hexdigest()
         files["exp031_" + n] = (shas[n], base64.b64encode(raw).decode())
     cfg = site_cfg(opts)
-    return (SITE_ANCHOR, SITE_ANCHOR + SITE_BLOCK % {"cfg": cfg, "files": files}), {"cfg": cfg, "modules": shas}
+    return (SITE_ANCHOR, SITE_BLOCK % {"cfg": cfg, "files": files} + SITE_ANCHOR), {"cfg": cfg, "modules": shas}
 
 
 def cell_of(own) -> int:
@@ -355,7 +361,7 @@ def cell_text(wrap, own=None) -> str:
             lib = lib.replace(c["sc_old"], "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])
     if e5:
         extra += "'site': %r, " % (sp["site"],)
-        edit += (" and" if edit else " except") + " our SITE step, one block after the line %r (config %r)" % (SITE_ANCHOR.strip(), sp["site"]["cfg"])
+        edit += (" and" if edit else " except") + " our SITE step, one block before the line %r (config %r)" % (SITE_ANCHOR.strip()[:60], sp["site"]["cfg"])
     head = HEAD % {"tag": c["tag"], "source": c["source"], "nb": c["src_sha"], "cell": c["cell_sha"], "pins": dict(sorted(sp["pins"].items())), "extra": extra, "edit": edit, "library": lib}
     return wrap(head + body.rstrip("\n") + "\n" + TAIL)
 

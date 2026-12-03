@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--min-score", type=float)
     ap.add_argument("--min-gap", type=float)
     ap.add_argument("--pos")
+    ap.add_argument("--only", help="a file with one molecule id per line: the stratum")
     a = ap.parse_args()
     from rdkit import RDLogger
     RDLogger.DisableLog("rdApp.*")
@@ -43,7 +44,7 @@ def main():
     import csv
     tw = {r["molecule_id"]: [x for x in r["smiles"].split(";") if x] for r in csv.DictReader(open(Path(a.run) / "submission_before_vt.csv"))}
     rec = TI.apply(R, one("test.parquet"), one("vt_mass.npy").parent, one("vt_pid.npy"), one("pool_meta.parquet"), one("train.parquet"), ST, cfg,
-                   rule={"c": 0.3, "c1": 0.8}, tower=tw)
+                   rule={"c": 0.3, "c1": 0.8}, tower=tw, only=set(Path(a.only).read_text().split()) if a.only else None)
     rec["cfg"] = cfg
     rec["records_changed"] = sum(before[m] != R[m]["smiles"] for m in R)
     assert all(sorted(before[m]) == sorted(R[m]["smiles"]) for m in R)

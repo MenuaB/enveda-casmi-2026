@@ -58,7 +58,7 @@ def run(tmp_path, like, tower=None, edit=None, **opts):
 
 def test_the_row_at_the_right_position_is_promoted(tmp_path):
     R, rec = run(tmp_path, "aro", pos=0)
-    assert rec["with_mh"] == 1 and rec["scored"] == 1 and rec["fired"] == 1 and rec["promoted"] == 1 and rec["errors"] == 0 and rec["budget_stop"] is False
+    assert rec["in_stratum"] == 2 and rec["with_mh"] == 1 and rec["scored"] == 1 and rec["fired"] == 1 and rec["promoted"] == 1 and rec["errors"] == 0 and rec["budget_stop"] is False
     assert R["m1"]["smiles"] == [C_ARO, OTHER, C_ALI] and R["m1"]["keys"] == ["K2", "K0", "K1"] and R["m1"]["s"] == [1.0, 3.0, 2.0] and "sn" not in R["m1"]
     assert R["m2"]["smiles"] == [OTHER, C_ALI, C_ARO]              # no positive [M+H]+ spectrum: untouched
     d = rec["details"][0]
@@ -86,6 +86,14 @@ def test_a_pipeline_answer_that_fits_as_well_holds_the_promotion(tmp_path):
     assert rec["fired"] == 0 and rec["held_by_pipeline_answer"] == 1 and R["m1"]["smiles"] == [OTHER, C_ALI, C_ARO] and rec["details"][0]["pipeline_best"] > 0.99
     R, rec = run(tmp_path / "b", "aro", pos=0, tower={"m1": [C_ALI, OTHER, "C"]})              # the pipeline holds the other position: it loses clearly
     assert rec["fired"] == 1 and rec["promoted"] == 1 and R["m1"]["smiles"][0] == C_ARO and rec["details"][0]["pipeline_best"] < 0.7
+
+
+def test_a_molecule_outside_the_stratum_is_left_alone(tmp_path):
+    tier, R = world(tmp_path, "aro")
+    cfg = {**TI.CFG_BASE, "min_peaks": 3, "pos": 0}
+    rec = TI.apply(R, tmp_path / "test.parquet", str(tier), tmp_path / "vt_pid.npy", tmp_path / "pool_meta.parquet", tmp_path / "train.parquet", ST, cfg,
+                   only={"m2"}, log=lambda *a: None)
+    assert rec["in_stratum"] == 1 and rec["with_mh"] == 0 and rec["promoted"] == 0 and R["m1"]["smiles"] == [OTHER, C_ALI, C_ARO]
 
 
 def test_a_row_the_pipeline_list_already_holds_is_not_promoted(tmp_path):

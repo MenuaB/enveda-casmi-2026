@@ -75,14 +75,15 @@ def train_spectra(train_path, keys, ST, cfg):
     return {k: [p for _, p in v] for k, v in out.items() if v}
 
 
-def apply(R, test_path, tier_dir, pid_path, pool_path, train_path, ST, cfg, rule=None, tower=None, log=print):
-    """Re-orders the records of R in place; returns the receipt. tower: {molecule id: the pipeline's own list (SMILES)}; rule: the cell's merge rule."""
+def apply(R, test_path, tier_dir, pid_path, pool_path, train_path, ST, cfg, rule=None, tower=None, only=None, log=print):
+    """Re-orders the records of R in place; returns the receipt. tower: {molecule id: the pipeline's own list (SMILES)}; rule: the cell's merge rule;
+    only: the molecule ids the cell's merge will touch (its stratum; None = all): a record outside it is left alone and not counted."""
     import pandas as pd
     from rdkit import Chem
     from rdkit.Chem import Descriptors
 
     t0 = time.time()
-    rec = {"molecules": len(R), "with_mh": 0, "with_parent_spectra": 0, "scored": 0, "fired": 0, "promoted": 0, "held_by_pipeline_answer": 0, "already_in_pipeline_list": 0,
+    rec = {"molecules": len(R), "in_stratum": 0, "with_mh": 0, "with_parent_spectra": 0, "scored": 0, "fired": 0, "promoted": 0, "held_by_pipeline_answer": 0, "already_in_pipeline_list": 0,
            "budget_stop": False, "errors": 0, "details": []}
     tower = tower or {}
     qs = query_spectra(test_path, ST, cfg)
@@ -100,6 +101,9 @@ def apply(R, test_path, tier_dir, pid_path, pool_path, train_path, ST, cfg, rule
     par = {}
     for mid, d in R.items():
         mid = str(mid)
+        if only is not None and mid not in only:
+            continue
+        rec["in_stratum"] += 1
         if mid not in qs or not d.get("smiles") or d.get("target") is None:
             continue
         tg = float(d["target"])
