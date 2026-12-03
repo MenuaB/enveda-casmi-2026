@@ -122,6 +122,10 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
           and all(d in rec["dataset_sources"] for d in sp["datasets"]) and sp["datasets"] == vt["datasets"] and len(sp["pins"]) == vt["pins"]
           and (VT.is_public(own) or not any(x in d for d in rec["dataset_sources"] for x in VT.PUBLIC_TIER_NAMES))   # an own build never mounts the public library, its prior or its parent file
           and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
+    if vt.get("agr"):            # the public analog channel + agreement at the end of the tier cell (agr_port.py): the record is the module's, the pinned files are in place
+        import agr_port as AG
+        ok = (ok and vt["agr"] == sp.get("agr") and AG.SLUG in rec["dataset_sources"] and AG.local_pins_ok(Path(rec["replay_input_root"]))
+              and sum(src(c).count(AG.MARK) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok
 
 
@@ -335,6 +339,17 @@ def main() -> None:
                        and sr.get("budget_stop") is False)
             stage_ok = stage_ok and site_ok
             net["vtier"]["site"] = {k: sr.get(k) for k in ("status", "with_mh", "with_parent_spectra", "scored", "promoted", "errors", "budget_stop", "seconds")}
+        ag = rec["vtier"].get("agr")
+        if ag:   # the public analog channel + agreement (a CPU step: the replay is its real behaviour): it ran with the recorded configuration, the channel reached
+            # every molecule the tier changed without an error or a budget stop and found candidates, and the agreement met no error; a failure keeps the list
+            ar = json.loads((rp / "exp031_agr_receipt.json").read_text()) if (rp / "exp031_agr_receipt.json").is_file() else {}
+            ch, ag2 = ar.get("channel") or {}, ar.get("agreement") or {}
+            agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("molecules") == 48 and (ar.get("tier_changed") or 0) >= 1
+                      and ar.get("channel_molecules") == ar.get("tier_changed") - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
+                      and (ar.get("with_candidates") or 0) >= 1 and (ch.get("logits") or 0) >= 1 and not ag2.get("error") and (rp / "submission_before_agree.csv").is_file())
+            stage_ok = stage_ok and agr_ok
+            net["vtier"]["agr"] = {"status": ar.get("status"), "tier_changed": ar.get("tier_changed"), "channel": ch, "with_candidates": ar.get("with_candidates"),
+                                   "agreement": ag2, "lists": ar.get("lists"), "seconds": ar.get("seconds")}
     if rec.get("fwd"):   # the forward re-rank ran on the replay (the main stage's scores of the 48-molecule rehearsal are in place) and changed lists; on any
         # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.
         fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}

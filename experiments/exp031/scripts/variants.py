@@ -1265,6 +1265,21 @@ for _n, _b, _vtx, _fw, _t in (
                     "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], **({"fwd": dict(_fw)} if _fw is not None else {}),
                     "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# AGR (12-03; user order of 11-30: further public finds on the full stack; FRANK only): the public analog channel and its agreement with the tier (agr_port.py;
+# cells 32 and 34 of kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag). It is the one step the public .519 / .520 notebooks
+# have and N2VEDFM2 (.518) has not: a tier candidate that an independent neighbour search also proposes gets a bonus and the tier's merge is redone. The public
+# reading: .512 without the two cells, .517 with them. The text sits at the end of the tier cell, before the documentation and the forward re-rank.
+#   n2veadfm2     FRANK: n2vedfm2 (.518) + the agreement step
+#   n2veads2fm2   FRANK: the same + our SITE step (rank-2 form, score >= .5, gap >= .05); the agreement skips a molecule whose list SITE changed
+for _n, _b in (("n2veadfm2", "n2vedfm2"), ("n2veads2fm2", "n2veds2fm2")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], "agr": {}}
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; and, right after the tier, the public analog channel with its tier agreement (a tier candidate that "
+                    "a mass-shifted spectral-neighbour search also proposes gets a bonus, then the tier's merge is redone: cells 32 and 34 of the public notebook "
+                    "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
+                    "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # CONDITIONAL single-rank probes (12-02): the same cut, only on the molecules whose first two structures are ONE-SITE VARIANTS of each other (one group at a
 # different place: fwd_port's test on the maximum common substructure), 'C' elsewhere. Read together they give, on the hidden split, the share of molecules where
 # such a pair has the answer first (n2vefr1s) and second (n2vefr2s): the prize and the risk of a step that decides between two such leaders (site evidence from
@@ -1412,6 +1427,11 @@ def build(name: str) -> dict:
                        **({"parent": sp["parent"]} if sp.get("parent") else {})})
         if sp.get("site"):                          # our SITE step inside the tier cell (vt_port.site_edit): its config and the embedded modules' hashes
             vt["site"] = sp["site"]
+        if sp.get("agr"):                           # the public analog channel + agreement after the tier's receipt, in the tier cell (agr_port.py)
+            import agr_port as AG
+            assert AG.local_pins_ok(Path(v["replay_input_root"])), "the agreement step needs the pinned analog files (local copy and replay root) and the chain's fingerprint networks"
+            vt["agr"] = sp["agr"]
+            vt["licence_flag"] += "; analog channel files and ranker (origin " + AG.ORIGIN + "): no licence stated, the ranker's training data unverified"
     fwd = None
     if v.get("fwd") is not None:      # the forward-model re-rank of the final lists: right after the tier, before N2's stage receipt (D11)
         assert vt and FW.local_pins_ok(Path(v["replay_input_root"])), "the forward re-rank goes after the virtual tier and needs the pinned runner files"

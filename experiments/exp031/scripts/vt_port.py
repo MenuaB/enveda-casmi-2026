@@ -274,7 +274,7 @@ def spec(own=None) -> dict:
     rule, edit3 = _rule_edit(own, c)
     if is_public(own):
         assert c["pins"] is not None, "the public parent file of cell 2 is not pinned yet (PID_PIN)"
-        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site"}), "a public build changes nothing but the merge rule, the evidence's config and our SITE step"
+        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site", "agr"}), "a public build changes nothing but the merge rule, the evidence's config, our SITE step and the public agreement step"
         sp = {"datasets": list(c["datasets"]), "pins": dict(c["pins"]), "local": {rel: LOCAL / rel for rel in c["pins"]}, "edit": None, "library": "public casmi26-vt0",
               "prior": "public vt_lp_e1", "local_only": False}
         if edit3:
@@ -287,7 +287,14 @@ def spec(own=None) -> dict:
             assert cell == 2, "the SITE step needs the parent file (cell 2)"
             e5, st = site_edit(own["site"]); sp.update({"edit5": e5, "site": st})
             assert not st.get("alone"), "the alone probe form is built on our own library"
+        if (own or {}).get("agr") is not None:     # the public analog channel + its agreement with the tier (agr_port.py), appended to the tier cell; FRANK only
+            import agr_port as AG
+            assert cell == 2 and not edit3, "the agreement step follows the .512 cell with its own merge rule"
+            sp["datasets"] = sp["datasets"] + [AG.SLUG]
+            sp["agr"] = {"cfg": AG.cfg_of(own["agr"]), "source": AG.SOURCE, "origin": AG.ORIGIN, "source_notebook_sha256": AG.SRC_SHA, "cells": {k: list(v) for k, v in AG.CELLS.items()},
+                         "dataset": AG.SLUG, "files": {k: list(v) for k, v in AG.FILES.items()}}
         return sp
+    assert "agr" not in own, "the public agreement step is for the FRANK track (a public cell-2 build)"
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
     neural = own.get("neural"); edit2 = None; scorers = None
     if neural is None:
@@ -376,7 +383,12 @@ def cell_text(wrap, own=None) -> str:
         extra += "'site': %r, " % (sp["site"],)
         edit += (" and" if edit else " except") + " our SITE step, one block before the line %r (config %r)" % (SITE_ANCHOR.strip()[:60], sp["site"]["cfg"])
     head = HEAD % {"tag": c["tag"], "source": c["source"], "nb": c["src_sha"], "cell": c["cell_sha"], "pins": dict(sorted(sp["pins"].items())), "extra": extra, "edit": edit, "library": lib}
-    return wrap(head + body.rstrip("\n") + "\n" + TAIL)
+    agr = ""
+    if sp.get("agr"):                              # the public analog channel and its agreement with the tier: plain code after the tier's receipt, in the same cell
+        import agr_port as AG
+        agr = AG.body_text(own["agr"])
+        assert agr.count(AG.MARK) == 1 and AG.MARK not in body and "_ag_" not in body
+    return wrap(head + body.rstrip("\n") + "\n" + TAIL + agr)
 
 
 def local_pins_ok(own=None) -> bool:
