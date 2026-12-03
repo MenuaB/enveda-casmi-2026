@@ -327,6 +327,14 @@ def main() -> None:
                   "third_scorer_missing": "missing_ours_bundle" in lg}
             stage_ok = stage_ok and not ps["failed"] and (ps["nonzero"] or 0) >= 1 and not ps["third_scorer_missing"]
             net["vtier"]["parent_spectra"] = ps
+        st = rec["vtier"].get("site")
+        if st:   # our SITE step inside the tier cell (a CPU step: the replay is its real behaviour): it ran on the replay with the recorded configuration, scored
+            # molecules and met no error; in the scoring rerun a failure keeps the tier's order, and that must not pass
+            sr = json.loads((rp / "exp031_site_receipt.json").read_text()) if (rp / "exp031_site_receipt.json").is_file() else {}
+            site_ok = (sr.get("status") == "applied" and sr.get("cfg") == st["cfg"] and sr.get("molecules") == 48 and (sr.get("scored") or 0) >= 1 and sr.get("errors") == 0
+                       and sr.get("budget_stop") is False)
+            stage_ok = stage_ok and site_ok
+            net["vtier"]["site"] = {k: sr.get(k) for k in ("status", "with_mh", "with_parent_spectra", "scored", "promoted", "errors", "budget_stop", "seconds")}
     if rec.get("fwd"):   # the forward re-rank ran on the replay (the main stage's scores of the 48-molecule rehearsal are in place) and changed lists; on any
         # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.
         fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}

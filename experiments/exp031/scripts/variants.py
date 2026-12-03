@@ -1206,6 +1206,46 @@ for _n, _pb, _t in (("n2vefr2", {"mode": "rank", "k": 2}, "the structure at rank
     VARIANTS[_n] = {**VARIANTS["n2vefm2"], "note": VARIANTS["n2vefm2"]["note"] + f"; PROBE (not a candidate for a pick): the final lists cut to {_t}",
                     "fwd": {"probe": dict(_pb)}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# SITE (12-03, our own; vt_port option 'site', modules site_tier.py / site_transfer.py): the library step's candidates re-ordered by the MEASURED spectra of their
+# parents. The cell's parent-spectrum evidence is a modified cosine: it cannot tell two positions of one group apart, and a library row shares its mass with
+# hundreds of others. Here a parent's training spectrum is transferred onto each of its rows fragment by fragment (a peak moves only when its fragment holds the
+# changed position) and compared with the query; a confident best row is promoted inside the step's record before the merge. Development readings on training
+# molecules only (site_dev.py, site_dev2.py; ledger note 12-03): among the position alternatives of one parent top-1 .374 against chance .277 (.87 at a score
+# gap of .05); with the truth placed among all same-mass library rows that have a spectral parent, MRR@25 .441 against .330 for the site-blind value.
+#   n2wqepa      PROBE: the library's own new structures (mode vnew, every molecule) in the .512 cell's order on OUR library (the twin of the next one)
+#   n2wqps       PROBE: the same with the SITE step, the promoted row first: read against n2wqepa = what the promotion is worth at rank 1 on the hidden split
+#   n2wqec8sfm2  OWN: n2wqec8fm2 (.515) with the SITE step, the promoted row SECOND in the record (the tier's own first row keeps its place): it lands at rank 3-4
+#   n2wqec8s2fm2 OWN: the same, the promoted row first with its score just under the merge's rank-1 threshold (it takes rank 2 where the rule allows)
+#   n2vesfm2     FRANK: n2vefm2 (.517) with the SITE step on the public library and its public parent file, the promoted row second
+#   n2ves2fm2    FRANK: the same in the rank-2 form
+# Thresholds (site_dev2.py on 1,178 training cases, site/dev2b): at score >= .5 and gap >= .05 the truth is promoted in 18.7 % of the cases where it is a library row
+# with a spectral parent, another row in 11.1 %, and with the truth taken out some row is promoted in 23.4 %; at gap >= .1: 15.0 % / 6.6 % / 16.3 %. So most
+# promotions on the hidden set will be wrong rows: the second-place form costs little there, and the rank-2 form (gap .1) is the dose point.
+_SITE_T = {"min_score": 0.5, "min_gap": 0.05}
+for _n, _b, _vtx, _fw, _t in (
+        ("n2wqepa", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200}, None, "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick)"),
+        ("n2wqps", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200, "site": {**_SITE_T, "pos": 0}}, None,
+         "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick) with our SITE step: a row whose parent's measured "
+         "spectrum, transferred onto it site by site, fits the query best is moved to the front of the record"),
+        ("n2wqec8sfm2", "n2wqec8fm2", {"k": 200, "site": {**_SITE_T, "pos": 1}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose parent's measured spectrum, "
+         "transferred onto it site by site, fits the query best becomes the record's second candidate)"),
+        ("n2wqec8s2fm2", "n2wqec8fm2", {"k": 200, "site": {**_SITE_T, "min_gap": 0.1, "pos": "rank2"}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose "
+         "parent's measured spectrum, transferred onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's "
+         "rank-1 threshold)"),
+        ("n2ves2fm2", "n2vefm2", {"site": {**_SITE_T, "min_gap": 0.1, "pos": "rank2"}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred "
+         "onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 threshold; the public library's "
+         "own parent file)"),
+        ("n2vesfm2", "n2vefm2", {"site": {**_SITE_T, "pos": 1}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred onto it site by "
+         "site, fits the query best becomes the record's second candidate; the public library's own parent file)")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], **_vtx}
+    if "rule" in _vtx and "rule" in VARIANTS[_b]["vtier"]:      # a probe replaces the merge rule's change (the margins have no part in mode vnew)
+        _own["rule"] = dict(_vtx["rule"])
+    VARIANTS[_n] = {**{k: v for k, v in VARIANTS[_b].items() if k != "fwd"}, "note": VARIANTS[_b]["note"] + "; " + _t, "vtier": _own,
+                    "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], **({"fwd": dict(_fw)} if _fw is not None else {}),
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # CONDITIONAL single-rank probes (12-02): the same cut, only on the molecules whose first two structures are ONE-SITE VARIANTS of each other (one group at a
 # different place: fwd_port's test on the maximum common substructure), 'C' elsewhere. Read together they give, on the hidden split, the share of molecules where
 # such a pair has the answer first (n2vefr1s) and second (n2vefr2s): the prize and the risk of a step that decides between two such leaders (site evidence from
@@ -1351,6 +1391,8 @@ def build(name: str) -> dict:
             vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
                        **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {}),
                        **({"parent": sp["parent"]} if sp.get("parent") else {})})
+        if sp.get("site"):                          # our SITE step inside the tier cell (vt_port.site_edit): its config and the embedded modules' hashes
+            vt["site"] = sp["site"]
     fwd = None
     if v.get("fwd") is not None:      # the forward-model re-rank of the final lists: right after the tier, before N2's stage receipt (D11)
         assert vt and FW.local_pins_ok(Path(v["replay_input_root"])), "the forward re-rank goes after the virtual tier and needs the pinned runner files"

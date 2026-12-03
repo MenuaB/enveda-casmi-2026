@@ -155,6 +155,67 @@ LICENCE2_FLAG = "casmi26-vt0, casmi26-vtlp and casmi26-vtpid: CC-BY-NC-SA-4.0 (n
 PUBLIC_TIER_NAMES = ("casmi26-vt0", "casmi26-vtlp", "casmi26-vtpid")   # an own build mounts none of these
 
 
+# ---- SITE (12-03, our own; not in any public cell): the tier's record of a molecule is re-ordered by the MEASURED spectra of its candidates' parents -----
+# before the cell merges it with the pipeline's list (site_tier.py; the transfer rule is site_transfer.py). Both modules go into the cell as text (base64, sha256
+# checked in the cell), are written beside the cell's own modules and imported from there. Needs the parent file (cell 2). A failure keeps the tier's order in
+# the scoring rerun and is loud in a probe build (rule mode 'vnew' / 'vonly'), where a silent no-op would read as the plain probe.
+SITE_ANCHOR = "    assert R, 'vt_runner returned nothing'\n"
+SITE_MODULES = ("site_transfer.py", "site_tier.py")
+SITE_OPTIONS = ("min_score", "min_gap", "pos", "top_parents", "tower_n", "budget_s")
+SITE_BLOCK = """    # ---- EXP031 SITE (our own addition, not in the public cell): the record's candidates of a molecule with a positive [M+H]+ spectrum are compared with the
+    # measured training spectra of their parent structures, transferred onto each candidate (a peak moves only when its fragment holds the changed position);
+    # a confident best candidate is promoted inside the record, before the merge below. Modules: site_transfer.py and site_tier.py of our repository.
+    _site_cfg = %(cfg)r
+    _site_files = %(files)r
+    try:
+        import importlib.util as _site_iu
+        _site_mod = {}
+        for _site_n, (_site_sha, _site_b) in _site_files.items():
+            _site_t = base64.b64decode(_site_b)
+            assert _vt_hl.sha256(_site_t).hexdigest() == _site_sha, 'EXP031 SITE: module hash differs: ' + _site_n
+            open(os.path.join(vdir, _site_n), 'wb').write(_site_t)
+            _site_s = _site_iu.spec_from_file_location(_site_n[:-3], os.path.join(vdir, _site_n))
+            _site_mod[_site_n] = _site_iu.module_from_spec(_site_s); _site_s.loader.exec_module(_site_mod[_site_n])
+        _site_left = (8.75 * 3600 - (time.time() - float(globals()['NB_T0'])) - 3600) if globals().get('NB_T0') else _site_cfg['budget_s']
+        assert _site_left > 300, 'session clock: SITE skipped'
+        _site_rec = _site_mod['exp031_site_tier.py'].apply(R, test, vt, _vt_find('vt_pid.npy'), os.path.join(pool, 'pool_meta.parquet'), os.path.join(comp, 'train.parquet'),
+                                                          _site_mod['exp031_site_transfer.py'], dict(_site_cfg, budget_s=min(_site_cfg['budget_s'], _site_left)),
+                                                          rule=VT_RULE, tower={str(m): [x for x in str(s).split(';') if x] for m, s in zip(sub.molecule_id, sub.smiles)},
+                                                          log=lambda *a: print('[vt]', *a, flush=True))
+        _site_rec['status'] = 'applied'
+    except Exception as _site_e:
+        _site_rec = {'status': 'not applied: the tier order is kept (' + repr(_site_e)[:300] + ')'}
+        if not is_rerun or VT_RULE.get('mode') in ('vonly', 'vnew'):
+            raise
+    _site_rec['cfg'] = _site_cfg
+    json.dump(_site_rec, open(os.path.join(work, 'exp031_site_receipt.json'), 'w'), indent=1, default=str)
+    print('[vt] EXP031 SITE', json.dumps({k: v for k, v in _site_rec.items() if k != 'details'}, default=str)[:1500], flush=True)
+"""
+
+
+def site_cfg(opts) -> dict:
+    """The SITE step's configuration: site_tier.CFG_BASE with the build's options (SITE_OPTIONS only), in the base's key order."""
+    import site_tier as TI
+    opts = dict(opts or {})
+    assert set(opts) <= set(SITE_OPTIONS), f"unknown SITE options: {sorted(set(opts) - set(SITE_OPTIONS))}"
+    cfg = {k: opts.get(k, v) for k, v in TI.CFG_BASE.items()}
+    assert cfg["pos"] in (0, 1, "rank2") and 0.0 <= cfg["min_gap"] <= 1.0 and 0.0 <= cfg["min_score"] <= 1.0 and 1 <= cfg["top_parents"] <= 30 and 0 <= cfg["tower_n"] <= 25 and 60 <= cfg["budget_s"] <= 2400
+    return cfg
+
+
+def site_edit(opts):
+    """((anchor, anchor + our block), {'cfg': ..., 'modules': {file: sha256}}) for a build with the SITE step."""
+    import base64
+    here = Path(__file__).resolve().parent
+    files, shas = {}, {}
+    for n in SITE_MODULES:
+        raw = (here / n).read_bytes()
+        shas[n] = hashlib.sha256(raw).hexdigest()
+        files["exp031_" + n] = (shas[n], base64.b64encode(raw).decode())
+    cfg = site_cfg(opts)
+    return (SITE_ANCHOR, SITE_ANCHOR + SITE_BLOCK % {"cfg": cfg, "files": files}), {"cfg": cfg, "modules": shas}
+
+
 def cell_of(own) -> int:
     """Which public cell a build carries: 1 = the .509 notebook's (the default), 2 = the .512 notebook's (own['cell'] = 2)."""
     return int((own or {}).get("cell", 1))
@@ -196,7 +257,7 @@ def spec(own=None) -> dict:
     rule, edit3 = _rule_edit(own, c)
     if is_public(own):
         assert c["pins"] is not None, "the public parent file of cell 2 is not pinned yet (PID_PIN)"
-        assert not (set(own or {}) - {"cell", "public", "rule", "ps"}), "a public build changes nothing but the merge rule and the evidence's config"
+        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site"}), "a public build changes nothing but the merge rule, the evidence's config and our SITE step"
         sp = {"datasets": list(c["datasets"]), "pins": dict(c["pins"]), "local": {rel: LOCAL / rel for rel in c["pins"]}, "edit": None, "library": "public casmi26-vt0",
               "prior": "public vt_lp_e1", "local_only": False}
         if edit3:
@@ -205,6 +266,9 @@ def spec(own=None) -> dict:
             assert cell == 2 and set(own["ps"]) == set(PS_BASE) and dict(own["ps"]) != PS_BASE, "the evidence's config keeps the cell's keys and differs from the cell's"
             ps = {k: own["ps"][k] for k in PS_BASE}      # the cell's key order (the package record stores the config sorted)
             sp.update({"edit4": ("'PS': %r}" % (PS_BASE,), "'PS': %r}" % (ps,)), "ps": ps})
+        if (own or {}).get("site") is not None:    # our SITE step on the public library: its parent file is the cell's own (casmi26-vtpid)
+            assert cell == 2, "the SITE step needs the parent file (cell 2)"
+            e5, st = site_edit(own["site"]); sp.update({"edit5": e5, "site": st})
         return sp
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
     neural = own.get("neural"); edit2 = None; scorers = None
@@ -238,7 +302,7 @@ def spec(own=None) -> dict:
         assert "pid" not in own and "ps" not in own, "the .509 cell has no parent-spectrum evidence"
     k = own.get("k")                               # probe builds only: how many candidates the step keeps per molecule in its record (the cell's own: 50)
     if k is not None:
-        assert isinstance(k, int) and 50 < k <= 400 and (own.get("rule") or {}).get("mode") == "vnew", "a deeper record is for a probe build (rule mode 'vnew')"
+        assert isinstance(k, int) and 50 < k <= 400 and ((own.get("rule") or {}).get("mode") == "vnew" or own.get("site") is not None), "a deeper record is for a probe build (rule mode 'vnew') or a build with the SITE step"
         tail = ", 'K': %d" % k + tail
     if lp is None:
         edit = (c["cfg_old"], "'W_LP': 0" + tail); prior = "none (W_LP 0)"
@@ -248,8 +312,12 @@ def spec(own=None) -> dict:
         pins[rel] = (q["bytes"], q["sha256"]); local[rel] = D31 / q["local"]; datasets.append(q["slug"]); local_only = bool(q.get("local_only"))
         w = float(own.get("w", 0.25))             # the prior's weight in the reader's score; the public cell's is 0.25 (set for the public prior's scale)
         edit = (c["cfg_old"], "'W_LP': %r, 'LP': %r" % (w, q["file"]) + tail); prior = q["note"] + ("" if w == 0.25 else " at weight %r (the public cell's weight is 0.25)" % w)
+    e5 = st = None
+    if own.get("site") is not None:                # our SITE step: needs OUR parent file, which cell 2 mounts with its evidence
+        assert cell == 2 and own.get("ps", PS_BASE) is not None, "the SITE step needs the parent file (cell 2 with its evidence on)"
+        e5, st = site_edit(own["site"])
     return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
-            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {})}
+            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {}), **({"edit5": e5, "site": st} if e5 else {})}
 
 
 def cell_text(wrap, own=None) -> str:
@@ -272,6 +340,10 @@ def cell_text(wrap, own=None) -> str:
     if e4:                                         # a public build with a changed evidence config (one entry of the cell's config line)
         assert pub and body.count(e4[0]) == 1
         body = body.replace(*e4)
+    e5 = sp.get("edit5")
+    if e5:                                         # our SITE step: one block after the runner's result is read, before the merge
+        assert body.count(e5[0]) == 1 and "_site_" not in body
+        body = body.replace(*e5)
     if pub:
         lib = c["lib_public"]; extra = ("'rule_change': %r, " % (sp["rule"],) if e3 else "") + ("'evidence_config': %r, " % (sp["ps"],) if e4 else "")
         edit = (" except its merge rule (%s -> %s)" % e3 if e3 else "") + ((" and" if e3 else " except") + " its evidence config (%s -> %s)" % e4 if e4 else "")
@@ -281,6 +353,9 @@ def cell_text(wrap, own=None) -> str:
         edit = " except its config line's prior entry (%s -> %s)" % sp["edit"] + (" and scorer list (%s -> %s)" % e2 if e2 else "") + (" and merge rule (%s -> %s)" % e3 if e3 else "")
         if e2:
             lib = lib.replace(c["sc_old"], "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])
+    if e5:
+        extra += "'site': %r, " % (sp["site"],)
+        edit += (" and" if edit else " except") + " our SITE step, one block after the line %r (config %r)" % (SITE_ANCHOR.strip(), sp["site"]["cfg"])
     head = HEAD % {"tag": c["tag"], "source": c["source"], "nb": c["src_sha"], "cell": c["cell_sha"], "pins": dict(sorted(sp["pins"].items())), "extra": extra, "edit": edit, "library": lib}
     return wrap(head + body.rstrip("\n") + "\n" + TAIL)
 

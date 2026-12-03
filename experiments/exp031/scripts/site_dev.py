@@ -163,12 +163,12 @@ def main():
     g = df[df.status == "ok"].copy()
     if len(g):
         def credit(r):
-            s, t = np.asarray(r.scores), r.truth
+            s, t = np.asarray(r.scores, float), int(r.truth)
             top = s.max()
             return float(s[t] >= top - 1e-9) / float((s >= top - 1e-9).sum())
         g["top1"] = g.apply(credit, axis=1)
         g["chance"] = 1.0 / g.n_alt
-        g["margin"] = g.apply(lambda r: float(np.sort(np.asarray(r.scores))[-1] - np.sort(np.asarray(r.scores))[-2]), axis=1)
+        g["margin"] = g.apply(lambda r: float(np.sort(np.asarray(r.scores, float))[-1] - np.sort(np.asarray(r.scores, float))[-2]), axis=1)
         summ.update(rows_ok=int(len(g)), top1=round(float(g.top1.mean()), 4), chance=round(float(g.chance.mean()), 4),
                     by_n={str(n): [int(len(x)), round(float(x.top1.mean()), 3), round(float(x.chance.mean()), 3)] for n, x in g.groupby(g.n_alt.clip(upper=6))},
                     by_margin={str(m): [int((g.margin >= m).sum()), round(float(g.loc[g.margin >= m, "top1"].mean()), 3),
