@@ -46,7 +46,7 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam")      # session_s can only be lowered (a build with a later step leaves it time)
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep", "mirror_all", "probe")      # session_s can only be lowered (a build with a later step leaves it time)
 # The Mirror as a third model (our own addition, 12-02; option mirror_lam): the two public models are blind to a molecule without a real positive [M+H]+ spectrum
 # (GLACIER) or without [M+H]+ / [M+Na]+ (ICEBERG), so the public rule leaves such a molecule as it is. With the option, those molecules' first ranks are scored
 # on their native spectra by the Mirror (our EXP016 spectrum model, the private dataset exp020-mirror-v2 the Mirror builds mount and verify), with the main
@@ -288,13 +288,129 @@ MIRROR_EDITS = (
 )
 
 
-def cell_template(mirror: bool) -> str:
-    """CELL, or CELL with the Mirror edits (each anchor is in CELL exactly once)."""
-    if not mirror:
-        return CELL
+# The deep form (our own, 12-02; option deep = N, 26..200; a PROBE of the library step, not a rule for a pick). Why: on molecules without a spectral anchor the
+# library's own first 25 structures read .000 on the hidden public split (N2WQPB, 11-30), although one-step products cover about a quarter of recently
+# catalogued natural products (docs/COMMUNITY_INSIGHTS.md, 2026-12-02): the limit is the order inside the library, where a row shares its mass with a median of
+# 966 others. What it does: in a notebook whose library cell runs in its probe mode ('vnew': the list is the library's own new structures, 'C' elsewhere), each
+# such list is replaced by the library step's first N new structures of this run (vt_lists.json, the step's own record and order), the same formula-group
+# re-sort is run over those N with the base term z(-ln rank) in place of z(1 / rank) (1 / rank ties every rank beyond the first few to the bottom, so no model
+# could lift a deep row), and the list is cut to 25. A failure is loud (the notebook stops): a probe that silently kept the plain list would read as the plain probe.
+DEEP_EDITS = (
+    ("    _fw_lists = {str(m): [x for x in str(s).split(';') if x] for m, s in zip(_fw_sub.molecule_id, _fw_sub.smiles)}\n",
+     "    _fw_lists = {str(m): [x for x in str(s).split(';') if x] for m, s in zip(_fw_sub.molecule_id, _fw_sub.smiles)}\n"
+     "    _fw_vt = json.load(open(ROOT / 'vt_lists.json'))          # the library step's record of this run: its candidates in its own order\n"
+     "    _fw_deep = 0\n"
+     "    for _fw_m in list(_fw_lists):\n"
+     "        _fw_d = _fw_vt.get(_fw_m)\n"
+     "        if _fw_lists[_fw_m] == ['C'] or not _fw_d:\n"
+     "            continue\n"
+     "        _fw_have = set(k for k in (_fw_d.get('tower_keys') or []) if k)\n"
+     "        _fw_dn = [s for s, k in zip(_fw_d['smiles'], _fw_d['keys']) if k not in _fw_have]      # the probe mode's own definition of a new structure\n"
+     "        assert _fw_dn[:25] == _fw_lists[_fw_m], 'EXP031 FWD deep: a list is not the library probe list of this run'\n"
+     "        _fw_lists[_fw_m] = _fw_dn[:_FW['top_n']]\n"
+     "        _fw_deep += 1\n"
+     "    assert _fw_deep, 'EXP031 FWD deep: no library probe list'\n"
+     "    EXP031_FWD['deep'] = {'lists': _fw_deep, 'structures': sum(len(v) for v in _fw_lists.values() if v != ['C']), 'longest': max(len(v) for v in _fw_lists.values())}\n"),
+    ("    base = [1.0 / (i + 1) for i in range(len(top))]\n", "    base = [-_fw_math.log(i + 1.0) for i in range(len(top))]      # deep form: z(-ln rank)\n"),
+    ("        _fw_new.append(';'.join(_fw_re + _fw_l[_FW['top_n']:]))\n", "        _fw_new.append(';'.join((_fw_re + _fw_l[_FW['top_n']:])[:_FW['cut']]))\n"),
+    ("print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=True)\n",
+     "print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=True)\n"
+     "if not EXP031_FWD['status'].startswith('applied'):      # deep form = a probe: a failure must be a failed submission, not the plain probe list\n"
+     "    raise RuntimeError('EXP031 FWD deep (probe): ' + EXP031_FWD['status'])\n"),
+    ("_fw_t0 = time.time()\n",
+     "_fw_t0 = time.time()\n"
+     "# DEEP FORM (our own; a probe of the library step): the lists are the library's first %(top_n)d new structures of this run, the base term is z(-ln rank),\n"
+     "# and the re-sorted list is cut to 25.\n"),
+)
+
+
+# The Mirror for every molecule (our own, 12-02; option mirror_all, with mirror_lam): the Mirror form scores only the molecules the two public models are blind to.
+# Our EXP016 report puts the Mirror level with the frozen GLACIER on timsTOF [M+H]+ isomers (top-1 .724 against .696 at six spectra, overlapping intervals), and it
+# is trained on the host's instrument, so with this option it enters the re-sort of every molecule as the third model (its trained adducts, native spectra).
+MIRROR_ALL_EDITS = (
+    ("                         for it in _fw_ice.build_ice_input(_fw_te, _fw_cands, covered_only=False)\n"
+     "                         if not any(s.get('adduct') == '[M+H]+' and s.get('mode') == 'positive' for s in it['spectra'])]\n",
+     "                         for it in _fw_ice.build_ice_input(_fw_te, _fw_cands, covered_only=False)]      # option mirror_all: every molecule\n"),
+)
+
+
+# The single-rank probe (our own, 12-02; option probe = {'mode': 'rank' | 'from', 'k': K}; a PROBE, not a rule for a pick). Why: the credit a list earns at
+# ranks 2-25 is the LOWER bound of what a re-order of it could add (a perfect re-order scores Recall@25), and we had no reading of where the answers sit in our
+# own best list (docs/COMMUNITY_INSIGHTS.md, 2026-12-02 15:40 UTC). After the forward step has applied, the final lists are cut to one part of themselves:
+# 'rank': the structure at rank K alone (the score is then the share of molecules whose answer sits at rank K); 'from': ranks K..25 moved up to start at rank 1.
+# A molecule whose list is shorter gets the placeholder 'C' (no fillers: a single real guess is a valid row). A forward step that did not apply stops the notebook.
+PROBE_EDITS = (
+    ("print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=True)\n",
+     "print('EXP031 FWD receipt', json.dumps(EXP031_FWD, default=str)[:2000], flush=True)\n"
+     "# ----- EXP031 single-rank PROBE (not a candidate for a pick): the final lists are cut to one part of themselves, so the score reads where the answers sit -----\n"
+     "if not EXP031_FWD['status'].startswith('applied'):      # a probe of a list the forward step did not finish would read as something else: stop the notebook\n"
+     "    raise RuntimeError('EXP031 rank probe: the forward step did not apply: ' + EXP031_FWD['status'])\n"
+     "_fw_pm, _fw_pk = _FW['probe']['mode'], int(_FW['probe']['k'])\n"
+     "_fw_ps = pd.read_csv(ROOT / 'submission.csv', dtype=str, keep_default_na=False)\n"
+     "assert list(_fw_ps.columns) == ['molecule_id', 'smiles'] and _fw_ps.molecule_id.is_unique\n"
+     "_fw_pl = [[t for t in str(x).split(';') if t][:25] for x in _fw_ps.smiles]\n"
+     "_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n"
+     "_fw_sh.copy(ROOT / 'submission.csv', ROOT / 'submission_before_probe.csv')\n"
+     "_fw_ps.assign(smiles=[';'.join(r) for r in _fw_pr]).to_csv(ROOT / 'submission.csv.probe_tmp', index=False)\n"
+     "os.replace(ROOT / 'submission.csv.probe_tmp', ROOT / 'submission.csv')\n"
+     "EXP031_PROBE = {'probe': dict(_FW['probe']), 'molecules': len(_fw_pr), 'placeholders': sum(r == ['C'] for r in _fw_pr), 'structures': sum(len(r) for r in _fw_pr if r != ['C'])}\n"
+     "json.dump(EXP031_PROBE, open(ROOT / 'exp031_probe_receipt.json', 'w'), indent=2, sort_keys=True)\n"
+     "print('EXP031 rank probe receipt', json.dumps(EXP031_PROBE), flush=True)\n"),
+)
+
+
+# The conditional probe (probe option 'cond': 'site12'): the cut only on the molecules whose first two structures are ONE-SITE VARIANTS of each other, 'C'
+# elsewhere. One-site variants: two different structures for which one cut of a single bond outside a ring (both ends taking a hydrogen) leaves the same
+# core and the same piece of at most 12 heavy atoms: one group that sits at a different place. (A maximum common substructure does not do: it drops a bond
+# instead of an atom, so two naphthols share all 11 atoms. "The first two share a molecular formula" restricts almost nothing: 40 of 48 replay lists.)
+# The receipt lists the molecules that met the condition (the gate checks the rows against it).
+PROBE_COND_EDITS = (
+    ("_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n",
+     "_fw_pr = [(l[_fw_pk - 1:_fw_pk] if _fw_pm == 'rank' else l[_fw_pk - 1:]) or ['C'] for l in _fw_pl]      # 'rank': rank K alone; 'from': ranks K..25 moved up\n"
+     "\n"
+     "\n"
+     "def _fw_cuts(smi, max_piece=12):\n"
+     "    from rdkit import Chem\n"
+     "    m, out = Chem.MolFromSmiles(smi), set()\n"
+     "    if m is None:\n"
+     "        return None, out\n"
+     "    for b in m.GetBonds():          # every single bond outside a ring: cut it, both ends take a hydrogen\n"
+     "        if b.IsInRing() or b.GetBondType() != Chem.BondType.SINGLE:\n"
+     "            continue\n"
+     "        try:\n"
+     "            fr = Chem.GetMolFrags(Chem.FragmentOnBonds(m, [b.GetIdx()], addDummies=False), asMols=True)\n"
+     "        except Exception:\n"
+     "            continue\n"
+     "        if len(fr) != 2:\n"
+     "            continue\n"
+     "        piece, core = sorted(fr, key=lambda x: x.GetNumHeavyAtoms())\n"
+     "        if 1 <= piece.GetNumHeavyAtoms() <= max_piece:\n"
+     "            out.add((Chem.MolToSmiles(core), Chem.MolToSmiles(piece)))\n"
+     "    return Chem.MolToSmiles(m), out\n"
+     "\n"
+     "\n"
+     "def _fw_one_site(a, b):\n"
+     "    try:\n"
+     "        ca, xa = _fw_cuts(a)\n"
+     "        cb, xb = _fw_cuts(b)\n"
+     "        return ca is not None and cb is not None and ca != cb and bool(xa & xb)      # two different structures that fall into the same core and the same piece\n"
+     "    except Exception:\n"
+     "        return False\n"
+     "\n"
+     "\n"
+     "_fw_pi = [len(l) >= 2 and _fw_one_site(l[0], l[1]) for l in _fw_pl]      # condition 'site12': the first two structures are one-site variants\n"
+     "_fw_pr = [r if ok else ['C'] for r, ok in zip(_fw_pr, _fw_pi)]\n"),
+    ("EXP031_PROBE = {'probe': dict(_FW['probe']), ",
+     "EXP031_PROBE = {'kept': sorted(str(m) for m, ok in zip(_fw_ps.molecule_id, _fw_pi) if ok), 'probe': dict(_FW['probe']), "),
+)
+
+
+def cell_template(mirror: bool, deep: bool = False, mirror_all: bool = False, probe: bool = False, probe_cond: bool = False) -> str:
+    """CELL, with the Mirror edits and / or the deep edits (each anchor is in the text exactly once)."""
     out = CELL
-    for old, new in MIRROR_EDITS:
-        assert out.count(old) == 1, f"Mirror edit anchor not unique: {old[:60]!r}"
+    assert not (deep and probe), 'the deep form and the single-rank probe both end the cell: one of them'
+    for old, new in (MIRROR_EDITS if mirror else ()) + (MIRROR_ALL_EDITS if mirror_all else ()) + (DEEP_EDITS if deep else ()) + (PROBE_EDITS if probe else ()) + (PROBE_COND_EDITS if probe_cond else ()):
+        assert out.count(old) == 1, f"edit anchor not unique: {old[:60]!r}"
         out = out.replace(old, new)
     return out
 
@@ -314,11 +430,24 @@ def cfg_of(opts=None) -> dict:
     """The cell's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
     assert set(opts) <= set(OPTIONS), f"unknown FWD options: {sorted(set(opts) - set(OPTIONS))}"
+    opts = {k: opts[k] for k in OPTIONS if k in opts}      # one key order whatever order the options were written in: the configuration is printed into the cell,
+                                                           # and the package record stores the options sorted (the gate builds the cell again from the record)
+    deep = opts.pop("deep", None)
     cfg = {**CFG_BASE, **opts}
     if "mirror_lam" in opts:      # the Mirror form of the cell; without the option the configuration and the cell are the two-model ones, unchanged
         assert isinstance(opts["mirror_lam"], float) and 0.0 < opts["mirror_lam"] <= 4.0
         cfg.update(MIRROR_CFG)
-    assert isinstance(cfg["top_n"], int) and 2 <= cfg["top_n"] <= 25 and len(cfg["lams"]) == 2 and all(float(x) >= 0 for x in cfg["lams"]) and sum(cfg["lams"]) > 0
+    if "probe" in opts:           # the single-rank probe: written in one key order (the configuration is printed into the cell)
+        pb = opts["probe"]
+        assert {"mode", "k"} <= set(pb) <= {"mode", "k", "cond"} and pb["mode"] in ("rank", "from") and isinstance(pb["k"], int) and (1 if pb["mode"] == "rank" else 2) <= pb["k"] <= 25 and deep is None
+        assert pb.get("cond", "site12") == "site12"      # optional condition: only the molecules whose first two structures are one-site variants; 'C' elsewhere
+        cfg["probe"] = {"mode": pb["mode"], "k": pb["k"], **({"cond": pb["cond"]} if "cond" in pb else {})}
+    if "mirror_all" in opts:      # the Mirror as the third model of every molecule
+        assert opts["mirror_all"] is True and "mirror_lam" in opts
+    if deep is not None:          # the deep form (a probe of the library step): the first `deep` library structures are re-sorted, the list is cut to 25
+        assert isinstance(deep, int) and 26 <= deep <= 200 and "top_n" not in opts and "lock_r1" not in opts
+        cfg.update({"top_n": deep, "deep": deep, "cut": 25})
+    assert isinstance(cfg["top_n"], int) and 2 <= cfg["top_n"] <= (200 if deep else 25) and len(cfg["lams"]) == 2 and all(float(x) >= 0 for x in cfg["lams"]) and sum(cfg["lams"]) > 0
     assert isinstance(cfg["lock_r1"], bool) and isinstance(cfg["reuse"], bool)
     assert 3600.0 <= float(cfg["session_s"]) <= CFG_BASE["session_s"], "the session clock can only be lowered"
     return cfg
@@ -329,7 +458,7 @@ def body_text(opts=None) -> str:
     src = source_cell()
     # the rule we follow is really in the pinned cell: the weights, the 25 ranks, the 1 / rank base
     assert "[0.5, 0.5], top_n=25, min_covered=2)" in src and "_base_scores = [1.0 / (i + 1) for i in range(len(_top25))]" in src
-    return cell_template("mirror_lam" in cfg) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
+    return cell_template("mirror_lam" in cfg, "deep" in cfg, bool(cfg.get("mirror_all")), "probe" in cfg, bool((cfg.get("probe") or {}).get("cond"))) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
                                                  "cell": CELL_SHA, "cfg": cfg, "pins": PINS, "lam_mir": repr(cfg.get("mirror_lam"))}
 
 

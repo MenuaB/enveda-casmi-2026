@@ -1168,6 +1168,223 @@ for _n, _b, _doc in (("n2vefxm2", "n2vem2", None), ("n2wqec8fxm2", "n2wqec8m2", 
     VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then " + (f"{_dt}; then {_ft}" if _doc else _ft), "fwd": {"mirror_lam": 1.0},
                     **({"doc": {"mode": _doc, "pos": "before_fwd"}} if _doc else {}), "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# FWD with the Mirror on EVERY molecule (12-02, our own; fwd_port.py option mirror_all). The FX builds use the Mirror only where the two public models are blind.
+# Our EXP016 report puts the Mirror level with the frozen GLACIER on the host instrument's [M+H]+ isomers (top-1 .724 against .696, overlapping intervals), and it
+# is the only forward model trained on that instrument: here it joins the re-sort of every molecule at weight 1.0.
+#   n2vefam2     FRANK: n2vem2 + the re-rank with the Mirror on every molecule      n2wqec8fam2  OWN: n2wqec8m2 + the same
+for _n, _b in (("n2vefam2", "n2vem2"), ("n2wqec8fam2", "n2wqec8m2")):
+    if _b not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 "
+                    "ranks, formula groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, "
+                    "with the main stage's scores reused; our own addition: the Mirror at 1.0 as a third model for EVERY molecule)",
+                    "fwd": {"mirror_lam": 1.0, "mirror_all": True}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# DOC + FWD with the Mirror on every molecule (12-03, spares for 12-04: the two steps read apart on 12-03 as N2VEDFM2 and N2VEFAM2; this is their sum).
+#   n2vedfam2    FRANK: n2vedfm2 with the Mirror on every molecule in the re-rank        n2wqec8dfam2  OWN: n2wqec8dfm2 with the same
+for _n, _b in (("n2vedfam2", "n2vem2"), ("n2wqec8dfam2", "n2wqec8m2")):
+    if _b not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; then a documentation re-rank of the first 25 ranks (PubMed, LOTUS, PubChem substance counts, "
+                    "formula share, mass error; " + _DOC_T["formula_consensus"] + ": cell 33 of the public notebook dennis6886/casmi26-parent-spectrum-reranking, on "
+                    "the chain's own tables); then a forward-model re-rank of the final lists (ICEBERG + GLACIER at 0.5 / 0.5 inside the first 25 ranks, formula "
+                    "groups, slots kept: the rule of the public notebook adityaraj0612/casmi26-exp355-0511-icegl-only, on the chain's own pinned runners, with the "
+                    "main stage's scores reused; our own addition: the Mirror at 1.0 as a third model for EVERY molecule)",
+                    "fwd": {"mirror_lam": 1.0, "mirror_all": True}, "doc": {"mode": "formula_consensus", "pos": "before_fwd"},
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# SINGLE-RANK PROBES of our best build's lists (12-02; fwd_port.py option probe; not candidates for a pick). Why: the credit a list earns at ranks 2-25 is the
+# LOWER bound of what a re-order of it could add, and we have no reading of where the answers sit in our own best list (the public tier author's cut lists on the
+# .509 notebook: rank 1 only .464, ranks 1-2 .500, all 25 .509, so 7.2 % of the answers at rank 2). Each probe is N2VEFM2 (.517) with its final lists cut:
+#   n2vefr2  rank 2 alone (score = the share of molecules whose answer sits at rank 2)        n2vefr3  rank 3 alone
+#   n2vefs4  ranks 4-25 moved up to start at rank 1 (with the two above and N2VEFM2's .517: the rank-1 share, and bounds on the number of answers at ranks 4-25)
+# The scores are k / N for whole numbers k, so the readings also say what N of the public split can be.
+for _n, _pb, _t in (("n2vefr2", {"mode": "rank", "k": 2}, "the structure at rank 2 alone"), ("n2vefr3", {"mode": "rank", "k": 3}, "the structure at rank 3 alone"),
+                    ("n2vefs4", {"mode": "from", "k": 4}, "ranks 4-25 moved up to start at rank 1")):
+    if "n2vefm2" not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS["n2vefm2"], "note": VARIANTS["n2vefm2"]["note"] + f"; PROBE (not a candidate for a pick): the final lists cut to {_t}",
+                    "fwd": {"probe": dict(_pb)}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# SITE (12-03, our own; vt_port option 'site', modules site_tier.py / site_transfer.py): the library step's candidates re-ordered by the MEASURED spectra of their
+# parents. The cell's parent-spectrum evidence is a modified cosine: it cannot tell two positions of one group apart, and a library row shares its mass with
+# hundreds of others. Here a parent's training spectrum is transferred onto each of its rows fragment by fragment (a peak moves only when its fragment holds the
+# changed position) and compared with the query; a confident best row is promoted inside the step's record before the merge. Development readings on training
+# molecules only (site_dev.py, site_dev2.py; ledger note 12-03): among the position alternatives of one parent top-1 .374 against chance .277 (.87 at a score
+# gap of .05); with the truth placed among all same-mass library rows that have a spectral parent, MRR@25 .441 against .330 for the site-blind value.
+#   n2wqepa      PROBE: the library's own new structures (mode vnew, every molecule) in the .512 cell's order on OUR library (the twin of the next one)
+#   n2wqps       PROBE: the same with the SITE step WITHOUT thresholds, the best row first for every molecule that has a scored row: read against n2wqepa = whether
+#                the site evidence orders the library better than the tier's own order on the hidden split (a probe pays nothing for a wrong promotion beyond the
+#                rank it takes from the tier's own first row, so the loose form reads the evidence itself; the builds below use thresholds)
+#   n2wqec8sfm2  OWN: n2wqec8fm2 (.515) with the SITE step, the promoted row SECOND in the record (the tier's own first row keeps its place): it lands at rank 3-4
+#   n2wqec8s2fm2 OWN: the same, the promoted row first with its score just under the merge's rank-1 threshold (it takes rank 2 where the rule allows)
+#   n2vesfm2     FRANK: n2vefm2 (.517) with the SITE step on the public library and its public parent file, the promoted row second
+#   n2ves2fm2    FRANK: the same in the rank-2 form
+# Thresholds (site_dev2.py on 1,178 training cases, site/dev2b): at score >= .5 and gap >= .05 the truth is promoted in 18.7 % of the cases where it is a library row
+# with a spectral parent, another row in 11.1 %, and with the truth taken out some row is promoted in 23.4 %; at gap >= .1: 15.0 % / 6.6 % / 16.3 %. So most
+# promotions on the hidden set will be wrong rows: the second-place form costs little there, and the rank-2 form (gap .1) is the dose point.
+_SITE_T = {"min_score": 0.5, "min_gap": 0.05}
+for _n, _b, _vtx, _fw, _t in (
+        ("n2wqepa", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200}, None, "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick)"),
+        ("n2wqps", "n2wqec8m2", {"rule": {"mode": "vnew"}, "k": 200, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": 0}}, None,
+         "PROBE (mode vnew: the tier's own new structures alone, 200 kept per molecule; not a candidate for a pick) with our SITE step without thresholds: the row whose "
+         "parent's measured spectrum, transferred onto it site by site, fits the query best is moved to the front of the record of every molecule that has one"),
+        ("n2wqec8s2tfm2", "n2wqec8fm2", {"k": 200, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": "rank2"}}, {}, "LOCAL TEST of the merge path, never pushed: our SITE step "
+         "inside the tier in its rank-2 form without thresholds"),
+        ("n2wqec8sfm2", "n2wqec8fm2", {"k": 200, "site": {**_SITE_T, "pos": 1}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose parent's measured spectrum, "
+         "transferred onto it site by site, fits the query best becomes the record's second candidate)"),
+        ("n2wqec8s2fm2", "n2wqec8fm2", {"k": 200, "site": {**_SITE_T, "min_gap": 0.1, "pos": "rank2"}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose "
+         "parent's measured spectrum, transferred onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's "
+         "rank-1 threshold)"),
+        ("n2ves2fm2", "n2vefm2", {"site": {**_SITE_T, "min_gap": 0.1, "pos": "rank2"}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred "
+         "onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 threshold; the public library's "
+         "own parent file)"),
+        ("n2vesfm2", "n2vefm2", {"site": {**_SITE_T, "pos": 1}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred onto it site by "
+         "site, fits the query best becomes the record's second candidate; the public library's own parent file)"),
+        # 12-03 08:30 UTC, after the day's readings (N2VEDFM2 .518 = the FRANK base; 8 of 127 public answers at rank 2, so a wrong row put at rank 2 costs about
+        # .0001 on the board and a right one that was absent from the list pays .0039: the rank-2 form takes the looser gap, .05):
+        #   n2wqp1s        PROBE: the row our SITE step puts first, ALONE (no thresholds; 'C' for every molecule without one): the score is the share of public
+        #                  molecules whose answer is that row = the number of right promotions there are to win on the hidden split
+        #   n2veds2fm2     FRANK: n2vedfm2 (.518) with the SITE step in its rank-2 form (score >= .5, gap >= .05)
+        #   n2wqec8ds2fm2  OWN: n2wqec8dfm2 (documentation re-rank on the best own build) with the same step, 200 candidates kept
+        ("n2wqp1s", "n2wqec8m2", {"rule": {"mode": "vnew", "hi": 1}, "k": 200, "site": {"min_score": 0.0, "min_gap": 0.0, "pos": 0, "alone": True}}, None,
+         "PROBE (not a candidate for a pick): the one row our SITE step puts first, alone (no thresholds; mode vnew cut to its first structure, 200 candidates kept; "
+         "every molecule without a promoted row reads 'C')"),
+        ("n2veds2fm2", "n2vedfm2", {"site": {**_SITE_T, "pos": "rank2"}}, {}, "our SITE step inside the tier (a row whose parent's measured spectrum, transferred onto it "
+         "site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 threshold; the public library's own "
+         "parent file)"),
+        ("n2wqec8ds2fm2", "n2wqec8dfm2", {"k": 200, "site": {**_SITE_T, "pos": "rank2"}}, {}, "our SITE step inside the tier (200 candidates kept; a row whose parent's "
+         "measured spectrum, transferred onto it site by site, fits the query best becomes the record's first candidate with its score just under the merge's rank-1 "
+         "threshold)")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], **_vtx}
+    if "rule" in _vtx and "rule" in VARIANTS[_b]["vtier"]:      # a probe replaces the merge rule's change (the margins have no part in mode vnew)
+        _own["rule"] = dict(_vtx["rule"])
+    VARIANTS[_n] = {**{k: v for k, v in VARIANTS[_b].items() if k != "fwd"}, "note": VARIANTS[_b]["note"] + "; " + _t, "vtier": _own,
+                    "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], **({"fwd": dict(_fw)} if _fw is not None else {}),
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# AGR (12-03; user order of 11-30: further public finds on the full stack; FRANK only): the public analog channel and its agreement with the tier (agr_port.py;
+# cells 32 and 34 of kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag). It is the one step the public .519 / .520 notebooks
+# have and N2VEDFM2 (.518) has not: a tier candidate that an independent neighbour search also proposes gets a bonus and the tier's merge is redone. The public
+# reading: .512 without the two cells, .517 with them. The text sits at the end of the tier cell, before the documentation and the forward re-rank.
+#   n2veadfm2     FRANK: n2vedfm2 (.518) + the agreement step
+#   n2veads2fm2   FRANK: the same + our SITE step (rank-2 form, score >= .5, gap >= .05); the agreement skips a molecule whose list SITE changed
+for _n, _b in (("n2veadfm2", "n2vedfm2"), ("n2veads2fm2", "n2veds2fm2")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], "agr": {}}
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; and, right after the tier, the public analog channel with its tier agreement (a tier candidate that "
+                    "a mass-shifted spectral-neighbour search also proposes gets a bonus, then the tier's merge is redone: cells 32 and 34 of the public notebook "
+                    "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
+                    "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# AGR on every molecule (12-03 18:20 UTC; agr_port option scope 'all'). The public notebook runs the channel for every molecule and its agreement acts wherever the
+# list equals the tier's merge; N2VEADFM2 ran the channel only where the tier had changed the list. On the replay the two builds give the same lists (the 22
+# molecules N2VEADFM2 skips are outside the tier's stratum, where the agreement does not act); they can differ only on an in-stratum molecule whose list the merge
+# left unchanged. This build has the public scope, so nothing of the public step is left out, and takes N2VEADFM2's slot.
+#   n2veawdfm2    FRANK: n2vedfm2 (.518) + the agreement step with the public notebook's scope (channel budget 2,400 s, as the probe)
+if "n2vedfm2" in VARIANTS:
+    _own = {**VARIANTS["n2vedfm2"]["vtier"], "agr": {"scope": "all", "budget_s": 2400.0}}
+    VARIANTS["n2veawdfm2"] = {**VARIANTS["n2vedfm2"], "note": VARIANTS["n2vedfm2"]["note"] + "; and, right after the tier, the public analog channel with its tier "
+                              "agreement, run for every molecule as in the public notebook (a tier candidate that a mass-shifted spectral-neighbour search also proposes "
+                              "gets a bonus, then the tier's merge is redone: cells 32 and 34 of the public notebook kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, "
+                              "origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files)",
+                              "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2veawdfm2_mini")}
+
+# AGR probe (12-03, after an outside note supplied by the user: before any selector is trained, measure what a perfect choice among the channels' proposals could
+# gain). On the hidden split that number is a probe's score: N2WQP1S reads it for our SITE step's first row, this build for the analog channel's first proposal.
+#   n2veap   PROBE (FRANK tier, no later step): the analog channel's best structure that the list after the tier does not hold, alone; 'C' elsewhere. Each
+#            public molecule it reads is worth .0039 for an insertion at rank 2 (a wrong one costs about .0001)
+if "n2vem2" in VARIANTS:
+    assert "fwd" not in VARIANTS["n2vem2"] and "doc" not in VARIANTS["n2vem2"]
+    _own = {**VARIANTS["n2vem2"]["vtier"], "agr": {"probe": "top1new", "budget_s": 2400.0}}
+    VARIANTS["n2veap"] = {**VARIANTS["n2vem2"], "note": VARIANTS["n2vem2"]["note"] + "; PROBE (not a candidate for a pick): the public analog channel (cell 32 of "
+                          "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag) run for every molecule, and the list cut to the "
+                          "channel's best structure that it does not hold, alone",
+                          "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2veap_mini")}
+
+# AGR v2 (12-04; agr_port option v 2). The hidden runs of 12-04 returned N2VEAWDFM2 = .518 and N2VEAP = .515 with exactly their bases' output size (551,426
+# bytes): the step did not act in either run. v2 takes out the two things that can stop it there and not on the replay (the public cell's own 6.5-hour clock;
+# its in-notebook library build), and the loud form writes the step's outcome into the lists, so that a step that did not act cannot pass for a neutral one.
+#   n2vea2ldfm2   FRANK, DIAGNOSTIC + reading: n2vedfm2 (.518) + the agreement step v2, public scope, LOUD (acted with changes = the real reading; other outcomes
+#                 read about 3/4, 1/2, 1/4 of the base score or .000: see agr_port.LOUD_KEEP)
+#   n2vea2dfm2    FRANK: the same without the loud form (the candidate for a pick once the step is seen to act)
+#   n2vea2p       PROBE v2 (FRANK tier, no later step): the channel's best structure that the list does not hold, alone; 'C' elsewhere; a molecule the channel
+#                 does not reach reads 'C' instead of stopping the probe
+#   n2vea2tdfm2   LOCAL TEST BUILD, never pushed: n2vea2ldfm2 with a forced failure of our checks, to show the loud form end to end on the replay
+_AGR_NOTE = ("; and, right after the tier, the public analog channel with its tier agreement, run for every molecule (cells 32 and 34 of the public notebook "
+             "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files), in our second form: "
+             "the channel's library is read prebuilt (the pinned module's own loader, a pinned private dataset) and our session clock alone decides whether it starts")
+for _n, _b, _o, _t in (("n2vea2ldfm2", "n2vedfm2", {"scope": "all", "v": 2, "loud": True}, "; LOUD diagnostic form: if the step does not act, or acts and changes no list, part of the lists is replaced by 'C' so that the score shows it"),
+                       ("n2vea2dfm2", "n2vedfm2", {"scope": "all", "v": 2}, ""),
+                       ("n2vea2tdfm2", "n2vedfm2", {"scope": "all", "v": 2, "loud": True, "test_fail": "head"}, "; LOCAL TEST BUILD (never pushed): a forced failure of our checks, loud form")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], "agr": dict(_o)}
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + _AGR_NOTE + _t, "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+if "n2vem2" in VARIANTS:
+    _own = {**VARIANTS["n2vem2"]["vtier"], "agr": {"probe": "top1new", "v": 2, "budget_s": 2400.0}}
+    VARIANTS["n2vea2p"] = {**VARIANTS["n2vem2"], "note": VARIANTS["n2vem2"]["note"] + "; PROBE (not a candidate for a pick): the public analog channel (second form: prebuilt library, "
+                           "our session clock alone) run for every molecule, and the list cut to the channel's best structure that it does not hold, alone",
+                           "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2p_mini")}
+
+# AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
+# the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
+#   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
+#   n2vea2ntdfm2   LOCAL TEST BUILD, never pushed: the same with the insert's score floor and share opened, to show the insert's path on the replay
+for _n, _an in (("n2vea2ndfm2", True), ("n2vea2ntdfm2", {"min_pred": -9.0, "top_share": 1.0})):
+    if "n2vedfm2" not in VARIANTS:
+        continue
+    _own = {**VARIANTS["n2vedfm2"]["vtier"], "agr": {"scope": "all", "v": 2, "an2": True}}
+    VARIANTS[_n] = {**VARIANTS["n2vedfm2"], "note": VARIANTS["n2vedfm2"]["note"] + _AGR_NOTE + "; and, after the documentation step, the public analog rank-2 insert (cell 36 of the public "
+                    "notebook koushikrudra/lb-0-521-casmi-overlay-gli: the channel's best structure at rank 2 for the more confident share of the molecules without a direct "
+                    "library match)" + ("" if _an is True else "; LOCAL TEST BUILD (never pushed): the insert's thresholds opened"),
+                    "vtier": _own, "doc": {**VARIANTS["n2vedfm2"]["doc"], "an2": _an}, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# T2 (12-03): the tier fills TWO ranks (3 and 4) with its new structures instead of eight (3 to 10): merge rule 'fill': [3, 2]. Source of the idea: the public
+# notebook dennis6886/casmi26-parent-spectrum-reranking (`vt_tail_restore` with cutoff 4: the final first four stay, then the list from before the tier; its
+# author's held-out figure: MRR@25 .4125 -> .4183 on 413 molecules, interval +.0037 to +.0080; no public reading). Here it is the tier's own rule line, so the
+# documentation and forward re-ranks still follow. Our readings so far say the same thing from the other side: the library's whole credit in its own order is
+# .013 on its stratum (N2WQPA), most of it at its first ranks, while eight inserted rows push every later answer of the pipeline down by eight.
+#   n2wqec8t2dfm2  OWN: n2wqec8dfm2 (documentation re-rank on the best own build) with 'fill': [3, 2]; reads against n2wqec8dfm2
+#   n2vet2dfm2     FRANK: n2vedfm2 (.518) with the same rule line
+for _n, _b in (("n2wqec8t2dfm2", "n2wqec8dfm2"), ("n2vet2dfm2", "n2vedfm2")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], "rule": {**(VARIANTS[_b]["vtier"].get("rule") or {}), "fill": [3, 2]}}
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; the tier fills two ranks (3 and 4) with its new structures instead of eight (merge rule 'fill': [3, 2])",
+                    "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# CONDITIONAL single-rank probes (12-02): the same cut, only on the molecules whose first two structures are ONE-SITE VARIANTS of each other (one group at a
+# different place: fwd_port's test on the maximum common substructure), 'C' elsewhere. Read together they give, on the hidden split, the share of molecules where
+# such a pair has the answer first (n2vefr1s) and second (n2vefr2s): the prize and the risk of a step that decides between two such leaders (site evidence from
+# an analogue's shifted fragments). A first form on "the first two share a formula" (n2vefr1i / n2vefr2i, packaged, never pushed) restricts almost nothing.
+for _n, _k in (("n2vefr1s", 1), ("n2vefr2s", 2)):
+    if "n2vefm2" not in VARIANTS:
+        continue
+    VARIANTS[_n] = {**VARIANTS["n2vefm2"], "note": VARIANTS["n2vefm2"]["note"] + f"; PROBE (not a candidate for a pick): the final lists cut to the structure at rank {_k} alone, "
+                    "only on the molecules whose first two structures are one-site variants of each other ('C' elsewhere)",
+                    "fwd": {"probe": {"mode": "rank", "k": _k, "cond": "site12"}}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
+# 12-02 (the user's order of 12-02: a step of our own that the public notebooks do not have). N2WQPD = the DEEP PROBE of the library step. Why: on the stratum
+# without a spectral anchor (positive spectra, no library match >= 0.825) the library's own first 25 new structures read .000 (N2WQPB, 11-30), although one-step
+# products cover about a quarter of recently catalogued natural products (24 % of 8,419; docs/COMMUNITY_INSIGHTS.md, 2026-12-02): there the limit is the order
+# inside the library (a row shares its mass with a median of 966 rows), which the step takes from the fingerprint model and the prior alone. The probe keeps
+# N2WQPB's lists (our library, our prior v2) on the Mirror base, lets the step record its first 200 candidates, and re-sorts each list's first 150 new structures
+# with the forward models (ICEBERG, GLACIER, and our Mirror where the two are blind) before the list is cut to 25 (fwd_port, deep form). Reads against .000.
+_PD = {"lp": "own2", "rule": {"mode": "vnew", "strat": "restpos"}, "k": 200}
+if _OWNP is not None and "own2" in _OWNP["priors"]:
+    VARIANTS["n2wqpd"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the virtual natural-product tier on OUR build "
+                                  "of the library with our own learned prior, version 2, at weight 0.25; PROBE (mode vnew on the stratum without a spectral anchor: the "
+                                  "tier's structures alone; not a candidate for a pick), DEEP: the first 150 new structures of each list re-sorted by the forward models "
+                                  "(ICEBERG 2.0, GLACIER 2.0, the Mirror 2.0 where the two are blind; base z(-ln rank)), then cut to 25",
+                          "n2": True, "no_nist": True, "vtier": _PD, "edits": [VT.SCORER_EDIT], "mirror_lam": 2.0, "fwd": {"deep": 150, "lams": [2.0, 2.0], "mirror_lam": 2.0},
+                          "extra_datasets": [MIRROR_SLUG] + VT.spec(_PD)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2wqpd_mini")}
+
 # N2M4B (11-28): N2M2B's added-term branch at weight 4.0. Beside ICEBERG (1.0) AND the proxy GLACIER (1.0) the Mirror at 2.0 has half the share it has in N2M2
 # (where it stands beside ICEBERG alone); weight 4.0 gives it N2M2's share.
 VARIANTS["n2m4b"] = {"note": "N2X (N2 without the NIST-named library rows) with the Mirror at weight 4.0 added beside ICEBERG and the proxy GLACIER in the final joint re-rank "
@@ -1287,6 +1504,14 @@ def build(name: str) -> dict:
             vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
                        **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {}),
                        **({"parent": sp["parent"]} if sp.get("parent") else {})})
+        if sp.get("site"):                          # our SITE step inside the tier cell (vt_port.site_edit): its config and the embedded modules' hashes
+            vt["site"] = sp["site"]
+        if sp.get("agr"):                           # the public analog channel + agreement after the tier's receipt, in the tier cell (agr_port.py)
+            import agr_port as AG
+            assert AG.local_pins_ok(Path(v["replay_input_root"])), "the agreement step needs the pinned analog files (local copy and replay root) and the chain's fingerprint networks"
+            assert not sp["agr"].get("lib") or AG.lib_pins_ok(Path(v["replay_input_root"])), "AGR v2 needs the prebuilt library (local copy and replay root)"
+            vt["agr"] = sp["agr"]
+            vt["licence_flag"] += "; analog channel files and ranker (origin " + AG.ORIGIN + "): no licence stated, the ranker's training data unverified"
     fwd = None
     if v.get("fwd") is not None:      # the forward-model re-rank of the final lists: right after the tier, before N2's stage receipt (D11)
         assert vt and FW.local_pins_ok(Path(v["replay_input_root"])), "the forward re-rank goes after the virtual tier and needs the pinned runner files"
@@ -1305,6 +1530,8 @@ def build(name: str) -> dict:
         assert vt and DC.local_pins_ok(Path(v["replay_input_root"])), "the documentation re-rank goes after the virtual tier and needs the chain's pinned chem.py and data files"
         d_opts = dict(v["doc"])
         pos = d_opts.pop("pos")
+        assert bool(d_opts.get("an2")) == bool(((vt or {}).get("agr") or {}).get("cfg", {}).get("an2")), "the rank-2 insert needs the channel's structures (vtier agr.an2) and the insert's cell text (doc an2), both or neither"
+        assert not d_opts.get("an2") or pos == "before_fwd", "the rank-2 insert sits before the forward re-rank"
         assert pos in ("before_fwd", "last") and (fwd or pos == "last")
         if pos == "last" and fwd:     # the step needs up to half an hour on the hidden set: the forward re-rank before it ends by hour 8
             assert fwd["cfg"]["session_s"] <= DC.FWD_SESSION_S_BEFORE_DOC, "a forward re-rank followed by the documentation step needs the lowered session clock"

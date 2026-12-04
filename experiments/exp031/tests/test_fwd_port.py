@@ -164,3 +164,115 @@ def test_the_mirror_scores_the_molecules_the_two_models_cannot(tmp_path):
     rec2, _, after2, _ = run(tmp_path / "bad", {"mirror_lam": 1.0}, hook={"ice": fake, "gl": fake, "mir": broken})
     assert rec2["status"] == "applied" and rec2["mirror"]["status"].startswith("failed") and after2 == after0                 # a Mirror failure: the two-model re-rank stands
 
+
+PB = D31 / "runs/replay48_n2wqpb"            # a replay of the library probe build: the library's own lists on its stratum, 'C' elsewhere, and the step's record
+
+
+def run_deep(tmp_path, opts, hook, drop=None):
+    root = tmp_path / "work"
+    root.mkdir()
+    for f in ("submission.csv", "vt_lists.json", "effective_query_spectra.parquet"):
+        if f != drop:
+            shutil.copy(PB / f, root / f)
+    ns = {"ROOT": root, "INPUT": INPUT, "NB_T0": time.time() - 600.0, "IS_RERUN": True, "pd": pd, "json": json, "time": time, "os": os, "EXP031_FWD_TEST_RUNNERS": hook}
+    exec(compile(FW.body_text(opts), "fwd_deep_cell", "exec"), ns)
+    return ns["EXP031_FWD"], dict(pd.read_csv(PB / "submission.csv", dtype=str, keep_default_na=False).values), dict(pd.read_csv(root / "submission.csv", dtype=str, keep_default_na=False).values)
+
+
+@pytest.mark.skipif(not (PB / "vt_lists.json").is_file(), reason="the probe build's replay is not on this machine")
+def test_the_deep_form_resorts_the_library_structures_and_cuts_to_25(tmp_path):
+    from rdkit import Chem
+    from rdkit.Chem.rdMolDescriptors import CalcMolFormula
+    opts = {"deep": 40, "lams": [2.0, 2.0], "mirror_lam": 2.0}
+    assert FW.cfg_of(opts)["top_n"] == 40 and FW.cfg_of(opts)["cut"] == 25 and "z(-ln rank)" in FW.body_text(opts) and "1.0 / (i + 1)" not in FW.body_text(opts)
+    for bad in ({"deep": 25}, {"deep": 201}, {"deep": 40, "top_n": 30}, {"deep": 40, "lock_r1": True}):
+        with pytest.raises(AssertionError):
+            FW.cfg_of(bad)
+    (tmp_path / "a").mkdir(); (tmp_path / "b").mkdir()
+    rec, before, after = run_deep(tmp_path / "a", opts, {"ice": fake, "gl": fake, "mir": fake})
+    vt = json.loads((PB / "vt_lists.json").read_text())
+    assert rec["status"] == "applied" and rec["deep"]["lists"] == sum(v != "C" for v in before.values()) > 0 and 25 < rec["deep"]["longest"] <= 40
+    lifted = 0
+    for m in before:
+        b, a = before[m].split(";"), after[m].split(";")
+        if b == ["C"]:
+            assert a == b          # outside the stratum: untouched
+            continue
+        d = vt[m]; have = {k for k in d["tower_keys"] if k}
+        deep = [s for s, k in zip(d["smiles"], d["keys"]) if k not in have][:40]
+        assert len(a) == min(25, len(deep)) and len(set(a)) == len(a) and set(a) <= set(deep)
+        f = lambda xs: [CalcMolFormula(Chem.MolFromSmiles(x)) for x in xs]
+        assert f(a) == f(deep[:len(a)])          # every slot keeps its formula
+        lifted += bool(set(a) - set(b))
+    assert lifted > 0 and rec["lists"]["changed"] >= lifted          # structures from beyond rank 25 reach the list
+    with pytest.raises(RuntimeError):          # a failure is loud: without the library step's record the notebook stops
+        run_deep(tmp_path / "b", opts, {"ice": fake, "gl": fake, "mir": fake}, drop="vt_lists.json")
+
+
+def test_with_mirror_all_the_mirror_scores_every_molecule(tmp_path):
+    seen = []
+
+    def mir(items, budget):
+        seen.extend(items)
+        return fake(items, budget)
+    with pytest.raises(AssertionError):
+        FW.cfg_of({"mirror_all": True})          # only with the Mirror form
+    rec, before, after, _ = run(tmp_path, {"mirror_lam": 1.0, "mirror_all": True}, hook={"ice": fake, "gl": fake, "mir": mir})
+    assert rec["status"] == "applied" and rec["cfg"]["mirror_all"] is True and rec["mirror"]["status"] == "ok" and rec["mirror"]["molecules"] == len(seen)
+    assert any(any(s.get("adduct") == "[M+H]+" and s.get("mode") == "positive" for s in it["spectra"]) for it in seen)          # molecules the two public models also score
+    assert rec["mirror"]["molecules"] >= rec["ice"]["molecules"] and all(sorted(before[m].split(";")) == sorted(after[m].split(";")) for m in before)
+
+
+def test_the_cell_text_does_not_depend_on_the_order_of_the_options():
+    for a, b in (({"mirror_lam": 1.0, "mirror_all": True}, {"mirror_all": True, "mirror_lam": 1.0}),
+                 ({"deep": 150, "lams": [2.0, 2.0], "mirror_lam": 2.0}, {"mirror_lam": 2.0, "lams": [2.0, 2.0], "deep": 150}),
+                 ({"session_s": 28800.0, "mirror_lam": 1.0}, {"mirror_lam": 1.0, "session_s": 28800.0})):
+        assert FW.body_text(a) == FW.body_text(b) and list(FW.cfg_of(a)) == list(FW.cfg_of(b))
+
+
+def test_the_single_rank_probe_cuts_the_final_lists(tmp_path):
+    for i, (pb, cut) in enumerate((({"mode": "rank", "k": 2}, lambda l: l[1:2]), ({"k": 3, "mode": "rank"}, lambda l: l[2:3]), ({"mode": "from", "k": 4}, lambda l: l[3:]))):
+        d = tmp_path / str(i); d.mkdir()
+        rec, before, after, root = run(d, {"probe": pb})
+        full = dict(pd.read_csv(root / "submission_before_probe.csv", dtype=str, keep_default_na=False).values)
+        plain = dict(pd.read_csv(root / "submission_before_fwd.csv", dtype=str, keep_default_na=False).values)
+        assert rec["status"] == "applied" and rec["cfg"]["probe"] == {"mode": pb["mode"], "k": pb["k"]} and list(rec["cfg"]["probe"]) == ["mode", "k"] and plain == before
+        assert any(full[m] != before[m] for m in before)          # the probe cuts the list AFTER the forward step
+        assert all(after[m] == (";".join(cut(full[m].split(";"))) or "C") for m in before) and list(after) == list(before)
+        pr = json.loads((root / "exp031_probe_receipt.json").read_text())
+        assert pr["molecules"] == 48 and pr["placeholders"] == sum(v == "C" for v in after.values())
+    for bad in ({"mode": "rank", "k": 0}, {"mode": "from", "k": 1}, {"mode": "top", "k": 2}, {"mode": "rank"}):
+        with pytest.raises(AssertionError):
+            FW.cfg_of({"probe": bad})
+    with pytest.raises(AssertionError):
+        FW.cfg_of({"probe": {"mode": "rank", "k": 2}, "deep": 150})
+    (tmp_path / "x").mkdir()
+    with pytest.raises(RuntimeError):          # a forward step that did not apply stops the notebook: no probe of an unfinished list
+        run(tmp_path / "x", {"probe": {"mode": "rank", "k": 2}}, hook=lambda items, b: {})
+    assert FW.body_text({"probe": {"mode": "rank", "k": 2}}) == FW.body_text({"probe": {"k": 2, "mode": "rank"}})
+
+
+def test_the_conditional_probe_keeps_only_the_molecules_whose_first_two_are_one_site_variants(tmp_path):
+    ns = {}
+    src = FW.body_text({"probe": {"mode": "rank", "k": 1, "cond": "site12"}})
+    exec(src[src.index("def _fw_cuts"):src.index("_fw_pi = ")], ns)
+    one = ns["_fw_one_site"]
+    assert one("Oc1ccc2ccccc2c1", "Oc1cccc2ccccc12")                              # a hydroxyl at another place
+    assert one("COc1ccc(O)cc1", "COc1cccc(O)c1") and one("COc1cc(O)ccc1O", "COc1ccc(O)cc1O")
+    assert one("OCC1OC(Oc2ccc(O)c3ccccc23)C(O)C(O)C1O", "OCC1OC(Oc2cc(O)c3ccccc3c2)C(O)C(O)C1O")          # a sugar at another place
+    assert not one("Oc1ccc2ccccc2c1", "Oc1ccc2ccccc2c1")                           # the same structure
+    assert not one("Oc1ccc2ccccc2c1", "Oc1ccc2ccccc2c1C") and not one("CCCCCCCC(=O)O", "c1ccccc1CCO") and not one("not a smiles", "C")
+    kept = None
+    for k in (1, 2):
+        d = tmp_path / str(k); d.mkdir()
+        rec, before, after, root = run(d, {"probe": {"cond": "site12", "k": k, "mode": "rank"}})
+        full = {m: v.split(";") for m, v in pd.read_csv(root / "submission_before_probe.csv", dtype=str, keep_default_na=False).values}
+        pr = json.loads((root / "exp031_probe_receipt.json").read_text())
+        site = {m for m, l in full.items() if len(l) >= 2 and one(l[0], l[1])}
+        assert rec["cfg"]["probe"] == {"mode": "rank", "k": k, "cond": "site12"} and list(rec["cfg"]["probe"]) == ["mode", "k", "cond"] and set(pr["kept"]) == site and 0 < len(site) < 48
+        assert all(after[m] == (full[m][k - 1] if m in site else "C") for m in full)
+        kept = site if kept is None else kept
+        assert site == kept          # both probes read the same molecules
+    print("one-site pairs on the 48 replay lists:", len(kept))
+    with pytest.raises(AssertionError):
+        FW.cfg_of({"probe": {"mode": "rank", "k": 1, "cond": "iso12"}})

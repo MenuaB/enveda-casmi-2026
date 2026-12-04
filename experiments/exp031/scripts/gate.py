@@ -122,6 +122,11 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
           and all(d in rec["dataset_sources"] for d in sp["datasets"]) and sp["datasets"] == vt["datasets"] and len(sp["pins"]) == vt["pins"]
           and (VT.is_public(own) or not any(x in d for d in rec["dataset_sources"] for x in VT.PUBLIC_TIER_NAMES))   # an own build never mounts the public library, its prior or its parent file
           and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
+    if vt.get("agr"):            # the public analog channel + agreement at the end of the tier cell (agr_port.py): the record is the module's, the pinned files are in place
+        import agr_port as AG
+        ok = (ok and vt["agr"] == sp.get("agr") and AG.SLUG in rec["dataset_sources"] and AG.local_pins_ok(Path(rec["replay_input_root"]))
+              and (not vt["agr"].get("lib") or (AG.LIB_SLUG in rec["dataset_sources"] and AG.lib_pins_ok(Path(rec["replay_input_root"]))))
+              and sum(src(c).count(AG.MARK) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok
 
 
@@ -327,21 +332,104 @@ def main() -> None:
                   "third_scorer_missing": "missing_ours_bundle" in lg}
             stage_ok = stage_ok and not ps["failed"] and (ps["nonzero"] or 0) >= 1 and not ps["third_scorer_missing"]
             net["vtier"]["parent_spectra"] = ps
+        st = rec["vtier"].get("site")
+        if st:   # our SITE step inside the tier cell (a CPU step: the replay is its real behaviour): it ran on the replay with the recorded configuration, scored
+            # molecules and met no error; in the scoring rerun a failure keeps the tier's order, and that must not pass
+            sr = json.loads((rp / "exp031_site_receipt.json").read_text()) if (rp / "exp031_site_receipt.json").is_file() else {}
+            site_ok = (sr.get("status") == "applied" and sr.get("cfg") == st["cfg"] and sr.get("molecules") == 48 and (sr.get("scored") or 0) >= 1 and sr.get("errors") == 0
+                       and sr.get("budget_stop") is False)
+            stage_ok = stage_ok and site_ok
+            net["vtier"]["site"] = {k: sr.get(k) for k in ("status", "with_mh", "with_parent_spectra", "scored", "promoted", "errors", "budget_stop", "seconds")}
+        ag = rec["vtier"].get("agr")
+        if ag:   # the public analog channel + agreement (a CPU step: the replay is its real behaviour): it ran with the recorded configuration, the channel reached
+            # every molecule the tier changed without an error or a budget stop and found candidates, and the agreement met no error; a failure keeps the list
+            ar = json.loads((rp / "exp031_agr_receipt.json").read_text()) if (rp / "exp031_agr_receipt.json").is_file() else {}
+            ch, ag2 = ar.get("channel") or {}, ar.get("agreement") or {}
+            if ag.get("probe"):   # the probe form: the channel reached every molecule, and the final lists are exactly one new structure for the kept molecules, 'C' elsewhere
+                import csv as _csv
+                _rd = lambda f: {r["molecule_id"]: [x for x in r["smiles"].split(";") if x] for r in _csv.DictReader(open(rp / f))} if (rp / f).is_file() else {}
+                full, got, kept = _rd("submission_before_agr_probe.csv"), _rd("submission.csv"), ar.get("kept") or {}
+                agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("probe") == ag["probe"] and ar.get("molecules") == 48 and len(full) == 48
+                          and list(full) == list(got) and ar.get("channel_molecules") == 48 - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
+                          and (ch.get("logits") or 0) >= 1 and 2 <= len(kept) < 48 and set(kept) <= set(full)
+                          and all((len(got[m]) == 1 and got[m] != ["C"] and got[m][0] not in full[m][:25]) if m in kept else got[m] == ["C"] for m in full))
+            else:
+              agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("molecules") == 48 and (ar.get("tier_changed") or 0) >= 1
+                      and ar.get("channel_molecules") == (48 if ag["cfg"].get("scope") == "all" else ar.get("tier_changed")) - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
+                      and (ar.get("with_candidates") or 0) >= 1 and (ch.get("logits") or 0) >= 1 and not ag2.get("error") and (rp / "submission_before_agree.csv").is_file())
+            if ag["cfg"].get("v") == 2:   # v2: the library came prebuilt (the pinned count of spectra) and the step's memory is in the receipt: this process's
+                # high-water mark may grow by at most 4 GB over the step (the hidden run has about 29 GB; the first form's loader took 13 GB and more)
+                import agr_port as _AGm
+                rb, ra = ar.get("rss_gb_before") or [], ar.get("rss_gb_after") or []
+                agr_ok = (agr_ok and len(rb) == 2 and len(ra) == 2 and ra[0] - rb[0] <= 4.0 and ra[1] - rb[1] <= 4.0 and ch.get("library_spectra") == _AGm.LIB_SPECTRA
+                          and not ar.get("fingerprint_retry"))      # [high-water mark, resident]; on the replay the fingerprint subprocess needs no second try
+            if ag["cfg"].get("loud"):     # the loud form: on the replay the agreement changes no list (the outcome 'unchanged'), so every fourth final list is 'C' and
+                # the other lists are untouched by it; a forced-failure test build ('head') keeps every second list
+                import csv as _csv2
+                fin = [r["smiles"] for r in _csv2.DictReader(open(rp / "submission.csv"))] if (rp / "submission.csv").is_file() else []
+                want = "head" if ag["cfg"].get("test_fail") else ("acted" if (ar.get("lists") or {}).get("changed", 0) > 0 else "unchanged")
+                keep = {"acted": lambda i: True, "unchanged": lambda i: i % 4 != 0, "head": lambda i: i % 2 == 0}[want]
+                loud_ok = (ar.get("loud") == want and "loud_error" not in ar and len(fin) == 48 and all((s != "C") == keep(i) for i, s in enumerate(fin)))
+                agr_ok = (loud_ok and ar.get("status", "").startswith("not applied: forced")) if ag["cfg"].get("test_fail") else (agr_ok and loud_ok)
+            stage_ok = stage_ok and agr_ok
+            net["vtier"]["agr"] = {"status": ar.get("status"), "tier_changed": ar.get("tier_changed"), "channel": ch, "with_candidates": ar.get("with_candidates"), "probe_kept": len(ar.get("kept") or {}) if ag.get("probe") else None,
+                                   "agreement": ag2, "lists": ar.get("lists"), "seconds": ar.get("seconds"), "rss_gb": [ar.get("rss_gb_before"), ar.get("rss_gb_after")], "loud": ar.get("loud")}
     if rec.get("fwd"):   # the forward re-rank ran on the replay (the main stage's scores of the 48-molecule rehearsal are in place) and changed lists; on any
         # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.
         fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}
         fl, fi, fg = fr.get("lists") or {}, fr.get("ice") or {}, fr.get("gl") or {}
-        stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and fl.get("reranked", 0) >= 1
-                    and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file()
-                    # the Mirror form: the cell found molecules for the Mirror (on the CPU replay no runner starts, so no Mirror score exists there)
-                    and (not rec["fwd"]["cfg"].get("mirror_lam") or ((fr.get("mirror") or {}).get("status") == "ok" and (fr.get("mirror") or {}).get("molecules", 0) >= 1)))
-        net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds"), **({"mirror": fr.get("mirror")} if rec["fwd"]["cfg"].get("mirror_lam") else {})}}
+        if rec["fwd"]["cfg"].get("deep"):
+            # the deep form (a probe of the library step): its lists are the library's own structures, which the main stage never scored, so the CPU replay can only
+            # show that the long lists were built and handed to the runners (no reuse, no change). The runner path on such structures is shown by the one-H100 dry
+            # run of THIS build's replay (fwd_dry.py -> runs/fwd_dry_<name>/fwd_dry_summary.json): the same configuration, the same lists, every model predicted,
+            # and structures from beyond rank 25 reached a list.
+            fd = fr.get("deep") or {}
+            dp = rp.parent / ("fwd_dry_" + rp.name.split("replay48_", 1)[-1]) / "fwd_dry_summary.json"
+            dry = json.loads(dp.read_text()) if dp.is_file() else {}
+            dq = dry.get("receipt") or {}
+            dry_ok = (dq.get("status") == "applied" and dq.get("cfg") == rec["fwd"]["cfg"] and (dq.get("deep") or {}) == fd
+                      and all(((dq.get(k) or {}).get("predicted") or 0) >= 1 for k in ("ice", "gl", "mirror")) and ((dry.get("deep_lifted") or {}).get("lists") or 0) >= 1)
+            stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and (fd.get("lists") or 0) >= 1
+                        and (fd.get("longest") or 0) > 25 and (fi.get("to_predict") or 0) >= 1 and (fg.get("to_predict") or 0) >= 1
+                        and (fr.get("mirror") or {}).get("status") == "ok" and ((fr.get("mirror") or {}).get("molecules") or 0) >= 1 and dry_ok)
+            net = {**net, "fwd": {"status": fr.get("status"), "deep": fd, "lists": fl, "ice": fi, "gl": fg, "mirror": fr.get("mirror"), "seconds": fr.get("seconds"),
+                                  "dry_run": {"file": str(dp), "found": dp.is_file(), "ok": dry_ok, "predicted": {k: (dq.get(k) or {}).get("predicted") for k in ("ice", "gl", "mirror")},
+                                              "runner_seconds": {k: (dq.get(k) or {}).get("runner_seconds") for k in ("ice", "gl", "mirror")}, "deep_lifted": dry.get("deep_lifted")}}}
+        else:
+            stage_ok = (stage_ok and fr.get("status") == "applied" and fr.get("molecules") == 48 and fr.get("cfg") == rec["fwd"]["cfg"] and fl.get("reranked", 0) >= 1
+                        and fl.get("changed", 0) >= 1 and fi.get("reused", 0) >= 1 and fg.get("reused", 0) >= 1 and (rp / "submission_before_fwd.csv").is_file()
+                        # the Mirror form: the cell found molecules for the Mirror (on the CPU replay no runner starts, so no Mirror score exists there)
+                        and (not rec["fwd"]["cfg"].get("mirror_lam") or ((fr.get("mirror") or {}).get("status") == "ok" and (fr.get("mirror") or {}).get("molecules", 0) >= 1)))
+            net = {**net, "fwd": {"status": fr.get("status"), "lists": fl, "ice": fi, "gl": fg, "seconds": fr.get("seconds"), **({"mirror": fr.get("mirror")} if rec["fwd"]["cfg"].get("mirror_lam") else {})}}
+            pb = rec["fwd"]["cfg"].get("probe")
+            if pb:   # the single-rank probe: the replay's final lists are exactly the cut of the lists the forward step left (rank K alone, or ranks K..25 moved up)
+                import csv
+                rd = lambda f: {r["molecule_id"]: [t for t in r["smiles"].split(";") if t] for r in csv.DictReader(open(rp / f))} if (rp / f).is_file() else {}
+                full, got = rd("submission_before_probe.csv"), rd("submission.csv")
+                cut = (lambda l: l[pb["k"] - 1:pb["k"]]) if pb["mode"] == "rank" else (lambda l: l[pb["k"] - 1:25])
+                pr = json.loads((rp / "exp031_probe_receipt.json").read_text()) if (rp / "exp031_probe_receipt.json").is_file() else {}
+                kept = set(pr.get("kept") or []) if pb.get("cond") else set(full)      # a conditional probe: the molecules the cell found to meet its condition
+                probe_ok = (len(full) == 48 and list(full) == list(got) and all(got[m] == ((cut(full[m][:25]) if m in kept else []) or ["C"]) for m in full) and pr.get("probe") == pb
+                            and (not pb.get("cond") or (2 <= len(kept) < 48 and kept <= set(full)))
+                            and pr.get("molecules") == 48 and sum(v != ["C"] for v in got.values()) >= (2 if pb.get("cond") else 24))
+                stage_ok = stage_ok and probe_ok
+                net["fwd"]["probe"] = {"ok": probe_ok, "receipt": pr}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass
         dr = json.loads((rp / "exp031_doc_receipt.json").read_text()) if (rp / "exp031_doc_receipt.json").is_file() else {}
         dl = dr.get("lists") or {}
         stage_ok = (stage_ok and dr.get("status") == "applied" and dr.get("molecules") == 48 and dr.get("cfg") == rec["doc"]["cfg"] and dl.get("changed", 0) >= 1
                     and (dr.get("matched_structures") or 0) >= 1 and (rp / "submission_before_doc.csv").is_file())
         net = {**net, "doc": {"status": dr.get("status"), "lists": dl, "matched": dr.get("matched_structures"), "structures": dr.get("structures"), "seconds": dr.get("seconds")}}
+        if rec["doc"]["cfg"].get("an2"):   # the public analog rank-2 insert at the end of the documentation cell (a CPU step): it ran with the recorded thresholds on the
+            # candidates the channel wrote, met no error, and its own audit agrees with the lists; at the public thresholds it may change no replay list (one molecule
+            # passes the score floor), a test build with opened thresholds must change some
+            a2 = json.loads((rp / "exp031_an2_receipt.json").read_text()) if (rp / "exp031_an2_receipt.json").is_file() else {}
+            au, al, ac2 = a2.get("audit") or {}, a2.get("lists") or {}, rec["doc"]["cfg"]["an2"]
+            an2_ok = (a2.get("status") == "applied" and a2.get("cfg") == ac2 and a2.get("molecules") == 48 and not au.get("error") and (au.get("eligible") or 0) >= 1
+                      and al.get("changed") == au.get("changed") and al.get("changed", 0) == al.get("inserted", 0) + al.get("moved", 0)
+                      and (ac2["min_pred"] >= -0.5 or al.get("changed", 0) >= 2))
+            stage_ok = stage_ok and an2_ok
+            net["doc"]["an2"] = {"status": a2.get("status"), "audit": au, "lists": al}
     if rec.get("no_nist"):   # the NIST-named library rows were dropped on the replay: the count itself and the smaller Source A
         stage_ok = (stage_ok and (ov.get("counts") or {}).get("nist_named_dropped") == rec["overlay_expected"]["nist_named_dropped"] > 0
                     and (ov.get("counts") or {}).get("source_a") == rec["overlay_expected"]["source_a"])
