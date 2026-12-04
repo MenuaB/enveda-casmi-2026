@@ -1574,3 +1574,13 @@ Board at 18:10 UTC: 6,677 teams; rank 1 .573, rank 5 .549, rank 10 .543, rank 20
 - **A ".526+" title without a reading:** mohitnehete2005/casmi26-apex-526-sota-v66ag-icegl35-facs-v15 (the .517 notebook + NLC + overlay + a hardened forward cell + an 18 KB last cell). It does not sort among the first thirty by score; it mounts no ozertuu dataset (it adds ahmedberatozer/casmi26-glacier and casmi26-iceberg). Not read further, not used.
 - **dennis6886/casmi26-candidate-rank-stability** was run again at 19:00 UTC and still does not sort among the first thirty by score.
 - **Use.** None beyond the 18:30 UTC section: the two +.001 changes stay the candidates for 12-05.
+
+## 2026-12-04 08:20 UTC: board and public notebooks after day 18 (EXP031; `CASMI_Experiment_031/public_1204`)
+
+Board at 08:16 UTC: 6,742 teams; rank 1 .573, rank 5 .553, rank 10 .543, rank 20 .536, rank 50 .527, rank 100 .523, ranks 150 to 300 .521, ranks 500 to 700 .520. 892 teams are above our .518 (867 at .520 or more, 491 at .521 or more, 135 at .522 or more, 70 at .525 or more).
+
+- **The public frontier is still the .520 notebook plus the two +.001 changes** (GLACIER input 'AS355'; analog rank-2 insert "AN2"). lucifer19/ionwraith-v11 (first by score) is kozykappa's .521 notebook verbatim; xuchentao has both changes in one notebook; many forks carry `an2` and `as355` in their titles. The 135 teams at .522 or more are consistent with the two changes adding up.
+- **torrreeesss/casmi26-0-521-baseline-analog-candidate-rescue**: the .521 notebook + an "analog candidate rescue" cell before the forward re-rank (experimental, no score on the page). Same idea as AN2.
+- **Another team reads the recorded output size as we now do:** lucifer19's notebook explains a .000 of its own by "the size of the answer file Kaggle scored (submission list)". The `total_bytes` field of a submission is the hidden run's file (EXP031 ledger, note of 12-04 08:30 UTC).
+- **Correction to the 18:30 UTC section of 12-03:** our N2VEDFM2 (.518) already runs the documentation step in the public chain's mode (`formula_consensus`); the spare N2VEDCFM2 is the other public mode (`corroborated_challenger`, dennis6886's). The step that our chain lacks against the public .520 notebook is the analog channel + agreement alone, and in our hidden runs of 12-04 it did not act (ledger).
+- **Use.** AGR v2 (tonight, loud form), the rank-2 insert ported on top of it (`agr_port.an2_text`, at the end of the documentation cell: the public order), the probe again. The GLACIER input switch is not built: our forward cell would have to re-score every candidate with GLACIER (about 25 more minutes on a T4 by the 12-01 dry-run rates) in a session that reaches the forward step about 6.6 hours in.

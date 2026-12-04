@@ -419,6 +419,16 @@ def main() -> None:
         stage_ok = (stage_ok and dr.get("status") == "applied" and dr.get("molecules") == 48 and dr.get("cfg") == rec["doc"]["cfg"] and dl.get("changed", 0) >= 1
                     and (dr.get("matched_structures") or 0) >= 1 and (rp / "submission_before_doc.csv").is_file())
         net = {**net, "doc": {"status": dr.get("status"), "lists": dl, "matched": dr.get("matched_structures"), "structures": dr.get("structures"), "seconds": dr.get("seconds")}}
+        if rec["doc"]["cfg"].get("an2"):   # the public analog rank-2 insert at the end of the documentation cell (a CPU step): it ran with the recorded thresholds on the
+            # candidates the channel wrote, met no error, and its own audit agrees with the lists; at the public thresholds it may change no replay list (one molecule
+            # passes the score floor), a test build with opened thresholds must change some
+            a2 = json.loads((rp / "exp031_an2_receipt.json").read_text()) if (rp / "exp031_an2_receipt.json").is_file() else {}
+            au, al, ac2 = a2.get("audit") or {}, a2.get("lists") or {}, rec["doc"]["cfg"]["an2"]
+            an2_ok = (a2.get("status") == "applied" and a2.get("cfg") == ac2 and a2.get("molecules") == 48 and not au.get("error") and (au.get("eligible") or 0) >= 1
+                      and al.get("changed") == au.get("changed") and al.get("changed", 0) == al.get("inserted", 0) + al.get("moved", 0)
+                      and (ac2["min_pred"] >= -0.5 or al.get("changed", 0) >= 2))
+            stage_ok = stage_ok and an2_ok
+            net["doc"]["an2"] = {"status": a2.get("status"), "audit": au, "lists": al}
     if rec.get("no_nist"):   # the NIST-named library rows were dropped on the replay: the count itself and the smaller Source A
         stage_ok = (stage_ok and (ov.get("counts") or {}).get("nist_named_dropped") == rec["overlay_expected"]["nist_named_dropped"] > 0
                     and (ov.get("counts") or {}).get("source_a") == rec["overlay_expected"]["source_a"])

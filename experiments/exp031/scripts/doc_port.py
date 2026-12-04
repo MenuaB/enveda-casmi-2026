@@ -38,7 +38,7 @@ DATA = ("casmi26-v2-pool/pool_meta.parquet", "casmi26-pubchem-popularity-prior/p
 # session clock: the public function's cost is one tautomer-canonical key per distinct structure of the first 25 ranks (78 ms each on a cluster CPU, measured
 # 2026-12-02 on 1,196 structures; .25 s assumed on Kaggle). The cell starts only if that estimate ends 10 minutes before the 9-hour limit; else the list is kept.
 CFG_BASE = {"mode": "corroborated_challenger", "scale": 1.35, "top_n": 25, "fixed_s": 60.0, "per_structure_s": 0.25, "session_limit_s": 31800.0}
-OPTIONS = ("mode",)
+OPTIONS = ("mode", "an2")      # an2: the public analog rank-2 insert at the end of this cell (agr_port.an2_text; True = the public thresholds)
 FWD_SESSION_S_BEFORE_DOC = 28800.0      # a forward re-rank that this step follows ends by hour 8 (fwd_port session_s)
 
 HEAD = '''# ===== EXP031 DOC: documentation re-rank of the final lists =====
@@ -131,8 +131,12 @@ def cfg_of(opts=None) -> dict:
     """The cell's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
     assert set(opts) <= set(OPTIONS), f"unknown DOC options: {sorted(set(opts) - set(OPTIONS))}"
+    an2 = opts.pop("an2", None)
     cfg = {**CFG_BASE, **opts}
     assert cfg["mode"] in MODES
+    if an2 is not None:            # the key exists only in a build that asks for it (every other build's configuration and cell are unchanged)
+        import agr_port as AG
+        cfg["an2"] = AG.an2_cfg(an2)
     return cfg
 
 
@@ -140,7 +144,12 @@ def body_text(opts=None) -> str:
     cfg = cfg_of(opts)
     fmt = {"top_n": cfg["top_n"], "scale": repr(cfg["scale"]), "mode": cfg["mode"], "cell_index": CELL_INDEX, "source": SOURCE, "nb": SRC_SHA, "cell": CELL_SHA,
            "cfg": cfg, "pins": PINS}
-    return HEAD % fmt + functions_text() + TAIL % fmt
+    text = HEAD % fmt + functions_text() + TAIL % fmt
+    if "an2" in cfg:               # the public rank-2 insert follows the documentation step, as in the public notebook (before the forward re-rank)
+        import agr_port as AG
+        text += AG.an2_text((opts or {})["an2"])
+        assert text.count(AG.AN2_MARK) == 1
+    return text
 
 
 def cell_text(wrap, opts=None) -> str:

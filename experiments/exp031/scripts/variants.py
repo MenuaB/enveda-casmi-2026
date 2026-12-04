@@ -1331,6 +1331,20 @@ if "n2vem2" in VARIANTS:
                            "our session clock alone) run for every molecule, and the list cut to the channel's best structure that it does not hold, alone",
                            "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2p_mini")}
 
+# AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
+# the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
+#   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
+#   n2vea2ntdfm2   LOCAL TEST BUILD, never pushed: the same with the insert's score floor and share opened, to show the insert's path on the replay
+for _n, _an in (("n2vea2ndfm2", True), ("n2vea2ntdfm2", {"min_pred": -9.0, "top_share": 1.0})):
+    if "n2vedfm2" not in VARIANTS:
+        continue
+    _own = {**VARIANTS["n2vedfm2"]["vtier"], "agr": {"scope": "all", "v": 2, "an2": True}}
+    VARIANTS[_n] = {**VARIANTS["n2vedfm2"], "note": VARIANTS["n2vedfm2"]["note"] + _AGR_NOTE + "; and, after the documentation step, the public analog rank-2 insert (cell 36 of the public "
+                    "notebook koushikrudra/lb-0-521-casmi-overlay-gli: the channel's best structure at rank 2 for the more confident share of the molecules without a direct "
+                    "library match)" + ("" if _an is True else "; LOCAL TEST BUILD (never pushed): the insert's thresholds opened"),
+                    "vtier": _own, "doc": {**VARIANTS["n2vedfm2"]["doc"], "an2": _an}, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # T2 (12-03): the tier fills TWO ranks (3 and 4) with its new structures instead of eight (3 to 10): merge rule 'fill': [3, 2]. Source of the idea: the public
 # notebook dennis6886/casmi26-parent-spectrum-reranking (`vt_tail_restore` with cutoff 4: the final first four stay, then the list from before the tier; its
 # author's held-out figure: MRR@25 .4125 -> .4183 on 413 molecules, interval +.0037 to +.0080; no public reading). Here it is the tier's own rule line, so the
@@ -1516,6 +1530,8 @@ def build(name: str) -> dict:
         assert vt and DC.local_pins_ok(Path(v["replay_input_root"])), "the documentation re-rank goes after the virtual tier and needs the chain's pinned chem.py and data files"
         d_opts = dict(v["doc"])
         pos = d_opts.pop("pos")
+        assert bool(d_opts.get("an2")) == bool(((vt or {}).get("agr") or {}).get("cfg", {}).get("an2")), "the rank-2 insert needs the channel's structures (vtier agr.an2) and the insert's cell text (doc an2), both or neither"
+        assert not d_opts.get("an2") or pos == "before_fwd", "the rank-2 insert sits before the forward re-rank"
         assert pos in ("before_fwd", "last") and (fwd or pos == "last")
         if pos == "last" and fwd:     # the step needs up to half an hour on the hidden set: the forward re-rank before it ends by hour 8
             assert fwd["cfg"]["session_s"] <= DC.FWD_SESSION_S_BEFORE_DOC, "a forward re-rank followed by the documentation step needs the lowered session clock"

@@ -49,7 +49,7 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # budget_s: the channel's own time (the agreement takes seconds); a molecule it does not reach keeps its list. session_limit_s: the notebook's clock (NB_T0)
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
-OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail")
+OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2")
 # scope 'all' (12-03 18:20 UTC, after reading the public cell again): the public notebook runs the channel for EVERY molecule, and its agreement cell acts wherever the
 # current list equals the tier's merge. That can include a list the merge left as it was inside the tier's stratum (a tier candidate below the margin can enter
 # once it has the bonus). The first form of this port ran the channel only where the tier had changed the list. Measured on the replay (job 417354): the 22 molecules
@@ -316,6 +316,129 @@ print('EXP031 AGR receipt', json.dumps(EXP031_AGR, default=str)[:2000], flush=Tr
 '''
 
 
+# ---- AN2 (12-04): the public analog rank-2 insert --------------------------------------------------------------------------------------------------------------
+# Cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli ("N34-A"; the .520 notebook + this cell reads .521): the channel's best structure goes to rank 2 for the
+# molecules without a direct library match whose ranker score is at least -.5, the upper half of those by score; rank 1 is never replaced; at most one structure
+# per list. In the public notebook it sits after the overlay and before the forward re-rank; here its text goes at the end of the documentation cell (doc_port
+# option an2), which is the same place. The tier cell's channel writes the first five candidates' structures for it (vtier option agr.an2, v2 only), as the
+# public notebook's own edit of the channel cell does. The public cell's last lines (it acts only in the scoring rerun; a commit is a dry run) are replaced by
+# our call, which always acts: the replay is its real behaviour. On our 48 replay molecules one molecule passes the score floor, so at the public thresholds
+# the rule inserts nothing there; a local test build with the thresholds opened shows the path.
+AN2_SRC = D31 / "public_1203b/koushikrudra__lb-0-521-casmi-overlay-gli/lb-0-521-casmi-overlay-gli.ipynb"
+AN2_SRC_SHA = "35996eb7b49110b3516f6f1819933074bd963af0ca3c30ae1210c7552f86c4cf"
+AN2_CELL = (36, "673aa0640b05b4f875a549841bc6281340082ac791cb256036adc7974c96caee")
+AN2_SOURCE = "koushikrudra/lb-0-521-casmi-overlay-gli"
+AN2_MARK = "# ===== EXP031 AN2: the public analog rank-2 insert ====="
+AN2_CFG = {"direct_tau": 0.80, "min_pred": -0.5, "top_share": 0.5, "slot": 2}      # the public cell's constants
+EDITS_ANALOG_AN2 = (
+    ("                dumped[mid] = dict(direct=float(dm), cands={k: float(p) for k, p in zip(top.ik14, top.pred)})\n",
+     "                dumped[mid] = dict(direct=float(dm), cands={k: float(p) for k, p in zip(top.ik14, top.pred)})\n"
+     "                dumped[mid]['smiles'] = {str(k): str(s) for k, s in zip(top.ik14[:5], top.smiles[:5])}      # EXP031 AN2: the first candidates' structures (the public N34-A edit of this cell)\n"),
+)
+EDITS_AN2 = (
+    ("AN2_ON = True\n", "AN2_ON = bool(globals().get('_an2_go'))      # EXP031: on only when our checks above passed\n"),
+    ("AN2_MIN_PRED = -0.5       # ranker-score floor for the top analog\n", "AN2_MIN_PRED = %(min_pred)r       # ranker-score floor for the top analog\n"),
+    ("AN2_TOP_SHARE = 0.5       # at most this share of the eligible molecules, highest ranker score first\n",
+     "AN2_TOP_SHARE = %(top_share)r       # at most this share of the eligible molecules, highest ranker score first\n"),
+    ("        print('[an2] applied:', json.dumps(audit), flush=True)\n", "        print('[an2] applied:', json.dumps(audit), flush=True)\n        globals()['_an2_audit'] = dict(audit)      # EXP031: for our receipt\n"),
+)
+AN2_CUT = "\n\nif AN2_ON:\n"
+AN2_HEAD = '''
+
+# ===== EXP031 AN2: the public analog rank-2 insert =====
+# Cell %(i)d of the public notebook %(source)s (notebook sha256 %(nb)s; cell sha256
+# %(cell)s), verbatim except the edits marked 'EXP031' and its last lines (the public call acts only in the scoring rerun; ours
+# always acts). It reads the candidates the analog channel wrote in the tier cell and places the channel's best structure at rank 2 of the more confident share of
+# the molecules without a direct library match; rank 1 is never replaced. Ours: the checks before, the receipt after. Any error keeps the list.
+_an2_t0 = time.time()
+EXP031_AN2 = {'status': 'not run', 'cfg': %(cfg)r, 'rule_source': %(source)r, 'rule_cell_sha256': %(cell)r}
+_an2_go = False
+try:
+    _an2_agr = globals().get('EXP031_AGR') or {}
+    assert str(_an2_agr.get('status')) == 'applied' and not _an2_agr.get('probe') and not _an2_agr.get('loud'), 'EXP031 AN2: the analog channel did not act (' + str(_an2_agr.get('status'))[:200] + ')'
+    assert (Path(ROOT) / 'analog_cands.json').is_file() and (Path(ROOT) / 'analog_src' / 'analog_core.py').is_file(), 'EXP031 AN2: the channel left no candidates'
+    if (Path(ROOT) / 'submission_pre_an2.csv').exists():      # nothing of an earlier pass may be read as this one's
+        os.remove(Path(ROOT) / 'submission_pre_an2.csv')
+    globals().pop('_an2_audit', None)
+    _an2_raw = (Path(ROOT) / 'submission.csv').read_bytes()
+    _an2_before = pd.read_csv(Path(ROOT) / 'submission.csv', dtype=str, keep_default_na=False)
+    assert list(_an2_before.columns) == ['molecule_id', 'smiles'] and len(_an2_before) > 0
+    EXP031_AN2['session_h_at_start'] = round((time.time() - NB_T0) / 3600, 2)
+    _an2_go = True
+except Exception as _an2_e:
+    EXP031_AN2['status'] = 'not applied: the list is kept (' + repr(_an2_e)[:400] + ')'
+
+# ----- public cell %(i)d (the insert) -----
+'''
+AN2_TAIL = '''
+
+# ----- ours: the call and the receipt -----
+try:
+    if _an2_go:
+        assert (AN2_DIRECT_TAU, AN2_MIN_PRED, AN2_TOP_SHARE, AN2_SLOT) == (%(direct_tau)r, %(min_pred)r, %(top_share)r, %(slot)r)
+        _an2(work=str(ROOT), live=True)
+        _an2_audit = globals().get('_an2_audit')      # set by the public function when it has written the list
+        assert isinstance(_an2_audit, dict), 'EXP031 AN2: the insert did not finish'
+        _an2_after = pd.read_csv(Path(ROOT) / 'submission.csv', dtype=str, keep_default_na=False)
+        assert list(_an2_after.columns) == ['molecule_id', 'smiles'] and list(_an2_after.molecule_id) == list(_an2_before.molecule_id)
+        _an2_n = {'changed': 0, 'inserted': 0, 'moved': 0}
+        for _an2_p, _an2_q in zip(_an2_before.smiles, _an2_after.smiles):
+            if _an2_p != _an2_q:
+                _an2_lp, _an2_lq = _an2_p.split(';'), _an2_q.split(';')
+                assert 2 <= len(_an2_lq) <= 25 and all(_an2_lq) and len(set(_an2_lq)) == len(_an2_lq) and _an2_lq[0] == _an2_lp[0], 'EXP031 AN2: an unexpected list'
+                assert [s for s in _an2_lq if s != _an2_lq[1]] == [s for s in _an2_lp if s != _an2_lq[1]][:len(_an2_lq) - 1], 'EXP031 AN2: more than one structure moved'
+                _an2_n['changed'] += 1
+                _an2_n['moved' if _an2_lq[1] in _an2_lp else 'inserted'] += 1
+        assert _an2_n['changed'] == _an2_audit.get('changed'), 'EXP031 AN2: the audit and the lists differ'
+        EXP031_AN2.update({'audit': _an2_audit, 'lists': _an2_n, 'molecules': len(_an2_before), 'status': 'applied'})
+except Exception as _an2_e:
+    try:        # the list from before the insert goes back, byte for byte
+        if _an2_go and (Path(ROOT) / 'submission.csv').read_bytes() != _an2_raw:
+            open(Path(ROOT) / 'submission.csv.an2_back', 'wb').write(_an2_raw)
+            os.replace(Path(ROOT) / 'submission.csv.an2_back', Path(ROOT) / 'submission.csv')
+    except Exception as _an2_e2:
+        EXP031_AN2['restore_error'] = repr(_an2_e2)[:200]
+    EXP031_AN2['status'] = 'not applied: the list is kept (' + repr(_an2_e)[:400] + ')'
+EXP031_AN2['seconds'] = round(time.time() - _an2_t0, 1)
+json.dump(EXP031_AN2, open(Path(ROOT) / 'exp031_an2_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
+print('EXP031 AN2 receipt', json.dumps(EXP031_AN2, default=str)[:2000], flush=True)
+'''
+
+
+def an2_cfg(opt=True) -> dict:
+    # The insert's thresholds: the public cell's, unless a local test build opens the score floor and the share.
+    cfg = dict(AN2_CFG)
+    if opt is not True:
+        assert isinstance(opt, dict) and set(opt) <= {"min_pred", "top_share"}, f"unknown AN2 options: {opt!r}"
+        cfg.update({k: float(v) for k, v in opt.items()})
+    assert -20.0 <= cfg["min_pred"] <= 5.0 and 0.0 < cfg["top_share"] <= 1.0
+    return cfg
+
+
+def an2_source() -> str:
+    # The public insert cell, hash-checked. Read as data.
+    raw = AN2_SRC.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != AN2_SRC_SHA:
+        raise RuntimeError("pinned rank-2-insert notebook hash changed")
+    text = "".join(json.loads(raw)["cells"][AN2_CELL[0]]["source"])
+    if hashlib.sha256(text.encode()).hexdigest() != AN2_CELL[1]:
+        raise RuntimeError("pinned rank-2-insert cell hash changed")
+    return text
+
+
+def an2_text(opt=True) -> str:
+    # Our checks, the public insert cell with the declared edits and without its own call, our call and receipt: plain code for the end of the documentation cell.
+    cfg = an2_cfg(opt)
+    src = an2_source()
+    assert src.count(AN2_CUT) == 1 and "_an2(live=bool(globals().get('IS_RERUN')))" in src[src.index(AN2_CUT):]
+    body = _edited(src[:src.index(AN2_CUT)].rstrip() + "\n", EDITS_AN2, cfg)
+    assert "AN2_DIRECT_TAU = 0.80 " in body and "AN2_SLOT = 2 " in body and "def _an2(work='/kaggle/working', live=True):" in body
+    for bad in ("socket", "urllib", "requests", "os.system", "eval(", "__import__", "pickle", "subprocess"):
+        assert bad not in body, f"unexpected token in the pinned cell: {bad}"
+    fmt = {"i": AN2_CELL[0], "source": AN2_SOURCE, "nb": AN2_SRC_SHA, "cell": AN2_CELL[1], "cfg": cfg, **cfg}
+    return AN2_HEAD % fmt + body + AN2_TAIL % fmt
+
+
 def source_cells() -> dict:
     """The three public cells, hash-checked. Read as data."""
     raw = SRC.read_bytes()
@@ -354,6 +477,9 @@ def cfg_of(opts=None) -> dict:
     if "loud" in opts:                                         # the loud form (diagnostic build)
         assert opts["loud"] is True and cfg.get("v") == 2
         cfg["loud"] = True
+    if "an2" in opts:                                          # the channel also writes its first candidates' structures, for the rank-2 insert (doc_port option an2)
+        assert opts["an2"] is True and cfg.get("v") == 2 and cfg.get("scope") == "all" and "loud" not in cfg
+        cfg["an2"] = True
     if "test_fail" in opts:                                    # a forced failure, for a local test build only
         assert opts["test_fail"] == "head" and cfg.get("loud")
         cfg["test_fail"] = "head"
@@ -376,7 +502,7 @@ def body_text(opts=None) -> str:
     analog = src["analog"]
     assert analog.count(SUPPORT_MARK) == 1 and "SUPPORT_ON = False" in analog[analog.index(SUPPORT_MARK):]
     v2 = cfg.get("v") == 2
-    analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG + (EDITS_ANALOG_PROBE if probe else ()) + (EDITS_ANALOG_V2 if v2 else ()))
+    analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG + (EDITS_ANALOG_PROBE if probe else ()) + (EDITS_ANALOG_V2 if v2 else ()) + (EDITS_ANALOG_AN2 if cfg.get("an2") else ()))
     agree = _edited(src["agree"].rstrip() + "\n", (EDITS_AGREE_PROBE + EDITS_AGREE[1:]) if probe else EDITS_AGREE, {"w": float(cfg["w"])})
     # what our call relies on is really in the pinned text
     assert "ANALOG_MODE = 'dump'" in analog and "ANALOG_DIRECT_TAU = 0.80" in analog and "AGREE_DIRECT_TAU = 0.80" in agree and "AGREE_TOWER = False" in agree
@@ -390,7 +516,7 @@ def body_text(opts=None) -> str:
            "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())},
            "lib_files": {k: tuple(v) for k, v in sorted(LIB_FILES.items())}, "loud_keep": LOUD_KEEP}
     if probe:
-        assert "scope" not in cfg and "loud" not in cfg, "the probe form has its own scope (every molecule) and its own outcome"
+        assert "scope" not in cfg and "loud" not in cfg and "an2" not in cfg, "the probe form has its own scope (every molecule) and its own outcome"
         return HEAD % fmt + PROBE_HEAD + (V2_HEAD % fmt if v2 else "") + analog + MID % fmt + agree + (_edited(PROBE_TAIL, EDITS_PROBE_TAIL_V2) if v2 else PROBE_TAIL)
     return (HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + (V2_HEAD % fmt if v2 else "") + (TEST_FAIL if cfg.get("test_fail") else "") + analog + MID % fmt + agree + TAIL
             + (V2_TAIL if v2 else "") + (LOUD_TAIL % fmt if cfg.get("loud") else ""))
