@@ -118,8 +118,9 @@ def test_v2_changes_three_lines_of_the_public_cell_and_adds_our_blocks(monkeypat
     _with_lib(monkeypatch)
     base, v2 = AG.body_text({"scope": "all"}), AG.body_text({"scope": "all", "v": 2})
     assert AG.cfg_of({"scope": "all", "v": 2}) == {**AG.CFG_BASE, "scope": "all", "v": 2}
-    for old, new in AG.EDITS_ANALOG_V2:
-        assert base.count(old) == 1 and v2.count(old) == 0 and v2.count(new) == 1
+    for old, new in AG.EDITS_ANALOG_V2:      # an edit either replaces a line or adds lines after one
+        assert base.count(old) == 1 and v2.count(new) == 1 and (new.startswith(old) or v2.count(old) == 0)
+    assert v2.count("os.environ['CUDA_VISIBLE_DEVICES'] = ''") == 1 and v2.count("_ag_torch.cuda.empty_cache()") == 1 and v2.count("EXP031_AGR['fingerprint_retry']") == 1
     assert "ANALOG_MAX_HOURS = 99.0" in v2 and "library_from_parquet" not in v2 and v2.count("ac.library_from_npz(_AGR_LIB_PREFIX)") == 1 and "timeout=900)" in v2
     assert v2.count("def _ag_rss():") == 1 and v2.index("def _ag_rss():") < v2.index("def _analog_overlay") and v2.count("EXP031_AGR['rss_gb_after'] = _ag_rss()") == 1
     assert "LOUD form" not in v2 and "LOCAL TEST BUILD" not in v2
@@ -143,8 +144,9 @@ def test_v2_needs_the_library_pins(monkeypatch):
 
 
 @pytest.mark.parametrize("status,go,audit,changed,code,kept", [
-    ("applied", True, {"rows": 3}, 2, "acted", list(range(8))),
-    ("applied", True, {"rows": 3}, 0, "unchanged", [1, 2, 3, 5, 6, 7]),
+    ("applied", True, {"rows": 3, "logits": 5}, 2, "acted", list(range(8))),
+    ("applied", True, {"rows": 3, "logits": 5}, 0, "unchanged", [1, 2, 3, 5, 6, 7]),
+    ("applied", True, {"rows": 3, "logits": 0}, 2, "nologits", [0]),
     ("not applied: the list is kept (x)", False, None, 0, "head", [0, 2, 4, 6]),
     ("not applied: the list is kept (x)", True, {"rows": 3}, 0, "agreement", [0, 4]),
     ("not applied: the list is kept (x)", True, None, 0, "channel", []),

@@ -361,7 +361,8 @@ def main() -> None:
                 # high-water mark may grow by at most 4 GB over the step (the hidden run has about 29 GB; the first form's loader took 13 GB and more)
                 import agr_port as _AGm
                 rb, ra = ar.get("rss_gb_before") or [], ar.get("rss_gb_after") or []
-                agr_ok = (agr_ok and len(rb) == 2 and len(ra) == 2 and ra[1] - rb[1] <= 4.0 and ch.get("library_spectra") == _AGm.LIB_SPECTRA)
+                agr_ok = (agr_ok and len(rb) == 2 and len(ra) == 2 and ra[0] - rb[0] <= 4.0 and ra[1] - rb[1] <= 4.0 and ch.get("library_spectra") == _AGm.LIB_SPECTRA
+                          and not ar.get("fingerprint_retry"))      # [high-water mark, resident]; on the replay the fingerprint subprocess needs no second try
             if ag["cfg"].get("loud"):     # the loud form: on the replay the agreement changes no list (the outcome 'unchanged'), so every fourth final list is 'C' and
                 # the other lists are untouched by it; a forced-failure test build ('head') keeps every second list
                 import csv as _csv2

@@ -89,8 +89,30 @@ EDITS_ANALOG_V2 = (
     ("    lib = ac.library_from_parquet(str(COMP / 'train.parquet'))\n",
      "    lib = ac.library_from_npz(_AGR_LIB_PREFIX)      # EXP031 v2: the same library, prebuilt with this module's own loader (pinned private copy; see agr_lib.py)\n"),
     ("                           capture_output=True, text=True, timeout=3600)\n", "                           capture_output=True, text=True, timeout=900)      # EXP031 v2: fifteen minutes, not an hour\n"),
+    # The fingerprint subprocess takes the GPU when there is one. In the public notebook this cell runs before the tier; here the tier's scorers have just used
+    # the GPU in this process. If the subprocess leaves no output the public code goes on without the four fingerprint features and says so only in a log no one
+    # can read. v2: one more try without the GPU (the device every replay uses), and the outcome goes into the receipt and the loud form.
+    ("        except Exception as exc:  # noqa: BLE001 - analogs still rank without the fingerprint features\n"
+     "            print('[analog] fpnet logits unavailable:', repr(exc))\n",
+     "        except Exception as exc:  # noqa: BLE001 - analogs still rank without the fingerprint features\n"
+     "            print('[analog] fpnet logits unavailable:', repr(exc))\n"
+     "            try:      # EXP031 v2: once more without the GPU (this process may hold it)\n"
+     "                _ag_cvd = os.environ.get('CUDA_VISIBLE_DEVICES')\n"
+     "                os.environ['CUDA_VISIBLE_DEVICES'] = ''\n"
+     "                try:\n"
+     "                    logits, bits = _analog_logits(dst, work)\n"
+     "                finally:\n"
+     "                    if _ag_cvd is None:\n"
+     "                        os.environ.pop('CUDA_VISIBLE_DEVICES', None)\n"
+     "                    else:\n"
+     "                        os.environ['CUDA_VISIBLE_DEVICES'] = _ag_cvd\n"
+     "                globals()['_ag_fp_retry'] = 'second try without the GPU: %d molecules (first: %s)' % (len(logits), repr(exc)[:160])\n"
+     "            except Exception as exc2:  # noqa: BLE001\n"
+     "                logits, bits = {}, None\n"
+     "                globals()['_ag_fp_retry'] = 'second try failed: %s (first: %s)' % (repr(exc2)[:160], repr(exc)[:160])\n"
+     "                print('[analog] fpnet logits unavailable without the GPU too:', repr(exc2))\n"),
 )
-V2_HEAD = '''def _ag_rss():      # EXP031 v2: this process's memory in GB (resident now, high-water mark)
+V2_HEAD = '''def _ag_rss():      # EXP031 v2: this process's memory in GB, in /proc's order: [high-water mark, resident now]
     try:
         return [round(int(l.split()[1]) / 1048576.0, 2) for l in open('/proc/self/status') if l.startswith(('VmRSS:', 'VmHWM:'))]
     except Exception:
@@ -112,6 +134,13 @@ if _ag_go:      # EXP031 v2: the prebuilt library, hash-checked
         _AGR_LIB_PREFIX = str(Path(_ag_ld[0]) / 'analog_lib')
         import gc as _ag_gc
         _ag_gc.collect()
+        try:      # the fingerprint subprocess needs GPU memory this process may hold cached (the tier's scorers ran here)
+            import torch as _ag_torch
+            if _ag_torch.cuda.is_available():
+                _ag_torch.cuda.empty_cache()
+        except Exception as _ag_e:
+            EXP031_AGR['gpu_cache_note'] = repr(_ag_e)[:200]
+        globals().pop('_ag_fp_retry', None)
         EXP031_AGR['rss_gb_before'] = _ag_rss()
     except Exception as _ag_e:
         _ag_go = False
@@ -124,24 +153,26 @@ V2_TAIL = '''
 
 # ----- ours (v2): memory after the step -----
 EXP031_AGR['rss_gb_after'] = _ag_rss()
+EXP031_AGR['fingerprint_retry'] = globals().get('_ag_fp_retry')
 json.dump(EXP031_AGR, open(Path(ROOT) / 'exp031_agr_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
 '''
 # The loud form (a diagnostic build, not a candidate for a pick): a step that did not act must not pass for a neutral one. The outcome is written into the lists,
 # where the score and the recorded output size show it:
 #   acted, some list changed        the lists as they are                                  (the real reading)
 #   acted, no list changed          three lists of four kept, 'C' in every fourth          (about 3/4 of the base score)
+#   acted without fingerprints      every eighth list kept                                 (about 1/8; the ranker ran without its four fingerprint features)
 #   our checks before it failed     every second list kept                                 (about 1/2)
 #   the agreement did not finish    every fourth list kept                                 (about 1/4)
 #   the channel did not finish      every list 'C'                                         (.000)
 # Nothing in it raises.
-LOUD_KEEP = {"unchanged": (4, False), "head": (2, True), "agreement": (4, True), "channel": (1, False)}      # (modulus, keep where index %% modulus == 0; else keep where != 0)
+LOUD_KEEP = {"unchanged": (4, False), "head": (2, True), "agreement": (4, True), "nologits": (8, True), "channel": (1, False)}      # (modulus, keep where index %% modulus == 0; else keep where != 0)
 LOUD_TAIL = '''
 
 # ----- ours: LOUD form (diagnostic build): the step's outcome is written into the lists (see agr_port.py) -----
 try:
     _ag_au = globals().get('_ag_audit')
     if str(EXP031_AGR.get('status')) == 'applied':
-        _ag_code = 'acted' if (EXP031_AGR.get('lists') or {}).get('changed', 0) > 0 else 'unchanged'
+        _ag_code = 'nologits' if not (_ag_au or {}).get('logits') else ('acted' if (EXP031_AGR.get('lists') or {}).get('changed', 0) > 0 else 'unchanged')
     else:
         _ag_code = 'head' if not _ag_go else ('channel' if not isinstance(_ag_au, dict) else 'agreement')
     EXP031_AGR['loud'] = _ag_code
@@ -161,7 +192,8 @@ print('EXP031 AGR receipt', json.dumps(EXP031_AGR, default=str)[:2000], flush=Tr
 EDITS_PROBE_TAIL_V2 = (
     ("    assert ANALOG_MODE == 'dump' and not AGREE_ON and not _ag_audit.get('budget') and not _ag_audit.get('error'), 'EXP031 AGR probe: the channel did not reach every molecule'\n",
      "    assert ANALOG_MODE == 'dump' and not AGREE_ON      # EXP031 v2: a molecule the channel did not reach (budget, error) reads 'C'\n"),
-    ("finally:\n    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)\n", "finally:\n    EXP031_AGR['rss_gb_after'] = _ag_rss()\n    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)\n"),
+    ("finally:\n    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)\n",
+     "finally:\n    EXP031_AGR['rss_gb_after'] = _ag_rss()\n    EXP031_AGR['fingerprint_retry'] = globals().get('_ag_fp_retry')\n    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)\n"),
 )
 
 # Declared edits of the public analog cell (everything else verbatim, up to its ENGINE-SUPPORT section, which the source switches off and we leave out):
