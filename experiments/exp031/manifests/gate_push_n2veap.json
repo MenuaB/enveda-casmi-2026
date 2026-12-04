@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-12-03T18:42:06+00:00",
- "created_epoch": 1796323326.495458,
+ "all_ok": true,
+ "created_utc": "2026-12-04T00:16:50+00:00",
+ "created_epoch": 1796343410.8033147,
  "package": "n2veap",
  "notebook_sha256": "dd07ac264eb2c7b83fd31a21a9fa11d16fa89d5ac768436c49805f279ca1039b",
  "code_commit": "6026ebe",
- "head": "f39be78",
+ "head": "fe1ae5c",
  "slug": "menoobedrosian/exp031-n2veap",
  "version": null,
  "checks": [
@@ -205,13 +205,13 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 8396.311,
+    "used_s": 9536.8,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (4) < 5",
+   "ok": true,
    "detail": null
   },
   {
