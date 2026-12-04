@@ -107,3 +107,73 @@ def test_the_probe_form_changes_only_its_own_build():
     if VT.SRC2.is_file() and VT.OWN_FILE.is_file():
         assert VT.spec({"cell": 2, "public": True, "agr": {"probe": "top1new"}})["agr"]["probe"] == "top1new"
         assert "probe" not in VT.spec({"cell": 2, "public": True, "agr": {}})["agr"]
+
+
+# ---- v2 (12-04): prebuilt library, our clock alone, memory in the receipt; the loud form ----
+def _with_lib(monkeypatch):
+    monkeypatch.setattr(AG, "LIB_FILES", {"analog_lib.npz": (10, "a" * 64), "analog_lib_adducts.parquet": (11, "b" * 64), "analog_lib_structs.parquet": (12, "c" * 64)})
+
+
+def test_v2_changes_three_lines_of_the_public_cell_and_adds_our_blocks(monkeypatch):
+    _with_lib(monkeypatch)
+    base, v2 = AG.body_text({"scope": "all"}), AG.body_text({"scope": "all", "v": 2})
+    assert AG.cfg_of({"scope": "all", "v": 2}) == {**AG.CFG_BASE, "scope": "all", "v": 2}
+    for old, new in AG.EDITS_ANALOG_V2:
+        assert base.count(old) == 1 and v2.count(old) == 0 and v2.count(new) == 1
+    assert "ANALOG_MAX_HOURS = 99.0" in v2 and "library_from_parquet" not in v2 and v2.count("ac.library_from_npz(_AGR_LIB_PREFIX)") == 1 and "timeout=900)" in v2
+    assert v2.count("def _ag_rss():") == 1 and v2.index("def _ag_rss():") < v2.index("def _analog_overlay") and v2.count("EXP031_AGR['rss_gb_after'] = _ag_rss()") == 1
+    assert "LOUD form" not in v2 and "LOCAL TEST BUILD" not in v2
+    compile(v2, "agr_v2", "exec")
+    compile("if not FAST:\n" + textwrap.indent(v2, "    "), "agr_v2_wrapped", "exec")
+    probe = AG.body_text({"probe": "top1new", "v": 2, "budget_s": 2400.0})
+    assert "_ag_audit.get('budget')" not in probe and probe.count("EXP031_AGR['rss_gb_after'] = _ag_rss()") == 1 and "ac.library_from_npz(_AGR_LIB_PREFIX)" in probe
+    compile(probe, "agr_v2_probe", "exec")
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"loud": True})                      # the loud form is a v2 form
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"v": 2, "test_fail": "head"})       # a forced failure only in a loud build
+    with pytest.raises(AssertionError):
+        AG.body_text({"probe": "top1new", "v": 2, "loud": True})
+
+
+def test_v2_needs_the_library_pins(monkeypatch):
+    monkeypatch.setattr(AG, "LIB_FILES", {})
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"v": 2})
+
+
+@pytest.mark.parametrize("status,go,audit,changed,code,kept", [
+    ("applied", True, {"rows": 3}, 2, "acted", list(range(8))),
+    ("applied", True, {"rows": 3}, 0, "unchanged", [1, 2, 3, 5, 6, 7]),
+    ("not applied: the list is kept (x)", False, None, 0, "head", [0, 2, 4, 6]),
+    ("not applied: the list is kept (x)", True, {"rows": 3}, 0, "agreement", [0, 4]),
+    ("not applied: the list is kept (x)", True, None, 0, "channel", []),
+])
+def test_the_loud_form_writes_the_outcome_into_the_lists_and_never_raises(tmp_path, monkeypatch, status, go, audit, changed, code, kept):
+    import json
+    import os
+    import pandas as pd
+    _with_lib(monkeypatch)
+    text = AG.LOUD_TAIL % {"loud_keep": AG.LOUD_KEEP}
+    lists = ["CCO;CCN;CCC%d" % i for i in range(8)]
+    pd.DataFrame({"molecule_id": ["m%d" % i for i in range(8)], "smiles": lists}).to_csv(tmp_path / "submission.csv", index=False)
+    g = {"pd": pd, "Path": Path, "os": os, "json": json, "ROOT": str(tmp_path), "_ag_go": go,
+         "EXP031_AGR": {"status": status, **({"lists": {"changed": changed}} if status == "applied" else {})}}
+    if audit is not None:
+        g["_ag_audit"] = audit
+    exec(compile(text, "loud", "exec"), g)
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    assert list(out.molecule_id) == ["m%d" % i for i in range(8)]
+    assert [i for i, s in enumerate(out.smiles) if s != "C"] == kept and all(out.smiles[i] == lists[i] for i in kept)
+    rec = json.loads((tmp_path / "exp031_agr_receipt.json").read_text())
+    assert rec["loud"] == code and "loud_error" not in rec and (code == "acted" or rec["loud_kept"] == len(kept))
+
+
+def test_the_loud_form_survives_a_missing_list(tmp_path, monkeypatch):
+    import json
+    import os
+    import pandas as pd
+    _with_lib(monkeypatch)
+    g = {"pd": pd, "Path": Path, "os": os, "json": json, "ROOT": str(tmp_path), "_ag_go": False, "EXP031_AGR": {"status": "not applied"}}
+    exec(compile(AG.LOUD_TAIL % {"loud_keep": AG.LOUD_KEEP}, "loud", "exec"), g)      # no submission.csv: recorded, not raised
+    assert "loud_error" in json.loads((tmp_path / "exp031_agr_receipt.json").read_text())

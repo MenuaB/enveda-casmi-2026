@@ -125,6 +125,7 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
     if vt.get("agr"):            # the public analog channel + agreement at the end of the tier cell (agr_port.py): the record is the module's, the pinned files are in place
         import agr_port as AG
         ok = (ok and vt["agr"] == sp.get("agr") and AG.SLUG in rec["dataset_sources"] and AG.local_pins_ok(Path(rec["replay_input_root"]))
+              and (not vt["agr"].get("lib") or (AG.LIB_SLUG in rec["dataset_sources"] and AG.lib_pins_ok(Path(rec["replay_input_root"]))))
               and sum(src(c).count(AG.MARK) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok
 
@@ -356,9 +357,22 @@ def main() -> None:
               agr_ok = (ar.get("status") == "applied" and ar.get("cfg") == ag["cfg"] and ar.get("molecules") == 48 and (ar.get("tier_changed") or 0) >= 1
                       and ar.get("channel_molecules") == (48 if ag["cfg"].get("scope") == "all" else ar.get("tier_changed")) - ch.get("no_cands", 0) and not ch.get("error") and not ch.get("budget")
                       and (ar.get("with_candidates") or 0) >= 1 and (ch.get("logits") or 0) >= 1 and not ag2.get("error") and (rp / "submission_before_agree.csv").is_file())
+            if ag["cfg"].get("v") == 2:   # v2: the library came prebuilt (the pinned count of spectra) and the step's memory is in the receipt: this process's
+                # high-water mark may grow by at most 4 GB over the step (the hidden run has about 29 GB; the first form's loader took 13 GB and more)
+                import agr_port as _AGm
+                rb, ra = ar.get("rss_gb_before") or [], ar.get("rss_gb_after") or []
+                agr_ok = (agr_ok and len(rb) == 2 and len(ra) == 2 and ra[1] - rb[1] <= 4.0 and ch.get("library_spectra") == _AGm.LIB_SPECTRA)
+            if ag["cfg"].get("loud"):     # the loud form: on the replay the agreement changes no list (the outcome 'unchanged'), so every fourth final list is 'C' and
+                # the other lists are untouched by it; a forced-failure test build ('head') keeps every second list
+                import csv as _csv2
+                fin = [r["smiles"] for r in _csv2.DictReader(open(rp / "submission.csv"))] if (rp / "submission.csv").is_file() else []
+                want = "head" if ag["cfg"].get("test_fail") else ("acted" if (ar.get("lists") or {}).get("changed", 0) > 0 else "unchanged")
+                keep = {"acted": lambda i: True, "unchanged": lambda i: i % 4 != 0, "head": lambda i: i % 2 == 0}[want]
+                loud_ok = (ar.get("loud") == want and "loud_error" not in ar and len(fin) == 48 and all((s != "C") == keep(i) for i, s in enumerate(fin)))
+                agr_ok = (loud_ok and ar.get("status", "").startswith("not applied: forced")) if ag["cfg"].get("test_fail") else (agr_ok and loud_ok)
             stage_ok = stage_ok and agr_ok
             net["vtier"]["agr"] = {"status": ar.get("status"), "tier_changed": ar.get("tier_changed"), "channel": ch, "with_candidates": ar.get("with_candidates"), "probe_kept": len(ar.get("kept") or {}) if ag.get("probe") else None,
-                                   "agreement": ag2, "lists": ar.get("lists"), "seconds": ar.get("seconds")}
+                                   "agreement": ag2, "lists": ar.get("lists"), "seconds": ar.get("seconds"), "rss_gb": [ar.get("rss_gb_before"), ar.get("rss_gb_after")], "loud": ar.get("loud")}
     if rec.get("fwd"):   # the forward re-rank ran on the replay (the main stage's scores of the 48-molecule rehearsal are in place) and changed lists; on any
         # error the cell keeps the list, and that must not pass. Without a GPU the replay predicts no new candidate: the runner path is the main stage's own.
         fr = json.loads((rp / "exp031_fwd_receipt.json").read_text()) if (rp / "exp031_fwd_receipt.json").is_file() else {}

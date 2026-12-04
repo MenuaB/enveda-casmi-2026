@@ -1305,6 +1305,32 @@ if "n2vem2" in VARIANTS:
                           "channel's best structure that it does not hold, alone",
                           "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2veap_mini")}
 
+# AGR v2 (12-04; agr_port option v 2). The hidden runs of 12-04 returned N2VEAWDFM2 = .518 and N2VEAP = .515 with exactly their bases' output size (551,426
+# bytes): the step did not act in either run. v2 takes out the two things that can stop it there and not on the replay (the public cell's own 6.5-hour clock;
+# its in-notebook library build), and the loud form writes the step's outcome into the lists, so that a step that did not act cannot pass for a neutral one.
+#   n2vea2ldfm2   FRANK, DIAGNOSTIC + reading: n2vedfm2 (.518) + the agreement step v2, public scope, LOUD (acted with changes = the real reading; other outcomes
+#                 read about 3/4, 1/2, 1/4 of the base score or .000: see agr_port.LOUD_KEEP)
+#   n2vea2dfm2    FRANK: the same without the loud form (the candidate for a pick once the step is seen to act)
+#   n2vea2p       PROBE v2 (FRANK tier, no later step): the channel's best structure that the list does not hold, alone; 'C' elsewhere; a molecule the channel
+#                 does not reach reads 'C' instead of stopping the probe
+#   n2vea2tdfm2   LOCAL TEST BUILD, never pushed: n2vea2ldfm2 with a forced failure of our checks, to show the loud form end to end on the replay
+_AGR_NOTE = ("; and, right after the tier, the public analog channel with its tier agreement, run for every molecule (cells 32 and 34 of the public notebook "
+             "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag, on a pinned private copy of its five files), in our second form: "
+             "the channel's library is read prebuilt (the pinned module's own loader, a pinned private dataset) and our session clock alone decides whether it starts")
+for _n, _b, _o, _t in (("n2vea2ldfm2", "n2vedfm2", {"scope": "all", "v": 2, "loud": True}, "; LOUD diagnostic form: if the step does not act, or acts and changes no list, part of the lists is replaced by 'C' so that the score shows it"),
+                       ("n2vea2dfm2", "n2vedfm2", {"scope": "all", "v": 2}, ""),
+                       ("n2vea2tdfm2", "n2vedfm2", {"scope": "all", "v": 2, "loud": True, "test_fail": "head"}, "; LOCAL TEST BUILD (never pushed): a forced failure of our checks, loud form")):
+    if _b not in VARIANTS:
+        continue
+    _own = {**VARIANTS[_b]["vtier"], "agr": dict(_o)}
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + _AGR_NOTE + _t, "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+if "n2vem2" in VARIANTS:
+    _own = {**VARIANTS["n2vem2"]["vtier"], "agr": {"probe": "top1new", "v": 2, "budget_s": 2400.0}}
+    VARIANTS["n2vea2p"] = {**VARIANTS["n2vem2"], "note": VARIANTS["n2vem2"]["note"] + "; PROBE (not a candidate for a pick): the public analog channel (second form: prebuilt library, "
+                           "our session clock alone) run for every molecule, and the list cut to the channel's best structure that it does not hold, alone",
+                           "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2p_mini")}
+
 # T2 (12-03): the tier fills TWO ranks (3 and 4) with its new structures instead of eight (3 to 10): merge rule 'fill': [3, 2]. Source of the idea: the public
 # notebook dennis6886/casmi26-parent-spectrum-reranking (`vt_tail_restore` with cutoff 4: the final first four stay, then the list from before the tier; its
 # author's held-out figure: MRR@25 .4125 -> .4183 on 413 molecules, interval +.0037 to +.0080; no public reading). Here it is the tier's own rule line, so the
@@ -1469,6 +1495,7 @@ def build(name: str) -> dict:
         if sp.get("agr"):                           # the public analog channel + agreement after the tier's receipt, in the tier cell (agr_port.py)
             import agr_port as AG
             assert AG.local_pins_ok(Path(v["replay_input_root"])), "the agreement step needs the pinned analog files (local copy and replay root) and the chain's fingerprint networks"
+            assert not sp["agr"].get("lib") or AG.lib_pins_ok(Path(v["replay_input_root"])), "AGR v2 needs the prebuilt library (local copy and replay root)"
             vt["agr"] = sp["agr"]
             vt["licence_flag"] += "; analog channel files and ranker (origin " + AG.ORIGIN + "): no licence stated, the ranker's training data unverified"
     fwd = None

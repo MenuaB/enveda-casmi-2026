@@ -49,7 +49,7 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # budget_s: the channel's own time (the agreement takes seconds); a molecule it does not reach keeps its list. session_limit_s: the notebook's clock (NB_T0)
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
-OPTIONS = ("w", "budget_s", "scope")
+OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail")
 # scope 'all' (12-03 18:20 UTC, after reading the public cell again): the public notebook runs the channel for EVERY molecule, and its agreement cell acts wherever the
 # current list equals the tier's merge. That can include a list the merge left as it was inside the tier's stratum (a tier candidate below the margin can enter
 # once it has the bonus). The first form of this port ran the channel only where the tier had changed the list. Measured on the replay (job 417354): the 22 molecules
@@ -64,6 +64,105 @@ ALL_HEAD = '''if _ag_go:
 # channel's best structure that the list after the tier does not hold, alone ('C' for every other molecule). Its score is the share of public molecules whose
 # answer is that structure: what any use of the channel's first proposal could win. A failure is loud (a kept list would read as a score).
 PROBES = ("top1new",)
+
+# ---- v2 (12-04) ------------------------------------------------------------------------------------------------------------------------------------------------
+# The hidden runs of 12-04 (N2VEAWDFM2 59323694, N2VEAP 59324338) came back with exactly their bases' scores AND their bases' output size (551,426 bytes: the
+# size Kaggle records for a submission is the hidden run's file; reorder-only builds of one chain share it). So the step did not act in either run. Hidden-run
+# logs cannot be read; two things in the step can stop it there and not on the replay:
+#   (1) the public cell's own clock: `ANALOG_MAX_HOURS = 6.5`, a silent `return` when the session is older. In the public notebook the cell runs before the tier;
+#       here it runs after it, and our chain (with the Mirror) reaches that point about 6.3 to 6.6 hours in;
+#   (2) memory: the public cell builds its library from train.parquet through pandas, row group by row group with the full peak lists (replay jobs with the step
+#       peaked at 25 to 38 GB against 12 GB without it; a hidden run has about 29 GB).
+# v2 removes both: our session clock decides alone (session_limit_s), and the library is read prebuilt, in the pinned module's own prebuilt format
+# (`analog_core.library_from_npz`), from a pinned private dataset written by agr_lib.py with the module's own loader (array-for-array equal, checked there).
+# It also writes this process's memory into the receipt and cuts the fingerprint subprocess's time-out from one hour to fifteen minutes (as the public notebook
+# koushikrudra/lb-0-521-casmi-overlay-gli does). A build without the option keeps its text byte for byte.
+LIB_SLUG = "menoobedrosian/exp031-analog-lib"
+LIB_NAME = LIB_SLUG.split("/")[1]
+LIB_LOCAL = D31 / "agr/lib_dataset"
+LIB_FILES = {"analog_lib.npz": (221022272, "7a4116fe65fdfb2e219973e55d76c24590e6d5323cdfeb853644be18f8b510a6"),
+             "analog_lib_adducts.parquet": (3220, "f5ee66108a42c0269c2ab86145fddfb6b22232e59f52b98fb7c1751ccdc45b4c"),
+             "analog_lib_structs.parquet": (3791059, "90673ecd1fc19530134f26fa21b59bbc5ceb4491224bab056738ecac94faa4a3")}      # name: (bytes, sha256), from agr_lib.py's MANIFEST.json (job 418231)
+LIB_SPECTRA = 1222450     # the library's number of spectra (MANIFEST.json); the channel's receipt must show the same count
+EDITS_ANALOG_V2 = (
+    ("ANALOG_MAX_HOURS = 6.5\n", "ANALOG_MAX_HOURS = 99.0      # EXP031 v2: our session clock above decides (this cell runs later in our chain than in the public notebook)\n"),
+    ("    lib = ac.library_from_parquet(str(COMP / 'train.parquet'))\n",
+     "    lib = ac.library_from_npz(_AGR_LIB_PREFIX)      # EXP031 v2: the same library, prebuilt with this module's own loader (pinned private copy; see agr_lib.py)\n"),
+    ("                           capture_output=True, text=True, timeout=3600)\n", "                           capture_output=True, text=True, timeout=900)      # EXP031 v2: fifteen minutes, not an hour\n"),
+)
+V2_HEAD = '''def _ag_rss():      # EXP031 v2: this process's memory in GB (resident now, high-water mark)
+    try:
+        return [round(int(l.split()[1]) / 1048576.0, 2) for l in open('/proc/self/status') if l.startswith(('VmRSS:', 'VmHWM:'))]
+    except Exception:
+        return None
+if _ag_go:      # EXP031 v2: the prebuilt library, hash-checked
+    try:
+        _ag_ld = sorted({str(p.parent) for p in Path(INPUT).rglob('analog_lib.npz')})
+        assert len(_ag_ld) == 1, 'EXP031 AGR: the prebuilt library was found %%d times' %% len(_ag_ld)
+        for _ag_n, (_ag_size, _ag_sha) in sorted(%(lib_files)r.items()):
+            _ag_h = _ag_hl.sha256()
+            with open(Path(_ag_ld[0]) / _ag_n, 'rb') as _ag_fh:
+                while True:
+                    _ag_blk = _ag_fh.read(1 << 24)
+                    if not _ag_blk:
+                        break
+                    _ag_h.update(_ag_blk)
+            if _ag_h.hexdigest() != _ag_sha:
+                raise RuntimeError('EXP031 AGR: hash differs for ' + _ag_n)
+        _AGR_LIB_PREFIX = str(Path(_ag_ld[0]) / 'analog_lib')
+        import gc as _ag_gc
+        _ag_gc.collect()
+        EXP031_AGR['rss_gb_before'] = _ag_rss()
+    except Exception as _ag_e:
+        _ag_go = False
+        EXP031_AGR['status'] = 'not applied: the list is kept (' + repr(_ag_e)[:400] + ')'
+'''
+TEST_FAIL = '''_ag_go = False      # LOCAL TEST BUILD ONLY (never pushed): a forced failure of our checks, to show the loud form end to end on the replay
+EXP031_AGR['status'] = 'not applied: forced (local test build)'
+'''
+V2_TAIL = '''
+
+# ----- ours (v2): memory after the step -----
+EXP031_AGR['rss_gb_after'] = _ag_rss()
+json.dump(EXP031_AGR, open(Path(ROOT) / 'exp031_agr_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
+'''
+# The loud form (a diagnostic build, not a candidate for a pick): a step that did not act must not pass for a neutral one. The outcome is written into the lists,
+# where the score and the recorded output size show it:
+#   acted, some list changed        the lists as they are                                  (the real reading)
+#   acted, no list changed          three lists of four kept, 'C' in every fourth          (about 3/4 of the base score)
+#   our checks before it failed     every second list kept                                 (about 1/2)
+#   the agreement did not finish    every fourth list kept                                 (about 1/4)
+#   the channel did not finish      every list 'C'                                         (.000)
+# Nothing in it raises.
+LOUD_KEEP = {"unchanged": (4, False), "head": (2, True), "agreement": (4, True), "channel": (1, False)}      # (modulus, keep where index %% modulus == 0; else keep where != 0)
+LOUD_TAIL = '''
+
+# ----- ours: LOUD form (diagnostic build): the step's outcome is written into the lists (see agr_port.py) -----
+try:
+    _ag_au = globals().get('_ag_audit')
+    if str(EXP031_AGR.get('status')) == 'applied':
+        _ag_code = 'acted' if (EXP031_AGR.get('lists') or {}).get('changed', 0) > 0 else 'unchanged'
+    else:
+        _ag_code = 'head' if not _ag_go else ('channel' if not isinstance(_ag_au, dict) else 'agreement')
+    EXP031_AGR['loud'] = _ag_code
+    if _ag_code != 'acted':
+        _ag_mod, _ag_eq = %(loud_keep)r[_ag_code]
+        _ag_s = pd.read_csv(Path(ROOT) / 'submission.csv', dtype=str, keep_default_na=False)
+        _ag_s['smiles'] = [s if ((i %% _ag_mod == 0) == _ag_eq and _ag_mod > 1) else 'C' for i, s in enumerate(_ag_s.smiles)]
+        _ag_s.to_csv(Path(ROOT) / 'submission.csv.agr_tmp', index=False)
+        os.replace(Path(ROOT) / 'submission.csv.agr_tmp', Path(ROOT) / 'submission.csv')
+        EXP031_AGR['loud_kept'] = int((_ag_s.smiles != 'C').sum())
+except Exception as _ag_e:
+    EXP031_AGR['loud_error'] = repr(_ag_e)[:200]
+json.dump(EXP031_AGR, open(Path(ROOT) / 'exp031_agr_receipt.json', 'w'), indent=2, sort_keys=True, default=str)
+print('EXP031 AGR receipt', json.dumps(EXP031_AGR, default=str)[:2000], flush=True)
+'''
+# the probe in v2: a molecule the channel did not reach (budget, error) reads 'C' instead of stopping the probe; the receipt carries the memory
+EDITS_PROBE_TAIL_V2 = (
+    ("    assert ANALOG_MODE == 'dump' and not AGREE_ON and not _ag_audit.get('budget') and not _ag_audit.get('error'), 'EXP031 AGR probe: the channel did not reach every molecule'\n",
+     "    assert ANALOG_MODE == 'dump' and not AGREE_ON      # EXP031 v2: a molecule the channel did not reach (budget, error) reads 'C'\n"),
+    ("finally:\n    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)\n", "finally:\n    EXP031_AGR['rss_gb_after'] = _ag_rss()\n    EXP031_AGR['seconds'] = round(time.time() - _ag_t0, 1)\n"),
+)
 
 # Declared edits of the public analog cell (everything else verbatim, up to its ENGINE-SUPPORT section, which the source switches off and we leave out):
 EDITS_ANALOG = (
@@ -249,6 +348,15 @@ def cfg_of(opts=None) -> dict:
     if "scope" in opts:                                        # the key exists only in a build that asks for it (the plain form's record is unchanged)
         assert opts["scope"] in SCOPES, f"unknown AGR scope: {opts['scope']!r}"
         cfg["scope"] = opts["scope"]
+    if "v" in opts:                                            # v2: prebuilt library, our clock alone, memory in the receipt
+        assert opts["v"] == 2 and LIB_FILES, "AGR v2 needs the prebuilt library's pins (agr_lib.py)"
+        cfg["v"] = 2
+    if "loud" in opts:                                         # the loud form (diagnostic build)
+        assert opts["loud"] is True and cfg.get("v") == 2
+        cfg["loud"] = True
+    if "test_fail" in opts:                                    # a forced failure, for a local test build only
+        assert opts["test_fail"] == "head" and cfg.get("loud")
+        cfg["test_fail"] = "head"
     return cfg
 
 
@@ -267,7 +375,8 @@ def body_text(opts=None) -> str:
     assert all(src["files"].count("'%s': ('%s'," % (n, h)) == 1 for n, (_s, h) in FILES.items()) and src["files"].count("': ('") == len(FILES)
     analog = src["analog"]
     assert analog.count(SUPPORT_MARK) == 1 and "SUPPORT_ON = False" in analog[analog.index(SUPPORT_MARK):]
-    analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG + (EDITS_ANALOG_PROBE if probe else ()))
+    v2 = cfg.get("v") == 2
+    analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG + (EDITS_ANALOG_PROBE if probe else ()) + (EDITS_ANALOG_V2 if v2 else ()))
     agree = _edited(src["agree"].rstrip() + "\n", (EDITS_AGREE_PROBE + EDITS_AGREE[1:]) if probe else EDITS_AGREE, {"w": float(cfg["w"])})
     # what our call relies on is really in the pinned text
     assert "ANALOG_MODE = 'dump'" in analog and "ANALOG_DIRECT_TAU = 0.80" in analog and "AGREE_DIRECT_TAU = 0.80" in agree and "AGREE_TOWER = False" in agree
@@ -278,11 +387,44 @@ def body_text(opts=None) -> str:
     # one process call: the chain's fingerprint networks on the test spectra (analog_fpnet.py of the pinned files)
     assert analog.count("subprocess.") == 1 and "subprocess.run([sys.executable, os.path.join(dst, 'analog_fpnet.py')" in analog and "Popen" not in analog and "subprocess" not in agree
     fmt = {"i_files": CELLS["files"][0], "i_analog": CELLS["analog"][0], "i_agree": CELLS["agree"][0], "source": SOURCE, "origin": ORIGIN, "nb": SRC_SHA,
-           "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())}}
+           "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())},
+           "lib_files": {k: tuple(v) for k, v in sorted(LIB_FILES.items())}, "loud_keep": LOUD_KEEP}
     if probe:
-        assert "scope" not in cfg, "the probe form has its own scope (every molecule)"
-        return HEAD % fmt + PROBE_HEAD + analog + MID % fmt + agree + PROBE_TAIL
-    return HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + analog + MID % fmt + agree + TAIL
+        assert "scope" not in cfg and "loud" not in cfg, "the probe form has its own scope (every molecule) and its own outcome"
+        return HEAD % fmt + PROBE_HEAD + (V2_HEAD % fmt if v2 else "") + analog + MID % fmt + agree + (_edited(PROBE_TAIL, EDITS_PROBE_TAIL_V2) if v2 else PROBE_TAIL)
+    return (HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + (V2_HEAD % fmt if v2 else "") + (TEST_FAIL if cfg.get("test_fail") else "") + analog + MID % fmt + agree + TAIL
+            + (V2_TAIL if v2 else "") + (LOUD_TAIL % fmt if cfg.get("loud") else ""))
+
+
+def lib_pins_ok(root: Path) -> bool:
+    """v2: the local copy of the prebuilt library is the pinned three files, and the replay root holds them once."""
+    if not LIB_FILES:
+        return False
+    for n, (size, sha) in LIB_FILES.items():
+        p = LIB_LOCAL / n
+        if not p.is_file() or p.stat().st_size != size:
+            return False
+    hits = sorted(Path(root).rglob("analog_lib.npz"))
+    if len(hits) != 1:
+        return False
+    for n, (size, sha) in LIB_FILES.items():
+        p = hits[0].parent / n
+        if not p.is_file() or p.stat().st_size != size:
+            return False
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for blk in iter(lambda: f.read(1 << 24), b""):
+                h.update(blk)
+        if h.hexdigest() != sha:
+            return False
+    return True
+
+
+def record_extra(opts=None) -> dict:
+    """What a v2 build adds to the package record."""
+    if cfg_of(opts).get("v") != 2:
+        return {}
+    return {"lib": {"dataset": LIB_SLUG, "files": {k: list(v) for k, v in sorted(LIB_FILES.items())}}}
 
 
 def local_pins_ok(root: Path) -> bool:

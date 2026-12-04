@@ -292,7 +292,10 @@ def spec(own=None) -> dict:
             assert cell == 2 and not edit3, "the agreement step follows the .512 cell with its own merge rule"
             sp["datasets"] = sp["datasets"] + [AG.SLUG]
             sp["agr"] = {"cfg": AG.cfg_of(own["agr"]), "source": AG.SOURCE, "origin": AG.ORIGIN, "source_notebook_sha256": AG.SRC_SHA, "cells": {k: list(v) for k, v in AG.CELLS.items()},
-                         "dataset": AG.SLUG, "files": {k: list(v) for k, v in AG.FILES.items()}, **({"probe": AG.probe_of(own["agr"])} if AG.probe_of(own["agr"]) else {})}
+                         "dataset": AG.SLUG, "files": {k: list(v) for k, v in AG.FILES.items()}, **({"probe": AG.probe_of(own["agr"])} if AG.probe_of(own["agr"]) else {}),
+                         **AG.record_extra(own["agr"])}
+            if sp["agr"].get("lib"):                # v2: the channel's library, prebuilt (a pinned private dataset)
+                sp["datasets"] = sp["datasets"] + [AG.LIB_SLUG]
             assert not (sp["agr"].get("probe") and sp.get("site")), "a probe of the analog channel carries no other added step"
         return sp
     assert "agr" not in own, "the public agreement step is for the FRANK track (a public cell-2 build)"
