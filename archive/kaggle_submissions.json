@@ -1,5 +1,85 @@
 [
  {
+  "ref": "59324338",
+  "date": "2026-12-04 00:22:58.897000",
+  "description": "EXP031 N2VEAP: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code fe1ae5c",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.515",
+  "private_score": ""
+ },
+ {
+  "ref": "59324100",
+  "date": "2026-12-04 00:16:13.637000",
+  "description": "EXP031 N2WQP1S: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, third re-rank s; code fe1ae5c",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.000",
+  "private_score": ""
+ },
+ {
+  "ref": "59324089",
+  "date": "2026-12-04 00:15:51.473000",
+  "description": "EXP031 N2VET2DFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code fe1ae5c",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.514",
+  "private_score": ""
+ },
+ {
+  "ref": "59323720",
+  "date": "2026-12-04 00:08:23.620000",
+  "description": "EXP031 N2WQEC8DFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, third re-rank s; code fe1ae5c",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.508",
+  "private_score": ""
+ },
+ {
+  "ref": "59323694",
+  "date": "2026-12-04 00:07:58.643000",
+  "description": "EXP031 N2VEAWDFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code fe1ae5c",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.518",
+  "private_score": ""
+ },
+ {
+  "ref": "59277266",
+  "date": "2026-12-03 00:21:56.627000",
+  "description": "EXP031 N2VEFR2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.062",
+  "private_score": ""
+ },
+ {
+  "ref": "59276988",
+  "date": "2026-12-03 00:15:06.547000",
+  "description": "EXP031 N2WQPD: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the virtual natural-product tier on OUR build of the libra; code 0587d0e",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.000",
+  "private_score": ""
+ },
+ {
+  "ref": "59276966",
+  "date": "2026-12-03 00:14:49.920000",
+  "description": "EXP031 N2VEFAM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.493",
+  "private_score": ""
+ },
+ {
+  "ref": "59276688",
+  "date": "2026-12-03 00:08:34.063000",
+  "description": "EXP031 N2VEFXM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.516",
+  "private_score": ""
+ },
+ {
+  "ref": "59276670",
+  "date": "2026-12-03 00:08:15.700000",
+  "description": "EXP031 N2VEDFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e",
+  "status": "SubmissionStatus.COMPLETE",
+  "public_score": "0.518",
+  "private_score": ""
+ },
+ {
   "ref": "59229196",
   "date": "2026-12-02 00:23:21.350000",
   "description": "EXP031 N2WQESFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, parent-spectrum; code d3e74ef",

@@ -15,9 +15,9 @@ The Claude Code sessions that ran this project, oldest first, exported to Markdo
 | 2026-10-21 19:58 | 2026-10-26 10:35 | 53d8b2d7 | EXP023 class-3 candidate generation | 133 | [2026-10-21_53d8b2d7.md](2026-10-21_53d8b2d7.md) |
 | 2026-10-26 12:33 | 2026-10-29 11:30 | 07840620 | EXP024 frontier refresh and Mirror adduct coverage | 4 | [2026-10-26_07840620.md](2026-10-26_07840620.md) |
 | 2026-10-29 11:44 | 2026-10-30 10:49 | 83962f8a | EXP025 sync and retrieval fixes | 3 | [2026-10-29_83962f8a.md](2026-10-29_83962f8a.md) |
-| 2026-10-30 11:39 | 2026-12-02 13:46 | 13106f2d | Kaggle CASMI 2026 competition planning | 183 | [2026-10-30_13106f2d.md](2026-10-30_13106f2d.md) |
+| 2026-10-30 11:39 | 2026-12-04 09:20 | 13106f2d | Kaggle CASMI 2026 competition planning | 218 | [2026-10-30_13106f2d.md](2026-10-30_13106f2d.md) |
 | 2026-10-30 14:32 | 2026-11-01 17:28 | 46b8ec5d | Exp026 handoff execution | 10 | [2026-10-30_46b8ec5d.md](2026-10-30_46b8ec5d.md) |
 | 2026-11-01 20:30 | 2026-11-03 11:16 | 58e6b26b | EXP027 credited half-matcher plan | 74 | [2026-11-01_58e6b26b.md](2026-11-01_58e6b26b.md) |
 | 2026-11-02 15:24 | 2026-11-13 08:18 | 735dfc0c | EXP028 de novo generator execution | 83 | [2026-11-02_735dfc0c.md](2026-11-02_735dfc0c.md) |
 | 2026-11-16 07:21 | 2026-11-17 07:47 | db70c9ff | Experiment 30 execution | 3 | [2026-11-16_db70c9ff.md](2026-11-16_db70c9ff.md) |
-| 2026-12-02 13:41 | 2026-12-02 13:47 | a1349e81 | Public GitHub work visibility | 2 | [2026-12-02_a1349e81.md](2026-12-02_a1349e81.md) |
+| 2026-12-02 13:41 | 2026-12-04 09:21 | a1349e81 | Public GitHub work visibility | 4 | [2026-12-02_a1349e81.md](2026-12-02_a1349e81.md) |

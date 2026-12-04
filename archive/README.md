@@ -1,6 +1,6 @@
 # Project archive — CASMI 2026 (Kaggle `enveda-CASMI26-molecule-id-mass-spectra`)
 
-Snapshot taken 2026-12-02. The task is to rank candidate molecules for each MS/MS spectrum (metric: public-leaderboard score, MRR-style). This folder collects the record that is not in the code:
+Snapshot taken 2026-12-02, refreshed 2026-12-04. The task is to rank candidate molecules for each MS/MS spectrum (metric: public-leaderboard score, MRR-style). This folder collects the record that is not in the code:
 
 | Where | What |
 |---|---|
@@ -32,6 +32,7 @@ Each experiment lives on its own branch `exp/NNN-…`. This branch is EXP031's t
 | 11-29 | EXP031 | .513 | N2VM2: + virtual-tier cell |
 | 12-01 | EXP031 | .515 | N2VEM2: + the public .512 chain's tier cell (parent-spectrum evidence) |
 | 12-02 | EXP031 | .517 | N2VEFM2: + forward ICEBERG/GLACIER re-rank. Best own-library build N2WQEC8FM2 .515 |
+| 12-03 | EXP031 | .518 | N2VEDFM2: + public documentation re-rank (doc_port.py); N2VEAWDFM2 repeats .518 on 12-04 |
 
 ## What worked
 

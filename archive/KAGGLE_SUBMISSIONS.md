@@ -1,6 +1,6 @@
 # Kaggle submissions — full record
 
-Every submission made to the Kaggle competition `enveda-CASMI26-molecule-id-mass-spectra`, pulled from the Kaggle API on 2026-12-02. 171 submissions, 163 with a public score. Private scores are hidden until the competition ends.
+Every submission made to the Kaggle competition `enveda-CASMI26-molecule-id-mass-spectra`, pulled from the Kaggle API on 2026-12-04. 181 submissions, 173 with a public score. Private scores are hidden until the competition ends.
 
 ★ marks a submission that set a new best public score at the time it scored. Descriptions are the messages written at submit time; each names the experiment and usually the commit.
 
@@ -32,7 +32,7 @@ Every submission made to the Kaggle competition `enveda-CASMI26-molecule-id-mass
 | EXP028 | 1 | 0.000 | 0.000 |
 | EXP029 | 3 | 0.487 | 0.465 |
 | EXP030 | 3 | 0.492 | 0.099 |
-| EXP031 | 80 | 0.517 | 0.000 |
+| EXP031 | 90 | 0.518 | 0.000 |
 
 ## All submissions (oldest first)
 
@@ -209,3 +209,13 @@ Every submission made to the Kaggle competition `enveda-CASMI26-molecule-id-mass
 | 2026-12-02 00:14 | EXP031 | 0.517 | EXP031 N2VEF1LM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code d3e74ef |
 | 2026-12-02 00:14 | EXP031 | 0.508 | EXP031 N2WQES5M2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, parent-spectrum; code d3e74ef |
 | 2026-12-02 00:23 | EXP031 | 0.510 | EXP031 N2WQESFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, parent-spectrum; code d3e74ef |
+| 2026-12-03 00:08 | EXP031 | 0.518 ★ | EXP031 N2VEDFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e |
+| 2026-12-03 00:08 | EXP031 | 0.516 | EXP031 N2VEFXM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e |
+| 2026-12-03 00:14 | EXP031 | 0.493 | EXP031 N2VEFAM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e |
+| 2026-12-03 00:15 | EXP031 | 0.000 | EXP031 N2WQPD: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the virtual natural-product tier on OUR build of the libra; code 0587d0e |
+| 2026-12-03 00:21 | EXP031 | 0.062 | EXP031 N2VEFR2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code 0587d0e |
+| 2026-12-04 00:07 | EXP031 | 0.518 | EXP031 N2VEAWDFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code fe1ae5c |
+| 2026-12-04 00:08 | EXP031 | 0.508 | EXP031 N2WQEC8DFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, third re-rank s; code fe1ae5c |
+| 2026-12-04 00:15 | EXP031 | 0.514 | EXP031 N2VET2DFM2: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code fe1ae5c |
+| 2026-12-04 00:16 | EXP031 | 0.000 | EXP031 N2WQP1S: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's tier cell (kmax 1, third re-rank s; code fe1ae5c |
+| 2026-12-04 00:22 | EXP031 | 0.515 | EXP031 N2VEAP: N1b + N2X (N2 without the NIST-named library rows) with the Mirror at weight 2.0 (N2M2, .509) and the public .512 chain's last cell, verbatim: the virtual n; code fe1ae5c |
