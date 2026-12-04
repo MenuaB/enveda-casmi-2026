@@ -12,7 +12,7 @@ Per molecule: the direct-match score; the 32 best parents (the public order); fo
 the same with the scans chosen among supported adducts first; the masked structure's place after the public ranker (no fingerprint features) with 8 and with
 32 parents.
 
-    agr_parent_ceiling.py --module-dir DIR(pinned files) --lib-prefix DIR/analog_lib --train FILE --out FILE.json [--limit N] [--work DIR]
+    agr_parent_ceiling.py --module-dir DIR(pinned files) --lib-prefix DIR/analog_lib --train FILE --out FILE.json [--limit N] [--work DIR] [--pylib DIR]
 
 The pinned module is public code: imported from a private copy, as the notebook does it. CPU, one process.
 """
@@ -43,7 +43,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--work", default=None)
+    ap.add_argument("--pylib", default=None, help="a folder with lightgbm (the harness interpreter has none; -I ignores PYTHONPATH)")
     a = ap.parse_args()
+    if a.pylib:
+        sys.path.append(a.pylib)
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     work = Path(a.work or (out.parent / "_ceiling_work")); work.mkdir(parents=True, exist_ok=True)
     src = work / "analog_src"
