@@ -1,12 +1,12 @@
 {
  "stage": "push",
  "all_ok": false,
- "created_utc": "2026-12-05T19:58:44+00:00",
- "created_epoch": 1796500724.6213224,
+ "created_utc": "2026-12-05T21:04:02+00:00",
+ "created_epoch": 1796504642.6209593,
  "package": "n2vea2k32dfm2",
  "notebook_sha256": "6d84816bd9b035927d77c1c1398eabbf4337b6312769bc7144f7e072e7395a55",
  "code_commit": "850123e",
- "head": "2ef3146",
+ "head": "37a9313",
  "slug": "menoobedrosian/exp031-n2vea2k32dfm2",
  "version": null,
  "checks": [
@@ -94,25 +94,42 @@
   },
   {
    "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed lists, (N2) every added stage applied",
-   "ok": false,
+   "ok": true,
    "detail": {
     "same_script": true,
     "rc": 0,
-    "receipt": "degraded: network stage not applied: failed closed: original bytes kept",
+    "receipt": "ok",
     "network": {
      "arm": "D",
+     "base_top1_changed": 0,
      "cap_s": 1800.0,
      "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
-     "elapsed_s": 1931.4068162841722,
-     "exception": "TimeoutError('NNET time budget exhausted')",
+     "changed_lists": 21,
+     "edges": 0,
+     "elapsed_s": 251.2078726068139,
+     "exception": "",
      "lambda_value": 0.35,
+     "library": {
+      "library_entries": {
+       "[M+H]+": 243924,
+       "[M-H]-": 98447
+      },
+      "raw_edges": 478
+     },
+     "library_edges": 91,
      "lock1": true,
+     "lock_moved_to_rank2": 4,
+     "molecules": 48,
      "source": "kozykappa/casmi26-lb-0-505",
      "stage": "n035net D-L1",
-     "status": "not applied: failed closed: original bytes kept",
-     "submission_after_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
-     "submission_before_sha256": null,
+     "status": "ran",
+     "submission_after_sha256": "d62a00acd19984c768283e2aadf96975e8e38f84cb80e68710d10a7e9610f3ae",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "top1_changed": 0,
      "version": "L1-1.1.0",
+     "with_library_neighbours": 21,
+     "with_neighbours": 0,
+     "with_spectra": 32,
      "n2_stages": {
       "aprior": "applied",
       "e180x": "applied",
@@ -125,8 +142,8 @@
       "status": "applied",
       "molecules": 48,
       "lists_changed": 26,
-      "rank1_changed": 2,
-      "seconds": 320.0,
+      "rank1_changed": 1,
+      "seconds": 391.0,
       "parent_spectra": {
        "failed": false,
        "nonzero": 22,
@@ -142,7 +159,7 @@
         "logits": 48,
         "no_cands": 27,
         "rows": 17,
-        "seconds": 66.6
+        "seconds": 58.7
        },
        "with_candidates": 17,
        "probe_kept": null,
@@ -156,15 +173,15 @@
         "rank1": 0,
         "rank2": 0
        },
-       "seconds": 67.7,
+       "seconds": 59.8,
        "rss_gb": [
         [
-         6.38,
-         1.65
+         7.01,
+         2.23
         ],
         [
-         6.38,
-         1.66
+         7.01,
+         2.22
         ]
        ],
        "loud": null
@@ -175,29 +192,29 @@
       "lists": {
        "changed": 28,
        "rank1": 0,
-       "rank2": 7,
-       "rank3": 15,
+       "rank2": 8,
+       "rank3": 14,
        "reranked": 28
       },
       "ice": {
        "budget_s": 2400.0,
-       "candidates": 695,
+       "candidates": 696,
        "molecules": 29,
        "predicted": 0,
-       "reused": 378,
+       "reused": 377,
        "runner": "skipped: no GPU (replay)",
-       "to_predict": 317
+       "to_predict": 319
       },
       "gl": {
        "budget_s": 2400.0,
-       "candidates": 670,
+       "candidates": 671,
        "molecules": 28,
        "predicted": 0,
-       "reused": 362,
+       "reused": 361,
        "runner": "skipped: no GPU (replay)",
-       "to_predict": 308
+       "to_predict": 310
       },
-      "seconds": 5.9
+      "seconds": 6.7
      },
      "doc": {
       "status": "applied",
@@ -205,15 +222,15 @@
        "changed": 48,
        "rank1": 5,
        "rank2": 12,
-       "rank3": 13
+       "rank3": 12
       },
-      "matched": 523,
+      "matched": 511,
       "structures": 1196,
-      "seconds": 94.4
+      "seconds": 117.6
      }
     },
     "overlay": {
-     "elapsed_s": 23.2,
+     "elapsed_s": 23.1,
      "hits": 10,
      "mass_rejected": 0,
      "molecules": 48,
