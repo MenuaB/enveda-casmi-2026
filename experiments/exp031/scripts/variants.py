@@ -1347,6 +1347,13 @@ for _n, _o, _t in (("n2vea2k32dfm2", {"scope": "all", "v": 2, "parents": 32, "bu
     VARIANTS[_n] = {**VARIANTS["n2vedfm2"], "note": VARIANTS["n2vedfm2"]["note"] + _AGR_NOTE + _t, "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
                     "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# GLACIER input switch (12-05; fwd_port option gl_na; FRANK only): in the forward re-rank GLACIER also gets the [M+Na]+ spectra, as the public exp355 cell does (the
+# switch 'AS355' that separates the public .520 and .521 notebooks). The main stage's GLACIER scores are [M+H]+-only, so GLACIER scores every candidate again.
+#   n2vea2dfnm2   FRANK: N2VEA2DFM2 with the switch
+if "n2vea2dfm2" in VARIANTS:
+    VARIANTS["n2vea2dfnm2"] = {**VARIANTS["n2vea2dfm2"], "note": VARIANTS["n2vea2dfm2"]["note"] + "; in the forward re-rank GLACIER also gets the [M+Na]+ spectra and scores every candidate again "
+                               "(the public exp355 cell's input)", "fwd": {**VARIANTS["n2vea2dfm2"]["fwd"], "gl_na": True}, "replay_input_root": str(D31 / "inputs/vtown_n2vea2dfnm2_mini")}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds

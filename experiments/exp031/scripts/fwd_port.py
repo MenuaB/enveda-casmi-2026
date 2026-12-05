@@ -46,7 +46,7 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep", "mirror_all", "probe")      # session_s can only be lowered (a build with a later step leaves it time)
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep", "mirror_all", "probe", "gl_na")      # session_s can only be lowered (a build with a later step leaves it time)
 # The Mirror as a third model (our own addition, 12-02; option mirror_lam): the two public models are blind to a molecule without a real positive [M+H]+ spectrum
 # (GLACIER) or without [M+H]+ / [M+Na]+ (ICEBERG), so the public rule leaves such a molecule as it is. With the option, those molecules' first ranks are scored
 # on their native spectra by the Mirror (our EXP016 spectrum model, the private dataset exp020-mirror-v2 the Mirror builds mount and verify), with the main
@@ -426,6 +426,11 @@ def source_cell() -> str:
     return text
 
 
+GL_NA_OLD = "    _fw_gl_sc, EXP031_FWD['gl'] = _fw_scores(_fw_run_gl, _fw_gl_items, _fw_cached(ROOT / 'gl_work' / 'gl_out.json'),\n"
+GL_NA_NEW = ("    _fw_gl_sc, EXP031_FWD['gl'] = _fw_scores(_fw_run_gl, _fw_gl_items, ({} if _fw_gpu else _fw_cached(ROOT / 'gl_work' / 'gl_out.json')),"
+             "      # option gl_na: [M+H]+ and [M+Na]+ spectra, every candidate scored again\n")
+
+
 def cfg_of(opts=None) -> dict:
     """The cell's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
@@ -434,6 +439,10 @@ def cfg_of(opts=None) -> dict:
                                                            # and the package record stores the options sorted (the gate builds the cell again from the record)
     deep = opts.pop("deep", None)
     cfg = {**CFG_BASE, **opts}
+    if "gl_na" in opts:           # GLACIER also gets the [M+Na]+ spectra: the public exp355 cell's own input (the switch 'AS355' of the public .521 notebook). The main
+        # stage's GLACIER scores were made from [M+H]+ alone, so with the option GLACIER scores every candidate again (no reuse for this model on the GPU)
+        assert opts["gl_na"] is True and deep is None and "probe" not in opts and "mirror_lam" not in opts
+        cfg["gl_adducts"] = ["[M+H]+", "[M+Na]+"]
     if "mirror_lam" in opts:      # the Mirror form of the cell; without the option the configuration and the cell are the two-model ones, unchanged
         assert isinstance(opts["mirror_lam"], float) and 0.0 < opts["mirror_lam"] <= 4.0
         cfg.update(MIRROR_CFG)
@@ -458,8 +467,12 @@ def body_text(opts=None) -> str:
     src = source_cell()
     # the rule we follow is really in the pinned cell: the weights, the 25 ranks, the 1 / rank base
     assert "[0.5, 0.5], top_n=25, min_covered=2)" in src and "_base_scores = [1.0 / (i + 1) for i in range(len(_top25))]" in src
-    return cell_template("mirror_lam" in cfg, "deep" in cfg, bool(cfg.get("mirror_all")), "probe" in cfg, bool((cfg.get("probe") or {}).get("cond"))) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
+    text = cell_template("mirror_lam" in cfg, "deep" in cfg, bool(cfg.get("mirror_all")), "probe" in cfg, bool((cfg.get("probe") or {}).get("cond"))) % {"top_n": cfg["top_n"], "lam_ice": repr(cfg["lams"][0]), "lam_gl": repr(cfg["lams"][1]), "source": SOURCE, "nb": SRC_SHA,
                                                  "cell": CELL_SHA, "cfg": cfg, "pins": PINS, "lam_mir": repr(cfg.get("mirror_lam"))}
+    if cfg.get("gl_na"):          # no reuse of the main stage's [M+H]+-only GLACIER scores where a runner can start; on the CPU replay they stand in (packaging check only)
+        assert text.count(GL_NA_OLD) == 1
+        text = text.replace(GL_NA_OLD, GL_NA_NEW)
+    return text
 
 
 def cell_text(wrap, opts=None) -> str:
