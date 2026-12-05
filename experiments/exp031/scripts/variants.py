@@ -1331,6 +1331,22 @@ if "n2vem2" in VARIANTS:
                            "our session clock alone) run for every molecule, and the list cut to the channel's best structure that it does not hold, alone",
                            "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2p_mini")}
 
+# Variants on the step that acts (12-05, after N2VEA2LDFM2 .522; FRANK only). The plain form is the candidate for a pick; each other build changes one thing.
+#   n2vea2dfm2      (defined above) the plain form: N2VEA2LDFM2 without the loud tail
+#   n2vea2k32dfm2   the channel keeps 32 parents per molecule instead of 8 (our measurement: parents 9 to 32 reach 4.4 % more masked natural products); budget 2,400 s
+#   n2vea2rdfm2     the public agreement cell's tower switch on (as in kozykappa's .522 notebook)
+#   n2vea2rk32dfm2  both
+#   n2vea2w1dfm2    the agreement's bonus weight 1.0 instead of the public 0.5 (a dose reading of the step that gained)
+for _n, _o, _t in (("n2vea2k32dfm2", {"scope": "all", "v": 2, "parents": 32, "budget_s": 2400.0}, "; the channel keeps 32 parents per molecule instead of 8"),
+                   ("n2vea2rdfm2", {"scope": "all", "v": 2, "tower": True}, "; the agreement's bonus also goes to the pipeline's own answers the channel proposes (the public cell's tower switch)"),
+                   ("n2vea2rk32dfm2", {"scope": "all", "v": 2, "tower": True, "parents": 32, "budget_s": 2400.0}, "; 32 parents per molecule and the public cell's tower switch"),
+                   ("n2vea2w1dfm2", {"scope": "all", "v": 2, "w": 1.0}, "; the agreement's bonus weight 1.0 instead of the public 0.5")):
+    if "n2vedfm2" not in VARIANTS:
+        continue
+    _own = {**VARIANTS["n2vedfm2"]["vtier"], "agr": dict(_o)}
+    VARIANTS[_n] = {**VARIANTS["n2vedfm2"], "note": VARIANTS["n2vedfm2"]["note"] + _AGR_NOTE + _t, "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds

@@ -179,3 +179,22 @@ def test_the_loud_form_survives_a_missing_list(tmp_path, monkeypatch):
     g = {"pd": pd, "Path": Path, "os": os, "json": json, "ROOT": str(tmp_path), "_ag_go": False, "EXP031_AGR": {"status": "not applied"}}
     exec(compile(AG.LOUD_TAIL % {"loud_keep": AG.LOUD_KEEP}, "loud", "exec"), g)      # no submission.csv: recorded, not raised
     assert "loud_error" in json.loads((tmp_path / "exp031_agr_receipt.json").read_text())
+
+
+def test_parents_and_tower_are_one_line_each(monkeypatch):
+    _with_lib(monkeypatch)
+    base = AG.body_text({"scope": "all", "v": 2})
+    wide = AG.body_text({"scope": "all", "v": 2, "parents": 32})
+    tower = AG.body_text({"scope": "all", "v": 2, "tower": True})
+    assert "ac.TOP_NEIGHBOURS" not in base and wide.count("ac.TOP_NEIGHBOURS = 32 ") == 1 and "AGREE_TOWER = False" in base and "AGREE_TOWER = False" in wide
+    assert tower.count("AGREE_TOWER = True ") == 1 and "AGREE_TOWER = False" not in tower and tower.count("and AGREE_TOWER and not AGREE_VARIANTS") == 1 and "and not AGREE_TOWER" not in tower
+    strip = lambda s, c: s.replace("EXP031_AGR = {'status': 'not run', 'cfg': %r," % (AG.cfg_of(c),), "CFG")
+    b = strip(base, {"scope": "all", "v": 2})
+    w = strip(wide, {"scope": "all", "v": 2, "parents": 32})
+    assert len(w) - len(b) == len("    ac.TOP_NEIGHBOURS = 32      # EXP031: parents kept per molecule (the public value is 8)\n")
+    for text in (wide, tower):
+        compile(text, "agr_var", "exec")
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"scope": "all", "v": 2, "parents": 16})
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"tower": True})

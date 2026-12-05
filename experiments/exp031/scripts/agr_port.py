@@ -49,7 +49,7 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # budget_s: the channel's own time (the agreement takes seconds); a molecule it does not reach keeps its list. session_limit_s: the notebook's clock (NB_T0)
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
-OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2")
+OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2", "parents", "tower")
 # scope 'all' (12-03 18:20 UTC, after reading the public cell again): the public notebook runs the channel for EVERY molecule, and its agreement cell acts wherever the
 # current list equals the tier's merge. That can include a list the merge left as it was inside the tier's stratum (a tier candidate below the margin can enter
 # once it has the bonus). The first form of this port ran the channel only where the tier had changed the list. Measured on the replay (job 417354): the 22 molecules
@@ -348,6 +348,25 @@ print('EXP031 AGR receipt', json.dumps(EXP031_AGR, default=str)[:2000], flush=Tr
 '''
 
 
+# ---- variants of the step that acts (12-05, after N2VEA2LDFM2 .522) ---------------------------------------------------------------------------------------
+# parents: the channel keeps the 8 best parent structures of a molecule (`analog_core.TOP_NEIGHBOURS`). Measured on 250 host-instrument natural products with the
+#   structure masked (agr_parent_ceiling.py): parents 9 to 32 generate the structure for 11 more (4.4 %), and the public ranker then puts it first for 111
+#   against 97. With the option the cut is 32 (three times the candidates per molecule, so the budget is the caller's to raise).
+# tower: the public agreement cell's own switch `AGREE_TOWER` (off in the .517 / .520 / .521 notebooks, on in kozykappa's .522): the bonus also goes to the
+#   pipeline's own answers the channel proposes, which makes them harder for a tier candidate to displace.
+EDITS_ANALOG_PARENTS = (
+    ("    import analog_core as ac\n    import lightgbm as lgb\n",
+     "    import analog_core as ac\n    import lightgbm as lgb\n    ac.TOP_NEIGHBOURS = %(parents)d      # EXP031: parents kept per molecule (the public value is 8)\n"),
+)
+EDITS_AGREE_TOWER = (
+    ("AGREE_TOWER = False             # also give the bonus to the pipeline's own answers (tower) the analog channel proposes\n",
+     "AGREE_TOWER = True              # EXP031 option tower (the public cell's own switch): also give the bonus to the pipeline's own answers (tower) the analog channel proposes\n"),
+)
+EDITS_TAIL_TOWER = (
+    ("        assert ANALOG_MODE == 'dump' and ANALOG_DIRECT_TAU == AGREE_DIRECT_TAU and not AGREE_TOWER and not AGREE_VARIANTS\n",
+     "        assert ANALOG_MODE == 'dump' and ANALOG_DIRECT_TAU == AGREE_DIRECT_TAU and AGREE_TOWER and not AGREE_VARIANTS\n"),
+)
+
 # ---- AN2 (12-04): the public analog rank-2 insert --------------------------------------------------------------------------------------------------------------
 # Cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli ("N34-A"; the .520 notebook + this cell reads .521): the channel's best structure goes to rank 2 for the
 # molecules without a direct library match whose ranker score is at least -.5, the upper half of those by score; rank 1 is never replaced; at most one structure
@@ -512,6 +531,12 @@ def cfg_of(opts=None) -> dict:
     if "an2" in opts:                                          # the channel also writes its first candidates' structures, for the rank-2 insert (doc_port option an2)
         assert opts["an2"] is True and cfg.get("v") == 2 and cfg.get("scope") == "all" and "loud" not in cfg
         cfg["an2"] = True
+    if "parents" in opts:                                      # the channel's parent cut
+        assert opts["parents"] == 32 and cfg.get("v") == 2
+        cfg["parents"] = 32
+    if "tower" in opts:                                        # the public agreement cell's tower switch
+        assert opts["tower"] is True and cfg.get("v") == 2
+        cfg["tower"] = True
     if "test_fail" in opts:                                    # a forced failure, for a local test build only
         assert opts["test_fail"] == "head" and cfg.get("loud")
         cfg["test_fail"] = "head"
@@ -535,9 +560,12 @@ def body_text(opts=None) -> str:
     assert analog.count(SUPPORT_MARK) == 1 and "SUPPORT_ON = False" in analog[analog.index(SUPPORT_MARK):]
     v2 = cfg.get("v") == 2
     analog = _edited(analog[:analog.index(SUPPORT_MARK)].rstrip() + "\n", EDITS_ANALOG + (EDITS_ANALOG_PROBE if probe else ()) + (EDITS_ANALOG_V2 if v2 else ()) + (EDITS_ANALOG_AN2 if cfg.get("an2") else ()))
-    agree = _edited(src["agree"].rstrip() + "\n", (EDITS_AGREE_PROBE + EDITS_AGREE[1:]) if probe else EDITS_AGREE, {"w": float(cfg["w"])})
+    if cfg.get("parents"):
+        analog = _edited(analog, EDITS_ANALOG_PARENTS, {"parents": int(cfg["parents"])})
+    assert "AGREE_TOWER = False" in src["agree"]
+    agree = _edited(src["agree"].rstrip() + "\n", ((EDITS_AGREE_PROBE + EDITS_AGREE[1:]) if probe else EDITS_AGREE) + (EDITS_AGREE_TOWER if cfg.get("tower") else ()), {"w": float(cfg["w"])})
     # what our call relies on is really in the pinned text
-    assert "ANALOG_MODE = 'dump'" in analog and "ANALOG_DIRECT_TAU = 0.80" in analog and "AGREE_DIRECT_TAU = 0.80" in agree and "AGREE_TOWER = False" in agree
+    assert "ANALOG_MODE = 'dump'" in analog and "ANALOG_DIRECT_TAU = 0.80" in analog and "AGREE_DIRECT_TAU = 0.80" in agree and ("AGREE_TOWER = True " if cfg.get("tower") else "AGREE_TOWER = False") in agree
     assert "json.dump(dumped, open(os.path.join(work, 'analog_cands.json'), 'w', encoding='utf-8'))" in analog and "AGREE_VARIANTS = ()" in agree
     assert "sub.to_csv(os.path.join(work, 'submission_before_agree.csv'), index=False)" in agree and "if ';'.join(vt_core.merge(L, d, VT_RULE)) != cur:" in agree
     for bad in ("socket", "urllib", "requests", "os.system", "eval(", "__import__", "pickle"):
@@ -548,9 +576,10 @@ def body_text(opts=None) -> str:
            "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())},
            "lib_files": {k: tuple(v) for k, v in sorted(LIB_FILES.items())}, "loud_keep": LOUD_KEEP}
     if probe:
-        assert "scope" not in cfg and "loud" not in cfg and "an2" not in cfg, "the probe form has its own scope (every molecule) and its own outcome"
+        assert "scope" not in cfg and "loud" not in cfg and "an2" not in cfg and "tower" not in cfg, "the probe form has its own scope (every molecule) and its own outcome"
         return HEAD % fmt + PROBE_HEAD + (V2_HEAD % fmt if v2 else "") + analog + MID % fmt + agree + (_edited(PROBE_TAIL, EDITS_PROBE_TAIL_V2) if v2 else PROBE_TAIL)
-    return (HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + (V2_HEAD % fmt if v2 else "") + (TEST_FAIL if cfg.get("test_fail") else "") + analog + MID % fmt + agree + TAIL
+    return (HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + (V2_HEAD % fmt if v2 else "") + (TEST_FAIL if cfg.get("test_fail") else "") + analog + MID % fmt + agree
+            + (_edited(TAIL, EDITS_TAIL_TOWER) if cfg.get("tower") else TAIL)
             + (V2_TAIL if v2 else "") + (LOUD_TAIL % fmt if cfg.get("loud") else ""))
 
 
