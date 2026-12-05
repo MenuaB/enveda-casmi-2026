@@ -1594,3 +1594,14 @@ Source: Bittremieux et al., "Open access repository-scale propagated nearest nei
 - **Measured, not built.** The route "query matches a suspect, take the suspect's reference as a parent, apply the analog channel's edit rules" reaches no held-out molecule that the channel's own 32 parents do not reach: 0 of 800 molecules new to public libraries since 2024 (6 match a suspect at all), 0 of the 250 host-instrument natural products (91 match; 51 reached, all of them also by the channel's own first 8 parents). A control with the references shuffled inside a mass shift reaches 0 and 6. The link from a suspect to its reference was made by the same kind of spectral alignment the channel uses on the query, so it brings back the same parents.
 - **Flags.** CC0. The living-data annotations behind the links may include matches to NIST-named GNPS libraries; our name resolution leaves those out. Nothing of it is in any build.
 - **Use.** None. The record is here so that it is not tried again.
+
+## 2026-12-05 07:50 UTC: the public notebooks at .522 (EXP031 day 19; read as text; `CASMI_Experiment_031/public_1205`)
+
+Board at 07:32 UTC: 6,843 teams; rank 1 .574, rank 5 .554, rank 10 .546, rank 20 .538, rank 50 .529, rank 100 .524, rank 150 .523, ranks 200 to 300 .522, rank 500 .521. Our N2VEA2LDFM2 reads .522: 165 teams above, 307 at .522.
+
+- **kozykappa/casmi26-0-522-isomer-fusion-as355-0-65** (.522): the .521 notebook (GLACIER input 'AS355') with three more changes: `AGREE_TOWER = True` in the agreement cell, and in the forward fusion the leader held (`FUSE_KEEP1`) with weights .65 / .65. +.001 on the display for the three together.
+- **gloriachen0816/casmi26-agreetower-0522**: the same plus the overlay's evidence scale 1.35 -> 1.0. **panyizhouhahaha/casmi26-0-521-fuse75-as355**: weights .75, budgets 3,000 s, and a new last cell "forward consensus leader correction". **mizeroluckygall/…leader-locked** and **alexchilton/…79-arms**: the leader held at weights .5.
+- **jaxa623/casmi26-lb-0-522-when-should-r3-overtake-r2** (.522): a last rule that lets rank 3 overtake rank 2 on catalogue evidence (PubMed and substance counts) after the forward fusion. One such swap is worth .0013 on the public split.
+- **dennis6886/casmi26-candidate-rank-stability** was changed again (a "same-formula runner-up confirmed by independent spectrum evidence" cell); still no score on the page.
+- **Flags.** No ozertuu source and no `nakhun/casmi26-extlib2` mount in the seven notebooks read. Nothing of them was run.
+- **Use.** The tower switch is the public cell's own option and is read on our chain tonight (N2VEA2RDFM2, N2VEA2RK32DFM2). The forward settings are not: our N2VEF1LM2 (weights 1.0 / 1.0, rank 1 held) read .517 against .517 for the plain re-rank. The GLACIER switch is still unbuilt on our chain. The rank-3 / rank-2 rule is not ported (a few .0013 steps at most).
