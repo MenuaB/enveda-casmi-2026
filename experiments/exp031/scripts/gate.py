@@ -418,22 +418,22 @@ def main() -> None:
         # with the recorded configuration from the first configured backup, picked a real part of the 48 molecules, and the lists agree with its receipt: every changed
         # list is the backup's list, and (group 'weak') no changed molecule is one whose list the tier had changed (the tier acts outside the weak group only)
         import csv as _csv
-        sc = rec["fwd"]["cfg"]["strat"]
-        sr = json.loads((rp / "exp031_strat_receipt.json").read_text()) if (rp / "exp031_strat_receipt.json").is_file() else {}
-        sl = sr.get("lists") or {}
+        st_c = rec["fwd"]["cfg"]["strat"]
+        st_r = json.loads((rp / "exp031_strat_receipt.json").read_text()) if (rp / "exp031_strat_receipt.json").is_file() else {}
+        st_l = st_r.get("lists") or {}
         rdl = lambda f: {r["molecule_id"]: r["smiles"] for r in _csv.DictReader(open(rp / f))} if f and (rp / f).is_file() else {}
-        fin, bst, snap, bvt = rdl("submission.csv"), rdl("submission_before_strat.csv"), rdl(sr.get("snapshot")), rdl("submission_before_vt.csv")
+        fin, bst, snap, bvt = rdl("submission.csv"), rdl("submission_before_strat.csv"), rdl(st_r.get("snapshot")), rdl("submission_before_vt.csv")
         tier_out = rdl("submission_before_agree.csv") or rdl("submission_before_doc.csv") or rdl("submission_before_fwd.csv")
         chg = [m for m in fin if fin[m] != bst.get(m)]
         tier_changed = {m for m in bvt if tier_out.get(m) != bvt[m]}
-        weak = sr.get("weak") or 0
-        strat_ok = (sr.get("status") == "applied" and sr.get("cfg") == sc and sr.get("molecules") == 48 and sr.get("snapshot") == sc["snapshots"][0] and 1 <= weak < 48
-                    and sl.get("picked") == (weak if sc["group"] == "weak" else 48 - weak) and not sl.get("missing") and sl.get("changed", 0) >= 1
-                    and len(fin) == len(bst) == len(snap) == len(bvt) == 48 and len(chg) == sl.get("changed") and all(fin[m] == snap[m] for m in chg)
-                    and (sc["group"] != "weak" or (len(tier_changed) >= 1 and not (set(chg) & tier_changed) and weak + len(tier_changed) <= 48)))
+        weak = st_r.get("weak") or 0
+        strat_ok = (st_r.get("status") == "applied" and st_r.get("cfg") == st_c and st_r.get("molecules") == 48 and st_r.get("snapshot") == st_c["snapshots"][0] and 1 <= weak < 48
+                    and st_l.get("picked") == (weak if st_c["group"] == "weak" else 48 - weak) and not st_l.get("missing") and st_l.get("changed", 0) >= 1
+                    and len(fin) == len(bst) == len(snap) == len(bvt) == 48 and len(chg) == st_l.get("changed") and all(fin[m] == snap[m] for m in chg)
+                    and (st_c["group"] != "weak" or (len(tier_changed) >= 1 and not (set(chg) & tier_changed) and weak + len(tier_changed) <= 48)))
         stage_ok = stage_ok and strat_ok
-        net = {**net, "strat": {"ok": strat_ok, "status": sr.get("status"), "snapshot": sr.get("snapshot"), "weak": sr.get("weak"), "lists": sl, "tier_changed": len(tier_changed),
-                                "weak_snapshot_differs_from_tier_input": sr.get("weak_snapshot_differs_from_tier_input")}}
+        net = {**net, "strat": {"ok": strat_ok, "status": st_r.get("status"), "snapshot": st_r.get("snapshot"), "weak": st_r.get("weak"), "lists": st_l, "tier_changed": len(tier_changed),
+                                "weak_snapshot_differs_from_tier_input": st_r.get("weak_snapshot_differs_from_tier_input")}}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass
         dr = json.loads((rp / "exp031_doc_receipt.json").read_text()) if (rp / "exp031_doc_receipt.json").is_file() else {}
         dl = dr.get("lists") or {}
