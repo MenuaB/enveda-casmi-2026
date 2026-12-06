@@ -198,3 +198,25 @@ def test_parents_and_tower_are_one_line_each(monkeypatch):
         AG.cfg_of({"scope": "all", "v": 2, "parents": 16})
     with pytest.raises(AssertionError):
         AG.cfg_of({"tower": True})
+
+
+def test_late_moves_the_start_limit_and_keeps_the_end(monkeypatch):
+    if not AG.SRC.is_file():
+        pytest.skip("the pinned public notebook is not on this machine")
+    base = {"scope": "all", "v": 2, "tower": True, "parents": 32, "budget_s": 2400.0}
+    c0, c1 = AG.cfg_of(base), AG.cfg_of({**base, "late": True})
+    assert "end_s" not in c0 and c0["session_limit_s"] == 25800.0 and c1["session_limit_s"] == 27000.0 and c1["end_s"] == 28200.0 == c0["session_limit_s"] + 2400.0
+    assert {k: v for k, v in c1.items() if k not in ("session_limit_s", "end_s")} == {k: v for k, v in c0.items() if k != "session_limit_s"}
+    t0, t1 = AG.body_text(base), AG.body_text({**base, "late": True})
+    assert AG.LATE_NEW not in t0 and t1.count(AG.LATE_NEW) == 1
+    assert t1.replace(AG.LATE_NEW, AG.LATE_OLD).replace(repr(c1), repr(c0)) == t0          # nothing else differs
+    # the two added lines: a start before the old limit keeps the whole budget, a later one gets the time left to the same end
+    for start, budget, want in ((20000.0, 2400.0, 2400.0), (25800.0, 2400.0, 2400.0), (26400.0, 2400.0, 1800.0), (27000.0, 1500.0, 1200.0), (26400.0, 1500.0, 1500.0)):
+        g = {"EXP031_AGR": {"cfg": {**c1, "budget_s": budget}}, "_AGR_BUDGET_S": budget, "NB_T0": 0.0, "time": type("T", (), {"time": staticmethod(lambda s=start: s)})}
+        exec("if True:\n" + AG.LATE_NEW, g)
+        assert abs(g["_AGR_BUDGET_S"] - want) < 1e-6 and g["EXP031_AGR"]["budget_s_used"] == want
+    with pytest.raises(RuntimeError):
+        g = {"EXP031_AGR": {"cfg": c1}, "_AGR_BUDGET_S": 2400.0, "NB_T0": 0.0, "time": type("T", (), {"time": staticmethod(lambda: 27001.0)})}
+        exec("if True:\n" + AG.LATE_NEW, g)
+    with pytest.raises(AssertionError):
+        AG.cfg_of({"scope": "all", "late": True})

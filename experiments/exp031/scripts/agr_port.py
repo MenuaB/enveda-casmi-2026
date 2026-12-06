@@ -49,7 +49,14 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # budget_s: the channel's own time (the agreement takes seconds); a molecule it does not reach keeps its list. session_limit_s: the notebook's clock (NB_T0)
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
-OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2", "parents", "tower")
+OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2", "parents", "tower", "late")
+# late (12-06): N2VEA2RDFM2 read .518 with the output size of the chain without this step (551,426 bytes), and its hidden run took longer than its sibling's
+# (7.1 to 7.75 h against under 7.0 h): on a slow node the step starts after session_limit_s (7.17 h) and is skipped. With the option the step may start until
+# 7.5 h and its channel gets the time left to end_s (7.83 h = the latest end of a 2,400 s build before the change). A start before 7.17 h is unchanged.
+LATE = {"session_limit_s": 27000.0, "end_s": 28200.0}
+LATE_OLD = "    if (time.time() - NB_T0) > EXP031_AGR['cfg']['session_limit_s']:\n        raise RuntimeError('EXP031 AGR: session clock')\n"
+LATE_NEW = (LATE_OLD + "    _AGR_BUDGET_S = min(_AGR_BUDGET_S, float(EXP031_AGR['cfg']['end_s']) - (time.time() - NB_T0))      # EXP031 late: a later start gets the time left to the same end\n"
+            "    EXP031_AGR['budget_s_used'] = round(_AGR_BUDGET_S, 1)\n")
 # scope 'all' (12-03 18:20 UTC, after reading the public cell again): the public notebook runs the channel for EVERY molecule, and its agreement cell acts wherever the
 # current list equals the tier's merge. That can include a list the merge left as it was inside the tier's stratum (a tier candidate below the margin can enter
 # once it has the bonus). The first form of this port ran the channel only where the tier had changed the list. Measured on the replay (job 417354): the 22 molecules
@@ -537,6 +544,10 @@ def cfg_of(opts=None) -> dict:
     if "tower" in opts:                                        # the public agreement cell's tower switch
         assert opts["tower"] is True and cfg.get("v") == 2
         cfg["tower"] = True
+    if "late" in opts:                                         # a later start limit with the same end (LATE); the keys exist only in a build that asks
+        assert opts["late"] is True and cfg.get("v") == 2 and CFG_BASE["session_limit_s"] + 2400.0 == LATE["end_s"]
+        cfg["session_limit_s"] = LATE["session_limit_s"]
+        cfg["end_s"] = LATE["end_s"]
     if "test_fail" in opts:                                    # a forced failure, for a local test build only
         assert opts["test_fail"] == "head" and cfg.get("loud")
         cfg["test_fail"] = "head"
@@ -575,10 +586,14 @@ def body_text(opts=None) -> str:
     fmt = {"i_files": CELLS["files"][0], "i_analog": CELLS["analog"][0], "i_agree": CELLS["agree"][0], "source": SOURCE, "origin": ORIGIN, "nb": SRC_SHA,
            "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())},
            "lib_files": {k: tuple(v) for k, v in sorted(LIB_FILES.items())}, "loud_keep": LOUD_KEEP}
+    head = HEAD % fmt
+    if "end_s" in cfg:                                         # option late: two lines after our session-clock check
+        assert head.count(LATE_OLD) == 1 and "_AGR_BUDGET_S = float(EXP031_AGR['cfg']['budget_s'])" in head[:head.index(LATE_OLD)] and not probe
+        head = head.replace(LATE_OLD, LATE_NEW)
     if probe:
         assert "scope" not in cfg and "loud" not in cfg and "an2" not in cfg and "tower" not in cfg, "the probe form has its own scope (every molecule) and its own outcome"
-        return HEAD % fmt + PROBE_HEAD + (V2_HEAD % fmt if v2 else "") + analog + MID % fmt + agree + (_edited(PROBE_TAIL, EDITS_PROBE_TAIL_V2) if v2 else PROBE_TAIL)
-    return (HEAD % fmt + (ALL_HEAD if cfg.get("scope") == "all" else "") + (V2_HEAD % fmt if v2 else "") + (TEST_FAIL if cfg.get("test_fail") else "") + analog + MID % fmt + agree
+        return head + PROBE_HEAD + (V2_HEAD % fmt if v2 else "") + analog + MID % fmt + agree + (_edited(PROBE_TAIL, EDITS_PROBE_TAIL_V2) if v2 else PROBE_TAIL)
+    return (head + (ALL_HEAD if cfg.get("scope") == "all" else "") + (V2_HEAD % fmt if v2 else "") + (TEST_FAIL if cfg.get("test_fail") else "") + analog + MID % fmt + agree
             + (_edited(TAIL, EDITS_TAIL_TOWER) if cfg.get("tower") else TAIL)
             + (V2_TAIL if v2 else "") + (LOUD_TAIL % fmt if cfg.get("loud") else ""))
 

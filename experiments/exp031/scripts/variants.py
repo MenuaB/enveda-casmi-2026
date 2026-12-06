@@ -1387,6 +1387,19 @@ if "n2vea2rk32dfsdm2" in VARIANTS:
     VARIANTS["n2vea2rk32w1dfsdm2"] = {**_b, "note": _b["note"] + "; and the agreement's bonus weight 1.0 instead of the public 0.5", "vtier": _own,
                                       "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2rk32w1dfsdm2_mini")}
 
+# LATE (12-06; agr_port option late; FRANK only): N2VEA2RDFM2 read .518 with the output size of the chain without the analog step, in a hidden run that took
+# longer than its sibling's: on a slow node the step starts after its 7.17 h limit and is skipped. The same builds with the step allowed to start until 7.5 h and
+# its channel given the time left to the same end (7.83 h). A start before 7.17 h is unchanged, so the lists are the plain builds' whenever those would have acted.
+#   n2vea2trk32dfsdm2  n2vea2trk32dfsfm2  n2vea2trk32dfl1sdm2  n2vea2trk32dfnsdm2  n2vea2trk32w1dfsdm2   = the builds named without the 't', with the option
+for _n in ("n2vea2rk32dfsdm2", "n2vea2rk32dfsfm2", "n2vea2rk32dfl1sdm2", "n2vea2rk32dfnsdm2", "n2vea2rk32w1dfsdm2"):
+    if _n not in VARIANTS:
+        continue
+    _b, _m = VARIANTS[_n], _n.replace("n2vea2rk32", "n2vea2trk32")
+    _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], "late": True}}
+    assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"]
+    VARIANTS[_m] = {**_b, "note": _b["note"] + "; the analog step may start until hour 7.5 of the session (7.17 before) with the same latest end", "vtier": _own,
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_m}_mini")}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
