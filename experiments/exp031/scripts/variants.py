@@ -1373,6 +1373,20 @@ for _n, _b, _snap in (("n2vea2rk32dfsdm2", "n2vea2rk32dfm2", "doc"), ("n2vea2rk3
                     "a molecule with no library match >= 0.825, rank 1 untouched by the external library and positive spectra only gets " + _ST_T[_snap],
                     "fwd": {**VARIANTS[_b]["fwd"], "strat": True if _snap == "doc" else {"snap": "fwd"}}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# STRAT combinations (12-06; FRANK only; spares for the fifth slot of 12-07, chosen after the day's readings). Each is N2VEA2RK32DFSDM2 with one more change:
+#   n2vea2rk32dfl1sdm2  rank 1 held in the forward re-rank (fwd option lock_r1; the public .526 notebook holds the leader in its fusion next to the weak-group rule)
+#   n2vea2rk32dfnsdm2   the GLACIER input switch (fwd option gl_na; its own reading is N2VEA2DFNM2)
+#   n2vea2rk32w1dfsdm2  the agreement's bonus weight 1.0 (its own reading is N2VEA2W1DFM2)
+if "n2vea2rk32dfsdm2" in VARIANTS:
+    _b = VARIANTS["n2vea2rk32dfsdm2"]
+    VARIANTS["n2vea2rk32dfl1sdm2"] = {**_b, "note": _b["note"] + "; and rank 1 held in the forward re-rank", "fwd": {**_b["fwd"], "lock_r1": True},
+                                      "replay_input_root": str(D31 / "inputs/vtown_n2vea2rk32dfl1sdm2_mini")}
+    VARIANTS["n2vea2rk32dfnsdm2"] = {**_b, "note": _b["note"] + "; and in the forward re-rank GLACIER also gets the [M+Na]+ spectra and scores every candidate again (the public "
+                                     "exp355 cell's input)", "fwd": {**_b["fwd"], "gl_na": True}, "replay_input_root": str(D31 / "inputs/vtown_n2vea2rk32dfnsdm2_mini")}
+    _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], "w": 1.0}}
+    VARIANTS["n2vea2rk32w1dfsdm2"] = {**_b, "note": _b["note"] + "; and the agreement's bonus weight 1.0 instead of the public 0.5", "vtier": _own,
+                                      "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2rk32w1dfsdm2_mini")}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
