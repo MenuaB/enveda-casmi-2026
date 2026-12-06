@@ -1,0 +1,307 @@
+{
+ "stage": "push",
+ "all_ok": true,
+ "created_utc": "2026-12-06T10:46:35+00:00",
+ "created_epoch": 1796553995.4262474,
+ "package": "n2vea2trk32dfsfm2",
+ "notebook_sha256": "0d080ef1709dc2539c341629f850fce93fa443487b003ba04182f3feb1ceb091",
+ "code_commit": "60f887e",
+ "head": "d1e0495",
+ "slug": "menoobedrosian/exp031-n2vea2trk32dfsfm2",
+ "version": null,
+ "checks": [
+  {
+   "check": "notebook file = package record",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
+   "ok": true,
+   "detail": {
+    "bytes": 905684
+   }
+  },
+  {
+   "check": "difference against N1b's packaged notebook = the declared cells only",
+   "ok": true,
+   "detail": {
+    "differing": [
+     0,
+     8,
+     14,
+     17,
+     18,
+     28,
+     29,
+     30,
+     31,
+     38
+    ]
+   }
+  },
+  {
+   "check": "Mirror on N2: before the guard only N2's integrity table (= the builder's), the pinned-sources cell (the Mirror-patched pipeline, compressed: pinned sha = record = sha of the decoded payload; nothing else in the cell differs), the guard's Mirror smoke and one verification cell differ from N1b; the added cells are the pinned .505 notebook's, verbatim; every other changed code cell stays under the fast-path switch",
+   "ok": true,
+   "detail": {
+    "guard": [
+     17
+    ],
+    "changed_code": [
+     8,
+     14,
+     17,
+     18,
+     28,
+     29,
+     30,
+     31,
+     38
+    ],
+    "inserted": [
+     17,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45
+    ],
+    "vtier_ok": true,
+    "fwd_ok": true,
+    "doc_ok": true,
+    "pipeline_sha256": "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8",
+    "pinned": [
+     "ff33528350167b50e86ba3d0c1f6e4da824817e6f3fc7389a521cef39ffa7bc8"
+    ],
+    "added_ok": true
+   }
+  },
+  {
+   "check": "kernel metadata: private, no internet, GPU T4, competition source, id and datasets = record (N1b's ten mounts), N1b's docker image",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "no undefined name in the packaging cells (static, whole notebook)",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "48-molecule CPU replay of THIS notebook: rc 0, receipt ok, network stage ran, overlay loaded its expected references and hit, (R1) reranker ran and changed lists, (N2) every added stage applied",
+   "ok": true,
+   "detail": {
+    "same_script": true,
+    "rc": 0,
+    "receipt": "ok",
+    "network": {
+     "arm": "D",
+     "base_top1_changed": 0,
+     "cap_s": 1800.0,
+     "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
+     "changed_lists": 21,
+     "edges": 0,
+     "elapsed_s": 376.99320691265166,
+     "exception": "",
+     "lambda_value": 0.35,
+     "library": {
+      "library_entries": {
+       "[M+H]+": 243924,
+       "[M-H]-": 98447
+      },
+      "raw_edges": 478
+     },
+     "library_edges": 91,
+     "lock1": true,
+     "lock_moved_to_rank2": 4,
+     "molecules": 48,
+     "source": "kozykappa/casmi26-lb-0-505",
+     "stage": "n035net D-L1",
+     "status": "ran",
+     "submission_after_sha256": "d62a00acd19984c768283e2aadf96975e8e38f84cb80e68710d10a7e9610f3ae",
+     "submission_before_sha256": "ebc531583808051a0da209b6966772a0c7407974fd98dc7901e2968076dcc95c",
+     "top1_changed": 0,
+     "version": "L1-1.1.0",
+     "with_library_neighbours": 21,
+     "with_neighbours": 0,
+     "with_spectra": 32,
+     "n2_stages": {
+      "aprior": "applied",
+      "e180x": "applied",
+      "fr3to25": "applied",
+      "npx": "applied",
+      "p5tail": "applied",
+      "uniq": "applied"
+     },
+     "vtier": {
+      "status": "applied",
+      "molecules": 48,
+      "lists_changed": 26,
+      "rank1_changed": 1,
+      "seconds": 357.1,
+      "parent_spectra": {
+       "failed": false,
+       "nonzero": 22,
+       "of": 48,
+       "third_scorer_missing": false
+      },
+      "agr": {
+       "status": "applied",
+       "tier_changed": 26,
+       "channel": {
+        "direct": 4,
+        "library_spectra": 1222450,
+        "logits": 48,
+        "no_cands": 27,
+        "rows": 17,
+        "seconds": 71.4
+       },
+       "with_candidates": 17,
+       "probe_kept": null,
+       "agreement": {
+        "agree": 1,
+        "changed": 1,
+        "no_overlap": 5,
+        "outside": 11,
+        "seconds": 0,
+        "top1": 0,
+        "tower_bonus": 2
+       },
+       "lists": {
+        "changed": 1,
+        "rank1": 0,
+        "rank2": 0
+       },
+       "seconds": 72.3,
+       "rss_gb": [
+        [
+         7.06,
+         2.1
+        ],
+        [
+         7.06,
+         2.09
+        ]
+       ],
+       "loud": null
+      }
+     },
+     "fwd": {
+      "status": "applied",
+      "lists": {
+       "changed": 28,
+       "rank1": 0,
+       "rank2": 8,
+       "rank3": 14,
+       "reranked": 28
+      },
+      "ice": {
+       "budget_s": 2400.0,
+       "candidates": 696,
+       "molecules": 29,
+       "predicted": 0,
+       "reused": 377,
+       "runner": "skipped: no GPU (replay)",
+       "to_predict": 319
+      },
+      "gl": {
+       "budget_s": 2400.0,
+       "candidates": 671,
+       "molecules": 28,
+       "predicted": 0,
+       "reused": 361,
+       "runner": "skipped: no GPU (replay)",
+       "to_predict": 310
+      },
+      "seconds": 3.1
+     },
+     "strat": {
+      "ok": true,
+      "status": "applied",
+      "snapshot": "submission_before_fwd.csv",
+      "weak": 22,
+      "lists": {
+       "changed": 13,
+       "missing": 0,
+       "picked": 22,
+       "rank1": 0,
+       "rank2": 4,
+       "rank3": 8
+      },
+      "tier_changed": 26,
+      "weak_snapshot_differs_from_tier_input": 22
+     },
+     "doc": {
+      "status": "applied",
+      "lists": {
+       "changed": 48,
+       "rank1": 5,
+       "rank2": 12,
+       "rank3": 12
+      },
+      "matched": 511,
+      "structures": 1196,
+      "seconds": 104.4
+     }
+    },
+    "overlay": {
+     "elapsed_s": 25.8,
+     "hits": 10,
+     "mass_rejected": 0,
+     "molecules": 48,
+     "promoted": 6,
+     "tier2_hits": 0,
+     "tier2_moved": 0
+    },
+    "counts": {
+     "nist_named_dropped": 117,
+     "source_a": 198464,
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2vea2trk32dfsfm2_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2vea2trk32dfsfm2_mini/exp029-massbank/spectra.parquet",
+     "total": 322624
+    },
+    "reranker": {}
+   }
+  },
+  {
+   "check": "fast-path proof (4 scenarios) passed for this notebook",
+   "ok": true,
+   "detail": {
+    "altered_full": true,
+    "fixture_fast": true,
+    "reencoded_fast": true,
+    "rerun_env_full": true
+   }
+  },
+  {
+   "check": "all 19 mounted datasets exist on Kaggle",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "GPU quota: used + 20 min < weekly allowance",
+   "ok": true,
+   "detail": {
+    "used_s": 2532.82,
+    "allowed_s": 21600.0
+   }
+  },
+  {
+   "check": "submissions today (4) < 5",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "Kaggle GPU sessions running or queued (1) < 2 and none for this slug",
+   "ok": true,
+   "detail": {
+    "menoobedrosian/exp031-n2vea2dfnm2": "KernelWorkerStatus.QUEUED"
+   }
+  }
+ ]
+}
