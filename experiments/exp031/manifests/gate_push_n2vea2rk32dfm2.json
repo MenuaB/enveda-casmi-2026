@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-12-05T19:56:58+00:00",
- "created_epoch": 1796500618.8414557,
+ "all_ok": true,
+ "created_utc": "2026-12-06T00:01:04+00:00",
+ "created_epoch": 1796515264.6591659,
  "package": "n2vea2rk32dfm2",
  "notebook_sha256": "52a6a5e4b2bfffe1a6872f63f90b3abce2491e4e0b5e20da06ff75ef4a217302",
  "code_commit": "850123e",
- "head": "2ef3146",
+ "head": "2fab4f0",
  "slug": "menoobedrosian/exp031-n2vea2rk32dfm2",
  "version": null,
  "checks": [
@@ -276,8 +276,8 @@
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {
