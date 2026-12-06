@@ -46,7 +46,7 @@ PINS = {
 # reserve_s: kept for the receipts after this cell. gl_adducts, reuse: ours (see the module text).
 CFG_BASE = {"top_n": 25, "lams": [0.5, 0.5], "lock_r1": False, "budget_s": 2400.0, "grace_s": 120.0, "min_budget_s": 90.0, "session_s": 30420.0, "reserve_s": 300.0,
             "gl_adducts": ["[M+H]+"], "reuse": True}
-OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep", "mirror_all", "probe", "gl_na")      # session_s can only be lowered (a build with a later step leaves it time)
+OPTIONS = ("top_n", "lams", "lock_r1", "reuse", "session_s", "mirror_lam", "deep", "mirror_all", "probe", "gl_na", "strat")      # session_s can only be lowered (a build with a later step leaves it time)
 # The Mirror as a third model (our own addition, 12-02; option mirror_lam): the two public models are blind to a molecule without a real positive [M+H]+ spectrum
 # (GLACIER) or without [M+H]+ / [M+Na]+ (ICEBERG), so the public rule leaves such a molecule as it is. With the option, those molecules' first ranks are scored
 # on their native spectra by the Mirror (our EXP016 spectrum model, the private dataset exp020-mirror-v2 the Mirror builds mount and verify), with the main
@@ -438,7 +438,13 @@ def cfg_of(opts=None) -> dict:
     opts = {k: opts[k] for k in OPTIONS if k in opts}      # one key order whatever order the options were written in: the configuration is printed into the cell,
                                                            # and the package record stores the options sorted (the gate builds the cell again from the record)
     deep = opts.pop("deep", None)
+    strat = opts.pop("strat", None)
     cfg = {**CFG_BASE, **opts}
+    if strat is not None:         # STRAT (strat_port.py): at the end of this cell the weak group's lists go back to a backup from before the late re-rankers. The key
+        # exists only in a build that asks for it (every other build's configuration and cell are unchanged)
+        import strat_port as ST
+        assert deep is None and "probe" not in opts and "mirror_lam" not in opts
+        cfg["strat"] = ST.cfg_of(strat)
     if "gl_na" in opts:           # GLACIER also gets the [M+Na]+ spectra: the public exp355 cell's own input (the switch 'AS355' of the public .521 notebook). The main
         # stage's GLACIER scores were made from [M+H]+ alone, so with the option GLACIER scores every candidate again (no reuse for this model on the GPU)
         assert opts["gl_na"] is True and deep is None and "probe" not in opts and "mirror_lam" not in opts
@@ -472,6 +478,11 @@ def body_text(opts=None) -> str:
     if cfg.get("gl_na"):          # no reuse of the main stage's [M+H]+-only GLACIER scores where a runner can start; on the CPU replay they stand in (packaging check only)
         assert text.count(GL_NA_OLD) == 1
         text = text.replace(GL_NA_OLD, GL_NA_NEW)
+    if "strat" in cfg:            # the public weak-group rule follows the re-rank's receipt, in the same cell (the last list-changing cell of the build)
+        import strat_port as ST
+        st = ST.text((opts or {})["strat"])
+        assert ST.MARK not in text and "_st_" not in text and "_weak_group" not in text
+        text = text.rstrip("\n") + "\n" + st
     return text
 
 

@@ -1354,6 +1354,25 @@ if "n2vea2dfm2" in VARIANTS:
     VARIANTS["n2vea2dfnm2"] = {**VARIANTS["n2vea2dfm2"], "note": VARIANTS["n2vea2dfm2"]["note"] + "; in the forward re-rank GLACIER also gets the [M+Na]+ spectra and scores every candidate again "
                                "(the public exp355 cell's input)", "fwd": {**VARIANTS["n2vea2dfm2"]["fwd"], "gl_na": True}, "replay_input_root": str(D31 / "inputs/vtown_n2vea2dfnm2_mini")}
 
+# STRAT (12-06; fwd_port option strat = strat_port.py; user order of 11-30: public finds on the full stack): the rule of the public .524 notebook
+# omerfarukmerey/casmi26-lb-0-524-rerank-only-where-it-helps (.521 -> .524 there). The late re-rankers lose in the "weak" group (the tier's 'restpos' stratum: no
+# library match >= 0.825, the external library left rank 1 alone, positive spectra only), so a weak molecule gets its list back from before them. The rule mounts
+# nothing: it reads the chain's own backups. On the replay 22 of 48 molecules are weak (the tier changed the other 26).
+#   n2vea2rk32dfsdm2  FRANK: N2VEA2RK32DFM2 (.523) with the public rule: weak lists from before the documentation step (documentation + forward re-rank undone there)
+#   n2vea2rk32dfsfm2  FRANK: the same with the weak lists from before the forward re-rank (only that step undone there): separates the two late steps
+#   n2wqec8fsfm2      OWN: N2WQEC8FM2 (.515, the best own build): the forward re-rank outside the weak group only
+#   n2wqec8dfsdm2     OWN: N2WQEC8DFM2 (.508): the documentation and forward re-ranks outside the weak group only (the documentation step lost .007 on the whole board)
+_ST_T = {"doc": "the lists from before the documentation step, so the documentation and forward re-ranks act outside that group only",
+         "fwd": "the lists from before the forward re-rank, so that re-rank acts outside that group only"}
+for _n, _b, _snap in (("n2vea2rk32dfsdm2", "n2vea2rk32dfm2", "doc"), ("n2vea2rk32dfsfm2", "n2vea2rk32dfm2", "fwd"), ("n2wqec8fsfm2", "n2wqec8fm2", "fwd"),
+                      ("n2wqec8dfsdm2", "n2wqec8dfm2", "doc")):
+    if _b not in VARIANTS:
+        continue
+    assert (_snap == "doc") == (VARIANTS[_b].get("doc") is not None) or _snap == "fwd"
+    VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + "; last, the weak-group rule of the public .524 notebook omerfarukmerey/casmi26-lb-0-524-rerank-only-where-it-helps: "
+                    "a molecule with no library match >= 0.825, rank 1 untouched by the external library and positive spectra only gets " + _ST_T[_snap],
+                    "fwd": {**VARIANTS[_b]["fwd"], "strat": True if _snap == "doc" else {"snap": "fwd"}}, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
