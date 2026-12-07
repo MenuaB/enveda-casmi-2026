@@ -1387,11 +1387,21 @@ if "n2vea2rk32dfsdm2" in VARIANTS:
     VARIANTS["n2vea2rk32w1dfsdm2"] = {**_b, "note": _b["note"] + "; and the agreement's bonus weight 1.0 instead of the public 0.5", "vtier": _own,
                                       "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2rk32w1dfsdm2_mini")}
 
+# STRAT, wider group (12-07; FRANK; ours): N2VEA2RK32DFSDM2 with the group 'weakany' (strat_port): every molecule with no library match and rank 1 untouched by the
+# external library gets its list back from before the documentation step, whatever the polarity of its spectra. The public group keeps positive-only molecules
+# because that is the tier's stratum; whether the late re-rankers gain or lose on the other no-match molecules has no public reading.
+#   n2vea2rk32dfsam2   (and n2vea2trk32dfsam2 with the later start limit, below)
+if "n2vea2rk32dfsdm2" in VARIANTS:
+    _b = VARIANTS["n2vea2rk32dfsdm2"]
+    VARIANTS["n2vea2rk32dfsam2"] = {**_b, "note": _b["note"].replace(" and positive spectra only gets ", " gets (here for every polarity: the positive-only condition is dropped) "),
+                                    "fwd": {**_b["fwd"], "strat": {"group": "weakany"}}, "replay_input_root": str(D31 / "inputs/vtown_n2vea2rk32dfsam2_mini")}
+    assert VARIANTS["n2vea2rk32dfsam2"]["note"] != _b["note"]
+
 # LATE (12-06; agr_port option late; FRANK only): N2VEA2RDFM2 read .518 with the output size of the chain without the analog step, in a hidden run that took
 # longer than its sibling's: on a slow node the step starts after its 7.17 h limit and is skipped. The same builds with the step allowed to start until 7.5 h and
 # its channel given the time left to the same end (7.83 h). A start before 7.17 h is unchanged, so the lists are the plain builds' whenever those would have acted.
 #   n2vea2trk32dfsdm2  n2vea2trk32dfsfm2  n2vea2trk32dfl1sdm2  n2vea2trk32dfnsdm2  n2vea2trk32w1dfsdm2   = the builds named without the 't', with the option
-for _n in ("n2vea2rk32dfsdm2", "n2vea2rk32dfsfm2", "n2vea2rk32dfl1sdm2", "n2vea2rk32dfnsdm2", "n2vea2rk32w1dfsdm2"):
+for _n in ("n2vea2rk32dfsdm2", "n2vea2rk32dfsfm2", "n2vea2rk32dfl1sdm2", "n2vea2rk32dfnsdm2", "n2vea2rk32w1dfsdm2", "n2vea2rk32dfsam2"):
     if _n not in VARIANTS:
         continue
     _b, _m = VARIANTS[_n], _n.replace("n2vea2rk32", "n2vea2trk32")

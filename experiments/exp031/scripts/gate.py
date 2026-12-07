@@ -427,12 +427,14 @@ def main() -> None:
         chg = [m for m in fin if fin[m] != bst.get(m)]
         tier_changed = {m for m in bvt if tier_out.get(m) != bvt[m]}
         weak = st_r.get("weak") or 0
+        st_any = (st_r.get("weakany") or {}).get("not_all_positive") or 0      # group 'weakany': the picked molecules that are not all-positive (the replay must hold one)
         strat_ok = (st_r.get("status") == "applied" and st_r.get("cfg") == st_c and st_r.get("molecules") == 48 and st_r.get("snapshot") == st_c["snapshots"][0] and 1 <= weak < 48
-                    and st_l.get("picked") == (weak if st_c["group"] == "weak" else 48 - weak) and not st_l.get("missing") and st_l.get("changed", 0) >= 1
+                    and st_l.get("picked") == {"weak": weak, "nonweak": 48 - weak}.get(st_c["group"], weak + st_any) and (st_c["group"] != "weakany" or 1 <= st_any < 48 - weak)
+                    and not st_l.get("missing") and st_l.get("changed", 0) >= 1
                     and len(fin) == len(bst) == len(snap) == len(bvt) == 48 and len(chg) == st_l.get("changed") and all(fin[m] == snap[m] for m in chg)
                     and (st_c["group"] != "weak" or (len(tier_changed) >= 1 and not (set(chg) & tier_changed) and weak + len(tier_changed) <= 48)))
         stage_ok = stage_ok and strat_ok
-        net = {**net, "strat": {"ok": strat_ok, "status": st_r.get("status"), "snapshot": st_r.get("snapshot"), "weak": st_r.get("weak"), "lists": st_l, "tier_changed": len(tier_changed),
+        net = {**net, "strat": {"ok": strat_ok, "status": st_r.get("status"), "snapshot": st_r.get("snapshot"), "weak": st_r.get("weak"), "lists": st_l, "tier_changed": len(tier_changed), "weakany": st_r.get("weakany"),
                                 "weak_snapshot_differs_from_tier_input": st_r.get("weak_snapshot_differs_from_tier_input")}}
     if rec.get("doc"):   # the documentation re-rank ran on the replay and changed lists (a CPU step: the replay is its real behaviour); an error keeps the list and must not pass
         dr = json.loads((rp / "exp031_doc_receipt.json").read_text()) if (rp / "exp031_doc_receipt.json").is_file() else {}

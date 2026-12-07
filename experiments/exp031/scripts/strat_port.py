@@ -13,7 +13,10 @@ backups that exists. The text goes at the end of the forward re-rank cell (fwd_p
 
 Options (fwd_port `strat`): True = the public rule (group 'weak', the lists from before the documentation step: both late steps undone there);
 {'snap': 'fwd'} = the lists from before the forward re-rank (only that step undone; the form for a chain without the documentation step, and the arm that
-separates the two steps); {'group': 'nonweak'} = the public notebook's mirror test.
+separates the two steps); {'group': 'nonweak'} = the public notebook's mirror test;
+{'group': 'weakany'} (ours, 12-07) = the weak group without its third condition: every molecule with no library match and rank 1 untouched by the external
+library, whatever the polarity of its spectra. The positive-only condition is the tier's own stratum rule, not a finding about the late re-rankers; about three
+in ten molecules of the visible test file have a negative spectrum.
 
 No query label enters: the inputs are the chain's own lists, the library-match score of the main stage and the ionisation mode of the query spectra.
 Fail closed: any error keeps the list. Receipt: exp031_strat_receipt.json.
@@ -33,7 +36,7 @@ RULE_CELL = (44, "e286c48b5ac44bd20c25e1bea1b4685da09d0c9bc191bb3f66b105214834d1
 MARK = "# ===== EXP031 STRAT: the late re-rankers only outside the weak group ====="
 SNAPSHOTS = {"doc": ["submission_before_doc.csv", "submission_before_fwd.csv"],      # the list from before the documentation step; if that step left no backup
              "fwd": ["submission_before_fwd.csv"]}                                   # (it did not act), the list from before the forward re-rank is the same list
-GROUPS = ("weak", "nonweak")
+GROUPS = ("weak", "nonweak", "weakany")
 CFG_BASE = {"group": "weak", "snap": "doc", "lib_tau": 0.825, "top_n": 25}
 OPTIONS = ("group", "snap")
 
@@ -104,6 +107,25 @@ print('EXP031 STRAT receipt', json.dumps(EXP031_STRAT, default=str)[:2000], flus
 '''
 
 
+# 'weakany' (ours): the pick line of the call is replaced; the text of every other build is unchanged. The helper stays verbatim: the first two conditions are
+# written again from the same files and checked against the helper on the positive molecules (there the two must give the same set).
+PICK_OLD = "        _st_pick = {m for m in _st_ids if (m in _st_weak) == (_st_cfg['group'] == 'weak')}\n"
+PICK_NEW = """        # EXP031 'weakany' (ours): no library match >= lib_tau and rank 1 untouched by the external library, for every polarity
+        _st_lm = pd.read_parquet(Path(ROOT) / 'frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])
+        _st_lm = {str(k): float(v) for k, v in _st_lm.groupby('molecule_id').library_max.max().items()}
+        _st_pre = _st_rd('submission_pre_apex_extlib.csv') if (Path(ROOT) / 'submission_pre_apex_extlib.csv').is_file() else {}
+        _st_pu = _st_rd('submission_pre_uniq.csv') if (Path(ROOT) / 'submission_pre_uniq.csv').is_file() else {}
+        _st_r1 = lambda s: s.split(';')[0]
+        _st_any = {m for m in _st_ids if not _st_lm.get(m, 0.0) >= _st_cfg['lib_tau'] and _st_r1(_st_pre.get(m, _st_bvt[m])) == _st_r1(_st_pu.get(m, _st_bvt[m]))}
+        _st_tp = pd.read_parquet(Path(COMP) / 'test.parquet', columns=['molecule_id', 'ionization_mode'])
+        _st_pos = _st_tp.assign(p=_st_tp.ionization_mode.astype(str).str.lower().str.startswith('pos')).groupby('molecule_id').p.all()
+        _st_pos = {str(k) for k, v in _st_pos.items() if bool(v)}
+        assert _st_any & _st_pos == _st_weak, 'EXP031 STRAT: the wider group does not hold the public weak group'
+        _st_pick = set(_st_any)
+        EXP031_STRAT['weakany'] = {'picked': len(_st_pick), 'not_all_positive': len(_st_pick - _st_pos)}
+"""
+
+
 def _cell(index: int, sha: str) -> str:
     raw = SRC.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SRC_SHA:
@@ -152,6 +174,10 @@ def text(opts=None) -> str:
     rule_checked()
     fmt = {"mark": MARK, "source": SOURCE, "nb": SRC_SHA, "helper_index": HELPER_CELL[0], "helper": HELPER_CELL[1], "rule_index": RULE_CELL[0], "rule": RULE_CELL[1],
            "group": cfg["group"], "snaps": " or ".join(cfg["snapshots"]), "cfg": cfg}
-    out = HEAD % fmt + helper_text() + TAIL % fmt
+    tail = TAIL % fmt
+    assert tail.count(PICK_OLD) == 1
+    if cfg["group"] == "weakany":
+        tail = tail.replace(PICK_OLD, PICK_NEW)
+    out = HEAD % fmt + helper_text() + tail
     assert out.count(MARK) == 1 and out.count("def _weak_group(") == 1
     return out

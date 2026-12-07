@@ -28,6 +28,7 @@ def test_the_helper_is_the_pinned_public_cell_verbatim():
 def test_the_options_are_group_and_snapshot_only():
     assert ST.cfg_of(True) == ST.cfg_of(None) == ST.cfg_of({}) == {**ST.CFG_BASE, "snapshots": ["submission_before_doc.csv", "submission_before_fwd.csv"]}
     assert ST.cfg_of({"snap": "fwd"})["snapshots"] == ["submission_before_fwd.csv"] and ST.cfg_of({"group": "nonweak"})["group"] == "nonweak"
+    assert ST.cfg_of({"group": "weakany"})["group"] == "weakany"
     for bad in ({"lib_tau": 0.9}, {"snap": "vt"}, {"group": "all"}):
         with pytest.raises(AssertionError):
             ST.cfg_of(bad)
@@ -102,3 +103,14 @@ def test_fallbacks_fail_closed(tmp_path):
     # no list from before the tier: the stratum cannot be rebuilt, the list stays
     out, rc, fin, *_ = _run(tmp_path / "c", True, drop=("submission_before_vt.csv",))
     assert rc["status"].startswith("not applied") and out == fin
+
+
+@needs_src
+def test_the_wider_group_adds_the_molecules_with_a_negative_spectrum_and_leaves_every_other_build_text_alone(tmp_path):
+    # e has no library match, its rank 1 was left alone by the external library, and one of its spectra is negative: outside 'weak', inside 'weakany'
+    out, rc, fin, bdoc, bfwd, _ = _run(tmp_path, {"group": "weakany"})
+    assert rc["status"] == "applied" and rc["weak"] == 3 and rc["lists"]["picked"] == 4 and rc["weakany"] == {"picked": 4, "not_all_positive": 1}
+    assert all(out[m] == bdoc[m] for m in "abfe") and all(out[m] == fin[m] for m in "cd")
+    assert ST.text({"group": "weakany"}).count(ST.PICK_OLD) == 0 and "_st_any" in ST.text({"group": "weakany"})
+    for o in (True, {"snap": "fwd"}, {"group": "nonweak"}):
+        assert ST.text(o).count(ST.PICK_OLD) == 1 and "_st_any" not in ST.text(o) and "weakany" not in ST.text(o).split(ST.MARK)[1].replace("'weakany'", "")
