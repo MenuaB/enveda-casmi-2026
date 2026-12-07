@@ -1,0 +1,66 @@
+{
+ "panel": "enveda-np-examples",
+ "molecules": 250,
+ "errors": 0,
+ "masked_in_library": 250,
+ "with_a_supported_scan": 250,
+ "first_six_scans_hold_no_supported_adduct_though_one_exists": 0,
+ "direct_match_ge_0.80_after_masking": 77,
+ "public_order": {
+  "with_a_parent": 246,
+  "reached_by_parents_1_8": 171,
+  "reached_only_by_parents_9_32": 12,
+  "share_1_8": 0.684,
+  "share_9_32": 0.048,
+  "first_reaching_parent_histogram": {
+   "1": 103,
+   "2": 30,
+   "3": 16,
+   "4": 8,
+   "5": 4,
+   "6": 4,
+   "7": 3,
+   "8": 3,
+   "9": 3,
+   "10": 1,
+   "11": 3,
+   "12": 2,
+   "14": 1,
+   "19": 1,
+   "28": 1
+  }
+ },
+ "supported_adducts_first": {
+  "with_a_parent": 246,
+  "reached_by_parents_1_8": 171,
+  "reached_only_by_parents_9_32": 12,
+  "gained_at_8_parents_vs_public_order": 0,
+  "lost_at_8_parents_vs_public_order": 0
+ },
+ "ranker_place_of_the_masked_structure": {
+  "8_parents": {
+   "in_candidates": 171,
+   "place_1": 98,
+   "place_le_5": 140,
+   "place_le_25": 163,
+   "place_le_200": 170,
+   "median_candidates": 53.5
+  },
+  "32_parents": {
+   "in_candidates": 183,
+   "place_1": 108,
+   "place_le_5": 150,
+   "place_le_25": 176,
+   "place_le_200": 181,
+   "median_candidates": 172.5
+  }
+ },
+ "seconds": 894.1,
+ "note": "ranker without the four fingerprint features; the public ranker's own training rows are said to be held-out library molecules and may include this panel, so its places here are optimistic",
+ "without_a_direct_match": {
+  "molecules": 173,
+  "reached_by_parents_1_8": 111,
+  "reached_only_by_parents_9_32": 7,
+  "place_1_with_8_parents": 71
+ }
+}
