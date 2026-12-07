@@ -494,6 +494,26 @@ Two checks of our cell on one H100 (jobs 408671 and 408672, 3 minutes each), bot
 
 **12-01 07:45 UTC: the harness environment was repaired.** The first replays of the new builds failed in one second on two nodes (exit 127: the harness venv's interpreter "No such file or directory"). Cause: the venv `CASMI_Experiment_015/venv` linked to a uv-managed CPython 3.12.3 under `/mnt/weka/mbedrosian/pretraining-v2-rehearsal/…`, and that folder left the shared disk at about 06:19 UTC today (not removed by this session; the disk stood at 100 %). Repair in place, nothing deleted: `bin/python` now points to `/usr/bin/python3.12` (the same 3.12.3, present on every node) and `pyvenv.cfg` has `home = /usr/bin`; the old values are kept beside them (`python_link.before_1201.txt`, `pyvenv.cfg.before_1201`). The site-packages were untouched (numpy 2.5.3, pandas 3.0.6, RDKit 2026.03.3, torch 2.14.1 import as before). The replays were resubmitted (408688 to 408691); the proofs use the notebook environment and had passed.
 
+**12-07 07:35 UTC: how far our builds are from the public chain (replay lists), and a user steer for the picks.** User, 12-07: "my only intuition is
+stay out of the whole herd of public best score so that maybe in reshuffle my solution will beat the private set". Read as: the four public scorer models of
+undocumented training data stay unused (they were offered for the combined pick only); no further ports of public steps after tonight's readings; the two picks
+should differ from each other, not be the two top public readings. The user selects the picks.
+
+Measured on the 48 replay molecules (lists of `runs/replay48_<build>/submission.csv`; no answers used):
+
+| pair | same rank 1 | lists differ |
+|---|---|---|
+| own best `n2wqec8fm2` vs public tier build `n2v` | 46 of 48 | 39 |
+| own best vs combined build without the analog step `n2vefm2` | 48 of 48 | 26 |
+| own best vs combined best `n2vea2rk32dfm2` | 43 of 48 | 44 |
+| own best vs combined best + weak-group rule `n2vea2trk32dfsdm2` | 45 of 48 | 39 |
+| own best vs own best + analog step with our ranker `n2wqec8a2otk32fm2` | 48 of 48 | 1 |
+
+Per step, rank 1 changed on: documentation re-rank 5 of 48, weak-group rule 2, forward re-rank 0 (28 lists re-ordered below rank 1), own library + prior
+instead of the public files 0 (25 lists), analog step 0 (0 lists), Mirror on the public tier 0 (0 lists on these 48). Reading: every build of the N2 family
+shares its rank 1 with the public chain on about nine molecules in ten, because all of them stand on the same base chain; the own build is not an independent
+draw from the public notebooks. Our earlier, truly different systems read .44-.48 publicly. Forty-eight molecules is a small sample.
+
 **12-07 06:15 UTC: more training data for the own ranker measured and closed; `own1` stays.** Two more fits of `agr_train.py` on larger row sets
 (records `manifests/agr_own2_manifest.json`, `agr_own3_manifest.json`, `agr_own2_rows_{np,other}.json`; jobs 423350 / 423351 / 423352 / 423412). Held out by
 molecule on the host's example natural products, rank 1 / MRR@25, with the public ranker file (no fingerprint features) on the same queries:
