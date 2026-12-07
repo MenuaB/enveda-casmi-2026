@@ -1,12 +1,12 @@
 {
  "stage": "submit",
- "all_ok": false,
- "created_utc": "2026-12-06T09:04:02+00:00",
- "created_epoch": 1796547842.8668537,
+ "all_ok": true,
+ "created_utc": "2026-12-06T18:02:56+00:00",
+ "created_epoch": 1796580176.9630492,
  "package": "n2vea2dfnm2",
  "notebook_sha256": "e8ece1a96002089beef07c04e0dee10db8895b433e7678acf4227d06386fa7b4",
  "code_commit": "b6ebb7f",
- "head": "fed36eb",
+ "head": "3d82ee2",
  "slug": "menoobedrosian/exp031-n2vea2dfnm2",
  "version": 1,
  "checks": [
@@ -265,24 +265,48 @@
   },
   {
    "check": "kernel latest run COMPLETE",
-   "ok": false,
-   "detail": "KernelWorkerStatus.QUEUED"
+   "ok": true,
+   "detail": "KernelWorkerStatus.COMPLETE"
   },
   {
    "check": "commit-run receipt: fast path, status ok, forward smoke ok, all 633 assets verified, submission.csv = the fixture",
-   "ok": false,
+   "ok": true,
    "detail": {
-    "path": null,
-    "status": null,
-    "assets": null,
-    "smoke": null,
+    "path": "fast_commit",
+    "status": "ok",
+    "assets": {
+     "bytes": 19434903423,
+     "files": 643
+    },
+    "smoke": "ok",
     "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2vea2dfnm2_v1/submission.csv"
    }
   },
   {
    "check": "commit-run receipt: Mirror smoke ok on the GPU, both polarities scored",
-   "ok": false,
-   "detail": {}
+   "ok": true,
+   "detail": {
+    "by_polarity": {
+     "negative": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 4
+     },
+     "positive": {
+      "n_cands_scored": 12,
+      "n_mols_covered": 2,
+      "n_mols_scored": 2,
+      "n_spectra": 6
+     }
+    },
+    "device": "cuda",
+    "molecules": 2,
+    "rdkit": "2025.03.6",
+    "scores": 12,
+    "seconds": 18.55,
+    "status": "ok"
+   }
   }
  ]
 }
