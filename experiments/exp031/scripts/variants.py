@@ -1410,6 +1410,24 @@ for _n in ("n2vea2rk32dfsdm2", "n2vea2rk32dfsfm2", "n2vea2rk32dfl1sdm2", "n2vea2
     VARIANTS[_m] = {**_b, "note": _b["note"] + "; the analog step may start until hour 7.5 of the session (7.17 before) with the same latest end", "vtier": _own,
                     "replay_input_root": str(D31 / f"inputs/vtown_{_m}_mini")}
 
+# NOMIR (12-07; user order "ok do the no-mirror twin tonight"): there is no matched reading of a final build without our Mirror (its +.004 was read on N2X -> N2M2
+# and N2V -> N2VM2, before the late steps existed). The combined builds without it: no Mirror edit (mirror_lam), the Mirror dataset is not mounted; everything else
+# is the base's. Names = the base's without 'm2'.
+#   n2vea2trk32df     twin of N2VEA2RK32DFM2 (.523, 551,324 bytes), with the later start limit (the lists are the plain build's whenever that one acts)
+#   n2vea2trk32dfsd   twin of N2VEA2TRK32DFSDM2 (the weak-group rule; reading of 12-07)
+_NM_OLD, _NM_NEW = " with the Mirror at weight 2.0 (N2M2, .509) and the public ", " WITHOUT our Mirror (matched twin of %s) and with the public "
+for _n, _b, _late in (("n2vea2trk32df", "n2vea2rk32dfm2", True), ("n2vea2trk32dfsd", "n2vea2trk32dfsdm2", False)):
+    if _b not in VARIANTS:
+        continue
+    _v = VARIANTS[_b]
+    assert _v.get("mirror_lam") == 2.0 and _v["note"].count(_NM_OLD) == 1 and "mirror_lam" not in (_v.get("fwd") or {})
+    _own = {**_v["vtier"], "agr": {**_v["vtier"]["agr"], **({"late": True} if _late else {})}}
+    assert _own["agr"].get("late") is True and VT.spec(_own)["datasets"] == VT.spec(_v["vtier"])["datasets"]
+    VARIANTS[_n] = {**{_k: _x for _k, _x in _v.items() if _k not in ("mirror_lam", "mirror_keep_gl")},
+                    "note": _v["note"].replace(_NM_OLD, _NM_NEW % _b.upper()) + ("; the analog step may start until hour 7.5 of the session (7.17 before) with the same latest end" if _late else ""),
+                    "vtier": _own, "extra_datasets": [_d for _d in _v["extra_datasets"] if _d != MIRROR_SLUG], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+    assert MIRROR_SLUG not in VARIANTS[_n]["extra_datasets"] and len(VARIANTS[_n]["extra_datasets"]) == len(_v["extra_datasets"]) - 1
+
 # AGR-OWN (12-07; ours): the analog channel and its tier agreement with a ranker of OUR OWN (agr_port option ranker; rows agr_rows.py, model agr_train.py), so that
 # the OWN track can carry the step: the mounted folder holds the four public code files and our model, never the public ranker file. Defined once the trainer's
 # manifest exists.
