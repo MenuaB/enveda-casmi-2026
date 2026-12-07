@@ -1,0 +1,210 @@
+{
+ "what": "the analog channel's files for an OWN build: the four public code files unchanged and OUR ranker under the file name the public cell loads",
+ "dataset": "menoobedrosian/exp031-analog-own3",
+ "files": {
+  "analog_core.py": [
+   11166,
+   "ea75f345732cf410375297706ce54bf1206b7472360af5e9f42347bf02a52f0c"
+  ],
+  "analog_fpnet.py": [
+   3771,
+   "113f310d7c9e85258eaab6ae92515de664792decb7b0d730f8d43bdcf5d4b420"
+  ],
+  "analog_gen.py": [
+   12113,
+   "32b323a033f12aec7dff5c04e05927077efa261d617b3ff066e264b6791385d9"
+  ],
+  "frag_rescore.py": [
+   12857,
+   "eeacdcf0afb173a8b438054d93c30f061df7c9c69d1ae32db3530b2916f2e6a7"
+  ],
+  "analog_ranker3.txt": [
+   1064782,
+   "dfb7d8a7b70abb8eb1895aef7212aef4213b83e89563d89dc43364d4f7322447"
+  ]
+ },
+ "public_code_files_identical_to_the_pinned_copy": true,
+ "public_ranker_file_not_in_this_dataset_sha256": "83ee5eab12497add3d8c1e31761c5a2c5d704729331f32d5f171bcaf6ce87ee0",
+ "recipe": {
+  "objective": "lambdarank",
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "min_data_in_leaf": 20,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "feature_fraction": 0.8,
+  "seed": 0,
+  "verbosity": -1,
+  "deterministic": true,
+  "force_col_wise": true,
+  "num_boost_round": 300,
+  "features": [
+   "n_nb",
+   "max_sc",
+   "sum_sc",
+   "min_rank",
+   "max_nm",
+   "min_steps",
+   "n_alt",
+   "frag",
+   "frag_rank",
+   "frag_gap",
+   "n_cands",
+   "path_code",
+   "q_best_sc",
+   "sc_gap",
+   "atoms",
+   "fp_ab_z",
+   "fp_ab_rank",
+   "fp_f0_z",
+   "fp_f0_rank"
+  ],
+  "fingerprint_features": "empty in training; zero splits",
+  "products_per_query_cap": 3000
+ },
+ "rows": {
+  "np": {
+   "molecules": 250,
+   "queries": 1148,
+   "queries_holding_the_masked_structure": 821,
+   "products": 544078
+  },
+  "other": {
+   "molecules": 2000,
+   "queries": 3630,
+   "queries_holding_the_masked_structure": 898,
+   "products": 970793
+  }
+ },
+ "final_training_set": "all",
+ "final_queries": 1708,
+ "final_products": 931924,
+ "folds": 5,
+ "fold_table": {
+  "np/draw0": {
+   "public_no_fp": {
+    "queries": 185,
+    "place_1": 111,
+    "place_le_5": 151,
+    "place_le_25": 178,
+    "mrr25": 0.6971
+   },
+   "all": {
+    "queries": 185,
+    "place_1": 101,
+    "place_le_5": 150,
+    "place_le_25": 178,
+    "mrr25": 0.6714
+   },
+   "np_only": {
+    "queries": 185,
+    "place_1": 94,
+    "place_le_5": 151,
+    "place_le_25": 171,
+    "mrr25": 0.6386
+   }
+  },
+  "np/draws": {
+   "public_no_fp": {
+    "queries": 636,
+    "place_1": 326,
+    "place_le_5": 510,
+    "place_le_25": 603,
+    "mrr25": 0.6445
+   },
+   "all": {
+    "queries": 636,
+    "place_1": 321,
+    "place_le_5": 508,
+    "place_le_25": 600,
+    "mrr25": 0.6364
+   },
+   "np_only": {
+    "queries": 636,
+    "place_1": 305,
+    "place_le_5": 488,
+    "place_le_25": 591,
+    "mrr25": 0.6074
+   }
+  },
+  "np/every": {
+   "public_no_fp": {
+    "queries": 821,
+    "place_1": 437,
+    "place_le_5": 661,
+    "place_le_25": 781,
+    "mrr25": 0.6563
+   },
+   "all": {
+    "queries": 821,
+    "place_1": 422,
+    "place_le_5": 658,
+    "place_le_25": 778,
+    "mrr25": 0.6443
+   },
+   "np_only": {
+    "queries": 821,
+    "place_1": 399,
+    "place_le_5": 639,
+    "place_le_25": 762,
+    "mrr25": 0.6145
+   }
+  }
+ },
+ "scale": {
+  "a": 0.9468934540382545,
+  "b": -0.7063122975460515,
+  "anchors": [
+   -1.0,
+   2.0
+  ],
+  "share_of_reference_rows_at_or_above": [
+   0.00962,
+   0.00097
+  ],
+  "own_scores_at_the_anchors": [
+   -0.3101591854938343,
+   2.8580958987564364
+  ],
+  "masked_structures_with_a_bonus": {
+   "ours": 0.7199,
+   "public_no_fp": 0.7406
+  },
+  "other_products_with_a_bonus": {
+   "ours": 0.0085,
+   "public_no_fp": 0.0085
+  },
+  "mean_bonus_masked_structures": {
+   "ours": 0.5262,
+   "public_no_fp": 0.5462
+  },
+  "mean_bonus_other_products": {
+   "ours": 0.0044,
+   "public_no_fp": 0.0045
+  }
+ },
+ "scale_check_max_abs_error": 2.6645352591003757e-14,
+ "split_counts": {
+  "n_nb": 83,
+  "max_sc": 619,
+  "sum_sc": 781,
+  "min_rank": 468,
+  "max_nm": 527,
+  "min_steps": 99,
+  "n_alt": 791,
+  "frag": 851,
+  "frag_rank": 903,
+  "frag_gap": 1067,
+  "n_cands": 556,
+  "path_code": 596,
+  "q_best_sc": 597,
+  "sc_gap": 517,
+  "atoms": 545,
+  "fp_ab_z": 0,
+  "fp_ab_rank": 0,
+  "fp_f0_z": 0,
+  "fp_f0_rank": 0
+ },
+ "labels": "training molecules of the competition's train.parquet, masked in the channel's library; no test data",
+ "seconds": 181.8
+}

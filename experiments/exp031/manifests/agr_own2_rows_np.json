@@ -1,0 +1,23 @@
+{
+ "panel": "np",
+ "parents": 32,
+ "seed": 1,
+ "draws": 8,
+ "molecules": 250,
+ "queries": 1148,
+ "errors": 0,
+ "with_a_parent": 1108,
+ "with_products": 1083,
+ "masked_structure_among_the_products": 821,
+ "rows": 544078,
+ "median_products": 207.0,
+ "public_ranker_no_fingerprint_place": {
+  "1": 437,
+  "le_5": 661,
+  "le_25": 781
+ },
+ "per_source_library": {
+  "enveda-np-examples": 1148
+ },
+ "seconds": 409.1
+}
