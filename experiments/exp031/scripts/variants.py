@@ -1410,6 +1410,32 @@ for _n in ("n2vea2rk32dfsdm2", "n2vea2rk32dfsfm2", "n2vea2rk32dfl1sdm2", "n2vea2
     VARIANTS[_m] = {**_b, "note": _b["note"] + "; the analog step may start until hour 7.5 of the session (7.17 before) with the same latest end", "vtier": _own,
                     "replay_input_root": str(D31 / f"inputs/vtown_{_m}_mini")}
 
+# AGR-OWN (12-07; ours): the analog channel and its tier agreement with a ranker of OUR OWN (agr_port option ranker; rows agr_rows.py, model agr_train.py), so that
+# the OWN track can carry the step: the mounted folder holds the four public code files and our model, never the public ranker file. Defined once the trainer's
+# manifest exists.
+#   n2wqec8a2otk32fm2      OWN: N2WQEC8FM2 (.515, the best own build) + the step for every molecule, 32 parents, the later start limit, the public bonus weight 0.5
+#   n2wqec8a2otk32w25fm2   OWN: the same with the bonus weight 0.25
+#   n2wqec8a2otk32fsfm2    OWN: the first with the weak-group rule (lists from before the forward re-rank)
+#   n2vea2otk32dfm2        FRANK: N2VEA2K32DFM2 (.523) with our ranker in place of the public file and the later start limit (reads our ranker against the public one)
+import agr_port as _AGO     # noqa: E402
+_AGO_NAME = "own1"
+if (_AGO.RANKERS[_AGO_NAME] / "MANIFEST.json").is_file():
+    _AGO_OPT = {"scope": "all", "v": 2, "parents": 32, "budget_s": 2400.0, "late": True, "ranker": _AGO_NAME}
+    _AGO_M = json.loads((_AGO.RANKERS[_AGO_NAME] / "MANIFEST.json").read_text())
+    _AGO_NOTE = ("; and, right after the tier, the analog channel with its tier agreement for every molecule (the code of cells 32 and 34 of the public notebook "
+                 "kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl, origin josepedrosolano/casmi26-v66ag; library prebuilt, 32 parents per molecule, start until hour 7.5 of the session) "
+                 "with OUR OWN ranker %s in place of the public ranker file (LightGBM lambdarank on %d queries of training molecules masked in the channel's library; the public "
+                 "file is not mounted)" % (_AGO_NAME, _AGO_M["final_queries"]))
+    for _n, _b, _w, _st in (("n2wqec8a2otk32fm2", "n2wqec8fm2", None, None), ("n2wqec8a2otk32w25fm2", "n2wqec8fm2", 0.25, None), ("n2wqec8a2otk32fsfm2", "n2wqec8fm2", None, {"snap": "fwd"}),
+                            ("n2vea2otk32dfm2", "n2vedfm2", None, None)):
+        if _b not in VARIANTS:
+            continue
+        _own = {**VARIANTS[_b]["vtier"], "agr": {**_AGO_OPT, **({"w": _w} if _w else {})}}
+        VARIANTS[_n] = {**VARIANTS[_b], "note": VARIANTS[_b]["note"] + _AGO_NOTE + ("; bonus weight %r instead of 0.5" % _w if _w else "")
+                        + ("; last, the weak-group rule of the public .524 notebook (lists from before the forward re-rank in the weak group)" if _st else ""),
+                        "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini"),
+                        **({"fwd": {**VARIANTS[_b]["fwd"], "strat": _st}} if _st else {})}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
@@ -1587,10 +1613,11 @@ def build(name: str) -> dict:
             vt["site"] = sp["site"]
         if sp.get("agr"):                           # the public analog channel + agreement after the tier's receipt, in the tier cell (agr_port.py)
             import agr_port as AG
-            assert AG.local_pins_ok(Path(v["replay_input_root"])), "the agreement step needs the pinned analog files (local copy and replay root) and the chain's fingerprint networks"
+            assert AG.local_pins_ok(Path(v["replay_input_root"]), own["agr"]), "the agreement step needs the pinned analog files (local copy and replay root) and the chain's fingerprint networks"
             assert not sp["agr"].get("lib") or AG.lib_pins_ok(Path(v["replay_input_root"])), "AGR v2 needs the prebuilt library (local copy and replay root)"
             vt["agr"] = sp["agr"]
-            vt["licence_flag"] += "; analog channel files and ranker (origin " + AG.ORIGIN + "): no licence stated, the ranker's training data unverified"
+            vt["licence_flag"] += ("; analog channel code (origin " + AG.ORIGIN + "): no licence stated; the ranker is our own (" + sp["agr"]["ranker"] + ", trained on the competition's training molecules)"
+                                   if sp["agr"].get("ranker") else "; analog channel files and ranker (origin " + AG.ORIGIN + "): no licence stated, the ranker's training data unverified")
     fwd = None
     if v.get("fwd") is not None:      # the forward-model re-rank of the final lists: right after the tier, before N2's stage receipt (D11)
         assert vt and FW.local_pins_ok(Path(v["replay_input_root"])), "the forward re-rank goes after the virtual tier and needs the pinned runner files"

@@ -49,7 +49,15 @@ SUPPORT_MARK = "\n\n# ===== ENGINE-SUPPORT RULE (own): a final leader no engine 
 # budget_s: the channel's own time (the agreement takes seconds); a molecule it does not reach keeps its list. session_limit_s: the notebook's clock (NB_T0)
 # after which the channel does not start: the documentation step and the forward re-rank follow it and end by their own clocks (8.45 h for the last runner).
 CFG_BASE = {"w": 0.5, "budget_s": 1500.0, "session_limit_s": 25800.0}
-OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2", "parents", "tower", "late")
+OPTIONS = ("w", "budget_s", "scope", "v", "loud", "test_fail", "an2", "parents", "tower", "late", "ranker")
+# ranker (12-07): the channel with a ranker of OUR OWN in place of the public ranker file, so that an OWN build can use the step. The model is trained by
+# agr_train.py on rows of agr_rows.py (training molecules masked in the channel's library; the recipe is the public file's own header; the public file's four
+# fingerprint features stay empty, so our model does not read them; its score is put on the public scale by one straight line). The dataset holds the four
+# public code files unchanged and our model under the file name the public cell loads; the pins are read from the trainer's MANIFEST.json.
+RANKERS = {"own1": D31 / "agr/own1"}
+RANKER_FILE = "analog_ranker3.txt"
+RANKER_NOTE = ("# EXP031 own ranker (%(ranker)s): analog_ranker3.txt in the mounted folder is OUR model (agr_train.py; sha256 %(ranker_sha)s), not the public ranker file;\n"
+               "# the other four files are the public code, unchanged (same sha256 as the public notebook's cell).\n")
 # late (12-06): N2VEA2RDFM2 read .518 with the output size of the chain without this step (551,426 bytes), and its hidden run took longer than its sibling's
 # (7.1 to 7.75 h against under 7.0 h): on a slow node the step starts after session_limit_s (7.17 h) and is skipped. With the option the step may start until
 # 7.5 h and its channel gets the time left to end_s (7.83 h = the latest end of a 2,400 s build before the change). A start before 7.17 h is unchanged.
@@ -519,6 +527,38 @@ def _edited(text: str, edits, fmt=None) -> str:
     return text
 
 
+def ranker_of(opts=None):
+    """None (the public ranker file) or the name of our own ranker."""
+    rk = dict(opts or {}).get("ranker")
+    assert rk is None or rk in RANKERS, f"unknown ranker: {rk!r}"
+    return rk
+
+
+def _own_manifest(rk: str) -> dict:
+    m = json.loads((RANKERS[rk] / "MANIFEST.json").read_text())
+    assert m["dataset"] == "menoobedrosian/exp031-analog-" + rk and sorted(m["files"]) == sorted(FILES)
+    assert all(tuple(m["files"][n]) == tuple(FILES[n]) for n in FILES if n != RANKER_FILE), "the code files of an own-ranker dataset are the pinned public ones"
+    assert m["files"][RANKER_FILE][1] != FILES[RANKER_FILE][1] and m["public_ranker_file_not_in_this_dataset_sha256"] == FILES[RANKER_FILE][1]
+    assert all(v == 0 for k, v in m["split_counts"].items() if k.startswith("fp_")) and m["scale_check_max_abs_error"] < 1e-6
+    return m
+
+
+def files_of(opts=None) -> dict:
+    """The five pinned files of the build: the public set, or the same code files with our own ranker."""
+    rk = ranker_of(opts)
+    return dict(FILES) if rk is None else {n: tuple(v) for n, v in _own_manifest(rk)["files"].items()}
+
+
+def slug_of(opts=None) -> str:
+    rk = ranker_of(opts)
+    return SLUG if rk is None else "menoobedrosian/exp031-analog-" + rk
+
+
+def local_of(opts=None) -> Path:
+    rk = ranker_of(opts)
+    return LOCAL if rk is None else RANKERS[rk] / "dataset"
+
+
 def cfg_of(opts=None) -> dict:
     """The step's configuration: CFG_BASE with the variant's options (OPTIONS only)."""
     opts = dict(opts or {})
@@ -548,6 +588,9 @@ def cfg_of(opts=None) -> dict:
         assert opts["late"] is True and cfg.get("v") == 2 and CFG_BASE["session_limit_s"] + 2400.0 == LATE["end_s"]
         cfg["session_limit_s"] = LATE["session_limit_s"]
         cfg["end_s"] = LATE["end_s"]
+    if "ranker" in opts:                                       # our own ranker in place of the public file (the receipt names it)
+        assert ranker_of(opts) and cfg.get("v") == 2 and not any(k in cfg for k in ("an2", "tower", "loud"))
+        cfg["ranker"] = opts["ranker"]
     if "test_fail" in opts:                                    # a forced failure, for a local test build only
         assert opts["test_fail"] == "head" and cfg.get("loud")
         cfg["test_fail"] = "head"
@@ -584,9 +627,13 @@ def body_text(opts=None) -> str:
     # one process call: the chain's fingerprint networks on the test spectra (analog_fpnet.py of the pinned files)
     assert analog.count("subprocess.") == 1 and "subprocess.run([sys.executable, os.path.join(dst, 'analog_fpnet.py')" in analog and "Popen" not in analog and "subprocess" not in agree
     fmt = {"i_files": CELLS["files"][0], "i_analog": CELLS["analog"][0], "i_agree": CELLS["agree"][0], "source": SOURCE, "origin": ORIGIN, "nb": SRC_SHA,
-           "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(FILES.items())},
+           "c_analog": CELLS["analog"][1], "c_agree": CELLS["agree"][1], "cfg": cfg, "files": {k: tuple(v) for k, v in sorted(files_of(opts).items())},
            "lib_files": {k: tuple(v) for k, v in sorted(LIB_FILES.items())}, "loud_keep": LOUD_KEEP}
     head = HEAD % fmt
+    if cfg.get("ranker"):                                      # two comment lines after the first line: which ranker the mounted folder holds
+        assert head.count(MARK + "\n") == 1 and not probe
+        _i = head.index(MARK + "\n") + len(MARK) + 1
+        head = head[:_i] + RANKER_NOTE % {"ranker": cfg["ranker"], "ranker_sha": files_of(opts)[RANKER_FILE][1]} + head[_i:]
     if "end_s" in cfg:                                         # option late: two lines after our session-clock check
         assert head.count(LATE_OLD) == 1 and "_AGR_BUDGET_S = float(EXP031_AGR['cfg']['budget_s'])" in head[:head.index(LATE_OLD)] and not probe
         head = head.replace(LATE_OLD, LATE_NEW)
@@ -629,8 +676,9 @@ def record_extra(opts=None) -> dict:
     return {"lib": {"dataset": LIB_SLUG, "files": {k: list(v) for k, v in sorted(LIB_FILES.items())}}}
 
 
-def local_pins_ok(root: Path) -> bool:
+def local_pins_ok(root: Path, opts=None) -> bool:
     """The local copy of the dataset is the pinned five files, and the replay root holds them once (plus the chain's files the channel reads)."""
+    FILES, LOCAL = files_of(opts), local_of(opts)          # the build's own set (the public files, or the code files with our ranker)
     for n, (size, sha) in FILES.items():
         p = LOCAL / n
         if not p.is_file() or p.stat().st_size != size or hashlib.sha256(p.read_bytes()).hexdigest() != sha:

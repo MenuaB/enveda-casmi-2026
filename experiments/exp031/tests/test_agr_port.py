@@ -220,3 +220,40 @@ def test_late_moves_the_start_limit_and_keeps_the_end(monkeypatch):
         exec("if True:\n" + AG.LATE_NEW, g)
     with pytest.raises(AssertionError):
         AG.cfg_of({"scope": "all", "late": True})
+
+
+def test_our_own_ranker_changes_the_files_table_two_comment_lines_and_the_dataset_and_lets_an_own_build_carry_the_step():
+    rk = "own1"
+    if not (AG.RANKERS[rk] / "MANIFEST.json").is_file():
+        pytest.skip("our ranker is not trained on this machine")
+    import vt_port as VT
+    o = {"scope": "all", "v": 2, "parents": 32, "budget_s": 2400.0, "late": True}
+    r = {**o, "ranker": rk}
+    fo, fp = AG.files_of(r), AG.files_of(o)
+    assert fp == AG.FILES and sorted(fo) == sorted(fp) and all(tuple(fo[n]) == tuple(fp[n]) for n in fp if n != AG.RANKER_FILE) and fo[AG.RANKER_FILE][1] != fp[AG.RANKER_FILE][1]
+    assert AG.slug_of(r) == "menoobedrosian/exp031-analog-own1" and AG.slug_of(o) == AG.SLUG and AG.ranker_of(o) is None
+    d = AG.local_of(r)                                       # the local dataset folder holds exactly these files (the public ranker file is not among them)
+    assert sorted(p.name for p in d.iterdir() if p.name != "dataset-metadata.json") == sorted(fo)
+    for n, (size, sha) in fo.items():
+        raw = (d / n).read_bytes()
+        assert len(raw) == size and hashlib.sha256(raw).hexdigest() == sha
+    # the text is the plain build's with the configuration, the files table and two comment lines changed
+    a, b = AG.body_text(o), AG.body_text(r)
+    note = AG.RANKER_NOTE % {"ranker": rk, "ranker_sha": fo[AG.RANKER_FILE][1]}
+    tab = lambda f: repr({k: tuple(v) for k, v in sorted(f.items())})
+    assert b.count(note) == 1 and b.count(tab(fo)) == a.count(tab(fp)) >= 1 and fp[AG.RANKER_FILE][1] not in b
+    assert b.replace(note, "").replace(repr(AG.cfg_of(r)), repr(AG.cfg_of(o))).replace(tab(fo), tab(fp)) == a
+    for bad in ({"ranker": "x"}, {**r, "tower": True}, {"ranker": rk}):
+        with pytest.raises(AssertionError):
+            AG.cfg_of(bad)
+    if not (VT.SRC2.is_file() and VT.OWN_FILE.is_file()):
+        return
+    # an own build may carry the step with our ranker only, and never mounts the public ranker's dataset
+    own = {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}}
+    sp = VT.spec({**own, "agr": r})
+    assert sp["datasets"][-2:] == [AG.slug_of(r), AG.LIB_SLUG] and AG.SLUG not in sp["datasets"] and sp["datasets"][:-2] == VT.spec(own)["datasets"]
+    assert sp["agr"]["ranker"] == rk and sp["agr"]["files"] == {k: list(v) for k, v in fo.items()} and sp["agr"]["cfg"]["ranker"] == rk
+    with pytest.raises(AssertionError):
+        VT.spec({**own, "agr": o})
+    t0, t1 = VT.cell_text(lambda t: t, own), VT.cell_text(lambda t: t, {**own, "agr": r})
+    assert t1.startswith(t0) and t1[len(t0):] == b

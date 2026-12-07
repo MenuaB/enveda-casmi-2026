@@ -1,0 +1,23 @@
+{
+ "panel": "e180",
+ "parents": 32,
+ "seed": 1,
+ "draws": 2,
+ "molecules": 2000,
+ "queries": 3529,
+ "errors": 0,
+ "with_a_parent": 3255,
+ "with_products": 2897,
+ "masked_structure_among_the_products": 18,
+ "rows": 338245,
+ "median_products": 78.0,
+ "public_ranker_no_fingerprint_place": {
+  "1": 7,
+  "le_5": 10,
+  "le_25": 14
+ },
+ "per_source_library": {
+  "enveda-180": 3529
+ },
+ "seconds": 694.8
+}

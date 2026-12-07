@@ -290,15 +290,22 @@ def spec(own=None) -> dict:
         if (own or {}).get("agr") is not None:     # the public analog channel + its agreement with the tier (agr_port.py), appended to the tier cell; FRANK only
             import agr_port as AG
             assert cell == 2 and not edit3, "the agreement step follows the .512 cell with its own merge rule"
-            sp["datasets"] = sp["datasets"] + [AG.SLUG]
+            sp["datasets"] = sp["datasets"] + [AG.slug_of(own["agr"])]
             sp["agr"] = {"cfg": AG.cfg_of(own["agr"]), "source": AG.SOURCE, "origin": AG.ORIGIN, "source_notebook_sha256": AG.SRC_SHA, "cells": {k: list(v) for k, v in AG.CELLS.items()},
-                         "dataset": AG.SLUG, "files": {k: list(v) for k, v in AG.FILES.items()}, **({"probe": AG.probe_of(own["agr"])} if AG.probe_of(own["agr"]) else {}),
-                         **AG.record_extra(own["agr"])}
+                         "dataset": AG.slug_of(own["agr"]), "files": {k: list(v) for k, v in AG.files_of(own["agr"]).items()}, **({"probe": AG.probe_of(own["agr"])} if AG.probe_of(own["agr"]) else {}),
+                         **({"ranker": AG.ranker_of(own["agr"])} if AG.ranker_of(own["agr"]) else {}), **AG.record_extra(own["agr"])}
             if sp["agr"].get("lib"):                # v2: the channel's library, prebuilt (a pinned private dataset)
                 sp["datasets"] = sp["datasets"] + [AG.LIB_SLUG]
             assert not (sp["agr"].get("probe") and sp.get("site")), "a probe of the analog channel carries no other added step"
         return sp
-    assert "agr" not in own, "the public agreement step is for the FRANK track (a public cell-2 build)"
+    agr_sp = None
+    if own.get("agr") is not None:                 # OWN track: the analog channel + agreement only with OUR ranker (agr_port option ranker); the public ranker file is FRANK only
+        import agr_port as AG
+        assert AG.ranker_of(own["agr"]) and AG.probe_of(own["agr"]) is None, "on an own build the agreement step runs with our own ranker (the public ranker file is for the FRANK track)"
+        assert cell_of(own) == 2 and own.get("site") is None, "the agreement step follows the .512 cell"
+        agr_sp = {"cfg": AG.cfg_of(own["agr"]), "source": AG.SOURCE, "origin": AG.ORIGIN, "source_notebook_sha256": AG.SRC_SHA, "cells": {k: list(v) for k, v in AG.CELLS.items()},
+                  "dataset": AG.slug_of(own["agr"]), "files": {k: list(v) for k, v in AG.files_of(own["agr"]).items()}, "ranker": AG.ranker_of(own["agr"]), **AG.record_extra(own["agr"])}
+        assert agr_sp.get("lib"), "an own build uses the prebuilt library (AGR v2)"
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
     neural = own.get("neural"); edit2 = None; scorers = None
     if neural is None:
@@ -346,8 +353,9 @@ def spec(own=None) -> dict:
         assert cell == 2 and own.get("ps", PS_BASE) is not None, "the SITE step needs the parent file (cell 2 with its evidence on)"
         e5, st = site_edit(own["site"])
         assert not st.get("alone") or ((own.get("rule") or {}).get("mode") == "vnew" and own["rule"].get("hi") == 1), "the alone form is a probe: rule mode 'vnew' with 'hi': 1"
-    return {"datasets": datasets + sc_datasets, "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers, "library": "own " + t["name"], "prior": prior,
-            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {}), **({"edit5": e5, "site": st} if e5 else {})}
+    return {"datasets": datasets + sc_datasets + ([agr_sp["dataset"], AG.LIB_SLUG] if agr_sp else []), "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers,
+            "library": "own " + t["name"], "prior": prior,
+            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {}), **({"edit5": e5, "site": st} if e5 else {}), **({"agr": agr_sp} if agr_sp else {})}
 
 
 def cell_text(wrap, own=None) -> str:

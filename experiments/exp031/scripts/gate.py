@@ -124,7 +124,9 @@ def vtier_check(rec: dict, cells: list, ins: set, N2) -> tuple:
           and sum(src(c).count(VT.SCORER_NEW) for c in cells if c["cell_type"] == "code") == 1)
     if vt.get("agr"):            # the public analog channel + agreement at the end of the tier cell (agr_port.py): the record is the module's, the pinned files are in place
         import agr_port as AG
-        ok = (ok and vt["agr"] == sp.get("agr") and AG.SLUG in rec["dataset_sources"] and AG.local_pins_ok(Path(rec["replay_input_root"]))
+        _ao = (own or {}).get("agr")                 # the build's options: the public ranker file (FRANK) or our own ranker (the only form an own build may carry)
+        ok = (ok and vt["agr"] == sp.get("agr") and AG.slug_of(_ao) in rec["dataset_sources"] and AG.local_pins_ok(Path(rec["replay_input_root"]), _ao)
+              and (VT.is_public(own) or (AG.ranker_of(_ao) is not None and AG.SLUG not in rec["dataset_sources"]))
               and (not vt["agr"].get("lib") or (AG.LIB_SLUG in rec["dataset_sources"] and AG.lib_pins_ok(Path(rec["replay_input_root"]))))
               and sum(src(c).count(AG.MARK) for c in cells if c["cell_type"] == "code") == 1)
     return j, ok

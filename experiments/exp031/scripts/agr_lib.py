@@ -7,7 +7,10 @@ about 29 GB. The pinned module also reads a prebuilt library (`analog_core.libra
 This script writes those three files from the same train.parquet with the same loader, measures the loader's memory, and checks that the reloaded library equals
 the built one array for array. The files go into a private Kaggle dataset (competition data in a derived form: private, for our own submissions only).
 
-    agr_lib.py --module-dir DIR(the five pinned files) --train FILE --out DIR [--work DIR]
+    agr_lib.py --module-dir DIR(the five pinned files) --train FILE --out DIR [--work DIR] [--skip-libs enveda-180|none|A,B]
+
+--skip-libs (12-07): the source libraries left out. The default is the module's own ('enveda-180', the host's large library); 'none' builds the wider library
+with it, for the measurement of what its molecules add as parents.
 
 The pinned module is public code: it is imported from a private copy in --work, as the notebook does it. CPU, one process.
 """
@@ -50,7 +53,9 @@ def main():
     ap.add_argument("--train", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--work", default=None)
+    ap.add_argument("--skip-libs", default="enveda-180")
     a = ap.parse_args()
+    skip = tuple(x for x in a.skip_libs.split(",") if x and x != "none")
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     work = Path(a.work or (out.parent / "_lib_work")); work.mkdir(parents=True, exist_ok=True)
     src = work / "analog_src"
@@ -59,7 +64,7 @@ def main():
     import analog_core as ac
     rec = {"rss_gb_before": rss_gb()}
     t0 = time.time()
-    lib = ac.library_from_parquet(str(Path(a.train).resolve()))
+    lib = ac.library_from_parquet(str(Path(a.train).resolve()), skip_libs=skip)
     rec.update({"build_seconds": round(time.time() - t0, 1), "rss_gb_after_parquet_loader": rss_gb(), "spectra": int(len(lib.prec)), "structures": int(len(lib.structs)),
                 "peaks": int(len(lib.mz)), "dtypes": {k: str(getattr(lib, k).dtype) for k in ARRAYS}})
     np.savez(out / f"{PREFIX}.npz", **{k: getattr(lib, k) for k in ARRAYS})
@@ -78,7 +83,7 @@ def main():
         raw = (out / n).read_bytes()
         files[n] = [len(raw), hashlib.sha256(raw).hexdigest()]
     rec["files"] = files
-    rec["source"] = "the competition's train.parquet through analog_core.library_from_parquet (skip_libs = ('enveda-180',)) of the pinned analog files"
+    rec["source"] = "the competition's train.parquet through analog_core.library_from_parquet (skip_libs = %r) of the pinned analog files" % (skip,)
     rec["module_sha256"] = hashlib.sha256((Path(a.module_dir) / "analog_core.py").read_bytes()).hexdigest()
     rec["train_sha256_head"] = hashlib.sha256(open(Path(a.train).resolve(), "rb").read(1 << 24)).hexdigest()
     (out / "MANIFEST.json").write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
