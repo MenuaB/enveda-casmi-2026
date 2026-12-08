@@ -1477,6 +1477,18 @@ if "n2vea2rk32dfm2" in VARIANTS:
         assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"] and "w" not in _b["vtier"]["agr"]
         VARIANTS[_n] = {**_b, "note": _b["note"] + _LATE_T + ("; the agreement's bonus weight %r instead of the public 0.5" % _w if _w else ""), "vtier": _own,
                         "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+#   n2vea2trk32fm2       FRANK: N2VEA2TRK32DFM2 without the public documentation re-rank, its matched twin (as the no-Mirror twins of 12-08). The step read +.001 on
+#                        the combined chain before the analog step (N2VEFM2 .517 -> N2VEDFM2 .518) and -.007 on the own chain (N2WQEC8FM2 .515 -> N2WQEC8DFM2 .508); it
+#                        has no reading on the final combined build. Equal or above .523 = the step can leave the candidate; below = it stays
+if "n2vefm2" in VARIANTS and "n2vea2trk32dfm2" in VARIANTS:
+    _b, _f = VARIANTS["n2vefm2"], VARIANTS["n2vea2trk32dfm2"]
+    _own = {**_b["vtier"], "agr": dict(_f["vtier"]["agr"])}
+    VARIANTS["n2vea2trk32fm2"] = {**_b, "note": _b["note"] + _AGR_NOTE + "; 32 parents per molecule and the public cell's tower switch" + _LATE_T
+                                  + "; no documentation re-rank (the twin of N2VEA2TRK32DFM2 without that step)",
+                                  "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2trk32fm2_mini")}
+    _x = ("note", "replay_input_root", "doc")
+    assert "doc" not in _b and _f["doc"] == {"mode": "formula_consensus", "pos": "before_fwd"}
+    assert {k: v for k, v in VARIANTS["n2vea2trk32fm2"].items() if k not in _x} == {k: v for k, v in _f.items() if k not in _x}, "the twin differs from its base in more than the documentation step"
 if "n2wqec8fm2" in VARIANTS and _OWNP is not None and "own3" in _OWNP["priors"]:
     _b = VARIANTS["n2wqec8fm2"]
     _T_LP, _T_C = "our own learned prior, version 2, and our own parent file", "moved to 0.8 / 0.3 (our prior's level: its top rows sit 2.9 log-odds under the public prior's)"
