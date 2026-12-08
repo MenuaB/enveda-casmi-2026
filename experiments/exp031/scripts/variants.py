@@ -1460,6 +1460,34 @@ if (_AGO.RANKERS[_AGO_NAME] / "MANIFEST.json").is_file():
                         "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini"),
                         **({"fwd": {**VARIANTS[_b]["fwd"], "strat": _st}} if _st else {})}
 
+# DAY 23 (12-09; the last readings before the freeze; one option changed per build, no new code). After day 22 the candidates are N2VEA2RK32DFM2 (.523, combined) and
+# N2WQEC8FM2 (.515, own); the Mirror reads +.004 / +.005 on both (the twins of 12-08).
+#   n2vea2trk32dfm2      FRANK: N2VEA2RK32DFM2 with the later start limit: the candidate for a pick in the exact form it would be selected in (no reading of its own yet;
+#                        its weak-group twins read .523 twice with the limit)
+#   n2vea2trk32w35dfm2   FRANK: the same with the agreement's bonus weight 0.35 (dose so far: no step .518, 0.5 .522 / .523, 1.0 .516)
+#   n2vea2trk32w65dfm2   FRANK: the same with the bonus weight 0.65
+#   n2wq3ec8fm2          OWN: N2WQEC8FM2 with our prior version 3 in place of version 2 (version 2 trained to early stopping: out-of-fold AUC .9764 vs .9739; built
+#                        11-30, private dataset exp031-vt-own-lp3, never read on the board)
+#   n2wqec3fm2           OWN: N2WQEC8FM2 with the merge margins 0.3 / -0.2 (0.8 / 0.3 there; 1.5 / 1.0 -> 0.8 / 0.3 read +.001 on 12-01)
+_LATE_T = "; the analog step may start until hour 7.5 of the session (7.17 before) with the same latest end"
+if "n2vea2rk32dfm2" in VARIANTS:
+    _b = VARIANTS["n2vea2rk32dfm2"]
+    for _n, _w in (("n2vea2trk32dfm2", None), ("n2vea2trk32w35dfm2", 0.35), ("n2vea2trk32w65dfm2", 0.65)):
+        _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], "late": True, **({"w": _w} if _w else {})}}
+        assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"] and "w" not in _b["vtier"]["agr"]
+        VARIANTS[_n] = {**_b, "note": _b["note"] + _LATE_T + ("; the agreement's bonus weight %r instead of the public 0.5" % _w if _w else ""), "vtier": _own,
+                        "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+if "n2wqec8fm2" in VARIANTS and _OWNP is not None and "own3" in _OWNP["priors"]:
+    _b = VARIANTS["n2wqec8fm2"]
+    _T_LP, _T_C = "our own learned prior, version 2, and our own parent file", "moved to 0.8 / 0.3 (our prior's level: its top rows sit 2.9 log-odds under the public prior's)"
+    assert _b["note"].count(_T_LP) == 1 and _b["note"].count(_T_C) == 1 and _b["vtier"] == {"cell": 2, "lp": "own2", "pid": "pid1", "rule": {"c1": 0.8, "c": 0.3}}
+    for _n, _own, _old, _new in (
+            ("n2wq3ec8fm2", {**_b["vtier"], "lp": "own3"}, _T_LP, "our own learned prior, version 3 (version 2 trained to early stopping; its first reading), and our own parent file"),
+            ("n2wqec3fm2", {**_b["vtier"], "rule": {"c1": 0.3, "c": -0.2}}, _T_C, "moved to 0.3 / -0.2 (half a log-odds past the 0.8 / 0.3 of the best own build)")):
+        VARIANTS[_n] = {**_b, "note": _b["note"].replace(_old, _new), "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                        "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        assert VARIANTS[_n]["note"] != _b["note"] and len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"])
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
