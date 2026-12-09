@@ -1500,6 +1500,35 @@ if "n2wqec8fm2" in VARIANTS and _OWNP is not None and "own3" in _OWNP["priors"]:
                         "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
         assert VARIANTS[_n]["note"] != _b["note"] and len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"])
 
+# DAY 24 (12-10; the LAST test night before the freeze; one option changed per build, no new code). After day 23 the combined candidate is N2VEA2TRK32FM2 (.523: the
+# documentation re-rank left it, its twin with the step reads the same .523) and the own candidate is N2WQEC8FM2 (.515).
+#   n2vea2trk32m2     FRANK: the combined candidate without the forward re-rank, its matched twin (as the no-Mirror and no-documentation twins). The step read +.002 at its
+#                     start (N2VEM2 .515 -> N2VEFM2 .517); no reading on the final build. Equal or above .523 = the step can leave the candidate; below = it stays
+#   n2vea2otk32fm2    FRANK: the combined candidate with OUR ranker own1 in place of the public ranker file (no tower switch: that switch belongs to the public file's
+#                     cell). Second matched reading of the two rankers (with the documentation step: .521 against .523)
+#   n2wqec8fm2z       OWN: the own candidate N2WQEC8FM2 built again from the final code, same options (its kernel of 12-02 is older than the submit gate's 72 h): the
+#                     second reading of the own candidate, in the form it would be selected in
+#   n2wqec8m2z        OWN: the same without the forward re-rank (N2WQEC8M2, .514 on 12-01), from the final code: with n2wqec8fm2z a matched pair of the same night
+_Z_T = "; built again from the final code with the same options (the form for a pick; second reading)"
+if all(k in VARIANTS for k in ("n2vem2", "n2vefm2", "n2vea2trk32fm2", "n2vea2otk32dfm2", "n2wqec8fm2", "n2wqec8m2")):
+    _b, _f = VARIANTS["n2vem2"], VARIANTS["n2vea2trk32fm2"]
+    _own = {**_b["vtier"], "agr": dict(_f["vtier"]["agr"])}
+    VARIANTS["n2vea2trk32m2"] = {**_b, "note": _b["note"] + _AGR_NOTE + "; 32 parents per molecule and the public cell's tower switch" + _LATE_T
+                                 + "; no documentation re-rank and no forward re-rank (the twin of N2VEA2TRK32FM2 without the forward step)",
+                                 "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2trk32m2_mini")}
+    _x = ("note", "replay_input_root", "fwd")
+    assert "fwd" not in _b and "doc" not in _b and _f["fwd"] == {} and "doc" not in _f
+    assert {k: v for k, v in VARIANTS["n2vea2trk32m2"].items() if k not in _x} == {k: v for k, v in _f.items() if k not in _x}, "the twin differs from its base in more than the forward step"
+    _b, _o = VARIANTS["n2vefm2"], VARIANTS["n2vea2otk32dfm2"]
+    _own = {**_b["vtier"], "agr": dict(_o["vtier"]["agr"])}
+    assert _own["agr"] == _AGO_OPT and "doc" not in _b and _b["fwd"] == {}
+    VARIANTS["n2vea2otk32fm2"] = {**_b, "note": _b["note"] + _AGO_NOTE + "; no documentation re-rank (N2VEA2OTK32DFM2 without that step; the combined candidate with our ranker)",
+                                  "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / "inputs/vtown_n2vea2otk32fm2_mini")}
+    _x = ("note", "replay_input_root", "doc")
+    assert {k: v for k, v in VARIANTS["n2vea2otk32fm2"].items() if k not in _x} == {k: v for k, v in _o.items() if k not in _x}, "the build differs from N2VEA2OTK32DFM2 in more than the documentation step"
+    for _n, _bn in (("n2wqec8fm2z", "n2wqec8fm2"), ("n2wqec8m2z", "n2wqec8m2")):
+        VARIANTS[_n] = {**VARIANTS[_bn], "note": VARIANTS[_bn]["note"] + _Z_T, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
