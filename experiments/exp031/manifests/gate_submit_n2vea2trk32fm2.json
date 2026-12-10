@@ -1,12 +1,12 @@
 {
  "stage": "submit",
- "all_ok": false,
- "created_utc": "2026-12-09T07:53:23+00:00",
- "created_epoch": 1796802803.7488523,
+ "all_ok": true,
+ "created_utc": "2026-12-10T00:00:43+00:00",
+ "created_epoch": 1796860843.016462,
  "package": "n2vea2trk32fm2",
  "notebook_sha256": "dbd8b4dec04a8af35023cb1658ab8912a2cefc345951becfa65b57545844443f",
  "code_commit": "d6680aa",
- "head": "8541326",
+ "head": "cc78dc7",
  "slug": "menoobedrosian/exp031-n2vea2trk32fm2",
  "version": 1,
  "checks": [
@@ -240,8 +240,8 @@
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (0) < 5",
+   "ok": true,
    "detail": null
   },
   {

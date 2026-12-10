@@ -1,12 +1,12 @@
 {
  "stage": "push",
- "all_ok": false,
- "created_utc": "2026-12-09T07:53:04+00:00",
- "created_epoch": 1796802784.025714,
+ "all_ok": true,
+ "created_utc": "2026-12-10T00:09:34+00:00",
+ "created_epoch": 1796861374.6843712,
  "package": "n2wqec8m2z",
  "notebook_sha256": "1a7c5b42eaa336f6a60ce7accd1d9a9b33133e3a5517b4f063fba3578f22542a",
  "code_commit": "f0db680",
- "head": "8541326",
+ "head": "cc78dc7",
  "slug": "menoobedrosian/exp031-n2wqec8m2z",
  "version": null,
  "checks": [
@@ -188,19 +188,21 @@
    "check": "GPU quota: used + 20 min < weekly allowance",
    "ok": true,
    "detail": {
-    "used_s": 7227.33,
+    "used_s": 7715.967082,
     "allowed_s": 21600.0
    }
   },
   {
-   "check": "submissions today (5) < 5",
-   "ok": false,
+   "check": "submissions today (2) < 5",
+   "ok": true,
    "detail": null
   },
   {
-   "check": "Kaggle GPU sessions running or queued (0) < 2 and none for this slug",
+   "check": "Kaggle GPU sessions running or queued (1) < 2 and none for this slug",
    "ok": true,
-   "detail": {}
+   "detail": {
+    "menoobedrosian/exp031-n2vea2trk32m2": "KernelWorkerStatus.RUNNING"
+   }
   }
  ]
 }
