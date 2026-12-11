@@ -1,0 +1,31 @@
+{
+ "about": "pins of the blended tier priors (vt_blend_prior.py); the files hold the public prior (CC-BY-NC-SA-4.0): FRANK track only, never mounted by an own build",
+ "built_utc": "2026-12-11T10:25:00Z",
+ "inputs": {
+  "public_vt_lp_e1_sha256": "3f25f53c76536fcfb8a1d04477c64b134d83bf0f758155f8e4ba9c9ac3ef26a4",
+  "own_vt_lp_own2_sha256": "829b56cbdc45a0bf71f1a6301abb5f20de10085aeb6d89be8cc740e0fc7ccff5",
+  "row_map": "exact SMILES, one-to-one (the two libraries hold the same structures)"
+ },
+ "blends": {
+  "b50": {
+   "slug": "menoobedrosian/exp031-vt-blend-lp1",
+   "file": "vt_lp_b50.npy",
+   "bytes": 95404912,
+   "sha256": "c171ef6da5c98cdb3133c10b6001523651dff58e1f69f6058104679745ffec98",
+   "rows": 47702392,
+   "row_order": "public casmi26-vt0 (the public library's own row order)",
+   "local": "vt_own/lpb1/vt_lp_b50.npy",
+   "note": "(1 - 0.5) x public vt_lp_e1 + 0.5 x our prior version 2 rank-matched to the public prior's value distribution (Pearson 0.970 with the public prior)"
+  },
+  "b25": {
+   "slug": "menoobedrosian/exp031-vt-blend-lp1",
+   "file": "vt_lp_b25.npy",
+   "bytes": 95404912,
+   "sha256": "c07e6bb9bc630508f2782d8d40a95b331b9215a24e82698d46b8f5cd8c412c88",
+   "rows": 47702392,
+   "row_order": "public casmi26-vt0 (the public library's own row order)",
+   "local": "vt_own/lpb1/vt_lp_b25.npy",
+   "note": "(1 - 0.25) x public vt_lp_e1 + 0.25 x our prior version 2 rank-matched to the public prior's value distribution (Pearson 0.993 with the public prior)"
+  }
+ }
+}

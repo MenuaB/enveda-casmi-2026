@@ -113,6 +113,7 @@ LIB_OWN = ("# The tier's LIBRARY here is our own build (build_vt_own.py: the one
 
 # ---- our own library (and priors) in place of casmi26-vt0 / casmi26-vtlp --------------------------------------------------------------------------------------
 OWN_FILE = Path(__file__).resolve().parents[1] / "manifests/vt_own_pins.json"   # tier files and priors of our own build: slug, file, bytes, sha256, local copy
+BLEND_FILE = Path(__file__).resolve().parents[1] / "manifests/vt_blend_pins.json"   # FRANK only: the public prior blended with ours (vt_blend_prior.py), per-row files in the PUBLIC row order
 CFG_OLD = "'W_LP': 0.25, 'LP': 'vt_lp_e1.npy'}"                                  # the one place of the public cell an own build changes (which prior file)
 
 
@@ -274,11 +275,16 @@ def spec(own=None) -> dict:
     rule, edit3 = _rule_edit(own, c)
     if is_public(own):
         assert c["pins"] is not None, "the public parent file of cell 2 is not pinned yet (PID_PIN)"
-        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site", "agr"}), "a public build changes nothing but the merge rule, the evidence's config, our SITE step and the public agreement step"
+        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site", "agr", "lpb"}), "a public build changes nothing but the merge rule, the evidence's config, our SITE step, the public agreement step and the prior file (a blend)"
         sp = {"datasets": list(c["datasets"]), "pins": dict(c["pins"]), "local": {rel: LOCAL / rel for rel in c["pins"]}, "edit": None, "library": "public casmi26-vt0",
               "prior": "public vt_lp_e1", "local_only": False}
         if edit3:
             sp.update({"edit3": edit3, "rule": rule})
+        if (own or {}).get("lpb") is not None:     # FRANK: the public prior blended with ours (vt_blend_prior.py); the public prior file stays mounted and pinned (it is one of the blend's inputs)
+            q = json.loads(BLEND_FILE.read_text())["blends"][own["lpb"]]; rel = q["slug"].split("/")[1] + "/" + q["file"]
+            assert cell == 2 and q["rows"] == 47702392 and q["row_order"].startswith("public casmi26-vt0") and q["file"] not in ("vt_lp_e1.npy", "vt_lp_g1.npy") and "\n" not in q["note"]
+            sp["pins"][rel] = (q["bytes"], q["sha256"]); sp["local"][rel] = D31 / q["local"]; sp["datasets"] = sp["datasets"] + [q["slug"]]
+            sp.update({"edit6": ("'LP': 'vt_lp_e1.npy'", "'LP': %r" % q["file"]), "prior": q["note"], "lpb": own["lpb"], "lpb_slug": q["slug"]})
         if "ps" in (own or {}):                    # cell 2: the evidence's config (its own keys; e.g. 'gate': True = the evidence also counts in the merge)
             assert cell == 2 and set(own["ps"]) == set(PS_BASE) and dict(own["ps"]) != PS_BASE, "the evidence's config keeps the cell's keys and differs from the cell's"
             ps = {k: own["ps"][k] for k in PS_BASE}      # the cell's key order (the package record stores the config sorted)
@@ -382,9 +388,17 @@ def cell_text(wrap, own=None) -> str:
     if e5:                                         # our SITE step: one block after the runner's result is read, before the merge
         assert body.count(e5[0]) == 1 and "_site_" not in body
         body = body.replace(*e5)
+    e6 = sp.get("edit6")
+    if e6:                                         # FRANK: a blended prior file in the public row order (one entry of the cell's config line)
+        assert pub and body.count(e6[0]) == 1
+        body = body.replace(*e6)
     if pub:
         lib = c["lib_public"]; extra = ("'rule_change': %r, " % (sp["rule"],) if e3 else "") + ("'evidence_config': %r, " % (sp["ps"],) if e4 else "")
         edit = (" except its merge rule (%s -> %s)" % e3 if e3 else "") + ((" and" if e3 else " except") + " its evidence config (%s -> %s)" % e4 if e4 else "")
+        if e6:
+            lib += "\n# The prior of this build is a blend: %s; mounted as %s (it holds the public prior: non-commercial, FRANK only)." % (sp["prior"], sp["lpb_slug"])
+            extra += "'prior': %r, " % (sp["prior"],)
+            edit += (" and" if edit else " except") + " its prior file (%s -> %s)" % e6
     else:
         lib = c["lib_own"] % ((sp["tier_slug"], sp["prior"]) + ((sp["parent"],) if cell == 2 else ()))
         extra = "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (sp["rule"],) if e3 else "")

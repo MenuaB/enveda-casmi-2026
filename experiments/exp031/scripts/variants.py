@@ -1529,6 +1529,24 @@ if all(k in VARIANTS for k in ("n2vem2", "n2vefm2", "n2vea2trk32fm2", "n2vea2otk
     for _n, _bn in (("n2wqec8fm2z", "n2wqec8fm2"), ("n2wqec8m2z", "n2wqec8m2")):
         VARIANTS[_n] = {**VARIANTS[_bn], "note": VARIANTS[_bn]["note"] + _Z_T, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
 
+# DAY 26 (12-11, the day's three open slots; the user reopened testing after the freeze: "dont wanna try another submission set for today?"). One new part, ours:
+# the tier's prior on the combined build becomes a blend of the public prior with OUR prior version 2 (vt_blend_prior.py: ours is rank-matched to the public
+# prior's value distribution, so the cell's prior weight and merge margins keep their scale; option lpb of vt_port; the public library stays). Two learned
+# priors that correlate at .88 and read .002 apart on the board: their mean can order the tier better than either. One change per build:
+#   n2vea2trk32bm2      the combined candidate N2VEA2TRK32M2 (.523) with the blend, weight of ours 0.5
+#   n2vea2trk32b25m2    the same with weight 0.25
+#   n2vea2otk32bfm2     N2VEA2OTK32FM2 (.521: our ranker own1 in the analog step) with the blend at 0.5: the combined build with the most of our own models
+if VT.BLEND_FILE.is_file() and all(k in VARIANTS for k in ("n2vea2trk32m2", "n2vea2otk32fm2")):
+    _BL_T = ("; the tier's prior is a blend of the public prior with our own prior version 2 (ours rank-matched to the public prior's value distribution; "
+             "weight of ours %s; vt_blend_prior.py, a pinned private dataset that holds the public prior: FRANK only)")
+    for _n, _bn, _k, _w in (("n2vea2trk32bm2", "n2vea2trk32m2", "b50", "0.5"), ("n2vea2trk32b25m2", "n2vea2trk32m2", "b25", "0.25"), ("n2vea2otk32bfm2", "n2vea2otk32fm2", "b50", "0.5")):
+        _b = VARIANTS[_bn]; _own = {**_b["vtier"], "lpb": _k}
+        VARIANTS[_n] = {**_b, "note": _b["note"] + _BL_T % _w, "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                        "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        _x = ("note", "replay_input_root", "vtier", "extra_datasets")
+        assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x} and {k: v for k, v in _own.items() if k != "lpb"} == _b["vtier"]
+        assert len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"]) + 1
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
@@ -1699,7 +1717,7 @@ def build(name: str) -> dict:
               "licence_flag": ("casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if VT.cell_of(own) == 1 else VT.LICENCE2_FLAG) if VT.is_public(own)
               else "own library (a derivative of the pool: non-commercial through the train structures)"}
         if own is not None:
-            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()), "local_only": sp["local_only"],
+            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()) + list(sp.get("edit6") or ()), "local_only": sp["local_only"],
                        **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {}),
                        **({"parent": sp["parent"]} if sp.get("parent") else {})})
         if sp.get("site"):                          # our SITE step inside the tier cell (vt_port.site_edit): its config and the embedded modules' hashes
