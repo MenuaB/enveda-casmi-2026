@@ -259,6 +259,27 @@ def _rule_edit(own, c):
     return rule, (old, "VT_RULE = %r" % r)
 
 
+
+NENS_RUNS = ("k52a", "x52a")                       # our own twins of the cell's two public scorers, in the cell's order (kit_refit.py: the same kit, our seeds, our training runs)
+
+
+def nens_spec(c, kind):
+    """Scorer ensemble (day 27, cell 2): each of the cell's two public scorers keeps half of its weight and our own twin gets the other half (v2-model 0.125 ->
+    0.0625 + k52a 0.0625; x1full 0.375 -> 0.1875 + x52a 0.1875); the pipeline's v80 copy stays at 0.15. The runner z-scores every scorer over the molecule's
+    candidates before the weighted sum (vt_core.neural_rerank), so the total weight of the neural part is unchanged. -> pins, local files, datasets, the edit."""
+    assert kind == "half" and c["neural_old"] == NEURAL2_OLD, "the scorer ensemble is defined for the .512 cell (cell 2), form 'half'"
+    pins, local, datasets, names = {}, {}, [], []
+    for run in NENS_RUNS:
+        src = json.loads((SCORER_PKG / run / "SOURCE.json").read_text()); name = src["slug"].split("/")[1]
+        for f, key in (("final_model.pt", "final_model_sha256"), ("config_used.json", "config_used_sha256")):
+            q = SCORER_PKG / run / "dataset" / f; pins[name + "/" + f] = (q.stat().st_size, src[key]); local[name + "/" + f] = q
+        datasets.append(src["slug"]); names.append(name)
+    new = ("'NEURAL': [['casmi26-scorer-v2-model/**/final_model.pt', 0.0625], ['%s/**/final_model.pt', 0.0625], ['casmi-scorer-x1full/**/final_model.pt', 0.1875], ['%s/**/final_model.pt', 0.1875], "
+           "[os.path.join(str(globals().get('OURS_BUNDLE', '/missing_ours_bundle')), 'final_model.pt'), 0.15]]" % tuple(names))
+    text = "ensemble: the cell's two public scorers at half weight (0.0625, 0.1875) and our own twins %s, %s at the other halves; the pipeline's v80 copy at 0.15 as in the cell" % NENS_RUNS
+    return {"pins": pins, "local": local, "datasets": datasets, "edit": (NEURAL2_OLD, new), "text": text}
+
+
 def spec(own=None) -> dict:
     """own = None: the public .509 cell on the public datasets (N2V). own = {'cell': 2, 'public': True}: the public .512 cell on the public datasets.
     own = {'lp': KEY}: the cell on OUR library; KEY names a prior of vt_own_pins.json (a per-row file in OUR row order) or is None (no prior: W_LP 0);
@@ -275,7 +296,7 @@ def spec(own=None) -> dict:
     rule, edit3 = _rule_edit(own, c)
     if is_public(own):
         assert c["pins"] is not None, "the public parent file of cell 2 is not pinned yet (PID_PIN)"
-        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site", "agr", "lpb"}), "a public build changes nothing but the merge rule, the evidence's config, our SITE step, the public agreement step and the prior file (a blend)"
+        assert not (set(own or {}) - {"cell", "public", "rule", "ps", "site", "agr", "lpb", "nens"}), "a public build changes nothing but the merge rule, the evidence's config, our SITE step, the public agreement step, the prior file (a blend) and the scorer list (an ensemble with ours)"
         sp = {"datasets": list(c["datasets"]), "pins": dict(c["pins"]), "local": {rel: LOCAL / rel for rel in c["pins"]}, "edit": None, "library": "public casmi26-vt0",
               "prior": "public vt_lp_e1", "local_only": False}
         if edit3:
@@ -285,6 +306,10 @@ def spec(own=None) -> dict:
             assert cell == 2 and q["rows"] == 47702392 and q["row_order"].startswith("public casmi26-vt0") and q["file"] not in ("vt_lp_e1.npy", "vt_lp_g1.npy") and "\n" not in q["note"]
             sp["pins"][rel] = (q["bytes"], q["sha256"]); sp["local"][rel] = D31 / q["local"]; sp["datasets"] = sp["datasets"] + [q["slug"]]
             sp.update({"edit6": ("'LP': 'vt_lp_e1.npy'", "'LP': %r" % q["file"]), "prior": q["note"], "lpb": own["lpb"], "lpb_slug": q["slug"]})
+        if (own or {}).get("nens") is not None:    # the cell's public scorers at half weight each + our own twins at the other halves (nens_spec)
+            assert cell == 2
+            ne = nens_spec(c, own["nens"]); sp["pins"].update(ne["pins"]); sp["local"].update(ne["local"]); sp["datasets"] = sp["datasets"] + ne["datasets"]
+            sp.update({"edit7": ne["edit"], "scorers": ne["text"]})
         if "ps" in (own or {}):                    # cell 2: the evidence's config (its own keys; e.g. 'gate': True = the evidence also counts in the merge)
             assert cell == 2 and set(own["ps"]) == set(PS_BASE) and dict(own["ps"]) != PS_BASE, "the evidence's config keeps the cell's keys and differs from the cell's"
             ps = {k: own["ps"][k] for k in PS_BASE}      # the cell's key order (the package record stores the config sorted)
@@ -313,11 +338,15 @@ def spec(own=None) -> dict:
                   "dataset": AG.slug_of(own["agr"]), "files": {k: list(v) for k, v in AG.files_of(own["agr"]).items()}, "ranker": AG.ranker_of(own["agr"]), **AG.record_extra(own["agr"])}
         assert agr_sp.get("lib"), "an own build uses the prebuilt library (AGR v2)"
     o = own_pins(); t = o["tier"]; lp = own.get("lp")
-    neural = own.get("neural"); edit2 = None; scorers = None
+    neural = own.get("neural"); edit2 = None; scorers = None; edit7 = None
     if neural is None:
         pins = {rel: tuple(v) for rel, v in PINS.items() if "scorer" in rel}
         local = {rel: LOCAL / rel for rel in pins}; sc_datasets = [d for d in DATASETS if "scorer" in d]
+        if own.get("nens") is not None:            # the public scorers stay at half weight and our own twins get the other halves (nens_spec)
+            assert cell == 2
+            ne = nens_spec(c, own["nens"]); pins.update(ne["pins"]); local.update(ne["local"]); sc_datasets = sc_datasets + ne["datasets"]; edit7, scorers = ne["edit"], ne["text"]
     else:                                          # our own scorers: same kit architecture and file layout as the public two (final_model.pt + config_used.json)
+        assert own.get("nens") is None, "the ensemble keeps the public scorers; 'neural' replaces them"
         pins, local, sc_datasets, pats = {}, {}, [], []
         for run, wt in neural:
             src = json.loads((SCORER_PKG / run / "SOURCE.json").read_text()); name = src["slug"].split("/")[1]
@@ -361,7 +390,7 @@ def spec(own=None) -> dict:
         assert not st.get("alone") or ((own.get("rule") or {}).get("mode") == "vnew" and own["rule"].get("hi") == 1), "the alone form is a probe: rule mode 'vnew' with 'hi': 1"
     return {"datasets": datasets + sc_datasets + ([agr_sp["dataset"], AG.LIB_SLUG] if agr_sp else []), "pins": pins, "local": local, "edit": edit, "edit2": edit2, "edit3": edit3, "rule": rule, "scorers": scorers,
             "library": "own " + t["name"], "prior": prior,
-            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {}), **({"edit5": e5, "site": st} if e5 else {}), **({"agr": agr_sp} if agr_sp else {})}
+            "local_only": local_only, "tier_slug": t["slug"], **({"parent": parent} if cell == 2 else {}), **({"edit5": e5, "site": st} if e5 else {}), **({"agr": agr_sp} if agr_sp else {}), **({"edit7": edit7} if edit7 else {})}
 
 
 def cell_text(wrap, own=None) -> str:
@@ -392,6 +421,10 @@ def cell_text(wrap, own=None) -> str:
     if e6:                                         # FRANK: a blended prior file in the public row order (one entry of the cell's config line)
         assert pub and body.count(e6[0]) == 1
         body = body.replace(*e6)
+    e7 = sp.get("edit7")
+    if e7:                                         # scorer ensemble: the cell's scorer list with our own twins added (one entry of the cell's config line)
+        assert not e2 and body.count(e7[0]) == 1 and all(any(k.startswith(n) for k in sp["pins"]) for n in ("casmi-scorer-x1full/", "casmi26-scorer-v2-model/", "exp031-scorer-k52a/", "exp031-scorer-x52a/"))
+        body = body.replace(*e7)
     if pub:
         lib = c["lib_public"]; extra = ("'rule_change': %r, " % (sp["rule"],) if e3 else "") + ("'evidence_config': %r, " % (sp["ps"],) if e4 else "")
         edit = (" except its merge rule (%s -> %s)" % e3 if e3 else "") + ((" and" if e3 else " except") + " its evidence config (%s -> %s)" % e4 if e4 else "")
@@ -399,12 +432,19 @@ def cell_text(wrap, own=None) -> str:
             lib += "\n# The prior of this build is a blend: %s; mounted as %s (it holds the public prior: non-commercial, FRANK only)." % (sp["prior"], sp["lpb_slug"])
             extra += "'prior': %r, " % (sp["prior"],)
             edit += (" and" if edit else " except") + " its prior file (%s -> %s)" % e6
+        if e7:
+            lib += "\n# The re-rank scorers of this build are an %s." % sp["scorers"]
+            extra += "'scorers': %r, " % (sp["scorers"],)
+            edit += (" and" if edit else " except") + " its scorer list (%s -> %s)" % e7
     else:
         lib = c["lib_own"] % ((sp["tier_slug"], sp["prior"]) + ((sp["parent"],) if cell == 2 else ()))
         extra = "'library': %r, 'prior': %r, " % (sp["library"], sp["prior"]) + ("'scorers': %r, " % sp["scorers"] if e2 else "") + ("'rule_change': %r, " % (sp["rule"],) if e3 else "")
         edit = " except its config line's prior entry (%s -> %s)" % sp["edit"] + (" and scorer list (%s -> %s)" % e2 if e2 else "") + (" and merge rule (%s -> %s)" % e3 if e3 else "")
         if e2:
             lib = lib.replace(c["sc_old"], "The re-rank scorers are our own too (kit_refit.py; %s)." % sp["scorers"])
+        if e7:
+            assert lib.count(c["sc_old"]) == 1
+            lib = lib.replace(c["sc_old"], "The re-rank scorers are an %s." % sp["scorers"]); extra += "'scorers': %r, " % (sp["scorers"],); edit += " and scorer list (%s -> %s)" % e7
     if e5:
         extra += "'site': %r, " % (sp["site"],)
         edit += (" and" if edit else " except") + " our SITE step, one block before the line %r (config %r)" % (SITE_ANCHOR.strip()[:60], sp["site"]["cfg"])

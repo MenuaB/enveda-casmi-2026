@@ -1547,6 +1547,26 @@ if VT.BLEND_FILE.is_file() and all(k in VARIANTS for k in ("n2vea2trk32m2", "n2v
         assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x} and {k: v for k, v in _own.items() if k != "lpb"} == _b["vtier"]
         assert len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"]) + 1
 
+# DAY 27 (12-12; the blended prior read a tie on 12-11: .523 / .523 against .523): a second ensemble of a public part with ours, the tier's re-rank scorers
+# (vt_port option 'nens': the cell's two public scorers at half weight each, our own twins k52a / x52a at the other halves; the runner z-scores each scorer, the
+# total weight of the neural part is unchanged; the re-rank of 48 molecules takes 6 s on a CPU with three scorers, so the run time does not move).
+#   n2vea2trk32hm2    FRANK: the combined candidate N2VEA2TRK32M2 (.523) with the scorer ensemble
+#   n2vea2trk32bhm2   FRANK: N2VEA2TRK32BM2 (.523, the blended prior at half ours) with the scorer ensemble: both ensembles together
+#   n2wqec8hfm2       OWN: the own candidate N2WQEC8FM2Z (.515) with the scorer ensemble (the own build keeps the public scorers; ours are added)
+#   n2vea2trk32bfm2   FRANK: N2VEA2TRK32FM2 (.523, the fallback: with the forward re-rank) with the blended prior at half ours
+if all(k in VARIANTS for k in ("n2vea2trk32m2", "n2vea2trk32bm2", "n2wqec8fm2z", "n2vea2trk32fm2")) and all((VT.SCORER_PKG / _r / "SOURCE.json").is_file() for _r in VT.NENS_RUNS):
+    _NE_T = ("; the tier's re-rank scorers are an ensemble: the cell's two public scorers at half weight each and our own twins (k52a, x52a: the same kit, our own "
+             "training runs) at the other halves, the pipeline's v80 copy as in the cell (vt_port option nens)")
+    for _n, _bn, _add, _t, _k in (("n2vea2trk32hm2", "n2vea2trk32m2", {"nens": "half"}, _NE_T, 2), ("n2vea2trk32bhm2", "n2vea2trk32bm2", {"nens": "half"}, _NE_T, 2),
+                                  ("n2wqec8hfm2", "n2wqec8fm2z", {"nens": "half"}, _NE_T, 2), ("n2vea2trk32bfm2", "n2vea2trk32fm2", {"lpb": "b50"}, _BL_T % "0.5", 1)):
+        _b = VARIANTS[_bn]; _own = {**_b["vtier"], **_add}
+        assert not (set(_add) & set(_b["vtier"])) and _b["extra_datasets"] == [MIRROR_SLUG] + VT.spec(_b["vtier"])["datasets"], _n
+        VARIANTS[_n] = {**_b, "note": _b["note"] + _t, "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"],
+                        "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        _x = ("note", "replay_input_root", "vtier", "extra_datasets")
+        assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x}
+        assert len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"]) + _k and set(_b["extra_datasets"]) < set(VARIANTS[_n]["extra_datasets"])
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
@@ -1717,7 +1737,7 @@ def build(name: str) -> dict:
               "licence_flag": ("casmi26-vt0 and casmi26-vtlp: CC-BY-NC-SA-4.0" if VT.cell_of(own) == 1 else VT.LICENCE2_FLAG) if VT.is_public(own)
               else "own library (a derivative of the pool: non-commercial through the train structures)"}
         if own is not None:
-            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()) + list(sp.get("edit6") or ()), "local_only": sp["local_only"],
+            vt.update({"own": own, "library": sp["library"], "prior": sp["prior"], "config_edit": list(sp["edit"] or ()) + list(sp.get("edit2") or ()) + list(sp.get("edit3") or ()) + list(sp.get("edit6") or ()) + list(sp.get("edit7") or ()), "local_only": sp["local_only"],
                        **({"scorers": sp["scorers"]} if sp.get("scorers") else {}), **({"rule_change": own["rule"]} if own.get("rule") else {}),
                        **({"parent": sp["parent"]} if sp.get("parent") else {})})
         if sp.get("site"):                          # our SITE step inside the tier cell (vt_port.site_edit): its config and the embedded modules' hashes
