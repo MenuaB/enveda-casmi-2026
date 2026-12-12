@@ -26,6 +26,17 @@
    "row_order": "public casmi26-vt0 (the public library's own row order)",
    "local": "vt_own/lpb1/vt_lp_b25.npy",
    "note": "(1 - 0.25) x public vt_lp_e1 + 0.25 x our prior version 2 rank-matched to the public prior's value distribution (Pearson 0.993 with the public prior)"
+  },
+  "b100": {
+   "slug": "menoobedrosian/exp031-vt-blend-lp2",
+   "file": "vt_lp_b100.npy",
+   "bytes": 95404912,
+   "sha256": "6ed8bed4063524cc006699710976e4d43c6bb6a27d9f0f85aea3b349a4d2882b",
+   "rows": 47702392,
+   "row_order": "public casmi26-vt0 (the public library's own row order)",
+   "local": "vt_own/lpb2/vt_lp_b100.npy",
+   "built_utc": "2026-12-12T07:41:39Z",
+   "note": "our prior version 2 alone, rank-matched to the public prior's value distribution (the blend at weight 1.0; Pearson 0.883 with the public prior)"
   }
  }
 }

@@ -579,8 +579,8 @@ def cfg_of(opts=None) -> dict:
         assert opts["an2"] is True and cfg.get("v") == 2 and cfg.get("scope") == "all" and "loud" not in cfg
         cfg["an2"] = True
     if "parents" in opts:                                      # the channel's parent cut
-        assert opts["parents"] == 32 and cfg.get("v") == 2
-        cfg["parents"] = 32
+        assert opts["parents"] in (32, 64) and cfg.get("v") == 2      # 64 from 12-12 (the dose: the public 8 -> 12 and our 8 -> 32 each read +.001; the channel takes about 1 s per molecule at 8 and at 32)
+        cfg["parents"] = int(opts["parents"])
     if "tower" in opts:                                        # the public agreement cell's tower switch
         assert opts["tower"] is True and cfg.get("v") == 2
         cfg["tower"] = True

@@ -1567,6 +1567,33 @@ if all(k in VARIANTS for k in ("n2vea2trk32m2", "n2vea2trk32bm2", "n2wqec8fm2z",
         assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x}
         assert len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"]) + _k and set(_b["extra_datasets"]) < set(VARIANTS[_n]["extra_datasets"])
 
+# DAY 28 (12-13; the scorer ensemble read -.001 / -.002 / -.002 on 12-12 and is closed). One option changed per build, existing code (agr_port allows 64 parents
+# from 12-12: the channel takes about 1 s per molecule at 8 and at 32 parents, so its 2,400 s budget is not near):
+#   n2vea2trk64m2        FRANK: the combined candidate N2VEA2TRK32M2 (.523) with 64 parents per molecule in the analog channel (the public 8 -> 12 and our 8 -> 32
+#                        each read +.001: the one setting with the same direction twice)
+#   n2vea2trk32w65m2     FRANK: the same candidate with the agreement's bonus weight 0.65 (dose so far: 0.35 .519, 0.5 .523, 1.0 .516; 0.65 was defined on 12-09 and never read)
+#   n2vea2trk32b1m2      FRANK: the same candidate with the tier's prior fully ours (our prior version 2 in the public prior's value distribution and row order: the
+#                        blend at weight 1.0, vt_blend_prior.py set 2; the dose 0 / 0.25 / 0.5 read .523 flat)
+#   n2wqec8a2otk64fm2    OWN: N2WQEC8A2OTK32FM2 (.515: the own candidate + the analog step with our ranker) with 64 parents
+if all(k in VARIANTS for k in ("n2vea2trk32m2", "n2wqec8a2otk32fm2")):
+    for _n, _bn, _agr, _t in (("n2vea2trk64m2", "n2vea2trk32m2", {"parents": 64}, "; 64 parents per molecule in the analog channel instead of 32"),
+                              ("n2vea2trk32w65m2", "n2vea2trk32m2", {"w": 0.65}, "; the agreement's bonus weight 0.65 instead of the public 0.5"),
+                              ("n2wqec8a2otk64fm2", "n2wqec8a2otk32fm2", {"parents": 64}, "; 64 parents per molecule in the analog channel instead of 32")):
+        _b = VARIANTS[_bn]; _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], **_agr}}
+        assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"] and _b["vtier"]["agr"].get("parents") == 32 and "w" not in _b["vtier"]["agr"]
+        VARIANTS[_n] = {**_b, "note": _b["note"] + _t, "vtier": _own, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        _x = ("note", "replay_input_root", "vtier")
+        assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x}
+        assert {k: v for k, v in _own.items() if k != "agr"} == {k: v for k, v in _b["vtier"].items() if k != "agr"}
+    if VT.BLEND_FILE.is_file() and "b100" in json.loads(VT.BLEND_FILE.read_text())["blends"]:
+        _b = VARIANTS["n2vea2trk32m2"]; _own = {**_b["vtier"], "lpb": "b100"}; _n = "n2vea2trk32b1m2"
+        VARIANTS[_n] = {**_b, "note": _b["note"] + ("; the tier's prior is our own prior version 2 alone, rank-matched to the public prior's value distribution and stored in the "
+                                                    "public row order (the blend at weight 1.0; vt_blend_prior.py set 2, a pinned private dataset that holds the public prior's values: FRANK only)"),
+                        "vtier": _own, "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        _x = ("note", "replay_input_root", "vtier", "extra_datasets")
+        assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x} and {k: v for k, v in _own.items() if k != "lpb"} == _b["vtier"]
+        assert len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"]) + 1
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds

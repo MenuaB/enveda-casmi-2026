@@ -2,6 +2,7 @@
 in the PUBLIC row order (the public library casmi26-vt0 stays the build's library; only the prior file changes).
 
     vt_blend_prior.py     -> vt_own/lpb1/vt_lp_b50.npy, vt_lp_b25.npy (float16), datasets/exp031-vt-blend-lp1/ (the same files + MANIFEST.json + dataset-metadata.json)
+    vt_blend_prior.py 2   -> vt_own/lpb2/vt_lp_b100.npy, datasets/exp031-vt-blend-lp2/ (weight 1.0: our prior alone, rank-matched; holds the public prior's values, so FRANK only too)
 
 Steps: (1) the row map own -> public by exact SMILES (the two libraries hold the same 47,702,392 structures; vt_own_prior_compare.py's map, made again);
 (2) our prior is brought to the public prior's value distribution (rank transform over all rows: our k-th smallest value takes the public k-th smallest),
@@ -30,9 +31,13 @@ PUB_LP = B.D31 / "untrusted/vt_public/casmi26-vtlp/vt_lp_e1.npy"
 PUB_SHA = "3f25f53c76536fcfb8a1d04477c64b134d83bf0f758155f8e4ba9c9ac3ef26a4"       # vt_port.PINS
 OWN_LP = B.ROOT / "lp2/vt_lp_own2.npy"
 OWN_SHA = "829b56cbdc45a0bf71f1a6301abb5f20de10085aeb6d89be8cc740e0fc7ccff5"       # vt_own_pins.json, priors.own2
-OUT, DS = B.ROOT / "lpb1", B.D31 / "datasets/exp031-vt-blend-lp1"
-SLUG = "menoobedrosian/exp031-vt-blend-lp1"
-BLENDS = (("b50", 0.5), ("b25", 0.25))
+# Set 1 (12-11): the two blends read on the board (b50, b25). Set 2 (12-12): weight 1.0, our prior alone in the public prior's value distribution and row order
+# (the end of the dose 0 / 0.25 / 0.5 / 1; a dataset of its own, so the dataset the kernels of 12-11 and 12-12 mount is not touched). `vt_blend_prior.py [1|2]`.
+SETS = {"1": ("lpb1", "exp031-vt-blend-lp1", (("b50", 0.5), ("b25", 0.25))), "2": ("lpb2", "exp031-vt-blend-lp2", (("b100", 1.0),))}
+SET = sys.argv[1] if len(sys.argv) > 1 else "1"
+OUT, DS = B.ROOT / SETS[SET][0], B.D31 / "datasets" / SETS[SET][1]
+SLUG = "menoobedrosian/" + SETS[SET][1]
+BLENDS = SETS[SET][2]
 
 
 def pearson(a, b):
@@ -75,7 +80,7 @@ def main():
                     "pearson_with_public": pearson(b32, e32), "pearson_with_own_matched": pearson(b32, matched),
                     "mean": float(b32.mean(dtype=np.float64)), "sd": float(b32.std(dtype=np.float64)), "p99.9": float(np.quantile(b32[::97], 0.999))}
         print(f, json.dumps(files[f]), flush=True)
-    man = {"name": "EXP031 blended route prior for the virtual natural-product tier (FRANK track), version 1",
+    man = {"name": "EXP031 blended route prior for the virtual natural-product tier (FRANK track), set %s" % SET,
            "built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "rows": N, "dtype": "float16",
            "row_order": "public casmi26-vt0 (the public library's own row order)",
            "meaning": "blend = (1 - w) * public vt_lp_e1 + w * (our prior version 2, rank-transformed over all rows to the public prior's value distribution)",
