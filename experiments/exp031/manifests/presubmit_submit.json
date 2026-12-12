@@ -1,13 +1,13 @@
 {
  "stage": "submit",
  "all_ok": true,
- "created_utc": "2026-12-11T00:03:10+00:00",
- "created_epoch": 1796947390.965802,
- "package": "n2wqec8fm2z",
- "notebook_sha256": "005e06b74bf1caece2bed964433594a449f8f2db87eb7a3a33df0292b3f34396",
- "code_commit": "f0db680",
- "head": "4e7c9ad",
- "slug": "menoobedrosian/exp031-n2wqec8fm2z",
+ "created_utc": "2026-12-12T00:16:51+00:00",
+ "created_epoch": 1797034611.7496328,
+ "package": "n2wqec8hfm2",
+ "notebook_sha256": "3614827473cfcb0038b8e2b3605564f04c5882de4c8fcd42fb4fd85087339692",
+ "code_commit": "63dc347",
+ "head": "359d1e9",
+ "slug": "menoobedrosian/exp031-n2wqec8hfm2",
  "version": 1,
  "checks": [
   {
@@ -19,7 +19,7 @@
    "check": "notebook source as the Kaggle client sends it is under 1 MB (Kaggle refused N2 at 1.16 MB on 2026-11-24; 1.02 MB went through)",
    "ok": true,
    "detail": {
-    "bytes": 857674
+    "bytes": 859315
    }
   },
   {
@@ -105,7 +105,7 @@
      "cell_sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
      "changed_lists": 21,
      "edges": 0,
-     "elapsed_s": 210.7012345059993,
+     "elapsed_s": 612.517857384868,
      "exception": "",
      "lambda_value": 0.35,
      "library": {
@@ -142,7 +142,7 @@
       "molecules": 48,
       "lists_changed": 26,
       "rank1_changed": 1,
-      "seconds": 342.9,
+      "seconds": 353.6,
       "parent_spectra": {
        "failed": false,
        "nonzero": 23,
@@ -161,27 +161,27 @@
       },
       "ice": {
        "budget_s": 2400.0,
-       "candidates": 698,
+       "candidates": 697,
        "molecules": 29,
        "predicted": 0,
        "reused": 377,
        "runner": "skipped: no GPU (replay)",
-       "to_predict": 321
+       "to_predict": 320
       },
       "gl": {
        "budget_s": 2400.0,
-       "candidates": 673,
+       "candidates": 672,
        "molecules": 28,
        "predicted": 0,
        "reused": 361,
        "runner": "skipped: no GPU (replay)",
-       "to_predict": 312
+       "to_predict": 311
       },
-      "seconds": 5.8
+      "seconds": 1.5
      }
     },
     "overlay": {
-     "elapsed_s": 12.4,
+     "elapsed_s": 17.3,
      "hits": 10,
      "mass_rejected": 0,
      "molecules": 48,
@@ -192,15 +192,15 @@
     "counts": {
      "nist_named_dropped": 117,
      "source_a": 198464,
-     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqec8fm2z_mini/exp031-extlib-gnps-full/ext_meta.parquet",
-     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqec8fm2z_mini/exp029-massbank/spectra.parquet",
+     "source_a_meta": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqec8hfm2_mini/exp031-extlib-gnps-full/ext_meta.parquet",
+     "source_b_file": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/inputs/vtown_n2wqec8hfm2_mini/exp029-massbank/spectra.parquet",
      "total": 322624
     },
     "reranker": {}
    }
   },
   {
-   "check": "submissions today (1) < 5",
+   "check": "submissions today (3) < 5",
    "ok": true,
    "detail": null
   },
@@ -230,7 +230,7 @@
      "files": 643
     },
     "smoke": "ok",
-    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2wqec8fm2z_v1/submission.csv"
+    "csv": "/mnt/weka/mbedrosian/data/enveda-casmi-2026/CASMI_Experiment_031/kaggle_out/n2wqec8hfm2_v1/submission.csv"
    }
   },
   {
@@ -255,7 +255,7 @@
     "molecules": 2,
     "rdkit": "2025.03.6",
     "scores": 12,
-    "seconds": 21.15,
+    "seconds": 18.54,
     "status": "ok"
    }
   }
