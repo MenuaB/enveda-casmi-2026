@@ -1594,6 +1594,20 @@ if all(k in VARIANTS for k in ("n2vea2trk32m2", "n2wqec8a2otk32fm2")):
         assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x} and {k: v for k, v in _own.items() if k != "lpb"} == _b["vtier"]
         assert len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"]) + 1
 
+# DAY 29 (12-13 fifth slot and 12-14, the last readings; N2WQEC8A2OTK64FM2 read .519 on 12-13: +.004 on the own track with 64 parents, a tie on the combined build).
+# One option changed per build, existing code (agr_port allows 128 parents from 12-13).
+#   n2wqec8a2otk128fm2   OWN: N2WQEC8A2OTK64FM2 (.519) with 128 parents per molecule (the parent dose on the own track: 32 .515, 64 .519)
+#   n2vea2otk64fm2       FRANK: N2VEA2OTK32FM2 (.521: the combined build with our ranker own1) with 64 parents
+if all(k in VARIANTS for k in ("n2wqec8a2otk64fm2", "n2vea2otk32fm2")):
+    for _n, _bn, _p0, _p1 in (("n2wqec8a2otk128fm2", "n2wqec8a2otk64fm2", 64, 128), ("n2vea2otk64fm2", "n2vea2otk32fm2", 32, 64)):
+        _b = VARIANTS[_bn]; _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], "parents": _p1}}
+        assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"] and _b["vtier"]["agr"].get("parents") == _p0 and _b["vtier"]["agr"].get("ranker") == "own1"
+        VARIANTS[_n] = {**_b, "note": _b["note"] + "; %d parents per molecule in the analog channel instead of %d" % (_p1, _p0), "vtier": _own,
+                        "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        _x = ("note", "replay_input_root", "vtier")
+        assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x}
+        assert {k: v for k, v in _own.items() if k != "agr"} == {k: v for k, v in _b["vtier"].items() if k != "agr"}
+
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
 #   n2vea2ndfm2    FRANK: n2vedfm2 (.518) + the agreement step v2 + the rank-2 insert at the public thresholds
