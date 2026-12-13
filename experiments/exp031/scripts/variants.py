@@ -1607,6 +1607,17 @@ if all(k in VARIANTS for k in ("n2wqec8a2otk64fm2", "n2vea2otk32fm2")):
         _x = ("note", "replay_input_root", "vtier")
         assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x}
         assert {k: v for k, v in _own.items() if k != "agr"} == {k: v for k, v in _b["vtier"].items() if k != "agr"}
+    #   n2wqec8a2otk64m2       OWN: N2WQEC8A2OTK64FM2 (.519) without the forward re-rank (on the own track that step read +.001: .514 -> .515)
+    #   n2wqec8a2otk64w75fm2   OWN: N2WQEC8A2OTK64FM2 with the agreement's bonus weight 0.75 (0.5 there; on the own track 0.25 = 0.5 = .515 with 32 parents)
+    _b = VARIANTS["n2wqec8a2otk64fm2"]; assert _b.get("fwd") == {} and "w" not in _b["vtier"]["agr"]
+    _n = "n2wqec8a2otk64m2"
+    VARIANTS[_n] = {**{k: v for k, v in _b.items() if k != "fwd"}, "note": _b["note"] + "; no forward re-rank (the twin of N2WQEC8A2OTK64FM2 without that step)",
+                    "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+    assert {k: v for k, v in VARIANTS[_n].items() if k not in ("note", "replay_input_root")} == {k: v for k, v in _b.items() if k not in ("note", "replay_input_root", "fwd")}
+    _n = "n2wqec8a2otk64w75fm2"; _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], "w": 0.75}}
+    assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"]
+    VARIANTS[_n] = {**_b, "note": _b["note"] + "; the agreement's bonus weight 0.75 instead of 0.5", "vtier": _own, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+    assert {k: v for k, v in VARIANTS[_n].items() if k not in ("note", "replay_input_root", "vtier")} == {k: v for k, v in _b.items() if k not in ("note", "replay_input_root", "vtier")}
 
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
