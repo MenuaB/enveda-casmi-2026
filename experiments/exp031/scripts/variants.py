@@ -1618,6 +1618,19 @@ if all(k in VARIANTS for k in ("n2wqec8a2otk64fm2", "n2vea2otk32fm2")):
     assert VT.spec(_own)["datasets"] == VT.spec(_b["vtier"])["datasets"]
     VARIANTS[_n] = {**_b, "note": _b["note"] + "; the agreement's bonus weight 0.75 instead of 0.5", "vtier": _own, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
     assert {k: v for k, v in VARIANTS[_n].items() if k not in ("note", "replay_input_root", "vtier")} == {k: v for k, v in _b.items() if k not in ("note", "replay_input_root", "vtier")}
+    #   n2wqec8a2otk64w35fm2   OWN: the same with the bonus weight 0.35 (the other side of 0.5; N2WQEC8A2OTK128FM2 read .519 on 12-13, so the parent dose is flat from 64)
+    #   n2wq3ec8a2otk64fm2     OWN: N2WQEC8A2OTK64FM2 with our prior version 3 in place of version 2 (version 3 read .514 against .515 on the build without the analog step)
+    _n = "n2wqec8a2otk64w35fm2"; _own = {**_b["vtier"], "agr": {**_b["vtier"]["agr"], "w": 0.35}}
+    VARIANTS[_n] = {**_b, "note": _b["note"] + "; the agreement's bonus weight 0.35 instead of 0.5", "vtier": _own, "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+    assert {k: v for k, v in VARIANTS[_n].items() if k not in ("note", "replay_input_root", "vtier")} == {k: v for k, v in _b.items() if k not in ("note", "replay_input_root", "vtier")}
+    if _OWNP is not None and "own3" in _OWNP["priors"]:
+        _n = "n2wq3ec8a2otk64fm2"; _own = {**_b["vtier"], "lp": "own3"}; _old = "our own learned prior, version 2, and our own parent file"
+        assert _b["note"].count(_old) == 1 and _b["vtier"]["lp"] == "own2"
+        VARIANTS[_n] = {**_b, "note": _b["note"].replace(_old, "our own learned prior, version 3 (version 2 trained to early stopping), and our own parent file"), "vtier": _own,
+                        "extra_datasets": [MIRROR_SLUG] + VT.spec(_own)["datasets"], "replay_input_root": str(D31 / f"inputs/vtown_{_n}_mini")}
+        _x = ("note", "replay_input_root", "vtier", "extra_datasets")
+        assert {k: v for k, v in VARIANTS[_n].items() if k not in _x} == {k: v for k, v in _b.items() if k not in _x} and len(VARIANTS[_n]["extra_datasets"]) == len(_b["extra_datasets"])
+        assert set(VARIANTS[_n]["extra_datasets"]) ^ set(_b["extra_datasets"]) == {"menoobedrosian/exp031-vt-own-lp2", "menoobedrosian/exp031-vt-own-lp3"}
 
 # AN2 (12-04; FRANK only): the public analog rank-2 insert (cell 36 of koushikrudra/lb-0-521-casmi-overlay-gli; the .520 notebook + this cell reads .521) on
 # the agreement step v2. The insert's text sits at the end of the documentation cell (after the overlay, before the forward re-rank, as in the public notebook).
