@@ -530,6 +530,19 @@ Two checks of our cell on one H100 (jobs 408671 and 408672, 3 minutes each), bot
 
 **12-01 07:45 UTC: the harness environment was repaired.** The first replays of the new builds failed in one second on two nodes (exit 127: the harness venv's interpreter "No such file or directory"). Cause: the venv `CASMI_Experiment_015/venv` linked to a uv-managed CPython 3.12.3 under `/mnt/weka/mbedrosian/pretraining-v2-rehearsal/…`, and that folder left the shared disk at about 06:19 UTC today (not removed by this session; the disk stood at 100 %). Repair in place, nothing deleted: `bin/python` now points to `/usr/bin/python3.12` (the same 3.12.3, present on every node) and `pyvenv.cfg` has `home = /usr/bin`; the old values are kept beside them (`python_link.before_1201.txt`, `pyvenv.cfg.before_1201`). The site-packages were untouched (numpy 2.5.3, pandas 3.0.6, RDKit 2026.03.3, torch 2.14.1 import as before). The replays were resubmitted (408688 to 408691); the proofs use the notebook environment and had passed.
 
+**12-15 12:30 UTC: BENCH v1 (EXP019) read against the private scores (addition to the closing record).** Private scores of the October builds, with what BENCH and the public board said at the time (docs/FINAL_CANDIDATES.md):
+
+| Step | BENCH v1 | Public | Private |
+|---|---|---|---|
+| Mirror on B0, weights 0.5 / 1 / 2 (B1W05, B1, B1W20; EXP024) | POOL harm growing with the weight (−.010 / −.0125 / −.025); not adopted | +.001 / +.003 / +.008 | −.007 / −.006 / −.008 (B0 .355) |
+| Mirror weight 2 on A0 (MIRROR-W2, EXP027) | not read | +.001 | −.009 (A0 .348 -> .339) |
+| Mirror 2.0 on N2 (N2M2, EXP031, adopted on the public score) | not read | +.004 | −.009 (N2 .365 -> .356) |
+| NOH third engine on A0, weights .5 / 1 / 2 (A0V1, A0N, A0V2; EXP025) | half-C acceptance passes (+.019 on the subgroup) | −.006 / −.009 / −.016 | +.002 / +.002 / +.005 |
+| Third engine on R (FP1, GF1, MF1; EXP020) | gain predicted for FP and MF | −.022 to −.024 | +.001 / +.003 / .000 |
+| R+U2 against R (EXP019) | POOL −.030, not adopted | tie | tie (.359 / .359) |
+
+Reading: in every disagreement between BENCH and the public board that the private scores can settle, BENCH had the direction (the Mirror on three bases, the NOH dose, the third engine); its predicted gains were larger than what the private part shows, and one harm call (R+U2) is a tie. Private steps of .002-.003 are about one molecule of 275. As a harm filter BENCH worked; as a guide it did not: 881 of its 1,135 molecules are PubChem-only (a class that earns about 8 % of the hidden credit), ABSENT has 59 molecules (the test: 39-50 % in no database), the strata are confounded with the instrument, and the public chain's assets had seen its molecules from 11-24. Counterfactual by the record: without the Mirror the 12-08 twins score .365 (own, N2WQEC8F: 2,456 teams above) and .363 (combined, N2VEA2TRK32DF: 3,070 above) against our .351 (4,613 above); the top-10 % line is .374.
+
 **12-15 11:30 UTC: CLOSING RECORD, the private result (read through the API the morning after the close; Kaggle has not yet confirmed the standings).**
 
 - **Our result:** private **.351**, position **4,619 of 7,425** teams (4,613 strictly above, 22 at the same score). The own pick 59780613 scored .351 private (public .519); the combined pick 59675276 scored .350 (public .523). The team's score is the better of the two, so the own stack carried the result.
